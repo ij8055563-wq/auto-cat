@@ -3417,8 +3417,27 @@ window.AutoCatSignal = (function () {
     scan = scan || {};
     var report = scan.report;
     var holders = (report && report.topHolders) || [];
+    /* The bonding curve and AMM vaults sit in topHolders with most of the
+       supply. Counting them would flag every fresh pump.fun token as
+       "whale-heavy", so they are excluded exactly like the bot does. */
+    var markets = {};
+    ((report && report.markets) || []).forEach(function (m) { if (m && m.pubkey) markets[m.pubkey] = 1; });
+    var known = (report && report.knownAccounts) || {};
+    function isPool(h) {
+      var addr = h && h.address;
+      var owner = (h && (h.owner || h.address)) || "";
+      if (!addr && !owner) return false;
+      if (markets[owner] || markets[addr]) return true;
+      var k = known[owner] || known[addr];
+      return !!k && /amm|bonding|liquidity|pool|vault|market/i.test(String(k.type || "") + " " + String(k.name || ""));
+    }
     var top10 = 0;
-    for (var i = 0; i < Math.min(10, holders.length); i += 1) top10 += num(holders[i] && holders[i].pct) || 0;
+    var counted = 0;
+    for (var i = 0; i < holders.length && counted < 10; i += 1) {
+      if (isPool(holders[i])) continue;
+      top10 += num(holders[i] && holders[i].pct) || 0;
+      counted += 1;
+    }
     var liq = null;
     var pairs = ((scan.dex && scan.dex.pairs) || []).filter(function (p) { return p && p.chainId === "solana"; });
     if (pairs.length) {
