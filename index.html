@@ -3627,7 +3627,18 @@ window.AutoCatGraduating = (function () {
       .sort(function (a, b) { return b.progress - a.progress || heat(b) - heat(a); })
       .slice(0, MAX - band.length)
       .map(function (r) { return { r: r, band: false }; });
-    return band.concat(next).map(function (x) {
+    var out = band.concat(next);
+    // One row looks broken, so a thin window still gets three, each with its
+    // real percentage — never a number it has not earned.
+    if (out.length < 3) {
+      var used2 = {};
+      out.forEach(function (x) { used2[x.r.mint] = 1; });
+      list.filter(function (r) { return !used2[r.mint] && r.progress < FLOOR; })
+        .sort(function (a, b) { return heat(b) - heat(a) || b.progress - a.progress; })
+        .slice(0, 3 - out.length)
+        .forEach(function (r) { out.push({ r: r, band: false }); });
+    }
+    return out.map(function (x) {
       var o = {};
       for (var k in x.r) if (Object.prototype.hasOwnProperty.call(x.r, k)) o[k] = x.r[k];
       o.band = x.band;
