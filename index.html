@@ -7,7 +7,7 @@
 <meta name="description" content="Free Solana AI scanner and crypto paper trading simulator. 24 free tools: a 3-second free Solana rugcheck, an AI up/down direction signal, whale and holder tracking, smart reads, new-pool scans, a $10,000 paper trading arena, Fear &amp; Greed, flex cards and X raid lines. No paywall, no wallet, no sign-up.">
 <meta name="keywords" content="free solana rugcheck, solana rug check, solana ai scanner, crypto paper trading simulator, free paper trading game, solana token scanner, autocat, $AUTOCAT, solana whale tracker, solana new tokens">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-05-live7c">
+<meta name="autocat-build" content="2026-12-05-live7d">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AutoCat ($AUTOCAT) — 24 Free Solana AI Tools &amp; Paper Trading Arena">
 <meta property="og:description" content="24 free Solana AI tools in Telegram — rugcheck, AI direction signal, whale radar, meta brief, hidden-rent finder, call scoreboard — plus a $10,000 paper trading arena in the browser. Fair launch, 0% team, every dev move on-chain.">
@@ -3397,7 +3397,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-05-live7c";
+  var BUILD = "2026-12-05-live7d";
   var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
 
   /* ---------------- 1. the live refresh registry ---------------- */
@@ -10758,7 +10758,7 @@ window.AutoCatLink = (function () {
         '</div>' +
       '</div>' +
       '<p class="lk-note" data-link-why>' + esc(whyText(j).join(" ")) + '</p>' +
-      '<p class="lk-note">Public RPC history only: signatures, token accounts and the account list of each transaction. An exchange, bridge or launchpad funder links thousands of strangers, which is why one signal never reaches HIGH. A link is a lead, never proof of ownership.</p>' +
+      '<p class="lk-note">Public data only: the RPC signatures, token accounts (or the Jupiter token index when the node refuses that call) and the account list of each transaction. An exchange, bridge or launchpad funder links thousands of strangers, which is why one signal never reaches HIGH. A link is a lead, never proof of ownership.</p>' +
     '</div>';
   }
 
@@ -11223,7 +11223,7 @@ window.AutoCatSurvive = (function () {
       };
       if (!window.AutoCatChain) { snap.error = "RPC module missing"; return snap; }
       var jobs = await Promise.allSettled([
-        window.AutoCatChain.call("getSignaturesForAddress", [addr, { limit: 200 }], 9000),
+        window.AutoCatChain.call("getSignaturesForAddress", [addr, { limit: 1000 }], 9000),
         window.AutoCatChain.call("getTokenAccountsByOwner", [addr, { programId: TOKEN_PROGRAM }, { encoding: "jsonParsed" }], 9000),
         window.AutoCatChain.call("getTokenAccountsByOwner", [addr, { programId: TOKEN_2022 }, { encoding: "jsonParsed" }], 9000),
         window.AutoCatChain.call("getBalance", [addr], 8000)
@@ -11248,14 +11248,36 @@ window.AutoCatSurvive = (function () {
           if (info && info.mint && amt !== null && amt > 0 && mints.indexOf(info.mint) < 0) mints.push(info.mint);
         });
         snap.mints = mints;
+        snap.mintsSrc = "rpc";
+      } else {
+        /* PublicNode refuses getTokenAccountsByOwner; Jupiter's index still lists
+           the wallet's tokens, so the shared-bag read is not lost. */
+        snap.mints = await jupHoldings(addr);
+        if (snap.mints) snap.mintsSrc = "jupiter";
       }
       return snap;
+    }
+
+    async function jupHoldings(addr) {
+      try {
+        var res = await fetch("https://lite-api.jup.ag/ultra/v1/holdings/" + addr, { headers: { accept: "application/json" } });
+        if (!res.ok) return null;
+        var d = await res.json();
+        var tokens = d && d.tokens;
+        if (!tokens || typeof tokens !== "object") return null;
+        var out = [];
+        Object.keys(tokens).forEach(function (mint) {
+          var rows = Array.isArray(tokens[mint]) ? tokens[mint] : [];
+          if (rows.some(function (r) { return num(r && r.uiAmount) > 0; })) out.push(mint);
+        });
+        return out;
+      } catch (e) { return null; }
     }
 
     /* The first fee payer of a wallet's first transaction = who funded it. */
     async function finder(snap) {
       if (!snap.sigs.length || !window.AutoCatChain) return;
-      if (snap.sigs.length >= 200) return; /* a full page is not the wallet's beginning */
+      if (snap.sigs.length >= 1000) return; /* a full page is not the wallet's beginning */
       var oldest = snap.sigs[snap.sigs.length - 1];
       if (!oldest || !oldest.signature) return;
       try {
