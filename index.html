@@ -907,8 +907,9 @@
   /* ============ 13h-2. AI SUITE 2.0 (scanner / radar / simulator / wallet) ============ */
   .tech-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:38px;align-items:stretch}
   .tech-grid>.panel{display:flex;flex-direction:column;min-width:0}
-  .live-grid-lower{grid-template-columns:1fr;margin-top:20px;align-items:stretch}
-  .live-grid-lower>.panel{display:flex;flex-direction:column}
+  .live-grid-lower{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px;align-items:stretch}
+  .live-grid-lower>.panel{display:flex;flex-direction:column;min-width:0}
+  .live-grid-lower>.panel-wide{grid-column:1/-1}
   .live-grid-lower .raid-panel{margin-top:0;display:flex;flex-direction:column}
   .live-grid-lower .raid-out{flex:1 1 auto}
   /* Both cards in a row stretch to the same height, so the last block of each
@@ -920,7 +921,6 @@
      then radar + simulator pair up, then wallet + market mood, then the raid desk. */
   @media (min-width:1040px){
     .tech-grid>.panel-wide{grid-column:1/-1}
-    .live-grid-lower .raid-out{grid-template-columns:repeat(3,minmax(0,1fr))}
     #scanPanel{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);column-gap:34px;align-items:stretch}
     #scanPanel>.scan-intro{display:flex;flex-direction:column;min-width:0}
     #scanPanel>.scan-intro>.scan-msg{margin-top:auto;margin-bottom:0}
@@ -1178,6 +1178,105 @@
     .sim-amts button{font-size:11.5px;padding:9px 2px}
     .radar-px{font-size:10px}
     .radar-row{gap:7px;padding:8px}
+  }
+
+  /* ============ 13i-2. QUICK JUMP · BUBBLEMAP · DEV RADAR · GRADUATION RACE ============ */
+  .anchor{display:block;position:relative;top:-84px;height:0;visibility:hidden}
+  .qjump{margin-top:20px;min-width:0}
+  .qjump-row{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:3px 1px 7px;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0}
+  .qjump-row::-webkit-scrollbar{display:none}
+  .qjump-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:11.5px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);letter-spacing:.01em;transition:border-color .2s,background .2s,color .2s}
+  .qjump-chip:hover,.qjump-chip:focus-visible{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.08);color:var(--text);outline:none}
+  .qjump-note{margin:0;font-size:10.5px;line-height:1.5;color:var(--muted-2)}
+  .is-flash{animation:flashRing 1.5s ease}
+  @keyframes flashRing{0%{box-shadow:0 0 0 0 rgba(20,241,149,0)}18%{box-shadow:0 0 0 3px rgba(20,241,149,.55)}100%{box-shadow:0 0 0 0 rgba(20,241,149,0)}}
+
+  /* 🕸️ Mini bubblemap — one SVG, no library, never wider than its panel. */
+  .bm-body{margin-top:14px;min-width:0;display:grid;gap:14px}
+  .bm-status{margin:0;font-size:11.5px;line-height:1.55;color:var(--muted-2)}
+  .bm-wrap{border:1px solid var(--line-soft);border-radius:16px;background:radial-gradient(circle at 50% 44%,rgba(153,69,255,.12),rgba(3,2,8,.5) 66%);padding:2px;min-width:0;overflow:hidden;max-width:600px;width:100%;justify-self:center}
+  .bm-side{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+  @media (min-width:900px){
+    .bm-body{grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:26px;align-items:center}
+    .bm-wrap{justify-self:stretch;max-width:none}
+  }
+  .bm-svg{display:block;width:100%;height:auto;min-width:0}
+  .bm-node{cursor:pointer}
+  .bm-node circle{stroke:rgba(3,2,8,.92);stroke-width:1.6;transition:opacity .2s,stroke .2s}
+  .bm-node:hover circle{stroke:#fff}
+  .bm-node.is-on circle{stroke:#fff;stroke-width:2.6}
+  .bm-node.is-dim{opacity:.22}
+  .bm-node text{font-family:var(--mono);font-size:6.6px;fill:rgba(232,232,240,.74);letter-spacing:.02em;pointer-events:none}
+  .bm-token text{font-size:7.4px;font-weight:800;fill:#fff}
+  .bm-link{stroke-linecap:round;opacity:.55;transition:opacity .2s}
+  .bm-link.is-dim{opacity:.1}
+  .bm-legend{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:10px;min-width:0}
+  .bm-key{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--muted-2);max-width:100%;min-width:0}
+  .bm-key i{display:block;width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .bm-key b{color:var(--text);font-weight:700}
+  .bm-detail{margin:9px 0 0;font-size:10.5px;line-height:1.5;color:var(--muted-2);overflow-wrap:anywhere;min-height:15px}
+  .bm-detail b{color:var(--text);font-family:var(--mono)}
+  .bm-detail a{color:var(--purple-soft);text-decoration:underline}
+
+  /* 🕵️ Dev history — the creator wallet, its balance and its prior mints. */
+  .dev-body{margin-top:14px;min-width:0}
+  .dev-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .dev-badge{font-size:10px;font-weight:800;letter-spacing:.07em;padding:4px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+  .dev-serial{color:#ff7b7b;border-color:rgba(255,95,87,.55);background:rgba(255,95,87,.13)}
+  .dev-repeat{color:#ffa24d;border-color:rgba(255,162,77,.55);background:rgba(255,162,77,.12)}
+  .dev-single{color:#FFD66E;border-color:rgba(255,214,110,.5);background:rgba(255,214,110,.12)}
+  .dev-clean{color:var(--green);border-color:rgba(20,241,149,.5);background:rgba(20,241,149,.12)}
+  .dev-none{color:var(--muted-2);border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+  .dev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:11px}
+  .dev-grid>div{border:1px solid var(--line-soft);border-radius:10px;padding:7px 8px;background:rgba(255,255,255,.03);min-width:0}
+  .dev-grid span{display:block;font-size:8px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);line-height:1.3}
+  .dev-grid b{display:block;font-family:var(--mono);font-size:12.5px;margin-top:3px;overflow-wrap:anywhere}
+  .dev-grid em{display:block;font-style:normal;font-size:9px;line-height:1.4;color:var(--muted-2);margin-top:2px;overflow-wrap:anywhere}
+  .dev-priors{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+  .dev-priors li{display:flex;align-items:baseline;gap:8px;font-family:var(--mono);font-size:10px;color:var(--muted-2);min-width:0}
+  .dev-priors li b{color:var(--text);font-weight:700;overflow-wrap:anywhere}
+  .dev-priors li em{margin-left:auto;font-style:normal;font-size:9.5px;white-space:nowrap}
+  .dev-why{margin:10px 0 0;font-size:10.5px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+  .dev-cta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .dev-cta a{font-size:10.5px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted-2)}
+  .dev-cta a:hover{border-color:rgba(153,69,255,.55);color:var(--purple-soft)}
+
+  /* 🏁 Graduation race — the same .radar-row, stacked: head, then a 0–100 track. */
+  .radar-row.race-row{flex-direction:column;align-items:stretch;gap:0;cursor:pointer}
+  .radar-row.race-row:focus-visible{outline:2px solid rgba(20,241,149,.6);outline-offset:2px}
+  .race-head{display:flex;align-items:center;gap:8px;min-width:0}
+  .race-head .radar-sym{flex:1 1 auto}
+  .race-pct{font-family:var(--mono);font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .race-chip{font-size:9px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+  .rc-window{color:#FFD66E;border-color:rgba(255,214,110,.45);background:rgba(255,214,110,.1)}
+  .rc-final{color:#14F195;border-color:rgba(20,241,149,.45);background:rgba(20,241,149,.1)}
+  .rc-go{color:#03110b;border-color:#14F195;background:#14F195}
+  .rc-done{color:#03110b;border-color:#14F195;background:linear-gradient(90deg,#14F195,#9945FF);color:#fff}
+  .rc-next{color:var(--muted-2);border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+  .race-track{position:relative;height:18px;margin:12px 0 4px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid var(--line-soft);min-width:0}
+  .race-zone{position:absolute;left:80%;right:0;top:0;bottom:0;border-radius:0 999px 999px 0;background:linear-gradient(90deg,rgba(20,241,149,.05),rgba(20,241,149,.16))}
+  .race-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,rgba(153,69,255,.5),rgba(20,241,149,.6));min-width:2px;transition:width .7s cubic-bezier(.2,.9,.3,1)}
+  .race-runner{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:13px;line-height:1;filter:drop-shadow(0 0 6px rgba(20,241,149,.55));transition:left .7s cubic-bezier(.2,.9,.3,1)}
+  .race-mark{position:absolute;top:-4px;bottom:-4px;width:1px;background:rgba(255,255,255,.22)}
+  .race-mark.is-final{background:rgba(20,241,149,.45)}
+  .race-mark.is-goal{background:rgba(20,241,149,.8)}
+  .race-scale{position:relative;height:13px;margin:0 0 6px;font-family:var(--mono);font-size:8px;font-weight:700;color:var(--muted-2);min-width:0}
+  .race-scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+  .race-scale span.is-goal{transform:translateX(-100%);color:#14F195}
+  .race-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;font-family:var(--mono);font-size:9.5px;color:var(--muted-2);min-width:0}
+  .race-meta span{white-space:nowrap}
+  .race-meta .radar-scan{margin-left:auto}
+  @media (max-width:620px){
+    .qjump-chip{font-size:11px;padding:6px 10px}
+    .race-pct{font-size:13.5px}
+    .race-chip{font-size:8.5px;padding:2px 7px}
+    .dev-grid b{font-size:11.5px}
+  }
+  /* On a phone the map gets too small to carry 12 labels — the bubbles stay,
+     the tap detail does the naming. */
+  @media (max-width:520px){
+    .bm-node:not(.bm-token) text{display:none}
+    .bm-token text{font-size:10px}
   }
 
   /* ============ 13i. PAPER TRADING ARENA ============ */
@@ -1452,11 +1551,11 @@
       <span>AutoCat <em>$AUTOCAT</em></span>
     </a>
     <nav class="nav-links" aria-label="Main">
-      <a href="#live">Scanner &amp; X-Ray</a>
+      <a href="#live">Scanner &amp; Bubblemap</a>
       <a href="#battle">1:1 Battle</a>
+      <a href="#race" data-race>Graduating</a>
       <a href="#arena">Arena</a>
       <a href="#tools">24 Tools</a>
-      <a href="#hall">Ranking</a>
       <a href="#memes">Memes</a>
       <a href="whitepaper.html" class="is-link">Whitepaper</a>
     </nav>
@@ -1473,11 +1572,11 @@
 </header>
 <nav class="nav-strip" aria-label="Sections">
   <div class="wrap nav-strip-inner">
-    <a href="#live">Scanner &amp; X-Ray</a>
+    <a href="#live">Scanner &amp; Bubblemap</a>
     <a href="#battle">1:1 Battle</a>
+    <a href="#race" data-race>Graduating</a>
     <a href="#arena">Arena</a>
     <a href="#tools">24 Tools</a>
-    <a href="#hall">Ranking</a>
     <a href="#memes">Memes</a>
     <a href="whitepaper.html" class="is-link">Whitepaper</a>
   </div>
@@ -1731,8 +1830,24 @@
     <div class="wrap">
       <div class="reveal">
         <p class="eyebrow">Live · no install · no wallet</p>
-        <h2>Five AI engines, <span class="grad">running right here.</span></h2>
-        <p class="lede">The same free public APIs the bot uses, called straight from this page: a 3-second token scan with a 0–100 AI grade, a bundle &amp; sniper X-ray, a live $500+ whale tape with buy pressure, a Solana hot-pool radar, a $AUTOCAT upside simulator, a wallet X-ray and a 1:1 token battle. If a free API throttles your browser, every panel hands you the one-tap bot fallback instead of a made-up number.</p>
+        <h2>Every AI engine, <span class="grad">running right here.</span></h2>
+        <p class="lede">The same free public APIs the bot uses, called straight from this page: a 3-second token scan with a 0–100 AI grade, a bundle &amp; sniper X-ray, a holder bubblemap that draws who shares a wallet stem, a dev-history radar that says whether the creator has shipped before, a live $500+ whale tape with buy pressure, a Solana hot-pool radar with a real-time graduation race, a $AUTOCAT upside simulator, a wallet X-ray and a 1:1 token battle. If a free API throttles your browser, every panel hands you the one-tap bot fallback instead of a made-up number.</p>
+      </div>
+
+      <!-- One tap to any of the eight live tools — a single scrollable row, so a
+           phone never pushes the page sideways. -->
+      <div class="qjump reveal" id="quickJump">
+        <div class="qjump-row" role="group" aria-label="Jump to a live tool">
+          <a class="qjump-chip" href="#scanOut" data-jump="xray">🧊 Bundle X-Ray</a>
+          <a class="qjump-chip" href="#bubblePanel" data-jump="bubble">🕸️ Bubblemap</a>
+          <a class="qjump-chip" href="#devPanel" data-jump="dev">🕵️ Dev History</a>
+          <a class="qjump-chip" href="#scanOut" data-jump="whale">🐋 Whale Tape</a>
+          <a class="qjump-chip" href="#scanOut" data-jump="exit">💧 Exit Calc</a>
+          <a class="qjump-chip" href="#battle" data-jump="battle">⚔️ 1:1 Battle</a>
+          <a class="qjump-chip" href="#race" data-jump="race">🏁 Graduating Race</a>
+          <a class="qjump-chip" href="#arena" data-jump="arena">🎮 Arena</a>
+        </div>
+        <p class="qjump-note">Tap a chip to jump straight to that tool — the scanner cards follow the last CA you scanned.</p>
       </div>
 
       <div class="tech-grid">
@@ -1740,7 +1855,7 @@
           <div class="scan-intro">
             <p class="k"><span class="dot"></span>AI Scanner 2.0</p>
             <h3>Paste any Solana CA</h3>
-            <p class="hint">RugCheck + DexScreener + GeckoTerminal → a 0–100 AI score, an S–F grade and one plain sentence.</p>
+            <p class="hint">RugCheck + DexScreener + GeckoTerminal → a 0–100 AI score, an S–F grade and one plain sentence. The bubblemap and the dev radar below read the same CA.</p>
             <form class="scan-form" id="scanForm" autocomplete="off">
               <input id="scanInput" type="text" spellcheck="false" placeholder="Paste a Solana contract address" aria-label="Solana contract address">
               <button class="btn btn-primary btn-sm" type="submit">Scan</button>
@@ -1751,12 +1866,13 @@
         </div>
 
         <div class="panel reveal" id="radarPanel">
+          <span id="race" class="anchor" aria-hidden="true"></span>
           <p class="k"><span class="dot"></span>Live Solana Hot Pool Radar</p>
           <h3>Where the volume is, right now</h3>
-          <p class="hint">Two views, same free feeds: the top Solana pools by 24h volume, and the pump.fun curves at 80–95% bonded — minutes before graduation. Tap Scan to push any of them into the AI scanner.</p>
+          <p class="hint">Two views, same free feeds: the top Solana pools by 24h volume, and the pump.fun curves at 80–95% bonded — minutes before graduation, drawn as a live race from the 80% gate to GRADUATE!. Tap any coin to push it into the AI scanner and the bubblemap.</p>
           <div class="radar-tabs" role="tablist" aria-label="Radar view">
             <button type="button" role="tab" id="radarTabHot" aria-selected="true" aria-controls="radarOut">🔥 Hot Pools</button>
-            <button type="button" role="tab" id="radarTabGrad" aria-selected="false" aria-controls="radarOut">⚡ Graduating Soon (80–95%)</button>
+            <button type="button" role="tab" id="radarTabGrad" aria-selected="false" aria-controls="radarOut">🏁 Graduating Race (80–95%)</button>
           </div>
           <div class="radar-out" id="radarOut" role="tabpanel" aria-live="polite"><p class="radar-msg">Reading the free pool feeds…</p></div>
           <div class="radar-actions">
@@ -1816,6 +1932,14 @@
       </div>
 
       <div class="live-grid live-grid-lower">
+        <div class="panel panel-wide reveal" id="bubblePanel">
+          <p class="k"><span class="dot"></span>🕸️ Mini Bubblemap — Holder Cluster &amp; Funding Graph</p>
+          <h3>Who is holding with whom</h3>
+          <p class="hint">RugCheck's top holders (the pool stripped out) plus its insider graph, and a small public-RPC read of who funded the wallets the graph misses. Wallets that share a stem get the same colour and one line. Anything the free feeds will not tell us stays labelled — never filled in.</p>
+          <div class="bm-body" id="bubbleOut" aria-live="polite"><p class="bm-status">Waiting for the scanner — the map follows the CA you scan above.</p></div>
+          <p class="scan-msg" id="bubbleMsg">RugCheck insider graph + public RPC · read-only, nothing stored</p>
+        </div>
+
         <div class="panel raid-panel reveal">
           <p class="k"><span class="dot"></span>AI Raid Ment Generator</p>
           <h3>Give it a topic. Post the reply.</h3>
@@ -1829,6 +1953,14 @@
             <a class="btn btn-ghost btn-sm" id="raidPost" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">🐦 Post line 1 on X</a>
             <a class="btn btn-ghost btn-sm" id="raidImg" href="autocat_meme_01.png" target="_blank" rel="noopener noreferrer">🖼 Cat image</a>
           </div>
+        </div>
+
+        <div class="panel reveal" id="devPanel">
+          <p class="k"><span class="dot"></span>🕵️ Dev History &amp; Rug Radar</p>
+          <h3>Has this dev shipped before?</h3>
+          <p class="hint">The creator wallet behind the CA — SOL balance, last on-chain move, and every other mint RugCheck ties to it. A serial launcher reads SERIAL DEPLOYER; a creator we could not read says so instead of looking clean.</p>
+          <div class="dev-body" id="devOut" aria-live="polite"><p class="bm-status">Waiting for the scanner — the dev radar follows the CA you scan above.</p></div>
+          <p class="scan-msg" id="devMsg">RugCheck creatorTokens + public RPC · read-only, nothing signed</p>
         </div>
       </div>
 
@@ -4364,6 +4496,530 @@ window.AutoCatGraduating = (function () {
 
 <script>
 /* =====================================================================
+   Live 4.0 — Mini bubblemap, dev history radar and the graduation race.
+
+   1) AutoCatBubble turns the RugCheck report the scanner already holds into
+      a promise-free SVG bubble graph: top holders (pool wallets stripped),
+      RugCheck's insider graph as the edges, and a small public-RPC funder
+      read for the wallets the graph does not cover. A wallet we could not
+      place stays a loose grey node — the map never invents a stem.
+
+   2) AutoCatDev reads the creator wallet: RugCheck's creatorTokens (every
+      other mint tied to the same dev) plus getBalance / getSignaturesForAddress.
+      The badge is a rule over those reads, and an unread creator says so.
+
+   3) AutoCatRace draws the pump.fun curve as a 0–100 track with the 80 gate,
+      the 95 final flag and the GRADUATE! line.
+
+   Pure: JSON in, numbers/strings out — unit-tested without a browser.
+   ===================================================================== */
+window.AutoCatBubble = (function () {
+  "use strict";
+
+  var PALETTE = ["#14F195", "#9945FF", "#FFD66E", "#5AC8FA", "#FF7B7B", "#A8F0C8", "#C9A8FF", "#FFA24D"];
+  var R_HUB = 92, R_LEAF = 152, R_TOKEN = 27, RING = 226;
+  var BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+  function num(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function r1(n) { return Math.round(n * 10) / 10; }
+  function short(a) { var s = String(a || ""); return s.length > 12 ? s.slice(0, 4) + "…" + s.slice(-4) : s; }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function radiusFor(pct) { return r1(clamp(4.5 + Math.sqrt(Math.max(0, pct)) * 2.4, 5, 18)); }
+  /* Tiny bags are the norm after the pool is stripped, so the label keeps
+     enough decimals to say what the wallet really holds. */
+  function pctLabel(p) {
+    var n = num(p);
+    if (n === null || n <= 0) return "0%";
+    if (n >= 1) return n.toFixed(1) + "%";
+    if (n >= 0.1) return n.toFixed(2) + "%";
+    if (n >= 0.01) return n.toFixed(3) + "%";
+    return "<0.01%";
+  }
+
+  /* Same exclusion the X-ray uses: the bonding curve and AMM vaults sit in
+     topHolders holding most of the supply, so they never become bubbles. */
+  var POOL_RE = /amm|bonding|liquidity|pool|vault|market|curve/i;
+  function isPool(h, markets, known) {
+    if (!h) return false;
+    var addr = h.address, owner = h.owner || h.address || "";
+    if (!addr && !owner) return false;
+    if (markets[owner] || markets[addr]) return true;
+    var k = known[owner] || known[addr];
+    return !!k && POOL_RE.test(String(k.type || "") + " " + String(k.name || ""));
+  }
+
+  /* Top holders, pool wallets excluded. */
+  function holdersOf(report, max) {
+    if (!report) return [];
+    var list = Array.isArray(report.topHolders) ? report.topHolders : [];
+    var markets = {}, known = report.knownAccounts || {};
+    ((report.markets) || []).forEach(function (m) { if (m && m.pubkey) markets[m.pubkey] = 1; });
+    var out = [];
+    for (var i = 0; i < list.length && out.length < (max || 12); i += 1) {
+      var h = list[i] || {};
+      if (isPool(h, markets, known)) continue;
+      var wallet = String(h.owner || h.address || "");
+      if (!BASE58.test(wallet)) continue;
+      if (out.some(function (x) { return x.wallet === wallet; })) continue;
+      out.push({ wallet: wallet, pct: num(h.pct) || 0, insider: !!h.insider });
+    }
+    return out;
+  }
+
+  function shareOf(holders, wallets) {
+    var want = {};
+    wallets.forEach(function (w) { want[w] = 1; });
+    var s = 0;
+    holders.forEach(function (h) { if (want[h.wallet]) s += h.pct; });
+    return Math.round(s * 100) / 100;
+  }
+
+  /* report + {graph, funders, symbol} → nodes/links/clusters laid out in a
+     fixed 460×460 box centred on (0,0). Deterministic: the same reads always
+     draw the same map. */
+  function model(report, opts) {
+    opts = opts || {};
+    var holders = holdersOf(report, opts.maxHolders || 12);
+    var nets = Array.isArray(opts.graph) ? opts.graph : [];
+    var clusters = [], byWallet = {};
+
+    nets.forEach(function (n) {
+      if (!n || !Array.isArray(n.nodes) || !n.nodes.length) return;
+      var ids = {};
+      n.nodes.forEach(function (nd) { if (nd && nd.id) ids[String(nd.id)] = 1; });
+      var members = [];
+      holders.forEach(function (h) { if (ids[h.wallet] && !byWallet[h.wallet]) members.push(h.wallet); });
+      if (!members.length) return;
+      var kind = n.network_type === "trade" ? "trade" : "transfer";
+      var c = {
+        id: "net" + (clusters.length + 1),
+        via: "graph",
+        kind: kind,
+        label: kind + " network " + (clusters.length + 1),
+        size: num(n.activeAccounts) || num(n.size) || n.nodes.length,
+        color: PALETTE[clusters.length % PALETTE.length],
+        members: members,
+        share: shareOf(holders, members)
+      };
+      members.forEach(function (w) { byWallet[w] = c; });
+      clusters.push(c);
+    });
+
+    /* Funder stems: only for holders the insider graph did not already cover. */
+    var funders = opts.funders || {};
+    var groups = {}, order = [];
+    holders.forEach(function (h) {
+      if (byWallet[h.wallet]) return;
+      var f = String(funders[h.wallet] || "");
+      if (!BASE58.test(f) || f === h.wallet) return;
+      if (!groups[f]) { groups[f] = []; order.push(f); }
+      groups[f].push(h.wallet);
+    });
+    order.forEach(function (f) {
+      var c = {
+        id: "fund" + (clusters.length + 1),
+        via: "funder",
+        kind: "funder",
+        addr: f,
+        label: "funded by " + short(f),
+        size: groups[f].length,
+        color: PALETTE[clusters.length % PALETTE.length],
+        members: groups[f].slice(),
+        share: shareOf(holders, groups[f])
+      };
+      groups[f].forEach(function (w) { byWallet[w] = c; });
+      clusters.push(c);
+    });
+
+    /* The graph endpoint can be empty while the report still counts insider
+       networks. Those are drawn as size-only hubs, labelled as such — never
+       as if their members were known. */
+    if (!clusters.length) {
+      (Array.isArray(report && report.insiderNetworks) ? report.insiderNetworks : []).forEach(function (n) {
+        var size = num(n && (n.activeAccounts || n.size)) || 0;
+        if (!size) return;
+        var gk = n && n.type === "trade" ? "trade" : "transfer";
+        clusters.push({
+          id: "net" + (clusters.length + 1),
+          via: "size",
+          kind: gk,
+          label: gk + " network " + (clusters.length + 1),
+          size: size,
+          color: PALETTE[clusters.length % PALETTE.length],
+          members: [],
+          share: 0,
+          ghost: true
+        });
+      });
+    }
+
+    var loose = holders.filter(function (h) { return !byWallet[h.wallet]; });
+    var groupsN = clusters.length + (loose.length ? 1 : 0);
+    var sector = (Math.PI * 2) / Math.max(groupsN, 1);
+    var start = -Math.PI / 2;
+    var nodes = [{ id: "token", kind: "token", label: String(opts.symbol || "TOKEN"), x: 0, y: 0, r: R_TOKEN, color: "#9945FF" }];
+    var links = [];
+
+    clusters.forEach(function (c, i) {
+      var a = start + sector * (i + 0.5);
+      var n = c.members.length;
+      var step = n > 1 ? Math.min(0.30, (sector * 0.66) / (n - 1)) : 0;
+      nodes.push({
+        id: c.id, kind: "hub", label: c.via === "funder" ? "funder" : "net " + (i + 1),
+        x: r1(Math.cos(a) * R_HUB), y: r1(Math.sin(a) * R_HUB), r: 11, color: c.color, cluster: c.id
+      });
+      links.push({ source: "token", target: c.id, kind: "stem", color: c.color });
+      c.members.forEach(function (w, j) {
+        var h = holders.filter(function (x) { return x.wallet === w; })[0];
+        var ang = a + (n > 1 ? (j - (n - 1) / 2) * step : 0);
+        var id = "h:" + w;
+        nodes.push({
+          id: id, wallet: w, kind: "holder", label: pctLabel(h ? h.pct : 0),
+          x: r1(Math.cos(ang) * R_LEAF), y: r1(Math.sin(ang) * R_LEAF), r: radiusFor(h ? h.pct : 0),
+          color: c.color, cluster: c.id, pct: h ? h.pct : 0, insider: !!(h && h.insider)
+        });
+        links.push({ source: c.id, target: id, kind: c.via, color: c.color });
+      });
+    });
+
+    if (loose.length) {
+      var a0 = start + sector * (clusters.length + 0.5);
+      var step2 = loose.length > 1 ? Math.min(0.34, (sector * 0.78) / (loose.length - 1)) : 0;
+      loose.forEach(function (h, j) {
+        var ang = a0 + (loose.length > 1 ? (j - (loose.length - 1) / 2) * step2 : 0);
+        var rad = j % 2 ? R_LEAF - 30 : R_LEAF;
+        nodes.push({
+          id: "h:" + h.wallet, wallet: h.wallet, kind: "holder", label: pctLabel(h.pct),
+          x: r1(Math.cos(ang) * rad), y: r1(Math.sin(ang) * rad), r: radiusFor(h.pct),
+          color: "#6f6a86", cluster: null, pct: h.pct, insider: h.insider
+        });
+      });
+    }
+
+    var linked = holders.length - loose.length;
+    return {
+      nodes: nodes,
+      links: links,
+      clusters: clusters,
+      box: { min: -RING, size: RING * 2 },
+      stats: {
+        holders: holders.length,
+        linked: linked,
+        loose: loose.length,
+        clusters: clusters.length,
+        ghosts: clusters.filter(function (c) { return c.ghost; }).length,
+        networks: nets.length,
+        funderLinks: holders.filter(function (h) { return byWallet[h.wallet] && byWallet[h.wallet].via === "funder"; }).length,
+        shareLinked: r1(holders.reduce(function (s, h) { return s + (byWallet[h.wallet] ? h.pct : 0); }, 0))
+      }
+    };
+  }
+
+  function nodeTitle(n) {
+    if (n.kind === "token") return n.label + " — the token";
+    if (n.kind === "hub") return n.label;
+    return n.wallet + " · " + pctLabel(n.pct) + (n.cluster ? " · " + n.cluster : " · no shared stem found");
+  }
+
+  function svg(m) {
+    if (!m || !m.nodes || m.nodes.length < 2) return "";
+    var at = {};
+    m.nodes.forEach(function (n) { at[n.id] = n; });
+    var out = ['<svg class="bm-svg" viewBox="' + m.box.min + ' ' + m.box.min + ' ' + m.box.size + ' ' + m.box.size + '" role="img" aria-label="Holder cluster and funding map">'];
+    m.links.forEach(function (l) {
+      var a = at[l.source], b = at[l.target];
+      if (!a || !b) return;
+      out.push('<line class="bm-link" data-bm-link="' + esc(l.kind) + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + l.color + '" stroke-width="' + (l.kind === "stem" ? "0.9" : "1.4") + '"/>');
+    });
+    m.nodes.forEach(function (n) {
+      var cls = "bm-node" + (n.kind === "token" ? " bm-token" : "") + (n.kind === "hub" ? " bm-hub" : "");
+      var ty = n.y + n.r + (n.kind === "token" ? 12 : 8);
+      out.push('<g class="' + cls + '" data-bm="' + esc(n.wallet || n.id) + '" data-bm-kind="' + n.kind + '"' +
+        (n.cluster ? ' data-bm-cluster="' + esc(n.cluster) + '"' : "") +
+        (n.pct !== undefined ? ' data-bm-pct="' + n.pct + '"' : "") + '>' +
+        '<title>' + esc(nodeTitle(n)) + '</title>' +
+        '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + n.r + '" fill="' + n.color + '" fill-opacity="' + (n.kind === "hub" ? "0.92" : "0.82") + '"/>' +
+        '<text x="' + n.x + '" y="' + r1(ty) + '" text-anchor="middle">' + esc(n.label) + '</text>' +
+      '</g>');
+    });
+    out.push('</svg>');
+    return out.join("");
+  }
+
+  function legend(m) {
+    if (!m) return "";
+    function keysHtml(c) {
+      return '<span class="bm-key"><i style="background:' + c.color + '"></i><b>' + esc(c.label) + '</b> · ' +
+        (c.ghost
+          ? c.size + ' wallets · members not exposed'
+          : c.members.length + ' wallet' + (c.members.length === 1 ? "" : "s") + ' · ' + pctLabel(c.share)) +
+        '</span>';
+    }
+    var keys = m.clusters.map(keysHtml);
+    if (m.stats.loose) {
+      keys.push('<span class="bm-key"><i style="background:#6f6a86"></i><b>no shared stem</b> · ' + m.stats.loose + ' wallet' + (m.stats.loose === 1 ? "" : "s") + '</span>');
+    }
+    if (!keys.length) {
+      keys.push('<span class="bm-key"><i style="background:#6f6a86"></i><b>no cluster found</b> · every wallet stands alone</span>');
+    }
+    return '<div class="bm-legend">' + keys.join("") + '</div>';
+  }
+
+  function html(m, opts) {
+    opts = opts || {};
+    if (!m || !m.stats.holders) {
+      return '<p class="bm-status">' + esc(opts.empty || "No holder detail on the free feed for this CA — the map stays empty rather than guessed.") + '</p>';
+    }
+    return '<div class="bm-wrap">' + svg(m) + '</div>' +
+      '<div class="bm-side">' + legend(m) +
+        '<p class="bm-detail" data-bm-detail>Tap a bubble to see the wallet behind it.</p>' +
+        (opts.status ? '<p class="bm-status" data-bm-status>' + esc(opts.status) + '</p>' : "") +
+      '</div>';
+  }
+
+  return { model: model, svg: svg, html: html, legend: legend, holdersOf: holdersOf, isPool: isPool, radiusFor: radiusFor, pctLabel: pctLabel, short: short };
+})();
+
+window.AutoCatDev = (function () {
+  "use strict";
+
+  function num(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function short(a) { var s = String(a || ""); return s.length > 14 ? s.slice(0, 6) + "…" + s.slice(-4) : s; }
+  function usdShort(v) {
+    var n = num(v);
+    if (n === null || n <= 0) return "—";
+    if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return "$" + (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K";
+    return "$" + Math.round(n);
+  }
+  function ago(ms) {
+    var n = num(ms);
+    if (n === null) return null;
+    var s = Math.max(0, (Date.now() - n) / 1000);
+    if (s < 60) return Math.round(s) + "s ago";
+    if (s < 3600) return Math.round(s / 60) + "m ago";
+    if (s < 86400) return Math.round(s / 3600) + "h ago";
+    return Math.round(s / 86400) + "d ago";
+  }
+  function solText(v) {
+    var n = num(v);
+    if (n === null) return "—";
+    if (n >= 100) return Math.round(n).toLocaleString("en-US") + " SOL";
+    if (n >= 1) return n.toFixed(2) + " SOL";
+    return n.toPrecision(2) + " SOL";
+  }
+  function holdText(v) {
+    var n = num(v);
+    if (n === null) return "—";
+    if (n === 0) return "0%";
+    if (n < 0.1) return "<0.1%";
+    return n.toFixed(1) + "%";
+  }
+
+  /* report: the RugCheck report the scanner already holds.
+     chain:  {balanceSol, sigs:[{blockTime, err}], error} from public RPC.
+
+     Badge rules, in order:
+       no report            → CREATOR UNREAD (nothing is known, not clean)
+       ≥ 2 other mints      → SERIAL DEPLOYER
+       exactly 1 other mint → REPEAT LAUNCH
+       0 mints, 0% held     → CLEAN
+       otherwise            → SINGLE LAUNCH */
+  function analyze(report, chain, opts) {
+    opts = opts || {};
+    chain = chain || {};
+    var creator = String((report && report.creator) || opts.creator || "");
+    var prior = Array.isArray(report && report.creatorTokens) ? report.creatorTokens.slice() : [];
+    prior = prior.filter(function (t) { return t && t.mint; })
+      .sort(function (a, b) { return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); })
+      .map(function (t) {
+        var mc = num(t.marketCap);
+        return { mint: String(t.mint), mcap: mc, createdAt: t.createdAt || null, dead: mc === null || mc < 5000 };
+      });
+    var dead = prior.filter(function (t) { return t.dead; }).length;
+    var supply = num(report && report.token && report.token.supply);
+    var cBal = num(report && report.creatorBalance);
+    var holdingPct = supply && cBal !== null ? Math.round((cBal / supply) * 1000) / 10 : null;
+    if (holdingPct !== null && (holdingPct < 0 || holdingPct > 100)) holdingPct = null;
+    var launcher = String((report && report.deployPlatform) || "");
+    if (!launcher || launcher === "unknown") launcher = "";
+
+    var sigs = Array.isArray(chain.sigs) ? chain.sigs : [];
+    var now = Date.now();
+    var tx24 = 0, errs = 0, lastMove = null;
+    sigs.forEach(function (s) {
+      if (!s) return;
+      if (num(s.blockTime) !== null) {
+        var ms = num(s.blockTime) * 1000;
+        if (lastMove === null || ms > lastMove) lastMove = ms;
+        if (now - ms <= 86400000) tx24 += 1;
+      }
+      if (s.err) errs += 1;
+    });
+
+    var badge, why = [];
+    if (!report) {
+      badge = { key: "UNREAD", label: "CREATOR UNREAD", cls: "dev-none" };
+      why.push("RugCheck did not answer for this CA, so the creator's launch history is unknown — not clean.");
+    } else if (!creator) {
+      badge = { key: "UNREAD", label: "CREATOR UNREAD", cls: "dev-none" };
+      why.push("RugCheck returned no creator for this CA, so its launch history is unknown — not clean.");
+    } else if (prior.length >= 2) {
+      badge = { key: "SERIAL", label: "SERIAL DEPLOYER", cls: "dev-serial" };
+      why.push(prior.length + " other mints are tied to this creator" + (dead ? " and " + dead + " of them sit under $5K mcap" : "") + ".");
+    } else if (prior.length === 1) {
+      badge = { key: "REPEAT", label: "REPEAT LAUNCH", cls: "dev-repeat" };
+      why.push("One other mint is tied to this creator" + (dead ? " and it sits under $5K mcap" : "") + ".");
+    } else if (holdingPct !== null && holdingPct === 0 && !launcher) {
+      badge = { key: "CLEAN", label: "CLEAN", cls: "dev-clean" };
+      why.push("No other mint is tied to this creator and the dev holds none of the supply.");
+    } else {
+      badge = { key: "SINGLE", label: "SINGLE LAUNCH", cls: "dev-single" };
+      why.push(prior.length ? "" : "RugCheck ties no other mint to this creator — this looks like a first launch.");
+    }
+    if (holdingPct !== null && holdingPct > 0) why.push("The dev still holds " + holdText(holdingPct) + " of the supply.");
+    if (launcher) why.push("Launched through an automated tool (" + launcher + ").");
+    if (chain.error) why.push(chain.error + " — creator balance unread.");
+
+    return {
+      creator: creator || null,
+      creatorShort: creator ? short(creator) : "—",
+      creatorTokens: prior,
+      priorCount: prior.length,
+      deadCount: dead,
+      holdingPct: holdingPct,
+      balanceSol: num(chain.balanceSol),
+      lastMove: lastMove,
+      tx24: tx24,
+      errs: errs,
+      sigs: sigs.length,
+      launcher: launcher,
+      badge: badge,
+      why: why.filter(Boolean).join(" "),
+      error: chain.error || null
+    };
+  }
+
+  function html(d, ctx) {
+    ctx = ctx || {};
+    if (!d) return '<p class="bm-status">No creator on the free feed for this CA.</p>';
+    var priors = d.creatorTokens.slice(0, 4).map(function (t) {
+      var when = t.createdAt ? String(t.createdAt).slice(0, 10) : "";
+      return '<li><b>' + esc(short(t.mint)) + '</b><span>' + esc(usdShort(t.mcap)) + ' mcap</span><em>' + esc(when) + '</em></li>';
+    }).join("");
+    var more = d.priorCount > 4 ? '<p class="dev-why">+' + (d.priorCount - 4) + ' more mints on RugCheck</p>' : "";
+    return '<div class="dev-top">' +
+        '<span class="dev-badge ' + d.badge.cls + '" data-dev-badge>' + esc(d.badge.label) + '</span>' +
+        '<span class="scan-sub">creator <b>' + esc(d.creatorShort) + '</b></span>' +
+      '</div>' +
+      '<div class="dev-grid">' +
+        '<div><span>Dev SOL</span><b data-dev-sol>' + esc(solText(d.balanceSol)) + '</b><em>' + (d.error ? esc(d.error) : "public RPC") + '</em></div>' +
+        '<div><span>Dev holding</span><b data-dev-hold>' + holdText(d.holdingPct) + '</b><em>creatorBalance ÷ supply</em></div>' +
+        '<div><span>Prior launches</span><b data-dev-prior>' + d.priorCount + '</b><em>RugCheck creatorTokens</em></div>' +
+        '<div><span>Last move</span><b data-dev-move>' + (d.lastMove ? esc(ago(d.lastMove)) : "—") + '</b><em>' + (d.sigs ? d.sigs + " sigs · " + d.tx24 + " in 24h" : "RPC unread") + '</em></div>' +
+      '</div>' +
+      (priors ? '<ul class="dev-priors" data-dev-priors>' + priors + '</ul>' : "") +
+      more +
+      '<p class="dev-why" data-dev-why>' + esc(d.why) + '</p>' +
+      '<div class="dev-cta">' +
+        (d.creator ? '<a href="https://solscan.io/account/' + esc(d.creator) + '" target="_blank" rel="noopener noreferrer">Solscan the dev</a>' : "") +
+        (ctx.ca ? '<a href="https://rugcheck.xyz/tokens/' + esc(ctx.ca) + '" target="_blank" rel="noopener noreferrer">Full RugCheck</a>' : "") +
+      '</div>';
+  }
+
+  return { analyze: analyze, html: html, solText: solText, short: short };
+})();
+
+window.AutoCatRace = (function () {
+  "use strict";
+  var GATE = 80, FINAL = 95;
+
+  function num(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function usd(v) {
+    var n = num(v);
+    if (n === null || n <= 0) return "—";
+    if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+    if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+    return "$" + n.toPrecision(3);
+  }
+
+  /** Where a copy of the curve stands: 80 gate, 95 final flag, 100 graduate. */
+  function status(p) {
+    var n = clamp(num(p) || 0, 0, 100);
+    if (n >= 100) return { key: "DONE", label: "GRADUATED", cls: "rc-done", toGo: 0 };
+    if (n >= FINAL) return { key: "GO", label: "GRADUATE!", cls: "rc-go", toGo: 0 };
+    if (n >= 90) return { key: "FINAL", label: "FINAL 5%", cls: "rc-final", toGo: Math.round((100 - n) * 10) / 10 };
+    if (n >= GATE) return { key: "WINDOW", label: "IN THE WINDOW", cls: "rc-window", toGo: 0 };
+    return { key: "NEXT", label: "APPROACHING", cls: "rc-next", toGo: Math.round((GATE - n) * 10) / 10 };
+  }
+
+  function rowHtml(r, i) {
+    var p = clamp(num(r && r.progress) || 0, 0, 100);
+    var w = p.toFixed(1);
+    var st = status(p);
+    var sym = esc(r && r.symbol);
+    var mint = esc(r && r.mint);
+    var tail = p >= 100 ? "graduated"
+      : p < GATE ? (GATE - p).toFixed(1) + "% to the gate"
+      : (100 - p).toFixed(1) + "% to graduate";
+    return '<div class="radar-row race-row" data-scan="' + mint + '" data-race-mint="' + mint + '" role="button" tabindex="0" aria-label="Scan $' + sym + ', ' + w + '% bonded">' +
+      '<div class="race-head">' +
+        '<span class="radar-rank">' + (i + 1) + '</span>' +
+        '<span class="radar-sym"><b>$' + sym + '</b><span>MC ' + usd(r && r.mcap) + ' · 24h ' + usd(r && r.vol24) + '</span></span>' +
+        '<span class="race-pct" data-race-pct>' + w + '%</span>' +
+        '<span class="race-chip ' + st.cls + '" data-race-chip>' + st.label + '</span>' +
+      '</div>' +
+      '<div class="race-track" aria-hidden="true">' +
+        '<span class="race-zone"></span>' +
+        '<i class="race-fill" style="width:' + w + '%"></i>' +
+        '<span class="race-runner" style="left:' + w + '%">🏎️</span>' +
+        '<span class="race-mark" style="left:' + GATE + '%"></span>' +
+        '<span class="race-mark is-final" style="left:' + FINAL + '%"></span>' +
+        '<span class="race-mark is-goal" style="left:100%"></span>' +
+      '</div>' +
+      '<div class="race-scale" aria-hidden="true">' +
+        '<span style="left:' + GATE + '%">' + GATE + '</span>' +
+        '<span style="left:' + FINAL + '%">' + FINAL + '</span>' +
+        '<span class="is-goal" style="left:100%">100</span>' +
+      '</div>' +
+      '<div class="race-meta"><span>' + (r && r.band ? "bonded" : "next in line") + '</span><span>· ' + tail + '</span>' +
+        '<button type="button" class="radar-scan" data-scan="' + mint + '">Scan</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  return { rowHtml: rowHtml, status: status, GATE: GATE, FINAL: FINAL };
+})();
+</script>
+
+<script>
+/* =====================================================================
    Live AI widgets — 3-sec RugCheck scanner, Fear & Greed, raid generator.
    All free public APIs, called straight from the browser. No dependencies.
    ===================================================================== */
@@ -4580,6 +5236,10 @@ window.AutoCatGraduating = (function () {
     paintSignalAccuracy();
     reportSiteSignal(ca);
 
+    // Bubblemap and dev radar follow every scan (they report their own failures).
+    refreshBubble(ca, report).catch(function () { /* the panel prints its own state */ });
+    refreshDev(ca, report).catch(function () { /* the panel prints its own state */ });
+
     lastScan = {
       ca: ca, symbol: sym, xray: xray, whale: whale, priceUsd: priceUsd, liquidity: liq,
       pool: (dp && dp.pairAddress) || (report && report.markets && report.markets[0] && report.markets[0].pubkey) || null
@@ -4671,6 +5331,189 @@ window.AutoCatGraduating = (function () {
       var chips = scanOut.querySelectorAll("[data-exit-amt]");
       for (var i = 0; i < chips.length; i += 1) chips[i].classList.remove("is-on");
     });
+  }
+
+  /* ---------------- 🕸️ bubblemap + 🕵️ dev radar ----------------
+     Both read the report already in hand. The map adds RugCheck's insider
+     graph (nodes + links) and a small public-RPC funder read for the wallets
+     the graph misses; the dev radar adds getBalance + recent signatures.
+     Neither invents a stem or a balance: a failed read prints its own reason. */
+  var bubbleOut = document.getElementById("bubbleOut");
+  var bubbleMsg = document.getElementById("bubbleMsg");
+  var devOut = document.getElementById("devOut");
+  var devMsg = document.getElementById("devMsg");
+  var bubbleToken = 0;
+  var devToken = 0;
+
+  function pNum(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function pClock() {
+    return new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  }
+  async function readJson(url, ms) {
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 8000);
+    try {
+      var res = await fetch(url, { headers: { accept: "application/json" }, signal: ctl ? ctl.signal : undefined });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function shortAddr(a) { return String(a || "").length > 12 ? a.slice(0, 4) + "…" + a.slice(-4) : String(a || ""); }
+
+  /** The wallet's first fee payer = who funded it. Bounded, never throws. */
+  async function findFunder(wallet) {
+    try {
+      var rows = await window.AutoCatChain.call("getSignaturesForAddress", [wallet, { limit: 1000 }], 8000);
+      if (!Array.isArray(rows) || !rows.length || rows.length >= 1000) return null;
+      var first = rows[rows.length - 1];
+      var tx = await window.AutoCatChain.call("getTransaction",
+        [first.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 2, commitment: "confirmed" }], 8000);
+      var keys = tx && tx.transaction && tx.transaction.message && tx.transaction.message.accountKeys;
+      if (!keys || !keys.length) return null;
+      var payer = keys[0] && (keys[0].pubkey || keys[0]);
+      if (!payer || payer === wallet) return null;
+      return String(payer);
+    } catch (e) { return null; }
+  }
+
+  function bubbleStatus(m, graph, graphErr, probe) {
+    var bits = [];
+    if (m && m.stats.ghosts) {
+      bits.push("RugCheck counts " + m.stats.ghosts + " insider network" + (m.stats.ghosts === 1 ? "" : "s") +
+        " but the graph returned no members — size-only hubs drawn");
+    } else if (m && m.stats.clusters) {
+      bits.push("RugCheck insider graph: " + m.stats.clusters + " stem" + (m.stats.clusters === 1 ? "" : "s") +
+        " on " + m.stats.linked + " of " + m.stats.holders + " top holders");
+    } else {
+      bits.push(graphErr ? graphErr + " — no stem drawn" : "RugCheck finds no insider network on this CA");
+    }
+    if (probe && probe.tried) {
+      bits.push("public RPC funder read " + probe.ok + "/" + probe.tried + (probe.limit ? " · the rest had too much history or were rate-limited" : ""));
+    } else if (m && m.stats.loose) {
+      bits.push("funder read skipped — " + m.stats.loose + " wallet" + (m.stats.loose === 1 ? " stays" : "s stay") + " unplaced");
+    }
+    bits.push("pool wallets excluded");
+    return bits.join(" · ");
+  }
+
+  async function refreshBubble(ca, report) {
+    if (!bubbleOut || !window.AutoCatBubble) return;
+    var token = ++bubbleToken;
+    var B = window.AutoCatBubble;
+    var sym = (report && report.tokenMeta && (report.tokenMeta.symbol || report.tokenMeta.name)) || shortCa(ca);
+    bubbleOut.innerHTML = '<p class="bm-status">Reading RugCheck\'s insider graph for $' + esc(sym) + '…</p>';
+
+    var graph = null, graphErr = "";
+    try {
+      var g = await readJson("https://api.rugcheck.xyz/v1/tokens/" + ca + "/insiders/graph", 9000);
+      if (Array.isArray(g)) graph = g;
+      else graphErr = "the insider graph returned no list";
+    } catch (e) {
+      graphErr = "RugCheck insider graph did not answer";
+    }
+    if (token !== bubbleToken) return;
+
+    var base = B.model(report, { symbol: sym, graph: graph || [] });
+    var funders = {}, probe = { tried: 0, ok: 0, limit: 0 };
+    var t0 = Date.now();
+    var loose = base ? base.nodes.filter(function (n) { return n.kind === "holder" && !n.cluster; }).slice(0, 3) : [];
+    if (loose.length && window.AutoCatChain) {
+      for (var i = 0; i < loose.length; i += 2) {
+        var batch = loose.slice(i, i + 2);
+        var got = await Promise.all(batch.map(function (n) { return findFunder(n.wallet); }));
+        if (token !== bubbleToken) return;
+        got.forEach(function (f, j) {
+          if (f) { probe.ok += 1; funders[batch[j].wallet] = f; } else { probe.limit += 1; }
+        });
+        probe.tried += batch.length;
+        if (Date.now() - t0 > 6500) break;
+      }
+    }
+
+    var m = B.model(report, { symbol: sym, graph: graph || [], funders: funders });
+    bubbleOut.innerHTML = B.html(m, {
+      status: bubbleStatus(m, graph, graphErr, probe),
+      empty: "RugCheck did not answer for this CA, so holder clusters are unknown — not zero. The bot runs the same read server-side."
+    });
+    bindBubble();
+    if (bubbleMsg) {
+      bubbleMsg.textContent = (m && m.stats.holders
+        ? m.stats.holders + " top holders mapped · " + (m.stats.clusters || 0) + " shared stem" + (m.stats.clusters === 1 ? "" : "s")
+        : "no holder detail for this CA") + " · " + pClock() + " · read-only";
+    }
+  }
+
+  function bindBubble() {
+    var svgEl = bubbleOut && bubbleOut.querySelector(".bm-svg");
+    if (!svgEl || svgEl.getAttribute("data-bound")) return;
+    svgEl.setAttribute("data-bound", "1");
+    svgEl.addEventListener("click", function (e) {
+      var g = e.target && e.target.closest ? e.target.closest("[data-bm]") : null;
+      if (!g) return;
+      var kind = g.getAttribute("data-bm-kind");
+      var wallet = g.getAttribute("data-bm");
+      var cluster = g.getAttribute("data-bm-cluster");
+      var nodes = svgEl.querySelectorAll("[data-bm]");
+      for (var i = 0; i < nodes.length; i += 1) {
+        var n = nodes[i];
+        var same = cluster ? n.getAttribute("data-bm-cluster") === cluster : n === g;
+        n.classList.toggle("is-on", n === g);
+        n.classList.toggle("is-dim", !!cluster && !same);
+      }
+      var detail = bubbleOut.querySelector("[data-bm-detail]");
+      if (!detail) return;
+      if (kind === "token") {
+        detail.innerHTML = "The token itself — every bubble around it is one of its top holders.";
+        return;
+      }
+      if (kind === "hub") {
+        detail.innerHTML = "A hub: " + (wallet.indexOf("fund") === 0 ? "a shared funder" : "one RugCheck insider network") + ". Its coloured bubbles are the top holders that sit in it.";
+        return;
+      }
+      var pct = g.getAttribute("data-bm-pct");
+      detail.innerHTML = "<b>" + esc(wallet) + "</b> · " + esc(pct) + "% · " +
+        (cluster ? esc(cluster) : "no shared stem found") +
+        ' · <a href="https://solscan.io/account/' + esc(wallet) + '" target="_blank" rel="noopener noreferrer">Solscan</a>';
+    });
+  }
+
+  async function refreshDev(ca, report) {
+    if (!devOut || !window.AutoCatDev) return;
+    var token = ++devToken;
+    var D = window.AutoCatDev;
+    var creator = report && report.creator ? String(report.creator) : "";
+    if (!creator) {
+      devOut.innerHTML = D.html(D.analyze(report, {}), { ca: ca });
+      if (devMsg) devMsg.textContent = "No creator on the free feed for this CA";
+      return;
+    }
+    devOut.innerHTML = '<p class="bm-status">Reading the dev wallet ' + esc(shortAddr(creator)) + ' on the public RPC…</p>';
+    var chain = { error: "" };
+    if (window.AutoCatChain) {
+      try {
+        var res = await Promise.all([
+          window.AutoCatChain.call("getBalance", [creator], 8000),
+          window.AutoCatChain.call("getSignaturesForAddress", [creator, { limit: 25 }], 8000)
+        ]);
+        chain.balanceSol = res[0] && pNum(res[0].value) !== null ? res[0].value / 1e9 : null;
+        chain.sigs = Array.isArray(res[1]) ? res[1] : [];
+      } catch (e) {
+        chain.error = e && e.kind === "network" ? "public RPC blocked in this browser" : "RPC rate-limited";
+      }
+    } else {
+      chain.error = "RPC module missing";
+    }
+    if (token !== devToken) return;
+    var d = D.analyze(report, chain, { creator: creator });
+    devOut.innerHTML = D.html(d, { ca: ca });
+    if (devMsg) devMsg.textContent = "dev " + D.short(creator) + " · RugCheck creatorTokens + public RPC · " + pClock();
   }
 
   /* 💧 One chip, one exact CPMM number: amount / (pool side + amount). */
@@ -5139,7 +5982,9 @@ window.AutoCatGraduating = (function () {
       if (radarMsg) radarMsg.textContent = note || "No curve token inside the 80–95% window just now";
       return;
     }
+    var R = window.AutoCatRace;
     radarOut.innerHTML = rows.map(function (r, i) {
+      if (R) return R.rowHtml(r, i);
       var w = Math.max(0, Math.min(100, r.progress));
       return '<div class="radar-row">' +
         '<span class="radar-rank">' + (i + 1) + '</span>' +
@@ -5152,7 +5997,7 @@ window.AutoCatGraduating = (function () {
       radarMsg.textContent = (rows.some(function (r) { return r.band; })
         ? "pump.fun curve · 80–95% window first · "
         : "pump.fun curve · nothing in 80–95%, closest curves · ") + clock() +
-        (note ? " · " + note : "") + " · refreshes every 2 min";
+        (note ? " · " + note : "") + " · live race refreshes every 20s";
     }
   }
 
@@ -5221,11 +6066,18 @@ window.AutoCatGraduating = (function () {
   }
 
   if (radarOut) {
+    var raceTimer = null;
     var setRadarView = function (view) {
       radarView = view;
       if (radarTabHot) radarTabHot.setAttribute("aria-selected", view === "hot" ? "true" : "false");
       if (radarTabGrad) radarTabGrad.setAttribute("aria-selected", view === "grad" ? "true" : "false");
       loadRadar();
+      // While the race tab is open the board re-reads itself every 20s, so the
+      // runners actually move instead of sitting on a stale number.
+      if (raceTimer) { clearInterval(raceTimer); raceTimer = null; }
+      if (view === "grad") {
+        raceTimer = setInterval(function () { if (radarView === "grad") loadGraduating(); }, 20000);
+      }
     };
     if (radarTabHot) radarTabHot.addEventListener("click", function () { setRadarView("hot"); });
     if (radarTabGrad) radarTabGrad.addEventListener("click", function () { setRadarView("grad"); });
@@ -5242,9 +6094,73 @@ window.AutoCatGraduating = (function () {
       var panel = $("scanPanel");
       if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "center" });
     });
+    radarOut.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var row = e.target.closest ? e.target.closest("[data-scan]")
+        : (e.target.getAttribute && e.target.getAttribute("data-scan") ? e.target : null);
+      if (!row) return;
+      e.preventDefault();
+      var mint = row.getAttribute("data-scan");
+      if (mint && typeof window.AutoCatScan === "function") window.AutoCatScan(mint);
+      var panel = $("scanPanel");
+      if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
     if (radarBtn) radarBtn.addEventListener("click", function () { loadRadar(); });
     setTimeout(loadRadar, 900);
     setInterval(loadRadar, 120000);
+
+    /* 🧭 Quick jump — one row of chips over the live grid, plus the header's
+       Graduating link: scroll to the tool, flash it, and switch the radar tab
+       when the target lives behind it. */
+    var flash = function (el) {
+      if (!el || !el.classList) return;
+      el.classList.remove("is-flash");
+      void el.offsetWidth;
+      el.classList.add("is-flash");
+      setTimeout(function () { el.classList.remove("is-flash"); }, 1600);
+    };
+    var goTo = function (el) {
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    var receiptMap = { xray: "[data-xray]", whale: ".whale", exit: ".exit" };
+    var jumpTo = function (kind) {
+      if (kind === "race") {
+        setRadarView("grad");
+        var rp = $("radarPanel");
+        goTo(rp); flash(rp);
+        return;
+      }
+      if (kind === "battle") { goTo($("battle")); flash($("battle")); return; }
+      if (kind === "arena") { goTo($("arena")); flash($("arena")); return; }
+      if (kind === "bubble") { goTo($("bubblePanel")); flash($("bubblePanel")); return; }
+      if (kind === "dev") { goTo($("devPanel")); flash($("devPanel")); return; }
+      var sel = receiptMap[kind];
+      if (!sel) return;
+      var target = scanOut && scanOut.querySelector(sel);
+      if (target) { goTo(target); flash(target); return; }
+      // No receipt yet: scan the CA in the box (or $AUTOCAT), then land on the card.
+      var ca = $("scanInput") && $("scanInput").value ? $("scanInput").value : CA;
+      if (typeof window.AutoCatScan === "function") window.AutoCatScan(ca);
+      goTo($("scanPanel")); flash($("scanPanel"));
+      setTimeout(function () {
+        var late = scanOut && scanOut.querySelector(sel);
+        if (late) { goTo(late); flash(late); }
+      }, 1600);
+    };
+    document.querySelectorAll("[data-jump]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        jumpTo(a.getAttribute("data-jump"));
+      });
+    });
+    document.querySelectorAll(".nav-links a[data-race], .nav-strip a[data-race]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        setRadarView("grad");
+        var rp = $("radarPanel");
+        goTo(rp);
+      });
+    });
   }
 
   /* -------------------- 3. upside simulator ------------------------- */
