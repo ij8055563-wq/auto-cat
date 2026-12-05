@@ -7888,7 +7888,16 @@ window.AutoCatRace = (function () {
     var geo = null, jup = null;
     try { geo = await fetchJson(SNIPE_GEO, 9000); } catch (e) { geo = null; }
     try { jup = await fetchJson(SNIPE_JUP, 9000); } catch (e) { jup = null; }
-    var list = S.rowsFrom((geo && geo.data) || [], Array.isArray(jup) ? jup : (jup && jup.data) || [], Date.now()).slice(0, 10);
+    /* A Jupiter-only board is honest about itself: when GeckoTerminal is
+       blocked (CORS or a 429) the same rows come from Jupiter's own list. */
+    var list;
+    var fresh = function (r) { return r.ageSec === null || r.ageSec <= 2700; };
+    var geoRows = S.rowsFrom((geo && geo.data) || [], Array.isArray(jup) ? jup : (jup && jup.data) || [], Date.now());
+    if (geoRows.length) {
+      list = geoRows.filter(fresh).slice(0, 10);
+    } else {
+      list = S.rowsFromJup(Array.isArray(jup) ? jup : (jup && jup.data) || [], Date.now()).filter(fresh).slice(0, 10);
+    }
 
     /* Jupiter's recent list lags a brand-new mint by seconds; one search call
        for the mints it missed fills the audit so a row never stays unknown
@@ -7906,9 +7915,10 @@ window.AutoCatRace = (function () {
     if (radarView !== "snipe") return;
     var out = S.filter(list);
     radarOut.innerHTML = S.html(out);
+    var source = geoRows.length ? "GeckoTerminal new_pools + Jupiter audit" : "Jupiter recent (GeckoTerminal did not answer)";
     if (radarMsg) {
       radarMsg.textContent = out.length
-        ? "GeckoTerminal new_pools + Jupiter audit · " + clock() + " · PASS needs mint & freeze revoked and $3K+ liquidity · refreshes every 20s"
+        ? source + " · " + clock() + " · PASS needs mint & freeze revoked and $3K+ liquidity · refreshes every 20s"
         : "No brand-new pool answered just now — tap Refresh radar in a moment";
     }
   }
@@ -9779,7 +9789,12 @@ window.AutoCatWash = (function () {
       total += value * w;
       weight += w;
     }
-    addPart("symmetry", sym ? clamp(((sym.ratio - 0.5) / 0.48) * 100, 0, 100) : null, 0.34);
+    /* A 1:1 split only means something on a busy tape: 80 buys and 75 sells on
+       a quiet day is just a market. The symmetry is scaled by how many fills
+       the window actually carries. */
+    var tradeCount = use ? use.trades : null;
+    var activity = tradeCount === null ? 0 : clamp((tradeCount - 40) / 400, 0, 1);
+    addPart("symmetry", sym ? clamp(((sym.ratio - 0.5) / 0.48) * 100, 0, 100) * activity : null, 0.34);
     addPart("turnover", turnoverScore, 0.26);
     addPart("flat", flatScore, 0.22);
     addPart("uniform", uniform, 0.18);
@@ -9793,8 +9808,19 @@ window.AutoCatWash = (function () {
       addPart("tape", sameShare * 100, 0.15);
     }
 
+    var evidence = Object.keys(parts).length;
     var index = weight ? Math.round(total / weight) : null;
-    var key = index === null ? "UNKNOWN" : index >= BANDS.bot ? "BOT-HEAVY" : index >= BANDS.organic ? "MIXED" : "ORGANIC";
+    var capped = "";
+    /* Without the pool's liquidity the main wash signal is missing, so the
+       index can never reach the bot band — and never claims "organic" either. */
+    if (index !== null && turnover === null) {
+      index = Math.min(index, 38);
+      capped = "liquidity";
+    } else if (index !== null && evidence < 2) {
+      index = Math.min(index, 45);
+      capped = "aggregates";
+    }
+    var key = index === null || turnover === null ? "UNKNOWN" : index >= BANDS.bot ? "BOT-HEAVY" : index >= BANDS.organic ? "MIXED" : "ORGANIC";
 
     var why = [];
     if (sym) {
@@ -9807,11 +9833,14 @@ window.AutoCatWash = (function () {
     }
     if (uniform !== null && uniform >= 70) why.push("average fill nearly identical in every window");
     if (sameShare !== null && sameShare >= 0.5) why.push(Math.round(sameShare * 100) + "% of the tape prints the same size");
+    if (capped === "liquidity") why.push("the pool's liquidity is unread here, so volume vs pool cannot be judged");
+    else if (capped === "aggregates") why.push("too few public aggregates to judge — the index is capped");
     if (!why.length) why.push("too few public trade counts to judge this CA");
 
     return {
       index: index,
       key: key,
+      capped: capped,
       why: why,
       parts: parts,
       turnover: turnover,
@@ -9841,7 +9870,7 @@ window.AutoCatWash = (function () {
     var sym = s.sym;
     var grid =
       '<div class="wash-grid">' +
-        '<div><span>Turnover 24h</span><b>' + (s.turnover === null ? "—" : s.turnover.toFixed(1) + "×") + '</b><em>volume ÷ liquidity</em></div>' +
+        '<div><span>Turnover 24h</span><b>' + (s.turnover === null ? "—" : s.turnover.toFixed(1) + "×") + '</b><em>' + (s.turnover === null ? "liquidity unread" : "volume ÷ liquidity") + '</em></div>' +
         '<div><span>Buy / sell</span><b>' + (sym ? Math.round(sym.buys) + "/" + Math.round(sym.sells) : "—") + '</b><em>' + (sym ? sym.window + " · " + Math.round(sym.ratio * 100) + "% symmetric" : "no counts") + '</em></div>' +
         '<div><span>Avg fill</span><b>' + usd(s.avgFill) + '</b><em>volume ÷ trades</em></div>' +
         '<div><span>Price 24h</span><b>' + (x.chg24 === null ? "—" : (x.chg24 >= 0 ? "+" : "") + x.chg24.toFixed(1) + "%") + '</b><em>flat + volume = odd</em></div>' +
@@ -9965,6 +9994,43 @@ window.AutoCatSniper = (function () {
     return { pass: why.length === 0, why: why };
   }
 
+  /** Jupiter's recent list alone → rows (the fallback when GeckoTerminal is
+      blocked by CORS or throttled). One row per mint, newest first. */
+  function rowsFromJup(tokens, nowMs) {
+    var now = num(nowMs) === null ? Date.now() : nowMs;
+    var out = [];
+    (tokens || []).forEach(function (t) {
+      if (!t || !BASE58.test(String(t.id || ""))) return;
+      var fp = t.firstPool || {};
+      var created = Date.parse(fp.createdAt || t.createdAt || "");
+      if (!isFinite(created)) created = null;
+      var s5 = t.stats5m || {};
+      var row = {
+        mint: String(t.id),
+        symbol: String(t.symbol || t.name || "TOKEN").slice(0, 18),
+        pool: fp.id || "",
+        dex: t.launchpad || "",
+        createdAt: created,
+        ageSec: created === null ? null : Math.max(0, Math.round((now - created) / 1000)),
+        liq: num(t.liquidity),
+        fdv: num(t.fdv) !== null ? num(t.fdv) : num(t.mcap),
+        vol5: (num(s5.buyVolume) || 0) + (num(s5.sellVolume) || 0),
+        chg5: num(s5.priceChange),
+        trades5: (num(s5.numBuys) || 0) + (num(s5.numSells) || 0),
+        mintRevoked: null,
+        freezeRevoked: null,
+        devPct: null,
+        devMints: null,
+        organic: null,
+        organicLabel: "",
+        indexed: false
+      };
+      out.push(applyAudit(row, t));
+    });
+    out.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    return out;
+  }
+
   /** A second Jupiter pass (search by mint) fills rows the recent list missed. */
   function mergeAudit(rows, tokens) {
     var map = {};
@@ -10015,7 +10081,7 @@ window.AutoCatSniper = (function () {
     return head + list.map(rowHtml).join("");
   }
 
-  return { rowsFrom: rowsFrom, mergeAudit: mergeAudit, verdict: verdict, filter: filter, rowHtml: rowHtml, html: html, ageText: ageText, usd: usd };
+  return { rowsFrom: rowsFrom, rowsFromJup: rowsFromJup, mergeAudit: mergeAudit, verdict: verdict, filter: filter, rowHtml: rowHtml, html: html, ageText: ageText, usd: usd };
 })();
 
 /* ---------------------------------------------------------------
