@@ -7,6 +7,7 @@
 <meta name="description" content="Free Solana AI scanner and crypto paper trading simulator. 24 free tools: a 3-second free Solana rugcheck, an AI up/down direction signal, whale and holder tracking, smart reads, new-pool scans, a $10,000 paper trading arena, Fear &amp; Greed, flex cards and X raid lines. No paywall, no wallet, no sign-up.">
 <meta name="keywords" content="free solana rugcheck, solana rug check, solana ai scanner, crypto paper trading simulator, free paper trading game, solana token scanner, autocat, $AUTOCAT, solana whale tracker, solana new tokens">
 <meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-05-live6">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AutoCat ($AUTOCAT) — 24 Free Solana AI Tools &amp; Paper Trading Arena">
 <meta property="og:description" content="24 free Solana AI tools in Telegram — rugcheck, AI direction signal, whale radar, meta brief, hidden-rent finder, call scoreboard — plus a $10,000 paper trading arena in the browser. Fair launch, 0% team, every dev move on-chain.">
@@ -1619,11 +1620,211 @@
     .wa-amt{text-align:left}
   }
 
+  /* ============ 21. LIVE 6.0 ============
+     Dropdown header · LIVE auto-refresh · wash-trade detector · new-pool
+     sniper · take-profit planner · directory badges. Nothing here adds a
+     fixed width: every panel can shrink to a 320px screen. */
+
+  /* ---- 21a. header dropdowns ---- */
+  .nav-links{gap:1px}
+  .nav-dd{position:relative;display:flex;min-width:0}
+  .nav-dd-btn{
+    display:inline-flex;align-items:center;gap:5px;padding:8px 9px;border-radius:999px;
+    background:none;border:0;color:var(--muted);font-size:13px;font-weight:600;line-height:1.2;
+    white-space:nowrap;transition:color .18s ease,background .18s ease;
+  }
+  .nav-dd-btn:hover,.nav-dd.is-open>.nav-dd-btn{color:var(--text);background:rgba(255,255,255,.06)}
+  .nav-links a.nav-dd-btn{display:inline-flex;align-items:center;gap:5px;padding:8px 9px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
+  .nav-links a.nav-dd-btn:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  @media (max-width:1240px){ .nav-links a.nav-dd-btn{font-size:12px;padding:7px 7px} }
+  @media (max-width:1120px){ .nav-links a.nav-dd-btn{font-size:11.5px;padding:6px 6px} }
+  .nav-dd-btn .cv{font-size:8px;opacity:.62;transition:transform .2s ease}
+  .nav-dd.is-open>.nav-dd-btn .cv{transform:rotate(180deg)}
+  .nav-dd-panel{
+    position:absolute;top:calc(100% + 8px);left:0;z-index:60;
+    width:max-content;min-width:238px;max-width:min(330px,calc(100vw - 20px));
+    padding:8px;border-radius:16px;border:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(17,11,34,.985),rgba(7,4,16,.985));
+    box-shadow:0 28px 64px -24px rgba(0,0,0,.95),0 0 0 1px rgba(153,69,255,.1) inset;
+    opacity:0;visibility:hidden;transform:translateY(-6px);pointer-events:none;
+    transition:opacity .16s ease,transform .16s ease,visibility .16s;
+    max-height:min(72vh,460px);overflow-y:auto;overscroll-behavior:contain;
+  }
+  .nav-dd.is-open>.nav-dd-panel{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+  .nav-dd:nth-last-child(-n+2)>.nav-dd-panel{left:auto;right:0}
+  .nav-links .nav-dd-panel a{
+    display:grid;grid-template-columns:19px minmax(0,1fr);gap:9px;align-items:start;
+    padding:7px 9px;border-radius:10px;font-size:12.5px;font-weight:600;line-height:1.3;
+    color:var(--text);white-space:normal;
+  }
+  .nav-links .nav-dd-panel a:hover,.nav-links .nav-dd-panel a:focus-visible{background:rgba(20,241,149,.1);color:var(--text)}
+  .nav-links .nav-dd-panel a>i{font-style:normal;font-size:13px;line-height:1.2;text-align:center}
+  .nav-links .nav-dd-panel a b{display:block;font-weight:700;font-size:12.5px;letter-spacing:-.005em}
+  .nav-links .nav-dd-panel a em{display:block;font-style:normal;font-size:10.5px;font-weight:500;color:var(--muted-2);margin-top:1px;white-space:normal}
+  .nav-dd-tag{display:inline-block;margin-left:5px;font-size:8px;font-weight:800;letter-spacing:.08em;color:#03110b;background:var(--green);border-radius:4px;padding:1px 4px;vertical-align:1px}
+  .nav-dd-h{display:block;padding:5px 9px 7px;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+  @media (max-width:1300px){ .nav-actions .btn{display:none} }
+  @media (max-width:1240px){ .nav-dd-btn{font-size:12px;padding:7px 7px} }
+  @media (max-width:1120px){ .nav-dd-btn{font-size:11.5px;padding:6px 6px;gap:4px} }
+
+  /* mobile/tablet header strip: the same six categories, tap to unfold */
+  .nav-strip{position:relative}
+  .nav-strip-inner{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;padding-top:8px;padding-bottom:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav-strip-btn{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+    font-size:11.5px;font-weight:700;padding:7px 11px;border-radius:999px;
+    border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);
+  }
+  .nav-strip-btn .cv{font-size:8px;opacity:.7}
+  .nav-strip-btn[aria-expanded="true"]{color:var(--text);border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.1)}
+  .nav-strip a.nav-strip-flat{flex:0 0 auto;white-space:nowrap;font-size:11.5px;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--purple-soft)}
+  .nav-strip-panel{
+    position:absolute;left:0;right:0;top:100%;z-index:55;
+    border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(14,9,28,.99),rgba(6,4,15,.99));
+    box-shadow:0 30px 60px -26px rgba(0,0,0,.95);
+    max-height:min(68vh,480px);overflow-y:auto;overscroll-behavior:contain;
+  }
+  .nav-strip-panel[hidden]{display:none}
+  .nav-strip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:12px 0 14px}
+  .nav-strip-grid a{display:block;padding:9px 11px;border-radius:11px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--text);font-size:12px;font-weight:700;min-width:0}
+  .nav-strip-grid a em{display:block;font-style:normal;font-size:10px;font-weight:500;color:var(--muted-2);margin-top:2px}
+  .nav-strip-grid .nav-dd-h{grid-column:1/-1;padding:2px 2px 0}
+  @media (max-width:520px){ .nav-strip-grid{grid-template-columns:1fr} }
+
+  /* ---- 21b. LIVE pulse toggle + new-build bar ---- */
+  .live-toggle{
+    display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:999px;
+    border:1px solid rgba(20,241,149,.36);background:rgba(20,241,149,.09);color:var(--green);
+    font-size:10px;font-weight:800;letter-spacing:.09em;white-space:nowrap;flex:0 0 auto;
+  }
+  .live-toggle b{font-size:10px;letter-spacing:.09em}
+  .live-toggle em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.01em;color:rgba(20,241,149,.78)}
+  .live-toggle .dot{width:6px;height:6px}
+  .live-toggle[aria-pressed="false"]{border-color:var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted-2)}
+  .live-toggle[aria-pressed="false"] .dot{background:var(--muted-2);box-shadow:none;animation:none}
+  @media (max-width:620px){ .live-toggle em{display:none} .live-toggle{padding:0 9px;height:34px} }
+  .update-bar{
+    position:fixed;left:50%;top:82px;transform:translateX(-50%);z-index:75;
+    display:flex;align-items:center;gap:9px;max-width:calc(100vw - 20px);
+    padding:9px 10px 9px 14px;border-radius:999px;border:1px solid rgba(153,69,255,.6);
+    background:linear-gradient(100deg,rgba(35,20,66,.985),rgba(10,34,27,.985));
+    box-shadow:0 20px 52px -18px rgba(0,0,0,.95);font-size:12px;font-weight:700;color:var(--text);
+  }
+  .update-bar[hidden]{display:none}
+  .update-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .update-bar button{
+    flex:0 0 auto;font-size:11px;font-weight:800;padding:6px 12px;border-radius:999px;
+    border:1px solid transparent;background:linear-gradient(120deg,var(--purple),#14c47c);color:#fff;white-space:nowrap;
+  }
+  .update-bar .ub-x{background:none;border-color:var(--line-soft);color:var(--muted);padding:6px 9px}
+  @media (max-width:520px){ .update-bar{font-size:11px;padding:8px 8px 8px 11px} .update-bar span{white-space:normal;line-height:1.3} }
+  @media (max-width:980px){ .update-bar{top:112px} }
+  .chart-sum{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--muted-2);min-width:0;flex-wrap:wrap}
+  .chart-sum b{color:var(--text);font-size:12px}
+  .chart-sum .up{color:var(--green)}
+  .chart-sum .down{color:#ff7b7b}
+  .chart-sum em{font-style:normal;font-size:10.5px}
+
+  /* ---- 21c. wash-trade detector (inside the scanner receipt) ---- */
+  .wash{margin-top:12px;border-radius:14px;border:1px solid rgba(255,95,87,.3);background:linear-gradient(180deg,rgba(255,95,87,.07),rgba(3,2,8,.45));padding:12px 13px;min-width:0}
+  .wash-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .wash-k{display:inline-flex;align-items:center;gap:6px;font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted-2);min-width:0}
+  .wash-k .dot{width:6px;height:6px}
+  .wash-badge{font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+  .wr-organic{color:var(--green);border-color:rgba(20,241,149,.5);background:rgba(20,241,149,.12)}
+  .wr-mixed{color:#FFD66E;border-color:rgba(255,214,110,.5);background:rgba(255,214,110,.12)}
+  .wr-bot{color:#ff7b7b;border-color:rgba(255,95,87,.55);background:rgba(255,95,87,.13)}
+  .wr-unknown{color:var(--muted-2);border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+  .wash-index{display:flex;align-items:baseline;gap:8px;margin-top:9px;flex-wrap:wrap}
+  .wash-index b{font-family:var(--mono);font-size:25px;line-height:1;letter-spacing:-.03em;color:var(--text)}
+  .wash-index span{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+  .wash-index em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:10px;color:var(--muted-2);white-space:nowrap}
+  .wash-bar{position:relative;height:7px;border-radius:4px;margin-top:8px;background:linear-gradient(90deg,rgba(20,241,149,.7),rgba(255,214,110,.8) 48%,rgba(255,95,87,.9))}
+  .wash-bar i{position:absolute;top:-3px;width:2px;height:13px;border-radius:2px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.85);transform:translateX(-50%);transition:left .6s ease}
+  .wash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+  @media (min-width:780px){ .wash-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  .wash-grid>div{border:1px solid var(--line-soft);border-radius:10px;padding:7px 8px;background:rgba(255,255,255,.03);min-width:0}
+  .wash-grid span{display:block;font-size:8px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);line-height:1.3}
+  .wash-grid b{display:block;font-family:var(--mono);font-size:12px;margin-top:3px;color:var(--text);overflow-wrap:anywhere}
+  .wash-grid em{display:block;font-style:normal;font-size:9px;line-height:1.45;color:var(--muted-2);margin-top:2px;overflow-wrap:anywhere}
+  .wash-why{margin:9px 0 0;font-size:11px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+  .wash-why b{color:var(--text)}
+  .wash-note{margin:7px 0 0;font-size:9.5px;line-height:1.5;color:var(--muted-2);overflow-wrap:anywhere}
+
+  /* ---- 21d. new-pool sniper rows (radar tab) ---- */
+  .snipe-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(3,2,8,.45);padding:9px 10px;min-width:0}
+  .snipe-row.is-pass{border-color:rgba(20,241,149,.4)}
+  .snipe-row.is-caution{border-color:rgba(255,214,110,.32)}
+  .snipe-head{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+  .snipe-sym{font-size:13px;font-weight:800;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .snipe-age{font-family:var(--mono);font-size:9.5px;color:var(--muted-2);white-space:nowrap}
+  .snipe-badge{font-size:9px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+  .sn-pass{color:var(--green);border-color:rgba(20,241,149,.5);background:rgba(20,241,149,.12)}
+  .sn-caution{color:#FFD66E;border-color:rgba(255,214,110,.5);background:rgba(255,214,110,.12)}
+  .snipe-meta{display:flex;flex-wrap:wrap;gap:3px 9px;grid-column:1;font-family:var(--mono);font-size:9.5px;color:var(--muted-2);min-width:0}
+  .snipe-meta b{color:var(--text);font-weight:700}
+  .snipe-why{grid-column:1;font-size:10px;line-height:1.45;color:var(--muted-2);overflow-wrap:anywhere}
+  .snipe-why.is-caution{color:#e7c98a}
+  .snipe-scan{grid-column:2;grid-row:1;align-self:center;font-size:10px;font-weight:800;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);white-space:nowrap}
+  .snipe-scan:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.08);color:var(--green)}
+  @media (max-width:420px){ .snipe-scan{grid-column:1;grid-row:auto;justify-self:start} }
+  @media (max-width:420px){ .radar-tabs button{font-size:9.5px;padding:7px 3px} }
+  .snipe-sum{font-size:11px;line-height:1.5;color:var(--muted-2);margin:0 0 2px}
+  .snipe-sum b{color:var(--text)}
+
+  /* ---- 21e. take-profit & risk planner ---- */
+  .tp-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+  .tp-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .tp-field span{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+  .tp-field input{padding:11px 13px;border-radius:12px;border:1px solid var(--line-soft);background:rgba(3,2,8,.6);color:var(--text);font-family:var(--mono);font-size:13px;min-width:0;width:100%}
+  .tp-field input:focus{outline:none;border-color:rgba(20,241,149,.6);box-shadow:0 0 0 3px rgba(20,241,149,.12)}
+  .tp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .tp-chip{font-size:10.5px;font-weight:800;padding:6px 11px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted-2)}
+  .tp-chip[aria-pressed="true"]{border-color:rgba(20,241,149,.5);background:rgba(20,241,149,.12);color:var(--text)}
+  .tp-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;min-width:0}
+  @media (max-width:760px){ .tp-out{grid-template-columns:1fr} }
+  .tp-card{border:1px solid var(--line-soft);border-radius:14px;background:rgba(3,2,8,.45);padding:11px 12px;min-width:0}
+  .tp-card.is-target{border-color:rgba(20,241,149,.36)}
+  .tp-card.is-off{opacity:.5}
+  .tp-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .tp-head b{font-family:var(--mono);font-size:15px;letter-spacing:-.01em}
+  .tp-head span{font-family:var(--mono);font-size:10px;color:var(--muted-2)}
+  .tp-steps{display:grid;gap:5px;margin-top:9px}
+  .tp-step{display:flex;align-items:center;gap:8px;border-top:1px dashed var(--line-soft);padding-top:5px;min-width:0}
+  .tp-step:first-child{border-top:0;padding-top:0}
+  .tp-tag{flex:0 0 auto;font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted);white-space:nowrap}
+  .tp-main,.tp-val{display:flex;flex-direction:column;min-width:0}
+  .tp-main b{font-size:11px;font-weight:700;color:var(--text);white-space:nowrap}
+  .tp-main em{font-style:normal;font-family:var(--mono);font-size:9px;color:var(--muted-2);overflow-wrap:anywhere}
+  .tp-val{margin-left:auto;text-align:right;flex:0 0 auto}
+  .tp-val b{font-family:var(--mono);font-size:11px;color:var(--green);white-space:nowrap}
+  .tp-val em{font-style:normal;font-family:var(--mono);font-size:9px;color:var(--muted-2);white-space:nowrap}
+  .tp-total{margin-top:9px;font-size:10px;line-height:1.5;color:var(--muted-2)}
+  .tp-total b{color:var(--text);font-family:var(--mono)}
+  .tp-note{margin:10px 0 0;font-size:10px;line-height:1.55;color:var(--muted-2)}
+
+  /* ---- 21f. directory badges ---- */
+  .listing.is-live{border-color:rgba(20,241,149,.4);background:linear-gradient(180deg,rgba(20,241,149,.09),rgba(255,255,255,.012))}
+  .listing.is-badge{border-style:dashed}
+  .listing .nm .flag{display:inline-block;font-family:var(--mono);font-size:8px;font-weight:800;letter-spacing:.08em;padding:1px 5px;border-radius:4px;margin-left:5px;vertical-align:1px}
+  .listing .nm .flag.live{background:var(--green);color:#03110b}
+  .listing .nm .flag.new{background:rgba(255,214,110,.16);color:#FFD66E;border:1px solid rgba(255,214,110,.4)}
+  .listing .nm .flag.badge{background:rgba(153,69,255,.18);color:var(--purple-soft);border:1px solid rgba(153,69,255,.4)}
+  @media (max-width:620px){ .tp-form{grid-template-columns:1fr} }
+
 </style>
 </head>
 <body id="top">
 <div class="backdrop" aria-hidden="true"></div>
 <div class="noise" aria-hidden="true"></div>
+
+<!-- A new build was deployed while this tab stayed open -->
+<div class="update-bar" id="updateBar" role="status" hidden>
+  <span id="updateText">🆕 New build is live — the tools got an upgrade</span>
+  <button type="button" id="updateNow">Load it now</button>
+  <button type="button" class="ub-x" id="updateClose" aria-label="Dismiss until the next build">✕</button>
+</div>
 
 <!-- ================= NAV ================= -->
 <header class="nav" id="nav">
@@ -1633,15 +1834,66 @@
       <span>AutoCat <em>$AUTOCAT</em></span>
     </a>
     <nav class="nav-links" aria-label="Main">
-      <a href="#live">Scanner &amp; Bubblemap</a>
-      <a href="#battle">1:1 Battle</a>
-      <a href="#race" data-race>Graduating</a>
-      <a href="#arena">Arena</a>
-      <a href="#tools">24 Tools</a>
-      <a href="#memes">Memes</a>
-      <a href="whitepaper.html" class="is-link">Whitepaper</a>
+      <div class="nav-dd" data-dd="ddOnchain">
+        <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="ddOnchain" aria-haspopup="true">🔍 On-Chain <span class="cv" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-panel" id="ddOnchain" role="group" aria-label="On-chain tools">
+          <span class="nav-dd-h">Scan &amp; safety</span>
+          <a href="#scanPanel" data-jump="scan"><i aria-hidden="true">🔎</i><span><b>AI Scanner 2.0</b><em>0–100 grade in 3 seconds</em></span></a>
+          <a href="#scanOut" data-jump="xray"><i aria-hidden="true">🧊</i><span><b>Bundle X-Ray</b><em>insiders &amp; same-slot buys</em></span></a>
+          <a href="#bubblePanel" data-jump="bubble"><i aria-hidden="true">🕸️</i><span><b>Mini Bubblemap</b><em>who holds with whom</em></span></a>
+          <a href="#devPanel" data-jump="dev"><i aria-hidden="true">🕵️</i><span><b>Dev History</b><em>has this dev shipped before</em></span></a>
+          <a href="#scanOut" data-jump="wash"><i aria-hidden="true">🔎</i><span><b>Wash-Trade Detector</b><em>organic vs bot volume</em><span class="nav-dd-tag">NEW</span></span></a>
+          <a href="#scanOut" data-jump="exit"><i aria-hidden="true">💧</i><span><b>Exit Liquidity</b><em>what $500 costs the pool</em></span></a>
+          <a href="#tpPanel" data-jump="tp"><i aria-hidden="true">🎯</i><span><b>Take-Profit Planner</b><em>ladder your way out</em><span class="nav-dd-tag">NEW</span></span></a>
+        </div>
+      </div>
+      <div class="nav-dd" data-dd="ddWhale">
+        <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="ddWhale" aria-haspopup="true">🐋 Whales <span class="cv" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-panel" id="ddWhale" role="group" aria-label="Whale and wallet tools">
+          <span class="nav-dd-h">Follow the money</span>
+          <a href="#scanOut" data-jump="whale"><i aria-hidden="true">🐋</i><span><b>Whale Tracker</b><em>$500+ prints &amp; buy pressure</em></span></a>
+          <a href="#walletPanel" data-jump="wallet"><i aria-hidden="true">👛</i><span><b>Wallet X-Ray</b><em>SOL, bag and whale tier</em></span></a>
+          <a href="#smPanel" data-jump="smart"><i aria-hidden="true">📡</i><span><b>Smart Money Timeline</b><em>every swap as it lands</em></span></a>
+          <a href="#auditPanel" data-jump="audit"><i aria-hidden="true">🛡️</i><span><b>Wallet Scam Audit</b><em>frozen bags, live mint, dust</em></span></a>
+        </div>
+      </div>
+      <div class="nav-dd" data-dd="ddRadar">
+        <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="ddRadar" aria-haspopup="true">⚔️ Radars <span class="cv" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-panel" id="ddRadar" role="group" aria-label="Radars and battle">
+          <span class="nav-dd-h">Find the next one</span>
+          <a href="#battle" data-jump="battle"><i aria-hidden="true">⚔️</i><span><b>1:1 AI Battle</b><em>two CAs, five axes</em></span></a>
+          <a href="#radarPanel" data-jump="snipe"><i aria-hidden="true">⚡</i><span><b>New Pool Sniper</b><em>pools that just opened</em><span class="nav-dd-tag">NEW</span></span></a>
+          <a href="#radarPanel" data-jump="race"><i aria-hidden="true">🏁</i><span><b>Graduating Race</b><em>pump.fun 80–95% bonded</em></span></a>
+          <a href="#radarPanel" data-jump="hot"><i aria-hidden="true">🔥</i><span><b>Hot Pool Radar</b><em>top Solana volume now</em></span></a>
+          <a href="#gemPanel" data-jump="gems"><i aria-hidden="true">💎</i><span><b>Post-Grad Gems</b><em>graduated and still alive</em></span></a>
+        </div>
+      </div>
+      <div class="nav-dd" data-dd="ddArena">
+        <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="ddArena" aria-haspopup="true">🎮 Arena <span class="cv" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-panel" id="ddArena" role="group" aria-label="Arena and ranking">
+          <span class="nav-dd-h">Play &amp; compare</span>
+          <a href="#arena" data-jump="arena"><i aria-hidden="true">🎮</i><span><b>$10K Paper Arena</b><em>virtual USDC, real prices</em></span></a>
+          <a href="#hall"><i aria-hidden="true">🏆</i><span><b>Live Leaderboard</b><em>this week's whale cats</em></span></a>
+          <a href="#simPanel"><i aria-hidden="true">📈</i><span><b>Upside Simulator</b><em>if the cat hit $1M</em></span></a>
+        </div>
+      </div>
+      <a class="nav-dd-btn" href="#tools">🤖 24 Tools</a>
+      <div class="nav-dd" data-dd="ddMore">
+        <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="ddMore" aria-haspopup="true">📄 More <span class="cv" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-panel" id="ddMore" role="group" aria-label="More sections">
+          <span class="nav-dd-h">Read &amp; verify</span>
+          <a href="whitepaper.html"><i aria-hidden="true">📄</i><span><b>Whitepaper</b><em>the 24-tool spec</em></span></a>
+          <a href="#listings"><i aria-hidden="true">🗳️</i><span><b>Listed &amp; Vote Here</b><em>every board and badge</em></span></a>
+          <a href="#buy"><i aria-hidden="true">🛒</i><span><b>How to Buy</b><em>four steps, no wallet here</em></span></a>
+          <a href="#roadmap"><i aria-hidden="true">🗺️</i><span><b>Roadmap</b><em>shipped in public</em></span></a>
+          <a href="#memes"><i aria-hidden="true">😼</i><span><b>Meme Gallery</b><em>the night shift pack</em></span></a>
+        </div>
+      </div>
     </nav>
     <div class="nav-actions">
+      <button class="live-toggle" id="liveToggle" type="button" aria-pressed="true" title="Auto-refresh price, radar and visitors every 20 seconds — no reload">
+        <span class="dot" aria-hidden="true"></span><b>LIVE</b><em>· Auto 20s</em>
+      </button>
       <a class="icon-btn" data-x href="https://x.com/autocat_ai" target="_blank" rel="noopener noreferrer" aria-label="AutoCat on X">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.3 22H3.2l7.3-8.3L1 2h6.4l4.4 5.9L18.9 2Zm-1.1 18h1.7L7.1 3.7H5.3L17.8 20Z"/></svg>
       </a>
@@ -1652,15 +1904,17 @@
     </div>
   </div>
 </header>
-<nav class="nav-strip" aria-label="Sections">
-  <div class="wrap nav-strip-inner">
-    <a href="#live">Scanner &amp; Bubblemap</a>
-    <a href="#battle">1:1 Battle</a>
-    <a href="#race" data-race>Graduating</a>
-    <a href="#arena">Arena</a>
-    <a href="#tools">24 Tools</a>
-    <a href="#memes">Memes</a>
-    <a href="whitepaper.html" class="is-link">Whitepaper</a>
+<nav class="nav-strip" id="navStrip" aria-label="Sections">
+  <div class="wrap">
+    <div class="nav-strip-inner" role="group" aria-label="Open a tool menu">
+      <button class="nav-strip-btn" type="button" data-dd="ddOnchain" aria-expanded="false" aria-controls="stripPanel">🔍 On-Chain <span class="cv" aria-hidden="true">▾</span></button>
+      <button class="nav-strip-btn" type="button" data-dd="ddWhale" aria-expanded="false" aria-controls="stripPanel">🐋 Whale <span class="cv" aria-hidden="true">▾</span></button>
+      <button class="nav-strip-btn" type="button" data-dd="ddRadar" aria-expanded="false" aria-controls="stripPanel">⚔️ Radars <span class="cv" aria-hidden="true">▾</span></button>
+      <button class="nav-strip-btn" type="button" data-dd="ddArena" aria-expanded="false" aria-controls="stripPanel">🎮 Arena <span class="cv" aria-hidden="true">▾</span></button>
+      <a class="nav-strip-flat" href="#tools">🤖 24 Tools</a>
+      <button class="nav-strip-btn" type="button" data-dd="ddMore" aria-expanded="false" aria-controls="stripPanel">📄 More <span class="cv" aria-hidden="true">▾</span></button>
+    </div>
+    <div class="nav-strip-panel" id="stripPanel" hidden></div>
   </div>
 </nav>
 
@@ -1733,6 +1987,9 @@
         </div>
         <div class="chart-bar">
           <span class="chart-live"><span class="dot"></span>Streaming from DexScreener</span>
+          <span class="chart-sum" id="chartSum" aria-live="polite">
+            <b id="chartPx">—</b><em id="chartChg">price</em><em id="chartLiq">liq —</em><em id="chartStamp">—</em>
+          </span>
           <span class="ca-mini" data-ca>D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump</span>
           <a class="btn btn-ghost btn-sm" data-dex href="https://dexscreener.com/solana/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump" target="_blank" rel="noopener noreferrer">View on DexScreener<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
         </div>
@@ -1913,7 +2170,7 @@
       <div class="reveal">
         <p class="eyebrow">Live · no install · no wallet</p>
         <h2>Every AI engine, <span class="grad">running right here.</span></h2>
-        <p class="lede">The same free public APIs the bot uses, called straight from this page: a 3-second token scan with a 0–100 AI grade, a bundle &amp; sniper X-ray, a holder bubblemap that draws who shares a wallet stem, a dev-history radar that says whether the creator has shipped before, a live $500+ whale tape with buy pressure, a Solana hot-pool radar with a real-time graduation race, a smart-money tape that reads any wallet's own swaps, a post-graduation gem finder, a wallet risk &amp; dust audit, a $AUTOCAT upside simulator, a wallet X-ray and a 1:1 token battle. If a free API throttles your browser, every panel hands you the one-tap bot fallback instead of a made-up number.</p>
+        <p class="lede">The same free public APIs the bot uses, called straight from this page: a 3-second token scan with a 0–100 AI grade, a bundle &amp; sniper X-ray, a wash-trade detector that separates organic volume from bot volume, a holder bubblemap that draws who shares a wallet stem, a dev-history radar that says whether the creator has shipped before, a live $500+ whale tape with buy pressure, a Solana hot-pool radar with a real-time graduation race and a new-pool sniper, a smart-money tape that reads any wallet's own swaps, a post-graduation gem finder, a wallet risk &amp; dust audit, a take-profit planner that ladders any target, a $AUTOCAT upside simulator, a wallet X-ray and a 1:1 token battle. If a free API throttles your browser, every panel hands you the one-tap bot fallback instead of a made-up number.</p>
       </div>
 
       <!-- One tap to any of the eight live tools — a single scrollable row, so a
@@ -1924,14 +2181,17 @@
           <a class="qjump-chip" href="#bubblePanel" data-jump="bubble">🕸️ Bubblemap</a>
           <a class="qjump-chip" href="#devPanel" data-jump="dev">🕵️ Dev History</a>
           <a class="qjump-chip" href="#scanOut" data-jump="whale">🐋 Whale Tape</a>
+          <a class="qjump-chip" href="#scanOut" data-jump="wash">🔎 Wash Trade</a>
           <a class="qjump-chip" href="#scanOut" data-jump="exit">💧 Exit Calc</a>
           <a class="qjump-chip" href="#battle" data-jump="battle">⚔️ 1:1 Battle</a>
           <a class="qjump-chip" href="#race" data-jump="race">🏁 Graduating Race</a>
           <a class="qjump-chip" href="#arena" data-jump="arena">🎮 Arena</a>
           <span class="qjump-new">
+            <a class="qjump-chip" href="#radarOut" data-jump="snipe">⚡ New Pools</a>
             <a class="qjump-chip" href="#smPanel" data-jump="smart">📡 Smart Money</a>
             <a class="qjump-chip" href="#gemPanel" data-jump="gems">💎 Gems</a>
             <a class="qjump-chip" href="#auditPanel" data-jump="audit">🛡️ Wallet Audit</a>
+            <a class="qjump-chip" href="#tpPanel" data-jump="tp">🎯 TP Plan</a>
           </span>
         </div>
         <p class="qjump-note">Tap a chip to jump straight to that tool — the scanner cards follow the last CA you scanned.</p>
@@ -1956,10 +2216,11 @@
           <span id="race" class="anchor" aria-hidden="true"></span>
           <p class="k"><span class="dot"></span>Live Solana Hot Pool Radar</p>
           <h3>Where the volume is, right now</h3>
-          <p class="hint">Two views, same free feeds: the top Solana pools by 24h volume, and the pump.fun curves at 80–95% bonded — minutes before graduation, drawn as a live race from the 80% gate to GRADUATE!. Tap any coin to push it into the AI scanner and the bubblemap.</p>
+          <p class="hint">Three views, same free feeds: the top Solana pools by 24h volume, the pump.fun curves at 80–95% bonded — minutes before graduation, drawn as a live race from the 80% gate to GRADUATE! — and the pools that opened in the last minutes, filtered on mint, freeze and liquidity. Tap any coin to push it into the AI scanner and the bubblemap.</p>
           <div class="radar-tabs" role="tablist" aria-label="Radar view">
             <button type="button" role="tab" id="radarTabHot" aria-selected="true" aria-controls="radarOut">🔥 Hot Pools</button>
-            <button type="button" role="tab" id="radarTabGrad" aria-selected="false" aria-controls="radarOut">🏁 Graduating Race (80–95%)</button>
+            <button type="button" role="tab" id="radarTabGrad" aria-selected="false" aria-controls="radarOut" title="pump.fun curves at 80–95% bonded">🏁 Race</button>
+            <button type="button" role="tab" id="radarTabSnipe" aria-selected="false" aria-controls="radarOut" title="Solana pools that just opened">⚡ New Pools</button>
           </div>
           <div class="radar-out" id="radarOut" role="tabpanel" aria-live="polite"><p class="radar-msg">Reading the free pool feeds…</p></div>
           <div class="radar-actions">
@@ -2098,6 +2359,27 @@
             <a href="https://t.me/autocat_sol_ai_bot?text=%2Fgraduating" target="_blank" rel="noopener noreferrer">⚡ /graduating in the bot</a>
           </div>
           <p class="scan-msg" id="gemMsg">DexScreener + GeckoTerminal · free public data · not financial advice</p>
+        </div>
+      </div>
+
+      <!-- 🎯 Take-Profit &amp; Risk Planner — pure client-side math, no wallet. -->
+      <div class="live-grid live-grid-lower live-grid-50">
+        <div class="panel panel-wide reveal" id="tpPanel">
+          <p class="k"><span class="dot"></span>🎯 Take-Profit &amp; Risk Planner</p>
+          <h3>Plan the exit <span class="grad">before the pump.</span></h3>
+          <p class="hint">Your entry market cap and the size you bought, then the ladder: three sells for every target — the multiple, the token price, the cash out and how much of the bag is still open. Prices use the live $AUTOCAT supply, so a burn or a mint moves them; every number is paper math, never advice.</p>
+          <div class="tp-form">
+            <label class="tp-field" for="tpEntry"><span>Your entry market cap (USD)</span><input id="tpEntry" type="number" min="1000" step="1000" inputmode="numeric" placeholder="e.g. 420000"></label>
+            <label class="tp-field" for="tpInvest"><span>Amount bought (USD)</span><input id="tpInvest" type="number" min="1" step="1" inputmode="decimal" value="100"></label>
+          </div>
+          <div class="tp-chips" id="tpChips" role="group" aria-label="Targets to show">
+            <button type="button" class="tp-chip" data-tp="2" aria-pressed="true">2×</button>
+            <button type="button" class="tp-chip" data-tp="5" aria-pressed="true">5×</button>
+            <button type="button" class="tp-chip" data-tp="10" aria-pressed="true">10×</button>
+            <button type="button" class="tp-chip" data-tp="mc1m" aria-pressed="true">$1M cap</button>
+          </div>
+          <div class="tp-out" id="tpOut" aria-live="polite"></div>
+          <p class="tp-note" id="tpNote">The ladder sells 40% / 35% / 25% of the bag on the way to each target — 50%, 80% and 100% of the move. A target that is already behind your entry is labelled, never quietly dropped.</p>
         </div>
       </div>
 
@@ -2586,6 +2868,36 @@
       </div>
 
       <div class="listings">
+        <a class="listing is-live" href="https://aitoolsfree.today/tools/7be6f3ef-0668-4471-8699-d5305e4f79fc" target="_blank" rel="noopener noreferrer">
+          <span class="ico" aria-hidden="true">🤖</span>
+          <span class="nm"><b>AI Tools Free Today<span class="flag live">LIVE</span></b><span>Listed · AI tools</span></span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="listing is-badge" href="https://deeplaunch.io/" target="_blank" rel="noopener noreferrer">
+          <span class="ico" aria-hidden="true">🚀</span>
+          <span class="nm"><b>DeepLaunch<span class="flag badge">BADGE</span></b><span>Badge link · free listing</span></span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="listing is-badge" href="https://showmebest.ai/" target="_blank" rel="noopener noreferrer">
+          <span class="ico" aria-hidden="true">🏅</span>
+          <span class="nm"><b>ShowMeBest<span class="flag badge">BADGE</span></b><span>Badge link · free listing</span></span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="listing is-badge" href="https://dang.ai/" target="_blank" rel="noopener noreferrer">
+          <span class="ico" aria-hidden="true">🪄</span>
+          <span class="nm"><b>Dang<span class="flag badge">BADGE</span></b><span>Badge link · free listing</span></span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="listing is-badge" href="https://whatsthebigdata.com/" target="_blank" rel="noopener noreferrer">
+          <span class="ico" aria-hidden="true">📊</span>
+          <span class="nm"><b>Whatsthebigdata<span class="flag badge">BADGE</span></b><span>Badge link · free listing</span></span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="listing is-badge" href="https://dofollow.tools/" target="_blank" rel="noopener noreferrer">
+          <span class="ico" aria-hidden="true">🔗</span>
+          <span class="nm"><b>Dofollow.tools<span class="flag badge">BADGE</span></b><span>Badge link · free listing</span></span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
         <a class="listing" href="https://dexscreener.com/solana/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump" target="_blank" rel="noopener noreferrer">
           <span class="ico" aria-hidden="true">📈</span>
           <span class="nm"><b>DexScreener</b><span>Live chart</span></span>
@@ -2642,6 +2954,8 @@
           <span class="go" aria-hidden="true">↗</span>
         </a>
       </div>
+
+      <p class="arena-note reveal" style="margin-top:16px"><b>New boards:</b> AI Tools Free Today already lists the terminal. DeepLaunch, ShowMeBest, Dang, Whatsthebigdata and Dofollow.tools give a free listing once a site links back — those badge links are live here, which is the whole ask of their free tier. All six cost $0 and every one of them opens in a new tab, never asking for a wallet or a seed phrase.</p>
 
       <p class="arena-note reveal" style="margin-top:16px">All links open the official $AUTOCAT page on each board — verify the contract address <code>D1Ut…gpump</code> before you swap anywhere. Listing and vote sites never ask for a wallet or a seed phrase.</p>
     </div>
@@ -2733,7 +3047,7 @@
           <div class="live-cell"><b>240+</b><span>Cats in the Telegram</span></div>
           <div class="live-cell"><b>12</b><span>Meme frames shipped</span></div>
           <div class="live-cell"><b>4</b><span>Reaction stickers</span></div>
-          <div class="live-cell"><b>8</b><span>Free listings live</span></div>
+          <div class="live-cell"><b>9</b><span>Free listings live</span></div>
         </div>
 
         <div class="vote-block">
@@ -2824,6 +3138,304 @@
 <a class="to-top" id="toTop" href="#top" aria-label="Back to top">↑ Top</a>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   🧭 Live 6.0 shell — the dropdown header, the 🟢 LIVE auto-refresh toggle,
+   the new-build bar and the header price line.
+
+   • Every panel registers its own refresh function on window.AutoCatLive, so
+     the 20-second tick only re-reads the free feeds and never reloads a page.
+   • The dropdowns open on hover and on click (a click locks one open), close
+     on Escape, on an outside tap, or when a tool inside is picked.
+   • version.json is compared with this build; a newer one raises the bar.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var BUILD = "2026-12-05-live6";
+  var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
+
+  /* ---------------- 1. the live refresh registry ---------------- */
+  var hooks = [];
+  var lastRun = {};
+  function add(name, fn, minSec) {
+    if (typeof fn !== "function") return;
+    hooks.push({ name: String(name), fn: fn, min: Math.max(15, Number(minSec) || 20) });
+  }
+  function run(only) {
+    var now = Date.now();
+    hooks.forEach(function (h) {
+      if (only && h.name !== only) return;
+      if (!only && lastRun[h.name] && now - lastRun[h.name] < h.min * 1000) return;
+      lastRun[h.name] = now;
+      try { h.fn(); } catch (e) { /* one panel failing never stops the others */ }
+    });
+  }
+  window.AutoCatLive = { add: add, run: run, tick: run, hooks: hooks, build: BUILD };
+  window.AutoCatBuild = BUILD;
+
+  /* ---------------- 2. header dropdowns ---------------- */
+  function setOpen(dd, open) {
+    if (!dd) return;
+    dd.classList.toggle("is-open", !!open);
+    var btn = dd.querySelector(".nav-dd-btn");
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  function closeAll(except) {
+    var dds = document.querySelectorAll(".nav-dd.is-open");
+    for (var i = 0; i < dds.length; i += 1) if (dds[i] !== except) setOpen(dds[i], false);
+  }
+  var dds = document.querySelectorAll(".nav-dd");
+  for (var d = 0; d < dds.length; d += 1) (function (dd) {
+    var btn = dd.querySelector(".nav-dd-btn");
+    if (!btn) return;
+    /* pin = opened by a click. Hover opens without pinning, so the first click
+       on a hovered menu pins it instead of slamming it shut. */
+    function pin(v) { dd.setAttribute("data-pin", v ? "1" : ""); }
+    function isPinned() { return dd.getAttribute("data-pin") === "1"; }
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (dd.classList.contains("is-open") && isPinned()) {
+        setOpen(dd, false);
+        pin(false);
+        dd.classList.add("js-closed");
+        return;
+      }
+      closeAll(dd);
+      setOpen(dd, true);
+      pin(true);
+      dd.classList.remove("js-closed");
+    });
+    dd.addEventListener("mouseenter", function () {
+      if (dd.classList.contains("js-closed")) return;
+      closeAll(dd);
+      setOpen(dd, true);
+    });
+    dd.addEventListener("mouseleave", function () {
+      if (isPinned()) return;
+      setOpen(dd, false);
+      dd.classList.remove("js-closed");
+    });
+    dd.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      setOpen(dd, false);
+      pin(false);
+      dd.classList.add("js-closed");
+      btn.focus();
+    });
+  })(dds[d]);
+  var panelLinks = document.querySelectorAll(".nav-dd-panel a");
+  for (var p = 0; p < panelLinks.length; p += 1) (function (a) {
+    a.addEventListener("click", function () {
+      var dd = a.parentNode;
+      while (dd && dd !== document.body && !(dd.classList && dd.classList.contains("nav-dd"))) dd = dd.parentNode;
+      if (!dd || dd === document.body) return;
+      setOpen(dd, false);
+      dd.setAttribute("data-pin", "");
+      dd.classList.add("js-closed");
+    });
+  })(panelLinks[p]);
+  /* A click anywhere else unpins and folds everything. */
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".nav-dd")) return;
+    closeAll(null);
+    var pinned = document.querySelectorAll(".nav-dd[data-pin='1']");
+    for (var i = 0; i < pinned.length; i += 1) pinned[i].setAttribute("data-pin", "");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeAll(null);
+  });
+
+  /* ---------------- 3. the mobile / tablet strip ---------------- */
+  var stripPanel = document.getElementById("stripPanel");
+  function closeStrip() {
+    if (!stripPanel) return;
+    stripPanel.hidden = true;
+    stripPanel.innerHTML = "";
+    var btns = document.querySelectorAll(".nav-strip-btn");
+    for (var i = 0; i < btns.length; i += 1) btns[i].setAttribute("aria-expanded", "false");
+  }
+  function openStrip(key, btn) {
+    if (!stripPanel) return;
+    var src = document.getElementById(key);
+    if (!src) return;
+    var head = src.querySelector(".nav-dd-h");
+    var html = head ? '<span class="nav-dd-h">' + head.textContent + "</span>" : "";
+    var links = src.querySelectorAll("a");
+    for (var i = 0; i < links.length; i += 1) {
+      var a = links[i];
+      var b = a.querySelector("b");
+      var em = a.querySelector("em");
+      var tag = a.querySelector(".nav-dd-tag");
+      html += "<a" +
+        (a.getAttribute("href") ? ' href="' + a.getAttribute("href") + '"' : "") +
+        (a.getAttribute("data-jump") ? ' data-jump="' + a.getAttribute("data-jump") + '"' : "") + ">" +
+        (b ? b.textContent : a.textContent) +
+        (tag ? ' <span class="nav-dd-tag">' + tag.textContent + "</span>" : "") +
+        (em ? "<em>" + em.textContent + "</em>" : "") + "</a>";
+    }
+    stripPanel.innerHTML = '<div class="wrap"><div class="nav-strip-grid">' + html + "</div></div>";
+    stripPanel.hidden = false;
+    var btns = document.querySelectorAll(".nav-strip-btn");
+    for (var j = 0; j < btns.length; j += 1) btns[j].setAttribute("aria-expanded", btns[j] === btn ? "true" : "false");
+  }
+  var stripBtns = document.querySelectorAll(".nav-strip-btn");
+  for (var s = 0; s < stripBtns.length; s += 1) (function (btn) {
+    btn.addEventListener("click", function () {
+      if (btn.getAttribute("aria-expanded") === "true") { closeStrip(); return; }
+      openStrip(btn.getAttribute("data-dd"), btn);
+    });
+  })(stripBtns[s]);
+  if (stripPanel) {
+    stripPanel.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest("a") : null;
+      if (!a) return;
+      var jump = a.getAttribute("data-jump");
+      closeStrip();
+      if (!jump) return;
+      e.preventDefault();
+      if (typeof window.AutoCatJump === "function") { window.AutoCatJump(jump); return; }
+      var el = a.getAttribute("href") ? document.querySelector(a.getAttribute("href")) : null;
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
+  /* ---------------- 4. 🟢 LIVE auto-refresh toggle ---------------- */
+  var liveBtn = document.getElementById("liveToggle");
+  var liveOn = true;
+  try { liveOn = localStorage.getItem("autocat_live") !== "0"; } catch (e) { liveOn = true; }
+  var liveTimer = null;
+  function paintLive() {
+    if (liveBtn) liveBtn.setAttribute("aria-pressed", liveOn ? "true" : "false");
+  }
+  function schedule() {
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+    if (!liveOn) return;
+    liveTimer = setInterval(function () {
+      if (typeof document.hidden === "boolean" && document.hidden) return;
+      run();
+    }, 20000);
+  }
+  if (liveBtn) {
+    liveBtn.addEventListener("click", function () {
+      liveOn = !liveOn;
+      try { localStorage.setItem("autocat_live", liveOn ? "1" : "0"); } catch (e) {}
+      paintLive();
+      schedule();
+      if (liveOn) run("price");
+    });
+  }
+  paintLive();
+  schedule();
+  window.AutoCatLiveState = function () { return { on: liveOn, every: 20000, hooks: hooks.map(function (h) { return h.name; }) }; };
+
+  /* ---------------- 5. header price line (the chart summary) ---------------- */
+  function money(v, dp) {
+    var n = Number(v);
+    if (!isFinite(n)) return "—";
+    return "$" + n.toFixed(dp === undefined ? 2 : dp);
+  }
+  function compact(v) {
+    var n = Number(v);
+    if (!isFinite(n) || n <= 0) return "—";
+    if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+    return "$" + n.toFixed(2);
+  }
+  async function loadPrice() {
+    var px = document.getElementById("chartPx");
+    if (!px) return;
+    try {
+      var res = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + CA, { headers: { accept: "application/json" } });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var d = await res.json();
+      var pairs = ((d && d.pairs) || []).filter(function (x) { return x && x.chainId === "solana"; });
+      pairs.sort(function (a, b) {
+        return (Number(b.liquidity && b.liquidity.usd) || 0) - (Number(a.liquidity && a.liquidity.usd) || 0);
+      });
+      var best = pairs[0];
+      if (!best) throw new Error("no pair");
+      var price = Number(best.priceUsd);
+      var chg = Number(best.priceChange && best.priceChange.h24);
+      var liq = Number(best.liquidity && best.liquidity.usd);
+      px.textContent = price > 0 ? "$" + price.toPrecision(4) : "—";
+      var chgEl = document.getElementById("chartChg");
+      if (chgEl) {
+        chgEl.textContent = isFinite(chg) ? (chg >= 0 ? "+" : "") + chg.toFixed(2) + "% 24h" : "24h —";
+        chgEl.className = isFinite(chg) ? (chg >= 0 ? "up" : "down") : "";
+      }
+      var liqEl = document.getElementById("chartLiq");
+      if (liqEl) liqEl.textContent = "liq " + compact(liq);
+      var stamp = document.getElementById("chartStamp");
+      if (stamp) stamp.textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch (e) {
+      px.textContent = "—";
+      var st = document.getElementById("chartStamp");
+      if (st) st.textContent = "feed n/a";
+    }
+  }
+  add("price", loadPrice, 20);
+  setTimeout(loadPrice, 1400);
+
+  /* ---------------- 6. new-build detection ----------------
+     A newer version.json means the tab is running stale code, so it reloads
+     itself once with a cache-busting ?v=. sessionStorage remembers the build
+     that forced a reload: when the same version is still served (a CDN cache
+     or a static preview) the bar simply waits for a tap — no reload loop. */
+  var bar = document.getElementById("updateBar");
+  var barText = document.getElementById("updateText");
+  var dismissed = "";
+  var detected = "";
+  var RELOAD_KEY = "autocat_build_reload";
+
+  function reloadTo(v) {
+    var url = location.pathname + "?v=" + encodeURIComponent(v) + (location.hash || "");
+    try { sessionStorage.setItem(RELOAD_KEY, v); } catch (e) {}
+    try { location.replace(url); } catch (e) { location.reload(); }
+  }
+  function showBar(v, auto) {
+    if (!bar) return;
+    if (barText) {
+      barText.textContent = auto
+        ? "🆕 New build " + v + " is live — reloading to it now"
+        : "🆕 New build " + v + " is live — load the upgrade";
+    }
+    bar.hidden = false;
+  }
+  async function checkBuild() {
+    try {
+      var res = await fetch("version.json?t=" + Date.now(), { headers: { accept: "application/json" }, cache: "no-store" });
+      if (!res.ok) return null;
+      var d = await res.json();
+      var v = d && d.build ? String(d.build) : "";
+      detected = v;
+      if (!v || v === BUILD || v === dismissed) return v;
+      var already = "";
+      try { already = sessionStorage.getItem(RELOAD_KEY) || ""; } catch (e) { already = ""; }
+      if (already === v) { showBar(v, false); return v; }
+      showBar(v, true);
+      reloadTo(v);
+      return v;
+    } catch (e) {
+      return null; /* offline or a local preview: no bar, no noise */
+    }
+  }
+  var updateNow = document.getElementById("updateNow");
+  if (updateNow) updateNow.addEventListener("click", function () { window.location.reload(); });
+  var updateClose = document.getElementById("updateClose");
+  if (updateClose) updateClose.addEventListener("click", function () {
+    dismissed = detected;
+    if (bar) bar.hidden = true;
+  });
+  window.AutoCatCheckBuild = checkBuild;
+  setTimeout(checkBuild, 6000);
+  setInterval(checkBuild, 120000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) checkBuild();
+  });
+})();
+</script>
 
 <script>
 /* =====================================================================
@@ -4191,6 +4803,7 @@ window.AutoCatChain = (function () {
         : { unavailable: true, pages: win.pages };
       out.recent = window.AutoCatXray.slotClusters(win.newest, { minPerSlot: 3, head: 60 });
       var trades = await parseTrades(win.newest, ctx.mint, ctx.priceUsd, ctx.tape || 8);
+      out.trades = trades.filter(Boolean);
       out.tape = window.AutoCatWhale.summarize(trades, ctx.threshold || 500);
       out.tape.attempted = win.newest.slice(0, ctx.tape || 8).length;
       out.ok = true;
@@ -6328,6 +6941,11 @@ window.AutoCatRace = (function () {
     const xray = window.AutoCatXray ? window.AutoCatXray.read(report) : null;
     const whale = window.AutoCatWhale ? window.AutoCatWhale.read(dex, pools) : null;
     const exitHtml = window.AutoCatExit ? window.AutoCatExit.blockHtml(liq) : "";
+    /* 🔎 Wash-trade detector — the same DexScreener/Gecko aggregate the whale
+       tape reads, turned into an organic-vs-bot index. The RPC tape refines it
+       after the card is on screen. */
+    const washStats = window.AutoCatWash ? window.AutoCatWash.read(dex, pools) : null;
+    const washScore = window.AutoCatWash && washStats ? window.AutoCatWash.score(washStats) : null;
 
     setMsg("Scanned in " + ms + "ms · RugCheck + DexScreener + GeckoTerminal · not financial advice");
 
@@ -6384,6 +7002,7 @@ window.AutoCatRace = (function () {
         }) +
         (window.AutoCatXray ? window.AutoCatXray.blockHtml(xray) : "") +
         (window.AutoCatWhale ? window.AutoCatWhale.blockHtml(whale) : "") +
+        (window.AutoCatWash ? window.AutoCatWash.blockHtml(washStats, washScore) : "") +
         exitHtml +
         '<div class="kv">' +
           rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join("") +
@@ -6405,7 +7024,7 @@ window.AutoCatRace = (function () {
     refreshDev(ca, report).catch(function () { /* the panel prints its own state */ });
 
     lastScan = {
-      ca: ca, symbol: sym, xray: xray, whale: whale, priceUsd: priceUsd, liquidity: liq,
+      ca: ca, symbol: sym, xray: xray, whale: whale, wash: washStats, priceUsd: priceUsd, liquidity: liq,
       pool: (dp && dp.pairAddress) || (report && report.markets && report.markets[0] && report.markets[0].pubkey) || null
     };
     /* The 📸 card keeps the receipt's own numbers, so the PNG can never
@@ -6482,6 +7101,12 @@ window.AutoCatRace = (function () {
     }
     if (tape && window.AutoCatWhale) {
       tape.innerHTML = window.AutoCatWhale.tapeHtml(res.tape, { reason: res.reason || "RPC rate-limited" });
+    }
+    /* The wash index gets a second look once the real prints are read. */
+    if (ctx.wash && window.AutoCatWash) {
+      var washEl = scanOut.querySelector("[data-wash]");
+      var w2 = window.AutoCatWash.score(ctx.wash, { tape: res.trades });
+      if (washEl && w2) washEl.outerHTML = window.AutoCatWash.blockHtml(ctx.wash, w2);
     }
     const retry = scanOut.querySelector("[data-xray-retry]");
     if (retry) retry.disabled = false;
@@ -6795,6 +7420,7 @@ window.AutoCatRace = (function () {
   // itself, so a saved page still shows the bot's current record.
   loadSignalAccuracy();
   setInterval(loadSignalAccuracy, 180000);
+  if (window.AutoCatLive) window.AutoCatLive.add("accuracy", loadSignalAccuracy, 120);
 
   /* ------------------------ 2. fear & greed -------------------------- */
 
@@ -6843,6 +7469,7 @@ window.AutoCatRace = (function () {
   }
   loadFg();
   setInterval(loadFg, 300000);
+  if (window.AutoCatLive) window.AutoCatLive.add("fear", loadFg, 120);
 
   /* --------------------- 3. raid ment generator ---------------------- */
 
@@ -7010,6 +7637,7 @@ window.AutoCatRace = (function () {
   var radarBtn = $("radarRefresh");
   var radarTabHot = $("radarTabHot");
   var radarTabGrad = $("radarTabGrad");
+  var radarTabSnipe = $("radarTabSnipe");
   var radarView = "hot";
   var radarBusy = false;
 
@@ -7213,6 +7841,7 @@ window.AutoCatRace = (function () {
   async function loadRadar() {
     if (!radarOut || radarBusy) return;
     if (radarView === "grad") return loadGraduating();
+    if (radarView === "snipe") return loadSniper();
     radarBusy = true;
     if (radarBtn) radarBtn.disabled = true;
     if (radarMsg) radarMsg.textContent = "Reading GeckoTerminal…";
@@ -7241,22 +7870,69 @@ window.AutoCatRace = (function () {
     renderRadar(topPools(rows), source);
   }
 
+  /* ---------------- ⚡ New Pool Sniper (just-opened pools) ----------------
+     GeckoTerminal's new_pools feed says what opened seconds ago; Jupiter's
+     recent list supplies the mint / freeze / dev audit for the same mint.
+     The filter and the row markup live in window.AutoCatSniper. */
+  var SNIPE_GEO = "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=1";
+  var SNIPE_JUP = "https://lite-api.jup.ag/tokens/v2/recent";
+  var SNIPE_SEARCH = "https://lite-api.jup.ag/tokens/v2/search?query=";
+  var snipeBusy = false;
+
+  async function loadSniper() {
+    if (!radarOut || snipeBusy || !window.AutoCatSniper) return;
+    snipeBusy = true;
+    if (radarBtn) radarBtn.disabled = true;
+    if (radarMsg) radarMsg.textContent = "Reading the pools that just opened…";
+    var S = window.AutoCatSniper;
+    var geo = null, jup = null;
+    try { geo = await fetchJson(SNIPE_GEO, 9000); } catch (e) { geo = null; }
+    try { jup = await fetchJson(SNIPE_JUP, 9000); } catch (e) { jup = null; }
+    var list = S.rowsFrom((geo && geo.data) || [], Array.isArray(jup) ? jup : (jup && jup.data) || [], Date.now()).slice(0, 10);
+
+    /* Jupiter's recent list lags a brand-new mint by seconds; one search call
+       for the mints it missed fills the audit so a row never stays unknown
+       just because of the order of two lists. */
+    var missing = list.filter(function (r) { return !r.indexed; }).map(function (r) { return r.mint; });
+    if (missing.length) {
+      try {
+        var found = await fetchJson(SNIPE_SEARCH + encodeURIComponent(missing.join(",")), 9000);
+        if (Array.isArray(found)) S.mergeAudit(list, found);
+      } catch (e) { /* the row then says unknown, never safe */ }
+    }
+
+    snipeBusy = false;
+    if (radarBtn) radarBtn.disabled = false;
+    if (radarView !== "snipe") return;
+    var out = S.filter(list);
+    radarOut.innerHTML = S.html(out);
+    if (radarMsg) {
+      radarMsg.textContent = out.length
+        ? "GeckoTerminal new_pools + Jupiter audit · " + clock() + " · PASS needs mint & freeze revoked and $3K+ liquidity · refreshes every 20s"
+        : "No brand-new pool answered just now — tap Refresh radar in a moment";
+    }
+  }
+
   if (radarOut) {
     var raceTimer = null;
     var setRadarView = function (view) {
       radarView = view;
       if (radarTabHot) radarTabHot.setAttribute("aria-selected", view === "hot" ? "true" : "false");
       if (radarTabGrad) radarTabGrad.setAttribute("aria-selected", view === "grad" ? "true" : "false");
+      if (radarTabSnipe) radarTabSnipe.setAttribute("aria-selected", view === "snipe" ? "true" : "false");
       loadRadar();
-      // While the race tab is open the board re-reads itself every 20s, so the
-      // runners actually move instead of sitting on a stale number.
+      // While the race or the sniper tab is open the board re-reads itself
+      // every 20s, so the runners move and new pools actually appear.
       if (raceTimer) { clearInterval(raceTimer); raceTimer = null; }
       if (view === "grad") {
         raceTimer = setInterval(function () { if (radarView === "grad") loadGraduating(); }, 20000);
+      } else if (view === "snipe") {
+        raceTimer = setInterval(function () { if (radarView === "snipe") loadSniper(); }, 20000);
       }
     };
     if (radarTabHot) radarTabHot.addEventListener("click", function () { setRadarView("hot"); });
     if (radarTabGrad) radarTabGrad.addEventListener("click", function () { setRadarView("grad"); });
+    if (radarTabSnipe) radarTabSnipe.addEventListener("click", function () { setRadarView("snipe"); });
     radarOut.addEventListener("click", function (e) {
       var retry = e.target.closest("[data-retry]");
       if (retry) { loadRadar(); return; }
@@ -7284,6 +7960,11 @@ window.AutoCatRace = (function () {
     if (radarBtn) radarBtn.addEventListener("click", function () { loadRadar(); });
     setTimeout(loadRadar, 900);
     setInterval(loadRadar, 120000);
+    /* The 🟢 LIVE toggle re-reads the radar and the simulator every 20 s. */
+    if (window.AutoCatLive) {
+      window.AutoCatLive.add("radar", function () { loadRadar(); }, 20);
+      window.AutoCatLive.add("sim", loadSimMc, 30);
+    }
 
     /* 🧭 Quick jump — one row of chips over the live grid, plus the header's
        Graduating link: scroll to the tool, flash it, and switch the radar tab
@@ -7298,7 +7979,7 @@ window.AutoCatRace = (function () {
     var goTo = function (el) {
       if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
     };
-    var receiptMap = { xray: "[data-xray]", whale: ".whale", exit: ".exit" };
+    var receiptMap = { xray: "[data-xray]", whale: ".whale", wash: "[data-wash]", exit: ".exit" };
     var jumpTo = function (kind) {
       if (kind === "race") {
         setRadarView("grad");
@@ -7306,6 +7987,11 @@ window.AutoCatRace = (function () {
         goTo(rp); flash(rp);
         return;
       }
+      if (kind === "snipe") { setRadarView("snipe"); var sn = $("radarPanel"); goTo(sn); flash(sn); return; }
+      if (kind === "hot") { setRadarView("hot"); var hp = $("radarPanel"); goTo(hp); flash(hp); return; }
+      if (kind === "scan") { goTo($("scanPanel")); flash($("scanPanel")); return; }
+      if (kind === "wallet") { goTo($("walletPanel")); flash($("walletPanel")); return; }
+      if (kind === "tp") { goTo($("tpPanel")); flash($("tpPanel")); return; }
       if (kind === "battle") { goTo($("battle")); flash($("battle")); return; }
       if (kind === "arena") { goTo($("arena")); flash($("arena")); return; }
       if (kind === "smart") { goTo($("smPanel")); flash($("smPanel")); return; }
@@ -7332,14 +8018,9 @@ window.AutoCatRace = (function () {
         jumpTo(a.getAttribute("data-jump"));
       });
     });
-    document.querySelectorAll(".nav-links a[data-race], .nav-strip a[data-race]").forEach(function (a) {
-      a.addEventListener("click", function (e) {
-        e.preventDefault();
-        setRadarView("grad");
-        var rp = $("radarPanel");
-        goTo(rp);
-      });
-    });
+    /* The header's mobile strip is built after this script runs, so it calls
+       the same jump through this handle instead of a listener of its own. */
+    window.AutoCatJump = jumpTo;
   }
 
   /* -------------------- 3. upside simulator ------------------------- */
@@ -8268,27 +8949,30 @@ window.AutoCatRace = (function () {
     badge.hidden = false;
   }
 
+  function loadVisits(method) {
+    if (!badge || navigator.webdriver) return Promise.resolve(null);
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 6000);
+    return fetch(VISIT_API, {
+      method: method || "GET",
+      headers: { accept: "application/json" },
+      signal: ctl.signal,
+      keepalive: method !== "GET"
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (d) { clearTimeout(timer); paint(d); return d; })
+      .catch(function () { clearTimeout(timer); return null; });
+  }
+
   if (badge && !navigator.webdriver) {
     var seen = false;
     try { seen = sessionStorage.getItem("autocat_visit") === "1"; } catch (e) { seen = false; }
-    var ctl = new AbortController();
-    var timer = setTimeout(function () { ctl.abort(); }, 6000);
-    fetch(VISIT_API, {
-      method: seen ? "GET" : "POST",
-      headers: { accept: "application/json" },
-      signal: ctl.signal,
-      keepalive: true
-    })
-      .then(function (res) { return res.json(); })
-      .then(function (d) {
-        clearTimeout(timer);
-        paint(d);
-        if (!seen) { try { sessionStorage.setItem("autocat_visit", "1"); } catch (e) {} }
-      })
-      .catch(function () {
-        clearTimeout(timer);
-      });
+    loadVisits(seen ? "GET" : "POST").then(function () {
+      if (!seen) { try { sessionStorage.setItem("autocat_visit", "1"); } catch (e) {} }
+    });
   }
+  /* The 🟢 LIVE toggle keeps the public counter current without a reload. */
+  if (window.AutoCatLive) window.AutoCatLive.add("visit", function () { loadVisits("GET"); }, 20);
 })();
 </script>
 <script>
@@ -8955,6 +9639,589 @@ window.AutoCatRace = (function () {
   /* ================= boot ================= */
   setTimeout(loadGems, 1600);
   setInterval(loadGems, 180000);
+  if (window.AutoCatLive) window.AutoCatLive.add("gems", loadGems, 90);
+})();
+</script>
+
+<script>
+/* =====================================================================
+   🔎 Wash-trade & bot-volume detector · ⚡ new-pool sniper filter ·
+   🎯 take-profit planner. Three pure calculators plus the planner's own UI.
+
+   Every number comes from the free public aggregates the page already reads
+   (DexScreener volume + trade counts, GeckoTerminal pools, Jupiter token
+   audit). Nothing is inflated and nothing is stored.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------
+   🔎 AUTO CAT WASH — organic vs bot volume
+
+   Index 0–100 built from four shapes a wash bot leaves behind:
+     • buy/sell counts converging on 1:1
+     • 24h volume turning over the pool many times
+     • a heavy tape whose price barely moves
+     • the same average fill size in the 5m, 1h and 24h windows
+   It is an estimate: a market maker or an airdrop farm can look identical.
+   --------------------------------------------------------------- */
+window.AutoCatWash = (function () {
+  "use strict";
+
+  function num(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function usd(v) {
+    var n = num(v);
+    if (n === null) return "—";
+    var a = Math.abs(n);
+    if (a >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+    if (a >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (a >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+    if (a >= 1) return "$" + n.toFixed(2);
+    return "$0";
+  }
+
+  var WINS = ["m5", "h1", "h24"];
+
+  /** DexScreener first; GeckoTerminal fills a hole window by window. */
+  function read(dex, pools) {
+    var pairs = ((dex && dex.pairs) || []).filter(function (p) { return p && p.chainId === "solana"; });
+    pairs.sort(function (a, b) {
+      return (num(b.liquidity && b.liquidity.usd) || 0) - (num(a.liquidity && a.liquidity.usd) || 0);
+    });
+    var pair = pairs[0] || null;
+    var geo = (pools || []).slice().sort(function (a, b) {
+      return (num(b.attributes && b.attributes.reserve_in_usd) || 0) - (num(a.attributes && a.attributes.reserve_in_usd) || 0);
+    })[0] || null;
+    var ga = (geo && geo.attributes) || {};
+    if (!pair && !geo) return null;
+
+    var liq = num(pair && pair.liquidity && pair.liquidity.usd);
+    if (liq === null) liq = num(ga.reserve_in_usd);
+    var out = {
+      source: pair && geo ? "DexScreener + Gecko" : pair ? "DexScreener" : "GeckoTerminal",
+      pairId: (pair && pair.pairAddress) || (ga.address || null),
+      liq: liq,
+      chg24: num(pair && pair.priceChange && pair.priceChange.h24),
+      windows: {}
+    };
+    if (out.chg24 === null) out.chg24 = num(ga.price_change_percentage && ga.price_change_percentage.h24);
+    var any = false;
+    WINS.forEach(function (k) {
+      var vol = num(pair && pair.volume && pair.volume[k]);
+      var tx = pair && pair.txns && pair.txns[k];
+      var buys = num(tx && tx.buys);
+      var sells = num(tx && tx.sells);
+      if (vol === null) vol = num(ga.volume_usd && ga.volume_usd[k]);
+      if (buys === null) buys = num(ga.transactions && ga.transactions[k] && ga.transactions[k].buys);
+      if (sells === null) sells = num(ga.transactions && ga.transactions[k] && ga.transactions[k].sells);
+      var trades = buys !== null && sells !== null ? buys + sells : null;
+      out.windows[k] = {
+        vol: vol,
+        buys: buys,
+        sells: sells,
+        trades: trades,
+        avg: vol !== null && trades ? vol / trades : null
+      };
+      if (vol !== null || trades !== null) any = true;
+    });
+    return any ? out : null;
+  }
+
+  var BANDS = { organic: 35, bot: 65 };
+
+  function score(x, opt) {
+    if (!x) return null;
+    opt = opt || {};
+    var w24 = x.windows.h24 || {}, w1 = x.windows.h1 || {}, w5 = x.windows.m5 || {};
+    var turnover = x.liq !== null && x.liq > 0 && w24.vol !== null && w24.vol > 0 ? w24.vol / x.liq : null;
+
+    /* 1. buy/sell symmetry */
+    var sym = null;
+    var use = w24.trades !== null && w24.trades >= 40 ? w24 : (w1.trades !== null && w1.trades >= 20 ? w1 : null);
+    if (use && use.buys !== null && use.sells !== null && Math.max(use.buys, use.sells) > 0) {
+      sym = {
+        ratio: Math.min(use.buys, use.sells) / Math.max(use.buys, use.sells),
+        buys: use.buys,
+        sells: use.sells,
+        window: use === w24 ? "24h" : "1h"
+      };
+    }
+
+    /* 2. turnover */
+    var turnoverScore = turnover === null ? null : clamp((Math.log10(Math.max(turnover, 1)) / Math.log10(50)) * 100, 0, 100);
+
+    /* 3. flat price on heavy volume */
+    var flatScore = null;
+    if (turnover !== null && turnover > 3 && x.chg24 !== null) {
+      flatScore = clamp(((10 - Math.abs(x.chg24)) / 10) * 100, 0, 100) * clamp((turnover - 3) / 7, 0, 1);
+    }
+
+    /* 4. the same average fill in every window */
+    var avgs = [w5.avg, w1.avg, w24.avg].filter(function (v) { return v !== null && v > 0; });
+    var uniform = null;
+    if (avgs.length >= 2) {
+      var lo = Math.min.apply(null, avgs);
+      var hi = Math.max.apply(null, avgs);
+      uniform = clamp((1 - (hi - lo) / hi) * 100, 0, 100);
+    }
+
+    var total = 0, weight = 0, parts = {};
+    function addPart(name, value, w) {
+      if (value === null || !isFinite(value)) return;
+      parts[name] = Math.round(value);
+      total += value * w;
+      weight += w;
+    }
+    addPart("symmetry", sym ? clamp(((sym.ratio - 0.5) / 0.48) * 100, 0, 100) : null, 0.34);
+    addPart("turnover", turnoverScore, 0.26);
+    addPart("flat", flatScore, 0.22);
+    addPart("uniform", uniform, 0.18);
+
+    /* Optional: the RPC tape. Eight prints of one size is a bot signature. */
+    var sameShare = null;
+    var tape = (Array.isArray(opt.tape) ? opt.tape : []).map(function (t) { return num(t && t.usd); }).filter(function (v) { return v !== null && v > 0; }).sort(function (a, b) { return a - b; });
+    if (tape.length >= 4) {
+      var med = tape[Math.floor(tape.length / 2)];
+      sameShare = tape.filter(function (v) { return Math.abs(v - med) / med <= 0.02; }).length / tape.length;
+      addPart("tape", sameShare * 100, 0.15);
+    }
+
+    var index = weight ? Math.round(total / weight) : null;
+    var key = index === null ? "UNKNOWN" : index >= BANDS.bot ? "BOT-HEAVY" : index >= BANDS.organic ? "MIXED" : "ORGANIC";
+
+    var why = [];
+    if (sym) {
+      why.push("buy/sell " + Math.round(sym.buys) + "/" + Math.round(sym.sells) +
+        " in " + sym.window + " — " + Math.round(sym.ratio * 100) + "% symmetric");
+    }
+    if (turnover !== null) why.push("24h volume is " + turnover.toFixed(1) + "× the pool");
+    if (flatScore !== null && flatScore >= 45 && x.chg24 !== null) {
+      why.push("price only " + (x.chg24 >= 0 ? "+" : "") + x.chg24.toFixed(1) + "% on that volume");
+    }
+    if (uniform !== null && uniform >= 70) why.push("average fill nearly identical in every window");
+    if (sameShare !== null && sameShare >= 0.5) why.push(Math.round(sameShare * 100) + "% of the tape prints the same size");
+    if (!why.length) why.push("too few public trade counts to judge this CA");
+
+    return {
+      index: index,
+      key: key,
+      why: why,
+      parts: parts,
+      turnover: turnover,
+      sym: sym,
+      avgFill: w1.avg !== null ? w1.avg : w24.avg,
+      flat: flatScore,
+      uniform: uniform,
+      tapeSame: sameShare
+    };
+  }
+
+  function badgeClass(key) {
+    if (key === "BOT-HEAVY") return "wr-bot";
+    if (key === "MIXED") return "wr-mixed";
+    if (key === "ORGANIC") return "wr-organic";
+    return "wr-unknown";
+  }
+
+  function blockHtml(x, s) {
+    var top = '<div class="wash-top"><span class="wash-k"><span class="dot"></span>🔎 Wash-Trade &amp; Bot-Volume</span>' +
+      '<span class="wash-badge ' + badgeClass(s && s.key) + '" data-wash-badge>' + (s ? esc(s.key) : "NO DATA") + '</span></div>';
+    if (!x || !s) {
+      return '<div class="wash" data-wash>' + top +
+        '<p class="wash-why">DexScreener and GeckoTerminal returned no volume or trade counts for this CA, so bot volume here is <b>unknown</b> — not zero.</p>' +
+        '<p class="wash-note">Estimated from public aggregates only.</p></div>';
+    }
+    var sym = s.sym;
+    var grid =
+      '<div class="wash-grid">' +
+        '<div><span>Turnover 24h</span><b>' + (s.turnover === null ? "—" : s.turnover.toFixed(1) + "×") + '</b><em>volume ÷ liquidity</em></div>' +
+        '<div><span>Buy / sell</span><b>' + (sym ? Math.round(sym.buys) + "/" + Math.round(sym.sells) : "—") + '</b><em>' + (sym ? sym.window + " · " + Math.round(sym.ratio * 100) + "% symmetric" : "no counts") + '</em></div>' +
+        '<div><span>Avg fill</span><b>' + usd(s.avgFill) + '</b><em>volume ÷ trades</em></div>' +
+        '<div><span>Price 24h</span><b>' + (x.chg24 === null ? "—" : (x.chg24 >= 0 ? "+" : "") + x.chg24.toFixed(1) + "%") + '</b><em>flat + volume = odd</em></div>' +
+      '</div>';
+    return '<div class="wash" data-wash>' + top +
+      '<div class="wash-index"><b data-wash-index>' + (s.index === null ? "—" : s.index) + '</b><span>bot turnover index /100</span><em>0 organic · 65+ bot</em></div>' +
+      '<div class="wash-bar"><i style="left:' + (s.index === null ? 0 : s.index) + '%"></i></div>' +
+      grid +
+      '<p class="wash-why" data-wash-why>' + esc(s.why.join(" · ")) + '</p>' +
+      '<p class="wash-note">Estimate from public aggregates (DexScreener volume and trade counts + pool liquidity' + (s.tapeSame !== null ? " + the RPC tape" : "") +
+        '). A market maker, an airdrop farm or a very busy community can leave the same shape — this is a probability flag, never proof.</p></div>';
+  }
+
+  return { read: read, score: score, blockHtml: blockHtml, bands: BANDS, usd: usd };
+})();
+
+/* ---------------------------------------------------------------
+   ⚡ AUTO CAT SNIPER — brand-new Solana pools, filtered honestly
+
+   GeckoTerminal `new_pools` says what just opened; Jupiter's `recent` list
+   supplies the mint/freeze/developer audit when it has indexed the token.
+   A flag Jupiter does not have stays "unknown" and lands in CAUTION.
+   --------------------------------------------------------------- */
+window.AutoCatSniper = (function () {
+  "use strict";
+
+  var BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+  function num(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function usd(v) {
+    var n = num(v);
+    if (n === null) return "—";
+    if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+    if (n >= 1) return "$" + n.toFixed(0);
+    return "$" + n.toPrecision(2);
+  }
+  function ageText(sec) {
+    if (sec === null) return "age —";
+    if (sec < 1) return "just now";
+    if (sec < 90) return Math.max(1, Math.round(sec)) + "s old";
+    if (sec < 3600) return Math.round(sec / 60) + "m old";
+    return (sec / 3600).toFixed(1) + "h old";
+  }
+
+  /** Copies Jupiter's audit onto one row. A missing field stays null. */
+  function applyAudit(r, j) {
+    if (!j) return r;
+    r.indexed = true;
+    var a = j.audit || {};
+    if (a.mintAuthorityDisabled === true || a.mintAuthorityDisabled === false) r.mintRevoked = a.mintAuthorityDisabled === true;
+    if (a.freezeAuthorityDisabled === true || a.freezeAuthorityDisabled === false) r.freezeRevoked = a.freezeAuthorityDisabled === true;
+    var dev = num(a.devBalancePercentage);
+    if (dev !== null) r.devPct = dev;
+    var dm = num(a.devMints);
+    if (dm !== null) r.devMints = dm;
+    var om = num(j.organicScore);
+    if (om !== null) {
+      r.organic = om;
+      if (j.organicScoreLabel) r.organicLabel = String(j.organicScoreLabel);
+    }
+    return r;
+  }
+
+  function rowsFrom(newPools, recent, nowMs) {
+    var now = num(nowMs) === null ? Date.now() : nowMs;
+    var jup = {};
+    (recent || []).forEach(function (t) { if (t && t.id) jup[t.id] = t; });
+    var out = [];
+    (newPools || []).forEach(function (p) {
+      var a = (p && p.attributes) || {};
+      var rel = (p && p.relationships && p.relationships.base_token && p.relationships.base_token.data && p.relationships.base_token.data.id) || "";
+      var mint = String(rel).indexOf("solana_") === 0 ? String(rel).slice(7) : "";
+      if (!BASE58.test(mint)) return;
+      var j = jup[mint] || null;
+      var createdRaw = a.pool_created_at || (j && ((j.firstPool && j.firstPool.createdAt) || j.createdAt)) || "";
+      var created = Date.parse(createdRaw);
+      if (!isFinite(created)) created = null;
+      var m5 = (a.transactions && a.transactions.m5) || {};
+      var row = {
+        mint: mint,
+        symbol: String(a.name || (j && j.symbol) || "TOKEN").split("/")[0].trim() || "TOKEN",
+        pool: a.address || (p && p.id) || "",
+        dex: (p && p.relationships && p.relationships.dex && p.relationships.dex.data && p.relationships.dex.data.id) || "",
+        createdAt: created,
+        ageSec: created === null ? null : Math.max(0, Math.round((now - created) / 1000)),
+        liq: num(a.reserve_in_usd),
+        fdv: num(a.fdv_usd) !== null ? num(a.fdv_usd) : num(a.market_cap_usd),
+        vol5: num(a.volume_usd && a.volume_usd.m5),
+        chg5: num(a.price_change_percentage && a.price_change_percentage.m5),
+        trades5: (num(m5.buys) || 0) + (num(m5.sells) || 0),
+        mintRevoked: null,
+        freezeRevoked: null,
+        devPct: null,
+        devMints: null,
+        organic: null,
+        organicLabel: "",
+        indexed: false
+      };
+      out.push(applyAudit(row, j));
+    });
+    out.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    return out;
+  }
+
+  function verdict(r) {
+    var why = [];
+    if (r.mintRevoked !== true) why.push(r.mintRevoked === false ? "mint authority still open" : "mint flag unknown (Jupiter has not indexed it)");
+    if (r.freezeRevoked !== true) why.push(r.freezeRevoked === false ? "freeze authority still open" : "freeze flag unknown");
+    if (r.liq === null) why.push("liquidity unread");
+    else if (r.liq < 3000) why.push("pool liquidity " + usd(r.liq) + " under $3K");
+    if (r.devPct !== null && r.devPct >= 10) why.push("dev still holds " + r.devPct.toFixed(1) + "%");
+    return { pass: why.length === 0, why: why };
+  }
+
+  /** A second Jupiter pass (search by mint) fills rows the recent list missed. */
+  function mergeAudit(rows, tokens) {
+    var map = {};
+    (tokens || []).forEach(function (t) { if (t && t.id) map[t.id] = t; });
+    (rows || []).forEach(function (r) { applyAudit(r, map[r.mint]); });
+    return rows;
+  }
+
+  /** Adds the verdict, keeps PASS rows first, newest first inside each band. */
+  function filter(rows) {
+    var list = (rows || []).map(function (r) {
+      var v = verdict(r);
+      var c = {};
+      for (var k in r) if (Object.prototype.hasOwnProperty.call(r, k)) c[k] = r[k];
+      c.pass = v.pass;
+      c.why = v.why;
+      return c;
+    });
+    list.sort(function (a, b) {
+      if (a.pass !== b.pass) return a.pass ? -1 : 1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    return list;
+  }
+
+  function rowHtml(r) {
+    var flags =
+      '<span>mint ' + (r.mintRevoked === true ? "✅" : r.mintRevoked === false ? "⚠️" : "?") + '</span>' +
+      '<span>freeze ' + (r.freezeRevoked === true ? "✅" : r.freezeRevoked === false ? "⚠️" : "?") + '</span>' +
+      '<span>dev ' + (r.devPct === null ? "?" : r.devPct.toFixed(1) + "%") + '</span>';
+    return '<div class="snipe-row ' + (r.pass ? "is-pass" : "is-caution") + '" data-snipe="' + esc(r.mint) + '" data-snipe-pass="' + (r.pass ? "1" : "0") + '">' +
+      '<div class="snipe-head"><b class="snipe-sym">$' + esc(r.symbol) + '</b>' +
+        '<span class="snipe-age">' + esc(ageText(r.ageSec)) + '</span>' +
+        '<span class="snipe-badge ' + (r.pass ? "sn-pass" : "sn-caution") + '" data-snipe-badge>' + (r.pass ? "🟢 SAFE FILTER PASS" : "⚠️ CAUTION") + '</span></div>' +
+      '<button type="button" class="snipe-scan" data-scan="' + esc(r.mint) + '">🔍 Scan &amp; Bubblemap</button>' +
+      '<div class="snipe-meta"><span>liq <b>' + usd(r.liq) + '</b></span><span>5m <b>' + usd(r.vol5) + '</b></span>' + flags + '</div>' +
+      (r.why.length ? '<div class="snipe-why is-caution">' + esc(r.why.join(" · ")) + '</div>' : '') +
+    '</div>';
+  }
+
+  function html(list) {
+    if (!list || !list.length) {
+      return '<div class="scan-card"><div class="scan-head"><b>No brand-new pool just now</b></div>' +
+        '<p class="scan-sub" style="margin:8px 0 0">GeckoTerminal and Jupiter did not answer this browser, or no pool opened in the last few minutes. Tap Refresh radar in a moment.</p></div>';
+    }
+    var pass = list.filter(function (r) { return r.pass; }).length;
+    var head = '<p class="snipe-sum"><b>' + list.length + '</b> new pools read · <b>' + pass + '</b> SAFE FILTER PASS · <b>' + (list.length - pass) + '</b> CAUTION</p>';
+    return head + list.map(rowHtml).join("");
+  }
+
+  return { rowsFrom: rowsFrom, mergeAudit: mergeAudit, verdict: verdict, filter: filter, rowHtml: rowHtml, html: html, ageText: ageText, usd: usd };
+})();
+
+/* ---------------------------------------------------------------
+   🎯 AUTO CAT TP — take-profit ladder
+
+   Entry market cap + money spent → three sells per target (50%, 80% and 100%
+   of the move, sized 40 / 35 / 25 %). Token prices need the live supply;
+   without it the ladder still shows multiples and cash, and says why.
+   --------------------------------------------------------------- */
+window.AutoCatTP = (function () {
+  "use strict";
+
+  var LADDER = [
+    { at: 0.5, pct: 40 },
+    { at: 0.8, pct: 35 },
+    { at: 1, pct: 25 }
+  ];
+
+  function num(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+
+  /** targets: [{key:'2'|'5'|'10'|'mc', mult, mc, label}] */
+  function plan(o) {
+    o = o || {};
+    var entry = num(o.entryMc);
+    var invest = num(o.invest);
+    if (entry === null || entry <= 0 || invest === null || invest <= 0) return null;
+    var supply = num(o.supply);
+    var targets = (o.targets || [
+      { key: "2", mult: 2, label: "2×" },
+      { key: "5", mult: 5, label: "5×" },
+      { key: "10", mult: 10, label: "10×" },
+      { key: "mc", mc: 1000000, label: "$1M cap" }
+    ]).map(function (t) {
+      var mult = t.key === "mc" ? (num(t.mc) / entry) : num(t.mult);
+      if (mult === null || !isFinite(mult) || mult <= 1) {
+        return { key: t.key, label: t.label, mult: mult, off: true, steps: [], note: "already behind a " + labelOf(t) + " entry" };
+      }
+      var sold = 0;
+      var total = 0;
+      var steps = LADDER.map(function (l, i) {
+        var m = 1 + (mult - 1) * l.at;
+        var mc = entry * m;
+        var proceeds = invest * (l.pct / 100) * m;
+        sold += l.pct;
+        total += proceeds;
+        var leftPct = Math.max(0, 100 - sold);
+        return {
+          tag: "TP" + (i + 1),
+          pct: l.pct,
+          mult: m,
+          mc: mc,
+          price: supply ? mc / supply : null,
+          proceeds: proceeds,
+          profit: invest * (l.pct / 100) * (m - 1),
+          leftPct: leftPct,
+          leftValue: invest * (leftPct / 100) * m,
+          tokensSold: supply ? (invest * supply / entry) * (l.pct / 100) : null
+        };
+      });
+      return {
+        key: t.key,
+        label: t.label,
+        mult: mult,
+        targetMc: entry * mult,
+        steps: steps,
+        total: total,
+        profit: total - invest,
+        off: false
+      };
+    });
+    return { entryMc: entry, invest: invest, supply: supply, tokens: supply ? invest * supply / entry : null, targets: targets };
+  }
+
+  function labelOf(t) {
+    if (t.key === "mc") return "$1M";
+    return String(t.mult) + "×";
+  }
+
+  function money(v) {
+    var n = num(v);
+    if (n === null) return "—";
+    if (Math.abs(n) >= 1000) return "$" + Math.round(n).toLocaleString("en-US");
+    return "$" + n.toFixed(2);
+  }
+  function cap(v) {
+    var n = num(v);
+    if (n === null || n <= 0) return "—";
+    if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+    return "$" + Math.round(n);
+  }
+  function price(v) {
+    var n = num(v);
+    if (n === null || n <= 0) return "—";
+    if (n >= 0.01) return "$" + n.toFixed(4);
+    return "$" + n.toPrecision(3);
+  }
+  function tokens(v) {
+    var n = num(v);
+    if (n === null) return "—";
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+    return Math.round(n).toLocaleString("en-US");
+  }
+
+  function cardHtml(t, p) {
+    if (t.off) {
+      return '<div class="tp-card is-off" data-tp-card="' + t.key + '"><div class="tp-head"><b>' + t.label + '</b><span>off</span></div>' +
+        '<p class="tp-note" style="margin-top:8px">' + (num(t.mult) !== null && t.mult <= 1 ? "Your entry is already at or above this target — pick a higher one." : "This target is not valid for the entry.") + '</p></div>';
+    }
+    var rows = t.steps.map(function (s) {
+      return '<div class="tp-step">' +
+        '<span class="tp-tag">' + s.tag + '</span>' +
+        '<span class="tp-main"><b>Sell ' + s.pct + '% · ' + s.mult.toFixed(2) + '×</b><em>' + cap(s.mc) + ' cap · ' + price(s.price) + (s.tokensSold ? ' · ' + tokens(s.tokensSold) + ' tokens' : '') + '</em></span>' +
+        '<span class="tp-val"><b>' + money(s.proceeds) + '</b><em>+ ' + money(s.profit) + ' · ' + s.leftPct + '% left</em></span>' +
+      '</div>';
+    }).join("");
+    var gainPct = p.invest > 0 ? Math.round((t.profit / p.invest) * 100) : 0;
+    return '<div class="tp-card is-target" data-tp-card="' + t.key + '">' +
+      '<div class="tp-head"><b>' + t.label + '</b><span>' + cap(t.targetMc) + ' cap</span></div>' +
+      '<div class="tp-steps">' + rows + '</div>' +
+      '<p class="tp-total">Full ladder: <b>' + money(t.total) + '</b> back on ' + money(p.invest) + ' · <b>' + (t.profit >= 0 ? "+" : "") + money(t.profit) + '</b> (' + (gainPct >= 0 ? "+" : "") + gainPct + '%)</p>' +
+    '</div>';
+  }
+
+  function html(p, on) {
+    if (!p) {
+      return '<p class="tp-note">Enter an entry market cap above $0 and the amount you bought — the ladder appears immediately.</p>';
+    }
+    var show = p.targets.filter(function (t) { return !on || on[t.key] !== false; });
+    if (!show.length) return '<p class="tp-note">Pick at least one target above.</p>';
+    return show.map(function (t) { return cardHtml(t, p); }).join("");
+  }
+
+  return { plan: plan, html: html, cardHtml: cardHtml, ladder: LADDER, money: money, cap: cap, price: price };
+})();
+
+/* ---- the take-profit panel: inputs, chips, the live supply ---- */
+(function () {
+  "use strict";
+  var entryEl = document.getElementById("tpEntry");
+  var investEl = document.getElementById("tpInvest");
+  var outEl = document.getElementById("tpOut");
+  var chipsEl = document.getElementById("tpChips");
+  var noteEl = document.getElementById("tpNote");
+  var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
+  if (!entryEl || !outEl || !window.AutoCatTP) return;
+
+  var state = { supply: null, on: { "2": true, "5": true, "10": true, "mc": true }, liveMc: null, touched: false };
+
+  function render() {
+    var p = window.AutoCatTP.plan({
+      entryMc: entryEl.value,
+      invest: investEl && investEl.value,
+      supply: state.supply
+    });
+    outEl.innerHTML = window.AutoCatTP.html(p, state.on);
+    if (noteEl) {
+      noteEl.textContent = !p
+        ? "The ladder sells 40% / 35% / 25% of the bag on the way to each target — 50%, 80% and 100% of the move. A target behind your entry is labelled, never quietly dropped."
+        : (state.supply
+          ? "Prices use the live $AUTOCAT supply from DexScreener, so a burn or a mint would shift them. Paper math, not advice."
+          : "Supply is unavailable right now, so token prices are hidden — the multiples and the cash out still stand. Paper math, not advice.");
+    }
+  }
+
+  entryEl.addEventListener("input", function () { state.touched = true; render(); });
+  if (investEl) investEl.addEventListener("input", render);
+  if (chipsEl) chipsEl.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-tp]") : null;
+    if (!b) return;
+    var k = b.getAttribute("data-tp");
+    var key = k === "mc1m" ? "mc" : k;
+    state.on[key] = !state.on[key];
+    b.setAttribute("aria-pressed", state.on[key] ? "true" : "false");
+    render();
+  });
+
+  async function boot() {
+    render();
+    try {
+      var res = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + CA, { headers: { accept: "application/json" } });
+      if (!res.ok) return;
+      var d = await res.json();
+      var pairs = ((d && d.pairs) || []).filter(function (x) { return x && x.chainId === "solana"; });
+      pairs.sort(function (a, b) {
+        return (Number(b.liquidity && b.liquidity.usd) || 0) - (Number(a.liquidity && a.liquidity.usd) || 0);
+      });
+      var best = pairs[0];
+      if (!best) return;
+      var mc = Number(best.marketCap) || Number(best.fdv);
+      var px = Number(best.priceUsd);
+      if (px > 0 && mc > 0) state.supply = mc / px;
+      if (mc > 0) {
+        state.liveMc = mc;
+        if (!state.touched && !entryEl.value) entryEl.value = String(Math.round(mc));
+      }
+      render();
+    } catch (e) { /* the panel is fully usable without the price */ }
+  }
+  boot();
 })();
 </script>
 
