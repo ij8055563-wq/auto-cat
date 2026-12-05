@@ -4199,6 +4199,13 @@ window.AutoCatBattle = (function () {
     return { rows: rows, wins: wins, winner: winner, reason: reason, a: a, b: b };
   }
 
+  function scoreLine(r) {
+    /* winner first, so a B-side win never reads as "2–3" */
+    if (r.winner === "b") return r.wins.b + "–" + r.wins.a;
+    if (r.winner === "tie") return r.wins.a + "–" + r.wins.b;
+    return r.wins.a + "–" + r.wins.b;
+  }
+
   function shareText(r) {
     var a = r.a, b = r.b;
     var head = "⚔️ $" + a.symbol + " vs $" + b.symbol + "\n" +
@@ -4210,7 +4217,7 @@ window.AutoCatBattle = (function () {
       " · AI " + (a.score === null ? "n/a" : a.score) + "/" + (b.score === null ? "n/a" : b.score);
     var tail = r.winner === "tie"
       ? "\n\n🤝 Dead heat — no winner from the free reads."
-      : "\n\n🏆 $" + (r.winner === "a" ? a.symbol : b.symbol) + " wins " + r.wins.a + "–" + r.wins.b + " on the free data.";
+      : "\n\n🏆 $" + (r.winner === "a" ? a.symbol : b.symbol) + " wins " + scoreLine(r) + " on the free data.";
     return head + tail + "\n\nhttps://autocatsol.com/#battle";
   }
 
@@ -4232,11 +4239,11 @@ window.AutoCatBattle = (function () {
     var banner;
     if (r.winner === "tie") {
       banner = '<div class="bwin btie"><span class="trophy">🤝</span><b>DEAD HEAT</b>' +
-        '<em>' + r.wins.a + "–" + r.wins.b + " · " + esc(r.reason) + '</em></div>';
+        '<em>' + scoreLine(r) + " · " + esc(r.reason) + '</em></div>';
     } else {
       var w = r.winner === "a" ? a : b;
       banner = '<div class="bwin"><span class="trophy">🏆</span><b>WINNER — $' + esc(w.symbol) + '</b>' +
-        '<em>' + r.wins.a + "–" + r.wins.b + " on " + esc(r.reason) + '</em></div>';
+        '<em>' + scoreLine(r) + " on " + esc(r.reason) + '</em></div>';
     }
 
     return '<div class="btab">' + head + rows + '</div>' + banner +
@@ -4245,7 +4252,7 @@ window.AutoCatBattle = (function () {
       '</div>';
   }
 
-  return { fromScan: fromScan, compare: compare, tableHtml: tableHtml, shareText: shareText, shareIntent: shareIntent, distributionScore: distributionScore, DEFS: DEFS };
+  return { fromScan: fromScan, compare: compare, tableHtml: tableHtml, shareText: shareText, shareIntent: shareIntent, distributionScore: distributionScore, scoreLine: scoreLine, DEFS: DEFS };
 })();
 </script>
 
