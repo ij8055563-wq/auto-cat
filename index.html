@@ -10853,6 +10853,30 @@ window.AutoCatMeta = (function () {
     return out;
   }
 
+  /** DexScreener pairs → the same row shape (the fallback board). */
+  function rowsFromPairs(pairs) {
+    var seen = {}, out = [];
+    (pairs || []).forEach(function (p) {
+      if (!p || p.chainId !== "solana") return;
+      var mint = p.baseToken && p.baseToken.address;
+      if (!BASE58.test(String(mint || "")) || seen[mint]) return;
+      seen[mint] = 1;
+      var sym = String((p.baseToken && p.baseToken.symbol) || "TOKEN").slice(0, 18);
+      out.push({
+        mint: mint,
+        symbol: sym,
+        theme: classify(sym, (p.baseToken && p.baseToken.name) || ""),
+        vol1: num(p.volume && p.volume.h1),
+        vol24: num(p.volume && p.volume.h24),
+        chg1: num(p.priceChange && p.priceChange.h1),
+        chg24: num(p.priceChange && p.priceChange.h24),
+        liq: num(p.liquidity && p.liquidity.usd),
+        dex: String(p.dexId || "")
+      });
+    });
+    return out;
+  }
+
   /** rows → themes weighted by money flow, biggest first. */
   function tally(rows, opts) {
     var list = rows || [];
@@ -10917,7 +10941,7 @@ window.AutoCatMeta = (function () {
       '<span>' + x.count + ' coin' + (x.count === 1 ? "" : "s") + ' · tap Scan to run the AI scanner</span></div>' + rows;
   }
 
-  return { classify: classify, rowsFromPools: rowsFromPools, tally: tally, heatHtml: heatHtml, listHtml: listHtml, themes: THEMES, meta: META, usd: usd };
+  return { classify: classify, rowsFromPools: rowsFromPools, rowsFromPairs: rowsFromPairs, tally: tally, heatHtml: heatHtml, listHtml: listHtml, themes: THEMES, meta: META, usd: usd };
 })();
 
 /* ---------------------------------------------------------------
@@ -11432,6 +11456,33 @@ window.AutoCatSurvive = (function () {
         if (pools.length >= 40) break;
       }
       var rows = M.rowsFromPools(pools);
+      /* GeckoTerminal throttles browsers often; DexScreener's boosted Solana
+         tokens still give a real board, so the heatmap is never empty-handed. */
+      if (!rows.length) {
+        var boosted = [];
+        try {
+          var bd = await readJson("https://api.dexscreener.com/token-boosts/top/v1", 9000);
+          var list = (Array.isArray(bd) ? bd : []).filter(function (t) {
+            return t && t.chainId === "solana" && t.tokenAddress;
+          }).slice(0, 10);
+          for (var bi = 0; bi < list.length; bi += 5) {
+            var batch = list.slice(bi, bi + 5);
+            var got = await Promise.all(batch.map(function (t) {
+              return readJson("https://api.dexscreener.com/latest/dex/tokens/" + t.tokenAddress, 8000)
+                .catch(function () { return null; });
+            }));
+            got.forEach(function (d) {
+              var pairs = ((d && d.pairs) || []).filter(function (x) { return x && x.chainId === "solana"; });
+              pairs.sort(function (a, b) {
+                return (Number(b.liquidity && b.liquidity.usd) || 0) - (Number(a.liquidity && a.liquidity.usd) || 0);
+              });
+              if (pairs[0]) boosted.push(pairs[0]);
+            });
+          }
+        } catch (e) { boosted = []; }
+        var dexRows = M.rowsFromPairs(boosted);
+        if (dexRows.length) { rows = dexRows; source = "DexScreener boosted tokens"; }
+      }
       if (!rows.length) {
         metaState.busy = false;
         if (metaBtn) metaBtn.disabled = false;
