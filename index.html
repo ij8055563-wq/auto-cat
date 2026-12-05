@@ -7,7 +7,7 @@
 <meta name="description" content="Free Solana AI scanner and crypto paper trading simulator. 24 free tools: a 3-second free Solana rugcheck, an AI up/down direction signal, whale and holder tracking, smart reads, new-pool scans, a $10,000 paper trading arena, Fear &amp; Greed, flex cards and X raid lines. No paywall, no wallet, no sign-up.">
 <meta name="keywords" content="free solana rugcheck, solana rug check, solana ai scanner, crypto paper trading simulator, free paper trading game, solana token scanner, autocat, $AUTOCAT, solana whale tracker, solana new tokens">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-05-live7e">
+<meta name="autocat-build" content="2026-12-05-live8">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AutoCat ($AUTOCAT) — 24 Free Solana AI Tools &amp; Paper Trading Arena">
 <meta property="og:description" content="24 free Solana AI tools in Telegram — rugcheck, AI direction signal, whale radar, meta brief, hidden-rent finder, call scoreboard — plus a $10,000 paper trading arena in the browser. Fair launch, 0% team, every dev move on-chain.">
@@ -2007,6 +2007,187 @@
     .hero-cta .btn{width:100%}
   }
 
+  /* ===== LIVE8:CSS ===== */
+
+  /* ============ 22. LIVE 8.0 — scorecard · watchlist · language ============
+     Nothing here adds a fixed width: every card, row and menu can shrink to a
+     320px screen, and the picker stays one small round button in the header. */
+
+  /* ---- 22a. language picker (EN · 한 · 日 · 中) ---- */
+  .lang-pick{position:relative;flex:0 0 auto}
+  .lang-btn{
+    display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 10px;border-radius:999px;
+    border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);
+    font-size:11px;font-weight:800;letter-spacing:.06em;white-space:nowrap;
+  }
+  .lang-btn:hover,.lang-btn[aria-expanded="true"]{color:var(--text);border-color:rgba(153,69,255,.55);background:rgba(153,69,255,.1)}
+  .lang-btn .globe{font-size:12px;line-height:1}
+  .lang-btn b{font-size:11px;font-weight:800;line-height:1}
+  .lang-menu{
+    position:absolute;right:0;top:calc(100% + 8px);z-index:70;min-width:170px;padding:6px;
+    border-radius:14px;border:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(17,11,34,.985),rgba(7,4,16,.985));
+    box-shadow:0 24px 50px -22px rgba(0,0,0,.95);
+  }
+  .lang-menu[hidden]{display:none}
+  .lang-menu button{
+    display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;
+    padding:9px 11px;border:0;border-radius:9px;background:none;color:var(--text);
+    font-size:12.5px;font-weight:600;text-align:left;
+  }
+  .lang-menu button:hover,.lang-menu button[aria-selected="true"]{background:rgba(20,241,149,.1)}
+  .lang-menu button em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--muted-2)}
+  .lang-menu button[aria-selected="true"] em{color:var(--green)}
+  @media (max-width:620px){
+    .live-toggle em{display:none}
+    .lang-btn{padding:0 8px;gap:4px}
+  }
+
+  /* ---- 22b. shared board shell for the two new sections ---- */
+  .l8-board{
+    margin-top:34px;border-radius:24px;border:1px solid var(--line);padding:24px;
+    background:
+      radial-gradient(620px 260px at 0% 0%,rgba(153,69,255,.14),transparent 70%),
+      radial-gradient(520px 260px at 100% 100%,rgba(20,241,149,.08),transparent 70%),
+      linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    min-width:0;
+  }
+
+  /* ---- 22c. 📊 signal scorecard ---- */
+  .sc-top{display:grid;grid-template-columns:196px minmax(0,1fr);gap:24px;align-items:center}
+  .sc-rate{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+  .sc-ring{
+    width:176px;height:176px;border-radius:50%;padding:10px;flex:0 0 auto;
+    background:conic-gradient(var(--green) 0%,rgba(255,255,255,.07) 0);
+    box-shadow:0 0 44px -18px rgba(20,241,149,.55);
+  }
+  .sc-ring-in{
+    width:100%;height:100%;border-radius:50%;background:#0a0617;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  }
+  .sc-ring-in b{font-family:var(--mono);font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .sc-ring-in span{font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-top:7px}
+  .sc-rate-note{margin:0;font-size:11px;color:var(--muted-2);text-align:center;line-height:1.5}
+  .sc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-width:0}
+  .sc-tile{
+    border-radius:16px;border:1px solid var(--line-soft);background:rgba(3,2,8,.45);
+    padding:14px 12px;min-width:0;
+  }
+  .sc-tile span{display:block;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sc-tile b{display:block;font-family:var(--mono);font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:4px;line-height:1.1}
+  .sc-tile em{display:block;font-style:normal;font-size:9.5px;color:var(--muted-2);margin-top:3px;line-height:1.4}
+  .sc-tile.is-win b{color:var(--green)}
+  .sc-tile.is-loss b{color:#ff8a8a}
+  .sc-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid var(--line-soft);margin:22px 0 0}
+  .sc-bar i{display:block;height:100%;width:0;transition:width .5s ease}
+  .sc-bar .w{background:linear-gradient(90deg,rgba(20,241,149,.65),var(--green))}
+  .sc-bar .l{background:rgba(255,123,123,.55)}
+  .sc-log-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin:22px 0 8px}
+  .sc-log-head b{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+  .sc-log-head span{font-family:var(--mono);font-size:10px;color:var(--muted-2)}
+  .sc-rows{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .sc-row{
+    display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) auto auto;gap:10px;align-items:center;
+    padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.05);min-width:0;
+  }
+  .sc-row:last-child{border-bottom:none}
+  .sc-coin{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;min-width:0}
+  .sc-coin:hover b{color:var(--green)}
+  .sc-coin b{font-size:13px;font-weight:800;overflow-wrap:anywhere}
+  .sc-coin em{font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--muted-2);overflow-wrap:anywhere}
+  .sc-dir{font-size:8.5px;font-weight:800;letter-spacing:.07em;padding:2px 5px;border-radius:5px;white-space:nowrap}
+  .sc-dir.is-bull{color:var(--green);background:rgba(20,241,149,.12)}
+  .sc-dir.is-bear{color:#ff9d9d;background:rgba(255,123,123,.12)}
+  .sc-px{min-width:0;text-align:right;font-family:var(--mono);font-size:11.5px}
+  .sc-px b{display:block;font-size:12px;font-weight:800}
+  .sc-px b.up{color:var(--green)}
+  .sc-px b.down{color:#ff8a8a}
+  .sc-px em{display:block;font-style:normal;font-size:9.5px;color:var(--muted-2);margin-top:1px;overflow-wrap:anywhere}
+  .sc-res{font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:.08em;padding:3px 7px;border-radius:6px;white-space:nowrap}
+  .sc-res.is-win{color:var(--green);background:rgba(20,241,149,.13)}
+  .sc-res.is-loss{color:#ff9d9d;background:rgba(255,123,123,.13)}
+  .sc-when{font-family:var(--mono);font-size:9.5px;color:var(--muted-2);white-space:nowrap;text-align:right}
+  .sc-empty{margin:0;padding:14px 4px;font-size:12px;color:var(--muted-2);line-height:1.6}
+  .sc-note{margin:16px 0 0;font-size:11px;line-height:1.65;color:var(--muted-2)}
+  .sc-note b{color:var(--muted)}
+  .sc-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:10px;font-family:var(--mono);font-size:10px;color:var(--muted-2)}
+  @media (max-width:820px){
+    .sc-top{grid-template-columns:1fr;gap:18px}
+    .sc-rate{flex-direction:row;justify-content:flex-start;align-items:center;gap:16px}
+    .sc-ring{width:132px;height:132px;padding:8px}
+    .sc-ring-in b{font-size:26px}
+    .sc-rate-note{text-align:left}
+  }
+  @media (max-width:620px){
+    .l8-board{padding:16px;border-radius:20px}
+    .sc-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .sc-tile b{font-size:21px}
+    .sc-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"coin res" "px when";row-gap:5px}
+    .sc-coin{grid-area:coin}
+    .sc-res{grid-area:res;justify-self:end}
+    .sc-px{grid-area:px;text-align:left}
+    .sc-when{grid-area:when}
+  }
+
+  /* ---- 22d. ⭐ watchlist ---- */
+  .wl-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .wl-add input{
+    flex:1 1 250px;min-width:0;padding:12px 14px;border-radius:12px;
+    border:1px solid var(--line-soft);background:rgba(0,0,0,.35);color:var(--text);
+    font-size:12.5px;font-family:var(--mono);
+  }
+  .wl-add input::placeholder{color:var(--muted-2);font-family:var(--font)}
+  .wl-add input:focus{outline:none;border-color:rgba(20,241,149,.6);box-shadow:0 0 0 3px rgba(20,241,149,.12)}
+  .wl-add .btn{flex:0 0 auto}
+  .wl-count{font-family:var(--mono);font-size:10.5px;color:var(--muted-2);margin-left:auto;white-space:nowrap}
+  .wl-msg{min-height:18px;margin:8px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted-2)}
+  .wl-msg.ok{color:var(--green)}
+  .wl-msg.err{color:#ffb3b3}
+  .wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(226px,1fr));gap:12px;margin-top:16px}
+  .wl-card{
+    display:flex;flex-direction:column;gap:7px;min-width:0;padding:15px;border-radius:18px;
+    border:1px solid var(--line-soft);background:rgba(3,2,8,.45);
+    transition:border-color .2s ease,transform .2s ease;
+  }
+  .wl-card:hover{border-color:rgba(153,69,255,.45);transform:translateY(-2px)}
+  .wl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;min-width:0}
+  .wl-top .k{min-width:0}
+  .wl-top b{display:block;font-size:14.5px;font-weight:800;overflow-wrap:anywhere;line-height:1.25}
+  .wl-top em{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--muted-2);margin-top:2px}
+  .wl-x{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:1px solid var(--line-soft);background:none;color:var(--muted-2);font-size:11px;line-height:1}
+  .wl-x:hover{color:#ffb3b3;border-color:rgba(255,123,123,.45)}
+  .wl-px{font-family:var(--mono);font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
+  .wl-chg{font-family:var(--mono);font-size:11px;font-weight:700}
+  .wl-chg.up{color:var(--green)}
+  .wl-chg.down{color:#ff7b7b}
+  .wl-chg.dim{color:var(--muted-2)}
+  .wl-stats{display:flex;flex-wrap:wrap;gap:12px;margin:2px 0 0}
+  .wl-stats div{min-width:0}
+  .wl-stats dt{font-size:8.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);margin:0}
+  .wl-stats dd{margin:1px 0 0;font-family:var(--mono);font-size:11.5px;overflow-wrap:anywhere}
+  .wl-scan{margin-top:auto;padding-top:4px;font-size:11.5px;font-weight:800;color:var(--purple-soft);display:inline-flex;align-items:center;gap:4px}
+  .wl-scan:hover{color:var(--green)}
+  .wl-empty{
+    grid-column:1/-1;padding:22px 16px;border-radius:16px;border:1px dashed var(--line-soft);
+    font-size:12.5px;color:var(--muted-2);line-height:1.6;text-align:center;
+  }
+  .wl-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:14px;font-family:var(--mono);font-size:10px;color:var(--muted-2)}
+
+  @media (max-width:360px){
+    /* the smallest phones: the LIVE pill keeps only its dot, so the language
+       button still fits beside the two social icons */
+    .live-toggle{width:30px;padding:0;justify-content:center;gap:0}
+    .live-toggle b{display:none}
+    .lang-btn{padding:0 7px}
+    .lang-btn .globe{display:none}
+  }
+
+  /* Korean wraps at word boundaries, not inside a word (keep-all), while the
+     latin brand words may still break when a card is narrow. */
+  html[lang="ko"] h1,html[lang="ko"] h2,html[lang="ko"] .lede,html[lang="ko"] .what,
+  html[lang="ko"] .sc-note,html[lang="ko"] .sc-empty,html[lang="ko"] .wl-msg{word-break:keep-all}
+  html[lang="ko"] .wl-card b,html[lang="ko"] .sc-coin b{overflow-wrap:anywhere}
+  /* ===== /LIVE8:CSS ===== */
 </style>
 </head>
 <body id="top">
@@ -2065,6 +2246,14 @@
           <a href="#metaPanel" data-jump="themes"><i aria-hidden="true">🔥</i><span><b>Theme Heatmap</b><em>where the money rotates</em><span class="nav-dd-tag">NEW</span></span></a>
         </div>
       </div>
+      <div class="nav-dd" data-dd="ddSignals">
+        <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="ddSignals" aria-haspopup="true">📊 Signals <span class="cv" aria-hidden="true">▾</span></button>
+        <div class="nav-dd-panel" id="ddSignals" role="group" aria-label="Signals and watchlist">
+          <span class="nav-dd-h">Live record &amp; my coins</span>
+          <a href="#signal-scorecard"><i aria-hidden="true">📊</i><span><b>AI Signal Scorecard</b><em>the bot's live hit rate</em><span class="nav-dd-tag">NEW</span></span></a>
+          <a href="#watchlist"><i aria-hidden="true">⭐</i><span><b>My Watchlist</b><em>8 coins, no login</em><span class="nav-dd-tag">NEW</span></span></a>
+        </div>
+      </div>
       <div class="nav-dd" data-dd="ddArena">
         <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="ddArena" aria-haspopup="true">🎮 Arena <span class="cv" aria-hidden="true">▾</span></button>
         <div class="nav-dd-panel" id="ddArena" role="group" aria-label="Arena and ranking">
@@ -2088,6 +2277,17 @@
       </div>
     </nav>
     <div class="nav-actions">
+      <div class="lang-pick" id="langPick">
+        <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Language / 언어">
+          <span class="globe" aria-hidden="true">🌐</span><b id="langNow">EN</b>
+        </button>
+        <div class="lang-menu" id="langMenu" role="menu" aria-label="Language" hidden>
+          <button type="button" role="menuitemradio" data-lang="en" aria-selected="true">English <em>EN</em></button>
+          <button type="button" role="menuitemradio" data-lang="ko" aria-selected="false">한국어 <em>한</em></button>
+          <button type="button" role="menuitemradio" data-lang="ja" aria-selected="false">日本語 <em>日</em></button>
+          <button type="button" role="menuitemradio" data-lang="zh" aria-selected="false">中文 <em>中</em></button>
+        </div>
+      </div>
       <button class="live-toggle" id="liveToggle" type="button" aria-pressed="true" title="Auto-refresh price, radar and visitors every 20 seconds — no reload">
         <span class="dot" aria-hidden="true"></span><b>LIVE</b><em>· Auto 20s</em>
       </button>
@@ -2107,6 +2307,7 @@
       <button class="nav-strip-btn" type="button" data-dd="ddOnchain" aria-expanded="false" aria-controls="stripPanel">🔍 On-Chain <span class="cv" aria-hidden="true">▾</span></button>
       <button class="nav-strip-btn" type="button" data-dd="ddWhale" aria-expanded="false" aria-controls="stripPanel">🐋 Whale <span class="cv" aria-hidden="true">▾</span></button>
       <button class="nav-strip-btn" type="button" data-dd="ddRadar" aria-expanded="false" aria-controls="stripPanel">⚔️ Radars <span class="cv" aria-hidden="true">▾</span></button>
+      <button class="nav-strip-btn" type="button" data-dd="ddSignals" aria-expanded="false" aria-controls="stripPanel">📊 Signals <span class="cv" aria-hidden="true">▾</span></button>
       <button class="nav-strip-btn" type="button" data-dd="ddArena" aria-expanded="false" aria-controls="stripPanel">🎮 Arena <span class="cv" aria-hidden="true">▾</span></button>
       <a class="nav-strip-flat" href="#tools">🤖 24 Tools</a>
       <button class="nav-strip-btn" type="button" data-dd="ddMore" aria-expanded="false" aria-controls="stripPanel">📄 More <span class="cv" aria-hidden="true">▾</span></button>
@@ -2200,6 +2401,87 @@
       </div>
     </div>
   </section>
+
+
+
+
+
+
+
+
+
+
+  <!-- ===== LIVE8:SECTIONS ===== -->
+
+  <!-- ================= 📊 AI SIGNAL SCORECARD (Live 8.0) ================= -->
+  <section id="signal-scorecard" class="section-pad">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow" data-i18n-key="sc.eb">Live record · public ledger</p>
+        <h2 data-i18n-key="sc.h2">The cat grades <span class="grad">its own calls.</span></h2>
+        <p class="lede" data-i18n-key="sc.lede">Every BULLISH or BEARISH call the bot and this page make is written down with its entry price, then graded one hour later against the live price. No editing, no deleting. This is the same ledger the bot quotes in Telegram.</p>
+      </div>
+
+      <div class="l8-board reveal" id="scBoard" role="region" aria-label="AI signal accuracy scorecard">
+        <div class="sc-top">
+          <div class="sc-rate">
+            <div class="sc-ring" id="scRing">
+              <div class="sc-ring-in"><b id="scRate">—</b><span data-i18n-key="sc.rate">Hit rate</span></div>
+            </div>
+            <p class="sc-rate-note" id="scRateNote" data-i18n-key="sc.waiting">reading the bot's ledger…</p>
+          </div>
+          <div class="sc-tiles">
+            <div class="sc-tile"><span data-i18n-key="sc.total">Graded calls</span><b id="scTotal">—</b><em data-i18n-key="sc.totalNote">graded after 1h</em></div>
+            <div class="sc-tile is-win"><span data-i18n-key="sc.wins">Wins</span><b id="scWins">—</b><em data-i18n-key="sc.winsNote">direction right</em></div>
+            <div class="sc-tile is-loss"><span data-i18n-key="sc.losses">Losses</span><b id="scLoss">—</b><em data-i18n-key="sc.lossNote">direction wrong</em></div>
+            <div class="sc-tile"><span data-i18n-key="sc.pending">In progress</span><b id="scPending">—</b><em id="scPendingNote" data-i18n-key="sc.pendingNote">1h grading queue</em></div>
+          </div>
+        </div>
+
+        <div class="sc-bar" aria-hidden="true"><i class="w" id="scBarWin"></i><i class="l" id="scBarLoss"></i></div>
+
+        <div class="sc-log-head">
+          <b data-i18n-key="sc.log">Recent graded calls</b>
+          <span id="scStamp">—</span>
+        </div>
+        <div class="sc-rows" id="scRows">
+          <p class="sc-empty" data-i18n-key="sc.waiting">reading the bot's ledger…</p>
+        </div>
+
+        <p class="sc-note" data-i18n-key="sc.rule">How it is graded: each call is fixed with its entry price and direction (BULLISH = up, BEARISH = down), then read again one hour later. Up for a BULLISH call and down for a BEARISH call is a win; no live price means the call stays pending rather than counting as a loss. Only calls with a clear direction are tracked.</p>
+        <div class="sc-foot">
+          <span data-i18n-key="sc.source">Same ledger as @autocat_sol_ai_bot</span>
+          <span id="scNext">20s</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ⭐ NO-LOGIN WATCHLIST (Live 8.0) ================= -->
+  <section id="watchlist" class="section-pad">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow" data-i18n-key="wl.eb">No login · saved in this browser</p>
+        <h2 data-i18n-key="wl.h2">Your watchlist. <span class="grad">No wallet, no sign-up.</span></h2>
+        <p class="lede" data-i18n-key="wl.lede">Pin up to 8 Solana coins and watch the price, market cap, 24h move and volume update every 20 seconds. The list lives in this browser only — no account, no wallet connection, nothing sent to a server. Start with $AUTOCAT and $BONK, or paste any mint address.</p>
+      </div>
+
+      <div class="l8-board reveal">
+        <form class="wl-add" id="wlForm" autocomplete="off">
+          <input id="wlInput" type="text" placeholder="Paste a Solana CA (mint address)" data-i18n-placeholder="wl.placeholder" aria-label="Paste a Solana contract address" data-i18n-aria="wl.aria" autocomplete="off" spellcheck="false" maxlength="60">
+          <button class="btn btn-primary btn-sm" id="wlAdd" type="submit" data-i18n-key="wl.add">⭐ Add coin</button>
+          <span class="wl-count" id="wlCount">2 / 8</span>
+        </form>
+        <p class="wl-msg" id="wlMsg" role="status" aria-live="polite"></p>
+        <div class="wl-grid" id="wlGrid"></div>
+        <div class="wl-foot">
+          <span class="chart-live"><span class="dot"></span><span data-i18n-key="wl.feed">DexScreener · 20s auto-refresh</span></span>
+          <span id="wlStamp">—</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ===== /LIVE8:SECTIONS ===== -->
 
   <span id="aibot" aria-hidden="true"></span>
   <!-- ================= 24 FREE AI TOOLS ================= -->
@@ -3397,7 +3679,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-05-live7e";
+  var BUILD = "2026-12-05-live8";
   var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
 
   /* ---------------- 1. the live refresh registry ---------------- */
@@ -11626,6 +11908,1050 @@ window.AutoCatSurvive = (function () {
       if (bm) { bm.textContent = "The ?battle= link needs two Solana contract addresses separated by a comma."; bm.className = "scan-msg err"; }
     }
   })();
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="live8-i18n">
+/* =====================================================================
+   🌐 Live 8.0 — one-tap language switch (EN · 한 · 日 · 中)
+   ---------------------------------------------------------------------
+   • The English page is never rewritten: the first time an element is
+     translated its original HTML is kept, so switching back to EN restores
+     exactly what shipped.
+   • Static copy lives in L (Korean, Japanese, Chinese per key) and is wired
+     to elements through the REG table plus any [data-i18n-key] attribute.
+   • Copy the page builds itself (scorecard rows, watchlist cards) lives in D
+     and is read through AutoCatI18n.t(), so a language change redraws it.
+   • The choice is kept in localStorage ("autocat_lang") and announced with
+     the "autocat:lang" event for panels that draw their own text.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var KEY = "autocat_lang";
+  var LANGS = ["en", "ko", "ja", "zh"];
+  var SHORT = { en: "EN", ko: "한", ja: "日", zh: "中" };
+  var TITLES = {
+    en: "AutoCat ($AUTOCAT) — 24 Free Solana AI Tools & Paper Trading Arena",
+    ko: "AutoCat ($AUTOCAT) — 무료 솔라나 AI 툴 24개 · 페이퍼 트레이딩 아레나",
+    ja: "AutoCat ($AUTOCAT) — 無料Solana AIツール24種・ペーパートレード",
+    zh: "AutoCat ($AUTOCAT) — 24款免费Solana AI工具与模拟交易场"
+  };
+
+  /* ---------- static copy: [ko, ja, zh] ---------- */
+  var L = {
+    /* navigation */
+    "n.onchain": ["🔍 온체인", "🔍 オンチェーン", "🔍 链上"],
+    "n.whale": ["🐋 고래", "🐋 クジラ", "🐋 巨鲸"],
+    "n.radar": ["⚔️ 레이더", "⚔️ レーダー", "⚔️ 雷达"],
+    "n.arena": ["🎮 아레나", "🎮 アリーナ", "🎮 竞技场"],
+    "n.signals": ["📊 시그널", "📊 シグナル", "📊 信号"],
+    "n.tools": ["🤖 24개 툴", "🤖 24ツール", "🤖 24个工具"],
+    "n.more": ["📄 더보기", "📄 その他", "📄 更多"],
+    "nh.onchain": ["스캔 · 안전", "スキャンと安全性", "扫描与安全"],
+    "nh.whale": ["자금 흐름 추적", "資金の流れ", "追踪资金"],
+    "nh.radar": ["다음 후보 찾기", "次の候補を探す", "寻找下一个"],
+    "nh.arena": ["플레이 · 비교", "遊ぶ・比べる", "玩法与对比"],
+    "nh.signals": ["실시간 성적표 · 내 코인", "実績とウォッチ", "实时战绩与自选"],
+    "nh.more": ["읽기 · 검증", "読む・検証", "阅读与验证"],
+
+    "on1": ["AI 스캐너 2.0", "AIスキャナー 2.0", "AI扫描器 2.0"],
+    "on1d": ["3초 만에 0–100점", "3秒で0–100点", "3秒给0–100分"],
+    "on2": ["번들 엑스레이", "バンドルX線", "捆绑透视"],
+    "on2d": ["내부자 · 동일 슬롯 매수", "内部者と同一スロット買い", "内部人与同槽买入"],
+    "on3": ["미니 버블맵", "ミニバブルマップ", "迷你气泡图"],
+    "on3d": ["누가 누구와 함께 들고 있나", "誰が誰と保有しているか", "谁和谁一起持有"],
+    "on4": ["개발자 이력", "開発者履歴", "开发者历史"],
+    "on4d": ["이 개발자, 전에 뭘 냈나", "この開発者の過去作", "这个开发者以前发过什么"],
+    "on5": ["워시 트레이딩 탐지", "ウォッシュトレード検出", "刷量检测"],
+    "on5d": ["실제 거래 vs 봇 거래량", "自然な出来高とボット", "真实成交量与机器人"],
+    "on6": ["출구 유동성", "出口流動性", "退出流动性"],
+    "on6d": ["$500이 풀에 미치는 영향", "$500がプールに与える影響", "$500对池子的冲击"],
+    "on7": ["익절 플래너", "利確プランナー", "止盈规划"],
+    "on7d": ["단계별로 나가기", "段階的に手仕舞い", "分批离场"],
+    "on8": ["생존 확률", "生存確率", "存活概率"],
+    "on8d": ["7일 확률 · 3가지 리스크", "7日間の確率と3リスク", "7天概率与3个风险"],
+
+    "wh1": ["고래 트래커", "クジラトラッカー", "巨鲸追踪"],
+    "wh1d": ["$500+ 체결 · 매수 압력", "$500以上の約定と買い圧力", "$500以上成交与买压"],
+    "wh2": ["지갑 엑스레이", "ウォレットX線", "钱包透视"],
+    "wh2d": ["SOL · 보유량 · 고래 등급", "SOL・保有・階層", "SOL、持仓与等级"],
+    "wh3": ["스마트머니 타임라인", "スマートマネーの動き", "聪明钱时间线"],
+    "wh3d": ["체결되는 모든 스왑", "成立するすべてのスワップ", "每一笔成交的swap"],
+    "wh4": ["지갑 사기 감사", "ウォレット監査", "钱包风险审计"],
+    "wh4d": ["동결 · 민트 권한 · 더스트", "凍結・ミント権限・ダスト", "冻结、铸造权限、灰尘"],
+    "wh5": ["지갑 연결 추적", "ウォレット連結追跡", "钱包关联追踪"],
+    "wh5d": ["같은 팀인가? 두 지갑", "同じチームか？2つのウォレット", "同一个团队？两个钱包"],
+
+    "rd1": ["1:1 AI 배틀", "1対1 AIバトル", "1:1 AI对决"],
+    "rd1d": ["두 CA, 다섯 축", "2つのCA、5つの軸", "两个CA，五个维度"],
+    "rd2": ["신규 풀 스나이퍼", "新規プールスナイパー", "新池狙击"],
+    "rd2d": ["막 열린 풀", "開いたばかりのプール", "刚开盘的池子"],
+    "rd3": ["졸업 레이스", "卒業レース", "毕业竞赛"],
+    "rd3d": ["pump.fun 80–95% 본딩", "pump.fun 80〜95%ボンド", "pump.fun 80–95%绑定"],
+    "rd4": ["핫 풀 레이더", "ホットプールレーダー", "热门池雷达"],
+    "rd4d": ["지금 솔라나 거래량 상위", "いまのSolana出来高上位", "当前Solana成交量前列"],
+    "rd5": ["졸업 후 보석", "卒業後の宝石", "毕业后宝石"],
+    "rd5d": ["졸업했는데 아직 살아있음", "卒業してまだ生きている", "已毕业且仍有活力"],
+    "rd6": ["테마 히트맵", "テーマヒートマップ", "主题热力图"],
+    "rd6d": ["돈이 도는 곳", "資金が回る場所", "资金轮动在哪里"],
+
+    "ar1": ["$10K 페이퍼 아레나", "$10Kペーパーアリーナ", "$10K模拟竞技场"],
+    "ar1d": ["가상 USDC, 실제 가격", "仮想USDC、実価格", "虚拟USDC，真实价格"],
+    "ar2": ["실시간 리더보드", "ライブリーダーボード", "实时排行榜"],
+    "ar2d": ["이번 주 고래 고양이", "今週のクジラ猫", "本周巨鲸猫"],
+    "ar3": ["상승 시뮬레이터", "上昇シミュレーター", "上涨模拟器"],
+    "ar3d": ["고양이가 $1M에 닿으면", "猫が$1Mに届いたら", "如果猫到$1M"],
+
+    "sg1": ["AI 시그널 성적표", "AIシグナル成績表", "AI信号战绩表"],
+    "sg1d": ["봇의 실시간 적중률", "ボットのライブ的中率", "机器人的实时命中率"],
+    "sg2": ["내 관심 코인", "マイウォッチリスト", "我的自选"],
+    "sg2d": ["코인 8개, 로그인 없음", "8コイン、ログイン不要", "8个币，免登录"],
+
+    "mo1": ["백서", "ホワイトペーパー", "白皮书"],
+    "mo1d": ["24개 툴 명세", "24ツールの仕様", "24个工具规格"],
+    "mo2": ["상장 · 투표", "上場と投票", "上架与投票"],
+    "mo2d": ["모든 보드와 배지", "すべてのボードとバッジ", "每个榜单与徽章"],
+    "mo3": ["구매 방법", "買い方", "如何购买"],
+    "mo3d": ["네 단계, 지갑은 여기서 안 씀", "4ステップ、ここではウォレット不要", "四步，这里不用钱包"],
+    "mo4": ["로드맵", "ロードマップ", "路线图"],
+    "mo4d": ["공개로 배포", "公開で出荷", "公开交付"],
+    "mo5": ["밈 갤러리", "ミームギャラリー", "Meme图库"],
+    "mo5d": ["야간 근무 팩", "夜勤パック", "夜班合集"],
+
+    /* hero */
+    "hero.badge": ["무료 솔라나 AI 툴 24개 · $AUTOCAT", "無料Solana AIツール24種 · $AUTOCAT", "24款免费Solana AI工具 · $AUTOCAT"],
+    "hero.h1": ['사람은 잔다.<span class="line-2 grad">고양이가 출근한다.</span>', '人間は眠る。<span class="line-2 grad">猫が出荷する。</span>', '人类睡觉，<span class="line-2 grad">猫在交付。</span>'],
+    "hero.lede": [
+      '밈코인 하나가 아니라 <b>무료 솔라나 AI 데스크</b>입니다. 서울의 어느 밤, 지친 사람이 $2.71로 $AUTOCAT을 런칭하고 AI에게 말했습니다. “네가 운영해.” 고양이는 자기 책상을 위해 툴 24개를 만들었습니다 — 빠른 러그체크, 스마트 리딩, 신규 풀 스캔, 시장 온도, 공유 카드, 레이드 문구 — 그리고 전부 커뮤니티에 열었습니다. 유료 결제벽도, 가입도, 지갑도 필요 없습니다.',
+      'ただのミームコインではありません。<b>無料のSolana AIデスク</b>です。ソウルのある夜、疲れた人間が$2.71で$AUTOCATを立ち上げ、AIに言いました。「お前が運用しろ」。猫は自分のために24のツールを作りました — 高速ラグチェック、スマートリード、新規プールスキャン、市場温度、シェアカード、レイド文 — そしてすべてコミュニティに公開。課金も登録もウォレットも不要です。',
+      '这不只是一个meme币，而是一张<b>免费的Solana AI工作台</b>。首尔的一个夜晚，一个疲惫的人用$2.71发行了$AUTOCAT，并对自己的AI说：“你来运营。”这只猫为自己的工作台造了24个工具——快速跑路检测、智能解读、新池扫描、市场温度、分享卡片和喊单文案——并全部向社区开放。没有付费墙，不用注册，无需钱包。'
+    ],
+    "hero.caNote": [
+      "pump.fun 페어 런칭. 스왑 전에 항상 이곳이나 공식 X의 CA를 확인하세요.",
+      "pump.funでフェアローンチ。スワップ前に必ずここか公式XのCAを確認してください。",
+      "pump.fun公平发射。交换前请务必在此处或官方X核对CA。"
+    ],
+    "hero.cta1": ["🧰 툴 24개 열기", "🧰 24のツールを開く", "🧰 打开24个工具"],
+    "hero.cta2": ["🤖 AutoCat AI 봇 써보기", "🤖 AutoCat AIボットを試す", "🤖 试用AutoCat AI机器人"],
+    "hero.cta3": ["📄 백서", "📄 ホワイトペーパー", "📄 白皮书"],
+    "hero.cta4": ["구매 방법", "買い方", "如何购买"],
+    "hero.st1": ["무료 AI 툴", "無料AIツール", "免费AI工具"],
+    "hero.st2": ["전부 무료로 사용", "すべて無料で使える", "全部免费使用"],
+    "hero.st3": ["팀 물량", "チーム割当", "团队份额"],
+    "hero.st4": ["가동률", "稼働率", "在线率"],
+
+    /* chart */
+    "chart.eb": ["실시간 차트", "ライブチャート", "实时图表"],
+    "chart.h2": ["실시간 가격. 실시간 고양이.", "ライブ価格。ライブ猫。", "实时价格，实时猫。"],
+    "chart.lede": [
+      "DexScreener에서 바로 오는 $AUTOCAT의 가격·유동성·체결. 차트는 스스로 새로고침됩니다 — 고양이는 당신이 잘 때만 잡니다(사실 안 잡니다).",
+      "DexScreenerから直接届く$AUTOCATの価格・流動性・約定。チャートは自動更新 — 猫が眠るのはあなたが眠るときだけ（実際は眠りません）。",
+      "价格、流动性和成交直接来自DexScreener的$AUTOCAT。图表自动刷新——猫只在你睡觉时睡（其实不睡）。"
+    ],
+    "chart.phoneB": ["📈 실시간 차트는 탭 한 번", "📈 ライブチャートはワンタップ", "📈 实时图表一点即开"],
+    "chart.phoneP": [
+      "DexScreener 임베드는 데스크톱 너비가 필요해 전체 화면으로 열립니다. 아래 가격·유동성·24h 변동은 이 페이지에서 계속 실시간입니다.",
+      "DexScreenerの埋め込みはデスクトップ幅が必要なため全画面で開きます。下の価格・流動性・24時間変動はこのページでライブです。",
+      "DexScreener嵌入需要桌面宽度，因此会全屏打开。下方价格、流动性和24小时变化仍在本页实时显示。"
+    ],
+    "chart.cta": ["실시간 차트 열기 ↗", "ライブチャートを開く ↗", "打开实时图表 ↗"],
+    "chart.dex": ["DexScreener에서 보기", "DexScreenerで見る", "在DexScreener查看"],
+    "tick.1": ["사람은 잠든다", "人間は眠る", "人类在睡"],
+    "tick.2": ["고양이는 깨어 있다", "猫は起きている", "猫醒着"],
+    "tick.3": ["무료 툴 24개", "無料ツール24", "24个免费工具"],
+    "tick.4": ["러그체크 3초", "ラグチェック3秒", "跑路检测3秒"],
+    "tick.5": ["팀 물량 0%", "チーム割当0%", "团队份额0%"],
+    "tick.6": ["유동성 소각", "流動性焼却", "流动性已烧"],
+    "tick.7": ["결제벽 없음", "課金なし", "无付费墙"],
+    "tick.8": ["지갑 불필요", "ウォレット不要", "无需钱包"],
+    "foot.tagline": ["사람은 잔다. 고양이가 출근한다.", "人間は眠る。猫が出荷する。", "人类睡觉，猫在交付。"],
+    "act.copy": ["복사", "コピー", "复制"],
+    "act.follow": ["고양이 팔로우", "猫をフォロー", "关注这只猫"],
+
+    /* tools */
+    "tools.eb": ["AutoCat AI · 무료 툴 24개", "AutoCat AI · 無料ツール24", "AutoCat AI · 24个免费工具"],
+    "tools.h2": ['툴 24개. 결제벽 0. <span class="grad">24/7.</span>', '24のツール。課金ゼロ。<span class="grad">24/7。</span>', '24个工具。零付费墙。<span class="grad">24/7。</span>'],
+    "tools.lede": [
+      '<b>@autocat_sol_ai_bot</b>을 만나보세요 — 고양이가 자기 쓰려고 만들고 모두에게 연 데스크. 카드마다 명령어, 쓰는 법, 바로 붙여넣을 예시가 있습니다. 모든 툴은 무료 공공 데이터(Solana RPC, RugCheck, DexScreener, Jupiter, GeckoTerminal, alternative.me)로 돌아가고 뒤에 숨은 유료 API는 없습니다.',
+      '<b>@autocat_sol_ai_bot</b> — 猫が自分のために作り、全員に開いたデスク。各カードにコマンド、用途、そのまま貼れる実例があります。すべて無料の公開データ（Solana RPC、RugCheck、DexScreener、Jupiter、GeckoTerminal、alternative.me）で動き、裏に有料APIはありません。',
+      '<b>@autocat_sol_ai_bot</b>——猫为自己打造、又向所有人开放的工作台。每张卡都有命令、用途和可直接粘贴的示例。所有工具都跑在免费公开数据上（Solana RPC、RugCheck、DexScreener、Jupiter、GeckoTerminal、alternative.me），背后没有付费API。'
+    ],
+    "tools.try": ["예시", "例", "示例"],
+    "tool.1": ["고양이 시장 확인: 가격, 시총, 유동성, 오늘의 매수·매도.", "猫自身の市場を確認：価格、時価総額、流動性、今日の買いと売り。", "查看猫自己的行情：价格、市值、流动性和今日买卖对比。"],
+    "tool.2": ["더 똑똑하게 매수: 토큰 상위 지갑, 내부자·스나이퍼 표시, 고래가 모으는지 파는지.", "賢く買う：上位ウォレット、内部者・スナイパー印、クジラが買い増すか売るか。", "更聪明地买入：代币背后的顶级钱包、内部人/狙击标记，以及巨鲸在吸筹还是出货。"],
+    "tool.3": ["타임라인보다 먼저 오늘의 내러티브를 — 실제 24h 거래량으로 정렬한 솔라나 테마와 $AUTOCAT의 위치.", "タイムラインより先に今日のナラティブを — 実際の24時間出来高で並べたSolanaテーマと$AUTOCATの位置。", "赶在时间线之前找到今天的叙事——按真实24小时成交量排序的Solana主题，以及$AUTOCAT的位置。"],
+    "tool.4": ["유동성이 들어온 채 막 열린 풀을 오픈 몇 초 만에 포착.", "流動性が入ったばかりの新規プールを、オープン数秒で捉える。", "在开盘几秒内抓住已经有流动性的新池。"],
+    "tool.5": ["지갑의 빈 토큰 계정에 숨은 SOL 회수 — 보통 $10–50, 대부분 그냥 둡니다.", "空のトークンアカウントに眠るSOLを回収 — 多くは$10〜50、誰も触らない分。", "找回钱包空代币账户里藏着的SOL——通常$10–50，大多数人从没动过。"],
+    "tool.6": ["발견 즉시 픽을 기록하면, 방 리더보드가 실시간 가격으로 스스로 채점.", "見つけた瞬間にピックを記録。リーダーボードが実価格で自動採点。", "发现就立刻记录，房间排行榜会用实时价格自动打分。"],
+    "tool.7": ["3초 러그체크: 이 토큰, 만져도 되는 건가?", "3秒ラグチェック：このトークンは触って大丈夫か？", "3秒跑路检测：这个代币到底能不能碰？"],
+    "tool.8": ["0–100 점수로 읽는 프로 트레이더 시선 — 감이 아니라 포지션 크기로.", "0〜100点で読むプロ視点 — 雰囲気ではなくポジションサイズで。", "用0–100分读盘的专业视角——看仓位，不看感觉。"],
+    "tool.9": ["다음에 오를까 빠질까? 5분·1시간 매수/매도 흐름, 5분/1시간/6시간 추세와 1시간 회전율, 러그 리스크로 상한을 두고 — 이유 세 가지와 함께 % 하나.", "次は上がるか下がるか。5分・1時間の売買フロー、5分/1時間/6時間のトレンドと1時間回転率、ラグリスクで上限を決め、理由3つと一緒に%で判定。", "接下来是拉还是砸？5分钟和1小时买卖流、5分/1时/6时趋势与1小时换手率，用跑路风险封顶——一个百分比结论加三条理由。"],
+    "tool.10": ["80–95% 본딩된 pump.fun 코인 — 졸업 몇 분 전의 커브. 시총, 유동성, 1시간 체결, 각 코인 원탭 /signal.", "80〜95%ボンド済みのpump.funコイン — 卒業直前のカーブ。時価総額、流動性、1時間の約定、各コインにワンタップ/signal。", "80–95%绑定的pump.fun代币——毕业前几分钟的曲线。市值、流动性、1小时成交，一键/signal。"],
+    "tool.11": ["지금 체인 전체가 무엇을 거래하는지, 거래량 상위 3개.", "いまチェーン全体が何を取引しているか、出来高トップ3。", "看看整条链此刻在交易什么，成交量前三。"],
+    "tool.12": ["두 코인, 한 번의 결정: 안전성·깊이·흐름을 나란히 비교해 더 안전한 쪽 선택.", "2つのコインを1回で判断：安全性・深さ・流れを並べて、安全な方を選択。", "两个币，一个决定：安全性、深度和资金流并排比较，选出更稳的那个。"],
+    "tool.13": ["시장에 질문하면 유료 모델이 아닌 실시간 데이터로 만든 솔직한 답.", "市場に質問すると、有料モデルではなくライブデータから作った素直な答え。", "向市场提问，得到用实时数据而不是付费模型生成的直白回答。"],
+    "tool.14": ["한 장으로 분위기 파악: 공포·탐욕 지수와 BTC/SOL/$AUTOCAT 온도.", "1枚で空気を読む：恐怖・強欲指数とBTC/SOL/$AUTOCATの温度。", "一张卡读懂市场情绪：恐惧贪婪指数，加上BTC/SOL/$AUTOCAT的温度。"],
+    "tool.15": ["어떤 스캔이든 X 공유 한 번으로 자랑 카드로.", "どんなスキャンもX共有ワンタップで自慢カードに。", "把任何扫描变成可分享的战绩卡，一键发到X。"],
+    "tool.16": ["코인을 밀어줄 X 답글 3종(유머·알파·밈) 바로 붙여넣기.", "コインを押したい時にそのまま貼れるX返信3種（ユーモア・アルファ・ミーム）。", "需要推一把时，三条可直接粘贴的X回复（幽默、alpha、meme）。"],
+    "tool.17": ["애쓰지 않아도 타임라인에 어울리는 캡션과 공식 고양이 이미지.", "気取らずタイムラインに馴染むキャプションと公式猫画像。", "不用费力就很合时间线的文案和官方猫图。"],
+    "tool.18": ["아무 지갑의 보유 현황: USD 환산 SOL과 토큰 보유 — 내 지갑이든 고래든.", "どんなウォレットの保有も：USD換算SOLとトークン保有 — 自分でもクジラでも。", "查看任何钱包的持仓：SOL折合美元加代币持仓——你自己的或巨鲸的。"],
+    "tool.19": ["$100이 시총 $10K·$30K·$100K·$500K·$1M일 때 얼마가 되는지 — 수익과 배수를 한 화면에.", "$100が時価総額$10K・$30K・$100K・$500K・$1Mでいくらになるか — 利益と倍率を1画面に。", "$100在市值$10K、$30K、$100K、$500K和$1M时值多少——收益和倍数一屏看完。"],
+    "tool.20": ["$AUTOCAT이 목표 시총에 닿으면 DM 한 통. 걸어두고 잊으세요.", "$AUTOCATが目標時価総額に届いたらDM1通。設定して忘れるだけ。", "$AUTOCAT达到你的目标市值时给你一条DM。设好就不用管。"],
+    "tool.21": ["BTC/SOL/$AUTOCAT을 60초 안에 상승·하락 예측. 무료, 포인트만.", "BTC/SOL/$AUTOCATを60秒で上下予想。無料、ポイントのみ。", "60秒内猜BTC/SOL/$AUTOCAT涨跌。免费，只算积分。"],
+    "tool.22": ["내 예측 기록: 포인트, 적중률, 현재·최고 연승.", "自分の予想記録：ポイント、勝率、現在と最高の連勝。", "你的预测记录：积分、胜率、当前和最佳连胜。"],
+    "tool.23": ["암호화폐·주식·세계 헤드라인을 카테고리 버튼 하나로 한 번에.", "暗号資産・株式・世界のヘッドラインをカテゴリボタンで1本に。", "加密货币、股票和全球头条，用分类按钮一网打尽。"],
+    "tool.24": ["공식 링크와 유일한 진짜 컨트랙트 주소 — 닮은꼴 주의.", "公式リンクと唯一の本物のコントラクトアドレス — 偽物に注意。", "官方链接和唯一真实合约地址——小心仿冒。"],
+
+    /* section headings */
+    "live.eb": ["라이브 · 설치 없음 · 지갑 없음", "ライブ・インストール不要・ウォレット不要", "实时 · 免安装 · 免钱包"],
+    "live.h2": ['모든 AI 엔진, <span class="grad">여기서 바로.</span>', 'すべてのAIエンジンを<span class="grad">ここで稼働。</span>', '所有AI引擎，<span class="grad">就在本页运行。</span>'],
+    "live.lede": [
+      "봇이 쓰는 것과 같은 무료 공공 API를 이 페이지에서 직접 호출합니다: 0–100 AI 등급의 3초 토큰 스캔, 번들·스나이퍼 엑스레이, 봇 거래량과 실제 거래량을 구분하는 워시 트레이딩 탐지, 지갑 뿌리를 그리는 홀더 버블맵, 창작자가 전에 뭘 냈는지 보는 개발자 이력, $500+ 고래 체결 테이프와 매수 압력, 실시간 졸업 레이스와 신규 풀 스나이퍼가 있는 핫 풀 레이더, 어떤 지갑의 스왑도 읽는 스마트머니 테이프, 졸업 후 보석 찾기, 지갑 리스크·더스트 감사, 목표마다 단계로 나누는 익절 플래너, $AUTOCAT 상승 시뮬레이터, 지갑 엑스레이, 1:1 토큰 배틀. 무료 API가 브라우저를 막으면 모든 패널이 지어낸 숫자 대신 원탭 봇 대안을 보여줍니다.",
+      "ボットと同じ無料公開APIをこのページから直接呼びます：0〜100のAI評価付き3秒トークンスキャン、バンドル・スナイパーX線、ボット出来高と自然な出来高を分けるウォッシュトレード検出、ウォレットの根を描くホルダーバブルマップ、開発者の過去作を見る履歴、$500以上のクジラ約定と買い圧力、ライブ卒業レースと新規プールスナイパーのホットプールレーダー、あらゆるウォレットのスワップを読むスマートマネーテープ、卒業後の宝石探し、ウォレットリスクとダスト監査、目標ごとに段階を組む利確プランナー、$AUTOCAT上昇シミュレーター、ウォレットX線、1対1トークンバトル。無料APIがブラウザを止めても、各パネルは作り話の数字ではなくワンタップのボット代替を出します。",
+      "本页直接调用与机器人相同的免费公开API：3秒代币扫描和0–100 AI评分、捆绑与狙击透视、区分真实成交与机器人成交的刷量检测、画出钱包来源的持有者气泡图、查看创作者过往项目的开发者历史、$500以上巨鲸成交带与买压、带实时毕业竞赛和新池狙击的热门池雷达、读取任意钱包swap的聪明钱带、毕业后宝石筛选、钱包风险与灰尘审计、按目标分批的止盈规划、$AUTOCAT上涨模拟器、钱包透视和1:1代币对决。免费API限流时，每个面板给出的是可一键转到机器人的替代，而不是编造的数字。"
+    ],
+    "arena.eb": ["무료 게임 · 지갑 없음", "無料ゲーム・ウォレット不要", "免费游戏 · 免钱包"],
+    "arena.h2": ['페이퍼로 고양이를 거래. <span class="grad">리스크 0.</span>', '紙で猫をトレード。<span class="grad">リスクゼロ。</span>', '用模拟盘交易猫。<span class="grad">零风险。</span>'],
+    "arena.lede": [
+      "무료 크립토 페이퍼 트레이딩 시뮬레이터: <b>가상 USDC $10,000</b>, 15초마다 갱신되는 실제 BTC/SOL/$AUTOCAT 가격. 진짜 돈으로는 절대 안 할 판단을 해보고, 길 잃은 고양이에서 고래 고양이까지 올라간 뒤 영수증을 공유하세요. 지갑도, 가입도 없고 아무것도 브라우저를 떠나지 않습니다.",
+      "無料のクリプトペーパートレードシミュレーター：<b>仮想USDC $10,000</b>、15秒ごとに更新される実際のBTC/SOL/$AUTOCAT価格。本物のお金では絶対しない判断を試し、野良猫からクジラ猫まで上げてレシートを共有。ウォレットも登録もなく、何もブラウザの外に出ません。",
+      "免费的加密模拟交易器：<b>10,000虚拟USDC</b>，每15秒刷新真实BTC/SOL/$AUTOCAT价格。做那些你绝不会用真钱做的判断，从流浪猫升到巨鲸猫，再分享战绩。不用钱包，不用注册，任何东西都不离开浏览器。"
+    ],
+    "hall.eb": ["무료 게임 · 주간 보드", "無料ゲーム・週間ボード", "免费游戏 · 每周榜单"],
+    "hall.h2": ['🏆 주간 아레나 <span class="grad">명예의 전당</span>', '🏆 週間アリーナ <span class="grad">殿堂</span>', '🏆 每周竞技场 <span class="grad">名人堂</span>'],
+    "story.eb": ["공식 스토리", "公式ストーリー", "官方故事"],
+    "story.h2": ["퇴근하지 않는 고양이", "定時で帰らない猫", "从不下班的猫"],
+    "about.eb": ["고양이", "猫", "这只猫"],
+    "about.h2": ["당신의 새로운 야간 근무", "あなたの新しい夜勤", "你的新夜班"],
+    "token.eb": ["토크노믹스", "トークノミクス", "代币经济"],
+    "token.h2": ["페어 런칭. 꼼수 없음.", "フェアローンチ。小細工なし。", "公平发射，没有猫腻。"],
+    "buy.eb": ["구매 방법", "買い方", "如何购买"],
+    "buy.h2": ["야간 근무까지 네 단계", "夜勤までの4ステップ", "四步加入夜班"],
+    "shift.eb2": ["인터랙티브", "インタラクティブ", "互动"],
+    "shift.h2b": ["엔진을 계속 돌리기", "エンジンを回し続ける", "让引擎继续运转"],
+    "memes.eb": ["야간 근무 · 갤러리", "夜勤・ギャラリー", "夜班 · 图库"],
+    "memes.h2": ["야간 근무 밈 갤러리", "夜勤ミームギャラリー", "夜班meme图库"],
+    "memes.eb2": ["야간 근무 · 리액션 팩", "夜勤・リアクションパック", "夜班 · 表情包"],
+    "memes.h3": ["고양이처럼 답글 달기", "猫のように返信", "像猫一样回复"],
+    "list.eb": ["상장 · 투표", "上場と投票", "上架与投票"],
+    "list.h2": ['어느 보드에 있든. <span class="grad">클릭 한 번씩.</span>', '掲載ボード全部。<span class="grad">各1クリック。</span>', '每个榜单。<span class="grad">各点一下。</span>'],
+    "road.eb": ["로드맵", "ロードマップ", "路线图"],
+    "road.h2": ['네 단계. 고양이 하나. <span class="grad">공개로 배포.</span>', '4フェーズ。猫1匹。<span class="grad">公開で出荷。</span>', '四个阶段，一只猫。<span class="grad">公开交付。</span>'],
+    "vote.eb": ["커뮤니티", "コミュニティ", "社区"],
+    "vote.h2": ["고양이에게 승무원이 필요합니다", "猫には仲間が必要", "猫需要一支队伍"],
+
+    /* footer */
+    "foot.1": ["차트", "チャート", "图表"],
+    "foot.2": ["24개 툴", "24ツール", "24个工具"],
+    "foot.3": ["플레이", "プレイ", "游戏"],
+    "foot.4": ["명예의 전당", "殿堂", "名人堂"],
+    "foot.5": ["라이브 데모", "ライブデモ", "实况演示"],
+    "foot.6": ["스토리", "ストーリー", "故事"],
+    "foot.7": ["고양이", "猫", "这只猫"],
+    "foot.8": ["토크노믹스", "トークノミクス", "代币经济"],
+    "foot.9": ["구매 방법", "買い方", "如何购买"],
+    "foot.10": ["밈", "ミーム", "Meme"],
+    "foot.11": ["로드맵", "ロードマップ", "路线图"],
+    "foot.12": ["상장", "上場", "上架"],
+    "foot.13": ["백서", "ホワイトペーパー", "白皮书"],
+    "foot.14": ["X", "X", "X"],
+    "foot.15": ["텔레그램", "テレグラム", "Telegram"],
+    "foot.16": ["AI 봇", "AIボット", "AI机器人"],
+
+    /* 📊 scorecard (static) */
+    "sc.eb": ["실시간 성적표 · 공개 원장", "ライブ実績・公開台帳", "实时战绩 · 公开账本"],
+    "sc.h2": ['고양이가 <span class="grad">자기 콜을 채점합니다.</span>', '猫が<span class="grad">自分のコールを採点。</span>', '猫给自己的判断<span class="grad">打分。</span>'],
+    "sc.lede": [
+      "봇과 이 페이지가 내는 모든 BULLISH·BEARISH 콜은 진입 가격과 함께 기록되고, 정확히 한 시간 뒤 실제 가격으로 채점됩니다. 수정도 삭제도 없습니다. 텔레그램에서 봇이 말하는 것과 같은 원장입니다.",
+      "ボットとこのページが出すすべてのBULLISH・BEARISHコールは開始価格と共に記録され、ちょうど1時間後に実価格で採点されます。編集も削除もなし。Telegramでボットが示すのと同じ台帳です。",
+      "机器人和本页发出的每个BULLISH/BEARISH判断都会连同入场价记录下来，并在整整一小时后用真实价格判定。不能改，不能删。与机器人在Telegram里引用的是同一本账。"
+    ],
+    "sc.rate": ["적중률", "的中率", "命中率"],
+    "sc.total": ["판정 건수", "採点件数", "已判定"],
+    "sc.totalNote": ["1시간 후 채점", "1時間後に採点", "1小时后判定"],
+    "sc.wins": ["적중", "的中", "命中"],
+    "sc.winsNote": ["방향 적중", "方向一致", "方向正确"],
+    "sc.losses": ["빗나감", "外れ", "未中"],
+    "sc.lossNote": ["방향 반대", "方向違い", "方向相反"],
+    "sc.pending": ["진행 중", "進行中", "进行中"],
+    "sc.pendingNote": ["1시간 채점 대기", "1時間の採点待ち", "1小时待判定"],
+    "sc.log": ["최근 채점된 콜", "最近の採点コール", "最近判定的判断"],
+    "sc.rule": [
+      "채점 방식: 각 콜은 진입 가격과 방향(BULLISH=상승, BEARISH=하락)으로 고정되고, 한 시간 뒤 다시 읽습니다. BULLISH가 오르거나 BEARISH가 내리면 적중, 반대면 빗나감입니다. 실시간 가격이 없으면 패가 아니라 대기로 남습니다. 방향이 분명한 콜만 추적합니다.",
+      "採点方法：各コールは開始価格と方向（BULLISH=上昇、BEARISH=下落）で固定し、1時間後に再度読みます。BULLISHが上がるかBEARISHが下がれば的中、逆なら外れ。実価格が取れない場合は負けではなく保留のままです。明確な方向のあるコールだけを追跡します。",
+      "判定方式：每个判断固定入场价和方向（BULLISH=上涨，BEARISH=下跌），一小时后重新读取。BULLISH上涨或BEARISH下跌为命中，反之为未中。拿不到实时价格时保持待判定，而不是算作亏损。只追踪方向明确的判断。"
+    ],
+    "sc.waiting": ["봇 원장을 읽는 중…", "ボットの台帳を読み込み中…", "正在读取机器人账本…"],
+    "sc.source": ["@autocat_sol_ai_bot과 같은 원장", "ボットと同じ台帳", "与@autocat_sol_ai_bot同一账本"],
+
+    /* ⭐ watchlist (static) */
+    "wl.eb": ["로그인 없음 · 이 브라우저에만 저장", "ログイン不要・このブラウザに保存", "免登录 · 只保存在本浏览器"],
+    "wl.h2": ['내 관심 코인. <span class="grad">지갑도 가입도 없이.</span>', 'ウォッチリスト。<span class="grad">ウォレットも登録も不要。</span>', '我的自选。<span class="grad">不用钱包，不用注册。</span>'],
+    "wl.lede": [
+      "솔라나 코인을 최대 8개 고정하고 가격·시총·24시간 변동·거래량을 20초마다 갱신해 보세요. 목록은 이 브라우저에만 저장됩니다 — 계정도, 지갑 연결도, 서버로 보내는 것도 없습니다. $AUTOCAT과 $BONK으로 시작하거나 아무 민트 주소나 붙여넣으세요.",
+      "Solanaコインを最大8つピンして、価格・時価総額・24時間変動・出来高を20秒ごとに更新。リストはこのブラウザだけに保存され、アカウントもウォレット接続もサーバー送信もありません。$AUTOCATと$BONKから始めるか、任意のミントアドレスを貼り付けてください。",
+      "最多固定8个Solana代币，每20秒刷新价格、市值、24小时变化和成交量。列表只存在本浏览器——没有账号、不连钱包、不向服务器发送任何内容。可以从$AUTOCAT和$BONK开始，也可以粘贴任意mint地址。"
+    ],
+    "wl.placeholder": ["솔라나 CA(민트 주소) 붙여넣기", "Solana CA（ミントアドレス）を貼り付け", "粘贴Solana CA（mint地址）"],
+    "wl.aria": ["솔라나 컨트랙트 주소 붙여넣기", "Solanaコントラクトアドレスを貼り付け", "粘贴Solana合约地址"],
+    "wl.add": ["⭐ 코인 추가", "⭐ コイン追加", "⭐ 添加代币"],
+    "wl.feed": ["DexScreener · 20초 자동 갱신", "DexScreener・20秒自動更新", "DexScreener · 20秒自动刷新"]
+  };
+
+  /* ---------- runtime copy: [en, ko, ja, zh] ---------- */
+  var D = {
+    "sc.waiting": ["reading the bot's ledger…", "봇 원장을 읽는 중…", "ボットの台帳を読み込み中…", "正在读取机器人账本…"],
+    "sc.empty": ["No graded calls yet — the first result lands an hour after the first direction call.", "아직 채점된 콜이 없습니다 — 첫 방향 콜이 있고 한 시간 뒤에 첫 결과가 나옵니다.", "採点済みのコールはまだありません — 最初の方向コールから1時間後に最初の結果が出ます。", "还没有已判定的判断——第一个方向判断发出后一小时会有第一个结果。"],
+    "sc.failed": ["The bot's ledger did not answer. Showing the last reading; retrying in 20s.", "봇 원장이 응답하지 않았습니다. 마지막 기록을 보여주고 20초 뒤 다시 시도합니다.", "ボットの台帳が応答しません。最後の記録を表示し、20秒後に再試行します。", "机器人账本没有响应。显示上次记录，20秒后重试。"],
+    "sc.pendingUnknown": ["graded one hour after each call", "콜 후 1시간 뒤 채점", "コール1時間後に採点", "每个判断1小时后判定"],
+    "sc.pendingWait": ["1h grading queue", "1시간 채점 대기", "1時間の採点待ち", "1小时待判定"],
+    "sc.hit": ["HIT", "적중", "的中", "命中"],
+    "sc.miss": ["MISS", "빗나감", "外れ", "未中"],
+    "sc.entryNow": ["entry {a} → now {b}", "진입 {a} → 현재 {b}", "開始 {a} → 現在 {b}", "入场 {a} → 现在 {b}"],
+    "sc.agoNow": ["just now", "방금", "たった今", "刚刚"],
+    "sc.agoM": ["{n}m ago", "{n}분 전", "{n}分前", "{n}分钟前"],
+    "sc.agoH": ["{n}h ago", "{n}시간 전", "{n}時間前", "{n}小时前"],
+    "sc.agoD": ["{n}d ago", "{n}일 전", "{n}日前", "{n}天前"],
+    "sc.stamp": ["synced {t}", "{t} 동기화", "{t} 同期", "{t} 同步"],
+    "sc.auto": ["auto 20s", "자동 20초", "自動20秒", "自动20秒"],
+    "sc.rateNote": ["{wins} of {total} calls read correctly", "{total}건 중 {wins}건 방향 적중", "{total}件中{wins}件が方向一致", "{total}次中{wins}次方向正确"],
+    "sc.rowScan": ["Scan {sym} in the AI scanner", "AI 스캐너에서 {sym} 스캔", "AIスキャナーで{sym}をスキャン", "在AI扫描器中扫描{sym}"],
+    "wl.invalid": ["That is not a Solana CA — 32 to 44 base58 characters.", "솔라나 CA가 아닙니다 — base58 32~44자.", "Solana CAではありません — base58の32〜44文字。", "这不是Solana CA——32到44位base58字符。"],
+    "wl.dupe": ["{sym} is already on the list.", "{sym}은 이미 목록에 있습니다.", "{sym}はすでにリストにあります。", "{sym}已在列表中。"],
+    "wl.full": ["The list is full — 8 coins max. Remove one first.", "목록이 가득 찼습니다 — 최대 8개. 하나를 지워주세요.", "リストがいっぱいです — 最大8コイン。先に1つ削除してください。", "列表已满——最多8个。请先删除一个。"],
+    "wl.added": ["Added {sym}. Saved in this browser.", "{sym} 추가됨. 이 브라우저에 저장됐습니다.", "{sym}を追加。このブラウザに保存しました。", "已添加{sym}，保存在本浏览器。"],
+    "wl.removed": ["Removed {sym}.", "{sym} 삭제됨.", "{sym}を削除しました。", "已移除{sym}。"],
+    "wl.mc": ["Market cap", "시총", "時価総額", "市值"],
+    "wl.vol": ["24h volume", "24h 거래량", "24時間出来高", "24小时成交量"],
+    "wl.scan": ["Scan ↗", "스캔 ↗", "スキャン ↗", "扫描 ↗"],
+    "wl.nopx": ["no live pair yet", "아직 라이브 페어 없음", "ライブペアなし", "暂无实时交易对"],
+    "wl.feedFail": ["DexScreener did not answer — keeping the last prices.", "DexScreener가 응답하지 않았습니다 — 마지막 가격을 유지합니다.", "DexScreenerが応答しません — 最後の価格を表示中。", "DexScreener没有响应——保留上次价格。"],
+    "wl.empty": ["Nothing pinned yet. Add $AUTOCAT or any Solana CA above.", "아직 아무것도 없습니다. 위에 $AUTOCAT이나 솔라나 CA를 추가하세요.", "まだ何もありません。上で$AUTOCATかSolana CAを追加してください。", "还没有自选。在上方添加$AUTOCAT或任意Solana CA。"],
+    "wl.upd": ["updated {t}", "{t} 갱신", "{t} 更新", "{t} 更新"],
+    "wl.loading": ["reading DexScreener…", "DexScreener 읽는 중…", "DexScreener読み込み中…", "正在读取DexScreener…"],
+    "wl.remove": ["Remove {sym}", "{sym} 삭제", "{sym}を削除", "移除{sym}"],
+    "wl.price": ["Price", "가격", "価格", "价格"]
+  };
+
+  /* ---------- registry: [selector, key, mode] ---------- */
+  var REG = [];
+  function reg(sel, key, mode) { REG.push([sel, key, mode || "text"]); }
+
+  var DDS = [
+    ["ddOnchain", "n.onchain", "nh.onchain", [["on1", "on1d"], ["on2", "on2d"], ["on3", "on3d"], ["on4", "on4d"], ["on5", "on5d"], ["on6", "on6d"], ["on7", "on7d"], ["on8", "on8d"]]],
+    ["ddWhale", "n.whale", "nh.whale", [["wh1", "wh1d"], ["wh2", "wh2d"], ["wh3", "wh3d"], ["wh4", "wh4d"], ["wh5", "wh5d"]]],
+    ["ddRadar", "n.radar", "nh.radar", [["rd1", "rd1d"], ["rd2", "rd2d"], ["rd3", "rd3d"], ["rd4", "rd4d"], ["rd5", "rd5d"], ["rd6", "rd6d"]]],
+    ["ddArena", "n.arena", "nh.arena", [["ar1", "ar1d"], ["ar2", "ar2d"], ["ar3", "ar3d"]]],
+    ["ddSignals", "n.signals", "nh.signals", [["sg1", "sg1d"], ["sg2", "sg2d"]]],
+    ["ddMore", "n.more", "nh.more", [["mo1", "mo1d"], ["mo2", "mo2d"], ["mo3", "mo3d"], ["mo4", "mo4d"], ["mo5", "mo5d"]]]
+  ];
+  DDS.forEach(function (dd) {
+    var id = dd[0];
+    reg('.nav-dd[data-dd="' + id + '"]>.nav-dd-btn', dd[1], "label");
+    reg("#" + id + " .nav-dd-h", dd[2], "text");
+    dd[3].forEach(function (pair, i) {
+      var n = i + 1;
+      reg("#" + id + " a:nth-of-type(" + n + ") b", pair[0], "text");
+      reg("#" + id + " a:nth-of-type(" + n + ") em", pair[1], "text");
+    });
+    reg('.nav-strip-btn[data-dd="' + id + '"]', dd[1], "label");
+  });
+  reg('.nav-strip-flat[href="#tools"]', "n.tools", "label");
+  reg('.nav-links > a.nav-dd-btn[href="#tools"]', "n.tools", "label");
+
+  reg("section.hero .badge", "hero.badge", "label");
+  reg("section.hero h1", "hero.h1", "html");
+  reg("section.hero .lede", "hero.lede", "html");
+  reg("section.hero .ca-note", "hero.caNote", "text");
+  reg("section.hero .hero-cta a:nth-of-type(1)", "hero.cta1", "label");
+  reg("section.hero .hero-cta a:nth-of-type(2)", "hero.cta2", "label");
+  reg("section.hero .hero-cta a:nth-of-type(3)", "hero.cta3", "label");
+  reg("section.hero .hero-cta a:nth-of-type(4)", "hero.cta4", "label");
+  reg("section.hero .hero-stats .stat:nth-of-type(1) span", "hero.st1", "text");
+  reg("section.hero .hero-stats .stat:nth-of-type(2) span", "hero.st2", "text");
+  reg("section.hero .hero-stats .stat:nth-of-type(3) span", "hero.st3", "text");
+  reg("section.hero .hero-stats .stat:nth-of-type(4) span", "hero.st4", "text");
+  reg("button[data-copy-ca]", "act.copy", "text");
+  for (var tk = 1; tk <= 8; tk += 1) {
+    reg(".ticker-track span:nth-child(" + tk + ")", "tick." + tk, "text");
+    reg(".ticker-track span:nth-child(" + (tk + 8) + ")", "tick." + tk, "text");
+  }
+  reg("footer .foot-brand em", "foot.tagline", "text");
+  reg(".nav-actions a.btn", "act.follow", "text");
+
+  reg("#chart > .wrap > .reveal > .eyebrow", "chart.eb", "text");
+  reg("#chart > .wrap > .reveal > h2", "chart.h2", "text");
+  reg("#chart > .wrap > .reveal > .lede", "chart.lede", "text");
+  reg("#chart .chart-phone b", "chart.phoneB", "text");
+  reg("#chart .chart-phone span", "chart.phoneP", "text");
+  reg("#chart .chart-phone a", "chart.cta", "label");
+  reg("#chart .chart-bar a.btn", "chart.dex", "label");
+
+  reg("#tools > .wrap > .reveal > .eyebrow", "tools.eb", "text");
+  reg("#tools > .wrap > .reveal > h2", "tools.h2", "html");
+  reg("#tools > .wrap > .reveal > .lede", "tools.lede", "html");
+  reg("#tools .tool .ex b", "tools.try", "text");
+  for (var ti = 1; ti <= 24; ti += 1) {
+    reg("#tools .tool-grid .tool:nth-of-type(" + ti + ") .what", "tool." + ti, "text");
+  }
+
+  var SECTIONS = [
+    ["live", "live.eb", "live.h2", "live.lede"],
+    ["arena", "arena.eb", "arena.h2", "arena.lede"],
+    ["hall", "hall.eb", "hall.h2", null],
+    ["story", "story.eb", "story.h2", null],
+    ["about", "about.eb", "about.h2", null],
+    ["tokenomics", "token.eb", "token.h2", null],
+    ["buy", "buy.eb", "buy.h2", null],
+    ["memes", "memes.eb", "memes.h2", null],
+    ["listings", "list.eb", "list.h2", null],
+    ["roadmap", "road.eb", "road.h2", null],
+    ["vote", "vote.eb", "vote.h2", null]
+  ];
+  SECTIONS.forEach(function (s) {
+    reg("#" + s[0] + " > .wrap > .reveal > .eyebrow", s[1], "text");
+    reg("#" + s[0] + " > .wrap > .reveal > h2", s[2], "html");
+    if (s[3]) reg("#" + s[0] + " > .wrap > .reveal > .lede", s[3], "html");
+  });
+  reg("#nightshift .shift .eyebrow", "shift.eb2", "text");
+  reg("#nightshift .shift h2", "shift.h2b", "text");
+  reg("#memes .pack .eyebrow", "memes.eb2", "text");
+  reg("#memes .pack h3", "memes.h3", "text");
+
+  for (var f = 1; f <= 16; f += 1) {
+    reg("footer .foot-links a:nth-of-type(" + f + ")", "foot." + f, "text");
+  }
+
+  /* ---------- engine ---------- */
+  var lang = "en";
+  var listeners = [];
+
+  function idxOf(code) { return code === "ko" ? 0 : code === "ja" ? 1 : code === "zh" ? 2 : -1; }
+
+  function setLabel(el, text) {
+    /* swap the element's own text in place, so a leading dot stays leading and
+       an icon at the end stays at the end */
+    var first = null;
+    for (var i = el.childNodes.length - 1; i >= 0; i -= 1) {
+      var n = el.childNodes[i];
+      if (n.nodeType !== 3) continue;
+      if (first === null) first = n;
+      else el.removeChild(n);
+    }
+    if (first) first.nodeValue = first.nextSibling ? text + " " : text;
+    else el.appendChild(document.createTextNode(text));
+  }
+
+  function paint(el, key, mode) {
+    var v = L[key];
+    if (!v) return;
+    var i = idxOf(lang);
+    if (el.__l8en === undefined) {
+      el.__l8en = mode === "label" ? { label: el.textContent.replace(/\s+/g, " ").trim() } : { html: el.innerHTML };
+    }
+    if (i < 0) {
+      if (mode === "label") setLabel(el, el.__l8en.label);
+      else el.innerHTML = el.__l8en.html;
+      return;
+    }
+    var text = v[i];
+    if (mode === "label") setLabel(el, text);
+    else if (mode === "html" || text.indexOf("<") >= 0) el.innerHTML = text;
+    else el.textContent = text;
+  }
+
+  function paintDataset() {
+    var nodes = document.querySelectorAll("[data-i18n-key]");
+    for (var i = 0; i < nodes.length; i += 1) {
+      var el = nodes[i];
+      paint(el, el.getAttribute("data-i18n-key"), "text");
+    }
+    var ph = document.querySelectorAll("[data-i18n-placeholder]");
+    for (var p = 0; p < ph.length; p += 1) {
+      var key = ph[p].getAttribute("data-i18n-placeholder");
+      if (!L[key]) continue;
+      if (ph[p].__l8ph === undefined) ph[p].__l8ph = ph[p].getAttribute("placeholder") || "";
+      var vi = idxOf(lang);
+      ph[p].setAttribute("placeholder", vi < 0 ? ph[p].__l8ph : L[key][vi]);
+    }
+    var ar = document.querySelectorAll("[data-i18n-aria]");
+    for (var a = 0; a < ar.length; a += 1) {
+      var ak = ar[a].getAttribute("data-i18n-aria");
+      if (!L[ak]) continue;
+      if (ar[a].__l8aria === undefined) ar[a].__l8aria = ar[a].getAttribute("aria-label") || "";
+      var ai = idxOf(lang);
+      ar[a].setAttribute("aria-label", ai < 0 ? ar[a].__l8aria : L[ak][ai]);
+    }
+  }
+
+  function apply(code) {
+    lang = LANGS.indexOf(code) >= 0 ? code : "en";
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+    document.title = TITLES[lang] || TITLES.en;
+    for (var i = 0; i < REG.length; i += 1) {
+      var els = document.querySelectorAll(REG[i][0]);
+      for (var j = 0; j < els.length; j += 1) {
+        try { paint(els[j], REG[i][1], REG[i][2]); } catch (e) { /* one label never stops the rest */ }
+      }
+    }
+    paintDataset();
+    try { localStorage.setItem(KEY, lang); } catch (e) { /* private mode: this tab only */ }
+    var now = document.getElementById("langNow");
+    if (now) now.textContent = SHORT[lang];
+    var opts = document.querySelectorAll("#langMenu [data-lang]");
+    for (var o = 0; o < opts.length; o += 1) {
+      opts[o].setAttribute("aria-selected", opts[o].getAttribute("data-lang") === lang ? "true" : "false");
+    }
+    for (var l = 0; l < listeners.length; l += 1) {
+      try { listeners[l](lang); } catch (e) { /* a panel redraw is not fatal */ }
+    }
+    document.dispatchEvent(new CustomEvent("autocat:lang", { detail: { lang: lang } }));
+  }
+
+  function t(key, vars) {
+    var v = D[key];
+    var i = lang === "ko" ? 1 : lang === "ja" ? 2 : lang === "zh" ? 3 : 0;
+    var out = v ? v[i] : key;
+    if (vars) {
+      out = out.replace(/\{(\w+)\}/g, function (m, name) {
+        return vars[name] !== undefined && vars[name] !== null ? String(vars[name]) : m;
+      });
+    }
+    return out;
+  }
+
+  window.AutoCatI18n = {
+    LANGS: LANGS,
+    SHORT: SHORT,
+    get lang() { return lang; },
+    set: apply,
+    t: t,
+    onChange: function (fn) { if (typeof fn === "function") listeners.push(fn); },
+    keys: function () { return Object.keys(L); },
+    dynamicKeys: function () { return Object.keys(D); },
+    registry: function () { return REG.slice(); },
+    has: function (key) { return Object.prototype.hasOwnProperty.call(L, key); },
+    raw: function (key) { return L[key] || null; },
+    rawDynamic: function (key) { return D[key] || null; }
+  };
+
+  /* ---------- the picker ---------- */
+  var pick = document.getElementById("langPick");
+  var btn = document.getElementById("langBtn");
+  var menu = document.getElementById("langMenu");
+  function closeMenu(open) {
+    if (!menu || !btn) return;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (btn && menu) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      closeMenu(menu.hidden);
+    });
+    menu.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-lang]") : null;
+      if (!b) return;
+      apply(b.getAttribute("data-lang"));
+      closeMenu(false);
+      btn.focus();
+    });
+    document.addEventListener("click", function (e) {
+      if (pick && e.target && pick.contains(e.target)) return;
+      closeMenu(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !menu.hidden) { closeMenu(false); btn.focus(); }
+    });
+  }
+
+  var saved = "en";
+  try { saved = localStorage.getItem(KEY) || "en"; } catch (e) { saved = "en"; }
+  if ("URLSearchParams" in window) {
+    try {
+      var q = new URLSearchParams(location.search).get("lang");
+      if (q && LANGS.indexOf(q) >= 0) saved = q;
+    } catch (e) { /* keep the stored choice */ }
+  }
+  apply(saved);
+})();
+</script>
+
+<script id="live8-features">
+/* =====================================================================
+   📊 ⭐ Live 8.0 — the public signal scorecard and the no-login watchlist
+   ---------------------------------------------------------------------
+   Scorecard
+   • GET /api/signal-stats is the bot's own ledger (same numbers the /signal
+     reply quotes): { ok, total, wins, winRate, recent[], at }.
+   • total - wins is the loss column, so a fresh KV renders as an honest zero.
+   • The API does not publish its grading queue yet; if it ever adds
+     "pending" the tile picks it up without a code change, and until then the
+     tile says so instead of inventing a number.
+
+   Watchlist
+   • Up to 8 Solana CAs in localStorage ("autocat_watchlist_v1"), seeded with
+     $AUTOCAT and $BONK on the first visit.
+   • One batched DexScreener read per refresh, best (deepest) Solana pair per
+     mint, on the page's own 20-second LIVE tick.
+   • Nothing leaves the browser: no account, no wallet, no server write.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var SIG_API = "https://autocat-tg-bot.ij8055563.workers.dev/api/signal-stats";
+  var DEX_API = "https://api.dexscreener.com/latest/dex/tokens/";
+  var WL_KEY = "autocat_watchlist_v1";
+  var WL_MAX = 8;
+  var PRESETS = [
+    "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump", /* $AUTOCAT */
+    "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"  /* $BONK */
+  ];
+  var B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+  function $(id) { return document.getElementById(id); }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : null; }
+  function esc(s) {
+    return String(s === undefined || s === null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function t(key, vars) {
+    return window.AutoCatI18n ? window.AutoCatI18n.t(key, vars) : key;
+  }
+  function shortCa(ca) { return ca.length > 10 ? ca.slice(0, 4) + "…" + ca.slice(-4) : ca; }
+  function compact(v) {
+    var n = num(v);
+    if (n === null || n < 0) return "—";
+    if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+    if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+    return "$" + n.toFixed(2);
+  }
+  function fmtPx(v) {
+    var n = num(v);
+    if (n === null || !(n > 0)) return "—";
+    if (n >= 1000) return "$" + Math.round(n).toLocaleString("en-US");
+    if (n >= 1) return "$" + n.toFixed(2);
+    var s = n.toPrecision(4);
+    if (s.indexOf("e") >= 0) s = n.toFixed(12).replace(/0+$/, "").replace(/\.$/, "");
+    return "$" + s;
+  }
+  function clock(d) {
+    var x = d instanceof Date ? d : new Date();
+    try {
+      return x.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch (e) {
+      return x.toISOString().slice(11, 19);
+    }
+  }
+  function ago(ms) {
+    var n = num(ms);
+    if (n === null) return "—";
+    var mins = Math.max(0, Math.round((Date.now() - n) / 60000));
+    if (mins < 1) return t("sc.agoNow");
+    if (mins < 60) return t("sc.agoM", { n: mins });
+    var hrs = Math.round(mins / 60);
+    if (hrs < 24) return t("sc.agoH", { n: hrs });
+    return t("sc.agoD", { n: Math.round(hrs / 24) });
+  }
+
+  /* ===================== 📊 signal scorecard ===================== */
+  var scState = { data: null, at: 0, error: false, loaded: false };
+
+  function paintRate(rate) {
+    var ring = $("scRing");
+    if (!ring) return;
+    var pct = num(rate);
+    var shown = pct === null ? 0 : Math.max(0, Math.min(100, pct));
+    ring.style.background = "conic-gradient(var(--green) " + shown.toFixed(1) + "%, rgba(255,255,255,.07) 0)";
+  }
+
+  function paintTiles() {
+    var d = scState.data;
+    var total = d ? Math.max(0, Math.round(num(d.total) || 0)) : null;
+    var wins = d ? Math.min(total, Math.max(0, Math.round(num(d.wins) || 0))) : null;
+    var loss = d ? total - wins : null;
+    var rate = null;
+    if (d) {
+      rate = total ? num(d.winRate) : null;
+      if (rate === null && total) rate = (wins / total) * 100;
+    }
+    var pending = d ? num(d.pending) : null;
+
+    var rateEl = $("scRate");
+    if (rateEl) rateEl.textContent = rate === null ? "—" : (Math.round(rate * 10) / 10).toFixed(1) + "%";
+    paintRate(rate === null ? 0 : rate);
+
+    var totalEl = $("scTotal"), winsEl = $("scWins"), lossEl = $("scLoss"), pendEl = $("scPending");
+    if (totalEl) totalEl.textContent = total === null ? "—" : String(total);
+    if (winsEl) winsEl.textContent = wins === null ? "—" : String(wins);
+    if (lossEl) lossEl.textContent = loss === null ? "—" : String(loss);
+    if (pendEl) pendEl.textContent = pending === null ? "—" : String(Math.round(pending));
+
+    var note = $("scRateNote");
+    if (note) {
+      if (!d) note.textContent = scState.error ? t("sc.failed") : t("sc.waiting");
+      else if (scState.error) note.textContent = t("sc.failed");
+      else if (!total) note.textContent = t("sc.empty");
+      else note.textContent = t("sc.rateNote", { wins: wins, total: total });
+    }
+    var pn = $("scPendingNote");
+    if (pn) pn.textContent = pending === null ? t("sc.pendingUnknown") : t("sc.pendingWait");
+
+    var barW = $("scBarWin"), barL = $("scBarLoss");
+    if (barW) barW.style.width = total ? (wins / total) * 100 + "%" : "0%";
+    if (barL) barL.style.width = total ? (loss / total) * 100 + "%" : "0%";
+
+    var stamp = $("scStamp");
+    if (stamp) {
+      if (scState.error && !scState.at) stamp.textContent = "feed n/a";
+      else if (scState.at) stamp.textContent = t("sc.stamp", { t: clock(new Date(scState.at)) });
+      else stamp.textContent = "—";
+    }
+    var next = $("scNext");
+    if (next) next.textContent = t("sc.auto");
+  }
+
+  function rowHtml(r) {
+    var ca = String((r && r.ca) || "");
+    var sym = String((r && r.symbol) || "TOKEN").slice(0, 18);
+    var entry = num(r && r.entryPrice);
+    var now = num(r && r.priceNow);
+    var chg = entry !== null && entry > 0 && now !== null ? ((now - entry) / entry) * 100 : null;
+    var dir = String((r && r.dir) || "").toUpperCase() === "BEARISH" ? "BEARISH" : "BULLISH";
+    var won = !!(r && r.win);
+    var cls = chg === null ? "" : chg >= 0 ? "up" : "down";
+    var chgTxt = chg === null ? "—" : (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%";
+    var prices = t("sc.entryNow", { a: fmtPx(entry), b: fmtPx(now) });
+    return '<div class="sc-row">' +
+      '<a class="sc-coin" href="?ca=' + encodeURIComponent(ca) + '" aria-label="' + esc(t("sc.rowScan", { sym: sym })) + '">' +
+        '<b>' + esc(sym) + '</b>' +
+        '<span class="sc-dir ' + (dir === "BEARISH" ? "is-bear" : "is-bull") + '">' + dir + '</span>' +
+        '<em>' + esc(shortCa(ca)) + '</em>' +
+      '</a>' +
+      '<div class="sc-px"><b class="' + cls + '">' + chgTxt + '</b><em>' + esc(prices) + '</em></div>' +
+      '<span class="sc-res ' + (won ? "is-win" : "is-loss") + '">' + esc(won ? t("sc.hit") : t("sc.miss")) + '</span>' +
+      '<span class="sc-when">' + esc(ago(r && r.at)) + '</span>' +
+    '</div>';
+  }
+
+  function paintRows() {
+    var box = $("scRows");
+    if (!box) return;
+    var d = scState.data;
+    var recent = d && Array.isArray(d.recent) ? d.recent.slice(0, 8) : [];
+    if (!recent.length) {
+      box.innerHTML = '<p class="sc-empty">' + esc(t(d ? "sc.empty" : "sc.waiting")) + '</p>';
+      return;
+    }
+    box.innerHTML = recent.map(rowHtml).join("");
+  }
+
+  function paintScore() {
+    paintTiles();
+    paintRows();
+  }
+
+  async function loadScore(force) {
+    if (!force && scState.loaded && Date.now() - scState.at < 25000) return;
+    var url = SIG_API + (SIG_API.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now();
+    try {
+      var res = await fetch(url, { headers: { accept: "application/json" }, cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var d = await res.json();
+      if (!d || d.ok === false) throw new Error((d && d.error) || "bad payload");
+      scState.data = d;
+      scState.at = num(d.at) || Date.now();
+      scState.error = false;
+      scState.loaded = true;
+    } catch (e) {
+      scState.error = true;
+      scState.loaded = true;
+    }
+    paintScore();
+  }
+
+  /* ===================== ⭐ no-login watchlist ===================== */
+  var wlCache = {};      /* ca -> { symbol, name, price, chg, mc, vol, liq } */
+  var wlFeedOk = true;
+  var wlStampAt = 0;
+  var wlTried = false;
+  var wlMsgKey = null;   /* { key, vars, kind } so a language switch re-says it */
+
+  function readList() {
+    var raw = null;
+    try { raw = localStorage.getItem(WL_KEY); } catch (e) { raw = null; }
+    if (raw === null) return PRESETS.slice();
+    try {
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return PRESETS.slice();
+      var out = [];
+      for (var i = 0; i < arr.length; i += 1) {
+        var ca = String(arr[i] || "");
+        if (B58.test(ca) && out.indexOf(ca) < 0) out.push(ca);
+      }
+      return out.slice(0, WL_MAX);
+    } catch (e) {
+      return PRESETS.slice();
+    }
+  }
+
+  function writeList(list) {
+    try { localStorage.setItem(WL_KEY, JSON.stringify(list)); } catch (e) { /* private mode: this tab only */ }
+  }
+
+  var wl = readList();
+  try {
+    if (wl.length && localStorage.getItem(WL_KEY) === null) writeList(wl);
+  } catch (e) { /* private mode: the list lives for this tab */ }
+
+  function setMsg(key, vars, kind) {
+    wlMsgKey = key ? { key: key, vars: vars || null, kind: kind || "" } : null;
+    var el = $("wlMsg");
+    if (!el) return;
+    el.textContent = key ? t(key, vars) : "";
+    el.className = "wl-msg" + (kind ? " " + kind : "");
+  }
+
+  function repaintMsg() {
+    if (!wlMsgKey) return;
+    var el = $("wlMsg");
+    if (!el) return;
+    el.textContent = t(wlMsgKey.key, wlMsgKey.vars);
+  }
+
+  function cardHtml(ca) {
+    var m = wlCache[ca];
+    var sym = m && m.symbol ? String(m.symbol) : shortCa(ca);
+    var name = m && m.name ? String(m.name) : "";
+    var chg = m ? num(m.chg) : null;
+    var chgTxt = chg === null ? "—" : (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%";
+    var chgCls = chg === null ? "dim" : chg >= 0 ? "up" : "down";
+    var price = m ? fmtPx(m.price) : wlTried ? "—" : "…";
+    var scanHref = "?ca=" + encodeURIComponent(ca);
+    return '<article class="wl-card" data-wl-ca="' + esc(ca) + '">' +
+      '<div class="wl-top">' +
+        '<span class="k"><b>' + esc(sym) + '</b><em>' + esc(shortCa(ca)) + (name && name !== sym ? " · " + esc(name.slice(0, 22)) : "") + '</em></span>' +
+        '<button class="wl-x" type="button" data-wl-remove="' + esc(ca) + '" aria-label="' + esc(t("wl.remove", { sym: sym })) + '" title="' + esc(t("wl.remove", { sym: sym })) + '">✕</button>' +
+      '</div>' +
+      '<div class="wl-px">' + esc(price) + '</div>' +
+      '<div class="wl-chg ' + chgCls + '">' + chgTxt + (chg === null ? "" : " · 24h") + '</div>' +
+      '<dl class="wl-stats">' +
+        '<div><dt>' + esc(t("wl.mc")) + '</dt><dd>' + esc(m ? compact(m.mc) : "—") + '</dd></div>' +
+        '<div><dt>' + esc(t("wl.vol")) + '</dt><dd>' + esc(m ? compact(m.vol) : "—") + '</dd></div>' +
+      '</dl>' +
+      '<a class="wl-scan" href="' + scanHref + '">' + esc(t("wl.scan")) + '</a>' +
+    '</article>';
+  }
+
+  function paintWatch() {
+    var grid = $("wlGrid");
+    if (!grid) return;
+    if (!wl.length) {
+      grid.innerHTML = '<p class="wl-empty">' + esc(t("wl.empty")) + '</p>';
+    } else {
+      grid.innerHTML = wl.map(cardHtml).join("");
+    }
+    var count = $("wlCount");
+    if (count) count.textContent = wl.length + " / " + WL_MAX;
+    var stamp = $("wlStamp");
+    if (stamp) {
+      if (!wlFeedOk) stamp.textContent = t("wl.feedFail");
+      else if (wlStampAt) stamp.textContent = t("wl.upd", { t: clock(new Date(wlStampAt)) });
+      else stamp.textContent = t("wl.loading");
+    }
+    repaintMsg();
+  }
+
+  function bestPair(pairs, ca) {
+    var best = null;
+    for (var i = 0; i < (pairs || []).length; i += 1) {
+      var p = pairs[i];
+      if (!p || p.chainId !== "solana") continue;
+      var base = p.baseToken && String(p.baseToken.address || "");
+      if (base !== ca) continue;
+      var liq = num(p.liquidity && p.liquidity.usd) || 0;
+      if (!best || liq > (num(best.liquidity && best.liquidity.usd) || 0)) best = p;
+    }
+    return best;
+  }
+
+  async function loadWatch(force) {
+    if (!force && wlStampAt && Date.now() - wlStampAt < 15000) return;
+    if (!wl.length) { wlFeedOk = true; wlTried = true; wlStampAt = Date.now(); paintWatch(); return; }
+    var ok = false;
+    try {
+      var res = await fetch(DEX_API + wl.join(","), { headers: { accept: "application/json" }, cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var d = await res.json();
+      var pairs = d && Array.isArray(d.pairs) ? d.pairs : [];
+      if (pairs.length || wl.length === 0) {
+        for (var i = 0; i < wl.length; i += 1) {
+          var ca = wl[i];
+          var p = bestPair(pairs, ca);
+          if (!p) continue;
+          wlCache[ca] = {
+            symbol: (p.baseToken && p.baseToken.symbol) || "",
+            name: (p.baseToken && p.baseToken.name) || "",
+            price: num(p.priceUsd),
+            chg: num(p.priceChange && p.priceChange.h24),
+            mc: num(p.marketCap) || num(p.fdv),
+            vol: num(p.volume && p.volume.h24),
+            liq: num(p.liquidity && p.liquidity.usd)
+          };
+        }
+        ok = true;
+      }
+    } catch (e) {
+      ok = false;
+    }
+    if (!ok) {
+      /* one token at a time is the slow but reliable fallback */
+      var settled = await Promise.allSettled(wl.map(function (ca) {
+        return fetch(DEX_API + ca, { headers: { accept: "application/json" }, cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            var p = bestPair(d && d.pairs, ca);
+            if (!p) return false;
+            wlCache[ca] = {
+              symbol: (p.baseToken && p.baseToken.symbol) || "",
+              name: (p.baseToken && p.baseToken.name) || "",
+              price: num(p.priceUsd),
+              chg: num(p.priceChange && p.priceChange.h24),
+              mc: num(p.marketCap) || num(p.fdv),
+              vol: num(p.volume && p.volume.h24),
+              liq: num(p.liquidity && p.liquidity.usd)
+            };
+            return true;
+          });
+      }));
+      ok = settled.some(function (s) { return s.status === "fulfilled" && s.value; });
+    }
+    wlFeedOk = ok;
+    wlTried = true;
+    wlStampAt = Date.now();
+    /* if the coin was just added, say its symbol now that DexScreener named it */
+    if (wlMsgKey && wlMsgKey.key === "wl.added" && wlMsgKey.vars && wlMsgKey.vars.ca && wlCache[wlMsgKey.vars.ca] && wlCache[wlMsgKey.vars.ca].symbol) {
+      setMsg("wl.added", { sym: wlCache[wlMsgKey.vars.ca].symbol, ca: wlMsgKey.vars.ca }, "ok");
+    }
+    paintWatch();
+  }
+
+  function extractCa(raw) {
+    var s = String(raw || "").trim();
+    if (B58.test(s)) return s;
+    /* a pasted DexScreener / Solscan / pump.fun link still works */
+    var parts = s.split(/[?#\s]/)[0].split("/").filter(Boolean);
+    for (var i = parts.length - 1; i >= 0; i -= 1) {
+      var bit = parts[i].replace(/[^1-9A-HJ-NP-Za-km-z]/g, "");
+      if (B58.test(bit)) return bit;
+    }
+    return "";
+  }
+
+  function addCoin(raw) {
+    var ca = extractCa(raw);
+    if (!ca) { setMsg("wl.invalid", null, "err"); return false; }
+    if (wl.indexOf(ca) >= 0) {
+      var sym = (wlCache[ca] && wlCache[ca].symbol) || shortCa(ca);
+      setMsg("wl.dupe", { sym: sym }, "err");
+      return false;
+    }
+    if (wl.length >= WL_MAX) { setMsg("wl.full", null, "err"); return false; }
+    wl.push(ca);
+    writeList(wl);
+    setMsg("wl.added", { sym: (wlCache[ca] && wlCache[ca].symbol) || shortCa(ca), ca: ca }, "ok");
+    paintWatch();
+    loadWatch(true);
+    return true;
+  }
+
+  function removeCoin(ca) {
+    var at = wl.indexOf(ca);
+    if (at < 0) return;
+    var sym = (wlCache[ca] && wlCache[ca].symbol) || shortCa(ca);
+    wl.splice(at, 1);
+    writeList(wl);
+    setMsg("wl.removed", { sym: sym }, "");
+    paintWatch();
+  }
+
+  var form = $("wlForm");
+  var input = $("wlInput");
+  var grid = $("wlGrid");
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!input) return;
+      if (addCoin(input.value)) input.value = "";
+      else if (input.select) input.select();
+    });
+  }
+  if (grid) {
+    grid.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-wl-remove]") : null;
+      if (!b) return;
+      e.preventDefault();
+      removeCoin(b.getAttribute("data-wl-remove"));
+    });
+  }
+
+  /* ---------- boot + the page's 20-second LIVE tick ---------- */
+  function boot() {
+    paintWatch();
+    paintScore();
+    loadWatch(true);
+    loadScore(true);
+  }
+  boot();
+
+  if (window.AutoCatLive && typeof window.AutoCatLive.add === "function") {
+    window.AutoCatLive.add("scorecard", function () { loadScore(true); }, 30);
+    window.AutoCatLive.add("watchlist", function () { loadWatch(true); }, 20);
+  } else {
+    setInterval(function () {
+      if (typeof document.hidden === "boolean" && document.hidden) return;
+      loadScore(true);
+      loadWatch(true);
+    }, 20000);
+  }
+
+  if (window.AutoCatI18n && typeof window.AutoCatI18n.onChange === "function") {
+    window.AutoCatI18n.onChange(function () { paintWatch(); paintScore(); });
+  }
+
+  /* exposed for the tests and for a future panel that wants the same data */
+  window.AutoCatLive8 = {
+    score: function () { return scState; },
+    loadScore: loadScore,
+    paintScore: paintScore,
+    list: function () { return wl.slice(); },
+    addCoin: addCoin,
+    removeCoin: removeCoin,
+    loadWatch: loadWatch,
+    markets: function () { return wlCache; },
+    extractCa: extractCa
+  };
 })();
 </script>
 
