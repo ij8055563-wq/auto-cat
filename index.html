@@ -7,7 +7,7 @@
 <meta name="description" content="Free Solana AI scanner and crypto paper trading simulator. 24 free tools: a 3-second free Solana rugcheck, an AI up/down direction signal, whale and holder tracking, smart reads, new-pool scans, a $10,000 paper trading arena, Fear &amp; Greed, flex cards and X raid lines. No paywall, no wallet, no sign-up.">
 <meta name="keywords" content="free solana rugcheck, solana rug check, solana ai scanner, crypto paper trading simulator, free paper trading game, solana token scanner, autocat, $AUTOCAT, solana whale tracker, solana new tokens">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-05-live7b">
+<meta name="autocat-build" content="2026-12-05-live7c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AutoCat ($AUTOCAT) — 24 Free Solana AI Tools &amp; Paper Trading Arena">
 <meta property="og:description" content="24 free Solana AI tools in Telegram — rugcheck, AI direction signal, whale radar, meta brief, hidden-rent finder, call scoreboard — plus a $10,000 paper trading arena in the browser. Fair launch, 0% team, every dev move on-chain.">
@@ -3397,7 +3397,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-05-live7b";
+  var BUILD = "2026-12-05-live7c";
   var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
 
   /* ---------------- 1. the live refresh registry ---------------- */
@@ -11461,10 +11461,19 @@ window.AutoCatSurvive = (function () {
       if (!rows.length) {
         var boosted = [];
         try {
-          var bd = await readJson("https://api.dexscreener.com/token-boosts/top/v1", 9000);
-          var list = (Array.isArray(bd) ? bd : []).filter(function (t) {
-            return t && t.chainId === "solana" && t.tokenAddress;
-          }).slice(0, 10);
+          var boards = await Promise.all([
+            readJson("https://api.dexscreener.com/token-boosts/top/v1", 9000).catch(function () { return null; }),
+            readJson("https://api.dexscreener.com/token-boosts/latest/v1", 9000).catch(function () { return null; })
+          ]);
+          var seenBoost = {}, list = [];
+          boards.forEach(function (bd) {
+            (Array.isArray(bd) ? bd : []).forEach(function (t) {
+              if (!t || t.chainId !== "solana" || !t.tokenAddress || seenBoost[t.tokenAddress]) return;
+              seenBoost[t.tokenAddress] = 1;
+              list.push(t);
+            });
+          });
+          list = list.slice(0, 12);
           for (var bi = 0; bi < list.length; bi += 5) {
             var batch = list.slice(bi, bi + 5);
             var got = await Promise.all(batch.map(function (t) {
@@ -11498,7 +11507,8 @@ window.AutoCatSurvive = (function () {
       if (metaBtn) metaBtn.disabled = false;
       metaPaint();
       if (metaMsg) metaMsg.textContent = (tally.basis === "1h" ? "Share of the last hour's volume" : "Gecko returned no 1h volume, so the share is 24h") +
-        " · " + rows.length + " pools · " + clock() + " · themes are keyword matches, not advice";
+        " · " + rows.length + " pools" + (/DexScreener/.test(source) ? " (a reduced board — GeckoTerminal did not answer this browser)" : "") +
+        " · " + clock() + " · themes are keyword matches, not advice";
     }
 
     metaGrid.addEventListener("click", function (e) {
