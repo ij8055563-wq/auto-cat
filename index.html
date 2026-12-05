@@ -7551,6 +7551,32 @@ window.AutoCatRace = (function () {
       });
     });
     var tokenCount = Object.keys(mints).length;
+    /* PublicNode now answers getTokenAccountsByOwner with 403 "indexed requests
+       require a personal token", so a 0 here can mean "refused", not "empty".
+       Jupiter's holdings index reads the same accounts; without it the panel
+       would print "Tokens held 0" for a wallet holding a thousand. */
+    var tokenVia = tokenCount ? "public RPC getTokenAccountsByOwner" : "";
+    var rpcTokenReply = (jobs[0].status === "fulfilled" && !!jobs[0].value) || (jobs[1].status === "fulfilled" && !!jobs[1].value);
+    if (!tokenCount) {
+      try {
+        var hold = await fetchJson("https://lite-api.jup.ag/ultra/v1/holdings/" + addr, 9000);
+        var held = (hold && hold.tokens) || {};
+        Object.keys(held).forEach(function (m) {
+          (held[m] || []).forEach(function (a) {
+            var amt2 = Number(a && a.uiAmount) || 0;
+            if (!(amt2 > 0)) return;
+            mints[m] = true;
+            if (m === CA) autocat = amt2;
+          });
+        });
+        tokenCount = Object.keys(mints).length;
+        tokenVia = tokenCount
+          ? "accounts via Jupiter holdings index — the free RPC refuses indexed reads"
+          : (rpcTokenReply ? "no token balance on the RPC or Jupiter's index" : "token accounts unread — the free RPC refuses indexed reads");
+      } catch (e) {
+        tokenVia = rpcTokenReply ? "no token balance on the RPC" : "token accounts unread — the free RPC refuses indexed reads";
+      }
+    }
 
     var sigs = jobs[2].status === "fulfilled" && Array.isArray(jobs[2].value) ? jobs[2].value : null;
     var sigCount = sigs ? sigs.length : null;
@@ -7613,7 +7639,8 @@ window.AutoCatRace = (function () {
             '<a href="' + BOT + '?text=%2Fwhale" target="_blank" rel="noopener noreferrer">🔔 Telegram whale alerts (/whale)</a>' +
             '<a href="' + BOT + '?text=%2Falert" target="_blank" rel="noopener noreferrer">🚨 Set an /alert</a>' +
           '</div>' +
-          '<div class="scan-sub" style="margin-top:10px">Read in ' + ms + 'ms · ' + esc(host(used)) + ' · read-only, nothing stored</div>' +
+          '<div class="scan-sub" style="margin-top:10px">Read in ' + ms + 'ms · ' + esc(host(used)) + ' · read-only, nothing stored' +
+            (tokenVia ? ' · ' + esc(tokenVia) : '') + '</div>' +
         '</div>';
     }
     walletMsgSet("Wallet read in " + ms + "ms · public RPC · no signature requested");
