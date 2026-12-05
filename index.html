@@ -7,7 +7,7 @@
 <meta name="description" content="Free Solana AI scanner and crypto paper trading simulator. 24 free tools: a 3-second free Solana rugcheck, an AI up/down direction signal, whale and holder tracking, smart reads, new-pool scans, a $10,000 paper trading arena, Fear &amp; Greed, flex cards and X raid lines. No paywall, no wallet, no sign-up.">
 <meta name="keywords" content="free solana rugcheck, solana rug check, solana ai scanner, crypto paper trading simulator, free paper trading game, solana token scanner, autocat, $AUTOCAT, solana whale tracker, solana new tokens">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-05-live7d">
+<meta name="autocat-build" content="2026-12-05-live7e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AutoCat ($AUTOCAT) — 24 Free Solana AI Tools &amp; Paper Trading Arena">
 <meta property="og:description" content="24 free Solana AI tools in Telegram — rugcheck, AI direction signal, whale radar, meta brief, hidden-rent finder, call scoreboard — plus a $10,000 paper trading arena in the browser. Fair launch, 0% team, every dev move on-chain.">
@@ -3397,7 +3397,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-05-live7d";
+  var BUILD = "2026-12-05-live7e";
   var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
 
   /* ---------------- 1. the live refresh registry ---------------- */
@@ -10694,10 +10694,14 @@ window.AutoCatLink = (function () {
 
   function whyText(j) {
     var why = [];
+    var hits = j.signals.filter(function (s) { return s.state === "hit"; }).map(function (s) { return s.label.toLowerCase(); });
     if (j.verdict === "HIGH") why.push("Several independent reads agree — treat the pair as one operator until proven otherwise.");
     else if (j.verdict === "MEDIUM") why.push("One strong read or a few weak ones agree — look closer before you trust either wallet.");
-    else if (j.verdict === "LOW") why.push("None of the four reads found a link; off-chain ties can still exist.");
-    else why.push("Too little history answered to judge either way.");
+    else if (j.verdict === "LOW") {
+      why.push(hits.length
+        ? "What answered (" + hits.join(", ") + ") is a shared market, not a shared hand — the score stays LOW."
+        : "None of the four reads found a link; off-chain ties can still exist.");
+    } else why.push("Too little history answered to judge either way.");
     if (j.unknown) why.push(j.unknown + " of 4 reads stayed unknown.");
     return why;
   }
