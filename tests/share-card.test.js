@@ -121,6 +121,48 @@ check("the Japanese card names the arena", core.arenaLayout(snap, "ja").labels.t
 check("the Chinese card names the arena", core.arenaLayout(snap, "zh").labels.tag.indexOf("竞技场") !== -1, true);
 check("an unknown language falls back to English", core.arenaLayout(snap, "xx").tag, core.arenaLayout(snap, "en").tag);
 
+/* ---- the canvas actually draws the card (a recording 2D stub, no browser) ---- */
+function stubContext() {
+  var drawn = [];
+  var grad = { addColorStop: function () {} };
+  var ctx = {
+    font: "", fillStyle: "", strokeStyle: "", lineWidth: 1, textAlign: "left", textBaseline: "alphabetic",
+    createLinearGradient: function () { return grad; },
+    createRadialGradient: function () { return grad; },
+    fillRect: function () {}, strokeRect: function () {},
+    beginPath: function () {}, closePath: function () {}, moveTo: function () {}, lineTo: function () {},
+    arcTo: function () {}, ellipse: function () {}, quadraticCurveTo: function () {},
+    fill: function () {}, stroke: function () {},
+    measureText: function (s) { return { width: String(s).length * 10 }; },
+    fillText: function (s) { drawn.push(String(s)); }
+  };
+  ctx.__drawn = drawn;
+  return ctx;
+}
+var cardBlock = html.match(/window\.AutoCatCard = \(function \(\) \{[\s\S]*?\n\}\)\(\);/);
+ok("index.html carries the AutoCatCard module", !!cardBlock);
+if (cardBlock) {
+  var ctx = stubContext();
+  var doc = {
+    createElement: function () { return { width: 0, height: 0, getContext: function () { return ctx; } }; }
+  };
+  var win = { AutoCatShareCore: core };
+  var card = new Function("window", "document", cardBlock[0] + "\nreturn window.AutoCatCard;")(win, doc);
+  ok("the card module loads without a browser", !!card);
+  card.setArena(snap);
+  check("the card knows it has an arena receipt", card.has("arena"), true);
+  check("the arena file is named for the receipt", card.fileName("arena").indexOf("autocat-arena-10k-") === 0, true);
+  var canvas = card.build("arena");
+  ok("drawArena returns a canvas", !!canvas);
+  check("the card is 1200×675", canvas.width + "x" + canvas.height, "1200x675");
+  check("the card paints the portfolio value", ctx.__drawn.indexOf("$12,345.67") !== -1, true);
+  check("the card paints the PnL", ctx.__drawn.some(function (s) { return s.indexOf("+$2,345.67") !== -1; }), true);
+  check("the card paints the rank", ctx.__drawn.some(function (s) { return s.indexOf("Alley Trader") !== -1; }), true);
+  check("the card paints the latest scan", ctx.__drawn.some(function (s) { return s.indexOf("$BONK") !== -1; }), true);
+  check("the card paints both positions", ctx.__drawn.indexOf("BTC") !== -1 && ctx.__drawn.indexOf("SOL") !== -1, true);
+  ok("the card paints a real amount of text", ctx.__drawn.length > 20, ctx.__drawn.length);
+}
+
 if (failures) {
   console.error("\n" + failures + " share-card check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
