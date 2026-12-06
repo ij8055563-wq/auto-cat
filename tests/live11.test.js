@@ -299,7 +299,16 @@ ok("the sponsor slot sits under the hot board", html.indexOf('<section id="spons
   html.indexOf('<section id="sponsor"') > html.indexOf('<section id="hotmovers"'));
 ok("the slot links to X", html.indexOf('href="https://x.com/autocat_ai"') !== -1);
 ok("the slot links to Telegram", html.indexOf('href="https://t.me/autocat_sol"') !== -1);
-ok("the slot carries no ad-network tag", html.indexOf("ca-pub-") === -1 && html.indexOf("googlesyndication") === -1);
+ok("the slot keeps no ad-network unit inside it", (function () {
+  var a = html.indexOf('<section id="sponsor"');
+  var b = html.indexOf("</section>", a);
+  var slot = a === -1 ? "" : html.slice(a, b);
+  return slot.indexOf("adsbygoogle") === -1 && slot.indexOf("<ins ") === -1;
+})());
+ok("the page loads the AdSense site code once, in the head",
+  html.indexOf('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>') !== -1 &&
+  html.indexOf("ca-pub-5516996710274122") === html.lastIndexOf("ca-pub-5516996710274122") &&
+  html.indexOf("ca-pub-5516996710274122") < html.indexOf("</head>"));
 ["sp.tag", "sp.line", "sp.x", "sp.tg"].forEach(function (k) {
   ok("L." + k + " has six translations", !!L[k] && L[k].length === 6);
 });
@@ -315,7 +324,7 @@ var fsPages = require("fs"), pathPages = require("path");
   ok(f + " has a title and a canonical url", /<title>[^<]+<\/title>/.test(body) && body.indexOf('rel="canonical" href="https://autocatsol.com/' + f + '"') !== -1);
   ok(f + " links back to the home page", body.indexOf('class="lg-back" href="/"') !== -1);
   ok(f + " links the other policy pages", body.indexOf('href="privacy.html"') !== -1 && body.indexOf('href="terms.html"') !== -1 && body.indexOf('href="guides.html"') !== -1);
-  ok(f + " carries no ad-network tag", body.indexOf("ca-pub-") === -1);
+  ok(f + " carries the AdSense site code", body.indexOf("ca-pub-5516996710274122") !== -1 && body.indexOf("ca-pub-5516996710274122") < body.indexOf("</head>"));
 });
 var priv = fsPages.readFileSync(pathPages.join(__dirname, "..", "privacy.html"), "utf8");
 ok("the privacy policy discloses Google Analytics", /Google Analytics/.test(priv));
