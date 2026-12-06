@@ -386,7 +386,9 @@ var foot = html.slice(footStart, html.indexOf("</div>", footStart));
 /* Dang.ai turned the free listing down, so its badge left the footer: 8 -> 7.
    Five free directories then asked for a badge or link of their own: 7 -> 12. */
 check("the footer keeps its twelve directory badges", (foot.match(/<a /g) || []).length, 12);
-ok("the build stamp is live12a", html.indexOf('content="2026-12-06-live12a"') !== -1);
+/* live12b (2026-12-07): copy refresh — the page now says 31 free tools and the
+   listing board was rewritten, so version.json and the build meta both moved. */
+ok("the build stamp is live12b", html.indexOf('content="2026-12-07-live12b"') !== -1);
 
 if (failures) {
   console.error("\n" + failures + " whale-cluster check" + (failures === 1 ? "" : "s") + " failed.");
