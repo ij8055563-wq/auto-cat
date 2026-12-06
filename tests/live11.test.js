@@ -303,12 +303,13 @@ ok("the sponsor section carries the A-ADS unit, never inside the featured card",
   var a = html.indexOf('<section id="sponsor"');
   var b = html.indexOf("</section>", a);
   var slot = a === -1 ? "" : html.slice(a, b);
-  var cardEnd = slot.indexOf('<div class="sp-ad reveal">');
+  var cardEnd = slot.indexOf('<div class="sp-ad">');
   var card = cardEnd === -1 ? slot : slot.slice(0, cardEnd);
   return slot.indexOf("<iframe data-aa='2464501'") !== -1 &&
     slot.indexOf("ad.a-ads.com/2464501/") !== -1 &&
     card.indexOf("data-aa") === -1 &&
-    slot.indexOf("adsbygoogle") === -1;
+    slot.indexOf("adsbygoogle") === -1 &&
+    cardEnd !== -1 && slot.indexOf('<div class="sp-ad reveal">') === -1;
 })());
 ok("the page loads the AdSense site code once, in the head",
   html.indexOf('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>') !== -1 &&
