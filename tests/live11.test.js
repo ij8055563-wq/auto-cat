@@ -256,7 +256,17 @@ var foot = html.slice(footStart, html.indexOf("</div>", footStart));
 /* 2026-12-07 (live12d): AI Dreamhub, AiHeron and ToolListed hold their free queue
    until a link to them sits on our site, so three chips joined the same row and
    the floor moved from sixteen badges to nineteen. */
-check("the footer now keeps nineteen directory badges", (foot.match(/<a /g) || []).length, 19);
+/* 2026-12-07 (listings-100): the free-listing pass over 100 directories found
+   thirty-one more whose free tier only holds while their badge or backlink sits
+   on our site (the whole badge-gated set: Nick Launches, 10015 Tools, Turbo0,
+   Findly.tools, Startup Fame, Dofollow.Tools, StartupBase, LaunchIgniter,
+   ScrollLaunch, Smol Launch, DeepLaunch, NewTool, ToolFame, ShowMeBest.ai,
+   SaaSCity, Startup Fast, Aura++, Open Launch, AI Agents Directory,
+   IndieLineup, ListBulb, SaaSLineup, PublishYourSaaS, Uno Directory, Gets.tools,
+   AI Finder, DevHub, CodeHype, BasedTools, 600.tools, AcidTools), so the floor
+   moved from nineteen badges to fifty. Fazier was already in the row; Dang.ai
+   stays out because it turned the free listing down. */
+check("the footer now keeps fifty directory badges", (foot.match(/<a /g) || []).length, 50);
 
 /* ---- i18n: every new key in all seven languages ---- */
 var L = readDict("L");
