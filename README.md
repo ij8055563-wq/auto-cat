@@ -1,6 +1,6 @@
 # AutoCat ($AUTOCAT) — Free Solana AI Terminal
 
-**36+ free tools for reading Solana on-chain data in your browser: whale flow, a holder cluster bubble map, an early sniper & dev exit tracker, a wallet win-rate X-Ray, a live whale & price alert radar, a strategy backtester, a 3-second rug check, 1v1 token battles and a $10K paper-trading arena.**
+**41+ free tools for reading Solana on-chain data in your browser: whale flow, a holder cluster bubble map, an early sniper & dev exit tracker, a wallet win-rate X-Ray, a live whale & price alert radar, a strategy backtester, a 3-second rug check, 1v1 token battles and a $10K paper-trading arena.**
 
 No paywall. No sign-up. No wallet connection. Every number comes from free public APIs and is read client-side.
 
@@ -8,7 +8,7 @@ No paywall. No sign-up. No wallet connection. Every number comes from free publi
 
 [![Live](https://img.shields.io/badge/live-autocatsol.com-14F195?style=flat-square)](https://autocatsol.com/)
 [![Chain](https://img.shields.io/badge/chain-Solana-9945FF?style=flat-square)](https://solscan.io/token/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump)
-[![Tools](https://img.shields.io/badge/tools-36%2B%20free-5AC8FA?style=flat-square)](https://autocatsol.com/#tools)
+[![Tools](https://img.shields.io/badge/tools-41%2B%20free-5AC8FA?style=flat-square)](https://autocatsol.com/#tools)
 [![Languages](https://img.shields.io/badge/languages-7-FFD66E?style=flat-square)](https://autocatsol.com/)
 [![License](https://img.shields.io/badge/data-public%20APIs-7C749B?style=flat-square)](https://autocatsol.com/privacy.html)
 

@@ -268,11 +268,11 @@ check("the footer still keeps fifty directory badges", (foot.match(/<a /g) || []
 ok("the scan cluster still has 71 tokens", require("fs").readdirSync(path.join(__dirname, "..", "scan")).filter(function (f) {
   return /\.html$/.test(f) && f !== "index.html";
 }).length >= 71);
-ok("the build stamp is live13a", html.indexOf('content="2026-12-07-live13a"') !== -1);
-ok("the page now says 36 free tools", html.indexOf("36 free tools") !== -1 && html.indexOf("31 free tools") === -1);
-ok("the navigation count moved with it", html.indexOf("🤖 36 Tools") !== -1);
+ok("the build stamp moved on to live14a", html.indexOf('content="2026-12-07-live14a"') !== -1);
+ok("the page now says 41 free tools", html.indexOf("41 free tools") !== -1 && html.indexOf("36 free tools") === -1);
+ok("the navigation count moved with it", html.indexOf("🤖 41 Tools") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
-ok("version.json names the Live 13 build", ver.build.indexOf("live13") !== -1, ver.build);
+ok("version.json is at least the Live 14 build", ver.build.indexOf("live14") !== -1, ver.build);
 
 /* ======================= seven-language copy ======================= */
 function readDict(name) {
