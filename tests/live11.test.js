@@ -311,6 +311,33 @@ ok("the sponsor section carries the A-ADS unit, never inside the featured card",
     slot.indexOf("adsbygoogle") === -1 &&
     cardEnd !== -1 && slot.indexOf('<div class="sp-ad reveal">') === -1;
 })());
+/* ================= the A-ADS adaptive banner under the scanner ================= */
+ok("the adaptive A-ADS unit 2464504 sits in the page once", (function () {
+  var re = /<iframe data-aa='2464504'/g;
+  var m = html.match(re) || [];
+  return m.length === 1 &&
+    html.indexOf("acceptable.a-ads.com/2464504/?size=Adaptive") !== -1 &&
+    html.indexOf("<!-- BEGIN AADS AD UNIT 2464504 -->") !== -1 &&
+    html.indexOf("<!-- END AADS AD UNIT 2464504 -->") !== -1;
+})());
+ok("the adaptive banner sits right under the scanner panel and before the radar", (function () {
+  var scan = html.indexOf('id="scanPanel"');
+  var scanEnd = scan === -1 ? -1 : html.indexOf("<div class=\"panel reveal\" id=\"radarPanel\"", scan);
+  var ad = html.indexOf("<!-- BEGIN AADS AD UNIT 2464504 -->");
+  return scan !== -1 && scanEnd !== -1 && ad !== -1 && ad > scan && ad < scanEnd;
+})());
+ok("the adaptive banner reuses the sp.ad label and is never hidden by .reveal", (function () {
+  var a = html.indexOf('<!-- BEGIN AADS AD UNIT 2464504 -->');
+  var card = html.lastIndexOf('<div class="ad-scan"', a);
+  if (a === -1 || card === -1) return false;
+  var block = html.slice(card, html.indexOf("<!-- END AADS AD UNIT 2464504 -->", a) + 1);
+  return block.indexOf('data-i18n-key="sp.ad"') !== -1 &&
+    block.indexOf("reveal") === -1 &&
+    html.slice(card, html.indexOf(">", card)).indexOf("opacity:0") === -1;
+})());
+ok("the old sponsor unit and its badge row survive the new banner",
+  html.indexOf("<iframe data-aa='2464501'") !== -1 &&
+  html.indexOf("ad.a-ads.com/2464501/") !== -1);
 ok("the page loads the AdSense site code once, in the head",
   html.indexOf('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>') !== -1 &&
   html.indexOf("ca-pub-5516996710274122") === html.lastIndexOf("ca-pub-5516996710274122") &&
