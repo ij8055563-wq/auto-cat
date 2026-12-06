@@ -3679,7 +3679,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-06-live8b";
+  var BUILD = "2026-12-06-live8c";
   var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
 
   /* ---------------- 1. the live refresh registry ---------------- */
@@ -9510,6 +9510,8 @@ window.AutoCatRace = (function () {
    serverless worker). Counts only: no IP, no cookie, one hit per tab
    session, bots that announce themselves (navigator.webdriver) skipped.
    If the API is not live yet the badge simply stays hidden.
+   The badge reads compact (999 · 1.2K · 3.4M · 1.2B) so it never grows wide;
+   the exact number stays in the tooltip and the screen-reader label.
    ===================================================================== */
 (function () {
   "use strict";
@@ -9535,11 +9537,41 @@ window.AutoCatRace = (function () {
     onScroll();
   }
 
+  /* >>> compact-count: extracted and tested by tests/visitor-format.test.js */
+  function compactCount(n) {
+    n = Number(n);
+    if (!isFinite(n)) return "0";
+    var sign = n < 0 ? "-" : "";
+    n = Math.abs(n);
+    if (n < 1000) return sign + String(Math.round(n));
+    var units = ["", "K", "M", "B", "T"];
+    var u = 0, v = n;
+    while (v >= 1000 && u < units.length - 1) { v = v / 1000; u++; }
+    var r = Math.round(v * 10) / 10;
+    /* 999,960 rounds up to 1,000K — carry it into the next unit instead. */
+    if (r >= 1000 && u < units.length - 1) { r = Math.round((r / 1000) * 10) / 10; u++; }
+    return sign + (Number.isInteger(r) ? String(r) : r.toFixed(1)) + units[u];
+  }
+  function visitBadgeModel(d) {
+    var today = Number(d.today) || 0;
+    var total = Number(d.total) || 0;
+    var exact = function (n) { return n.toLocaleString("en-US"); };
+    return {
+      html: "<i></i>Live visitors · <b>" + compactCount(today) + "</b> today · <b>" +
+        compactCount(total) + "</b> all time",
+      title: "Live visitors — " + exact(today) + " today · " + exact(total) + " all time (exact)",
+      label: "Live visitors: " + exact(today) + " today, " + exact(total) + " all time"
+    };
+  }
+  window.AutoCatCount = { compact: compactCount, visitBadge: visitBadgeModel };
+  /* <<< compact-count */
+
   function paint(d) {
     if (!badge || !d || d.ok !== true || typeof d.total !== "number") return;
-    badge.innerHTML =
-      "<i></i>Live visitors · <b>" + Number(d.today).toLocaleString("en-US") + "</b> today · <b>" +
-      Number(d.total).toLocaleString("en-US") + "</b> all time";
+    var model = window.AutoCatCount.visitBadge(d);
+    badge.innerHTML = model.html;
+    badge.title = model.title;
+    badge.setAttribute("aria-label", model.label);
     badge.hidden = false;
   }
 
