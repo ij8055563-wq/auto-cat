@@ -37,13 +37,22 @@
     var s = n.toFixed(d);
     return s.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
   }
+  /* fixed(d) but never fewer than `min` decimals: 0.2 -> 0.20, 0.02426 -> 0.0243 */
+  function fixmin(n, d, min) {
+    var s = n.toFixed(d);
+    var dot = s.indexOf(".");
+    if (dot === -1) return s;
+    var cut = s.length;
+    while (cut > dot + 1 + min && s.charAt(cut - 1) === "0") cut--;
+    return s.slice(0, cut);
+  }
   function price(p) {
     p = num(p);
     if (p === null || p === 0) return "—";
     if (p >= 1000) return "$" + p.toLocaleString("en-US", { maximumFractionDigits: 0 });
     if (p >= 1) return "$" + trim(p, 2);
-    if (p >= 0.01) return "$" + p.toFixed(4);
-    if (p >= 0.0001) return "$" + p.toFixed(6);
+    if (p >= 0.01) return "$" + fixmin(p, 4, 2);
+    if (p >= 0.0001) return "$" + fixmin(p, 6, 4);
     /* very small: keep four significant digits, no exponent soup */
     var s = p.toFixed(12).replace(/0+$/, "");
     var m = s.match(/^0\.(0*)(\d{1,4})/);
