@@ -64,7 +64,7 @@ const ADDED = [
       ["Supply control", "ai16z is not a fixed-supply pump.fun launch. The mint authority and top-holder rows above tell you how much of the supply the DAO and its early backers still control."],
       ["Pool depth on Raydium", "The panel reads the deepest Solana pool for this mint. If that number falls while the price holds, liquidity is leaving quietly."]
     ],
-    riskNote: "ai16z's risk is structural rather than criminal: a supply the DAO can still steer, a treasury whose value moves with the market it invests in, and a price that trades on how the Eliza story is doing this month. The score above is RugCheck's and is shown unedited; the market numbers come from the deepest Solana pair DexScreener indexes for this mint.",
+    riskNote: "ai16z's risk is structural rather than criminal: a supply the DAO can still steer, a treasury whose value moves with the market it invests in, and a price that trades on how the Eliza story is doing this month. RugCheck still lists a live mint authority on the mint, which fits a DAO-managed treasury but is also a supply-control fact worth weighing yourself. The score above is RugCheck's and is shown unedited; the market numbers come from the deepest Solana pair DexScreener indexes for this mint.",
     q3: ["Is ai16z the same as Eliza?", "No. Eliza (elizaOS) is the open-source agent framework; ai16z is the token and DAO raised around it. Holding ai16z is not a claim on Eliza's code or on any fee it might one day charge — it is a claim on the DAO's treasury and governance, exactly as far as the DAO's own rules define them."]
   },
   {
@@ -132,7 +132,7 @@ const ADDED = [
       ["Holder concentration", "A December 2024 pump.fun graduate with a viral start will have concentrated early buyers. The top-holder rows above say how concentrated."],
       ["Liquidity against size", "Deep pool or not, size matters. Check the pool depth before treating the chart as a market you can exit."]
     ],
-    riskNote: "ARC's risk is that framework tokens are valued on belief in adoption. The contract is a standard token; RugCheck's flags above are about supply and pool structure. The variable that decides the price is whether developers keep choosing RIG, and nothing on-chain can tell you that in advance.",
+    riskNote: "ARC's risk is that framework tokens are valued on belief in adoption. The contract is a standard token; RugCheck's flags above are about holder concentration, not a hidden mint. The variable that decides the price is whether developers keep choosing RIG, and nothing on-chain can tell you that in advance.",
     q3: ["Is ARC the same as Arweave's AR?", "No. AR is Arweave's storage token on its own network; ARC here is the ticker of AI Rig Complex on Solana. The names are close enough that search results mix them, and mint addresses are the only reliable way to keep them apart."]
   },
   {
@@ -166,7 +166,7 @@ const ADDED = [
       ["Supply distribution", "A November 2024 pump.fun launch concentrates early buyers. The holder rows above show how much."],
       ["Pool depth", "The deepest pool is the exit. Check it before the position, not after."]
     ],
-    riskNote: "PIPPIN's risk is that a charming agent is not a business. The token has no claim on anything Pippin produces, and the project depends on one person's continued attention. RugCheck's contract report above is clean of the usual supply hazards; the fragility is human.",
+    riskNote: "PIPPIN's risk is that a charming agent is not a business. The token has no claim on anything Pippin produces, and the project depends on one person's continued attention. RugCheck's report above lists no mint or freeze authority, though it does flag a single large holder and high concentration; the fragility here is human, not technical.",
     q3: ["Who made Pippin?", "Yohei Nakajima, the developer who published BabyAGI in 2023. He is a known and public figure in the agent community, which raises the bar for the project — if it goes quiet, there is a name attached to the silence."]
   },
   {
@@ -200,7 +200,7 @@ const ADDED = [
       ["Holder count versus price", "A rising holder count with a flat price is accumulation; a falling count with a flat price is distribution dressed up as calm."],
       ["Liquidity", "The deepest pool in the panel is deep by memecoin standards. Still, check the depth against your size."]
     ],
-    riskNote: "MEW's risk is attention without a floor. The contract is clean on RugCheck's current report, and the airdrop means there is no single dev bag to dump; what remains is a very large, very cheap holder base and a narrative that needs the cat sector to stay interesting.",
+    riskNote: "MEW's risk is attention without a floor. RugCheck lists no mint or freeze authority on the mint, and the airdrop means there is no single dev bag to dump; what remains is a very large, very cheap holder base and a narrative that needs the cat sector to stay interesting.",
     q3: ["Why is MEW called cat in a dogs world?", "Because that was the pitch. Solana's memecoin market was dominated by dog tokens, and MEW marketed itself as the feline alternative, airdropping to dog-coin holders to make the point. The name is the entire strategy, and it has worked better than most strategies on this chain."]
   },
   {
@@ -438,7 +438,7 @@ const ADDED = [
       ["Unlock calendar", "A large share of TNSR is on a long vesting schedule. Supply arriving is a known headwind."],
       ["Liquidity", "The deepest pool in the panel is small relative to the market cap. Size accordingly."]
     ],
-    riskNote: "TNSR's risk is a shrinking market and a long unlock tail. RugCheck's score above is high for this mint — most of it is about pool and LP structure on a token that trades partly in vaults rather than a simple AMM pair — so read the flags rather than the number alone.",
+    riskNote: "TNSR's risk is a shrinking market and a long unlock tail. RugCheck's score above is high, and its report says why: a live mint authority, a top-10 holder base with a large share of supply, a single-holder warning and mutable metadata. Read the flags rather than the number alone.",
     q3: ["What is Tensor?", "A Solana NFT marketplace and aggregator that became the chain's largest by volume. The token governs it and, so far, does not receive its fees. Its fortunes are tied to NFT trading, a market that has been in a long contraction."]
   },
   {
@@ -455,7 +455,7 @@ const ADDED = [
       ["Emissions", "Liquidity mining is a cost. Watch whether incentives buy sticky depth or rent it."],
       ["Pool depth on ORCA itself", "The panel reads the deepest pool for this mint. On a mid-cap token, the depth is the exit."]
     ],
-    riskNote: "ORCA's risk is competitive and structural: exchange tokens live on volume share, and Solana's DEX market is crowded. RugCheck's score above is elevated, mostly on pool and LP structure rather than any authority hazard — read the flags rather than the headline number.",
+    riskNote: "ORCA's risk is competitive and structural: exchange tokens live on volume share, and Solana's DEX market is crowded. RugCheck's score above is elevated, and it is specific about why: a live mint authority and high holder concentration. Read the flags rather than the headline number.",
     q3: ["What is Orca?", "A decentralised exchange on Solana built around concentrated-liquidity pools, live since 2021 and known for a simple interface. ORCA governs it and takes part in fee decisions. It is not a staking receipt and it is not a claim on the exchange's revenue unless the DAO says so."]
   },
   {
@@ -506,7 +506,7 @@ const ADDED = [
       ["Burn and mint", "Track whether burns outpace emissions. That is the network's own supply policy doing its job."],
       ["Depth", "The deepest pool is sizeable, but RENDER's spot book can be thinner than its market cap suggests. Check the panel."]
     ],
-    riskNote: "RENDER's risk is demand for decentralised GPU compute against a very large capitalisation and centralised cloud competitors. RugCheck's score above is high and mostly about pool structure on a migrated, multi-venue token — read the flags, not just the number.",
+    riskNote: "RENDER's risk is demand for decentralised GPU compute against a very large capitalisation and centralised cloud competitors. RugCheck's score above is high, and its report is specific: mint and freeze authorities are both still enabled on this mint. For a migrated token that may be operational rather than malicious, but it is a fact to weigh, not a footnote.",
     q3: ["Is RENDER on Solana the same token as RNDR?", "Yes and no. RNDR was the original token on Ethereum; the project migrated to Solana and renamed the ticker RENDER, with a conversion for holders. If you are looking at an old RNDR balance on Ethereum, it is a different asset on a different chain from the mint this page reads."]
   },
   {
@@ -523,7 +523,7 @@ const ADDED = [
       ["Sub-tokens", "IOT and MOBILE carry their own economics. HNT's price depends partly on how those sub-networks perform."],
       ["Depth", "The deepest pool in the panel is modest for a token this size. Check it against your order."]
     ],
-    riskNote: "HNT's risk is an emissions model that pays for coverage regardless of demand: the network can grow while its revenue stays small. RugCheck's score above is elevated and mostly about pool and LP structure; the fundamental question is whether data credits burned ever catch up with tokens minted.",
+    riskNote: "HNT's risk is an emissions model that pays for coverage regardless of demand: the network can grow while its revenue stays small. RugCheck's score above is elevated, and it lists a live mint authority — the mechanism the network uses to mint emissions. That makes it a design feature and still a supply fact; the fundamental question is whether data credits burned ever catch up with tokens minted.",
     q3: ["Why is HNT on Solana?", "Helium moved its layer 1 to Solana in 2023, migrating the HNT, IOT and MOBILE tokens and the hotspot economics with it. The move cut the cost of running the network's own chain and made the tokens easier to trade. It did not change how the network earns — that still depends on devices using the coverage."]
   },
   {
@@ -540,7 +540,7 @@ const ADDED = [
       ["Airdrop and unlocks", "A widely distributed token with scheduled releases has a known supply headwind. Check the calendar."],
       ["Depth", "Pool depth in the panel is real but thin relative to market cap. Size accordingly."]
     ],
-    riskNote: "GRASS's risk is the gap between an enormous network of nodes and a much smaller base of paying data buyers. RugCheck's score above is elevated, largely on pool and LP structure; the real uncertainty is whether AI data demand keeps growing fast enough to pay for the supply.",
+    riskNote: "GRASS's risk is the gap between an enormous network of nodes and a much smaller base of paying data buyers. RugCheck's score above is elevated, with a live mint authority and high holder concentration on its list; the real uncertainty is whether AI data demand keeps growing fast enough to pay for the supply.",
     q3: ["What is Grass?", "A DePIN network that routes web requests through residential connections to collect public data, which it sells to AI companies, paying node operators in tokens. It is not a VPN and it does not give buyers your traffic; it is a data pipeline with a bandwidth layer."]
   },
   {

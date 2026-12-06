@@ -189,7 +189,7 @@ const ADDED2 = [
       ["Product direction", "The team has moved between products for years. Watch what actually ships, not what is announced."],
       ["Unlocks", "Check the token's distribution schedule before sizing anything."]
     ],
-    riskNote: "FIDA's risk is a thin market and a product portfolio that has shifted repeatedly. RugCheck's score above is elevated, and the flags are worth reading rather than skimming; the practical risk is that the printed price is set by a very small book.",
+    riskNote: "FIDA's risk is a thin market and a product portfolio that has shifted repeatedly. RugCheck's score above is elevated even with a short flag list; the practical risk is that the printed price is set by a very small book.",
     q3: ["What is Bonfida?", "A Solana infrastructure project best known for the .sol naming service, which maps wallet addresses to readable names. It also built trading and data products. FIDA governs it; it is not the same as holding a .sol domain."]
   },
   {
@@ -223,7 +223,7 @@ const ADDED2 = [
       ["Liquidity", "IOT's spot book is one of the thinnest in this cluster. Read the depth before anything else."],
       ["Converter mechanics", "The relationship between IOT, HNT and data credits matters for supply. Read the network's current rules."]
     ],
-    riskNote: "IOT's risk is scale and liquidity: a real network with small revenue and a token market thin enough that any size moves it. RugCheck's score above should be read with the flags, not instead of them; the deeper issue is that the device economy has to grow for the token to mean anything.",
+    riskNote: "IOT's risk is scale and liquidity: a real network with small revenue and a token market thin enough that any size moves it. RugCheck's score above is elevated with a short flag list; the deeper issue is that the device economy has to grow for the token to mean anything.",
     q3: ["What is Helium IOT?", "The sub-token that rewards operators of Helium's LoRaWAN hotspots — the long-range, low-power network used by sensors and trackers. It is not HNT and not MOBILE: each sub-token pays a different part of the network."]
   },
   {
@@ -240,7 +240,7 @@ const ADDED2 = [
       ["Competition", "Jito and native staking compete for the same SOL. Sanctum's edge is the long tail, which is also the least sticky part."],
       ["Depth", "The panel reads a modest pool. Check it against your order."]
     ],
-    riskNote: "CLOUD's risk is margin: liquid staking is commoditised, and the long tail of small tokens is cheap to leave. RugCheck's score above is elevated and mostly about pool structure; the commercial question is whether Sanctum keeps its routing share.",
+    riskNote: "CLOUD's risk is margin: liquid staking is commoditised, and the long tail of small tokens is cheap to leave. RugCheck's score above is elevated with a short flag list; the commercial question is whether Sanctum keeps its routing share.",
     q3: ["What is Sanctum?", "A Solana liquid staking protocol and router: it lets anyone launch a liquid staking token and routes swaps between them so that staked SOL stays tradeable. CLOUD governs it. Holding CLOUD is not the same as holding staked SOL."]
   },
   {
@@ -291,7 +291,7 @@ const ADDED2 = [
       ["Liquidity", "Extremely thin spot book. The panel prints the depth; the chart is not a market."],
       ["Sector beta", "Gaming and infrastructure tokens trade on narrative cycles. SONIC follows both."]
     ],
-    riskNote: "SONIC's risk is adoption: a specialised chain without games is infrastructure looking for a customer, and the token's market is too thin to absorb much selling. RugCheck's score above is elevated and mostly about pool structure — read the flags.",
+    riskNote: "SONIC's risk is adoption: a specialised chain without games is infrastructure looking for a customer, and the token's market is too thin to absorb much selling. RugCheck's score above is elevated with a short flag list — read the report itself, and treat the chart as an estimate.",
     q3: ["What is Sonic SVM?", "A Solana virtual machine environment designed for games and consumer applications, giving them dedicated blockspace while settling to Solana. SONIC is its token. It is not the same as the Sonic chain on other ecosystems that uses the same name."]
   },
   {
@@ -308,7 +308,7 @@ const ADDED2 = [
       ["Model costs", "An app builder pays for inference. Rising model costs squeeze the margin on every credit."],
       ["Depth", "The panel reads a large pool for this cluster's standards. Check it against your size anyway."]
     ],
-    riskNote: "ALCH's risk is that app-building platforms are cheap to copy and expensive to run: inference costs money, and users churn. RugCheck's score above is elevated and mostly about pool structure; the commercial question is whether the apps built on it stay in use.",
+    riskNote: "ALCH's risk is that app-building platforms are cheap to copy and expensive to run: inference costs money, and users churn. RugCheck's score above is elevated with a short flag list; the commercial question is whether the apps built on it stay in use.",
     q3: ["What is Alchemist AI?", "A platform that builds apps from natural-language prompts — games, tools and small web apps — aimed at people who want a working result without coding. ALCH is its token. The apps are the product; the token is the access and incentive layer around it."]
   },
   {
