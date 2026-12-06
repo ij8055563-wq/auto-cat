@@ -282,6 +282,20 @@ TOKENS.forEach(function (r) {
   ok("hub links " + r[1], hub.indexOf('href="' + r[0] + '.html"') !== -1);
 });
 ok("hub declares the live-price cards", hub.indexOf("data-hub-mint") !== -1);
+var hubLd = attr(hub, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+var hubGraph = null;
+try { hubGraph = JSON.parse(hubLd)["@graph"] || []; } catch (e) { hubGraph = null; }
+ok("hub JSON-LD parses", !!hubGraph, hubLd.length);
+if (hubGraph) {
+  var hubTypes = hubGraph.map(function (n) { return n["@type"]; });
+  ok("hub JSON-LD has a CollectionPage", hubTypes.indexOf("CollectionPage") !== -1, hubTypes);
+  var list = hubGraph.filter(function (n) { return n["@type"] === "ItemList"; })[0];
+  ok("hub ItemList has all ten scans", !!list && list.itemListElement.length === TOKENS.length,
+    list && list.itemListElement.length);
+  ok("hub ItemList urls are absolute and on /scan/", !!list && list.itemListElement.every(function (i) {
+    return i.url.indexOf("https://autocatsol.com/scan/") === 0;
+  }));
+}
 
 /* ---- index.html footer block + what must not regress ---- */
 var index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
