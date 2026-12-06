@@ -1,6 +1,6 @@
 # AutoCat ($AUTOCAT) — Free Solana AI Terminal
 
-**26+ free tools for reading Solana on-chain data in your browser: whale flow, a holder cluster bubble map, an early sniper & dev exit tracker, a wallet win-rate X-Ray, a 3-second rug check, 1v1 token battles and a $10K paper-trading arena.**
+**33+ free tools for reading Solana on-chain data in your browser: whale flow, a holder cluster bubble map, an early sniper & dev exit tracker, a wallet win-rate X-Ray, a live whale & price alert radar, a strategy backtester, a 3-second rug check, 1v1 token battles and a $10K paper-trading arena.**
 
 No paywall. No sign-up. No wallet connection. Every number comes from free public APIs and is read client-side.
 
@@ -38,6 +38,13 @@ AutoCat is a single static page (plus a Telegram bot) that turns public Solana d
 | 🛡️ **Wallet Audit** | Frozen accounts, live mint/freeze authority, dead markets, dust rent |
 | 🔗 **Wallet Link Tracer** | Two wallets, one shared funder? A High / Medium / Low verdict |
 | 💎 **Post-Graduation Gems** | Graduated tokens still alive, filtered on cap, liquidity and real 1h tape |
+| 🔔 **Whale & Price Alert Radar** | Price breakouts, volume surges, block-size fills and dev exits, checked every 30s with a top toast, a browser notification and a dated log — the list saved in your browser |
+| 🧪 **Strategy Backtester & TP/SL Lab** | Your size, one entry or 3× DCA, a take-profit and a stop walked candle by candle over real GeckoTerminal OHLCV — return, final value, max drawdown and the equity curve |
+| 🕵️ **Copy-Trader Finder** | Any wallet's last transactions scored on win rate, hold time and sample size, one tap to save it to a copy list |
+| 🔓 **Dilution & FDV Unlock Radar** | Total supply and mint/freeze authorities from the chain against FDV and market cap — a 0–100 dilution score |
+| 💧 **Slippage & Price Impact Simulator** | Constant-product impact from the real pool liquidity, the slippage to sign and how many slices a big order needs |
+| 📊 **Five-Token Risk Matrix** | 1h / 6h / 24h moves, volume-to-liquidity ratios and cap share side by side, with a concentration score and a direction-agreement grid |
+| 🤖 **AI Trade Journal** | Log closed trades or import a wallet X-Ray: win rate, win/loss ratio, best and worst, and a review that names overtrading and missed stops |
 | ⚔️ **1:1 Token Battle** | Two CAs, five axes, one winner |
 | 🎮 **$10K Paper Arena** | Virtual USDC, live BTC / SOL / $AUTOCAT prices, a leaderboard, zero risk |
 | 🤖 **Telegram bot** | The same reads in chat: `/check`, `/signal`, `/wallet`, `/whale`, `/graduating` and more |
@@ -93,6 +100,7 @@ The tools call public APIs from your browser, so they need an internet connectio
 The maths lives in marked blocks inside `index.html`; the test suite cuts those blocks out and feeds them the shapes the real APIs return.
 
 ```bash
+node tests/live12.test.js        # alert radar, backtester and the five extra desks
 node tests/live11.test.js        # dev exit tracker + wallet X-ray
 node tests/whale-cluster.test.js # whale flow, bubble map, i18n contract
 node tests/hot-movers.test.js
