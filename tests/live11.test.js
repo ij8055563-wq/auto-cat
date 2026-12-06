@@ -250,7 +250,10 @@ var footStart = html.indexOf('<div class="foot-badges"');
 var foot = html.slice(footStart, html.indexOf("</div>", footStart));
 /* Dang.ai turned the free listing down, so its badge left the footer: 8 -> 7.
    Five free directories then asked for a badge or link of their own: 7 -> 12. */
-check("the footer still keeps its twelve directory badges", (foot.match(/<a /g) || []).length, 12);
+/* 2026-12-07: four more free directories (AI Just Works, doforai, AIToolex,
+   AI Tool Finder) joined the footer because their free tier needs a backlink,
+   so the floor moved from twelve badges to sixteen. */
+check("the footer now keeps sixteen directory badges", (foot.match(/<a /g) || []).length, 16);
 
 /* ---- i18n: every new key in all seven languages ---- */
 var L = readDict("L");

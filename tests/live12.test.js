@@ -353,7 +353,10 @@ var footStart = html.indexOf('<div class="foot-badges"');
 var foot = html.slice(footStart, html.indexOf("</div>", footStart));
 /* Five more directories list AutoCat only once their badge or link sits in the footer
    (AI Toolz Dir, Realistic AI, AgentHunter, WhatsTheBigData, AI Tool Discovery): 7 -> 12. */
-check("the footer keeps its twelve directory badges", (foot.match(/<a /g) || []).length, 12);
+/* 2026-12-07: four more free directories (AI Just Works, doforai, AIToolex,
+   AI Tool Finder) joined the footer because their free tier needs a backlink,
+   so the floor moved from twelve badges to sixteen. */
+check("the footer now keeps sixteen directory badges", (foot.match(/<a /g) || []).length, 16);
 ["scanPanel", "devExitPanel", "wxPanel", "hotmovers", "whale-cluster", "arena", "signal-scorecard", "watchlist"].forEach(function (id) {
   ok("the Live 11 " + id + " survived", html.indexOf('id="' + id + '"') !== -1);
 });
