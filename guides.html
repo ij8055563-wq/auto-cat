@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI &amp; On-Chain Research Guides — Whale Flow, Rug Checks, Bundles, Paper Trading | AutoCat</title>
+<meta name="description" content="Four practical guides to reading Solana on-chain data: how whale flow works, a 12-point rug pull checklist, how to spot bundle and sniper wallets, and paper-trading risk management that actually builds skill.">
+<link rel="canonical" href="https://autocatsol.com/guides.html">
+<meta name="theme-color" content="#06040F">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI &amp; On-Chain Research Guides — AutoCat">
+<meta property="og:description" content="Whale flow, a 12-point rug checklist, bundle and sniper detection, and paper-trading risk management — the methods behind AutoCat's free tools.">
+<meta property="og:url" content="https://autocatsol.com/guides.html">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="legal.css">
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Home</a>
+      <a href="guides.html" aria-current="page">Guides</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <p class="lg-eyebrow">Research library</p>
+    <h1>AI &amp; On-Chain Research Guides</h1>
+    <p class="lg-meta">Published 6 December 2026 · AutoCat research desk</p>
+    <p class="lg-lede">Four guides that explain the method behind the tools on the home page. They are written for people who want to understand <em>why</em> a panel says what it says — not for people looking for a signal to copy. Everything here is educational and nothing here is financial advice.</p>
+
+    <div class="toc">
+      <a href="#whale-flow">1 · Reading whale flow</a>
+      <a href="#rug-checklist">2 · The 12-point rug checklist</a>
+      <a href="#bundles">3 · Bundles and snipers</a>
+      <a href="#paper-risk">4 · Paper-trading risk management</a>
+    </div>
+    <p><a class="lg-back" href="/">← Back to the AutoCat terminal</a></p>
+
+    <!-- ============================ GUIDE 1 ============================ -->
+    <article class="article" id="whale-flow">
+      <h2>1. How to read whale flow and smart money on Solana</h2>
+      <p>Every trade on Solana is public. That does not mean it is easy to read. A "whale alert" that says a wallet bought $40,000 of a token tells you almost nothing on its own: it does not say whether the same wallet bought earlier at a tenth of the price, whether it is one of twenty wallets controlled by one person, or whether the "buy" was the other half of a wash trade. Reading flow properly means looking at several measurements together and knowing what each one can and cannot prove.</p>
+
+      <h3>Start with the tape, not with the headlines</h3>
+      <p>The tape is the list of executed swaps, usually summarised per time window — 5 minutes, 1 hour, 24 hours. For each window you want three numbers: how many trades were buys, how many were sells, and how much volume went through. Their relationship matters more than any single figure.</p>
+      <table>
+        <thead><tr><th>Pattern</th><th>What it often means</th><th>What it does not prove</th></tr></thead>
+        <tbody>
+          <tr><td><b>Buys outnumber sells 2:1 on 5m, 1h and 24h</b></td><td>Demand is broad and persistent; new money is still arriving.</td><td>That the buyers are real people — bots and bundled wallets buy too.</td></tr>
+          <tr><td><b>Buys win the 24h, sells win the 5m</b></td><td>A long run is being distributed into: earlier buyers are taking profit now.</td><td>That it will keep falling — distribution can also be rotation.</td></tr>
+          <tr><td><b>Huge volume, tiny price movement, buys ≈ sells</b></td><td>Possible wash trading or market-making; volume is not organic demand.</td><td>Which specific trades were fake — that needs wallet-level analysis.</td></tr>
+          <tr><td><b>Quiet tape on all windows</b></td><td>Nobody is trading. That is a liquidity risk, not a safe harbour.</td><td>Anything about the team's intentions.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Then look at who is doing the trading</h3>
+      <p>Trade counts are anonymous. To make them meaningful, connect them to wallets, and connect wallets to each other. Three questions do most of the work:</p>
+      <ul>
+        <li><b>Is the seller the dev or an insider?</b> A sell from a wallet that also appears in the launch cluster is a different event from a sell by a random holder. The <a href="/#devExitPanel">Early Sniper &amp; Dev Exit Tracker</a> on the home page separates the dev's bag from RugCheck's insider networks and shows how much of each has already left.</li>
+        <li><b>Are the "different" wallets actually one person?</b> Ten wallets with identical bag sizes that all received their first SOL from the same address are usually one hand. The <a href="/#whale-cluster">bubble map</a> draws shared stems and insider networks for exactly this reason.</li>
+        <li><b>Are the wallets old?</b> A wallet funded yesterday, bought in the first slot, and sold within ten minutes is a sniper — see guide 3. Age is a floor, not a profile, but it filters noise fast.</li>
+      </ul>
+
+      <h3>Concentration: the number most people skip</h3>
+      <p>Holder concentration — what share of the supply the top 5 or 10 wallets control once the liquidity pool is removed — tells you how much supply could hit the market at once. A token where the top 5 external wallets hold 60% is one decision away from a −50% candle, no matter how good the tape looks. A token where the top 5 hold 15% and the dev holds 2% has a very different risk profile even if both are up 40% on the day.</p>
+      <div class="note"><p><b>Practical order:</b> concentration first (can they dump on me?), then insider bags (do they still hold?), then the tape (is anyone buying?). A beautiful tape under a 60% top-5 stack is a trap with good lighting.</p></div>
+
+      <h3>Common traps in "smart money" data</h3>
+      <ul>
+        <li><b>Labels are estimates.</b> "Smart money", "whale", "insider" are heuristics built from bag size, history and graph position — not declarations of intent.</li>
+        <li><b>Wash trading inflates everything.</b> Two wallets trading the same tokens back and forth produce volume, trade counts and apparent "accumulation". If the wash index is high, distrust both the tape and the flow.</li>
+        <li><b>One-way flow can be a bridge, not a buy.</b> Tokens moving into a wallet may be an internal transfer, a market maker restocking, or a deposit to a bot — not a conviction purchase.</li>
+        <li><b>Survivorship bias.</b> You only see the wallets that are still holding. The ones that already sold are invisible in a holder list, which is why the tape matters.</li>
+      </ul>
+      <p>Every panel on the home page prints its source and its limits, because the honest answer to "is this safe?" is almost always "here is what the public data shows, and here is what it cannot show".</p>
+      <p><a class="lg-back" href="/#whale-cluster">Open the whale flow panel →</a></p>
+    </article>
+
+    <!-- ============================ GUIDE 2 ============================ -->
+    <article class="article" id="rug-checklist">
+      <h2>2. The 12-point rug pull checklist</h2>
+      <p>A rug pull is rarely one dramatic event. It is usually a series of permissions, concentrations and behaviours that were visible in public data before the price collapsed. This checklist is the order in which those signals are cheapest to check. No checklist makes a token safe — it only tells you which risks you are accepting.</p>
+      <table>
+        <thead><tr><th>#</th><th>Check</th><th>Healthy read</th><th>Red flag</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>Mint authority</b></td><td>Revoked — no one can mint more supply.</td><td>Still open: the supply you bought can be diluted at will.</td></tr>
+          <tr><td>2</td><td><b>Freeze authority</b></td><td>Revoked — your token account cannot be frozen.</td><td>Still open: transfers can be blocked at the worst moment.</td></tr>
+          <tr><td>3</td><td><b>LP burned or locked</b></td><td>100% burned, or locked with a reputable locker.</td><td>Unlocked LP held by the deployer: liquidity can be pulled in one transaction.</td></tr>
+          <tr><td>4</td><td><b>Top-5 concentration (pool excluded)</b></td><td>Under ~20–25%.</td><td>Over ~50%: a handful of decisions control the price.</td></tr>
+          <tr><td>5</td><td><b>Dev bag</b></td><td>Small and unchanged, or fully exited <em>before</em> you arrived.</td><td>Large bag still held, or selling in recent transactions.</td></tr>
+          <tr><td>6</td><td><b>Dev history</b></td><td>First launch, or prior launches that survived.</td><td>Serial deployer with several dead mints under $5K market cap.</td></tr>
+          <tr><td>7</td><td><b>Insider / bundle networks</b></td><td>None found, or tiny and already sold.</td><td>Dozens of linked wallets holding a large share at launch.</td></tr>
+          <tr><td>8</td><td><b>Equal-sized bags</b></td><td>Varied, organic holdings.</td><td>Many wallets with near-identical amounts — classic bundle signature.</td></tr>
+          <tr><td>9</td><td><b>Liquidity vs market cap</b></td><td>Roughly 5% or more of the cap in the pool.</td><td>Under ~2%: tiny sells move the price, exits are expensive.</td></tr>
+          <tr><td>10</td><td><b>Volume quality</b></td><td>Volume spread across many trades and wallets.</td><td>High volume from few wallets, buys ≈ sells — wash trading.</td></tr>
+          <tr><td>11</td><td><b>Tape balance by window</b></td><td>Buyers ahead on 5m, 1h and 24h.</td><td>Sellers ahead on the short windows while 24h looks fine.</td></tr>
+          <tr><td>12</td><td><b>Verification and identity</b></td><td>Verified token, working site, reachable team, canonical contract.</td><td>Copycat name, no site, "support" DMs first.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>How to run it in under two minutes</h3>
+      <ol>
+        <li>Paste the contract address into the <a href="/#scanPanel">AI scanner</a>. Items 1, 2, 3, 7, 8, 9 and 11 are on the card that comes back.</li>
+        <li>Read the <a href="/#devPanel">dev radar</a> for item 6 and the <a href="/#devExitPanel">dev exit tracker</a> for item 5.</li>
+        <li>Open the <a href="/#whale-cluster">concentration panel</a> for item 4 and the wash index for item 10.</li>
+        <li>Check item 12 yourself: the contract address in the footer, the site, the socials. That part is not on-chain and no tool can do it for you.</li>
+      </ol>
+
+      <h3>What the checklist cannot do</h3>
+      <ul>
+        <li><b>It cannot see off-chain agreements.</b> A dev can promise a lock and never deliver it; only the on-chain lock matters.</li>
+        <li><b>It cannot see the future.</b> A token with all twelve green can still be dumped by a whale who bought after you.</li>
+        <li><b>It cannot undo a honeypot.</b> Some tokens are built to let you buy and not sell; the freeze authority and the pool's own logic are the only early warnings.</li>
+        <li><b>It cannot rank risk for you.</b> Two green tokens with different supply structures carry different risks; only you know what you can afford to lose.</li>
+      </ul>
+      <div class="warn"><p><b>Rule of thumb:</b> if a single check is a hard red flag, the other eleven do not matter. A revoked mint does not save you from a 70% dev bag.</p></div>
+      <p><a class="lg-back" href="/#scanPanel">Run the checklist on a token →</a></p>
+    </article>
+
+    <!-- ============================ GUIDE 3 ============================ -->
+    <article class="article" id="bundles">
+      <h2>3. Bundle and sniper wallets: how to spot them</h2>
+      <p>Two different things get called "sniping", and they behave differently.</p>
+      <ul>
+        <li><b>A sniper</b> is a wallet (usually a bot) that buys in the first slots of a new pool, hoping to sell into the first wave of organic buyers. One sniper is normal — it is the price of permissionless launchpads.</li>
+        <li><b>A bundle</b> is one transaction that buys the token from many wallets at once, so the buys appear as separate holders. A bundle is how a team takes a large supply share without any single wallet looking large.</li>
+      </ul>
+      <p>Both create the same hazard for you: supply you did not see, controlled by people whose entry price is far below yours, waiting to exit into your buy.</p>
+
+      <h3>The evidence, in the order it is usually visible</h3>
+      <h3>1. Same-slot buys</h3>
+      <p>Solana packs many transactions into one slot (~400ms). If a dozen wallets buy in the same slot as the pool's first trade, they were pre-signed and fired together. That is a bundle, with very few exceptions. The bundle X-ray on the scan card counts the maximum transactions per slot in the pool's first transactions.</p>
+
+      <h3>2. Shared funders</h3>
+      <p>Every wallet needs SOL for fees. Wallets created for a bundle are usually funded from one source in one batch. Reading the first fee payer of each holder's earliest transaction exposes the stem. This is what the bubble map's "shared stem" lines show, and it is also what RugCheck's insider graph estimates.</p>
+
+      <h3>3. Identical or near-identical bags</h3>
+      <p>Organic holders buy different amounts at different times. Bundle wallets are often funded with the same amount and buy the same size. A cluster of wallets holding, say, 1.87%, 1.86% and 1.88% of supply is a signature, not a coincidence.</p>
+
+      <h3>4. RugCheck's insider networks</h3>
+      <p>RugCheck builds transfer and trade graphs between top holders and returns networks with an original amount and a current holding. The gap between those two numbers is the most useful single figure: a network that took 8% at launch and holds 1% now has already exited; one that took 8% and still holds 7.5% has not.</p>
+      <div class="note"><p><b>How to read it:</b> "insider bags sold 92%" is usually <em>good news</em> for a new buyer — the overhang is gone. "Insider bags sold 4%" on a token up 300% is usually bad news — the supply is still sitting above you.</p></div>
+
+      <h3>5. Timing of the first sells</h3>
+      <p>A bundle does not need to sell immediately. The dangerous pattern is a bundle that holds through the first run and starts selling into the second. That is why the dev exit tracker reads the creator's own recent transactions instead of trusting a single balance: a 0% bag means nothing if it was 0% before the pump.</p>
+
+      <h3>What detection cannot do</h3>
+      <ul>
+        <li><b>It cannot attribute wallets to a person.</b> Shared funding is strong evidence of coordination, not proof of identity.</li>
+        <li><b>It cannot see a bundle split across many transactions.</b> A patient team can buy from twenty funded-in-advance wallets over ten minutes and never show a same-slot burst.</li>
+        <li><b>It cannot price the overhang.</b> Knowing that 8% of supply sits in a network does not tell you when, or whether, it will be sold.</li>
+        <li><b>It cannot read a wallet's intent.</b> A wallet that looks like a sniper may be a market maker providing exit liquidity — same effect on your entry, different business model.</li>
+      </ul>
+      <p>Use the signals as a filter, not a verdict: if the bundle signatures are loud and the insider overhang is still large, the trade is a bet that the group will be patient. Sometimes that bet pays. It is still a bet.</p>
+      <p><a class="lg-back" href="/#bubblePanel">Open the bubble map →</a></p>
+    </article>
+
+    <!-- ============================ GUIDE 4 ============================ -->
+    <article class="article" id="paper-risk">
+      <h2>4. Paper-trading risk management that actually builds skill</h2>
+      <p>Most paper trading is entertainment: buy something, watch it go up, feel clever. That is fine, but it teaches nothing, because the two things that decide real outcomes — position size and exit discipline — are usually ignored. A simulator only builds skill if you use it with rules you would actually keep with real money.</p>
+
+      <h3>Rule 1: size every position before you think about the upside</h3>
+      <p>Memecoins can go to zero. That is not a tail risk; it is a common outcome. Position sizing turns that fact into a survivable one.</p>
+      <table>
+        <thead><tr><th>Portfolio</th><th>Max per position</th><th>Max total in memecoins</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>$1,000</td><td>$20–$50</td><td>$100–$200</td><td>Even ten zeros leave you with 80% of the account.</td></tr>
+          <tr><td>$10,000</td><td>$200–$500</td><td>$1,000–$2,000</td><td>Enough size to matter, small enough to repeat.</td></tr>
+          <tr><td>$100,000</td><td>$2,000–$5,000</td><td>$10,000–$20,000</td><td>Liquidity, not conviction, becomes the binding constraint.</td></tr>
+        </tbody>
+      </table>
+      <p>These are illustrative ranges used by many traders, not recommendations. The principle is what matters: no single position should be able to end your ability to trade.</p>
+
+      <h3>Rule 2: decide the exit before the entry</h3>
+      <p>Write three numbers down before you buy: the level at which you take the first profit, the level at which you take the rest, and the level at which you admit the thesis is wrong. A ladder — for example 40% at 2×, 35% at 5×, 25% at 10× — removes the two worst decisions in trading: "it will come back" and "just a bit higher".</p>
+      <div class="note"><p><b>Paper-trading detail that matters:</b> sell <em>some</em> at the first target even in the simulator. The habit of taking partials is the skill; the profit is the by-product.</p></div>
+
+      <h3>Rule 3: track expectancy, not wins</h3>
+      <p>A strategy that wins 30% of the time can be excellent if the winners are 5× the losers. A strategy that wins 80% of the time can be fatal if the losers are total losses. Keep the numbers:</p>
+      <table>
+        <thead><tr><th>Metric</th><th>How to compute it</th><th>What it tells you</th></tr></thead>
+        <tbody>
+          <tr><td><b>Win rate</b></td><td>wins ÷ closed positions</td><td>How often you are right (on its own, almost meaningless).</td></tr>
+          <tr><td><b>Average win / average loss</b></td><td>mean gain ÷ mean loss</td><td>Whether being right pays for being wrong.</td></tr>
+          <tr><td><b>Expectancy</b></td><td>(win rate × avg win) − (loss rate × avg loss)</td><td>The per-trade edge. Positive is the only thing that compounds.</td></tr>
+          <tr><td><b>Max drawdown</b></td><td>largest peak-to-trough fall</td><td>What you must be able to sit through without changing the plan.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Rule 4: one bad day, one stop</h3>
+      <p>Set a daily loss limit — 10% of the account is common in a simulator — and stop when you hit it. The purpose is not the money; it is preventing a bad mood from becoming a bad week. Revenge trading is the single most reliable way to turn a small loss into a large one, and the simulator is where you learn to notice the urge.</p>
+
+      <h3>Rule 5: keep a journal that is honest</h3>
+      <p>For each trade, write five lines: what you saw (the data), what you expected, what you risked, what happened, and what you would do differently. After thirty trades, read only the first and last lines. Patterns appear fast — usually "I buy when I am bored" or "I sell my winners too early and hold my losers".</p>
+
+      <h3>Rule 6: simulate the frictions</h3>
+      <p>Real trades have slippage, fees and failed transactions. A simulator that fills you at the exact quoted price is optimistic. When you review a paper trade, ask: would this fill have happened with $500 of size? Would the exit have been possible into that volume? If not, mark it as a loss and move on — the lesson is the point.</p>
+
+      <h3>A weekly review template</h3>
+      <ol>
+        <li>How many trades did I take, and how many followed my written plan?</li>
+        <li>What was my expectancy this week, and what drove it?</li>
+        <li>Which position was my worst decision, and what signal did I ignore?</li>
+        <li>Which risk rule did I break most often?</li>
+        <li>What one rule will I keep next week, no exceptions?</li>
+      </ol>
+      <p>Run that loop for a month in the Arena before risking anything real, and you will have something most traders never get: evidence about your own behaviour, collected while mistakes were free.</p>
+      <p><a class="lg-back" href="/#arena">Open the $10,000 paper arena →</a></p>
+    </article>
+
+    <p><a class="lg-back" href="/">← Back to the AutoCat terminal</a></p>
+    <p class="lg-meta">These guides are educational. They are not financial, investment, legal or tax advice. Crypto assets are volatile and you can lose everything you put in. See <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · pump.fun · free public data</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="guides.html">Guides</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,8 +1,112 @@
-AutoCat ($AUTOCAT) — official website.
+# AutoCat ($AUTOCAT) — Free Solana AI Terminal
 
-- Site: https://autocatsol.com/
-- Whitepaper: https://autocatsol.com/whitepaper.html
-- Telegram bot (22 free AI tools): https://t.me/autocat_sol_ai_bot
-- Community: https://t.me/autocat_sol · https://x.com/autocat_ai
+**26+ free tools for reading Solana on-chain data in your browser: whale flow, a holder cluster bubble map, an early sniper & dev exit tracker, a wallet win-rate X-Ray, a 3-second rug check, 1v1 token battles and a $10K paper-trading arena.**
 
-GitHub Pages serves `main` with `CNAME` → autocatsol.com. Push to `main` to deploy.
+No paywall. No sign-up. No wallet connection. Every number comes from free public APIs and is read client-side.
+
+**[▶ Open the live terminal → autocatsol.com](https://autocatsol.com/)**
+
+[![Live](https://img.shields.io/badge/live-autocatsol.com-14F195?style=flat-square)](https://autocatsol.com/)
+[![Chain](https://img.shields.io/badge/chain-Solana-9945FF?style=flat-square)](https://solscan.io/token/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump)
+[![Tools](https://img.shields.io/badge/tools-26%20free-5AC8FA?style=flat-square)](https://autocatsol.com/#tools)
+[![Languages](https://img.shields.io/badge/languages-7-FFD66E?style=flat-square)](https://autocatsol.com/)
+[![License](https://img.shields.io/badge/data-public%20APIs-7C749B?style=flat-square)](https://autocatsol.com/privacy.html)
+
+---
+
+## What it does
+
+AutoCat is a single static page (plus a Telegram bot) that turns public Solana data into a readable receipt for any token or wallet. You paste a contract address or a wallet address; the page fetches the public report, the market tape and the on-chain history, and draws it.
+
+| Tool | What you get |
+| --- | --- |
+| 🔍 **AI Scanner 2.0** | A 0–100 score, S–F grade and one plain sentence from RugCheck + DexScreener + GeckoTerminal in ~3 seconds |
+| 🧊 **Bundle X-Ray** | Same-slot buy bursts, top-10 concentration and an insider/bundle badge |
+| 🕸️ **Holder Cluster Bubble Map** | RugCheck's insider graph plus a public-RPC funder read, drawn as an interactive map of who holds with whom |
+| 🎯 **Early Sniper & Dev Exit Tracker** | The dev's remaining bag vs. its last transactions, what RugCheck's insider networks took at launch and still hold, and buy/sell pressure on 5m / 1h / 24h |
+| 🧠 **Wallet Win-Rate & Dump Habit X-Ray** | Any wallet's closed positions, win rate, median hold, quick flips and realized SOL — graded **Diamond / Flipper / Dumper / Fresh** |
+| 🕵️ **Dev History & Rug Radar** | Serial-deployer detection from the creator's other mints |
+| 🐋 **Whale & Smart-Money Flow** | $500+ prints, buy/sell pressure per window, holder concentration with the pool stripped out |
+| 🎯 **Take-Profit Ladder** | Entry cap + size → three sells per target, priced from the live supply |
+| 💧 **Exit Liquidity** | What a $100 / $500 / $2,000 sell actually does to the pool |
+| 🛡️ **Survival & Graduation Odds** | A 7-day survival read from LP locks, authorities, holders and wash index |
+| 🔎 **Wash-Trade Detector** | Organic vs. bot volume, cross-checked against real prints |
+| ⚡ **New Pool Sniper** | Pools that opened minutes ago, filtered on mint, freeze and liquidity |
+| 🏁 **Graduating Race** | pump.fun curves at 80–95% bonded, drawn as a live race |
+| 🔥 **Hot Pool Radar & Theme Heatmap** | Where the volume and the money rotation are right now |
+| 📡 **Smart Money Timeline** | Every swap a wallet makes, read from the transaction itself |
+| 🛡️ **Wallet Audit** | Frozen accounts, live mint/freeze authority, dead markets, dust rent |
+| 🔗 **Wallet Link Tracer** | Two wallets, one shared funder? A High / Medium / Low verdict |
+| 💎 **Post-Graduation Gems** | Graduated tokens still alive, filtered on cap, liquidity and real 1h tape |
+| ⚔️ **1:1 Token Battle** | Two CAs, five axes, one winner |
+| 🎮 **$10K Paper Arena** | Virtual USDC, live BTC / SOL / $AUTOCAT prices, a leaderboard, zero risk |
+| 🤖 **Telegram bot** | The same reads in chat: `/check`, `/signal`, `/wallet`, `/whale`, `/graduating` and more |
+
+Plus the supporting panels: Fear & Greed, an upside simulator, a raid-ment generator, a signal scorecard that grades the bot's own calls, and a no-login watchlist.
+
+## Seven languages
+
+The whole page — navigation, panels and generated copy — ships in **English, Korean, 日本語, 中文, Español, Tiếng Việt and Bahasa Indonesia**. The choice is remembered in `localStorage`; `?lang=ko` deep-links it.
+
+## How it works
+
+- **Client-side only.** The page is static HTML + vanilla JavaScript. There is no backend for the tools, no database of users, no account.
+- **Free public data.** [RugCheck](https://rugcheck.xyz) reports and insider graphs, [DexScreener](https://dexscreener.com) pairs and trades, [GeckoTerminal](https://www.geckoterminal.com) pools, [Jupiter](https://jup.ag) holdings, public Solana RPC nodes, and Alternative.me's Fear & Greed index.
+- **Honest gaps.** When a free feed rate-limits, blocks or simply has no data, the panel says so and names the missing field. It never prints a made-up zero.
+- **Nothing signed.** No wallet is connected, no private key is requested, no transaction is ever signed by the page.
+
+## Contract & official links
+
+- **CA:** `D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump` — the only official address. Verify it in the footer of the site and in the bot's `/links`.
+- **Site:** https://autocatsol.com/
+- **Telegram bot:** https://t.me/autocat_sol_ai_bot
+- **Community:** https://t.me/autocat_sol · https://x.com/autocat_ai
+- **Guides:** [AI & On-Chain Research Guides](https://autocatsol.com/guides.html) — whale flow, a 12-point rug checklist, bundle/sniper detection, paper-trading risk
+- **Legal:** [Privacy Policy](https://autocatsol.com/privacy.html) · [Terms of Service](https://autocatsol.com/terms.html)
+
+## Repo layout
+
+```
+index.html          the whole terminal (one page, no build step)
+whitepaper.html     the project whitepaper
+guides.html         four research guides
+privacy.html        privacy policy
+terms.html          terms of service
+legal.css           shared style for the static pages
+version.json        the build stamp the page self-checks against
+tests/              node test suite (no dependencies)
+```
+
+## Run it locally
+
+```bash
+git clone https://github.com/ij8055563-wq/auto-cat.git
+cd auto-cat
+python3 -m http.server 8080
+# open http://localhost:8080
+```
+
+The tools call public APIs from your browser, so they need an internet connection — no keys, no config.
+
+## Tests
+
+The maths lives in marked blocks inside `index.html`; the test suite cuts those blocks out and feeds them the shapes the real APIs return.
+
+```bash
+node tests/live11.test.js        # dev exit tracker + wallet X-ray
+node tests/whale-cluster.test.js # whale flow, bubble map, i18n contract
+node tests/hot-movers.test.js
+node tests/share-card.test.js
+node tests/visitor-format.test.js
+node tests/meme-time.test.js
+```
+
+No dependencies — plain `node`.
+
+## Disclaimer
+
+$AUTOCAT is a memecoin created for entertainment. It has no intrinsic value, no expectation of financial return and no promise of utility. Nothing on this site is financial, investment, legal or tax advice. Crypto assets are extremely volatile and you can lose everything you put in. Always verify the contract address and do your own research. See the [Terms of Service](https://autocatsol.com/terms.html).
+
+---
+
+Built by a cat. Obviously. 🐱
