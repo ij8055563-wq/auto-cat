@@ -299,17 +299,22 @@ ok("the sponsor slot sits under the hot board", html.indexOf('<section id="spons
   html.indexOf('<section id="sponsor"') > html.indexOf('<section id="hotmovers"'));
 ok("the slot links to X", html.indexOf('href="https://x.com/autocat_ai"') !== -1);
 ok("the slot links to Telegram", html.indexOf('href="https://t.me/autocat_sol"') !== -1);
-ok("the slot keeps no ad-network unit inside it", (function () {
+ok("the sponsor section carries the A-ADS unit, never inside the featured card", (function () {
   var a = html.indexOf('<section id="sponsor"');
   var b = html.indexOf("</section>", a);
   var slot = a === -1 ? "" : html.slice(a, b);
-  return slot.indexOf("adsbygoogle") === -1 && slot.indexOf("<ins ") === -1;
+  var cardEnd = slot.indexOf('<div class="sp-ad reveal">');
+  var card = cardEnd === -1 ? slot : slot.slice(0, cardEnd);
+  return slot.indexOf("<iframe data-aa='2464501'") !== -1 &&
+    slot.indexOf("ad.a-ads.com/2464501/") !== -1 &&
+    card.indexOf("data-aa") === -1 &&
+    slot.indexOf("adsbygoogle") === -1;
 })());
 ok("the page loads the AdSense site code once, in the head",
   html.indexOf('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>') !== -1 &&
   html.indexOf("ca-pub-5516996710274122") === html.lastIndexOf("ca-pub-5516996710274122") &&
   html.indexOf("ca-pub-5516996710274122") < html.indexOf("</head>"));
-["sp.tag", "sp.line", "sp.x", "sp.tg"].forEach(function (k) {
+["sp.tag", "sp.line", "sp.x", "sp.tg", "sp.ad"].forEach(function (k) {
   ok("L." + k + " has six translations", !!L[k] && L[k].length === 6);
 });
 
