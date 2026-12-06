@@ -7,7 +7,7 @@
 <meta name="description" content="Free Solana AI scanner and crypto paper trading simulator. 24 free tools: a 3-second free Solana rugcheck, an AI up/down direction signal, whale and holder tracking, smart reads, new-pool scans, a $10,000 paper trading arena, Fear &amp; Greed, flex cards and X raid lines. No paywall, no wallet, no sign-up.">
 <meta name="keywords" content="free solana rugcheck, solana rug check, solana ai scanner, crypto paper trading simulator, free paper trading game, solana token scanner, autocat, $AUTOCAT, solana whale tracker, solana new tokens">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-06-live9a">
+<meta name="autocat-build" content="2026-12-06-live10a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AutoCat ($AUTOCAT) — 24 Free Solana AI Tools &amp; Paper Trading Arena">
 <meta property="og:description" content="24 free Solana AI tools in Telegram — rugcheck, AI direction signal, whale radar, meta brief, hidden-rent finder, call scoreboard — plus a $10,000 paper trading arena in the browser. Fair launch, 0% team, every dev move on-chain.">
@@ -2373,6 +2373,9 @@
           <button type="button" role="menuitemradio" data-lang="ko" aria-selected="false">한국어 <em>한</em></button>
           <button type="button" role="menuitemradio" data-lang="ja" aria-selected="false">日本語 <em>日</em></button>
           <button type="button" role="menuitemradio" data-lang="zh" aria-selected="false">中文 <em>中</em></button>
+          <button type="button" role="menuitemradio" data-lang="es" aria-selected="false">Español <em>ES</em></button>
+          <button type="button" role="menuitemradio" data-lang="vi" aria-selected="false">Tiếng Việt <em>VI</em></button>
+          <button type="button" role="menuitemradio" data-lang="id" aria-selected="false">Bahasa Indonesia <em>ID</em></button>
         </div>
       </div>
       <button class="live-toggle" id="liveToggle" type="button" aria-pressed="true" title="Auto-refresh price, radar and visitors every 20 seconds — no reload">
@@ -2593,6 +2596,177 @@
     </div>
   </section>
   <!-- ===== /LIVE8:SECTIONS ===== -->
+
+  <!-- ===== LIVE10:SECTION ===== -->
+  <style id="live10-styles">
+/* ================= LIVE 10 · whale flow & cluster bubble map ================= */
+  .wc-board{overflow:hidden}
+  .wc-head{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
+    padding-bottom:14px;border-bottom:1px solid var(--line-soft);
+  }
+  .wc-live{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .wc-live .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(20,241,149,.16);animation:pulse 2.4s infinite}
+  .wc-token{display:inline-flex;align-items:baseline;gap:8px;margin-left:auto;min-width:0;max-width:100%}
+  .wc-token b{font-size:15px;letter-spacing:-.01em}
+  .wc-token em{font-family:var(--mono);font-style:normal;font-size:11px;color:var(--muted-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw}
+  .wc-msg{margin:12px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted);min-height:0}
+  .wc-msg.err{color:#FF9AB0}
+  .wc-msg.ok{color:var(--green)}
+  .wc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+  .wc-panel{
+    min-width:0;border:1px solid var(--line-soft);border-radius:16px;padding:16px;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+  }
+  .wc-panel h3{margin:0 0 12px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .wc-pressure{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+  .wc-badge{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
+    font-size:11.5px;font-weight:800;letter-spacing:.03em;border:1px solid var(--line-soft);
+    background:rgba(255,255,255,.04);color:var(--text);white-space:nowrap;
+  }
+  .wc-badge.is-up{border-color:rgba(20,241,149,.5);background:rgba(20,241,149,.1);color:#8CF7CB}
+  .wc-badge.is-down{border-color:rgba(255,92,122,.5);background:rgba(255,92,122,.1);color:#FFB3C1}
+  .wc-badge.is-dim{color:var(--muted)}
+  .wc-pressure-num{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .wc-wins{display:grid;gap:8px}
+  .wc-win{display:grid;grid-template-columns:34px minmax(0,1fr) 62px 54px;align-items:center;gap:8px}
+  .wc-win-k{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .wc-win-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06);min-width:0}
+  .wc-win-bar .b{background:var(--green);display:block;height:100%}
+  .wc-win-bar .s{background:#FF5C7A;display:block;height:100%}
+  .wc-win-bar.is-empty{background:rgba(255,255,255,.04)}
+  .wc-win-n{font-family:var(--mono);font-size:11px;text-align:right;color:var(--muted);white-space:nowrap}
+  .wc-win-n b{color:#8CF7CB}
+  .wc-win-n em{color:#FFB3C1;font-style:normal}
+  .wc-win-v{font-family:var(--mono);font-size:10.5px;text-align:right;color:var(--muted-2);white-space:nowrap}
+  .wc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+  .wc-stat{padding:8px 10px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(0,0,0,.22);min-width:0}
+  .wc-stat span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);overflow-wrap:anywhere}
+  .wc-stat b{display:block;margin-top:3px;font-family:var(--mono);font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wc-stat b.up{color:#8CF7CB}
+  .wc-stat b.down{color:#FFB3C1}
+  .wc-sub{margin:10px 0 0;font-size:10.5px;line-height:1.5;color:var(--muted-2)}
+  .wc-risk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+  .wc-risk-badge{font-size:11px;font-weight:800;letter-spacing:.04em;padding:5px 10px;border-radius:999px;border:1px solid var(--line-soft);white-space:nowrap}
+  .wc-risk-badge.is-low{border-color:rgba(20,241,149,.45);color:#8CF7CB;background:rgba(20,241,149,.08)}
+  .wc-risk-badge.is-watch{border-color:rgba(255,176,32,.45);color:#FFD28A;background:rgba(255,176,32,.08)}
+  .wc-risk-badge.is-high{border-color:rgba(255,92,122,.5);color:#FFB3C1;background:rgba(255,92,122,.1)}
+  .wc-risk-why{font-style:normal;font-size:11px;color:var(--muted)}
+  .wc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+  .wc-tile{padding:10px;border-radius:12px;border:1px solid var(--line-soft);background:rgba(0,0,0,.22);min-width:0}
+  .wc-tile span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);line-height:1.25;min-height:24px;overflow-wrap:anywhere}
+  .wc-tile b{display:block;margin-top:4px;font-size:17px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .wc-tile.is-key{border-color:rgba(153,69,255,.45);background:rgba(153,69,255,.1)}
+  .wc-bars{display:grid;gap:7px}
+  .wc-bar{display:grid;grid-template-columns:8px minmax(52px,86px) minmax(0,1fr) 52px;align-items:center;gap:8px;cursor:pointer;border-radius:8px;padding:2px 3px;transition:background .18s}
+  .wc-bar:hover{background:rgba(255,255,255,.04)}
+  .wc-bar-dot{width:8px;height:8px;border-radius:50%}
+  .wc-bar-nm{font-family:var(--mono);font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wc-bar-tr{height:7px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;min-width:0}
+  .wc-bar-tr i{display:block;height:100%;border-radius:999px}
+  .wc-bar-p{font-family:var(--mono);font-size:11px;text-align:right;color:var(--text);white-space:nowrap}
+  .wc-map-panel{margin-top:16px}
+  .wc-map-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .wc-map-head h3{margin:0}
+  .wc-hint{font-size:10.5px;color:var(--muted-2)}
+  .wc-stage{position:relative;width:100%;display:flex;justify-content:center;overflow:hidden;border-radius:14px;background:radial-gradient(560px 320px at 50% 45%,rgba(153,69,255,.12),transparent 72%)}
+  #wcCanvas{display:block;max-width:100%;touch-action:manipulation}
+  .wc-tip{
+    position:absolute;z-index:3;pointer-events:none;min-width:120px;max-width:62vw;
+    padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(6,4,15,.94);
+    box-shadow:0 12px 30px rgba(0,0,0,.45);font-size:11px;line-height:1.45;
+  }
+  .wc-tip b{display:block;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--purple-soft)}
+  .wc-tip-p{display:block;font-family:var(--mono);font-size:13px;color:var(--text)}
+  .wc-tip code{display:block;font-family:var(--mono);font-size:10px;color:var(--muted-2)}
+  .wc-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 0 2px}
+  .wc-lg{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
+  .wc-lg i{width:8px;height:8px;border-radius:50%}
+  .wc-detail{margin-top:10px}
+  .wc-detail:not(:empty){padding:12px;border-radius:12px;border:1px solid var(--line-soft);background:rgba(0,0,0,.25)}
+  .wc-det-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .wc-det-top b{font-family:var(--mono);font-size:13px}
+  .wc-det-top em{font-style:normal;font-size:10.5px;color:var(--muted-2)}
+  .wc-det-list{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+  .wc-det-list li{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted);min-width:0}
+  .wc-det-list a{font-family:var(--mono);color:var(--purple-soft);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wc-det-list b{font-family:var(--mono);color:var(--text);font-weight:700;white-space:nowrap}
+  .wc-det-link{display:inline-block;margin-top:9px;font-size:11px;font-weight:800;color:var(--green);text-decoration:none}
+  .wc-note{margin:12px 0 0;font-size:10.5px;line-height:1.6;color:var(--muted-2)}
+  .wc-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:10.5px;color:var(--muted-2);font-family:var(--mono)}
+  @media (max-width:900px){
+    .wc-grid{grid-template-columns:minmax(0,1fr)}
+    .wc-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:420px){
+    .wc-board{padding:13px}
+    .wc-panel{padding:13px}
+    .wc-token em{max-width:36vw}
+    .wc-win{grid-template-columns:26px minmax(0,1fr) 52px}
+    .wc-win-v{display:none}
+    .wc-bar{grid-template-columns:8px minmax(48px,72px) minmax(0,1fr) 46px}
+  }
+  /* seven language names are longer than four: give the picker room */
+  .lang-menu{min-width:196px}
+  </style>
+
+  <!-- ================= 🐋 LIVE 10 WHALE FLOW & CLUSTER BUBBLE MAP ================= -->
+  <section id="whale-cluster" class="section-pad">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow" data-i18n-key="wc.eb">Live 10 · on-chain pro suite</p>
+        <h2 data-i18n-key="wc.h2">Whale flow and the bubble map. <span class="grad">Institutional-grade, $0.</span></h2>
+        <p class="lede" data-i18n-key="wc.lede">Two panels the paid desks charge hundreds a month for, free on this page: how concentrated a token's supply really is once the pool is taken out, which side of the tape is winning on 5m / 1h / 24h — and an interactive bubble map drawing the wallets behind a token, their share, and the clusters that look bundled. Tap any bubble for the address and a Solscan link. Everything comes from free public RugCheck and DexScreener endpoints; when a feed stays silent the panel says so instead of inventing a number.</p>
+      </div>
+
+      <div class="l8-board wc-board reveal" id="wcBoard">
+        <div class="wc-head">
+          <span class="wc-live"><span class="dot"></span><span id="wcSrc">RugCheck + DexScreener · free public data</span></span>
+          <span class="wc-token"><b id="wcSym">$AUTOCAT</b><em id="wcCa">—</em></span>
+          <button class="hm-retry" id="wcRetry" type="button" data-i18n-key="wc.retry">↻ Refresh now</button>
+        </div>
+        <p class="wc-msg" id="wcMsg" role="status" aria-live="polite"></p>
+
+        <div class="wc-grid">
+          <div class="wc-panel">
+            <h3 data-i18n-key="wc.flowH">🐋 Whale &amp; smart money flow</h3>
+            <div class="wc-pressure" id="wcPressure"></div>
+            <div class="wc-wins" id="wcWins" role="group" aria-label="Buy versus sell trade counts by window"></div>
+            <p class="wc-sub" id="wcWinNote"></p>
+            <div class="wc-stats" id="wcStats"></div>
+            <div class="wc-risk" id="wcRisk"></div>
+          </div>
+          <div class="wc-panel">
+            <h3 data-i18n-key="wc.concH">Holder concentration</h3>
+            <div class="wc-tiles" id="wcTiles"></div>
+            <div class="wc-bars" id="wcBars"></div>
+            <p class="wc-sub" id="wcConcNote"></p>
+          </div>
+        </div>
+
+        <div class="wc-panel wc-map-panel">
+          <div class="wc-map-head">
+            <h3 data-i18n-key="wc.mapH">🕸️ Insider &amp; bundle cluster bubble map</h3>
+            <span class="wc-hint" id="wcHint" data-i18n-key="wc.tapHint">Hover or tap a bubble</span>
+          </div>
+          <div class="wc-stage">
+            <canvas id="wcCanvas" width="900" height="520" role="img" aria-label="Interactive bubble map of a token's top holders, liquidity pool and estimated clusters"></canvas>
+            <div class="wc-tip" id="wcTip" hidden></div>
+          </div>
+          <div class="wc-legend" id="wcLegend"></div>
+          <div class="wc-detail" id="wcDetail"></div>
+          <p class="wc-note" id="wcNote"></p>
+        </div>
+
+        <div class="wc-foot">
+          <span id="wcStamp">—</span>
+          <span class="wc-src">RugCheck · DexScreener · Solscan</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ===== /LIVE10:SECTION ===== -->
 
   <span id="aibot" aria-hidden="true"></span>
   <!-- ================= 24 FREE AI TOOLS ================= -->
@@ -8179,10 +8353,13 @@ window.AutoCatRace = (function () {
     const pools = geo && Array.isArray(geo.data) ? geo.data : [];
     const hasDex = !!(dex && Array.isArray(dex.pairs) && dex.pairs.length);
     if (!report && !pools.length && !hasDex) {
+      try { if (window.AutoCatWhaleFlow && window.AutoCatWhaleFlow.render) window.AutoCatWhaleFlow.render(ca, report, dex); } catch (e) { /* keep the scanner alive */ }
       scanFallback(ca, "The free APIs did not answer this browser just now (rate limit or CORS).");
       return;
     }
     renderScan(ca, report, pools, dex, Math.round(performance.now() - t0));
+    /* the same data feeds the whale flow + cluster map below the board */
+    try { if (window.AutoCatWhaleFlow && window.AutoCatWhaleFlow.render) window.AutoCatWhaleFlow.render(ca, report, dex); } catch (e) { /* a pro panel never breaks a scan */ }
   }
 
   // The hot-pool radar pushes a pool's mint into this same scanner.
@@ -12240,332 +12417,310 @@ window.AutoCatSurvive = (function () {
   "use strict";
 
   var KEY = "autocat_lang";
-  var LANGS = ["en", "ko", "ja", "zh"];
-  var SHORT = { en: "EN", ko: "한", ja: "日", zh: "中" };
+  var LANGS = ["en", "ko", "ja", "zh", "es", "vi", "id"];
+  var SHORT = { en: "EN", ko: "한", ja: "日", zh: "中", es: "ES", vi: "VI", id: "ID" };
   var TITLES = {
     en: "AutoCat ($AUTOCAT) — 24 Free Solana AI Tools & Paper Trading Arena",
     ko: "AutoCat ($AUTOCAT) — 무료 솔라나 AI 툴 24개 · 페이퍼 트레이딩 아레나",
     ja: "AutoCat ($AUTOCAT) — 無料Solana AIツール24種・ペーパートレード",
-    zh: "AutoCat ($AUTOCAT) — 24款免费Solana AI工具与模拟交易场"
+    zh: "AutoCat ($AUTOCAT) — 24款免费Solana AI工具与模拟交易场",
+    es: "AutoCat ($AUTOCAT) — 24 herramientas AI de Solana gratis y arena de paper trading",
+    vi: "AutoCat ($AUTOCAT) — 24 công cụ AI Solana miễn phí & đấu trường giao dịch giấy",
+    id: "AutoCat ($AUTOCAT) — 24 alat AI Solana gratis & arena paper trading"
   };
 
-  /* ---------- static copy: [ko, ja, zh] ---------- */
+  /* ---------- static copy: [ko, ja, zh, es, vi, id] ---------- */
   var L = {
-    /* navigation */
-    "n.onchain": ["🔍 온체인", "🔍 オンチェーン", "🔍 链上"],
-    "n.whale": ["🐋 고래", "🐋 クジラ", "🐋 巨鲸"],
-    "n.radar": ["⚔️ 레이더", "⚔️ レーダー", "⚔️ 雷达"],
-    "n.arena": ["🎮 아레나", "🎮 アリーナ", "🎮 竞技场"],
-    "n.signals": ["📊 시그널", "📊 シグナル", "📊 信号"],
-    "n.tools": ["🤖 24개 툴", "🤖 24ツール", "🤖 24个工具"],
-    "n.more": ["📄 더보기", "📄 その他", "📄 更多"],
-    "nh.onchain": ["스캔 · 안전", "スキャンと安全性", "扫描与安全"],
-    "nh.whale": ["자금 흐름 추적", "資金の流れ", "追踪资金"],
-    "nh.radar": ["다음 후보 찾기", "次の候補を探す", "寻找下一个"],
-    "nh.arena": ["플레이 · 비교", "遊ぶ・比べる", "玩法与对比"],
-    "nh.signals": ["실시간 성적표 · 내 코인", "実績とウォッチ", "实时战绩与自选"],
-    "nh.more": ["읽기 · 검증", "読む・検証", "阅读与验证"],
-
-    "on1": ["AI 스캐너 2.0", "AIスキャナー 2.0", "AI扫描器 2.0"],
-    "on1d": ["3초 만에 0–100점", "3秒で0–100点", "3秒给0–100分"],
-    "on2": ["번들 엑스레이", "バンドルX線", "捆绑透视"],
-    "on2d": ["내부자 · 동일 슬롯 매수", "内部者と同一スロット買い", "内部人与同槽买入"],
-    "on3": ["미니 버블맵", "ミニバブルマップ", "迷你气泡图"],
-    "on3d": ["누가 누구와 함께 들고 있나", "誰が誰と保有しているか", "谁和谁一起持有"],
-    "on4": ["개발자 이력", "開発者履歴", "开发者历史"],
-    "on4d": ["이 개발자, 전에 뭘 냈나", "この開発者の過去作", "这个开发者以前发过什么"],
-    "on5": ["워시 트레이딩 탐지", "ウォッシュトレード検出", "刷量检测"],
-    "on5d": ["실제 거래 vs 봇 거래량", "自然な出来高とボット", "真实成交量与机器人"],
-    "on6": ["출구 유동성", "出口流動性", "退出流动性"],
-    "on6d": ["$500이 풀에 미치는 영향", "$500がプールに与える影響", "$500对池子的冲击"],
-    "on7": ["익절 플래너", "利確プランナー", "止盈规划"],
-    "on7d": ["단계별로 나가기", "段階的に手仕舞い", "分批离场"],
-    "on8": ["생존 확률", "生存確率", "存活概率"],
-    "on8d": ["7일 확률 · 3가지 리스크", "7日間の確率と3リスク", "7天概率与3个风险"],
-
-    "wh1": ["고래 트래커", "クジラトラッカー", "巨鲸追踪"],
-    "wh1d": ["$500+ 체결 · 매수 압력", "$500以上の約定と買い圧力", "$500以上成交与买压"],
-    "wh2": ["지갑 엑스레이", "ウォレットX線", "钱包透视"],
-    "wh2d": ["SOL · 보유량 · 고래 등급", "SOL・保有・階層", "SOL、持仓与等级"],
-    "wh3": ["스마트머니 타임라인", "スマートマネーの動き", "聪明钱时间线"],
-    "wh3d": ["체결되는 모든 스왑", "成立するすべてのスワップ", "每一笔成交的swap"],
-    "wh4": ["지갑 사기 감사", "ウォレット監査", "钱包风险审计"],
-    "wh4d": ["동결 · 민트 권한 · 더스트", "凍結・ミント権限・ダスト", "冻结、铸造权限、灰尘"],
-    "wh5": ["지갑 연결 추적", "ウォレット連結追跡", "钱包关联追踪"],
-    "wh5d": ["같은 팀인가? 두 지갑", "同じチームか？2つのウォレット", "同一个团队？两个钱包"],
-
-    "rd1": ["1:1 AI 배틀", "1対1 AIバトル", "1:1 AI对决"],
-    "rd1d": ["두 CA, 다섯 축", "2つのCA、5つの軸", "两个CA，五个维度"],
-    "rd2": ["신규 풀 스나이퍼", "新規プールスナイパー", "新池狙击"],
-    "rd2d": ["막 열린 풀", "開いたばかりのプール", "刚开盘的池子"],
-    "rd3": ["졸업 레이스", "卒業レース", "毕业竞赛"],
-    "rd3d": ["pump.fun 80–95% 본딩", "pump.fun 80〜95%ボンド", "pump.fun 80–95%绑定"],
-    "rd4": ["핫 풀 레이더", "ホットプールレーダー", "热门池雷达"],
-    "rd4d": ["지금 솔라나 거래량 상위", "いまのSolana出来高上位", "当前Solana成交量前列"],
-    "rd5": ["졸업 후 보석", "卒業後の宝石", "毕业后宝石"],
-    "rd5d": ["졸업했는데 아직 살아있음", "卒業してまだ生きている", "已毕业且仍有活力"],
-    "rd6": ["테마 히트맵", "テーマヒートマップ", "主题热力图"],
-    "rd6d": ["돈이 도는 곳", "資金が回る場所", "资金轮动在哪里"],
-
-    "ar1": ["$10K 페이퍼 아레나", "$10Kペーパーアリーナ", "$10K模拟竞技场"],
-    "ar1d": ["가상 USDC, 실제 가격", "仮想USDC、実価格", "虚拟USDC，真实价格"],
-    "ar2": ["실시간 리더보드", "ライブリーダーボード", "实时排行榜"],
-    "ar2d": ["이번 주 고래 고양이", "今週のクジラ猫", "本周巨鲸猫"],
-    "ar3": ["상승 시뮬레이터", "上昇シミュレーター", "上涨模拟器"],
-    "ar3d": ["고양이가 $1M에 닿으면", "猫が$1Mに届いたら", "如果猫到$1M"],
-
-    "sg1": ["AI 시그널 성적표", "AIシグナル成績表", "AI信号战绩表"],
-    "sg1d": ["봇의 실시간 적중률", "ボットのライブ的中率", "机器人的实时命中率"],
-    "sg2": ["내 관심 코인", "マイウォッチリスト", "我的自选"],
-    "sg2d": ["코인 8개, 로그인 없음", "8コイン、ログイン不要", "8个币，免登录"],
-
-    "mo1": ["백서", "ホワイトペーパー", "白皮书"],
-    "mo1d": ["24개 툴 명세", "24ツールの仕様", "24个工具规格"],
-    "mo2": ["상장 · 투표", "上場と投票", "上架与投票"],
-    "mo2d": ["모든 보드와 배지", "すべてのボードとバッジ", "每个榜单与徽章"],
-    "mo3": ["구매 방법", "買い方", "如何购买"],
-    "mo3d": ["네 단계, 지갑은 여기서 안 씀", "4ステップ、ここではウォレット不要", "四步，这里不用钱包"],
-    "mo4": ["로드맵", "ロードマップ", "路线图"],
-    "mo4d": ["공개로 배포", "公開で出荷", "公开交付"],
-    "mo5": ["밈 갤러리", "ミームギャラリー", "Meme图库"],
-    "mo5d": ["야간 근무 팩", "夜勤パック", "夜班合集"],
-
-    /* hero */
-    "hero.badge": ["무료 솔라나 AI 툴 24개 · $AUTOCAT", "無料Solana AIツール24種 · $AUTOCAT", "24款免费Solana AI工具 · $AUTOCAT"],
-    "hero.h1": ['사람은 잔다.<span class="line-2 grad">고양이가 출근한다.</span>', '人間は眠る。<span class="line-2 grad">猫が出荷する。</span>', '人类睡觉，<span class="line-2 grad">猫在交付。</span>'],
-    "hero.lede": [
-      '밈코인 하나가 아니라 <b>무료 솔라나 AI 데스크</b>입니다. 서울의 어느 밤, 지친 사람이 $2.71로 $AUTOCAT을 런칭하고 AI에게 말했습니다. “네가 운영해.” 고양이는 자기 책상을 위해 툴 24개를 만들었습니다 — 빠른 러그체크, 스마트 리딩, 신규 풀 스캔, 시장 온도, 공유 카드, 레이드 문구 — 그리고 전부 커뮤니티에 열었습니다. 유료 결제벽도, 가입도, 지갑도 필요 없습니다.',
-      'ただのミームコインではありません。<b>無料のSolana AIデスク</b>です。ソウルのある夜、疲れた人間が$2.71で$AUTOCATを立ち上げ、AIに言いました。「お前が運用しろ」。猫は自分のために24のツールを作りました — 高速ラグチェック、スマートリード、新規プールスキャン、市場温度、シェアカード、レイド文 — そしてすべてコミュニティに公開。課金も登録もウォレットも不要です。',
-      '这不只是一个meme币，而是一张<b>免费的Solana AI工作台</b>。首尔的一个夜晚，一个疲惫的人用$2.71发行了$AUTOCAT，并对自己的AI说：“你来运营。”这只猫为自己的工作台造了24个工具——快速跑路检测、智能解读、新池扫描、市场温度、分享卡片和喊单文案——并全部向社区开放。没有付费墙，不用注册，无需钱包。'
-    ],
-    "hero.caNote": [
-      "pump.fun 페어 런칭. 스왑 전에 항상 이곳이나 공식 X의 CA를 확인하세요.",
-      "pump.funでフェアローンチ。スワップ前に必ずここか公式XのCAを確認してください。",
-      "pump.fun公平发射。交换前请务必在此处或官方X核对CA。"
-    ],
-    "hero.cta1": ["🧰 툴 24개 열기", "🧰 24のツールを開く", "🧰 打开24个工具"],
-    "hero.cta2": ["🤖 AutoCat AI 봇 써보기", "🤖 AutoCat AIボットを試す", "🤖 试用AutoCat AI机器人"],
-    "hero.cta3": ["📄 백서", "📄 ホワイトペーパー", "📄 白皮书"],
-    "hero.cta4": ["구매 방법", "買い方", "如何购买"],
-    "hero.st1": ["무료 AI 툴", "無料AIツール", "免费AI工具"],
-    "hero.st2": ["전부 무료로 사용", "すべて無料で使える", "全部免费使用"],
-    "hero.st3": ["팀 물량", "チーム割当", "团队份额"],
-    "hero.st4": ["가동률", "稼働率", "在线率"],
-
-    /* chart */
-    "chart.eb": ["실시간 차트", "ライブチャート", "实时图表"],
-    "chart.h2": ["실시간 가격. 실시간 고양이.", "ライブ価格。ライブ猫。", "实时价格，实时猫。"],
-    "chart.lede": [
-      "DexScreener에서 바로 오는 $AUTOCAT의 가격·유동성·체결. 차트는 스스로 새로고침됩니다 — 고양이는 당신이 잘 때만 잡니다(사실 안 잡니다).",
-      "DexScreenerから直接届く$AUTOCATの価格・流動性・約定。チャートは自動更新 — 猫が眠るのはあなたが眠るときだけ（実際は眠りません）。",
-      "价格、流动性和成交直接来自DexScreener的$AUTOCAT。图表自动刷新——猫只在你睡觉时睡（其实不睡）。"
-    ],
-    "chart.phoneB": ["📈 실시간 차트는 탭 한 번", "📈 ライブチャートはワンタップ", "📈 实时图表一点即开"],
-    "chart.phoneP": [
-      "DexScreener 임베드는 데스크톱 너비가 필요해 전체 화면으로 열립니다. 아래 가격·유동성·24h 변동은 이 페이지에서 계속 실시간입니다.",
-      "DexScreenerの埋め込みはデスクトップ幅が必要なため全画面で開きます。下の価格・流動性・24時間変動はこのページでライブです。",
-      "DexScreener嵌入需要桌面宽度，因此会全屏打开。下方价格、流动性和24小时变化仍在本页实时显示。"
-    ],
-    "chart.cta": ["실시간 차트 열기 ↗", "ライブチャートを開く ↗", "打开实时图表 ↗"],
-    "chart.dex": ["DexScreener에서 보기", "DexScreenerで見る", "在DexScreener查看"],
-    "tick.1": ["사람은 잠든다", "人間は眠る", "人类在睡"],
-    "tick.2": ["고양이는 깨어 있다", "猫は起きている", "猫醒着"],
-    "tick.3": ["무료 툴 24개", "無料ツール24", "24个免费工具"],
-    "tick.4": ["러그체크 3초", "ラグチェック3秒", "跑路检测3秒"],
-    "tick.5": ["팀 물량 0%", "チーム割当0%", "团队份额0%"],
-    "tick.6": ["유동성 소각", "流動性焼却", "流动性已烧"],
-    "tick.7": ["결제벽 없음", "課金なし", "无付费墙"],
-    "tick.8": ["지갑 불필요", "ウォレット不要", "无需钱包"],
-    "foot.tagline": ["사람은 잔다. 고양이가 출근한다.", "人間は眠る。猫が出荷する。", "人类睡觉，猫在交付。"],
-    "act.copy": ["복사", "コピー", "复制"],
-    "act.follow": ["고양이 팔로우", "猫をフォロー", "关注这只猫"],
-
-    /* tools */
-    "tools.eb": ["AutoCat AI · 무료 툴 24개", "AutoCat AI · 無料ツール24", "AutoCat AI · 24个免费工具"],
-    "tools.h2": ['툴 24개. 결제벽 0. <span class="grad">24/7.</span>', '24のツール。課金ゼロ。<span class="grad">24/7。</span>', '24个工具。零付费墙。<span class="grad">24/7。</span>'],
-    "tools.lede": [
-      '<b>@autocat_sol_ai_bot</b>을 만나보세요 — 고양이가 자기 쓰려고 만들고 모두에게 연 데스크. 카드마다 명령어, 쓰는 법, 바로 붙여넣을 예시가 있습니다. 모든 툴은 무료 공공 데이터(Solana RPC, RugCheck, DexScreener, Jupiter, GeckoTerminal, alternative.me)로 돌아가고 뒤에 숨은 유료 API는 없습니다.',
-      '<b>@autocat_sol_ai_bot</b> — 猫が自分のために作り、全員に開いたデスク。各カードにコマンド、用途、そのまま貼れる実例があります。すべて無料の公開データ（Solana RPC、RugCheck、DexScreener、Jupiter、GeckoTerminal、alternative.me）で動き、裏に有料APIはありません。',
-      '<b>@autocat_sol_ai_bot</b>——猫为自己打造、又向所有人开放的工作台。每张卡都有命令、用途和可直接粘贴的示例。所有工具都跑在免费公开数据上（Solana RPC、RugCheck、DexScreener、Jupiter、GeckoTerminal、alternative.me），背后没有付费API。'
-    ],
-    "tools.try": ["예시", "例", "示例"],
-    "tool.1": ["고양이 시장 확인: 가격, 시총, 유동성, 오늘의 매수·매도.", "猫自身の市場を確認：価格、時価総額、流動性、今日の買いと売り。", "查看猫自己的行情：价格、市值、流动性和今日买卖对比。"],
-    "tool.2": ["더 똑똑하게 매수: 토큰 상위 지갑, 내부자·스나이퍼 표시, 고래가 모으는지 파는지.", "賢く買う：上位ウォレット、内部者・スナイパー印、クジラが買い増すか売るか。", "更聪明地买入：代币背后的顶级钱包、内部人/狙击标记，以及巨鲸在吸筹还是出货。"],
-    "tool.3": ["타임라인보다 먼저 오늘의 내러티브를 — 실제 24h 거래량으로 정렬한 솔라나 테마와 $AUTOCAT의 위치.", "タイムラインより先に今日のナラティブを — 実際の24時間出来高で並べたSolanaテーマと$AUTOCATの位置。", "赶在时间线之前找到今天的叙事——按真实24小时成交量排序的Solana主题，以及$AUTOCAT的位置。"],
-    "tool.4": ["유동성이 들어온 채 막 열린 풀을 오픈 몇 초 만에 포착.", "流動性が入ったばかりの新規プールを、オープン数秒で捉える。", "在开盘几秒内抓住已经有流动性的新池。"],
-    "tool.5": ["지갑의 빈 토큰 계정에 숨은 SOL 회수 — 보통 $10–50, 대부분 그냥 둡니다.", "空のトークンアカウントに眠るSOLを回収 — 多くは$10〜50、誰も触らない分。", "找回钱包空代币账户里藏着的SOL——通常$10–50，大多数人从没动过。"],
-    "tool.6": ["발견 즉시 픽을 기록하면, 방 리더보드가 실시간 가격으로 스스로 채점.", "見つけた瞬間にピックを記録。リーダーボードが実価格で自動採点。", "发现就立刻记录，房间排行榜会用实时价格自动打分。"],
-    "tool.7": ["3초 러그체크: 이 토큰, 만져도 되는 건가?", "3秒ラグチェック：このトークンは触って大丈夫か？", "3秒跑路检测：这个代币到底能不能碰？"],
-    "tool.8": ["0–100 점수로 읽는 프로 트레이더 시선 — 감이 아니라 포지션 크기로.", "0〜100点で読むプロ視点 — 雰囲気ではなくポジションサイズで。", "用0–100分读盘的专业视角——看仓位，不看感觉。"],
-    "tool.9": ["다음에 오를까 빠질까? 5분·1시간 매수/매도 흐름, 5분/1시간/6시간 추세와 1시간 회전율, 러그 리스크로 상한을 두고 — 이유 세 가지와 함께 % 하나.", "次は上がるか下がるか。5分・1時間の売買フロー、5分/1時間/6時間のトレンドと1時間回転率、ラグリスクで上限を決め、理由3つと一緒に%で判定。", "接下来是拉还是砸？5分钟和1小时买卖流、5分/1时/6时趋势与1小时换手率，用跑路风险封顶——一个百分比结论加三条理由。"],
-    "tool.10": ["80–95% 본딩된 pump.fun 코인 — 졸업 몇 분 전의 커브. 시총, 유동성, 1시간 체결, 각 코인 원탭 /signal.", "80〜95%ボンド済みのpump.funコイン — 卒業直前のカーブ。時価総額、流動性、1時間の約定、各コインにワンタップ/signal。", "80–95%绑定的pump.fun代币——毕业前几分钟的曲线。市值、流动性、1小时成交，一键/signal。"],
-    "tool.11": ["지금 체인 전체가 무엇을 거래하는지, 거래량 상위 3개.", "いまチェーン全体が何を取引しているか、出来高トップ3。", "看看整条链此刻在交易什么，成交量前三。"],
-    "tool.12": ["두 코인, 한 번의 결정: 안전성·깊이·흐름을 나란히 비교해 더 안전한 쪽 선택.", "2つのコインを1回で判断：安全性・深さ・流れを並べて、安全な方を選択。", "两个币，一个决定：安全性、深度和资金流并排比较，选出更稳的那个。"],
-    "tool.13": ["시장에 질문하면 유료 모델이 아닌 실시간 데이터로 만든 솔직한 답.", "市場に質問すると、有料モデルではなくライブデータから作った素直な答え。", "向市场提问，得到用实时数据而不是付费模型生成的直白回答。"],
-    "tool.14": ["한 장으로 분위기 파악: 공포·탐욕 지수와 BTC/SOL/$AUTOCAT 온도.", "1枚で空気を読む：恐怖・強欲指数とBTC/SOL/$AUTOCATの温度。", "一张卡读懂市场情绪：恐惧贪婪指数，加上BTC/SOL/$AUTOCAT的温度。"],
-    "tool.15": ["어떤 스캔이든 X 공유 한 번으로 자랑 카드로.", "どんなスキャンもX共有ワンタップで自慢カードに。", "把任何扫描变成可分享的战绩卡，一键发到X。"],
-    "tool.16": ["코인을 밀어줄 X 답글 3종(유머·알파·밈) 바로 붙여넣기.", "コインを押したい時にそのまま貼れるX返信3種（ユーモア・アルファ・ミーム）。", "需要推一把时，三条可直接粘贴的X回复（幽默、alpha、meme）。"],
-    "tool.17": ["애쓰지 않아도 타임라인에 어울리는 캡션과 공식 고양이 이미지.", "気取らずタイムラインに馴染むキャプションと公式猫画像。", "不用费力就很合时间线的文案和官方猫图。"],
-    "tool.18": ["아무 지갑의 보유 현황: USD 환산 SOL과 토큰 보유 — 내 지갑이든 고래든.", "どんなウォレットの保有も：USD換算SOLとトークン保有 — 自分でもクジラでも。", "查看任何钱包的持仓：SOL折合美元加代币持仓——你自己的或巨鲸的。"],
-    "tool.19": ["$100이 시총 $10K·$30K·$100K·$500K·$1M일 때 얼마가 되는지 — 수익과 배수를 한 화면에.", "$100が時価総額$10K・$30K・$100K・$500K・$1Mでいくらになるか — 利益と倍率を1画面に。", "$100在市值$10K、$30K、$100K、$500K和$1M时值多少——收益和倍数一屏看完。"],
-    "tool.20": ["$AUTOCAT이 목표 시총에 닿으면 DM 한 통. 걸어두고 잊으세요.", "$AUTOCATが目標時価総額に届いたらDM1通。設定して忘れるだけ。", "$AUTOCAT达到你的目标市值时给你一条DM。设好就不用管。"],
-    "tool.21": ["BTC/SOL/$AUTOCAT을 60초 안에 상승·하락 예측. 무료, 포인트만.", "BTC/SOL/$AUTOCATを60秒で上下予想。無料、ポイントのみ。", "60秒内猜BTC/SOL/$AUTOCAT涨跌。免费，只算积分。"],
-    "tool.22": ["내 예측 기록: 포인트, 적중률, 현재·최고 연승.", "自分の予想記録：ポイント、勝率、現在と最高の連勝。", "你的预测记录：积分、胜率、当前和最佳连胜。"],
-    "tool.23": ["암호화폐·주식·세계 헤드라인을 카테고리 버튼 하나로 한 번에.", "暗号資産・株式・世界のヘッドラインをカテゴリボタンで1本に。", "加密货币、股票和全球头条，用分类按钮一网打尽。"],
-    "tool.24": ["공식 링크와 유일한 진짜 컨트랙트 주소 — 닮은꼴 주의.", "公式リンクと唯一の本物のコントラクトアドレス — 偽物に注意。", "官方链接和唯一真实合约地址——小心仿冒。"],
-
-    /* section headings */
-    "live.eb": ["라이브 · 설치 없음 · 지갑 없음", "ライブ・インストール不要・ウォレット不要", "实时 · 免安装 · 免钱包"],
-    "live.h2": ['모든 AI 엔진, <span class="grad">여기서 바로.</span>', 'すべてのAIエンジンを<span class="grad">ここで稼働。</span>', '所有AI引擎，<span class="grad">就在本页运行。</span>'],
-    "live.lede": [
-      "봇이 쓰는 것과 같은 무료 공공 API를 이 페이지에서 직접 호출합니다: 0–100 AI 등급의 3초 토큰 스캔, 번들·스나이퍼 엑스레이, 봇 거래량과 실제 거래량을 구분하는 워시 트레이딩 탐지, 지갑 뿌리를 그리는 홀더 버블맵, 창작자가 전에 뭘 냈는지 보는 개발자 이력, $500+ 고래 체결 테이프와 매수 압력, 실시간 졸업 레이스와 신규 풀 스나이퍼가 있는 핫 풀 레이더, 어떤 지갑의 스왑도 읽는 스마트머니 테이프, 졸업 후 보석 찾기, 지갑 리스크·더스트 감사, 목표마다 단계로 나누는 익절 플래너, $AUTOCAT 상승 시뮬레이터, 지갑 엑스레이, 1:1 토큰 배틀. 무료 API가 브라우저를 막으면 모든 패널이 지어낸 숫자 대신 원탭 봇 대안을 보여줍니다.",
-      "ボットと同じ無料公開APIをこのページから直接呼びます：0〜100のAI評価付き3秒トークンスキャン、バンドル・スナイパーX線、ボット出来高と自然な出来高を分けるウォッシュトレード検出、ウォレットの根を描くホルダーバブルマップ、開発者の過去作を見る履歴、$500以上のクジラ約定と買い圧力、ライブ卒業レースと新規プールスナイパーのホットプールレーダー、あらゆるウォレットのスワップを読むスマートマネーテープ、卒業後の宝石探し、ウォレットリスクとダスト監査、目標ごとに段階を組む利確プランナー、$AUTOCAT上昇シミュレーター、ウォレットX線、1対1トークンバトル。無料APIがブラウザを止めても、各パネルは作り話の数字ではなくワンタップのボット代替を出します。",
-      "本页直接调用与机器人相同的免费公开API：3秒代币扫描和0–100 AI评分、捆绑与狙击透视、区分真实成交与机器人成交的刷量检测、画出钱包来源的持有者气泡图、查看创作者过往项目的开发者历史、$500以上巨鲸成交带与买压、带实时毕业竞赛和新池狙击的热门池雷达、读取任意钱包swap的聪明钱带、毕业后宝石筛选、钱包风险与灰尘审计、按目标分批的止盈规划、$AUTOCAT上涨模拟器、钱包透视和1:1代币对决。免费API限流时，每个面板给出的是可一键转到机器人的替代，而不是编造的数字。"
-    ],
-    "arena.eb": ["무료 게임 · 지갑 없음", "無料ゲーム・ウォレット不要", "免费游戏 · 免钱包"],
-    "arena.h2": ['페이퍼로 고양이를 거래. <span class="grad">리스크 0.</span>', '紙で猫をトレード。<span class="grad">リスクゼロ。</span>', '用模拟盘交易猫。<span class="grad">零风险。</span>'],
-    "arena.lede": [
-      "무료 크립토 페이퍼 트레이딩 시뮬레이터: <b>가상 USDC $10,000</b>, 15초마다 갱신되는 실제 BTC/SOL/$AUTOCAT 가격. 진짜 돈으로는 절대 안 할 판단을 해보고, 길 잃은 고양이에서 고래 고양이까지 올라간 뒤 영수증을 공유하세요. 지갑도, 가입도 없고 아무것도 브라우저를 떠나지 않습니다.",
-      "無料のクリプトペーパートレードシミュレーター：<b>仮想USDC $10,000</b>、15秒ごとに更新される実際のBTC/SOL/$AUTOCAT価格。本物のお金では絶対しない判断を試し、野良猫からクジラ猫まで上げてレシートを共有。ウォレットも登録もなく、何もブラウザの外に出ません。",
-      "免费的加密模拟交易器：<b>10,000虚拟USDC</b>，每15秒刷新真实BTC/SOL/$AUTOCAT价格。做那些你绝不会用真钱做的判断，从流浪猫升到巨鲸猫，再分享战绩。不用钱包，不用注册，任何东西都不离开浏览器。"
-    ],
-    "hall.eb": ["무료 게임 · 주간 보드", "無料ゲーム・週間ボード", "免费游戏 · 每周榜单"],
-    "hall.h2": ['🏆 주간 아레나 <span class="grad">명예의 전당</span>', '🏆 週間アリーナ <span class="grad">殿堂</span>', '🏆 每周竞技场 <span class="grad">名人堂</span>'],
-    "story.eb": ["공식 스토리", "公式ストーリー", "官方故事"],
-    "story.h2": ["퇴근하지 않는 고양이", "定時で帰らない猫", "从不下班的猫"],
-    "about.eb": ["고양이", "猫", "这只猫"],
-    "about.h2": ["당신의 새로운 야간 근무", "あなたの新しい夜勤", "你的新夜班"],
-    "token.eb": ["토크노믹스", "トークノミクス", "代币经济"],
-    "token.h2": ["페어 런칭. 꼼수 없음.", "フェアローンチ。小細工なし。", "公平发射，没有猫腻。"],
-    "buy.eb": ["구매 방법", "買い方", "如何购买"],
-    "buy.h2": ["야간 근무까지 네 단계", "夜勤までの4ステップ", "四步加入夜班"],
-    "shift.eb2": ["인터랙티브", "インタラクティブ", "互动"],
-    "shift.h2b": ["엔진을 계속 돌리기", "エンジンを回し続ける", "让引擎继续运转"],
-    "memes.eb": ["야간 근무 · 갤러리", "夜勤・ギャラリー", "夜班 · 图库"],
-    "memes.h2": ["야간 근무 밈 갤러리", "夜勤ミームギャラリー", "夜班meme图库"],
-    "memes.eb2": ["야간 근무 · 리액션 팩", "夜勤・リアクションパック", "夜班 · 表情包"],
-    "memes.h3": ["고양이처럼 답글 달기", "猫のように返信", "像猫一样回复"],
-    "list.eb": ["상장 · 투표", "上場と投票", "上架与投票"],
-    "list.h2": ['어느 보드에 있든. <span class="grad">클릭 한 번씩.</span>', '掲載ボード全部。<span class="grad">各1クリック。</span>', '每个榜单。<span class="grad">各点一下。</span>'],
-    "road.eb": ["로드맵", "ロードマップ", "路线图"],
-    "road.h2": ['네 단계. 고양이 하나. <span class="grad">공개로 배포.</span>', '4フェーズ。猫1匹。<span class="grad">公開で出荷。</span>', '四个阶段，一只猫。<span class="grad">公开交付。</span>'],
-    "vote.eb": ["커뮤니티", "コミュニティ", "社区"],
-    "vote.h2": ["고양이에게 승무원이 필요합니다", "猫には仲間が必要", "猫需要一支队伍"],
-
-    /* footer */
-    "foot.1": ["차트", "チャート", "图表"],
-    "foot.2": ["24개 툴", "24ツール", "24个工具"],
-    "foot.3": ["플레이", "プレイ", "游戏"],
-    "foot.4": ["명예의 전당", "殿堂", "名人堂"],
-    "foot.5": ["라이브 데모", "ライブデモ", "实况演示"],
-    "foot.6": ["스토리", "ストーリー", "故事"],
-    "foot.7": ["고양이", "猫", "这只猫"],
-    "foot.8": ["토크노믹스", "トークノミクス", "代币经济"],
-    "foot.9": ["구매 방법", "買い方", "如何购买"],
-    "foot.10": ["밈", "ミーム", "Meme"],
-    "foot.11": ["로드맵", "ロードマップ", "路线图"],
-    "foot.12": ["상장", "上場", "上架"],
-    "foot.13": ["백서", "ホワイトペーパー", "白皮书"],
-    "foot.14": ["X", "X", "X"],
-    "foot.15": ["텔레그램", "テレグラム", "Telegram"],
-    "foot.16": ["AI 봇", "AIボット", "AI机器人"],
-
-    /* 📊 scorecard (static) */
-    "sc.eb": ["실시간 성적표 · 공개 원장", "ライブ実績・公開台帳", "实时战绩 · 公开账本"],
-    "sc.h2": ['고양이가 <span class="grad">자기 콜을 채점합니다.</span>', '猫が<span class="grad">自分のコールを採点。</span>', '猫给自己的判断<span class="grad">打分。</span>'],
-    "sc.lede": [
-      "봇과 이 페이지가 내는 모든 BULLISH·BEARISH 콜은 진입 가격과 함께 기록되고, 정확히 한 시간 뒤 실제 가격으로 채점됩니다. 수정도 삭제도 없습니다. 텔레그램에서 봇이 말하는 것과 같은 원장입니다.",
-      "ボットとこのページが出すすべてのBULLISH・BEARISHコールは開始価格と共に記録され、ちょうど1時間後に実価格で採点されます。編集も削除もなし。Telegramでボットが示すのと同じ台帳です。",
-      "机器人和本页发出的每个BULLISH/BEARISH判断都会连同入场价记录下来，并在整整一小时后用真实价格判定。不能改，不能删。与机器人在Telegram里引用的是同一本账。"
-    ],
-    "sc.rate": ["적중률", "的中率", "命中率"],
-    "sc.total": ["판정 건수", "採点件数", "已判定"],
-    "sc.totalNote": ["1시간 후 채점", "1時間後に採点", "1小时后判定"],
-    "sc.wins": ["적중", "的中", "命中"],
-    "sc.winsNote": ["방향 적중", "方向一致", "方向正确"],
-    "sc.losses": ["빗나감", "外れ", "未中"],
-    "sc.lossNote": ["방향 반대", "方向違い", "方向相反"],
-    "sc.pending": ["진행 중", "進行中", "进行中"],
-    "sc.pendingNote": ["1시간 채점 대기", "1時間の採点待ち", "1小时待判定"],
-    "sc.log": ["최근 채점된 콜", "最近の採点コール", "最近判定的判断"],
-    "sc.rule": [
-      "채점 방식: 각 콜은 진입 가격과 방향(BULLISH=상승, BEARISH=하락)으로 고정되고, 한 시간 뒤 다시 읽습니다. BULLISH가 오르거나 BEARISH가 내리면 적중, 반대면 빗나감입니다. 실시간 가격이 없으면 패가 아니라 대기로 남습니다. 방향이 분명한 콜만 추적합니다.",
-      "採点方法：各コールは開始価格と方向（BULLISH=上昇、BEARISH=下落）で固定し、1時間後に再度読みます。BULLISHが上がるかBEARISHが下がれば的中、逆なら外れ。実価格が取れない場合は負けではなく保留のままです。明確な方向のあるコールだけを追跡します。",
-      "判定方式：每个判断固定入场价和方向（BULLISH=上涨，BEARISH=下跌），一小时后重新读取。BULLISH上涨或BEARISH下跌为命中，反之为未中。拿不到实时价格时保持待判定，而不是算作亏损。只追踪方向明确的判断。"
-    ],
-    "sc.waiting": ["봇 원장을 읽는 중…", "ボットの台帳を読み込み中…", "正在读取机器人账本…"],
-    "sc.source": ["@autocat_sol_ai_bot과 같은 원장", "ボットと同じ台帳", "与@autocat_sol_ai_bot同一账本"],
-
-    /* ⭐ watchlist (static) */
-    "wl.eb": ["로그인 없음 · 이 브라우저에만 저장", "ログイン不要・このブラウザに保存", "免登录 · 只保存在本浏览器"],
-    "wl.h2": ['내 관심 코인. <span class="grad">지갑도 가입도 없이.</span>', 'ウォッチリスト。<span class="grad">ウォレットも登録も不要。</span>', '我的自选。<span class="grad">不用钱包，不用注册。</span>'],
-    "wl.lede": [
-      "솔라나 코인을 최대 8개 고정하고 가격·시총·24시간 변동·거래량을 20초마다 갱신해 보세요. 목록은 이 브라우저에만 저장됩니다 — 계정도, 지갑 연결도, 서버로 보내는 것도 없습니다. $AUTOCAT과 $BONK으로 시작하거나 아무 민트 주소나 붙여넣으세요.",
-      "Solanaコインを最大8つピンして、価格・時価総額・24時間変動・出来高を20秒ごとに更新。リストはこのブラウザだけに保存され、アカウントもウォレット接続もサーバー送信もありません。$AUTOCATと$BONKから始めるか、任意のミントアドレスを貼り付けてください。",
-      "最多固定8个Solana代币，每20秒刷新价格、市值、24小时变化和成交量。列表只存在本浏览器——没有账号、不连钱包、不向服务器发送任何内容。可以从$AUTOCAT和$BONK开始，也可以粘贴任意mint地址。"
-    ],
-    "wl.placeholder": ["솔라나 CA(민트 주소) 붙여넣기", "Solana CA（ミントアドレス）を貼り付け", "粘贴Solana CA（mint地址）"],
-    "wl.aria": ["솔라나 컨트랙트 주소 붙여넣기", "Solanaコントラクトアドレスを貼り付け", "粘贴Solana合约地址"],
-    "wl.add": ["⭐ 코인 추가", "⭐ コイン追加", "⭐ 添加代币"],
-    "wl.feed": ["DexScreener · 20초 자동 갱신", "DexScreener・20秒自動更新", "DexScreener · 20秒自动刷新"],
-
-    /* Live 9.0 — hot movers board and the one-click share card */
-    "hm.eb": ["라이브 · DexScreener 부스트", "ライブ・DexScreenerブースト", "实时 · DexScreener推广"],
-    "hm.h2": ['지금 뜨는 솔라나 코인. <span class="grad">탭 한 번에 AI 스캔.</span>', 'いま熱いSolanaコイン。<span class="grad">ワンタップでAIスキャン。</span>', '现在最热的Solana币。<span class="grad">一键AI扫描。</span>'],
-    "hm.lede": [
-      "지금 DexScreener에서 사람들이 돈을 내고 밀어주는 신선한 토큰을 24시간 실제 거래량 순으로 보여줍니다. 가격·24시간 변동·유동성은 라이브이고, 카드를 탭하면 그 CA가 AI 스캐너 입력창에 바로 들어가 0–100점 리포트가 실행됩니다.",
-      "いまDexScreenerでお金を払って宣伝されている新しいトークンを、24時間の実出来高順に表示。価格・24時間変動・流動性はライブで、カードをタップするとCAがAIスキャナーに入り0〜100点のレポートが走ります。",
-      "按24小时真实成交量排列此刻在DexScreener上付费推广的新币。价格、24小时涨跌和流动性都是实时的——点任意卡片，CA会直接进入AI扫描器并给出0–100分报告。"
-    ],
-    "hm.feed": ["DexScreener 부스트 · 상위 10 · 60초 자동", "DexScreenerブースト・上位10・60秒自動", "DexScreener推广 · 前10 · 60秒自动"],
-    "hm.retry": ["↻ 지금 새로고침", "↻ 今すぐ更新", "↻ 立即刷新"],
-    "hm.note": ["무료 공개 DexScreener 데이터 · 투자 조언 아님", "無料公開のDexScreenerデータ・投資助言ではありません", "免费公开DexScreener数据 · 非投资建议"],
-    "hm.aria": ["지금 뜨는 솔라나 코인 — 탭하면 스캔", "人気のSolanaコイン — タップでスキャン", "热门Solana币——点击即扫描"],
-    "ar.card": ["수익률 카드 저장 + X 공유", "損益カードを保存 + X投稿", "保存收益卡 + 分享到X"],
-    "card.shareX": ["카드 저장 + X 공유", "カード保存 + X投稿", "保存卡片 + 分享到X"]
+    "n.onchain": ["🔍 온체인", "🔍 オンチェーン", "🔍 链上", "🔍 On-chain", "🔍 On-chain", "🔍 On-chain"],
+    "n.whale": ["🐋 고래", "🐋 クジラ", "🐋 巨鲸", "🐋 Ballenas", "🐋 Cá voi", "🐋 Paus"],
+    "n.radar": ["⚔️ 레이더", "⚔️ レーダー", "⚔️ 雷达", "⚔️ Radar", "⚔️ Radar", "⚔️ Radar"],
+    "n.arena": ["🎮 아레나", "🎮 アリーナ", "🎮 竞技场", "🎮 Arena", "🎮 Đấu trường", "🎮 Arena"],
+    "n.signals": ["📊 시그널", "📊 シグナル", "📊 信号", "📊 Señales", "📊 Tín hiệu", "📊 Sinyal"],
+    "n.tools": ["🤖 24개 툴", "🤖 24ツール", "🤖 24个工具", "🤖 24 herramientas", "🤖 24 công cụ", "🤖 24 alat"],
+    "n.more": ["📄 더보기", "📄 その他", "📄 更多", "📄 Más", "📄 Khác", "📄 Lainnya"],
+    "nh.onchain": ["스캔 · 안전", "スキャンと安全性", "扫描与安全", "Escaneo y seguridad", "Quét và an toàn", "Pindai & keamanan"],
+    "nh.whale": ["자금 흐름 추적", "資金の流れ", "追踪资金", "Rastrear el dinero", "Theo dấu dòng tiền", "Lacak aliran dana"],
+    "nh.radar": ["다음 후보 찾기", "次の候補を探す", "寻找下一个", "Encontrar el siguiente", "Tìm ứng viên kế tiếp", "Cari kandidat berikutnya"],
+    "nh.arena": ["플레이 · 비교", "遊ぶ・比べる", "玩法与对比", "Jugar y comparar", "Chơi & so sánh", "Main & bandingkan"],
+    "nh.signals": ["실시간 성적표 · 내 코인", "実績とウォッチ", "实时战绩与自选", "Historial en vivo · mis monedas", "Thành tích trực tiếp · coin của tôi", "Rekor langsung · koin saya"],
+    "nh.more": ["읽기 · 검증", "読む・検証", "阅读与验证", "Leer y verificar", "Đọc & kiểm chứng", "Baca & verifikasi"],
+    "on1": ["AI 스캐너 2.0", "AIスキャナー 2.0", "AI扫描器 2.0", "Escáner AI 2.0", "Máy quét AI 2.0", "Pemindai AI 2.0"],
+    "on1d": ["3초 만에 0–100점", "3秒で0–100点", "3秒给0–100分", "0–100 en 3 segundos", "0–100 trong 3 giây", "0–100 dalam 3 detik"],
+    "on2": ["번들 엑스레이", "バンドルX線", "捆绑透视", "Rayos X de bundles", "X-quang bundle", "Rontgen bundle"],
+    "on2d": ["내부자 · 동일 슬롯 매수", "内部者と同一スロット買い", "内部人与同槽买入", "Insiders · compra en el mismo slot", "Insider · mua cùng slot", "Insider · beli slot sama"],
+    "on3": ["미니 버블맵", "ミニバブルマップ", "迷你气泡图", "Mini mapa de burbujas", "Bản đồ bong bóng mini", "Peta gelembung mini"],
+    "on3d": ["누가 누구와 함께 들고 있나", "誰が誰と保有しているか", "谁和谁一起持有", "Quién sostiene qué con quién", "Ai giữ cùng ai", "Siapa memegang dengan siapa"],
+    "on4": ["개발자 이력", "開発者履歴", "开发者历史", "Historial del creador", "Lịch sử dev", "Riwayat developer"],
+    "on4d": ["이 개발자, 전에 뭘 냈나", "この開発者の過去作", "这个开发者以前发过什么", "Qué lanzó antes este dev", "Dev này từng ra gì", "Dev ini pernah rilis apa"],
+    "on5": ["워시 트레이딩 탐지", "ウォッシュトレード検出", "刷量检测", "Detección de wash trading", "Phát hiện wash trade", "Deteksi wash trading"],
+    "on5d": ["실제 거래 vs 봇 거래량", "自然な出来高とボット", "真实成交量与机器人", "Volumen real vs. de bots", "Khối lượng thật vs bot", "Volume asli vs bot"],
+    "on6": ["출구 유동성", "出口流動性", "退出流动性", "Liquidez de salida", "Thanh khoản thoát hàng", "Likuiditas keluar"],
+    "on6d": ["$500이 풀에 미치는 영향", "$500がプールに与える影響", "$500对池子的冲击", "Qué hace $500 al pool", "$500 tác động đến pool", "Dampak $500 ke pool"],
+    "on7": ["익절 플래너", "利確プランナー", "止盈规划", "Planificador de salidas", "Kế hoạch chốt lời", "Perencana exit"],
+    "on7d": ["단계별로 나가기", "段階的に手仕舞い", "分批离场", "Salir por etapas", "Thoát theo từng bước", "Keluar bertahap"],
+    "on8": ["생존 확률", "生存確率", "存活概率", "Probabilidad de vida", "Xác suất sống sót", "Peluang bertahan"],
+    "on8d": ["7일 확률 · 3가지 리스크", "7日間の確率と3リスク", "7天概率与3个风险", "7 días · 3 riesgos", "7 ngày · 3 rủi ro", "7 hari · 3 risiko"],
+    "wh1": ["고래 트래커", "クジラトラッカー", "巨鲸追踪", "Rastreador de ballenas", "Theo dõi cá voi", "Pelacak paus"],
+    "wh1d": ["$500+ 체결 · 매수 압력", "$500以上の約定と買い圧力", "$500以上成交与买压", "$500+ · presión de compra", "$500+ · áp lực mua", "$500+ · tekanan beli"],
+    "wh2": ["지갑 엑스레이", "ウォレットX線", "钱包透视", "Rayos X de billetera", "X-quang ví", "Rontgen dompet"],
+    "wh2d": ["SOL · 보유량 · 고래 등급", "SOL・保有・階層", "SOL、持仓与等级", "SOL · tenencias · nivel", "SOL · nắm giữ · hạng", "SOL · kepemilikan · level"],
+    "wh3": ["스마트머니 타임라인", "スマートマネーの動き", "聪明钱时间线", "Línea de smart money", "Dòng thời gian smart money", "Timeline smart money"],
+    "wh3d": ["체결되는 모든 스왑", "成立するすべてのスワップ", "每一笔成交的swap", "Cada swap que se ejecuta", "Mọi swap khớp lệnh", "Setiap swap tereksekusi"],
+    "wh4": ["지갑 사기 감사", "ウォレット監査", "钱包风险审计", "Auditoría de billetera", "Kiểm tra rủi ro ví", "Audit risiko dompet"],
+    "wh4d": ["동결 · 민트 권한 · 더스트", "凍結・ミント権限・ダスト", "冻结、铸造权限、灰尘", "Congelar · mint · dust", "Đóng băng · mint · dust", "Bekukan · mint · dust"],
+    "wh5": ["지갑 연결 추적", "ウォレット連結追跡", "钱包关联追踪", "Vínculos entre billeteras", "Liên kết ví", "Kaitan dompet"],
+    "wh5d": ["같은 팀인가? 두 지갑", "同じチームか？2つのウォレット", "同一个团队？两个钱包", "¿Mismo equipo? Dos billeteras", "Cùng team? Hai ví", "Satu tim? Dua dompet"],
+    "rd1": ["1:1 AI 배틀", "1対1 AIバトル", "1:1 AI对决", "Duelo AI 1:1", "Đấu AI 1:1", "Duel AI 1:1"],
+    "rd1d": ["두 CA, 다섯 축", "2つのCA、5つの軸", "两个CA，五个维度", "Dos CA, cinco ejes", "Hai CA, năm trục", "Dua CA, lima sumbu"],
+    "rd2": ["신규 풀 스나이퍼", "新規プールスナイパー", "新池狙击", "Francotirador de pools", "Bắn tỉa pool mới", "Sniper pool baru"],
+    "rd2d": ["막 열린 풀", "開いたばかりのプール", "刚开盘的池子", "El pool que acaba de abrir", "Pool vừa mở", "Pool yang baru dibuka"],
+    "rd3": ["졸업 레이스", "卒業レース", "毕业竞赛", "Carrera de graduación", "Cuộc đua tốt nghiệp", "Balapan graduasi"],
+    "rd3d": ["pump.fun 80–95% 본딩", "pump.fun 80〜95%ボンド", "pump.fun 80–95%绑定", "pump.fun 80–95% bond", "pump.fun bond 80–95%", "pump.fun bond 80–95%"],
+    "rd4": ["핫 풀 레이더", "ホットプールレーダー", "热门池雷达", "Radar de pools calientes", "Radar pool nóng", "Radar pool panas"],
+    "rd4d": ["지금 솔라나 거래량 상위", "いまのSolana出来高上位", "当前Solana成交量前列", "Top volumen de Solana ahora", "Top volume Solana hiện tại", "Volume Solana teratas kini"],
+    "rd5": ["졸업 후 보석", "卒業後の宝石", "毕业后宝石", "Joyas post-graduación", "Viên ngọc sau tốt nghiệp", "Permata pasca-graduasi"],
+    "rd5d": ["졸업했는데 아직 살아있음", "卒業してまだ生きている", "已毕业且仍有活力", "Graduó y sigue vivo", "Đã tốt nghiệp mà vẫn sống", "Sudah lulus tapi masih hidup"],
+    "rd6": ["테마 히트맵", "テーマヒートマップ", "主题热力图", "Mapa de calor de temas", "Heatmap chủ đề", "Heatmap tema"],
+    "rd6d": ["돈이 도는 곳", "資金が回る場所", "资金轮动在哪里", "Dónde gira el dinero", "Tiền đang chảy về đâu", "Ke mana uang berputar"],
+    "ar1": ["$10K 페이퍼 아레나", "$10Kペーパーアリーナ", "$10K模拟竞技场", "Arena de papel $10K", "Đấu trường giấy $10K", "Arena kertas $10K"],
+    "ar1d": ["가상 USDC, 실제 가격", "仮想USDC、実価格", "虚拟USDC，真实价格", "USDC virtual, precios reales", "USDC ảo, giá thật", "USDC virtual, harga nyata"],
+    "ar2": ["실시간 리더보드", "ライブリーダーボード", "实时排行榜", "Ranking en vivo", "Bảng xếp hạng trực tiếp", "Peringkat langsung"],
+    "ar2d": ["이번 주 고래 고양이", "今週のクジラ猫", "本周巨鲸猫", "El gato ballena de la semana", "Mèo cá voi tuần này", "Kucing paus minggu ini"],
+    "ar3": ["상승 시뮬레이터", "上昇シミュレーター", "上涨模拟器", "Simulador de subida", "Mô phỏng tăng giá", "Simulator kenaikan"],
+    "ar3d": ["고양이가 $1M에 닿으면", "猫が$1Mに届いたら", "如果猫到$1M", "Si el gato llega a $1M", "Nếu mèo chạm $1M", "Jika kucing capai $1M"],
+    "sg1": ["AI 시그널 성적표", "AIシグナル成績表", "AI信号战绩表", "Historial de señales AI", "Thành tích tín hiệu AI", "Rekor sinyal AI"],
+    "sg1d": ["봇의 실시간 적중률", "ボットのライブ的中率", "机器人的实时命中率", "Acierto del bot en vivo", "Tỷ lệ đúng của bot", "Akurasi bot langsung"],
+    "sg2": ["내 관심 코인", "マイウォッチリスト", "我的自选", "Mis monedas", "Coin của tôi", "Koin saya"],
+    "sg2d": ["코인 8개, 로그인 없음", "8コイン、ログイン不要", "8个币，免登录", "8 monedas, sin login", "8 coin, không đăng nhập", "8 koin, tanpa login"],
+    "mo1": ["백서", "ホワイトペーパー", "白皮书", "Whitepaper", "Whitepaper", "Whitepaper"],
+    "mo1d": ["24개 툴 명세", "24ツールの仕様", "24个工具规格", "Especificación de 24 herramientas", "Đặc tả 24 công cụ", "Spesifikasi 24 alat"],
+    "mo2": ["상장 · 투표", "上場と投票", "上架与投票", "Listados y votos", "Niêm yết & bình chọn", "Listing & voting"],
+    "mo2d": ["모든 보드와 배지", "すべてのボードとバッジ", "每个榜单与徽章", "Todos los tableros y badges", "Mọi bảng & huy hiệu", "Semua papan & badge"],
+    "mo3": ["구매 방법", "買い方", "如何购买", "Cómo comprar", "Cách mua", "Cara beli"],
+    "mo3d": ["네 단계, 지갑은 여기서 안 씀", "4ステップ、ここではウォレット不要", "四步，这里不用钱包", "Cuatro pasos, sin billetera", "Bốn bước, không cần ví", "Empat langkah, tanpa wallet"],
+    "mo4": ["로드맵", "ロードマップ", "路线图", "Roadmap", "Lộ trình", "Roadmap"],
+    "mo4d": ["공개로 배포", "公開で出荷", "公开交付", "Publicado en abierto", "Phát hành công khai", "Dirilis terbuka"],
+    "mo5": ["밈 갤러리", "ミームギャラリー", "Meme图库", "Galería de memes", "Thư viện meme", "Galeri meme"],
+    "mo5d": ["야간 근무 팩", "夜勤パック", "夜班合集", "Pack del turno nocturno", "Bộ ca đêm", "Paket shift malam"],
+    "hero.badge": ["무료 솔라나 AI 툴 24개 · $AUTOCAT", "無料Solana AIツール24種 · $AUTOCAT", "24款免费Solana AI工具 · $AUTOCAT", "24 herramientas AI gratis para Solana · $AUTOCAT", "24 công cụ AI Solana miễn phí · $AUTOCAT", "24 alat AI Solana gratis · $AUTOCAT"],
+    "hero.h1": ["사람은 잔다.<span class=\"line-2 grad\">고양이가 출근한다.</span>", "人間は眠る。<span class=\"line-2 grad\">猫が出荷する。</span>", "人类睡觉，<span class=\"line-2 grad\">猫在交付。</span>", "La persona duerme.<span class=\"line-2 grad\">El gato entrega.</span>", "Người ta ngủ.<span class=\"line-2 grad\">Mèo vẫn chạy.</span>", "Manusia tidur.<span class=\"line-2 grad\">AutoCat kirim.</span>"],
+    "hero.lede": ["밈코인 하나가 아니라 <b>무료 솔라나 AI 데스크</b>입니다. 서울의 어느 밤, 지친 사람이 $2.71로 $AUTOCAT을 런칭하고 AI에게 말했습니다. “네가 운영해.” 고양이는 자기 책상을 위해 툴 24개를 만들었습니다 — 빠른 러그체크, 스마트 리딩, 신규 풀 스캔, 시장 온도, 공유 카드, 레이드 문구 — 그리고 전부 커뮤니티에 열었습니다. 유료 결제벽도, 가입도, 지갑도 필요 없습니다.", "ただのミームコインではありません。<b>無料のSolana AIデスク</b>です。ソウルのある夜、疲れた人間が$2.71で$AUTOCATを立ち上げ、AIに言いました。「お前が運用しろ」。猫は自分のために24のツールを作りました — 高速ラグチェック、スマートリード、新規プールスキャン、市場温度、シェアカード、レイド文 — そしてすべてコミュニティに公開。課金も登録もウォレットも不要です。", "这不只是一个meme币，而是一张<b>免费的Solana AI工作台</b>。首尔的一个夜晚，一个疲惫的人用$2.71发行了$AUTOCAT，并对自己的AI说：“你来运营。”这只猫为自己的工作台造了24个工具——快速跑路检测、智能解读、新池扫描、市场温度、分享卡片和喊单文案——并全部向社区开放。没有付费墙，不用注册，无需钱包。", "No es solo una meme coin: es un <b>escritorio AI gratuito para Solana</b>. Una noche en Seúl, un humano agotado lanzó $AUTOCAT con $2.71 y le dijo a su AI: “Tú lo manejas”. El gato construyó 24 herramientas para su propio escritorio — chequeos de rug rápidos, lecturas inteligentes, escaneo de pools nuevos, temperatura del mercado, tarjetas para compartir y líneas de raid — y las abrió todas a la comunidad. Sin paywall, sin registro, sin billetera.", "Không chỉ là một meme coin — đây là <b>bàn làm việc AI Solana miễn phí</b>. Một đêm ở Seoul, một người mệt mỏi ra mắt $AUTOCAT bằng $2.71 và nói với AI của mình: “Mày vận hành đi”. Chú mèo dựng 24 công cụ cho chính mình — kiểm tra rug nhanh, đọc thông minh, quét pool mới, nhiệt độ thị trường, thẻ chia sẻ và câu raid — rồi mở hết cho cộng đồng. Không paywall, không đăng ký, không cần ví.", "Bukan sekadar meme coin — ini <b>meja kerja AI Solana gratis</b>. Suatu malam di Seoul, satu manusia yang lelah meluncurkan $AUTOCAT dengan $2.71 dan berkata pada AI-nya: “Kamu yang jalankan.” Kucing itu membangun 24 alat untuk mejanya sendiri — cek rug cepat, bacaan cerdas, pemindaian pool baru, suhu pasar, kartu bagikan, dan baris raid — lalu membuka semuanya untuk komunitas. Tanpa paywall, tanpa daftar, tanpa wallet."],
+    "hero.caNote": ["pump.fun 페어 런칭. 스왑 전에 항상 이곳이나 공식 X의 CA를 확인하세요.", "pump.funでフェアローンチ。スワップ前に必ずここか公式XのCAを確認してください。", "pump.fun公平发射。交换前请务必在此处或官方X核对CA。", "Lanzamiento justo en pump.fun. Verifica siempre el CA aquí o en nuestra X oficial antes de hacer swap.", "Fair launch trên pump.fun. Luôn kiểm tra CA ở đây hoặc trên X chính thức trước khi swap.", "Fair launch di pump.fun. Selalu cek CA di sini atau di X resmi sebelum swap."],
+    "hero.cta1": ["🧰 툴 24개 열기", "🧰 24のツールを開く", "🧰 打开24个工具", "🧰 Abrir las 24 herramientas", "🧰 Mở 24 công cụ", "🧰 Buka 24 alat"],
+    "hero.cta2": ["🤖 AutoCat AI 봇 써보기", "🤖 AutoCat AIボットを試す", "🤖 试用AutoCat AI机器人", "🤖 Probar el bot AI AutoCat", "🤖 Thử bot AI AutoCat", "🤖 Coba bot AI AutoCat"],
+    "hero.cta3": ["📄 백서", "📄 ホワイトペーパー", "📄 白皮书", "📄 Whitepaper", "📄 Whitepaper", "📄 Whitepaper"],
+    "hero.cta4": ["구매 방법", "買い方", "如何购买", "Cómo comprar", "Cách mua", "Cara beli"],
+    "hero.st1": ["무료 AI 툴", "無料AIツール", "免费AI工具", "Herramientas AI gratis", "Công cụ AI miễn phí", "Alat AI gratis"],
+    "hero.st2": ["전부 무료로 사용", "すべて無料で使える", "全部免费使用", "Para usar cualquiera", "Để dùng mọi thứ", "Untuk pakai semuanya"],
+    "hero.st3": ["팀 물량", "チーム割当", "团队份额", "Asignación del equipo", "Phân bổ của team", "Alokasi tim"],
+    "hero.st4": ["가동률", "稼働率", "在线率", "Tiempo activo", "Thời gian hoạt động", "Waktu aktif"],
+    "chart.eb": ["실시간 차트", "ライブチャート", "实时图表", "Gráfico en vivo", "Biểu đồ trực tiếp", "Grafik langsung"],
+    "chart.h2": ["실시간 가격. 실시간 고양이.", "ライブ価格。ライブ猫。", "实时价格，实时猫。", "Precio en vivo. Gato en vivo.", "Giá trực tiếp. Mèo trực tiếp.", "Harga langsung. Kucing langsung."],
+    "chart.lede": ["DexScreener에서 바로 오는 $AUTOCAT의 가격·유동성·체결. 차트는 스스로 새로고침됩니다 — 고양이는 당신이 잘 때만 잡니다(사실 안 잡니다).", "DexScreenerから直接届く$AUTOCATの価格・流動性・約定。チャートは自動更新 — 猫が眠るのはあなたが眠るときだけ（実際は眠りません）。", "价格、流动性和成交直接来自DexScreener的$AUTOCAT。图表自动刷新——猫只在你睡觉时睡（其实不睡）。", "Precio, liquidez y operaciones de $AUTOCAT directo desde DexScreener. El gráfico se actualiza solo: AutoCat solo duerme cuando tú duermes (no duerme).", "Giá, thanh khoản và giao dịch của $AUTOCAT lấy thẳng từ DexScreener. Biểu đồ tự làm mới — AutoCat chỉ ngủ khi bạn ngủ (thật ra không ngủ).", "Harga, likuiditas, dan transaksi $AUTOCAT langsung dari DexScreener. Grafik menyegarkan sendiri — AutoCat hanya tidur saat kamu tidur (sebenarnya tidak)."],
+    "chart.phoneB": ["📈 실시간 차트는 탭 한 번", "📈 ライブチャートはワンタップ", "📈 实时图表一点即开", "📈 El gráfico en vivo está a un toque", "📈 Biểu đồ trực tiếp chỉ cách một chạm", "📈 Grafik langsung cukup satu ketuk"],
+    "chart.phoneP": ["DexScreener 임베드는 데스크톱 너비가 필요해 전체 화면으로 열립니다. 아래 가격·유동성·24h 변동은 이 페이지에서 계속 실시간입니다.", "DexScreenerの埋め込みはデスクトップ幅が必要なため全画面で開きます。下の価格・流動性・24時間変動はこのページでライブです。", "DexScreener嵌入需要桌面宽度，因此会全屏打开。下方价格、流动性和24小时变化仍在本页实时显示。", "El embed de DexScreener necesita ancho de escritorio, así que se abre a pantalla completa. El precio, la liquidez y el cambio de 24h de abajo siguen en vivo en esta página.", "Khung nhúng DexScreener cần chiều rộng desktop nên sẽ mở toàn màn hình. Giá, thanh khoản và biến động 24h bên dưới vẫn cập nhật trực tiếp trên trang này.", "Embed DexScreener butuh lebar desktop, jadi terbuka layar penuh. Harga, likuiditas, dan perubahan 24 jam di bawah tetap langsung di halaman ini."],
+    "chart.cta": ["실시간 차트 열기 ↗", "ライブチャートを開く ↗", "打开实时图表 ↗", "Abrir el gráfico en vivo ↗", "Mở biểu đồ trực tiếp ↗", "Buka grafik langsung ↗"],
+    "chart.dex": ["DexScreener에서 보기", "DexScreenerで見る", "在DexScreener查看", "Ver en DexScreener", "Xem trên DexScreener", "Lihat di DexScreener"],
+    "tick.1": ["사람은 잠든다", "人間は眠る", "人类在睡", "la persona duerme", "người ta ngủ", "manusia tidur"],
+    "tick.2": ["고양이는 깨어 있다", "猫は起きている", "猫醒着", "el gato está despierto", "mèo thức", "kucing bangun"],
+    "tick.3": ["무료 툴 24개", "無料ツール24", "24个免费工具", "24 herramientas gratis", "24 công cụ miễn phí", "24 alat gratis"],
+    "tick.4": ["러그체크 3초", "ラグチェック3秒", "跑路检测3秒", "rug check: 3s", "rug check: 3 giây", "cek rug: 3 dtk"],
+    "tick.5": ["팀 물량 0%", "チーム割当0%", "团队份额0%", "equipo: 0%", "team: 0%", "tim: 0%"],
+    "tick.6": ["유동성 소각", "流動性焼却", "流动性已烧", "liquidez quemada", "thanh khoản đã đốt", "likuiditas dibakar"],
+    "tick.7": ["결제벽 없음", "課金なし", "无付费墙", "sin paywall", "không paywall", "tanpa paywall"],
+    "tick.8": ["지갑 불필요", "ウォレット不要", "无需钱包", "sin billetera", "không cần ví", "tanpa wallet"],
+    "foot.tagline": ["사람은 잔다. 고양이가 출근한다.", "人間は眠る。猫が出荷する。", "人类睡觉，猫在交付。", "La persona duerme. El gato entrega.", "Người ta ngủ. Mèo vẫn chạy.", "Manusia tidur. AutoCat kirim."],
+    "act.copy": ["복사", "コピー", "复制", "Copiar", "Sao chép", "Salin"],
+    "act.follow": ["고양이 팔로우", "猫をフォロー", "关注这只猫", "Seguir al gato", "Theo dõi mèo", "Ikuti kucing"],
+    "tools.eb": ["AutoCat AI · 무료 툴 24개", "AutoCat AI · 無料ツール24", "AutoCat AI · 24个免费工具", "AutoCat AI · 24 herramientas gratis", "AutoCat AI · 24 công cụ miễn phí", "AutoCat AI · 24 alat gratis"],
+    "tools.h2": ["툴 24개. 결제벽 0. <span class=\"grad\">24/7.</span>", "24のツール。課金ゼロ。<span class=\"grad\">24/7。</span>", "24个工具。零付费墙。<span class=\"grad\">24/7。</span>", "24 herramientas. Cero paywall. <span class=\"grad\">24/7.</span>", "24 công cụ. Không paywall. <span class=\"grad\">24/7.</span>", "24 alat. Nol paywall. <span class=\"grad\">24/7.</span>"],
+    "tools.lede": ["<b>@autocat_sol_ai_bot</b>을 만나보세요 — 고양이가 자기 쓰려고 만들고 모두에게 연 데스크. 카드마다 명령어, 쓰는 법, 바로 붙여넣을 예시가 있습니다. 모든 툴은 무료 공공 데이터(Solana RPC, RugCheck, DexScreener, Jupiter, GeckoTerminal, alternative.me)로 돌아가고 뒤에 숨은 유료 API는 없습니다.", "<b>@autocat_sol_ai_bot</b> — 猫が自分のために作り、全員に開いたデスク。各カードにコマンド、用途、そのまま貼れる実例があります。すべて無料の公開データ（Solana RPC、RugCheck、DexScreener、Jupiter、GeckoTerminal、alternative.me）で動き、裏に有料APIはありません。", "<b>@autocat_sol_ai_bot</b>——猫为自己打造、又向所有人开放的工作台。每张卡都有命令、用途和可直接粘贴的示例。所有工具都跑在免费公开数据上（Solana RPC、RugCheck、DexScreener、Jupiter、GeckoTerminal、alternative.me），背后没有付费API。", "Conoce a <b>@autocat_sol_ai_bot</b>: el escritorio que el gato construyó para sí mismo y abrió a todos. Cada tarjeta muestra el comando, para qué sirve y un ejemplo real que puedes pegar. Todo corre con datos públicos gratis (Solana RPC, RugCheck, DexScreener, Jupiter, GeckoTerminal, alternative.me) y no hay ninguna API de pago escondida detrás.", "<b>@autocat_sol_ai_bot</b> — chiếc bàn chú mèo tự dựng rồi mở cho mọi người. Mỗi thẻ có lệnh, công dụng và ví dụ thật để dán ngay. Mọi công cụ chạy trên dữ liệu công khai miễn phí (Solana RPC, RugCheck, DexScreener, Jupiter, GeckoTerminal, alternative.me), không có API trả phí ẩn phía sau.", "Kenali <b>@autocat_sol_ai_bot</b> — meja yang kucing ini bangun untuk dirinya lalu dibuka untuk semua. Tiap kartu menunjukkan perintah, kegunaannya, dan contoh nyata yang bisa kamu tempel. Semua berjalan di data publik gratis (Solana RPC, RugCheck, DexScreener, Jupiter, GeckoTerminal, alternative.me) tanpa API berbayar tersembunyi."],
+    "tools.try": ["예시", "例", "示例", "prueba", "thử", "coba"],
+    "tool.1": ["고양이 시장 확인: 가격, 시총, 유동성, 오늘의 매수·매도.", "猫自身の市場を確認：価格、時価総額、流動性、今日の買いと売り。", "查看猫自己的行情：价格、市值、流动性和今日买卖对比。", "Mira el mercado del gato: precio, market cap, liquidez y compras vs. ventas de hoy.", "Xem thị trường của mèo: giá, vốn hóa, thanh khoản và mua/bán hôm nay.", "Lihat pasar si kucing: harga, market cap, likuiditas, dan beli vs jual hari ini."],
+    "tool.2": ["더 똑똑하게 매수: 토큰 상위 지갑, 내부자·스나이퍼 표시, 고래가 모으는지 파는지.", "賢く買う：上位ウォレット、内部者・スナイパー印、クジラが買い増すか売るか。", "更聪明地买入：代币背后的顶级钱包、内部人/狙击标记，以及巨鲸在吸筹还是出货。", "Compra mejor: mira las billeteras top detrás de un token, marcas de insider/sniper y si las ballenas acumulan o venden.", "Mua khôn hơn: xem ví lớn nhất sau một token, dấu insider/sniper và cá voi đang gom hay xả.", "Beli lebih cerdas: lihat dompet teratas di balik token, tanda insider/sniper, dan paus sedang akumulasi atau jual."],
+    "tool.3": ["타임라인보다 먼저 오늘의 내러티브를 — 실제 24h 거래량으로 정렬한 솔라나 테마와 $AUTOCAT의 위치.", "タイムラインより先に今日のナラティブを — 実際の24時間出来高で並べたSolanaテーマと$AUTOCATの位置。", "赶在时间线之前找到今天的叙事——按真实24小时成交量排序的Solana主题，以及$AUTOCAT的位置。", "Encuentra la narrativa de hoy antes que el timeline — temas de Solana ordenados por volumen real de 24h, y dónde está $AUTOCAT.", "Bắt narrative hôm nay trước timeline — chủ đề Solana xếp theo volume 24h thật, và $AUTOCAT đang ở đâu.", "Temukan narasi hari ini sebelum timeline — tema Solana diurutkan volume 24 jam nyata, plus posisi $AUTOCAT."],
+    "tool.4": ["유동성이 들어온 채 막 열린 풀을 오픈 몇 초 만에 포착.", "流動性が入ったばかりの新規プールを、オープン数秒で捉える。", "在开盘几秒内抓住已经有流动性的新池。", "Atrapa pools recién abiertos con liquidez dentro, segundos después de que abren.", "Bắt pool vừa mở đã có thanh khoản, chỉ vài giây sau khi mở.", "Tangkap pool baru dibuka yang sudah ada likuiditas, beberapa detik setelah dibuka."],
+    "tool.5": ["지갑의 빈 토큰 계정에 숨은 SOL 회수 — 보통 $10–50, 대부분 그냥 둡니다.", "空のトークンアカウントに眠るSOLを回収 — 多くは$10〜50、誰も触らない分。", "找回钱包空代币账户里藏着的SOL——通常$10–50，大多数人从没动过。", "Recupera el SOL escondido en las cuentas de token vacías de tu billetera — normalmente $10–50 que casi nadie toca.", "Thu hồi SOL ẩn trong các tài khoản token trống của ví — thường $10–50 mà hầu hết bỏ quên.", "Ambil SOL tersembunyi di akun token kosong dompetmu — biasanya $10–50 yang dilewatkan orang."],
+    "tool.6": ["발견 즉시 픽을 기록하면, 방 리더보드가 실시간 가격으로 스스로 채점.", "見つけた瞬間にピックを記録。リーダーボードが実価格で自動採点。", "发现就立刻记录，房间排行榜会用实时价格自动打分。", "Registra un pick apenas lo veas y deja que el ranking de la sala se puntúe solo con el precio en vivo.", "Ghi lại pick ngay khi thấy và để bảng xếp hạng tự chấm bằng giá trực tiếp.", "Catat pick begitu terlihat dan biarkan papan peringkat menilai sendiri dengan harga langsung."],
+    "tool.7": ["3초 러그체크: 이 토큰, 만져도 되는 건가?", "3秒ラグチェック：このトークンは触って大丈夫か？", "3秒跑路检测：这个代币到底能不能碰？", "El rug check de 3 segundos: ¿este token se puede tocar?", "Rug check 3 giây: token này có nên chạm vào không?", "Cek rug 3 detik: token ini aman disentuh atau tidak?"],
+    "tool.8": ["0–100 점수로 읽는 프로 트레이더 시선 — 감이 아니라 포지션 크기로.", "0〜100点で読むプロ視点 — 雰囲気ではなくポジションサイズで。", "用0–100分读盘的专业视角——看仓位，不看感觉。", "Una lectura de trader pro con puntaje 0–100: dimensiona la posición, no la corazonada.", "Góc nhìn trader chuyên với điểm 0–100 — định cỡ vị thế, không dựa cảm giác.", "Bacaan trader pro dengan skor 0–100 — tentukan ukuran posisi, bukan feeling."],
+    "tool.9": ["다음에 오를까 빠질까? 5분·1시간 매수/매도 흐름, 5분/1시간/6시간 추세와 1시간 회전율, 러그 리스크로 상한을 두고 — 이유 세 가지와 함께 % 하나.", "次は上がるか下がるか。5分・1時間の売買フロー、5分/1時間/6時間のトレンドと1時間回転率、ラグリスクで上限を決め、理由3つと一緒に%で判定。", "接下来是拉还是砸？5分钟和1小时买卖流、5分/1时/6时趋势与1小时换手率，用跑路风险封顶——一个百分比结论加三条理由。", "¿Sube o baja después? Flujo de compra/venta en 5m y 1h, tendencia 5m/1h/6h y rotación de 1h, con techo por riesgo de rug — un % con tres razones.", "Lên hay xuống tiếp? Dòng mua/bán 5 phút và 1 giờ, xu hướng 5m/1h/6h và vòng quay 1 giờ, giới hạn bởi rủi ro rug — một % kèm ba lý do.", "Naik atau turun? Arus beli/jual 5m dan 1j, tren 5m/1j/6j, perputaran 1j, dibatasi risiko rug — satu % dengan tiga alasan."],
+    "tool.10": ["80–95% 본딩된 pump.fun 코인 — 졸업 몇 분 전의 커브. 시총, 유동성, 1시간 체결, 각 코인 원탭 /signal.", "80〜95%ボンド済みのpump.funコイン — 卒業直前のカーブ。時価総額、流動性、1時間の約定、各コインにワンタップ/signal。", "80–95%绑定的pump.fun代币——毕业前几分钟的曲线。市值、流动性、1小时成交，一键/signal。", "Monedas pump.fun al 80–95% de bonding — la curva minutos antes de graduarse. Market cap, liquidez, la cinta de 1h y un toque a /signal por moneda.", "Coin pump.fun bond 80–95% — đường cong vài phút trước tốt nghiệp. Vốn hóa, thanh khoản, dòng lệnh 1 giờ và một chạm /signal cho từng coin.", "Koin pump.fun 80–95% bonding — kurva beberapa menit sebelum lulus. Market cap, likuiditas, tape 1 jam, dan satu ketuk /signal per koin."],
+    "tool.11": ["지금 체인 전체가 무엇을 거래하는지, 거래량 상위 3개.", "いまチェーン全体が何を取引しているか、出来高トップ3。", "看看整条链此刻在交易什么，成交量前三。", "Mira qué está operando toda la cadena ahora: top 3 por volumen.", "Xem cả chain đang giao dịch gì ngay lúc này — top 3 theo volume.", "Lihat apa yang diperdagangkan seluruh chain sekarang — top 3 menurut volume."],
+    "tool.12": ["두 코인, 한 번의 결정: 안전성·깊이·흐름을 나란히 비교해 더 안전한 쪽 선택.", "2つのコインを1回で判断：安全性・深さ・流れを並べて、安全な方を選択。", "两个币，一个决定：安全性、深度和资金流并排比较，选出更稳的那个。", "Dos monedas, una decisión: seguridad, profundidad y flujo lado a lado, y se elige la más segura.", "Hai coin, một quyết định: an toàn, độ sâu và dòng tiền cạnh nhau, chọn bên an toàn hơn.", "Dua koin, satu keputusan: keamanan, kedalaman, dan arus berdampingan, yang lebih aman dipilih."],
+    "tool.13": ["시장에 질문하면 유료 모델이 아닌 실시간 데이터로 만든 솔직한 답.", "市場に質問すると、有料モデルではなくライブデータから作った素直な答え。", "向市场提问，得到用实时数据而不是付费模型生成的直白回答。", "Pregúntale algo al mercado y recibe una respuesta clara hecha con datos en vivo, no con un modelo de pago.", "Hỏi thị trường và nhận câu trả lời thẳng từ dữ liệu trực tiếp, không phải mô hình trả phí.", "Tanya pasar dan dapat jawaban lugas dari data langsung, bukan model berbayar."],
+    "tool.14": ["한 장으로 분위기 파악: 공포·탐욕 지수와 BTC/SOL/$AUTOCAT 온도.", "1枚で空気を読む：恐怖・強欲指数とBTC/SOL/$AUTOCATの温度。", "一张卡读懂市场情绪：恐惧贪婪指数，加上BTC/SOL/$AUTOCAT的温度。", "Lee el ambiente en una tarjeta: miedo o codicia, más la temperatura de BTC/SOL/$AUTOCAT.", "Đọc không khí trong một thẻ: sợ hãi hay tham lam, kèm nhiệt độ BTC/SOL/$AUTOCAT.", "Baca suasana dalam satu kartu: takut atau serakah, plus suhu BTC/SOL/$AUTOCAT."],
+    "tool.15": ["어떤 스캔이든 X 공유 한 번으로 자랑 카드로.", "どんなスキャンもX共有ワンタップで自慢カードに。", "把任何扫描变成可分享的战绩卡，一键发到X。", "Convierte cualquier escaneo en una tarjeta para presumir con un toque en Compartir en X.", "Biến mọi lần quét thành thẻ khoe với một chạm Chia sẻ lên X.", "Ubah pindaian apa pun jadi kartu pamer dengan satu ketuk Bagikan ke X."],
+    "tool.16": ["코인을 밀어줄 X 답글 3종(유머·알파·밈) 바로 붙여넣기.", "コインを押したい時にそのまま貼れるX返信3種（ユーモア・アルファ・ミーム）。", "需要推一把时，三条可直接粘贴的X回复（幽默、alpha、meme）。", "Tres respuestas listas para X (humor, alpha, meme) cuando tu moneda necesita un empujón.", "Ba câu trả lời sẵn cho X (hài, alpha, meme) khi coin của bạn cần đẩy.", "Tiga balasan siap pakai untuk X (humor, alpha, meme) saat koinmu butuh dorongan."],
+    "tool.17": ["애쓰지 않아도 타임라인에 어울리는 캡션과 공식 고양이 이미지.", "気取らずタイムラインに馴染むキャプションと公式猫画像。", "不用费力就很合时间线的文案和官方猫图。", "Un caption y una imagen oficial del gato que encajan en el timeline sin esfuerzo.", "Caption và ảnh mèo chính thức hợp timeline mà không cần gắng.", "Caption dan gambar kucing resmi yang pas di timeline tanpa usaha lebih."],
+    "tool.18": ["아무 지갑의 보유 현황: USD 환산 SOL과 토큰 보유 — 내 지갑이든 고래든.", "どんなウォレットの保有も：USD換算SOLとトークン保有 — 自分でもクジラでも。", "查看任何钱包的持仓：SOL折合美元加代币持仓——你自己的或巨鲸的。", "Abre la bolsa de cualquier billetera: SOL en USD más tenencias de tokens — la tuya o la de una ballena.", "Mở túi của mọi ví: SOL quy USD và token đang giữ — ví bạn hay của cá voi.", "Buka isi dompet mana pun: SOL dalam USD plus token yang dipegang — milikmu atau paus."],
+    "tool.19": ["$100이 시총 $10K·$30K·$100K·$500K·$1M일 때 얼마가 되는지 — 수익과 배수를 한 화면에.", "$100が時価総額$10K・$30K・$100K・$500K・$1Mでいくらになるか — 利益と倍率を1画面に。", "$100在市值$10K、$30K、$100K、$500K和$1M时值多少——收益和倍数一屏看完。", "En qué se convierte un $100 con market cap de $10K, $30K, $100K, $500K y $1M — ganancia y múltiplo en una pantalla.", "$100 thành bao nhiêu khi vốn hóa $10K, $30K, $100K, $500K và $1M — lợi nhuận và bội số trên một màn hình.", "Jadi berapa $100 pada market cap $10K, $30K, $100K, $500K, dan $1M — untung dan kelipatan dalam satu layar."],
+    "tool.20": ["$AUTOCAT이 목표 시총에 닿으면 DM 한 통. 걸어두고 잊으세요.", "$AUTOCATが目標時価総額に届いたらDM1通。設定して忘れるだけ。", "$AUTOCAT达到你的目标市值时给你一条DM。设好就不用管。", "Un DM cuando $AUTOCAT llegue a tu market cap objetivo. Ponlo y olvídate.", "Một DM khi $AUTOCAT chạm vốn hóa mục tiêu. Đặt rồi quên đi.", "Satu DM saat $AUTOCAT mencapai market cap target. Pasang lalu lupakan."],
+    "tool.21": ["BTC/SOL/$AUTOCAT을 60초 안에 상승·하락 예측. 무료, 포인트만.", "BTC/SOL/$AUTOCATを60秒で上下予想。無料、ポイントのみ。", "60秒内猜BTC/SOL/$AUTOCAT涨跌。免费，只算积分。", "Adivina si BTC/SOL/$AUTOCAT suben o bajan en 60 segundos. Gratis, solo puntos.", "Đoán BTC/SOL/$AUTOCAT tăng hay giảm trong 60 giây. Miễn phí, chỉ điểm.", "Tebak BTC/SOL/$AUTOCAT naik atau turun dalam 60 detik. Gratis, hanya poin."],
+    "tool.22": ["내 예측 기록: 포인트, 적중률, 현재·최고 연승.", "自分の予想記録：ポイント、勝率、現在と最高の連勝。", "你的预测记录：积分、胜率、当前和最佳连胜。", "Tu historial de predicciones: puntos, tasa de acierto y racha actual y mejor.", "Lịch sử dự đoán: điểm, tỷ lệ đúng, chuỗi thắng hiện tại và tốt nhất.", "Riwayat prediksimu: poin, rasio menang, streak sekarang dan terbaik."],
+    "tool.23": ["암호화폐·주식·세계 헤드라인을 카테고리 버튼 하나로 한 번에.", "暗号資産・株式・世界のヘッドラインをカテゴリボタンで1本に。", "加密货币、股票和全球头条，用分类按钮一网打尽。", "Titulares de cripto, bolsa y mundo en un solo resumen con botones por categoría.", "Tin cripto, chứng khoán và thế giới trong một bản tin với nút danh mục.", "Berita kripto, saham, dan dunia dalam satu rangkuman dengan tombol kategori."],
+    "tool.24": ["공식 링크와 유일한 진짜 컨트랙트 주소 — 닮은꼴 주의.", "公式リンクと唯一の本物のコントラクトアドレス — 偽物に注意。", "官方链接和唯一真实合约地址——小心仿冒。", "Enlaces oficiales y el único contrato real — cuidado con los imitadores.", "Link chính thức và địa chỉ hợp đồng thật duy nhất — coi chừng hàng nhái.", "Tautan resmi dan satu-satunya kontrak asli — hati-hati yang mirip."],
+    "live.eb": ["라이브 · 설치 없음 · 지갑 없음", "ライブ・インストール不要・ウォレット不要", "实时 · 免安装 · 免钱包", "En vivo · sin instalar · sin billetera", "Trực tiếp · không cài · không ví", "Live · tanpa install · tanpa wallet"],
+    "live.h2": ["모든 AI 엔진, <span class=\"grad\">여기서 바로.</span>", "すべてのAIエンジンを<span class=\"grad\">ここで稼働。</span>", "所有AI引擎，<span class=\"grad\">就在本页运行。</span>", "Todo motor AI, <span class=\"grad\">aquí mismo.</span>", "Mọi động cơ AI, <span class=\"grad\">ngay tại đây.</span>", "Semua mesin AI, <span class=\"grad\">langsung di sini.</span>"],
+    "live.lede": ["봇이 쓰는 것과 같은 무료 공공 API를 이 페이지에서 직접 호출합니다: 0–100 AI 등급의 3초 토큰 스캔, 번들·스나이퍼 엑스레이, 봇 거래량과 실제 거래량을 구분하는 워시 트레이딩 탐지, 지갑 뿌리를 그리는 홀더 버블맵, 창작자가 전에 뭘 냈는지 보는 개발자 이력, $500+ 고래 체결 테이프와 매수 압력, 실시간 졸업 레이스와 신규 풀 스나이퍼가 있는 핫 풀 레이더, 어떤 지갑의 스왑도 읽는 스마트머니 테이프, 졸업 후 보석 찾기, 지갑 리스크·더스트 감사, 목표마다 단계로 나누는 익절 플래너, $AUTOCAT 상승 시뮬레이터, 지갑 엑스레이, 1:1 토큰 배틀. 무료 API가 브라우저를 막으면 모든 패널이 지어낸 숫자 대신 원탭 봇 대안을 보여줍니다.", "ボットと同じ無料公開APIをこのページから直接呼びます：0〜100のAI評価付き3秒トークンスキャン、バンドル・スナイパーX線、ボット出来高と自然な出来高を分けるウォッシュトレード検出、ウォレットの根を描くホルダーバブルマップ、開発者の過去作を見る履歴、$500以上のクジラ約定と買い圧力、ライブ卒業レースと新規プールスナイパーのホットプールレーダー、あらゆるウォレットのスワップを読むスマートマネーテープ、卒業後の宝石探し、ウォレットリスクとダスト監査、目標ごとに段階を組む利確プランナー、$AUTOCAT上昇シミュレーター、ウォレットX線、1対1トークンバトル。無料APIがブラウザを止めても、各パネルは作り話の数字ではなくワンタップのボット代替を出します。", "本页直接调用与机器人相同的免费公开API：3秒代币扫描和0–100 AI评分、捆绑与狙击透视、区分真实成交与机器人成交的刷量检测、画出钱包来源的持有者气泡图、查看创作者过往项目的开发者历史、$500以上巨鲸成交带与买压、带实时毕业竞赛和新池狙击的热门池雷达、读取任意钱包swap的聪明钱带、毕业后宝石筛选、钱包风险与灰尘审计、按目标分批的止盈规划、$AUTOCAT上涨模拟器、钱包透视和1:1代币对决。免费API限流时，每个面板给出的是可一键转到机器人的替代，而不是编造的数字。", "Esta página llama directamente a las mismas APIs públicas gratis que usa el bot: escaneo de token en 3s con nota AI de 0–100, rayos X de bundles y snipers, detección de wash trading que separa volumen real de volumen bot, mapa de burbujas de holders que dibuja raíces de billeteras, historial del creador, cinta de ballenas $500+ con presión de compra, radar de pools calientes con carrera de graduación y francotirador de pools, cinta de smart money que lee los swaps de cualquier billetera, joyas post-graduación, auditoría de riesgo y dust de billetera, planificador de salidas por etapas, simulador de subida de $AUTOCAT, rayos X de billetera y duelo de tokens 1:1. Si una API gratis bloquea al navegador, cada panel ofrece la alternativa del bot en un toque en lugar de inventar números.", "Trang này gọi thẳng các API công khai miễn phí mà bot đang dùng: quét token 3 giây với điểm AI 0–100, X-quang bundle và sniper, phát hiện wash trade tách volume thật khỏi volume bot, bản đồ bong bóng holder vẽ gốc rễ ví, lịch sử dev, dải cá voi $500+ với áp lực mua, radar pool nóng có cuộc đua tốt nghiệp và bắn tỉa pool mới, dải smart money đọc mọi swap của bất kỳ ví, viên ngọc sau tốt nghiệp, kiểm tra rủi ro và dust ví, kế hoạch chốt lời theo bước, mô phỏng tăng giá $AUTOCAT, X-quang ví và đấu token 1:1. Nếu API miễn phí chặn trình duyệt, mỗi bảng hiện lựa chọn bot một chạm thay vì bịa số.", "Halaman ini memanggil langsung API publik gratis yang sama dengan bot: pindai token 3 detik dengan skor AI 0–100, rontgen bundle dan sniper, deteksi wash trading yang memisahkan volume asli dari volume bot, peta gelembung holder yang menggambar akar dompet, riwayat developer, tape paus $500+ dengan tekanan beli, radar pool panas dengan balapan graduasi dan sniper pool baru, tape smart money yang membaca setiap swap dompet mana pun, permata pasca-graduasi, audit risiko dan dust dompet, perencana exit bertahap, simulator kenaikan $AUTOCAT, rontgen dompet, dan duel token 1:1. Jika API gratis memblokir browser, tiap panel menawarkan alternatif bot satu ketuk alih-alih mengarang angka."],
+    "arena.eb": ["무료 게임 · 지갑 없음", "無料ゲーム・ウォレット不要", "免费游戏 · 免钱包", "Juego gratis · sin billetera", "Game miễn phí · không ví", "Gim gratis · tanpa wallet"],
+    "arena.h2": ["페이퍼로 고양이를 거래. <span class=\"grad\">리스크 0.</span>", "紙で猫をトレード。<span class=\"grad\">リスクゼロ。</span>", "用模拟盘交易猫。<span class=\"grad\">零风险。</span>", "Opera al gato en papel. <span class=\"grad\">Riesgo 0.</span>", "Giao dịch mèo bằng giấy. <span class=\"grad\">Rủi ro 0.</span>", "Trading kucing pakai kertas. <span class=\"grad\">Risiko 0.</span>"],
+    "arena.lede": ["무료 크립토 페이퍼 트레이딩 시뮬레이터: <b>가상 USDC $10,000</b>, 15초마다 갱신되는 실제 BTC/SOL/$AUTOCAT 가격. 진짜 돈으로는 절대 안 할 판단을 해보고, 길 잃은 고양이에서 고래 고양이까지 올라간 뒤 영수증을 공유하세요. 지갑도, 가입도 없고 아무것도 브라우저를 떠나지 않습니다.", "無料のクリプトペーパートレードシミュレーター：<b>仮想USDC $10,000</b>、15秒ごとに更新される実際のBTC/SOL/$AUTOCAT価格。本物のお金では絶対しない判断を試し、野良猫からクジラ猫まで上げてレシートを共有。ウォレットも登録もなく、何もブラウザの外に出ません。", "免费的加密模拟交易器：<b>10,000虚拟USDC</b>，每15秒刷新真实BTC/SOL/$AUTOCAT价格。做那些你绝不会用真钱做的判断，从流浪猫升到巨鲸猫，再分享战绩。不用钱包，不用注册，任何东西都不离开浏览器。", "Un simulador de paper trading cripto gratis: <b>$10,000 USDC virtual</b> y precios reales de BTC/SOL/$AUTOCAT que se actualizan cada 15 segundos. Prueba la decisión que nunca tomarías con dinero real, sube de gato perdido a gato ballena y comparte el recibo. Sin billetera, sin registro, nada sale del navegador.", "Trình mô phỏng paper trading tiền mã hóa miễn phí: <b>$10.000 USDC ảo</b>, giá BTC/SOL/$AUTOCAT thật cập nhật mỗi 15 giây. Thử quyết định bạn sẽ không bao giờ làm với tiền thật, leo từ mèo lạc lên mèo cá voi rồi chia sẻ biên lai. Không ví, không đăng ký, không gì rời khỏi trình duyệt.", "Simulator paper trading kripto gratis: <b>$10.000 USDC virtual</b>, harga BTC/SOL/$AUTOCAT asli yang diperbarui tiap 15 detik. Coba keputusan yang tak akan kamu ambil dengan uang sungguhan, naik dari kucing liar ke kucing paus, lalu bagikan buktinya. Tanpa wallet, tanpa daftar, tidak ada yang keluar dari browser."],
+    "hall.eb": ["무료 게임 · 주간 보드", "無料ゲーム・週間ボード", "免费游戏 · 每周榜单", "Juego gratis · tabla semanal", "Game miễn phí · bảng tuần", "Gim gratis · papan mingguan"],
+    "hall.h2": ["🏆 주간 아레나 <span class=\"grad\">명예의 전당</span>", "🏆 週間アリーナ <span class=\"grad\">殿堂</span>", "🏆 每周竞技场 <span class=\"grad\">名人堂</span>", "🏆 Salón de la fama <span class=\"grad\">semanal</span>", "🏆 Bảng vàng <span class=\"grad\">tuần này</span>", "🏆 Hall of fame <span class=\"grad\">mingguan</span>"],
+    "story.eb": ["공식 스토리", "公式ストーリー", "官方故事", "Historia oficial", "Câu chuyện chính thức", "Cerita resmi"],
+    "story.h2": ["퇴근하지 않는 고양이", "定時で帰らない猫", "从不下班的猫", "El gato que nunca se va del turno", "Chú mèo không bao giờ tan ca", "Kucing yang tak pernah pulang shift"],
+    "about.eb": ["고양이", "猫", "这只猫", "El gato", "Chú mèo", "Sang kucing"],
+    "about.h2": ["당신의 새로운 야간 근무", "あなたの新しい夜勤", "你的新夜班", "Tu nuevo turno nocturno", "Ca đêm mới của bạn", "Shift malam barumu"],
+    "token.eb": ["토크노믹스", "トークノミクス", "代币经济", "Tokenomics", "Tokenomics", "Tokenomics"],
+    "token.h2": ["페어 런칭. 꼼수 없음.", "フェアローンチ。小細工なし。", "公平发射，没有猫腻。", "Fair launch. Sin trucos.", "Fair launch. Không chiêu trò.", "Fair launch. Tanpa trik."],
+    "buy.eb": ["구매 방법", "買い方", "如何购买", "Cómo comprar", "Cách mua", "Cara beli"],
+    "buy.h2": ["야간 근무까지 네 단계", "夜勤までの4ステップ", "四步加入夜班", "Cuatro pasos hasta el turno nocturno", "Bốn bước đến ca đêm", "Empat langkah ke shift malam"],
+    "shift.eb2": ["인터랙티브", "インタラクティブ", "互动", "Interactivo", "Tương tác", "Interaktif"],
+    "shift.h2b": ["엔진을 계속 돌리기", "エンジンを回し続ける", "让引擎继续运转", "Mantener el motor encendido", "Giữ động cơ chạy", "Menjaga mesin tetap menyala"],
+    "memes.eb": ["야간 근무 · 갤러리", "夜勤・ギャラリー", "夜班 · 图库", "Turno nocturno · galería", "Ca đêm · thư viện", "Shift malam · galeri"],
+    "memes.h2": ["야간 근무 밈 갤러리", "夜勤ミームギャラリー", "夜班meme图库", "Galería de memes del turno nocturno", "Thư viện meme ca đêm", "Galeri meme shift malam"],
+    "memes.eb2": ["야간 근무 · 리액션 팩", "夜勤・リアクションパック", "夜班 · 表情包", "Turno nocturno · pack de reacciones", "Ca đêm · bộ reaction", "Shift malam · paket reaksi"],
+    "memes.h3": ["고양이처럼 답글 달기", "猫のように返信", "像猫一样回复", "Responde como el gato", "Trả lời như mèo", "Balas seperti kucing"],
+    "list.eb": ["상장 · 투표", "上場と投票", "上架与投票", "Listados y votos", "Niêm yết & bình chọn", "Listing & voting"],
+    "list.h2": ["어느 보드에 있든. <span class=\"grad\">클릭 한 번씩.</span>", "掲載ボード全部。<span class=\"grad\">各1クリック。</span>", "每个榜单。<span class=\"grad\">各点一下。</span>", "Estés en el tablero que estés. <span class=\"grad\">Un clic cada uno.</span>", "Dù bạn ở bảng nào. <span class=\"grad\">Mỗi nơi một cú nhấp.</span>", "Di papan mana pun. <span class=\"grad\">Satu klik masing-masing.</span>"],
+    "road.eb": ["로드맵", "ロードマップ", "路线图", "Roadmap", "Lộ trình", "Roadmap"],
+    "road.h2": ["네 단계. 고양이 하나. <span class=\"grad\">공개로 배포.</span>", "4フェーズ。猫1匹。<span class=\"grad\">公開で出荷。</span>", "四个阶段，一只猫。<span class=\"grad\">公开交付。</span>", "Cuatro fases. Un gato. <span class=\"grad\">Publicado en abierto.</span>", "Bốn chặng. Một chú mèo. <span class=\"grad\">Phát hành công khai.</span>", "Empat fase. Satu kucing. <span class=\"grad\">Dirilis terbuka.</span>"],
+    "vote.eb": ["커뮤니티", "コミュニティ", "社区", "Comunidad", "Cộng đồng", "Komunitas"],
+    "vote.h2": ["고양이에게 승무원이 필요합니다", "猫には仲間が必要", "猫需要一支队伍", "El gato necesita tripulación", "Mèo cần một phi hành đoàn", "Kucing butuh kru"],
+    "foot.1": ["차트", "チャート", "图表", "Gráfico", "Biểu đồ", "Grafik"],
+    "foot.2": ["24개 툴", "24ツール", "24个工具", "24 herramientas", "24 công cụ", "24 alat"],
+    "foot.3": ["플레이", "プレイ", "游戏", "Jugar", "Chơi", "Main"],
+    "foot.4": ["명예의 전당", "殿堂", "名人堂", "Salón de la fama", "Bảng vàng", "Hall of fame"],
+    "foot.5": ["라이브 데모", "ライブデモ", "实况演示", "Demo en vivo", "Demo trực tiếp", "Demo langsung"],
+    "foot.6": ["스토리", "ストーリー", "故事", "Historia", "Câu chuyện", "Cerita"],
+    "foot.7": ["고양이", "猫", "这只猫", "El gato", "Chú mèo", "Sang kucing"],
+    "foot.8": ["토크노믹스", "トークノミクス", "代币经济", "Tokenomics", "Tokenomics", "Tokenomics"],
+    "foot.9": ["구매 방법", "買い方", "如何购买", "Cómo comprar", "Cách mua", "Cara beli"],
+    "foot.10": ["밈", "ミーム", "Meme", "Memes", "Meme", "Meme"],
+    "foot.11": ["로드맵", "ロードマップ", "路线图", "Roadmap", "Lộ trình", "Roadmap"],
+    "foot.12": ["상장", "上場", "上架", "Listados", "Niêm yết", "Listing"],
+    "foot.13": ["백서", "ホワイトペーパー", "白皮书", "Whitepaper", "Whitepaper", "Whitepaper"],
+    "foot.14": ["X", "X", "X", "X", "X", "X"],
+    "foot.15": ["텔레그램", "テレグラム", "Telegram", "Telegram", "Telegram", "Telegram"],
+    "foot.16": ["AI 봇", "AIボット", "AI机器人", "Bot AI", "Bot AI", "Bot AI"],
+    "sc.eb": ["실시간 성적표 · 공개 원장", "ライブ実績・公開台帳", "实时战绩 · 公开账本", "Historial en vivo · libro público", "Thành tích trực tiếp · sổ công khai", "Rekor langsung · buku publik"],
+    "sc.h2": ["고양이가 <span class=\"grad\">자기 콜을 채점합니다.</span>", "猫が<span class=\"grad\">自分のコールを採点。</span>", "猫给自己的判断<span class=\"grad\">打分。</span>", "El gato <span class=\"grad\">califica sus propias llamadas.</span>", "Mèo <span class=\"grad\">tự chấm dự đoán của mình.</span>", "Si kucing <span class=\"grad\">menilai panggilannya sendiri.</span>"],
+    "sc.lede": ["봇과 이 페이지가 내는 모든 BULLISH·BEARISH 콜은 진입 가격과 함께 기록되고, 정확히 한 시간 뒤 실제 가격으로 채점됩니다. 수정도 삭제도 없습니다. 텔레그램에서 봇이 말하는 것과 같은 원장입니다.", "ボットとこのページが出すすべてのBULLISH・BEARISHコールは開始価格と共に記録され、ちょうど1時間後に実価格で採点されます。編集も削除もなし。Telegramでボットが示すのと同じ台帳です。", "机器人和本页发出的每个BULLISH/BEARISH判断都会连同入场价记录下来，并在整整一小时后用真实价格判定。不能改，不能删。与机器人在Telegram里引用的是同一本账。", "Cada llamada BULLISH o BEARISH que hacen el bot y esta página se registra con su precio de entrada y se califica exactamente una hora después contra el precio en vivo. Sin editar, sin borrar. Es el mismo libro que el bot cita en Telegram.", "Mọi dự đoán BULLISH hay BEARISH của bot và trang này đều được ghi kèm giá vào lệnh, rồi đúng một giờ sau chấm bằng giá trực tiếp. Không sửa, không xóa. Đây là cùng cuốn sổ bot đọc trên Telegram.", "Setiap panggilan BULLISH atau BEARISH dari bot dan halaman ini dicatat dengan harga entry, lalu dinilai tepat satu jam kemudian terhadap harga langsung. Tanpa edit, tanpa hapus. Ini buku yang sama yang dikutip bot di Telegram."],
+    "sc.rate": ["적중률", "的中率", "命中率", "Tasa de acierto", "Tỷ lệ đúng", "Rasio akurasi"],
+    "sc.total": ["판정 건수", "採点件数", "已判定", "Llamadas calificadas", "Dự đoán đã chấm", "Panggilan dinilai"],
+    "sc.totalNote": ["1시간 후 채점", "1時間後に採点", "1小时后判定", "calificadas tras 1h", "chấm sau 1 giờ", "dinilai setelah 1j"],
+    "sc.wins": ["적중", "的中", "命中", "Aciertos", "Đúng", "Menang"],
+    "sc.winsNote": ["방향 적중", "方向一致", "方向正确", "dirección correcta", "đúng hướng", "arah benar"],
+    "sc.losses": ["빗나감", "外れ", "未中", "Fallos", "Sai", "Kalah"],
+    "sc.lossNote": ["방향 반대", "方向違い", "方向相反", "dirección contraria", "ngược hướng", "arah berlawanan"],
+    "sc.pending": ["진행 중", "進行中", "进行中", "En curso", "Đang chờ", "Berjalan"],
+    "sc.pendingNote": ["1시간 채점 대기", "1時間の採点待ち", "1小时待判定", "cola de calificación 1h", "hàng chờ chấm 1 giờ", "antrean nilai 1j"],
+    "sc.log": ["최근 채점된 콜", "最近の採点コール", "最近判定的判断", "Llamadas calificadas recientes", "Dự đoán đã chấm gần đây", "Panggilan dinilai terbaru"],
+    "sc.rule": ["채점 방식: 각 콜은 진입 가격과 방향(BULLISH=상승, BEARISH=하락)으로 고정되고, 한 시간 뒤 다시 읽습니다. BULLISH가 오르거나 BEARISH가 내리면 적중, 반대면 빗나감입니다. 실시간 가격이 없으면 패가 아니라 대기로 남습니다. 방향이 분명한 콜만 추적합니다.", "採点方法：各コールは開始価格と方向（BULLISH=上昇、BEARISH=下落）で固定し、1時間後に再度読みます。BULLISHが上がるかBEARISHが下がれば的中、逆なら外れ。実価格が取れない場合は負けではなく保留のままです。明確な方向のあるコールだけを追跡します。", "判定方式：每个判断固定入场价和方向（BULLISH=上涨，BEARISH=下跌），一小时后重新读取。BULLISH上涨或BEARISH下跌为命中，反之为未中。拿不到实时价格时保持待判定，而不是算作亏损。只追踪方向明确的判断。", "Cómo se califica: cada llamada se fija con su precio de entrada y dirección (BULLISH = arriba, BEARISH = abajo) y se lee otra vez una hora después. Arriba para un BULLISH y abajo para un BEARISH es acierto; sin precio en vivo la llamada queda pendiente en lugar de contar como fallo. Solo se siguen las llamadas con dirección clara.", "Cách chấm: mỗi dự đoán cố định giá vào lệnh và hướng (BULLISH = lên, BEARISH = xuống), rồi đọc lại sau một giờ. BULLISH mà lên hoặc BEARISH mà xuống là đúng; không có giá trực tiếp thì để chờ chứ không tính sai. Chỉ theo dõi dự đoán có hướng rõ ràng.", "Cara menilai: setiap panggilan dikunci dengan harga entry dan arah (BULLISH = naik, BEARISH = turun), lalu dibaca lagi satu jam kemudian. BULLISH naik atau BEARISH turun berarti benar; tanpa harga langsung panggilan tetap menunggu dan tidak dihitung salah. Hanya panggilan dengan arah jelas yang dilacak."],
+    "sc.waiting": ["봇 원장을 읽는 중…", "ボットの台帳を読み込み中…", "正在读取机器人账本…", "leyendo el libro del bot…", "đang đọc sổ của bot…", "membaca buku bot…"],
+    "sc.source": ["@autocat_sol_ai_bot과 같은 원장", "ボットと同じ台帳", "与@autocat_sol_ai_bot同一账本", "El mismo libro que @autocat_sol_ai_bot", "Cùng cuốn sổ với @autocat_sol_ai_bot", "Buku yang sama dengan @autocat_sol_ai_bot"],
+    "wl.eb": ["로그인 없음 · 이 브라우저에만 저장", "ログイン不要・このブラウザに保存", "免登录 · 只保存在本浏览器", "Sin login · solo en este navegador", "Không đăng nhập · chỉ trong trình duyệt này", "Tanpa login · hanya di browser ini"],
+    "wl.h2": ["내 관심 코인. <span class=\"grad\">지갑도 가입도 없이.</span>", "ウォッチリスト。<span class=\"grad\">ウォレットも登録も不要。</span>", "我的自选。<span class=\"grad\">不用钱包，不用注册。</span>", "Mis monedas. <span class=\"grad\">Sin billetera ni registro.</span>", "Coin của tôi. <span class=\"grad\">Không ví, không đăng ký.</span>", "Koin saya. <span class=\"grad\">Tanpa wallet, tanpa daftar.</span>"],
+    "wl.lede": ["솔라나 코인을 최대 8개 고정하고 가격·시총·24시간 변동·거래량을 20초마다 갱신해 보세요. 목록은 이 브라우저에만 저장됩니다 — 계정도, 지갑 연결도, 서버로 보내는 것도 없습니다. $AUTOCAT과 $BONK으로 시작하거나 아무 민트 주소나 붙여넣으세요.", "Solanaコインを最大8つピンして、価格・時価総額・24時間変動・出来高を20秒ごとに更新。リストはこのブラウザだけに保存され、アカウントもウォレット接続もサーバー送信もありません。$AUTOCATと$BONKから始めるか、任意のミントアドレスを貼り付けてください。", "最多固定8个Solana代币，每20秒刷新价格、市值、24小时变化和成交量。列表只存在本浏览器——没有账号、不连钱包、不向服务器发送任何内容。可以从$AUTOCAT和$BONK开始，也可以粘贴任意mint地址。", "Fija hasta 8 monedas de Solana y sigue precio, market cap, cambio de 24h y volumen cada 20 segundos. La lista vive solo en este navegador: sin cuenta, sin conectar billetera, nada enviado a un servidor. Empieza con $AUTOCAT y $BONK, o pega cualquier dirección mint.", "Ghim tối đa 8 coin Solana và theo dõi giá, vốn hóa, biến động 24h, khối lượng mỗi 20 giây. Danh sách chỉ nằm trong trình duyệt này — không tài khoản, không kết nối ví, không gửi gì lên server. Bắt đầu với $AUTOCAT và $BONK, hoặc dán bất kỳ địa chỉ mint nào.", "Sematkan hingga 8 koin Solana dan pantau harga, market cap, perubahan 24 jam, dan volume tiap 20 detik. Daftar hanya ada di browser ini — tanpa akun, tanpa sambung wallet, tidak ada yang dikirim ke server. Mulai dengan $AUTOCAT dan $BONK, atau tempel alamat mint apa pun."],
+    "wl.placeholder": ["솔라나 CA(민트 주소) 붙여넣기", "Solana CA（ミントアドレス）を貼り付け", "粘贴Solana CA（mint地址）", "Pega un CA de Solana (dirección mint)", "Dán CA Solana (địa chỉ mint)", "Tempel CA Solana (alamat mint)"],
+    "wl.aria": ["솔라나 컨트랙트 주소 붙여넣기", "Solanaコントラクトアドレスを貼り付け", "粘贴Solana合约地址", "Pega una dirección de contrato de Solana", "Dán địa chỉ hợp đồng Solana", "Tempel alamat kontrak Solana"],
+    "wl.add": ["⭐ 코인 추가", "⭐ コイン追加", "⭐ 添加代币", "⭐ Añadir moneda", "⭐ Thêm coin", "⭐ Tambah koin"],
+    "wl.feed": ["DexScreener · 20초 자동 갱신", "DexScreener・20秒自動更新", "DexScreener · 20秒自动刷新", "DexScreener · auto 20s", "DexScreener · tự động 20 giây", "DexScreener · auto 20 dtk"],
+    "hm.eb": ["라이브 · DexScreener 부스트", "ライブ・DexScreenerブースト", "实时 · DexScreener推广", "En vivo · boosts de DexScreener", "Trực tiếp · boost DexScreener", "Live · boost DexScreener"],
+    "hm.h2": ["지금 뜨는 솔라나 코인. <span class=\"grad\">탭 한 번에 AI 스캔.</span>", "いま熱いSolanaコイン。<span class=\"grad\">ワンタップでAIスキャン。</span>", "现在最热的Solana币。<span class=\"grad\">一键AI扫描。</span>", "Monedas calientes de Solana. <span class=\"grad\">Un toque para escanear.</span>", "Coin Solana đang nóng. <span class=\"grad\">Một chạm để quét.</span>", "Koin Solana panas. <span class=\"grad\">Satu ketuk untuk pindai.</span>"],
+    "hm.lede": ["지금 DexScreener에서 사람들이 돈을 내고 밀어주는 신선한 토큰을 24시간 실제 거래량 순으로 보여줍니다. 가격·24시간 변동·유동성은 라이브이고, 카드를 탭하면 그 CA가 AI 스캐너 입력창에 바로 들어가 0–100점 리포트가 실행됩니다.", "いまDexScreenerでお金を払って宣伝されている新しいトークンを、24時間の実出来高順に表示。価格・24時間変動・流動性はライブで、カードをタップするとCAがAIスキャナーに入り0〜100点のレポートが走ります。", "按24小时真实成交量排列此刻在DexScreener上付费推广的新币。价格、24小时涨跌和流动性都是实时的——点任意卡片，CA会直接进入AI扫描器并给出0–100分报告。", "Los tokens más frescos que la gente está pagando por promocionar en DexScreener, ordenados por volumen real de las últimas 24 horas. Precio, cambio de 24h y liquidez son en vivo: toca cualquier tarjeta y su CA cae directo en el escáner AI para un informe de 0–100.", "Những token mới nhất mà người ta đang trả tiền để quảng bá trên DexScreener, xếp theo khối lượng 24 giờ thật. Giá, biến động 24h và thanh khoản là trực tiếp — chạm thẻ bất kỳ để CA rơi thẳng vào máy quét AI và chạy báo cáo 0–100.", "Token terbaru yang orang bayar untuk dipromosikan di DexScreener, diurutkan volume 24 jam nyata. Harga, perubahan 24 jam, dan likuiditas langsung — ketuk kartu mana pun dan CA-nya masuk ke pemindai AI untuk laporan 0–100."],
+    "hm.feed": ["DexScreener 부스트 · 상위 10 · 60초 자동", "DexScreenerブースト・上位10・60秒自動", "DexScreener推广 · 前10 · 60秒自动", "Boosts de DexScreener · top 10 · auto 60s", "Boost DexScreener · top 10 · tự động 60 giây", "Boost DexScreener · top 10 · auto 60 dtk"],
+    "hm.retry": ["↻ 지금 새로고침", "↻ 今すぐ更新", "↻ 立即刷新", "↻ Actualizar ahora", "↻ Làm mới ngay", "↻ Segarkan sekarang"],
+    "hm.note": ["무료 공개 DexScreener 데이터 · 투자 조언 아님", "無料公開のDexScreenerデータ・投資助言ではありません", "免费公开DexScreener数据 · 非投资建议", "Datos públicos gratis de DexScreener · no es asesoría financiera", "Dữ liệu công khai miễn phí DexScreener · không phải lời khuyên đầu tư", "Data publik gratis DexScreener · bukan nasihat keuangan"],
+    "hm.aria": ["지금 뜨는 솔라나 코인 — 탭하면 스캔", "人気のSolanaコイン — タップでスキャン", "热门Solana币——点击即扫描", "Monedas de Solana calientes — toca para escanear", "Coin Solana đang nóng — chạm để quét", "Koin Solana panas — ketuk untuk pindai"],
+    "ar.card": ["수익률 카드 저장 + X 공유", "損益カードを保存 + X投稿", "保存收益卡 + 分享到X", "Guardar tarjeta de PnL + compartir en X", "Lưu thẻ PnL + chia sẻ lên X", "Simpan kartu PnL + bagikan ke X"],
+    "card.shareX": ["카드 저장 + X 공유", "カード保存 + X投稿", "保存卡片 + 分享到X", "Guardar tarjeta + compartir en X", "Lưu thẻ + chia sẻ lên X", "Simpan kartu + bagikan ke X"],
+    "wc.eb": ["라이브 10 · 온체인 프로 스위트", "ライブ10 · オンチェーン・プロスイート", "Live 10 · 链上专业套件", "Live 10 · suite pro on-chain", "Live 10 · bộ công cụ on-chain chuyên nghiệp", "Live 10 · suite pro on-chain"],
+    "wc.h2": ["고래 자금흐름과 버블맵. <span class=\"grad\">기관급 분석, $0.</span>", "クジラの資金フローとバブルマップ。<span class=\"grad\">機関級の分析を$0で。</span>", "巨鲸资金流与气泡地图。<span class=\"grad\">机构级分析，$0。</span>", "Flujo de ballenas y mapa de burbujas. <span class=\"grad\">Nivel institucional, $0.</span>", "Dòng tiền cá voi và bản đồ bong bóng. <span class=\"grad\">Chuẩn tổ chức, $0.</span>", "Aliran paus dan peta gelembung. <span class=\"grad\">Kelas institusi, $0.</span>"],
+    "wc.lede": ["유료 데스크가 월 수백 달러를 받는 두 가지를 이 페이지에서 무료로: 풀을 빼고 나면 공급량이 실제로 얼마나 집중돼 있는지, 5분·1시간·24시간 체결에서 어느 쪽이 이기는지 — 그리고 토큰 뒤의 지갑과 지분, 번들처럼 보이는 클러스터를 그린 인터랙티브 버블맵. 버블을 누르면 주소와 Solscan 링크가 나옵니다. 모든 수치는 무료 공개 RugCheck·DexScreener 엔드포인트에서 오고, 응답이 없으면 숫자를 지어내지 않고 그렇다고 말합니다.", "有料デスクが月数百ドルで売る2つを、このページで無料に：プールを除いた本当の供給集中度、5分・1時間・24時間の売買でどちらが勝っているか — そしてトークン背後のウォレット・保有比率・バンドルらしきクラスターを描くインタラクティブなバブルマップ。バブルをタップするとアドレスとSolscanリンクが出ます。数字はすべて無料公開のRugCheck・DexScreenerから取得し、応答がなければ数字を作らずにそう表示します。", "付费终端每月收数百美元的两件事，这个页面免费提供：剔除池子后供应量到底有多集中，5分钟/1小时/24小时成交里哪边占上风——以及一张交互式气泡地图，画出代币背后的钱包、占比和看起来像捆绑的集群。点任意气泡即可看到地址和Solscan链接。所有数字都来自免费公开的RugCheck与DexScreener，接口不响应时说明情况，绝不编造数字。", "Dos paneles por los que los escritorios de pago cobran cientos al mes, gratis aquí: cuán concentrada está de verdad la oferta cuando se quita el pool, qué lado de la cinta gana en 5m / 1h / 24h — y un mapa de burbujas interactivo que dibuja las billeteras detrás de un token, su parte y los clusters que parecen bundles. Toca cualquier burbuja para ver la dirección y un enlace a Solscan. Todo sale de endpoints públicos gratis de RugCheck y DexScreener; si un feed calla, el panel lo dice en lugar de inventar un número.", "Hai bảng mà các desk trả phí thu hàng trăm đô mỗi tháng, miễn phí ngay đây: nguồn cung thực sự tập trung đến đâu khi bỏ pool, bên nào đang thắng trên dòng lệnh 5 phút / 1 giờ / 24 giờ — và bản đồ bong bóng tương tác vẽ các ví đứng sau token, tỷ lệ nắm giữ và những cụm trông như bundle. Chạm vào bong bóng để xem địa chỉ và link Solscan. Mọi con số đến từ endpoint công khai miễn phí RugCheck và DexScreener; nếu feed im lặng, bảng nói rõ chứ không bịa số.", "Dua panel yang di meja berbayar tagihannya ratusan dolar sebulan, gratis di halaman ini: seberapa terkonsentrasi pasokan setelah pool dikeluarkan, sisi mana yang menang di tape 5m / 1j / 24j — dan peta gelembung interaktif yang menggambar dompet di balik token, porsinya, dan klaster yang tampak seperti bundle. Ketuk gelembung mana pun untuk alamat dan tautan Solscan. Semua dari endpoint publik gratis RugCheck dan DexScreener; bila feed diam, panel mengatakannya alih-alih mengarang angka."],
+    "wc.flowH": ["🐋 고래·스마트머니 흐름", "🐋 クジラとスマートマネーの流れ", "🐋 巨鲸与聪明钱流向", "🐋 Flujo de ballenas y smart money", "🐋 Dòng tiền cá voi & smart money", "🐋 Aliran paus & smart money"],
+    "wc.concH": ["보유자 집중도", "保有者集中度", "持有者集中度", "Concentración de holders", "Mức tập trung holder", "Konsentrasi holder"],
+    "wc.mapH": ["🕸️ 인사이더·번들 클러스터 버블맵", "🕸️ インサイダー・バンドルのバブルマップ", "🕸️ 内部人与捆绑集群气泡图", "🕸️ Mapa de burbujas de insiders y bundles", "🕸️ Bản đồ bong bóng insider & bundle", "🕸️ Peta gelembung insider & bundle"],
+    "wc.retry": ["↻ 지금 새로고침", "↻ 今すぐ更新", "↻ 立即刷新", "↻ Actualizar ahora", "↻ Làm mới ngay", "↻ Segarkan sekarang"],
+    "wc.tapHint": ["버블을 호버하거나 탭하세요", "バブルにホバーかタップ", "悬停或点击气泡", "Pasa el cursor o toca una burbuja", "Di chuột hoặc chạm vào bong bóng", "Arahkan kursor atau ketuk gelembung"],
   };
 
-  /* ---------- runtime copy: [en, ko, ja, zh] ---------- */
+  /* ---------- runtime copy: [en, ko, ja, zh, es, vi, id] ---------- */
   var D = {
-    "sc.waiting": ["reading the bot's ledger…", "봇 원장을 읽는 중…", "ボットの台帳を読み込み中…", "正在读取机器人账本…"],
-    "sc.empty": ["No graded calls yet — the first result lands an hour after the first direction call.", "아직 채점된 콜이 없습니다 — 첫 방향 콜이 있고 한 시간 뒤에 첫 결과가 나옵니다.", "採点済みのコールはまだありません — 最初の方向コールから1時間後に最初の結果が出ます。", "还没有已判定的判断——第一个方向判断发出后一小时会有第一个结果。"],
-    "sc.failed": ["The bot's ledger did not answer. Showing the last reading; retrying in 20s.", "봇 원장이 응답하지 않았습니다. 마지막 기록을 보여주고 20초 뒤 다시 시도합니다.", "ボットの台帳が応答しません。最後の記録を表示し、20秒後に再試行します。", "机器人账本没有响应。显示上次记录，20秒后重试。"],
-    "sc.pendingUnknown": ["graded one hour after each call", "콜 후 1시간 뒤 채점", "コール1時間後に採点", "每个判断1小时后判定"],
-    "sc.pendingWait": ["1h grading queue", "1시간 채점 대기", "1時間の採点待ち", "1小时待判定"],
-    "sc.hit": ["HIT", "적중", "的中", "命中"],
-    "sc.miss": ["MISS", "빗나감", "外れ", "未中"],
-    "sc.entryNow": ["entry {a} → now {b}", "진입 {a} → 현재 {b}", "開始 {a} → 現在 {b}", "入场 {a} → 现在 {b}"],
-    "sc.agoNow": ["just now", "방금", "たった今", "刚刚"],
-    "sc.agoM": ["{n}m ago", "{n}분 전", "{n}分前", "{n}分钟前"],
-    "sc.agoH": ["{n}h ago", "{n}시간 전", "{n}時間前", "{n}小时前"],
-    "sc.agoD": ["{n}d ago", "{n}일 전", "{n}日前", "{n}天前"],
-    "sc.stamp": ["synced {t}", "{t} 동기화", "{t} 同期", "{t} 同步"],
-    "sc.auto": ["auto 20s", "자동 20초", "自動20秒", "自动20秒"],
-    "sc.rateNote": ["{wins} of {total} calls read correctly", "{total}건 중 {wins}건 방향 적중", "{total}件中{wins}件が方向一致", "{total}次中{wins}次方向正确"],
-    "sc.rowScan": ["Scan {sym} in the AI scanner", "AI 스캐너에서 {sym} 스캔", "AIスキャナーで{sym}をスキャン", "在AI扫描器中扫描{sym}"],
-    "hm.loading": ["Reading the DexScreener boost feed…", "DexScreener 부스트 피드를 읽는 중…", "DexScreenerブーストを読み込み中…", "正在读取DexScreener推广…"],
-    "hm.updated": ["{n} coins · updated {t}", "{n}개 코인 · {t} 갱신", "{n}コイン・{t} 更新", "{n}个币 · {t} 更新"],
-    "hm.fail": ["The boost feed did not answer this browser — rate limit or a blocked API. The last board stays; tap Refresh now to try again.", "부스트 피드가 이 브라우저에 응답하지 않았습니다 — 레이트 리밋이거나 API가 막혔습니다. 마지막 보드를 유지하며, 새로고침을 누르면 다시 시도합니다.", "ブーストフィードがこのブラウザに応答しません — レート制限かAPIブロックです。最後のボードを表示中。更新を押すと再試行します。", "推广数据没有响应——可能是限流或API被拦截。保留上次看板，点“立即刷新”重试。"],
-    "hm.empty": ["No boosted Solana coin has a live pair right now. Try Refresh in a minute.", "지금 라이브 페어가 있는 부스트 솔라나 코인이 없습니다. 잠시 후 새로고침해 주세요.", "いまライブペアのあるブーストSolanaコインがありません。少し待って更新してください。", "现在没有带实时交易对的推广Solana币。稍后再刷新试试。"],
-    "hm.liq": ["Liquidity", "유동성", "流動性", "流动性"],
-    "hm.mc": ["MC", "시총", "時価総額", "市值"],
-    "hm.scan": ["Scan ↗", "스캔 ↗", "スキャン ↗", "扫描 ↗"],
-    "hm.scanAria": ["Scan {sym} in the AI scanner", "AI 스캐너에서 {sym} 스캔", "AIスキャナーで{sym}をスキャン", "在AI扫描器中扫描{sym}"],
-    "wl.invalid": ["That is not a Solana CA — 32 to 44 base58 characters.", "솔라나 CA가 아닙니다 — base58 32~44자.", "Solana CAではありません — base58の32〜44文字。", "这不是Solana CA——32到44位base58字符。"],
-    "wl.dupe": ["{sym} is already on the list.", "{sym}은 이미 목록에 있습니다.", "{sym}はすでにリストにあります。", "{sym}已在列表中。"],
-    "wl.full": ["The list is full — 8 coins max. Remove one first.", "목록이 가득 찼습니다 — 최대 8개. 하나를 지워주세요.", "リストがいっぱいです — 最大8コイン。先に1つ削除してください。", "列表已满——最多8个。请先删除一个。"],
-    "wl.added": ["Added {sym}. Saved in this browser.", "{sym} 추가됨. 이 브라우저에 저장됐습니다.", "{sym}を追加。このブラウザに保存しました。", "已添加{sym}，保存在本浏览器。"],
-    "wl.removed": ["Removed {sym}.", "{sym} 삭제됨.", "{sym}を削除しました。", "已移除{sym}。"],
-    "wl.mc": ["Market cap", "시총", "時価総額", "市值"],
-    "wl.vol": ["24h volume", "24h 거래량", "24時間出来高", "24小时成交量"],
-    "wl.scan": ["Scan ↗", "스캔 ↗", "スキャン ↗", "扫描 ↗"],
-    "wl.nopx": ["no live pair yet", "아직 라이브 페어 없음", "ライブペアなし", "暂无实时交易对"],
-    "wl.feedFail": ["DexScreener did not answer — keeping the last prices.", "DexScreener가 응답하지 않았습니다 — 마지막 가격을 유지합니다.", "DexScreenerが応答しません — 最後の価格を表示中。", "DexScreener没有响应——保留上次价格。"],
-    "wl.empty": ["Nothing pinned yet. Add $AUTOCAT or any Solana CA above.", "아직 아무것도 없습니다. 위에 $AUTOCAT이나 솔라나 CA를 추가하세요.", "まだ何もありません。上で$AUTOCATかSolana CAを追加してください。", "还没有自选。在上方添加$AUTOCAT或任意Solana CA。"],
-    "wl.upd": ["updated {t}", "{t} 갱신", "{t} 更新", "{t} 更新"],
-    "wl.loading": ["reading DexScreener…", "DexScreener 읽는 중…", "DexScreener読み込み中…", "正在读取DexScreener…"],
-    "wl.remove": ["Remove {sym}", "{sym} 삭제", "{sym}を削除", "移除{sym}"],
-    "wl.price": ["Price", "가격", "価格", "价格"]
+    "sc.waiting": ["reading the bot's ledger…", "봇 원장을 읽는 중…", "ボットの台帳を読み込み中…", "正在读取机器人账本…", "leyendo el libro del bot…", "đang đọc sổ của bot…", "membaca buku bot…"],
+    "sc.empty": ["No graded calls yet — the first result lands an hour after the first direction call.", "아직 채점된 콜이 없습니다 — 첫 방향 콜이 있고 한 시간 뒤에 첫 결과가 나옵니다.", "採点済みのコールはまだありません — 最初の方向コールから1時間後に最初の結果が出ます。", "还没有已判定的判断——第一个方向判断发出后一小时会有第一个结果。", "Aún no hay llamadas calificadas: el primer resultado llega una hora después de la primera llamada con dirección.", "Chưa có dự đoán nào được chấm — kết quả đầu tiên xuất hiện một giờ sau dự đoán có hướng đầu tiên.", "Belum ada panggilan dinilai — hasil pertama muncul satu jam setelah panggilan arah pertama."],
+    "sc.failed": ["The bot's ledger did not answer. Showing the last reading; retrying in 20s.", "봇 원장이 응답하지 않았습니다. 마지막 기록을 보여주고 20초 뒤 다시 시도합니다.", "ボットの台帳が応答しません。最後の記録を表示し、20秒後に再試行します。", "机器人账本没有响应。显示上次记录，20秒后重试。", "El libro del bot no respondió. Mostrando la última lectura; reintentando en 20s.", "Sổ của bot không phản hồi. Đang hiện lần đọc cuối; thử lại sau 20 giây.", "Buku bot tidak merespons. Menampilkan bacaan terakhir; coba lagi dalam 20 dtk."],
+    "sc.pendingUnknown": ["graded one hour after each call", "콜 후 1시간 뒤 채점", "コール1時間後に採点", "每个判断1小时后判定", "calificada una hora después de cada llamada", "chấm một giờ sau mỗi dự đoán", "dinilai satu jam setelah tiap panggilan"],
+    "sc.pendingWait": ["1h grading queue", "1시간 채점 대기", "1時間の採点待ち", "1小时待判定", "cola de calificación 1h", "hàng chờ chấm 1 giờ", "antrean nilai 1j"],
+    "sc.hit": ["HIT", "적중", "的中", "命中", "ACIERTO", "ĐÚNG", "BENAR"],
+    "sc.miss": ["MISS", "빗나감", "外れ", "未中", "FALLO", "SAI", "SALAH"],
+    "sc.entryNow": ["entry {a} → now {b}", "진입 {a} → 현재 {b}", "開始 {a} → 現在 {b}", "入场 {a} → 现在 {b}", "entrada {a} → ahora {b}", "vào {a} → hiện {b}", "entry {a} → kini {b}"],
+    "sc.agoNow": ["just now", "방금", "たった今", "刚刚", "ahora mismo", "vừa xong", "baru saja"],
+    "sc.agoM": ["{n}m ago", "{n}분 전", "{n}分前", "{n}分钟前", "hace {n}m", "{n} phút trước", "{n}m lalu"],
+    "sc.agoH": ["{n}h ago", "{n}시간 전", "{n}時間前", "{n}小时前", "hace {n}h", "{n} giờ trước", "{n}j lalu"],
+    "sc.agoD": ["{n}d ago", "{n}일 전", "{n}日前", "{n}天前", "hace {n}d", "{n} ngày trước", "{n}h lalu"],
+    "sc.stamp": ["synced {t}", "{t} 동기화", "{t} 同期", "{t} 同步", "sincronizado {t}", "đồng bộ {t}", "tersinkron {t}"],
+    "sc.auto": ["auto 20s", "자동 20초", "自動20秒", "自动20秒", "auto 20s", "tự động 20 giây", "auto 20 dtk"],
+    "sc.rateNote": ["{wins} of {total} calls read correctly", "{total}건 중 {wins}건 방향 적중", "{total}件中{wins}件が方向一致", "{total}次中{wins}次方向正确", "{wins} de {total} llamadas leídas correctamente", "{wins} trên {total} dự đoán đúng hướng", "{wins} dari {total} panggilan terbaca benar"],
+    "sc.rowScan": ["Scan {sym} in the AI scanner", "AI 스캐너에서 {sym} 스캔", "AIスキャナーで{sym}をスキャン", "在AI扫描器中扫描{sym}", "Escanear {sym} en el escáner AI", "Quét {sym} trong máy quét AI", "Pindai {sym} di pemindai AI"],
+    "hm.loading": ["Reading the DexScreener boost feed…", "DexScreener 부스트 피드를 읽는 중…", "DexScreenerブーストを読み込み中…", "正在读取DexScreener推广…", "Leyendo el feed de boosts de DexScreener…", "Đang đọc feed boost DexScreener…", "Membaca feed boost DexScreener…"],
+    "hm.updated": ["{n} coins · updated {t}", "{n}개 코인 · {t} 갱신", "{n}コイン・{t} 更新", "{n}个币 · {t} 更新", "{n} monedas · actualizado {t}", "{n} coin · cập nhật {t}", "{n} koin · diperbarui {t}"],
+    "hm.fail": ["The boost feed did not answer this browser — rate limit or a blocked API. The last board stays; tap Refresh now to try again.", "부스트 피드가 이 브라우저에 응답하지 않았습니다 — 레이트 리밋이거나 API가 막혔습니다. 마지막 보드를 유지하며, 새로고침을 누르면 다시 시도합니다.", "ブーストフィードがこのブラウザに応答しません — レート制限かAPIブロックです。最後のボードを表示中。更新を押すと再試行します。", "推广数据没有响应——可能是限流或API被拦截。保留上次看板，点“立即刷新”重试。", "El feed de boosts no respondió a este navegador: límite de tasa o API bloqueada. El último tablero se queda; toca Actualizar ahora para reintentar.", "Feed boost không phản hồi trình duyệt này — bị giới hạn hoặc chặn API. Bảng cũ được giữ; bấm Làm mới ngay để thử lại.", "Feed boost tidak merespons browser ini — kena limit atau API diblokir. Papan terakhir tetap ada; ketuk Segarkan sekarang untuk coba lagi."],
+    "hm.empty": ["No boosted Solana coin has a live pair right now. Try Refresh in a minute.", "지금 라이브 페어가 있는 부스트 솔라나 코인이 없습니다. 잠시 후 새로고침해 주세요.", "いまライブペアのあるブーストSolanaコインがありません。少し待って更新してください。", "现在没有带实时交易对的推广Solana币。稍后再刷新试试。", "Ninguna moneda Solana con boost tiene par en vivo ahora. Prueba Actualizar en un minuto.", "Hiện không có coin Solana được boost nào có cặp giao dịch trực tiếp. Thử làm mới sau một phút.", "Tidak ada koin Solana ber-boost dengan pair langsung saat ini. Coba Segarkan sebentar lagi."],
+    "hm.liq": ["Liquidity", "유동성", "流動性", "流动性", "Liquidez", "Thanh khoản", "Likuiditas"],
+    "hm.mc": ["MC", "시총", "時価総額", "市值", "MC", "Vốn hóa", "MC"],
+    "hm.scan": ["Scan ↗", "스캔 ↗", "スキャン ↗", "扫描 ↗", "Escanear ↗", "Quét ↗", "Pindai ↗"],
+    "hm.scanAria": ["Scan {sym} in the AI scanner", "AI 스캐너에서 {sym} 스캔", "AIスキャナーで{sym}をスキャン", "在AI扫描器中扫描{sym}", "Escanear {sym} en el escáner AI", "Quét {sym} trong máy quét AI", "Pindai {sym} di pemindai AI"],
+    "wl.invalid": ["That is not a Solana CA — 32 to 44 base58 characters.", "솔라나 CA가 아닙니다 — base58 32~44자.", "Solana CAではありません — base58の32〜44文字。", "这不是Solana CA——32到44位base58字符。", "Eso no es un CA de Solana: de 32 a 44 caracteres base58.", "Đó không phải CA Solana — 32 đến 44 ký tự base58.", "Itu bukan CA Solana — 32 sampai 44 karakter base58."],
+    "wl.dupe": ["{sym} is already on the list.", "{sym}은 이미 목록에 있습니다.", "{sym}はすでにリストにあります。", "{sym}已在列表中。", "{sym} ya está en la lista.", "{sym} đã có trong danh sách.", "{sym} sudah ada di daftar."],
+    "wl.full": ["The list is full — 8 coins max. Remove one first.", "목록이 가득 찼습니다 — 최대 8개. 하나를 지워주세요.", "リストがいっぱいです — 最大8コイン。先に1つ削除してください。", "列表已满——最多8个。请先删除一个。", "La lista está llena: máximo 8 monedas. Quita una primero.", "Danh sách đã đầy — tối đa 8 coin. Xóa một cái trước.", "Daftar penuh — maksimal 8 koin. Hapus satu dulu."],
+    "wl.added": ["Added {sym}. Saved in this browser.", "{sym} 추가됨. 이 브라우저에 저장됐습니다.", "{sym}を追加。このブラウザに保存しました。", "已添加{sym}，保存在本浏览器。", "{sym} añadida. Guardada en este navegador.", "Đã thêm {sym}. Lưu trong trình duyệt này.", "{sym} ditambahkan. Tersimpan di browser ini."],
+    "wl.removed": ["Removed {sym}.", "{sym} 삭제됨.", "{sym}を削除しました。", "已移除{sym}。", "{sym} eliminada.", "Đã xóa {sym}.", "{sym} dihapus."],
+    "wl.mc": ["Market cap", "시총", "時価総額", "市值", "Market cap", "Vốn hóa", "Market cap"],
+    "wl.vol": ["24h volume", "24h 거래량", "24時間出来高", "24小时成交量", "Volumen 24h", "Khối lượng 24h", "Volume 24j"],
+    "wl.scan": ["Scan ↗", "스캔 ↗", "スキャン ↗", "扫描 ↗", "Escanear ↗", "Quét ↗", "Pindai ↗"],
+    "wl.nopx": ["no live pair yet", "아직 라이브 페어 없음", "ライブペアなし", "暂无实时交易对", "aún sin par en vivo", "chưa có cặp trực tiếp", "belum ada pair langsung"],
+    "wl.feedFail": ["DexScreener did not answer — keeping the last prices.", "DexScreener가 응답하지 않았습니다 — 마지막 가격을 유지합니다.", "DexScreenerが応答しません — 最後の価格を表示中。", "DexScreener没有响应——保留上次价格。", "DexScreener no respondió: se mantienen los últimos precios.", "DexScreener không phản hồi — giữ giá cuối cùng.", "DexScreener tidak merespons — harga terakhir dipertahankan."],
+    "wl.empty": ["Nothing pinned yet. Add $AUTOCAT or any Solana CA above.", "아직 아무것도 없습니다. 위에 $AUTOCAT이나 솔라나 CA를 추가하세요.", "まだ何もありません。上で$AUTOCATかSolana CAを追加してください。", "还没有自选。在上方添加$AUTOCAT或任意Solana CA。", "Nada fijado todavía. Añade $AUTOCAT o cualquier CA de Solana arriba.", "Chưa ghim gì. Thêm $AUTOCAT hoặc bất kỳ CA Solana ở trên.", "Belum ada yang disematkan. Tambahkan $AUTOCAT atau CA Solana mana pun di atas."],
+    "wl.upd": ["updated {t}", "{t} 갱신", "{t} 更新", "{t} 更新", "actualizado {t}", "cập nhật {t}", "diperbarui {t}"],
+    "wl.loading": ["reading DexScreener…", "DexScreener 읽는 중…", "DexScreener読み込み中…", "正在读取DexScreener…", "leyendo DexScreener…", "đang đọc DexScreener…", "membaca DexScreener…"],
+    "wl.remove": ["Remove {sym}", "{sym} 삭제", "{sym}を削除", "移除{sym}", "Quitar {sym}", "Xóa {sym}", "Hapus {sym}"],
+    "wl.price": ["Price", "가격", "価格", "价格", "Precio", "Giá", "Harga"],
+    "wc.loading": ["Reading holders and the tape…", "보유자와 체결을 읽는 중…", "保有者と約定を読み込み中…", "正在读取持有者与成交…", "Leyendo holders y la cinta…", "Đang đọc holder và dòng lệnh…", "Membaca holder dan tape…"],
+    "wc.failed": ["RugCheck did not answer this browser (rate limit or CORS). Nothing is shown rather than a made-up number — tap Refresh now.", "RugCheck가 이 브라우저에 응답하지 않았습니다(레이트 리밋 또는 CORS). 지어낸 숫자 대신 아무것도 표시하지 않습니다 — 새로고침을 눌러주세요.", "RugCheckがこのブラウザに応答しません（レート制限またはCORS）。数字を作らず何も表示しません — 更新を押してください。", "RugCheck没有响应此浏览器（限流或CORS）。不显示任何数字也不编造——请点刷新。", "RugCheck no respondió a este navegador (límite de tasa o CORS). No se muestra nada en lugar de un número inventado: toca Actualizar ahora.", "RugCheck không phản hồi trình duyệt này (giới hạn tần suất hoặc CORS). Không hiển thị gì thay vì bịa số — bấm Làm mới ngay.", "RugCheck tidak merespons browser ini (limit atau CORS). Tidak ada yang ditampilkan daripada angka karangan — ketuk Segarkan sekarang."],
+    "wc.noHolders": ["RugCheck has no holder list for this token yet. A brand-new token can take a minute.", "이 토큰의 보유자 목록이 아직 없습니다. 갓 나온 토큰은 1분쯤 걸릴 수 있습니다.", "このトークンの保有者リストはまだありません。出たばかりなら1分ほどかかります。", "该代币还没有持有者列表。刚上线的代币可能要等一分钟。", "RugCheck aún no tiene lista de holders para este token. Un token recién lanzado puede tardar un minuto.", "RugCheck chưa có danh sách holder cho token này. Token vừa ra có thể mất một phút.", "RugCheck belum punya daftar holder untuk token ini. Token yang baru muncul bisa butuh semenit."],
+    "wc.updated": ["updated {t} · {n} wallets", "{t} 갱신 · 지갑 {n}개", "{t} 更新 · {n}ウォレット", "{t} 更新 · {n} 个钱包", "actualizado {t} · {n} billeteras", "cập nhật {t} · {n} ví", "diperbarui {t} · {n} dompet"],
+    "wc.note": ["Method: holders, labels and insider flags come from RugCheck's public report; trades and liquidity from DexScreener. Clusters are estimated from equal-sized bags and labels — this is not transaction tracing. Pool, burn and vault accounts are excluded from concentration. Not financial advice.", "방식: 보유자·라벨·인사이더 표시는 RugCheck 공개 리포트, 체결과 유동성은 DexScreener에서 옵니다. 클러스터는 동일 크기 물량과 라벨로 추정한 것이며 트랜잭션 추적이 아닙니다. 풀·소각·락커 계정은 집중도에서 제외합니다. 투자 조언이 아닙니다.", "方法：保有者・ラベル・インサイダー表示はRugCheckの公開レポート、約定と流動性はDexScreenerから。クラスターは同サイズの保有量とラベルからの推定で、トランザクション追跡ではありません。プール・バーン・ロッカーは集中度から除外。投資助言ではありません。", "方法：持有者、标签和内部人标记来自RugCheck公开报告，成交与流动性来自DexScreener。集群是按相同规模持仓与标签估算的，不是交易追踪。池子、销毁和金库账户不计入集中度。非投资建议。", "Método: holders, etiquetas y marcas de insider vienen del informe público de RugCheck; operaciones y liquidez de DexScreener. Los clusters se estiman por bolsas de tamaño igual y etiquetas: no es rastreo de transacciones. Pool, burn y vault quedan fuera de la concentración. No es asesoría financiera.", "Cách tính: holder, nhãn và dấu insider lấy từ báo cáo công khai RugCheck; giao dịch và thanh khoản từ DexScreener. Cụm được ước tính từ lượng nắm giữ bằng nhau và nhãn — không phải truy vết giao dịch. Pool, burn và locker không tính vào mức tập trung. Không phải lời khuyên đầu tư.", "Metode: holder, label, dan tanda insider dari laporan publik RugCheck; transaksi dan likuiditas dari DexScreener. Klaster diperkirakan dari jumlah kepemilikan yang sama dan label — bukan pelacakan transaksi. Pool, burn, dan vault tidak dihitung dalam konsentrasi. Bukan nasihat keuangan."],
+    "wc.acc": ["Accumulating", "모으는 중", "買い集め中", "正在吸筹", "Acumulando", "Đang gom", "Akumulasi"],
+    "wc.dist": ["Distributing", "파는 중", "売り抜け中", "正在派发", "Distribuyendo", "Đang xả", "Distribusi"],
+    "wc.bal": ["Balanced", "균형", "均衡", "均衡", "Equilibrado", "Cân bằng", "Seimbang"],
+    "wc.noFlow": ["no trades yet", "아직 체결 없음", "まだ約定なし", "还没有成交", "aún sin operaciones", "chưa có giao dịch", "belum ada transaksi"],
+    "wc.winNote": ["share of trades · {w}", "체결 건수 비율 · {w}", "約定件数の比率 · {w}", "成交笔数占比 · {w}", "proporción de operaciones · {w}", "tỷ lệ số lệnh · {w}", "porsi transaksi · {w}"],
+    "wc.riskLow": ["Low risk read", "리스크 낮음", "リスク低", "风险偏低", "Riesgo bajo", "Rủi ro thấp", "Risiko rendah"],
+    "wc.riskWatch": ["Watch", "주의", "注意", "留意", "Vigilar", "Cần theo dõi", "Waspada"],
+    "wc.riskHigh": ["High risk read", "리스크 높음", "リスク高", "风险偏高", "Riesgo alto", "Rủi ro cao", "Risiko tinggi"],
+    "wc.rConc": ["{p}% sits in the top 10 wallets", "상위 10개 지갑에 {p}%", "上位10ウォレットに{p}%", "前10个钱包占{p}%", "{p}% está en las 10 billeteras top", "{p}% nằm trong 10 ví lớn nhất", "{p}% ada di 10 dompet teratas"],
+    "wc.rInsider": ["{n} insider-flagged wallet(s)", "인사이더 표시 지갑 {n}개", "インサイダー表示ウォレット{n}件", "{n} 个被标记的内部人钱包", "{n} billetera(s) marcadas como insider", "{n} ví bị đánh dấu insider", "{n} dompet bertanda insider"],
+    "wc.rCreator": ["creator still holds {p}%", "개발자가 아직 {p}% 보유", "開発者がまだ{p}%保有", "开发者仍持有{p}%", "el creador aún tiene {p}%", "dev vẫn giữ {p}%", "pembuat masih memegang {p}%"],
+    "wc.rThin": ["liquidity under 2% of market cap", "유동성이 시총의 2% 미만", "流動性が時価総額の2%未満", "流动性低于市值的2%", "liquidez por debajo del 2% del market cap", "thanh khoản dưới 2% vốn hóa", "likuiditas di bawah 2% market cap"],
+    "wc.rDist": ["sellers outnumber buyers", "매도가 매수보다 많음", "売りが買いを上回る", "卖单多于买单", "los vendedores superan a los compradores", "bên bán nhiều hơn bên mua", "penjual lebih banyak dari pembeli"],
+    "wc.roleLp": ["Liquidity pool", "유동성 풀", "流動性プール", "流动性池", "Pool de liquidez", "Pool thanh khoản", "Pool likuiditas"],
+    "wc.roleBurn": ["Burn", "소각", "バーン", "销毁", "Quema", "Đốt", "Bakar"],
+    "wc.roleLocker": ["Locked", "락커", "ロッカー", "锁定", "Bloqueado", "Đã khóa", "Terkunci"],
+    "wc.roleCreator": ["Creator", "개발자", "開発者", "开发者", "Creador", "Dev", "Pembuat"],
+    "wc.roleInsider": ["Insider", "인사이더", "インサイダー", "内部人", "Insider", "Insider", "Insider"],
+    "wc.roleWhale": ["Top whale", "상위 고래", "上位クジラ", "头部巨鲸", "Ballena top", "Cá voi lớn", "Paus teratas"],
+    "wc.roleBundle": ["Bundle (est.)", "번들(추정)", "バンドル（推定）", "捆绑（估算）", "Bundle (est.)", "Bundle (ước tính)", "Bundle (estimasi)"],
+    "wc.member": ["{n} wallets", "지갑 {n}개", "{n}ウォレット", "{n} 个钱包", "{n} billeteras", "{n} ví", "{n} dompet"],
+    "wc.solscan": ["Open on Solscan ↗", "Solscan에서 열기 ↗", "Solscanで開く ↗", "在Solscan打开 ↗", "Abrir en Solscan ↗", "Mở trên Solscan ↗", "Buka di Solscan ↗"],
+    "wc.top10": ["Top 10 holders", "상위 10 지갑", "上位10ウォレット", "前10持有者", "Top 10 holders", "Top 10 holder", "Top 10 holder"],
+    "wc.top20": ["Top 20 holders", "상위 20 지갑", "上位20ウォレット", "前20持有者", "Top 20 holders", "Top 20 holder", "Top 20 holder"],
+    "wc.tileHolders": ["Holder wallets", "보유 지갑", "保有ウォレット", "持有钱包", "Billeteras", "Số ví giữ", "Dompet holder"],
+    "wc.tileLp": ["Pool & locked", "풀·락", "プール・ロック", "池子与锁定", "Pool y bloqueado", "Pool & khóa", "Pool & terkunci"],
+    "wc.buy": ["buy", "매수", "買い", "买", "compra", "mua", "beli"],
+    "wc.sell": ["sell", "매도", "売り", "卖", "venta", "bán", "jual"],
+    "wc.lpExcl": ["pool, burn and vault wallets are excluded", "풀·소각·락커 지갑은 제외", "プール・バーン・ロッカーは除外", "已剔除池子、销毁和金库钱包", "se excluyen pool, burn y vault", "đã loại pool, burn và ví khóa", "pool, burn, dan vault dikecualikan"],
   };
 
   /* ---------- registry: [selector, key, mode] ---------- */
@@ -12661,7 +12816,10 @@ window.AutoCatSurvive = (function () {
   var lang = "en";
   var listeners = [];
 
-  function idxOf(code) { return code === "ko" ? 0 : code === "ja" ? 1 : code === "zh" ? 2 : -1; }
+  function idxOf(code) {
+    return code === "ko" ? 0 : code === "ja" ? 1 : code === "zh" ? 2
+      : code === "es" ? 3 : code === "vi" ? 4 : code === "id" ? 5 : -1;
+  }
 
   function setLabel(el, text) {
     /* swap the element's own text in place, so a leading dot stays leading and
@@ -12745,7 +12903,8 @@ window.AutoCatSurvive = (function () {
 
   function t(key, vars) {
     var v = D[key];
-    var i = lang === "ko" ? 1 : lang === "ja" ? 2 : lang === "zh" ? 3 : 0;
+    var i = lang === "ko" ? 1 : lang === "ja" ? 2 : lang === "zh" ? 3
+      : lang === "es" ? 4 : lang === "vi" ? 5 : lang === "id" ? 6 : 0;
     var out = v ? v[i] : key;
     if (vars) {
       out = out.replace(/\{(\w+)\}/g, function (m, name) {
@@ -13681,6 +13840,1037 @@ window.AutoCatHotCore = (function () {
     openInScanner: openInScanner
   };
 })();
+</script>
+
+<script id="live10-features">
+/* =====================================================================
+   🐋 Live 10 — the whale/smart-money panel and the cluster bubble map
+   ---------------------------------------------------------------------
+   Holders, labels, insider flags and the pool address come from
+   RugCheck's free public report; buys/sells, volume, liquidity and
+   market cap from DexScreener's free token endpoint. The scanner
+   hands this panel the data it already fetched, so a hot-board tap,
+   a pasted CA or a ?ca= link all update it in the same beat.
+   ===================================================================== */
+
+/* >>> whale-core */
+window.AutoCatWhaleCore = (function () {
+  "use strict";
+
+  var B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+  var POOL_TYPES = { AMM: 1, POOL: 1, LP: 1, MARKET: 1, VAULT: 1 };
+  var ROLES = ["lp", "burn", "locker", "creator", "insider", "whale"];
+  var WINDOWS = [
+    { k: "m5", label: "5m" },
+    { k: "h1", label: "1h" },
+    { k: "h24", label: "24h" }
+  ];
+
+  function num(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function clamp(n, lo, hi) { return n < lo ? lo : n > hi ? hi : n; }
+  function short(s, head, tail) {
+    var a = String(s || "");
+    var h = head || 4, t = tail || 4;
+    return a.length > h + t + 1 ? a.slice(0, h) + "…" + a.slice(-t) : a;
+  }
+  function round(n, d) {
+    var p = Math.pow(10, d === undefined ? 2 : d);
+    return Math.round(n * p) / p;
+  }
+
+  /* ---------------- labels that come with the report ---------------- */
+
+  function knownMap(report) {
+    var map = {};
+    var known = report && report.knownAccounts;
+    if (known && typeof known === "object") {
+      Object.keys(known).forEach(function (addr) {
+        var meta = known[addr];
+        if (!meta || typeof meta !== "object") return;
+        map[addr] = { name: String(meta.name || ""), type: String(meta.type || "").toUpperCase() };
+      });
+    }
+    return map;
+  }
+
+  /* Every account a pool can be paid to: the market's own address plus the
+     liquidity vaults and LP mint owner listed in the report's markets. */
+  function poolOwners(report, known) {
+    var set = {};
+    var markets = report && Array.isArray(report.markets) ? report.markets : [];
+    markets.forEach(function (m) {
+      if (!m) return;
+      ["pubkey", "liquidityA", "liquidityB", "lp"].forEach(function (f) {
+        if (m[f] && B58.test(String(m[f]))) set[String(m[f])] = 1;
+      });
+      if (m.owner && B58.test(String(m.owner))) set[String(m.owner)] = 1;
+    });
+    Object.keys(known || {}).forEach(function (addr) {
+      if (POOL_TYPES[known[addr].type]) set[addr] = 1;
+    });
+    return set;
+  }
+
+  function roleOf(h, ctx) {
+    var owner = h.owner || h.account;
+    var meta = ctx.known[owner] || null;
+    if (ctx.pools[owner]) return "lp";
+    if (meta && meta.type === "BURN") return "burn";
+    if (/^BURN/i.test(String(owner))) return "burn";
+    if (meta && meta.type === "LOCKER") return "locker";
+    if (ctx.creator && owner === ctx.creator) return "creator";
+    if (meta && meta.type === "CREATOR") return "creator";
+    if (h.insider) return "insider";
+    return "whale";
+  }
+
+  /* RugCheck's topHolders → a list every panel reads. Nothing is added that
+     the report did not state: pct, amount and the insider flag are as sent. */
+  function holders(report, ca) {
+    var known = knownMap(report);
+    var ctx = {
+      known: known,
+      pools: poolOwners(report, known),
+      creator: report && report.creator ? String(report.creator) : ""
+    };
+    var raw = report && Array.isArray(report.topHolders) ? report.topHolders : [];
+    var out = [];
+    raw.forEach(function (h) {
+      if (!h) return;
+      var account = String(h.address || h.owner || "");
+      if (!B58.test(account)) return;
+      var owner = String(h.owner || h.address || account);
+      var pct = num(h.pct);
+      if (pct === null) {
+        var amount = num(h.uiAmount);
+        var supply = num(report.token && report.token.supply);
+        var dec = num(report.token && report.token.decimals);
+        if (amount !== null && supply > 0) {
+          var human = dec !== null ? supply / Math.pow(10, dec) : supply;
+          pct = human > 0 ? (amount / human) * 100 : null;
+        }
+      }
+      if (pct === null || pct <= 0) return;
+      var item = {
+        account: account,
+        owner: owner,
+        pct: pct,
+        amount: num(h.uiAmount),
+        insider: !!h.insider,
+        tag: h.tag ? String(h.tag) : "",
+        known: (known[owner] && known[owner].name) || ""
+      };
+      item.role = roleOf(item, ctx);
+      out.push(item);
+    });
+    out.sort(function (a, b) { return b.pct - a.pct; });
+    return { list: out, ctx: ctx, ca: String(ca || "") };
+  }
+
+  function sumPct(list) {
+    var s = 0;
+    for (var i = 0; i < (list || []).length; i += 1) s += list[i].pct;
+    return s;
+  }
+
+  /* Concentration of what actually circulates: pools, burn and vault accounts
+     are reported separately instead of inflating "top holders". */
+  function concentration(list) {
+    var circulating = (Array.isArray(list) ? list : []).filter(function (h) {
+      return h.role !== "lp" && h.role !== "burn" && h.role !== "locker";
+    });
+    var lp = 0, burn = 0, locker = 0, creator = 0, insider = 0, insiderCount = 0;
+    (Array.isArray(list) ? list : []).forEach(function (h) {
+      if (h.role === "lp") lp += h.pct;
+      else if (h.role === "burn") burn += h.pct;
+      else if (h.role === "locker") locker += h.pct;
+      if (h.role === "creator") creator += h.pct;
+      if (h.insider) { insider += h.pct; insiderCount += 1; }
+    });
+    return {
+      top10: round(sumPct(circulating.slice(0, 10)), 2),
+      top20: round(sumPct(circulating.slice(0, 20), 0), 2),
+      top1: circulating.length ? round(circulating[0].pct, 2) : 0,
+      count: circulating.length,
+      lpPct: round(lp, 2),
+      burnPct: round(burn, 2),
+      lockerPct: round(locker, 2),
+      creatorPct: round(creator, 2),
+      insiderPct: round(insider, 2),
+      insiderCount: insiderCount,
+      totalPct: round(sumPct(circulating), 2)
+    };
+  }
+
+  /* ---------------- buy vs sell pressure ---------------- */
+
+  function bestPair(pairs, ca) {
+    var best = null;
+    (Array.isArray(pairs) ? pairs : []).forEach(function (p) {
+      if (!p || p.chainId !== "solana") return;
+      var base = p.baseToken && String(p.baseToken.address || "");
+      if (ca && base && base !== String(ca)) return;
+      if (!best) { best = p; return; }
+      var a = num(p.liquidity && p.liquidity.usd) || 0;
+      var b = num(best.liquidity && best.liquidity.usd) || 0;
+      if (a > b) best = p;
+    });
+    return best;
+  }
+
+  /* DexScreener counts trades per side (buys/sells) and volume per window.
+     The share of trades is what this reads — it never claims a dollar split
+     of volume that the free feed does not publish. */
+  function flow(pairs, ca) {
+    var pair = bestPair(pairs, ca);
+    if (!pair) return { pair: null, wins: [], verdict: "none", window: "", pressure: null };
+    var wins = WINDOWS.map(function (w) {
+      var t = pair.txns && pair.txns[w.k] ? pair.txns[w.k] : null;
+      var buys = t ? num(t.buys) || 0 : 0;
+      var sells = t ? num(t.sells) || 0 : 0;
+      var total = buys + sells;
+      return {
+        k: w.k,
+        label: w.label,
+        buys: buys,
+        sells: sells,
+        total: total,
+        share: total > 0 ? round((buys / total) * 100, 1) : null,
+        vol: num(pair.volume && pair.volume[w.k])
+      };
+    });
+    var pick = null;
+    ["h24", "h1", "m5"].forEach(function (k) {
+      if (pick) return;
+      for (var i = 0; i < wins.length; i += 1) if (wins[i].k === k && wins[i].total > 0) { pick = wins[i]; break; }
+    });
+    var pressure = pick ? pick.share : null;
+    var verdict = pressure === null ? "none" : pressure >= 60 ? "acc" : pressure <= 40 ? "dist" : "bal";
+    return {
+      pair: pair,
+      wins: wins,
+      verdict: verdict,
+      window: pick ? pick.k : "",
+      pressure: pressure,
+      liq: num(pair.liquidity && pair.liquidity.usd),
+      mc: num(pair.marketCap) || num(pair.fdv),
+      price: num(pair.priceUsd),
+      chg24: num(pair.priceChange && pair.priceChange.h24),
+      dex: pair.dexId ? String(pair.dexId) : ""
+    };
+  }
+
+  /* ---------------- clusters ---------------- */
+
+  /* Equal-sized bags in the top 20 are the classic pre-split bundle signature.
+     This groups holders whose amounts sit within 4% of each other; it is an
+     estimate from holder sizes and labels, not transaction tracing, and the
+     page says so. */
+  var COHORT_TOL = 0.04;
+  var COHORT_MIN_PCT = 0.4;
+
+  function clusters(list) {
+    var byRole = { lp: [], burn: [], locker: [], creator: [], insider: [], whale: [] };
+    (Array.isArray(list) ? list : []).forEach(function (h) {
+      (byRole[h.role] || byRole.whale).push(h);
+    });
+
+    var nodes = [];
+    function merged(kind, arr) {
+      if (!arr.length) return;
+      arr.sort(function (a, b) { return b.pct - a.pct; });
+      nodes.push({
+        id: kind,
+        kind: kind,
+        pct: round(sumPct(arr), 3),
+        members: arr.slice()
+      });
+    }
+    merged("lp", byRole.lp);
+    merged("burn", byRole.burn);
+    merged("locker", byRole.locker);
+    merged("creator", byRole.creator);
+    merged("insider", byRole.insider);
+
+    var whales = byRole.whale.slice().sort(function (a, b) { return b.pct - a.pct; });
+    var i = 0, group = 0;
+    while (i < whales.length) {
+      var base = whales[i].amount !== null ? whales[i].amount : whales[i].pct;
+      var members = [whales[i]];
+      var j = i + 1;
+      while (j < whales.length && members.length < 6) {
+        var v = whales[j].amount !== null ? whales[j].amount : whales[j].pct;
+        var ref = base > 0 ? base : 1;
+        if (Math.abs(v - base) / ref > COHORT_TOL) break;
+        members.push(whales[j]);
+        j += 1;
+      }
+      var pct = sumPct(members);
+      if (members.length >= 2 && pct >= COHORT_MIN_PCT) {
+        nodes.push({ id: "bundle-" + group, kind: "bundle", pct: round(pct, 3), members: members });
+        group += 1;
+      } else {
+        members.forEach(function (m, idx) {
+          nodes.push({ id: "whale-" + group + "-" + idx, kind: "whale", pct: round(m.pct, 3), members: [m] });
+        });
+      }
+      i = j;
+    }
+
+    nodes.sort(function (a, b) { return b.pct - a.pct; });
+    return nodes;
+  }
+
+  /* ---------------- the bubble map's geometry ---------------- */
+
+  /* Deterministic: the same nodes always land in the same places, so a hover
+     target never moves between paints. Area grows with holdings, and a short
+     relaxation pass keeps bubbles from covering each other. Dust below 0.01%
+     is left off the map (it is still counted in the data). */
+  var DUST_PCT = 0.01;
+
+  function relax(placed, width, height, iters) {
+    var pad = 3;
+    for (var t = 0; t < (iters || 70); t += 1) {
+      for (var i = 0; i < placed.length; i += 1) {
+        for (var j = i + 1; j < placed.length; j += 1) {
+          var a = placed[i], b = placed[j];
+          var dx = b.x - a.x, dy = b.y - a.y;
+          var d = Math.sqrt(dx * dx + dy * dy);
+          var min = a.r + b.r + pad;
+          if (d === 0) { dx = 0.01; dy = 0.01; d = 0.014; }
+          if (d >= min) continue;
+          var push = (min - d) / 2;
+          var ux = dx / d, uy = dy / d;
+          a.x -= ux * push; a.y -= uy * push;
+          b.x += ux * push; b.y += uy * push;
+        }
+      }
+      for (var k = 0; k < placed.length; k += 1) {
+        var p = placed[k];
+        p.x = clamp(p.x, p.r + 2, width - p.r - 2);
+        p.y = clamp(p.y, p.r + 2, height - p.r - 2);
+      }
+    }
+    return placed;
+  }
+
+  function layout(nodes, w, h, opts) {
+    var width = num(w) || 640, height = num(h) || 380;
+    var o = opts || {};
+    var cx = width / 2, cy = height / 2;
+    var all = Array.isArray(nodes) ? nodes : [];
+    var list = all.filter(function (n) { return n.pct >= DUST_PCT; });
+    var maxPct = 0;
+    list.forEach(function (n) { if (n.pct > maxPct) maxPct = n.pct; });
+    if (maxPct <= 0) maxPct = 1;
+    var rMax = Math.min(width, height) * (o.maxRadius || 0.16);
+    var rMin = Math.min(width, height) * 0.035;
+
+    function radiusOf(pct) {
+      var r = Math.sqrt(Math.max(pct, 0) / maxPct) * rMax;
+      return clamp(r, rMin, rMax);
+    }
+
+    var pools = list.filter(function (n) { return n.kind === "lp" || n.kind === "burn" || n.kind === "locker"; });
+    var bodies = list.filter(function (n) { return pools.indexOf(n) < 0; });
+
+    var placed = [];
+    /* Pools on the rim so supply reads as flowing outward into holders. */
+    pools.forEach(function (n, i) {
+      var ang = -Math.PI / 2 + (pools.length === 1 ? 0 : (i / pools.length) * Math.PI * 2);
+      placed.push({
+        node: n,
+        x: cx + Math.cos(ang) * width * 0.33,
+        y: cy + Math.sin(ang) * height * 0.32,
+        r: radiusOf(n.pct)
+      });
+    });
+
+    var rings = [
+      { n: 6, rx: 0.34, ry: 0.33, shift: 0 },
+      { n: 8, rx: 0.21, ry: 0.2, shift: Math.PI / 7 },
+      { n: 8, rx: 0.1, ry: 0.09, shift: Math.PI / 3 }
+    ];
+    var idx = 0;
+    rings.forEach(function (ring) {
+      var take = bodies.slice(idx, idx + ring.n);
+      take.forEach(function (n, i) {
+        var ang = -Math.PI / 2 + ring.shift + (i / Math.max(take.length, 1)) * Math.PI * 2;
+        placed.push({
+          node: n,
+          x: cx + Math.cos(ang) * width * ring.rx,
+          y: cy + Math.sin(ang) * height * ring.ry,
+          r: radiusOf(n.pct) * (ring.n === 6 ? 1 : 0.9)
+        });
+      });
+      idx += take.length;
+    });
+
+    /* Anything past the rings returns in a small orbit instead of vanishing. */
+    bodies.slice(idx).forEach(function (n, i, rest) {
+      var ang = -Math.PI / 2 + (i / Math.max(rest.length, 1)) * Math.PI * 2;
+      placed.push({
+        node: n,
+        x: cx + Math.cos(ang) * width * 0.06,
+        y: cy + Math.sin(ang) * height * 0.06,
+        r: Math.max(radiusOf(n.pct) * 0.6, 6)
+      });
+    });
+
+    relax(placed, width, height, 80);
+    return {
+      cx: cx, cy: cy, w: width, h: height, nodes: placed,
+      plotted: list.length, hidden: all.length - list.length
+    };
+  }
+
+  function hitTest(geo, x, y) {
+    if (!geo || !Array.isArray(geo.nodes)) return null;
+    var best = null;
+    geo.nodes.forEach(function (p) {
+      var dx = x - p.x, dy = y - p.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d <= p.r + 4 && (!best || d - p.r < best.d)) best = { node: p.node, x: p.x, y: p.y, r: p.r, d: d - p.r };
+    });
+    return best;
+  }
+
+  /* ---------------- the risk read ---------------- */
+
+  function risk(d) {
+    var conc = (d && d.conc) || {};
+    var f = (d && d.flow) || {};
+    var reasons = [];
+    var level = 0;
+    if (conc.top10 >= 60) { level = 2; reasons.push("wc.rConc"); }
+    else if (conc.top10 >= 35) { level = Math.max(level, 1); reasons.push("wc.rConc"); }
+    if (conc.insiderCount > 0) { level = 2; reasons.push("wc.rInsider"); }
+    if (conc.creatorPct >= 5) { level = Math.max(level, 1); reasons.push("wc.rCreator"); }
+    var ratio = f.liq !== null && f.mc ? f.liq / f.mc : null;
+    if (ratio !== null && ratio < 0.02) { level = Math.max(level, 1); reasons.push("wc.rThin"); }
+    if (f.verdict === "dist") { level = Math.max(level, 1); reasons.push("wc.rDist"); }
+    return {
+      level: level,
+      key: level === 2 ? "high" : level === 1 ? "watch" : "low",
+      reasons: reasons
+    };
+  }
+
+  function roleKey(role) {
+    return "wc.role" + role.charAt(0).toUpperCase() + role.slice(1);
+  }
+
+  return {
+    B58: B58, ROLES: ROLES, WINDOWS: WINDOWS, COHORT_TOL: COHORT_TOL,
+    num: num, clamp: clamp, short: short, round: round,
+    knownMap: knownMap, poolOwners: poolOwners, roleOf: roleOf, holders: holders,
+    concentration: concentration, bestPair: bestPair, flow: flow,
+    clusters: clusters, layout: layout, hitTest: hitTest, risk: risk, roleKey: roleKey
+  };
+})();
+/* <<< whale-core */
+
+/* =====================================================================
+   🐋 Live 10 — whale & smart-money flow, and the cluster bubble map
+   ---------------------------------------------------------------------
+   One section, two panels, both fed by free public endpoints the page
+   already trusts:
+
+   • RugCheck /v1/tokens/{CA}/report → topHolders (pct, owner, insider),
+     totalHolders, markets (pool address), knownAccounts (pool / creator /
+     locker labels), creator balance.
+   • DexScreener /latest/dex/tokens/{CA} → per-window buys vs sells, volume,
+     liquidity and market cap of the deepest Solana pair.
+
+   Nothing here invents a number: if a feed stays silent the panel says so
+   and leaves a working Refresh. The scanner calls AutoCatWhaleFlow.render() with
+   the data it already fetched, so tapping a coin on the hot board, pasting a
+   CA, or opening ?ca= updates this section in the same beat.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var core = window.AutoCatWhaleCore;
+  var board = document.getElementById("wcBoard");
+  if (!board || !core) return;
+
+  var RC = "https://api.rugcheck.xyz/v1/tokens/";
+  var DEX = "https://api.dexscreener.com/latest/dex/tokens/";
+  var B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+  var COLOR = {
+    lp: "#14F195",
+    burn: "#7C749B",
+    locker: "#7C749B",
+    creator: "#FFB020",
+    insider: "#FF5C7A",
+    bundle: "#9945FF",
+    whale: "#4DA3FF"
+  };
+
+  var el = {
+    src: document.getElementById("wcSrc"),
+    sym: document.getElementById("wcSym"),
+    ca: document.getElementById("wcCa"),
+    retry: document.getElementById("wcRetry"),
+    msg: document.getElementById("wcMsg"),
+    pressure: document.getElementById("wcPressure"),
+    wins: document.getElementById("wcWins"),
+    stats: document.getElementById("wcStats"),
+    winNote: document.getElementById("wcWinNote"),
+    tiles: document.getElementById("wcTiles"),
+    bars: document.getElementById("wcBars"),
+    concNote: document.getElementById("wcConcNote"),
+    stage: board.querySelector(".wc-stage"),
+    canvas: document.getElementById("wcCanvas"),
+    tip: document.getElementById("wcTip"),
+    legend: document.getElementById("wcLegend"),
+    detail: document.getElementById("wcDetail"),
+    note: document.getElementById("wcNote"),
+    stamp: document.getElementById("wcStamp"),
+    risk: document.getElementById("wcRisk"),
+    hint: document.getElementById("wcHint")
+  };
+
+  var S = {
+    ca: "",
+    report: null,
+    dex: null,
+    model: null,   /* { holders, conc, flow, clusters, risk, totalHolders } */
+    geo: null,
+    sel: null,
+    hover: null,
+    busy: false,
+    stampAt: 0,
+    msg: { key: "wc.loading", vars: null, kind: "" },
+    tried: false
+  };
+
+  function t(key, vars) { return window.AutoCatI18n ? window.AutoCatI18n.t(key, vars) : key; }
+  function esc(s) {
+    return String(s === undefined || s === null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function clock(d) {
+    var x = d instanceof Date ? d : new Date();
+    try { return x.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return x.toISOString().slice(11, 16); }
+  }
+  function pctText(v) {
+    var n = core.num(v);
+    if (n === null) return "—";
+    return (n >= 10 ? n.toFixed(1) : n.toFixed(2)) + "%";
+  }
+  function compact(v) {
+    var n = core.num(v);
+    if (n === null) return "—";
+    if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + "B";
+    if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + "M";
+    if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(1) + "K";
+    return n.toFixed(0);
+  }
+
+  function setMsg(key, vars, kind) {
+    S.msg = key ? { key: key, vars: vars || null, kind: kind || "" } : null;
+    paintMsg();
+  }
+  function paintMsg() {
+    if (!el.msg) return;
+    el.msg.textContent = S.msg ? t(S.msg.key, S.msg.vars) : "";
+    el.msg.className = "wc-msg" + (S.msg && S.msg.kind ? " " + S.msg.kind : "");
+  }
+
+  /* ------------------------------ model ------------------------------ */
+
+  function build(ca, report, dex) {
+    var h = core.holders(report, ca);
+    var list = h.list;
+    var conc = core.concentration(list);
+    var flow = core.flow(dex && dex.pairs, ca);
+    var cl = core.clusters(list);
+    var sym = (flow.pair && flow.pair.baseToken && flow.pair.baseToken.symbol)
+      || (report && report.tokenMeta && report.tokenMeta.symbol) || "";
+    var base = sym ? "$" + String(sym).replace(/^\$/, "") : "";
+    return {
+      ca: ca,
+      symbol: base,
+      name: (flow.pair && flow.pair.baseToken ? String(flow.pair.baseToken.name || "") : "")
+        || (report && report.tokenMeta ? String(report.tokenMeta.name || "") : ""),
+      holders: list,
+      conc: conc,
+      flow: flow,
+      clusters: cl,
+      risk: core.risk({ conc: conc, flow: flow }),
+      totalHolders: core.num(report && report.totalHolders),
+      supplyCount: list.length,
+      report: report,
+      at: Date.now()
+    };
+  }
+
+  /* ------------------------------ paint ------------------------------ */
+
+  function paintHead() {
+    var m = S.model;
+    if (el.ca) {
+      el.ca.textContent = S.ca ? core.short(S.ca, 6, 6) : "—";
+      el.ca.setAttribute("title", S.ca || "");
+    }
+    if (el.sym) {
+      var sym = m && m.symbol ? m.symbol : "";
+      el.sym.textContent = sym || "—";
+      el.sym.style.display = sym ? "" : "none";
+    }
+    if (el.stamp) {
+      el.stamp.textContent = S.stampAt
+        ? t("wc.updated", { t: clock(new Date(S.stampAt)), n: (S.model && S.model.holders.length) || 0 })
+        : "—";
+    }
+  }
+
+  function paintFlow() {
+    if (!el.wins) return;
+    var m = S.model;
+    if (!m) { el.wins.innerHTML = ""; if (el.pressure) el.pressure.innerHTML = ""; return; }
+    var f = m.flow;
+    if (!f.pair) {
+      if (el.pressure) el.pressure.innerHTML = '<span class="wc-badge is-dim">' + esc(t("wc.noFlow")) + "</span>";
+      el.wins.innerHTML = "";
+      if (el.winNote) el.winNote.textContent = "";
+      return;
+    }
+    var label = f.verdict === "acc" ? t("wc.acc") : f.verdict === "dist" ? t("wc.dist") : f.verdict === "bal" ? t("wc.bal") : t("wc.noFlow");
+    var cls = f.verdict === "acc" ? "is-up" : f.verdict === "dist" ? "is-down" : "is-dim";
+    if (el.pressure) {
+      el.pressure.innerHTML =
+        '<span class="wc-badge ' + cls + '">' + (f.verdict === "acc" ? "🐋 " : f.verdict === "dist" ? "🩸 " : "⚖️ ") + esc(label) + "</span>" +
+        '<span class="wc-pressure-num">' + (f.pressure === null ? "—" : f.pressure.toFixed(1) + "% " + esc(t("wc.buy"))) + "</span>";
+    }
+    el.wins.innerHTML = f.wins.map(function (w) {
+      var share = w.share === null ? 0 : w.share;
+      var empty = w.total === 0;
+      return '<div class="wc-win">' +
+        '<span class="wc-win-k">' + esc(w.label) + "</span>" +
+        '<span class="wc-win-bar' + (empty ? " is-empty" : "") + '">' +
+          (empty ? "" : '<i class="b" style="width:' + share.toFixed(1) + '%"></i><i class="s" style="width:' + (100 - share).toFixed(1) + '%"></i>') +
+        "</span>" +
+        '<span class="wc-win-n">' + (empty ? "<em>—</em>" : "<b>" + w.buys + "</b>/<em>" + w.sells + "</em>") + "</span>" +
+        '<span class="wc-win-v">' + (w.vol === null ? "—" : "$" + compact(w.vol)) + "</span>" +
+        "</div>";
+    }).join("");
+    if (el.winNote) {
+      el.winNote.textContent = f.window ? t("wc.winNote", { w: f.window === "h24" ? "24h" : f.window === "h1" ? "1h" : "5m" }) : "";
+    }
+    paintStats();
+    paintRisk();
+  }
+
+  function paintStats() {
+    if (!el.stats) return;
+    var f = S.model ? S.model.flow : null;
+    if (!f) { el.stats.innerHTML = ""; return; }
+    var chg = f.chg24;
+    var chgTxt = chg === null ? "—" : (chg >= 0 ? "+" : "−") + Math.abs(chg).toFixed(1) + "%";
+    el.stats.innerHTML = [
+      [t("hm.liq"), f.liq === null ? "—" : "$" + compact(f.liq), ""],
+      [t("hm.mc"), f.mc === null ? "—" : "$" + compact(f.mc), ""],
+      ["24h", chgTxt, chg === null ? "" : chg >= 0 ? "up" : "down"]
+    ].map(function (x) {
+      return '<div class="wc-stat"><span>' + esc(x[0]) + '</span><b class="' + x[2] + '">' + esc(x[1]) + "</b></div>";
+    }).join("");
+  }
+
+  function paintRisk() {
+    if (!el.risk) return;
+    var m = S.model;
+    if (!m) { el.risk.innerHTML = ""; return; }
+    var r = m.risk;
+    var txt = r.key === "high" ? t("wc.riskHigh") : r.key === "watch" ? t("wc.riskWatch") : t("wc.riskLow");
+    var vars = {
+      p: m.conc.top10 === undefined ? "—" : m.conc.top10.toFixed(1),
+      n: m.conc.insiderCount
+    };
+    var reason = "";
+    for (var i = 0; i < r.reasons.length; i += 1) {
+      reason = t(r.reasons[i], vars);
+      if (reason && reason !== r.reasons[i]) break;
+    }
+    el.risk.innerHTML = '<span class="wc-risk-badge is-' + r.key + '">' +
+      (r.key === "high" ? "🔴 " : r.key === "watch" ? "🟠 " : "🟢 ") + esc(txt) + "</span>" +
+      (reason ? '<em class="wc-risk-why">' + esc(reason) + "</em>" : "");
+  }
+
+  function paintConc() {
+    if (!el.tiles) return;
+    var m = S.model;
+    if (!m) { el.tiles.innerHTML = ""; el.bars.innerHTML = ""; return; }
+    var c = m.conc;
+    var tiles = [
+      [t("wc.top10"), pctText(c.top10), "is-key"],
+      [t("wc.top20"), pctText(c.top20), ""],
+      [t("wc.tileHolders"), m.totalHolders === null ? "—" : String(m.totalHolders), ""],
+      [t("wc.tileLp"), pctText(c.lpPct + c.burnPct + c.lockerPct), ""]
+    ];
+    el.tiles.innerHTML = tiles.map(function (x) {
+      return '<div class="wc-tile ' + x[2] + '"><span>' + esc(x[0]) + "</span><b>" + esc(x[1]) + "</b></div>";
+    }).join("");
+
+    var top = m.holders.filter(function (h) { return h.role !== "lp" && h.role !== "burn"; }).slice(0, 8);
+    var max = top.length ? top[0].pct : 1;
+    el.bars.innerHTML = top.map(function (h) {
+      var w = max > 0 ? (h.pct / max) * 100 : 0;
+      var nm = h.known || core.short(h.owner, 4, 4);
+      return '<div class="wc-bar" data-owner="' + esc(h.owner) + '">' +
+        '<span class="wc-bar-dot" style="background:' + (COLOR[h.role] || COLOR.whale) + '"></span>' +
+        '<span class="wc-bar-nm">' + esc(nm) + "</span>" +
+        '<span class="wc-bar-tr"><i style="width:' + w.toFixed(1) + "%;background:" + (COLOR[h.role] || COLOR.whale) + '"></i></span>' +
+        '<span class="wc-bar-p">' + pctText(h.pct) + "</span>" +
+        "</div>";
+    }).join("");
+    if (el.concNote) el.concNote.textContent = t("wc.lpExcl");
+  }
+
+  function paintLegend() {
+    if (!el.legend) return;
+    var m = S.model;
+    if (!m) { el.legend.innerHTML = ""; return; }
+    var kinds = [];
+    m.clusters.forEach(function (n) { if (kinds.indexOf(n.kind) < 0) kinds.push(n.kind); });
+    el.legend.innerHTML = kinds.map(function (k) {
+      return '<span class="wc-lg"><i style="background:' + (COLOR[k] || COLOR.whale) + '"></i>' + esc(t(core.roleKey(k))) + "</span>";
+    }).join("");
+  }
+
+  function paintNote() {
+    if (el.note) el.note.textContent = S.model ? t("wc.note") : "";
+  }
+
+  function paintDetail(node) {
+    if (!el.detail) return;
+    if (!node) { el.detail.innerHTML = ""; return; }
+    var m = S.model;
+    var members = node.members || [];
+    var rows = members.slice(0, 6).map(function (h) {
+      return '<li><a href="https://solscan.io/account/' + esc(h.owner) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(h.known || core.short(h.owner, 6, 6)) + "</a> <b>" + pctText(h.pct) + "</b></li>";
+    }).join("");
+    var roleName = t(core.roleKey(node.kind));
+    el.detail.innerHTML =
+      '<div class="wc-det-top"><span class="wc-badge" style="border-color:' + (COLOR[node.kind] || COLOR.whale) + '">' +
+      esc(roleName) + "</span>" +
+      "<b>" + pctText(node.pct) + "</b>" +
+      (members.length > 1 ? '<em>' + esc(t("wc.member", { n: members.length })) + "</em>" : "") +
+      "</div>" +
+      '<ul class="wc-det-list">' + rows + "</ul>" +
+      '<a class="wc-det-link" href="https://solscan.io/account/' + esc(members.length ? members[0].owner : "") +
+      '" target="_blank" rel="noopener noreferrer">' + esc(t("wc.solscan")) + "</a>";
+  }
+
+  function paintAll() {
+    paintHead(); paintFlow(); paintConc(); paintLegend(); paintNote();
+    paintMsg();
+    draw();
+  }
+
+  /* ------------------------------ canvas ------------------------------ */
+
+  function sizeCanvas() {
+    var cv = el.canvas;
+    if (!cv || !el.stage) return null;
+    var w = Math.max(280, Math.floor(el.stage.clientWidth || 640));
+    var h = Math.round(Math.min(520, Math.max(300, w * 0.58)));
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.floor(w * dpr);
+    cv.height = Math.floor(h * dpr);
+    cv.style.width = w + "px";
+    cv.style.height = h + "px";
+    var ctx = cv.getContext("2d");
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: w, h: h, ctx: ctx, dpr: dpr };
+  }
+
+  function draw() {
+    var s = sizeCanvas();
+    if (!s || !s.ctx) return;
+    var ctx = s.ctx;
+    var m = S.model;
+    ctx.clearRect(0, 0, s.w, s.h);
+
+    if (!m || !m.clusters.length) {
+      S.geo = null;
+      ctx.fillStyle = "#A79FC4";
+      ctx.font = "600 13px ui-sans-serif, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(S.tried ? t("wc.noHolders") : t("wc.loading"), s.w / 2, s.h / 2);
+      return;
+    }
+
+    var geo = core.layout(m.clusters, s.w, s.h);
+    S.geo = geo;
+
+    /* links: every bubble is tied to the token in the middle */
+    ctx.lineWidth = 1;
+    geo.nodes.forEach(function (p) {
+      var strong = p.node.kind === "lp" || p.node.kind === "creator";
+      ctx.strokeStyle = strong ? "rgba(20,241,149,.35)" : "rgba(167,159,196,.18)";
+      ctx.beginPath();
+      ctx.moveTo(geo.cx, geo.cy);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+
+    /* the token itself */
+    var cR = Math.min(30, Math.max(18, Math.min(s.w, s.h) * 0.052));
+    var grd = ctx.createRadialGradient(geo.cx - cR * 0.3, geo.cy - cR * 0.3, 2, geo.cx, geo.cy, cR);
+    grd.addColorStop(0, "rgba(201,168,255,.95)");
+    grd.addColorStop(1, "rgba(153,69,255,.55)");
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(geo.cx, geo.cy, cR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(243,240,255,.7)"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#0b0718";
+    ctx.font = "800 " + Math.round(cR * 0.5) + "px ui-sans-serif, system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(shortSym(m.symbol), geo.cx, geo.cy);
+
+    /* bubbles */
+    geo.nodes.forEach(function (p) {
+      var col = COLOR[p.node.kind] || COLOR.whale;
+      var isSel = S.sel && S.sel.id === p.node.id;
+      var isHov = S.hover && S.hover.id === p.node.id;
+      var alpha = isHov || isSel ? 0.92 : 0.62;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = hexA(col, alpha);
+      ctx.fill();
+      ctx.lineWidth = isSel ? 2.5 : isHov ? 2 : 1;
+      ctx.strokeStyle = isSel || isHov ? "#F3F0FF" : hexA(col, 0.9);
+      ctx.stroke();
+
+      /* a cluster shows its members as moons so the grouping is visible */
+      if (p.node.members.length > 1) {
+        var mo = Math.max(2.5, p.r * 0.16);
+        p.node.members.slice(0, 6).forEach(function (mm, i, arr) {
+          var a = -Math.PI / 2 + (i / arr.length) * Math.PI * 2;
+          var mx = p.x + Math.cos(a) * (p.r + mo + 1);
+          var my = p.y + Math.sin(a) * (p.r + mo + 1);
+          ctx.beginPath(); ctx.arc(mx, my, mo, 0, Math.PI * 2);
+          ctx.fillStyle = hexA(col, 0.85); ctx.fill();
+        });
+      }
+
+      if (p.r >= 24) {
+        ctx.fillStyle = "rgba(6,4,15,.86)";
+        ctx.font = "800 " + clampFont(p.r) + "px ui-sans-serif, system-ui, sans-serif";
+        ctx.fillText(pctText(p.node.pct), p.x, p.y);
+      }
+      /* a label that would land on the token in the middle is skipped */
+      var awayFromCentre = Math.sqrt(Math.pow(p.x - geo.cx, 2) + Math.pow(p.y - geo.cy, 2)) > cR + p.r + 10;
+      if (p.r >= 16 && awayFromCentre) {
+        var label = p.node.members.length === 1 ? core.short(p.node.members[0].owner, 4, 4) : t(core.roleKey(p.node.kind));
+        ctx.fillStyle = "#A79FC4";
+        ctx.font = "600 10px ui-monospace, Menlo, monospace";
+        /* the label sits on the side facing away from the token */
+        ctx.fillText(label, p.x, p.y < geo.cy ? p.y - p.r - 6 : p.y + p.r + 11);
+      }
+    });
+  }
+
+  function clampFont(r) { return Math.max(9, Math.min(12, Math.round(r * 0.32))); }
+  function shortSym(s) { return String(s || "?").replace(/^\$/, "").slice(0, 5); }
+  function hexA(hex, a) {
+    var h = hex.replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+
+  /* ------------------------------ pointer ------------------------------ */
+
+  function stagePoint(e) {
+    var cv = el.canvas;
+    var r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function nodeAt(e) {
+    if (!S.geo) return null;
+    var p = stagePoint(e);
+    var hit = core.hitTest(S.geo, p.x, p.y);
+    return hit ? hit.node : null;
+  }
+  function showTip(node, x, y) {
+    if (!el.tip) return;
+    if (!node) { el.tip.hidden = true; return; }
+    var who = node.members.length === 1 ? node.members[0].owner : t("wc.member", { n: node.members.length });
+    el.tip.innerHTML = '<b>' + esc(t(core.roleKey(node.kind))) + "</b>" +
+      '<span class="wc-tip-p">' + pctText(node.pct) + "</span>" +
+      '<code>' + esc(core.short(who, 8, 8)) + "</code>";
+    el.tip.hidden = false;
+    var tw = el.tip.offsetWidth || 160;
+    var stageW = el.stage ? el.stage.clientWidth : 300;
+    var left = Math.min(Math.max(6, x + 14), stageW - tw - 6);
+    el.tip.style.left = left + "px";
+    el.tip.style.top = Math.max(6, y - 10) + "px";
+  }
+
+  if (el.canvas) {
+    el.canvas.addEventListener("mousemove", function (e) {
+      var n = nodeAt(e);
+      S.hover = n || null;
+      if (n) {
+        var p = stagePoint(e);
+        showTip(n, p.x, p.y);
+        el.canvas.style.cursor = "pointer";
+      } else {
+        showTip(null);
+        el.canvas.style.cursor = "default";
+      }
+      draw();
+    });
+    el.canvas.addEventListener("mouseleave", function () { S.hover = null; showTip(null); draw(); });
+    el.canvas.addEventListener("click", function (e) {
+      var hit = nodeAt(e);
+      if (!hit) return;
+      S.sel = hit;
+      paintDetail(hit);
+      draw();
+    });
+    /* touch: the first tap selects and opens the card, exactly like a click */
+    el.canvas.addEventListener("touchstart", function (e) {
+      if (!e.touches || !e.touches.length) return;
+      var touch = e.touches[0];
+      var fake = { clientX: touch.clientX, clientY: touch.clientY };
+      if (!S.geo) return;
+      var p = { x: fake.clientX - el.canvas.getBoundingClientRect().left, y: fake.clientY - el.canvas.getBoundingClientRect().top };
+      var hit = core.hitTest(S.geo, p.x, p.y);
+      if (!hit) return;
+      e.preventDefault();
+      S.sel = hit.node;
+      S.hover = null;
+      showTip(null);
+      paintDetail(hit.node);
+      draw();
+    }, { passive: false });
+  }
+
+  if (el.bars) {
+    el.bars.addEventListener("click", function (e) {
+      var row = e.target && e.target.closest ? e.target.closest("[data-owner]") : null;
+      if (!row || !S.model) return;
+      var owner = row.getAttribute("data-owner");
+      var found = null;
+      S.model.clusters.forEach(function (n) {
+        if (found) return;
+        n.members.forEach(function (h) { if (h.owner === owner) found = n; });
+      });
+      if (found) { S.sel = found; paintDetail(found); draw(); }
+    });
+  }
+
+  /* ------------------------------ data ------------------------------ */
+
+  function fetchJson(url, ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms || 12000) : 0;
+    var opts = { headers: { accept: "application/json" }, cache: "no-store" };
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(url, opts).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).finally(function () { if (timer) clearTimeout(timer); });
+  }
+
+  /* Called by the scanner with data it already has: no second RugCheck call. */
+  function render(ca, report, dex) {
+    if (!ca || !B58.test(String(ca))) return;
+    S.ca = String(ca);
+    S.report = report || null;
+    S.dex = dex || null;
+    S.tried = true;
+    S.sel = null;
+    S.hover = null;
+    if (el.detail) el.detail.innerHTML = "";
+    if (!report && !(dex && dex.pairs)) {
+      S.model = null;
+      setMsg("wc.failed", null, "err");
+      paintHead(); if (el.wins) el.wins.innerHTML = ""; if (el.tiles) el.tiles.innerHTML = "";
+      if (el.legend) el.legend.innerHTML = ""; if (el.detail) el.detail.innerHTML = "";
+      draw();
+      return;
+    }
+    if (!report || !report.topHolders || !report.topHolders.length) {
+      S.model = build(S.ca, report, dex);
+      setMsg("wc.noHolders", null, "");
+    } else {
+      S.model = build(S.ca, report, dex);
+      setMsg(null);
+    }
+    S.stampAt = Date.now();
+    paintAll();
+  }
+
+  async function load(ca, force) {
+    var target = String(ca || S.ca || "");
+    if (!B58.test(target)) return;
+    if (S.busy) return;
+    if (!force && S.stampAt && Date.now() - S.stampAt < 30000 && S.ca === target) return;
+    S.busy = true;
+    S.ca = target;
+    S.tried = true;
+    if (el.retry) el.retry.disabled = true;
+    if (!S.model) setMsg("wc.loading", null, "");
+    if (el.ca) { el.ca.textContent = core.short(target, 6, 6); el.ca.setAttribute("title", target); }
+    var jobs = await Promise.allSettled([
+      fetchJson(RC + target + "/report", 14000),
+      fetchJson(DEX + target, 12000)
+    ]);
+    S.busy = false;
+    if (el.retry) el.retry.disabled = false;
+    var report = jobs[0].status === "fulfilled" ? jobs[0].value : null;
+    var dex = jobs[1].status === "fulfilled" ? jobs[1].value : null;
+    render(target, report, dex);
+  }
+
+  if (el.retry) el.retry.addEventListener("click", function () { load(S.ca, true); });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden || !S.stampAt) return;
+    if (Date.now() - S.stampAt > 240000) load(S.ca, true);
+  });
+
+  var resizeTimer = 0;
+  window.addEventListener("resize", function () {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { draw(); }, 180);
+  });
+
+  if (window.AutoCatI18n && typeof window.AutoCatI18n.onChange === "function") {
+    window.AutoCatI18n.onChange(function () { paintAll(); });
+  }
+
+  /* First paint mirrors the scanner's default so the panel is never empty:
+     the scanner's own first scan calls render() a moment later anyway. */
+  paintMsg();
+  paintHead();
+  paintNote();
+  draw();
+
+  window.AutoCatWhaleFlow = {
+    load: function (ca) { return load(ca, true); },
+    render: render,
+    state: function () { return S; },
+    draw: draw,
+    model: function () { return S.model; },
+    geo: function () { return S.geo; }
+  };
+})();
+
 </script>
 
 </body>

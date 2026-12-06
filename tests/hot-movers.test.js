@@ -141,15 +141,15 @@ while ((m = re.exec(section))) keys.push(m[1]);
 ok("the hot board exposes its copy through data-i18n-key", keys.length >= 6, keys.length);
 keys.forEach(function (k) {
   var v = L && L[k];
-  ok("L." + k + " has ko/ja/zh", !!v && v.length === 3 && v.every(function (s) { return typeof s === "string" && s.length > 0; }));
+  ok("L." + k + " has all six translations", !!v && v.length === 6 && v.every(function (s) { return typeof s === "string" && s.length > 0; }));
 });
 
 ["hm.loading", "hm.updated", "hm.fail", "hm.empty", "hm.liq", "hm.mc", "hm.scan", "hm.scanAria"].forEach(function (k) {
   var v = D && D[k];
-  ok("D." + k + " has en/ko/ja/zh", !!v && v.length === 4 && v.every(function (s) { return typeof s === "string" && s.length > 0; }));
+  ok("D." + k + " has all seven translations", !!v && v.length === 7 && v.every(function (s) { return typeof s === "string" && s.length > 0; }));
 });
-ok("the arena share button is translated too", !!(L && L["ar.card"] && L["ar.card"].length === 3));
-ok("the scan share button is translated too", !!(L && L["card.shareX"] && L["card.shareX"].length === 3));
+ok("the arena share button is translated too", !!(L && L["ar.card"] && L["ar.card"].length === 6));
+ok("the scan share button is translated too", !!(L && L["card.shareX"] && L["card.shareX"].length === 6));
 
 if (failures) {
   console.error("\n" + failures + " hot-movers check" + (failures === 1 ? "" : "s") + " failed.");
