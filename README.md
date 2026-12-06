@@ -1,6 +1,6 @@
 # AutoCat ($AUTOCAT) — Free Solana AI Terminal
 
-**31+ free tools for reading Solana on-chain data in your browser: whale flow, a holder cluster bubble map, an early sniper & dev exit tracker, a wallet win-rate X-Ray, a live whale & price alert radar, a strategy backtester, a 3-second rug check, 1v1 token battles and a $10K paper-trading arena.**
+**36+ free tools for reading Solana on-chain data in your browser: whale flow, a holder cluster bubble map, an early sniper & dev exit tracker, a wallet win-rate X-Ray, a live whale & price alert radar, a strategy backtester, a 3-second rug check, 1v1 token battles and a $10K paper-trading arena.**
 
 No paywall. No sign-up. No wallet connection. Every number comes from free public APIs and is read client-side.
 
@@ -8,7 +8,7 @@ No paywall. No sign-up. No wallet connection. Every number comes from free publi
 
 [![Live](https://img.shields.io/badge/live-autocatsol.com-14F195?style=flat-square)](https://autocatsol.com/)
 [![Chain](https://img.shields.io/badge/chain-Solana-9945FF?style=flat-square)](https://solscan.io/token/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump)
-[![Tools](https://img.shields.io/badge/tools-31%2B%20free-5AC8FA?style=flat-square)](https://autocatsol.com/#tools)
+[![Tools](https://img.shields.io/badge/tools-36%2B%20free-5AC8FA?style=flat-square)](https://autocatsol.com/#tools)
 [![Languages](https://img.shields.io/badge/languages-7-FFD66E?style=flat-square)](https://autocatsol.com/)
 [![License](https://img.shields.io/badge/data-public%20APIs-7C749B?style=flat-square)](https://autocatsol.com/privacy.html)
 
@@ -45,6 +45,11 @@ AutoCat is a single static page (plus a Telegram bot) that turns public Solana d
 | 💧 **Slippage & Price Impact Simulator** | Constant-product impact from the real pool liquidity, the slippage to sign and how many slices a big order needs |
 | 📊 **Five-Token Risk Matrix** | 1h / 6h / 24h moves, volume-to-liquidity ratios and cap share side by side, with a concentration score and a direction-agreement grid |
 | 🤖 **AI Trade Journal** | Log closed trades or import a wallet X-Ray: win rate, win/loss ratio, best and worst, and a review that names overtrading and missed stops |
+| 🕵️ **Bundler & Fresh-Wallet Forensics** | The launch pool read transaction by transaction: same/consecutive-slot buy clusters, fresh-wallet share, a shared funder and a 0–100 bundle risk |
+| 🔓 **Token Authority & LP Lock Deep Audit** | Mint/freeze authority, mutable metadata, transfer fee, permanent delegate and hook from the mint itself, plus LP lock, top-10 concentration and the creator bag — a 0–100 safety score |
+| ⚡ **MEV / Sandwich Scanner** | Pool depth against turnover, average fill and short volatility — a Low/Med/High exposure score and the slippage a front-run would try to take |
+| 🌊 **Multi-DEX Liquidity & Arbitrage Radar** | Every Solana pool for one mint with price, liquidity, 24h volume, the gap against the cheapest pool and the best buy → sell route after fees |
+| 🧮 **Whale Exit & Break-Even Simulator** | Real top holders against real pool reserves under x·y=k: each holder's sell impact, the top-five exit, and the price your own buy must reach to break even |
 | ⚔️ **1:1 Token Battle** | Two CAs, five axes, one winner |
 | 🎮 **$10K Paper Arena** | Virtual USDC, live BTC / SOL / $AUTOCAT prices, a leaderboard, zero risk |
 | 🤖 **Telegram bot** | The same reads in chat: `/check`, `/signal`, `/wallet`, `/whale`, `/graduating` and more |
