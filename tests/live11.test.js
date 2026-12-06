@@ -248,7 +248,8 @@ ok("the new panels are in the quick jump row", html.indexOf('href="#devExitPanel
 ok("the Google tag is untouched", html.indexOf("AW-1861737372") !== -1);
 var footStart = html.indexOf('<div class="foot-badges"');
 var foot = html.slice(footStart, html.indexOf("</div>", footStart));
-check("the footer still keeps its eight directory badges", (foot.match(/<a /g) || []).length, 8);
+/* Dang.ai turned the free listing down, so its badge left the footer: 8 -> 7. */
+check("the footer still keeps its seven directory badges", (foot.match(/<a /g) || []).length, 7);
 
 /* ---- i18n: every new key in all seven languages ---- */
 var L = readDict("L");

@@ -383,7 +383,8 @@ arKeys.forEach(function (k) {
 ok("the Google tag is untouched", html.indexOf("AW-1861737372") !== -1);
 var footStart = html.indexOf('<div class="foot-badges"');
 var foot = html.slice(footStart, html.indexOf("</div>", footStart));
-check("the footer keeps its eight directory badges", (foot.match(/<a /g) || []).length, 8);
+/* Dang.ai turned the free listing down, so its badge left the footer: 8 -> 7. */
+check("the footer keeps its seven directory badges", (foot.match(/<a /g) || []).length, 7);
 ok("the build stamp is live11a", html.indexOf('content="2026-12-06-live11a"') !== -1);
 
 if (failures) {
