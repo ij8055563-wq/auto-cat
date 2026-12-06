@@ -7,7 +7,7 @@
 <meta name="description" content="Free Solana AI scanner and crypto paper trading simulator. 24 free tools: a 3-second free Solana rugcheck, an AI up/down direction signal, whale and holder tracking, smart reads, new-pool scans, a $10,000 paper trading arena, Fear &amp; Greed, flex cards and X raid lines. No paywall, no wallet, no sign-up.">
 <meta name="keywords" content="free solana rugcheck, solana rug check, solana ai scanner, crypto paper trading simulator, free paper trading game, solana token scanner, autocat, $AUTOCAT, solana whale tracker, solana new tokens">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-05-live8">
+<meta name="autocat-build" content="2026-12-06-live8b">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AutoCat ($AUTOCAT) — 24 Free Solana AI Tools &amp; Paper Trading Arena">
 <meta property="og:description" content="24 free Solana AI tools in Telegram — rugcheck, AI direction signal, whale radar, meta brief, hidden-rent finder, call scoreboard — plus a $10,000 paper trading arena in the browser. Fair launch, 0% team, every dev move on-chain.">
@@ -3679,7 +3679,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-05-live8";
+  var BUILD = "2026-12-06-live8b";
   var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
 
   /* ---------------- 1. the live refresh registry ---------------- */
@@ -3701,16 +3701,45 @@
   window.AutoCatLive = { add: add, run: run, tick: run, hooks: hooks, build: BUILD };
   window.AutoCatBuild = BUILD;
 
-  /* ---------------- 2. header dropdowns ---------------- */
+  /* ---------------- 2. header dropdowns ----------------
+     Hover opens a panel; when the pointer leaves the button (or the panel) the
+     menu waits HOVER_GRACE_MS before folding, so crossing the 8 px gap on the
+     way down — or slipping off for a moment — never loses it. A click pins a
+     panel open: it stays while the pointer goes anywhere, until the same
+     button is clicked again, a tool inside is picked, the page is tapped
+     outside, or Escape is pressed. Hovering another category still swaps at
+     once, because the pinned/hovered state belongs to one menu at a time. */
+  var HOVER_GRACE_MS = 1700;
+  function clearGrace(dd) {
+    if (!dd || !dd.__ddGrace) return;
+    clearTimeout(dd.__ddGrace);
+    dd.__ddGrace = 0;
+  }
+  function graceClose(dd) {
+    clearGrace(dd);
+    dd.__ddGrace = setTimeout(function () {
+      dd.__ddGrace = 0;
+      if (dd.getAttribute("data-pin") === "1") return;
+      setOpen(dd, false);
+    }, HOVER_GRACE_MS);
+  }
   function setOpen(dd, open) {
     if (!dd) return;
+    if (!open) clearGrace(dd);
     dd.classList.toggle("is-open", !!open);
     var btn = dd.querySelector(".nav-dd-btn");
     if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
+  function setPin(dd, v) { if (dd) dd.setAttribute("data-pin", v ? "1" : ""); }
+  /* Fold every menu but `except`, and drop their pins, so a pinned menu never
+     comes back as "pinned but closed" after Escape or an outside tap. */
   function closeAll(except) {
-    var dds = document.querySelectorAll(".nav-dd.is-open");
-    for (var i = 0; i < dds.length; i += 1) if (dds[i] !== except) setOpen(dds[i], false);
+    var all = document.querySelectorAll(".nav-dd");
+    for (var i = 0; i < all.length; i += 1) {
+      if (all[i] === except) continue;
+      setOpen(all[i], false);
+      setPin(all[i], false);
+    }
   }
   var dds = document.querySelectorAll(".nav-dd");
   for (var d = 0; d < dds.length; d += 1) (function (dd) {
@@ -3718,7 +3747,7 @@
     if (!btn) return;
     /* pin = opened by a click. Hover opens without pinning, so the first click
        on a hovered menu pins it instead of slamming it shut. */
-    function pin(v) { dd.setAttribute("data-pin", v ? "1" : ""); }
+    function pin(v) { setPin(dd, v); }
     function isPinned() { return dd.getAttribute("data-pin") === "1"; }
     btn.addEventListener("click", function (e) {
       e.preventDefault();
@@ -3734,20 +3763,20 @@
       dd.classList.remove("js-closed");
     });
     dd.addEventListener("mouseenter", function () {
+      clearGrace(dd);
       if (dd.classList.contains("js-closed")) return;
       closeAll(dd);
       setOpen(dd, true);
     });
     dd.addEventListener("mouseleave", function () {
-      if (isPinned()) return;
-      setOpen(dd, false);
       dd.classList.remove("js-closed");
+      if (isPinned()) return;
+      graceClose(dd);
     });
     dd.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
       setOpen(dd, false);
       pin(false);
-      dd.classList.add("js-closed");
       btn.focus();
     });
   })(dds[d]);
@@ -3758,7 +3787,7 @@
       while (dd && dd !== document.body && !(dd.classList && dd.classList.contains("nav-dd"))) dd = dd.parentNode;
       if (!dd || dd === document.body) return;
       setOpen(dd, false);
-      dd.setAttribute("data-pin", "");
+      setPin(dd, false);
       dd.classList.add("js-closed");
     });
   })(panelLinks[p]);
@@ -3766,8 +3795,6 @@
   document.addEventListener("click", function (e) {
     if (e.target && e.target.closest && e.target.closest(".nav-dd")) return;
     closeAll(null);
-    var pinned = document.querySelectorAll(".nav-dd[data-pin='1']");
-    for (var i = 0; i < pinned.length; i += 1) pinned[i].setAttribute("data-pin", "");
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeAll(null);
