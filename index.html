@@ -14344,6 +14344,7 @@ window.AutoCatSurvive = (function () {
     "cb.none": ["No holder outside the pools was returned for this mint.", "풀이 아닌 홀더를 찾지 못했습니다.", "プール以外の保有者が見つかりません。", "没有找到非池子的持有人。", "No se devolvió ningún tenedor que no sea pool.", "Không có holder nào ngoài pool.", "Tidak ada holder non-pool."],
     "cb.noPrice": ["DexScreener did not return a live price for this mint.", "이 민트의 실시간 가격이 없습니다.", "このミントの実勢価格がありません。", "这枚币没有实时价格。", "DexScreener no devolvió precio en vivo.", "DexScreener không có giá trực tiếp.", "DexScreener tidak memberi harga langsung."],
     "cb.nNoSwaps": ["The wallet histories in the read window held no swap of this mint — older buys are outside it.", "읽은 구간에 이 토큰 스왑이 없습니다 — 오래된 매수는 구간 밖입니다.", "読めた範囲にこのミントのスワップがありません — 古い買いは範囲外です。", "读取窗口里没有这枚币的兑换——更早的买入在窗口之外。", "Las historias leídas no tenían swaps de este mint; las compras antiguas quedan fuera.", "Lịch sử đọc được không có swap token này — lệnh mua cũ nằm ngoài cửa sổ.", "Riwayat yang terbaca tidak memuat swap mint ini — pembelian lama di luar jendela."],
+    "cb.nSummaryNo": ["{n} of {a} wallets read · no complete cost basis in the window", "{a}곳 중 {n}곳 스왑 확인 · 구간 안에 완전한 평단 없음", "{a}件中{n}件のスワップを確認・範囲内に完全な取得単価なし", "{a} 个钱包中读取 {n} 个 · 窗口内没有完整成本", "{n} de {a} carteras leídas · sin costo completo en la ventana", "Đọc {n}/{a} ví · không có giá vốn đầy đủ trong cửa sổ", "{n} dari {a} wallet terbaca · tanpa harga pokok lengkap di jendela"],
     "cb.nSummary": ["{n} of {a} wallets tracked · {v} in open and realized P&L", "{a}곳 중 {n}곳 추적 · 평가·실현 손익 {v}", "{a}件中{n}件を追跡・含み益と実現益{v}", "{a} 个钱包中追踪 {n} 个 · 浮盈与已实现 {v}", "{n} de {a} carteras seguidas · {v} entre abierto y realizado", "Theo dõi {n}/{a} ví · {v} lãi/lỗ mở và đã thực hiện", "{n} dari {a} wallet dilacak · {v} P&L terbuka dan realisasi"],
     "cb.nCoverage": ["Coverage {v}% — the rest had no readable swap.", "커버리지 {v}% — 나머지는 읽을 스왑이 없습니다.", "カバレッジ{v}% — 残りは読めるスワップなし。", "覆盖率 {v}%——其余没有可读的兑换。", "Cobertura {v}%: el resto no tenía swaps legibles.", "Độ phủ {v}% — phần còn lại không có swap đọc được.", "Cakupan {v}% — sisanya tanpa swap terbaca."],
     "cb.nWindow": ["Only each wallet's most recent swaps are read; a cost basis older than that window is marked partial.", "각 지갑의 최근 스왑만 읽습니다. 그 구간보다 오래된 평단은 '일부'로 표시합니다.", "各ウォレットの直近スワップのみ読めます。それより古い取得単価は「一部」です。", "只读取各钱包最近的兑换；早于该窗口的成本标为“部分”。", "Solo se leen los swaps más recientes; un costo anterior a esa ventana se marca parcial.", "Chỉ đọc swap gần nhất của mỗi ví; giá vốn cũ hơn cửa sổ bị đánh dấu một phần.", "Hanya swap terbaru tiap wallet yang dibaca; harga pokok lebih tua ditandai sebagian."],
@@ -21489,7 +21490,8 @@ window.AutoCatRugRadar = (function () {
     var notes = [];
     if (m.tracked === 0) notes.push(t("cb.nNoSwaps"));
     else {
-      notes.push(t("cb.nSummary", { n: m.tracked, a: m.held, v: usd(m.totalPnlUsd) }));
+      if (m.totalPnlUsd === null) notes.push(t("cb.nSummaryNo", { n: m.tracked, a: m.held }));
+      else notes.push(t("cb.nSummary", { n: m.tracked, a: m.held, v: usd(m.totalPnlUsd) }));
       if (m.coverage < 100) notes.push(t("cb.nCoverage", { v: m.coverage }));
       notes.push(t("cb.nWindow"));
     }
@@ -21703,10 +21705,13 @@ window.AutoCatRugRadar = (function () {
       freezeAuth: rug ? !!(rug.freezeAuthority || (rug.token && rug.token.freezeAuthority)) : null,
       creatorPct: rug ? creatorPctOf(rug) : null,
       lpLocked: rug ? lpLockedOf(rug) : null,
-      top10: rug ? F.breakdown({
-        supply: supplyOf(rug), creatorPct: creatorPctOf(rug), creator: rug.creator,
-        topHolders: rug.topHolders, markets: rug.markets, knownAccounts: rug.knownAccounts
-      }).top10 : null,
+      top10: rug ? (function () {
+        var bed = F.breakdown({
+          supply: supplyOf(rug), creatorPct: creatorPctOf(rug), creator: rug.creator,
+          topHolders: rug.topHolders, markets: rug.markets, knownAccounts: rug.knownAccounts
+        });
+        return bed.ok ? bed.top10 : null;
+      })() : null,
       holders: rug ? num(rug.totalHolders) : null
     });
     if (!model.ok) { setMsg(rrMsg, model.error, true); return; }
