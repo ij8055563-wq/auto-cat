@@ -1,0 +1,620 @@
+#!/usr/bin/env node
+/* =====================================================================
+   Builds the /scan/ SEO cluster.
+
+     node tools/build-scan-pages.js            # write pages, hub, sitemap
+     node tools/build-scan-pages.js --check    # validate only, no writes
+
+   What it writes:
+     scan/<slug>.html      one page per token that has editorial data
+     scan/index.html       the hub, with a card for every token
+     sitemap.xml           one <url> per scan page
+     index.html            the .foot-scans rows (all tokens, two rows)
+     guides.html           the "Popular Solana token scans" table of contents
+
+   Every page in the cluster gets the same related-scan block (all other
+   tokens, grouped), so the 10 pre-existing pages are re-linked too — their
+   articles and meta tags are left exactly as they are.
+
+   The token list and all editorial copy live in scan-tokens.data.js and
+   scan-tokens.batch2.js. Mints there were verified against DexScreener
+   /latest/dex/tokens/<mint> and RugCheck /v1/tokens/<mint>/report.
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const SCAN = path.join(ROOT, "scan");
+const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
+
+const { ORIGINAL, ADDED, CATS } = require("./scan-tokens.data.js");
+const { ADDED2 } = require("./scan-tokens.batch2.js");
+
+const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
+const NEW = ADDED.concat(ADDED2);
+const ALL = ORIGINAL.concat(NEW);
+const TODAY = "2026-12-07";
+const BUILD = "2026-12-07-scan71a";
+
+const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+let problems = 0;
+function bad(msg) { problems++; console.log("  FAIL " + msg); }
+
+/* ---------------- validation ---------------- */
+const seenSlug = {}, seenMint = {}, seenTitle = {}, seenDesc = {};
+ALL.forEach(t => {
+  if (!BASE58.test(t.mint)) bad(t.slug + ": mint is not base58: " + t.mint);
+  if (seenSlug[t.slug]) bad("duplicate slug " + t.slug);
+  if (seenMint[t.mint]) bad("duplicate mint " + t.mint + " (" + t.slug + " / " + seenMint[t.mint] + ")");
+  seenSlug[t.slug] = 1; seenMint[t.mint] = t.slug;
+  const title = titleFor(t);
+  if (title.length < 40 || title.length > 75) bad(t.slug + ": title length " + title.length);
+  if (seenTitle[title]) bad("duplicate title " + title);
+  seenTitle[title] = 1;
+  const desc = descFor(t);
+  if (desc.length < 70 || desc.length > 200) bad(t.slug + ": description length " + desc.length);
+  if (seenDesc[desc]) bad("duplicate description for " + t.slug);
+  seenDesc[desc] = 1;
+  if (!CATS_ALL.some(c => c[0] === t.cat)) bad(t.slug + ": unknown category " + t.cat);
+  if (t.cat !== "meme" || NEW.indexOf(t) === -1) return;
+});
+NEW.forEach(t => {
+  ["blurb", "lede", "riskNote"].forEach(k => { if (!t[k]) bad(t.slug + ": missing " + k); });
+  if (!t.about || t.about.length !== 2) bad(t.slug + ": needs two about paragraphs");
+  if (!t.watch || t.watch.length !== 4) bad(t.slug + ": needs four watch bullets");
+  if (!t.q3 || t.q3.length !== 2) bad(t.slug + ": needs the token-specific FAQ");
+});
+if (problems) { console.log("\n" + problems + " problem(s); nothing written."); process.exit(1); }
+console.log("data ok: " + ALL.length + " tokens (" + NEW.length + " new)");
+
+/* ---------------- helpers ---------------- */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function titleFor(t) { return t.sym + " Whale Tracker, Rug Check &amp; Sniper Analysis | AutoCat"; }
+function descFor(t) {
+  return "Live " + t.sym + " price, volume, liquidity and a RugCheck risk summary on one page, with one-click links to the AutoCat terminal scan, whale cluster map and bundle X-ray.";
+}
+function catLabel(cat) { const c = CATS_ALL.find(x => x[0] === cat); return c ? c[1] : cat; }
+
+/* ---------------- the page head ---------------- */
+function head(t) {
+  const url = "https://autocatsol.com/scan/" + t.slug + ".html";
+  const title = titleFor(t);
+  const desc = descFor(t);
+  const keywords = [
+    t.sym.toLowerCase() + " whale tracker", t.sym.toLowerCase() + " rug check",
+    t.sym.toLowerCase() + " contract address", t.sym.toLowerCase() + " price",
+    "solana " + t.name.toLowerCase() + " scanner", t.name.toLowerCase() + " analysis", "autocat"
+  ].join(", ");
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": url + "#webpage",
+        url: url,
+        name: title,
+        description: desc,
+        isPartOf: { "@id": "https://autocatsol.com/#website" },
+        about: { "@type": "Thing", name: t.name + " (" + t.sym + ")", description: t.name + " token on Solana, mint " + t.mint },
+        inLanguage: "en",
+        datePublished: TODAY,
+        dateModified: TODAY,
+        breadcrumb: { "@id": url + "#breadcrumb" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": url + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "AutoCat", item: "https://autocatsol.com/" },
+          { "@type": "ListItem", position: 2, name: "Solana token scans", item: "https://autocatsol.com/scan/" },
+          { "@type": "ListItem", position: 3, name: t.sym, item: url }
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: "AutoCat " + t.sym + " Whale Tracker & Rug Check",
+        url: url,
+        applicationCategory: "FinanceApplication",
+        operatingSystem: "Any browser",
+        description: desc,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        isAccessibleForFree: true,
+        publisher: { "@id": "https://autocatsol.com/#org" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://autocatsol.com/#org",
+        name: "AutoCat",
+        url: "https://autocatsol.com/",
+        logo: "https://autocatsol.com/autocat_logo.png",
+        sameAs: ["https://x.com/autocat_ai", "https://t.me/autocat_sol"]
+      },
+      { "@type": "FAQPage", "@id": url + "#faq", mainEntity: faq(t).map(q => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.a } })) }
+    ]
+  };
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${desc}">
+<meta name="keywords" content="${esc(keywords)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="${BUILD}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — free Solana token scanner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${desc}">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="scan.css">
+<script type="application/ld+json">
+${JSON.stringify(ld, null, 2)}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>`;
+}
+
+/* ---------------- FAQ (four questions, one token-specific) ---------------- */
+function faq(t) {
+  return [
+    {
+      q: "Is " + t.sym + " a rug pull?",
+      a: "RugCheck's report on the mint is printed above, unedited, including its rugged flag and every risk it lists — this page does not repeat a verdict from anywhere else. What that answers is the contract question: whether supply can be printed, whether accounts can be frozen, whether the pool is what it claims. It does not answer the price question, and a token with a perfectly clean contract can still fall 60%."
+    },
+    {
+      q: "What is " + t.sym + "'s official contract address?",
+      a: t.mint + ". Anything else using the " + t.sym + " name — including a token with the same ticker on another mint or another chain — is a different asset. The address in this page's header is the one the panel above reads, and the one the terminal opens with."
+    },
+    { q: t.q3[0], a: t.q3[1] },
+    {
+      q: "How do I scan " + t.sym + " in AutoCat?",
+      a: "Open the terminal with " + t.sym + " pre-filled at /?ca=" + t.mint + ". It runs the AI scan card — mint and freeze authority, LP, bundle X-ray, top holders — and the whale cluster map is one tap away at /#whale-cluster. No wallet and no sign-up; every figure comes from free public feeds."
+    }
+  ];
+}
+
+/* ---------------- the related-scan block (shared by all pages) ---------------- */
+function related(t) {
+  let out = `    <!-- ======================= RELATED SCANS ======================= -->
+    <section class="related" aria-label="Solana token scans">
+      <h2>All ${ALL.length} Solana token scans</h2>
+      <p class="fine">The same live panel and risk table, one page per token. Every address on this list is the token's canonical Solana mint, checked against DexScreener and RugCheck on 7 December 2026.</p>
+`;
+  CATS_ALL.forEach(c => {
+    const group = ALL.filter(x => x.cat === c[0]);
+    if (!group.length) return;
+    out += `      <h3 class="rel-group">${esc(c[1])}</h3>
+      <ul class="scan-links">
+`;
+    group.forEach(x => {
+      const cur = x.slug === t.slug ? ' aria-current="page"' : "";
+      out += `        <li><a href="${x.slug}.html"${cur}><b>${esc(x.sym)}</b><span>${esc(x.name)}</span></a></li>
+`;
+    });
+    out += `      </ul>
+`;
+  });
+  out += `      <p><a class="lg-back" href="/scan/">All ${ALL.length} scans, side by side →</a></p>
+    </section>`;
+  return out;
+}
+
+/* ---------------- one token page ---------------- */
+function page(t) {
+  const scanHref = "/?ca=" + t.mint;
+  return `${head(t)}
+<body data-symbol="${esc(t.sym)}" data-name="${esc(t.name)}" data-mint="${t.mint}">
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/" aria-current="page">Token scans</a>
+      <a href="/guides.html">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/scan/">Token scans</a><span class="sep">/</span><span>${esc(t.sym)}</span>
+    </nav>
+
+    <p class="lg-eyebrow">Solana token scan · free public data</p>
+    <h1>${esc(t.sym)} whale tracker, rug check &amp; sniper analysis</h1>
+    <p class="lg-meta">Contract <code>${t.mint}</code> · verified against DexScreener and RugCheck on 7 December 2026 · <span data-updated>loading live numbers…</span></p>
+    <p class="lg-lede">${t.lede}</p>
+
+    <!-- ======================= LIVE MARKET PANEL ======================= -->
+    <section class="live" aria-label="${esc(t.sym)} live market panel">
+      <div class="live-head">
+        <h2>${esc(t.sym)} live market panel</h2>
+        <span class="upd">DexScreener · RugCheck · refreshes every minute</span>
+        <button type="button" data-retry>Refresh now</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><span>Price</span><b data-price>—</b><em data-price-note>reading DexScreener…</em></div>
+        <div class="stat"><span>24h change</span><b data-chg24>—</b><em data-chg-note>—</em></div>
+        <div class="stat"><span>24h volume</span><b data-vol>—</b><em data-vol-note>—</em></div>
+        <div class="stat"><span>Liquidity</span><b data-liq>—</b><em data-liq-note>deepest pool</em></div>
+        <div class="stat"><span>Market cap</span><b data-cap>—</b><em data-cap-note>—</em></div>
+        <div class="stat"><span>24h trades</span><b data-tape>—</b><em data-tape-note>buys / sells</em></div>
+      </div>
+      <p class="live-msg" data-live-msg role="status">Reading free public feeds…</p>
+      <div class="cta-row">
+        <a class="btn primary" href="${scanHref}">Open the ${esc(t.sym)} terminal scan →</a>
+        <a class="btn" href="/#whale-cluster">Open the whale cluster map →</a>
+        <a class="btn ghost" href="/#devExitPanel">Early sniper &amp; dev exit tracker</a>
+        <a class="btn ghost" href="https://dexscreener.com/solana/${t.mint}" target="_blank" rel="noopener noreferrer">DexScreener chart ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= RISK SUMMARY ======================= -->
+    <section class="risk" aria-label="${esc(t.sym)} risk summary">
+      <h2>${esc(t.sym)} risk summary</h2>
+      <table>
+        <tbody>
+          <tr><td>RugCheck risk score</td><td><span data-risk-score class="lv wait">reading…</span></td></tr>
+          <tr><td>RugCheck flags</td><td data-risk-flags class="fine">reading…</td></tr>
+          <tr><td>Mint authority</td><td><span data-mint-auth class="lv wait">reading…</span></td></tr>
+          <tr><td>Freeze authority</td><td><span data-freeze-auth class="lv wait">reading…</span></td></tr>
+          <tr><td>RugCheck rugged flag</td><td><span data-rugged class="lv wait">reading…</span></td></tr>
+          <tr><td>Holders (RugCheck)</td><td data-holders>—</td></tr>
+          <tr><td>Insider-linked wallets (RugCheck graph)</td><td data-insiders>—</td></tr>
+          <tr><td>Liquidity / market cap</td><td data-risk-liq>—</td></tr>
+          <tr><td>24h tape</td><td data-risk-tape>—</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">${t.riskNote}</p>
+    </section>
+
+    <!-- ======================= EDITORIAL ======================= -->
+    <article class="article">
+      <h2>What ${esc(t.name)} (${esc(t.sym)}) is</h2>
+      <p>${t.about[0]}</p>
+      <p>${t.about[1]}</p>
+
+      <h2>What to watch on ${esc(t.sym)}</h2>
+      <ul>
+${t.watch.map(w => `        <li><b>${w[0]}.</b> ${w[1]}</li>`).join("\n")}
+      </ul>
+
+      <h2>How to read this page</h2>
+      <p>The market panel reads the deepest Solana pool DexScreener indexes for this exact mint: price, the 24h, 6h and 1h change, traded volume, pool depth, market cap and the 24h buy/sell split. The risk table reads RugCheck's public report for the same mint: its normalised score, every flag it raises, whether a mint or freeze authority still exists, the holder count, the wallets its transfer graph links, and whether it has ever marked the token as rugged. Both are free public feeds and both are printed with their source.</p>
+      <p>Neither panel can tell you who is behind a wallet, why a cluster moved or what happens next. For ${esc(t.sym)} the questions worth taking to the terminal are the ones this page cannot answer: whether the early buyers are still holding, what the creator's own wallet did, and how much of the float sits in wallets that were funded from the same place. Open the scan above and read the panels that print their limits, because the honest answer to “is this safe?” is almost always “here is what public data shows, and here is what it cannot show”.</p>
+
+      <h2>${esc(t.sym)} questions people ask</h2>
+${faq(t).map(q => `      <div class="qa"><b>${esc(q.q)}</b><p>${esc(q.a)}</p></div>`).join("\n")}
+
+      <div class="cta-row">
+        <a class="btn primary" href="${scanHref}">Scan ${esc(t.sym)} in the terminal →</a>
+        <a class="btn" href="/#whale-cluster">Whale cluster map →</a>
+      </div>
+    </article>
+
+${related(t)}
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about ${esc(t.name)} (${esc(t.sym)}). It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify the contract address <code>${t.mint}</code> yourself before you swap. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/guides.html">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="scan.js" defer></script>
+</body>
+</html>
+`;
+}
+
+/* ---------------- the hub ---------------- */
+function hub() {
+  const url = "https://autocatsol.com/scan/";
+  const title = "Popular Solana Token Scans — " + ALL.length + " Live Whale &amp; Rug Checks | AutoCat";
+  const desc = "Live Solana token scans for " + ALL.length + " tokens — memecoins, AI agents and DeFi — each with price, volume, pool depth, a RugCheck risk summary and a one-tap terminal scan.";
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": url + "#page",
+        name: "Popular Solana Token Scans",
+        url: url,
+        description: "Live Solana token scan pages: whale flow, rug check and sniper analysis for " + ALL.length + " tokens.",
+        isPartOf: { "@id": "https://autocatsol.com/#website" },
+        inLanguage: "en",
+        datePublished: "2026-12-06",
+        dateModified: TODAY
+      },
+      {
+        "@type": "ItemList",
+        "@id": url + "#list",
+        name: "Live Solana token scans",
+        numberOfItems: ALL.length,
+        itemListElement: ALL.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.sym + " — " + t.name, url: url + t.slug + ".html" }))
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": url + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "AutoCat", item: "https://autocatsol.com/" },
+          { "@type": "ListItem", position: 2, name: "Token scans", item: url }
+        ]
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://autocatsol.com/#org",
+        name: "AutoCat",
+        url: "https://autocatsol.com/",
+        logo: "https://autocatsol.com/autocat_logo.png"
+      }
+    ]
+  };
+  let cards = "";
+  CATS_ALL.forEach(c => {
+    const group = ALL.filter(x => x.cat === c[0]);
+    if (!group.length) return;
+    cards += `    <h2 class="hub-group">${esc(c[1])} <span>${group.length}</span></h2>
+    <ul class="hub-grid">
+`;
+    group.forEach(t => {
+      cards += `      <li>
+        <a class="hub-card" href="${t.slug}.html" data-hub-mint="${t.mint}">
+          <span class="hub-top"><b>${esc(t.sym)}</b><em>${esc(t.name)}</em></span>
+          <p>${esc(t.blurb)}</p>
+          <span class="hub-top" style="margin-top:8px"><span class="px" data-hub-price>—</span><span class="px" data-hub-chg>—</span></span>
+          <span class="ca">${t.mint}</span>
+        </a>
+      </li>
+`;
+    });
+    cards += `    </ul>
+`;
+  });
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${desc}">
+<meta name="keywords" content="solana token scanner, solana whale tracker, solana rug check, solana memecoin scan, solana ai agent tokens, solana defi tokens, bonk, wif, popcat, jup, autocat">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="${BUILD}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${ALL.length} Solana tokens, ${ALL.length} live scan pages: whale flow, rug check and sniper analysis on free public data.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="scan.css">
+<script type="application/ld+json">
+${JSON.stringify(ld, null, 2)}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body data-hub="1">
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/" aria-current="page">Token scans</a>
+      <a href="/guides.html">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><span>Token scans</span>
+    </nav>
+    <p class="lg-eyebrow">${ALL.length} live scans · free public data</p>
+    <h1>Popular Solana token scans</h1>
+    <p class="lg-meta">Updated 7 December 2026 · <span data-hub-updated>prices load in a moment</span></p>
+    <p class="lg-lede">${ALL.length} tokens that get asked about most — memecoins, AI agents, DeFi and DePIN — each with its own page: live price and tape from DexScreener, a RugCheck risk summary, and a one-tap jump into the AutoCat terminal scan with the address already filled in. No wallet, no sign-up, nothing to install.</p>
+
+${cards}
+    <article class="article">
+      <h2>What each scan page shows</h2>
+      <p>Every page carries the same two panels, so you can compare tokens without learning a new layout. The market panel reads the deepest Solana pool DexScreener indexes for that exact mint: price, 24h change with the 1h and 6h context, traded volume, pool depth, market cap and the 24h buy/sell split. The risk table reads RugCheck's public report for the same mint: its normalised risk score, every flag it raises, whether a mint or freeze authority still exists, the holder count, and the number of wallets its transfer graph links.</p>
+      <p>From there each page hands off to the terminal, which adds the parts that need wallet-level work: the bundle X-ray, the early sniper and dev exit tracker, and the whale cluster map. Those panels print their sources and their limits, and so do these.</p>
+
+      <h2>Start with the address, not the ticker</h2>
+      <p>Tickers are not unique on Solana. Every page on this list names the canonical mint in its header and in its structured data, and each one was checked against DexScreener and RugCheck on 7 December 2026. If a wallet, a post or a video gives you a different address for any token here, it is a different token — several names on this list have more than one mint in circulation, and one of them has a dozen.</p>
+
+      <h2>What this is not</h2>
+      <p>None of these pages is a signal, a rating or a recommendation. RugCheck's score covers token-level hazards such as mint authority, freeze authority and LP locks; it says nothing about whether a token will go up, and a clean score on a memecoin with no product is still a memecoin with no product. Read the panel, then read the chart, then decide for yourself.</p>
+    </article>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> Every figure on this site is free public data, printed with its source. Crypto assets are extremely volatile and you can lose everything you put in. Verify each contract address yourself before you swap. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/guides.html">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="scan.js" defer></script>
+</body>
+</html>
+`;
+}
+
+/* ---------------- sitemap ---------------- */
+function sitemap() {
+  const rows = [];
+  rows.push(["https://autocatsol.com/", "2026-12-07", "daily", "1.0"]);
+  rows.push(["https://autocatsol.com/scan/", "2026-12-07", "daily", "0.9"]);
+  ALL.forEach(t => rows.push(["https://autocatsol.com/scan/" + t.slug + ".html", TODAY, "daily", "0.8"]));
+  rows.push(["https://autocatsol.com/guides.html", TODAY, "monthly", "0.8"]);
+  rows.push(["https://autocatsol.com/whitepaper.html", "2026-12-05", "weekly", "0.7"]);
+  rows.push(["https://autocatsol.com/privacy.html", "2026-12-06", "yearly", "0.4"]);
+  rows.push(["https://autocatsol.com/terms.html", "2026-12-06", "yearly", "0.4"]);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${rows.map(r => `  <url>
+    <loc>${r[0]}</loc>
+    <lastmod>${r[1]}</lastmod>
+    <changefreq>${r[2]}</changefreq>
+    <priority>${r[3]}</priority>
+  </url>`).join("\n")}
+</urlset>
+`;
+}
+
+/* ---------------- index.html footer rows ---------------- */
+function footScans() {
+  const popular = ALL.filter(t => ORIGINAL.some(o => o.slug === t.slug));
+  const rest = ALL.filter(t => !ORIGINAL.some(o => o.slug === t.slug));
+  const chips = list => list.map(t => `      <a href="scan/${t.slug}.html">${esc(t.sym)}</a>`).join("\n");
+  return `    <div class="foot-scans" aria-label="Popular Solana token scans">
+      <span class="fb-label">Popular Solana Token Scans</span>
+${chips(popular)}
+      <a class="all" href="scan/">All ${ALL.length} scans →</a>
+    </div>
+
+    <div class="foot-scans" aria-label="More Solana token scans">
+      <span class="fb-label">AI, DeFi &amp; more scans</span>
+${chips(rest)}
+    </div>`;
+}
+
+/* ---------------- guides.html toc ---------------- */
+function guidesToc() {
+  /* legal.css renders .toc as one wrapping flex row, so the chips go in flat,
+     grouped only by order: memes, then AI agents, then DeFi, then research. */
+  return ALL.map(t => `        <a href="scan/${t.slug}.html">${esc(t.sym)}</a>`).join("\n") + "\n";
+}
+
+/* ---------------- write ---------------- */
+function writeIfChanged(file, content) {
+  const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+  if (old === content) { console.log("  = " + path.relative(ROOT, file)); return; }
+  if (CHECK_ONLY) { console.log("  ~ " + path.relative(ROOT, file) + " would change"); return; }
+  fs.writeFileSync(file, content);
+  console.log("  + " + path.relative(ROOT, file));
+}
+
+if (CHECK_ONLY) process.exit(0);
+
+NEW.forEach(t => writeIfChanged(path.join(SCAN, t.slug + ".html"), page(t)));
+
+/* related block on every page, the ten originals included */
+ALL.forEach(t => {
+  const file = path.join(SCAN, t.slug + ".html");
+  if (!fs.existsSync(file)) return;
+  let html = fs.readFileSync(file, "utf8");
+  const re = /\n[ \t]*<!-- =+ RELATED SCANS =+ -->[\s\S]*?<\/section>(?=\s*\n\s*<p class="disclaimer-box">)/;
+  if (!re.test(html)) { console.log("  ! no related block in " + t.slug + ".html"); return; }
+  const next = html.replace(re, "\n" + related(t));
+  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ related: " + t.slug + ".html"); }
+});
+
+writeIfChanged(path.join(SCAN, "index.html"), hub());
+writeIfChanged(path.join(ROOT, "sitemap.xml"), sitemap());
+
+/* index.html footer */
+let index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+const footRe = /    <div class="foot-scans" aria-label="Popular Solana token scans">[\s\S]*?<\/div>(?:\n\n    <div class="foot-scans" aria-label="More Solana token scans">[\s\S]*?<\/div>)?/;
+if (footRe.test(index)) {
+  const next = index.replace(footRe, footScans());
+  if (next !== index) { fs.writeFileSync(path.join(ROOT, "index.html"), next); console.log("  ~ index.html foot-scans"); }
+  index = next;
+} else {
+  console.log("  ! index.html .foot-scans block not found");
+}
+
+/* guides.html toc */
+let guides = fs.readFileSync(path.join(ROOT, "guides.html"), "utf8");
+const tocRe = /      <div class="toc">[\s\S]*?<\/div>/;
+if (tocRe.test(guides)) {
+  let next = guides.replace(tocRe, `      <div class="toc">\n${guidesToc()}      </div>`);
+  next = next.replace(/<p>Ten live pages that apply the methods above[^<]*<\/p>/,
+    `<p>${ALL.length} live pages that apply the methods above — memecoins, AI agents, DeFi and DePIN — each with price, tape, pool depth and a RugCheck risk summary from free public data, with the terminal scan one tap away.</p>`);
+  next = next.replace('<p><a class="lg-back" href="scan/">All ten token scans →</a></p>',
+    `<p><a class="lg-back" href="scan/">All ${ALL.length} token scans →</a></p>`);
+  if (next !== guides) { fs.writeFileSync(path.join(ROOT, "guides.html"), next); console.log("  ~ guides.html toc"); }
+} else {
+  console.log("  ! guides.html .toc block not found");
+}
+
+console.log("\ndone: " + ALL.length + " token pages, hub, sitemap, footer rows, guides toc");

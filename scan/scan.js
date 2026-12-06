@@ -277,6 +277,13 @@
     var cards = els("[data-hub-mint]");
     if (!cards.length) return;
     var mints = cards.map(function (c) { return c.getAttribute("data-hub-mint"); });
+    /* DexScreener answers up to 30 addresses per call, so the hub asks in
+       batches and paints from everything that came back. */
+    function batches(list, size) {
+      var out = [];
+      for (var i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+      return out;
+    }
     function paint(list, minutes) {
       var byMint = {};
       (list || []).forEach(function (p) {
@@ -302,11 +309,17 @@
       if (upd) upd.textContent = "prices refreshed " + new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
     }
     function load() {
-      getJson(DEX + mints.map(encodeURIComponent).join(","), 14000).then(function (j) {
-        paint(j && j.pairs, false);
-      }).catch(function () {
-        var upd = el("[data-hub-updated]");
-        if (upd) upd.textContent = "live prices are not answering right now — each scan page retries on its own";
+      Promise.all(batches(mints, 24).map(function (group) {
+        return getJson(DEX + group.map(encodeURIComponent).join(","), 16000).catch(function () { return null; });
+      })).then(function (answers) {
+        var pairs = [];
+        answers.forEach(function (j) { if (j && j.pairs) pairs = pairs.concat(j.pairs); });
+        if (!pairs.length) {
+          var upd = el("[data-hub-updated]");
+          if (upd) upd.textContent = "live prices are not answering right now — each scan page retries on its own";
+          return;
+        }
+        paint(pairs, false);
       });
     }
     load();

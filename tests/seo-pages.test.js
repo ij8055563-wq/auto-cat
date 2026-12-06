@@ -32,20 +32,16 @@ function ok(label, cond, extra) {
   }
 }
 
-/* ---- the canonical list: symbol -> mint, verified against DexScreener and
-   RugCheck on 2026-12-06. One source of truth for the whole test. ---- */
-var TOKENS = [
-  ["bonk", "BONK", "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"],
-  ["wif", "WIF", "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"],
-  ["popcat", "POPCAT", "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr"],
-  ["trump", "TRUMP", "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"],
-  ["fartcoin", "FARTCOIN", "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"],
-  ["pnut", "PNUT", "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump"],
-  ["jup", "JUP", "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"],
-  ["ray", "RAY", "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"],
-  ["pengu", "PENGU", "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv"],
-  ["sol", "SOL", "So11111111111111111111111111111111111111112"]
-];
+/* ---- the canonical list: slug -> symbol -> mint. The pages themselves are
+   generated from tools/scan-tokens.data.js and tools/scan-tokens.batch2.js,
+   where every mint was checked against DexScreener and RugCheck on
+   2026-12-07. The test reads the same two files, so the page set, the hub,
+   the sitemap, the footer and the guides card cannot drift apart. ---- */
+var DATA = require("../tools/scan-tokens.data.js");
+var DATA2 = require("../tools/scan-tokens.batch2.js");
+var TOKENS = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2).map(function (t) {
+  return [t.slug, t.sym, t.mint];
+});
 
 var BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 var titles = {};
@@ -134,7 +130,7 @@ TOKENS.forEach(function (row) {
       ok(sym + " has the live hook " + marker, html.indexOf(marker.slice(1, -1)) !== -1);
     });
   ok(sym + " loads the shared script", html.indexOf('<script src="scan.js" defer></script>') !== -1);
-  ok(sym + " links its nine siblings", TOKENS.filter(function (r) { return r[0] !== slug; })
+  ok(sym + " links every sibling scan", TOKENS.filter(function (r) { return r[0] !== slug; })
     .every(function (r) { return html.indexOf('href="' + r[0] + '.html"') !== -1; }));
   ok(sym + " page has a substantial body", html.replace(/<[^>]+>/g, " ").split(/\s+/).length > 700,
     html.replace(/<[^>]+>/g, " ").split(/\s+/).length);
@@ -290,8 +286,10 @@ if (hubGraph) {
   var hubTypes = hubGraph.map(function (n) { return n["@type"]; });
   ok("hub JSON-LD has a CollectionPage", hubTypes.indexOf("CollectionPage") !== -1, hubTypes);
   var list = hubGraph.filter(function (n) { return n["@type"] === "ItemList"; })[0];
-  ok("hub ItemList has all ten scans", !!list && list.itemListElement.length === TOKENS.length,
+  ok("hub ItemList has every scan", !!list && list.itemListElement.length === TOKENS.length,
     list && list.itemListElement.length);
+  ok("hub ItemList count matches its items", !!list && list.numberOfItems === TOKENS.length,
+    list && list.numberOfItems);
   ok("hub ItemList urls are absolute and on /scan/", !!list && list.itemListElement.every(function (i) {
     return i.url.indexOf("https://autocatsol.com/scan/") === 0;
   }));
