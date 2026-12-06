@@ -351,7 +351,9 @@ ok("the Bitmedia verification meta is untouched", /name="bitmedia-site-verificat
 ok("the ten scan pages are still linked", (html.match(/<a href="scan\/[a-z]+\.html">/g) || []).length >= 10);
 var footStart = html.indexOf('<div class="foot-badges"');
 var foot = html.slice(footStart, html.indexOf("</div>", footStart));
-check("the footer keeps its seven directory badges", (foot.match(/<a /g) || []).length, 7);
+/* Five more directories list AutoCat only once their badge or link sits in the footer
+   (AI Toolz Dir, Realistic AI, AgentHunter, WhatsTheBigData, AI Tool Discovery): 7 -> 12. */
+check("the footer keeps its twelve directory badges", (foot.match(/<a /g) || []).length, 12);
 ["scanPanel", "devExitPanel", "wxPanel", "hotmovers", "whale-cluster", "arena", "signal-scorecard", "watchlist"].forEach(function (id) {
   ok("the Live 11 " + id + " survived", html.indexOf('id="' + id + '"') !== -1);
 });
