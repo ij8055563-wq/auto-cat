@@ -388,10 +388,15 @@ var foot = html.slice(footStart, html.indexOf("</div>", footStart));
 /* 2026-12-07: four more free directories (AI Just Works, doforai, AIToolex,
    AI Tool Finder) joined the footer because their free tier needs a backlink,
    so the floor moved from twelve badges to sixteen. */
-check("the footer now keeps sixteen directory badges", (foot.match(/<a /g) || []).length, 16);
+/* 2026-12-07 (live12d): AI Dreamhub, AiHeron and ToolListed hold their free queue
+   until a link to them sits on our site, so three chips joined the same row and
+   the floor moved from sixteen badges to nineteen. */
+check("the footer now keeps nineteen directory badges", (foot.match(/<a /g) || []).length, 19);
 /* live12b (2026-12-07): copy refresh — the page now says 31 free tools and the
-   listing board was rewritten, so version.json and the build meta both moved. */
-ok("the build stamp is live12c", html.indexOf('content="2026-12-07-live12c"') !== -1);
+   listing board was rewritten, so version.json and the build meta both moved.
+   live12d (2026-12-07): three badge-gated directories added to the footer and the
+   five newest free submissions added to the listing board, so the stamp moved again. */
+ok("the build stamp is live12d", html.indexOf('content="2026-12-07-live12d"') !== -1);
 
 if (failures) {
   console.error("\n" + failures + " whale-cluster check" + (failures === 1 ? "" : "s") + " failed.");

@@ -253,7 +253,10 @@ var foot = html.slice(footStart, html.indexOf("</div>", footStart));
 /* 2026-12-07: four more free directories (AI Just Works, doforai, AIToolex,
    AI Tool Finder) joined the footer because their free tier needs a backlink,
    so the floor moved from twelve badges to sixteen. */
-check("the footer now keeps sixteen directory badges", (foot.match(/<a /g) || []).length, 16);
+/* 2026-12-07 (live12d): AI Dreamhub, AiHeron and ToolListed hold their free queue
+   until a link to them sits on our site, so three chips joined the same row and
+   the floor moved from sixteen badges to nineteen. */
+check("the footer now keeps nineteen directory badges", (foot.match(/<a /g) || []).length, 19);
 
 /* ---- i18n: every new key in all seven languages ---- */
 var L = readDict("L");
