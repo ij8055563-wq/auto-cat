@@ -33920,10 +33920,12 @@ window.AutoCatLive19 = (function () {
 
   var model = [];
 
-  function jump(sel) {
-    if (!sel) return;
-    if (sel.charAt(0) !== "#") { window.open(sel, "_blank", "noopener"); return; }
-    var el = document.getElementById(sel.slice(1));
+  /* Land on a real element: open its Live 19 suite first, close the helper so
+     the page is visible, scroll it to the middle and ring it once. The page is
+     2 MB with lazy iframes and ads above the target, so layout can still grow
+     under a smooth scroll — one quiet correction after it settles fixes the
+     drift a single scrollIntoView leaves. */
+  function focusEl(el) {
     if (!el) return;
     var suite = el.closest ? el.closest(".l19-suite") : null;
     if (suite && suite.hidden) {
@@ -33932,7 +33934,7 @@ window.AutoCatLive19 = (function () {
       if (tab) tab.click();
     }
     close(false);
-    function go() {
+    function place() {
       try { el.scrollIntoView({ behavior: "smooth", block: "center" }); }
       catch (e) { el.scrollIntoView(); }
       el.classList.remove("fc-flash");
@@ -33940,7 +33942,30 @@ window.AutoCatLive19 = (function () {
       el.classList.add("fc-flash");
       setTimeout(function () { el.classList.remove("fc-flash"); }, 1900);
     }
-    setTimeout(go, 60);
+    setTimeout(place, 60);
+    /* keep it centred while the lazy iframes and ad slots above finish growing;
+       stop as soon as the element holds still, or the moment the reader scrolls */
+    var done = false, last = null, still = 0, tries = 0;
+    function stop() { done = true; }
+    window.addEventListener("wheel", stop, { passive: true, once: true });
+    window.addEventListener("touchstart", stop, { once: true });
+    function tick() {
+      if (done) return;
+      var abs = el.getBoundingClientRect().top + (window.pageYOffset || 0);
+      still = last !== null && Math.abs(abs - last) < 40 ? still + 1 : 0;
+      last = abs;
+      var r = el.getBoundingClientRect();
+      if (Math.abs(r.top + r.height / 2 - window.innerHeight / 2) > 90) place();
+      tries += 1;
+      if (tries < 7 && still < 2) setTimeout(tick, 500);
+    }
+    setTimeout(tick, 300);
+  }
+
+  function jump(sel) {
+    if (!sel) return;
+    if (sel.charAt(0) !== "#") { window.open(sel, "_blank", "noopener"); return; }
+    focusEl(document.getElementById(sel.slice(1)));
   }
 
   function acts() {
@@ -33999,20 +34024,7 @@ window.AutoCatLive19 = (function () {
               b.type = "button";
               b.className = "acw-tool";
               b.innerHTML = esc(label) + ' <i aria-hidden="true">→</i>';
-              b.addEventListener("click", function () {
-                var suite = node.closest ? node.closest(".l19-suite") : null;
-                if (suite && suite.hidden) {
-                  var n = suite.id.replace("live19Suite", "");
-                  var tb = document.getElementById("l19Tab" + n);
-                  if (tb) tb.click();
-                }
-                close(false);
-                setTimeout(function () {
-                  try { node.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (er) { node.scrollIntoView(); }
-                  node.classList.add("fc-flash");
-                  setTimeout(function () { node.classList.remove("fc-flash"); }, 1900);
-                }, 60);
-              });
+              b.addEventListener("click", function () { focusEl(node); });
               row.appendChild(b);
             }(e.el, e.label));
           }
