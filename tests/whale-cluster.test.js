@@ -407,7 +407,7 @@ check("the footer now keeps fifty directory badges", (foot.match(/<a /g) || []).
    live12d (2026-12-07): three badge-gated directories added to the footer and the
    five newest free submissions added to the listing board, so the stamp moved again. */
 /* live17a (2026-12-07): the ten paid-grade desks of Live 17 ship, so the stamp moved again. */
-ok("the build stamp is live17a", html.indexOf('content="2026-12-07-live17a"') !== -1);
+ok("the build stamp is live18a", html.indexOf('content="2026-12-07-live18a"') !== -1);
 
 if (failures) {
   console.error("\n" + failures + " whale-cluster check" + (failures === 1 ? "" : "s") + " failed.");

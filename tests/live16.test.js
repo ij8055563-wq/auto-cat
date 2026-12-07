@@ -328,15 +328,15 @@ check("the footer still keeps fifty directory badges", (foot.match(/<a /g) || []
 ok("the scan cluster still has 71 tokens", fs.readdirSync(path.join(__dirname, "..", "scan")).filter(function (f) {
   return /\.html$/.test(f) && f !== "index.html";
 }).length >= 71);
-ok("the build stamp is live17a", html.indexOf('content="2026-12-07-live17a"') !== -1);
-ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-07-live17a";') !== -1);
-ok("the page now says 61 free tools", html.indexOf("61 free tools") !== -1 && html.indexOf("51 free tools") === -1);
-ok("the navigation count moved with it", html.indexOf("🤖 61 Tools") !== -1 && html.indexOf("🤖 46 Tools") === -1);
-ok("the roadmap counts the new desks", html.indexOf("37 free browser desks") !== -1 && html.indexOf("61 tools in all") !== -1);
+ok("the build stamp is live18a", html.indexOf('content="2026-12-07-live18a"') !== -1);
+ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-07-live18a";') !== -1);
+ok("the page now says 71 free tools", html.indexOf("71 free tools") !== -1 && html.indexOf("61 free tools") === -1);
+ok("the navigation count moved with it", html.indexOf("🤖 71 Tools") !== -1 && html.indexOf("🤖 61 Tools") === -1);
+ok("the roadmap counts the new desks", html.indexOf("47 free browser desks") !== -1 && html.indexOf("71 tools in all") !== -1);
 ok("the tool lede names the new desks",
   html.indexOf("narrative heatmap, the deployer history check, the LP lock verifier, the liquidity wall scanner and the exit ROI planner") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
-ok("version.json names the Live 17 build", ver.build.indexOf("live17") !== -1, ver.build);
+ok("version.json names the Live 18 build", ver.build.indexOf("live18") !== -1, ver.build);
 ok("the quick-jump row reaches the new desks", ["#narrativePanel", "#deployerPanel", "#lpLockPanel", "#wallPanel", "#roiPlannerPanel"].every(function (h) {
   return html.indexOf('href="' + h + '"') !== -1;
 }));

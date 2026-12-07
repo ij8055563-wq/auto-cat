@@ -16,7 +16,7 @@ var fs = require("fs");
 var path = require("path");
 
 var ROOT = path.join(__dirname, "..");
-var TOOLS = 61;
+var TOOLS = 71;
 var failures = 0;
 
 function check(label, ok, detail) {
