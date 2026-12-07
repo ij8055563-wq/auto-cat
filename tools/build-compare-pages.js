@@ -545,6 +545,8 @@ ${cards}
       </div>
     </section>
 
+${fastTrade()}
+
 ${disclaimer()}
   </div>
 </main>
