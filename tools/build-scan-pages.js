@@ -203,6 +203,48 @@ function faq(t) {
   ];
 }
 
+/* ---------------- ⚡ fast trade & snipe (Trojan · GMGN · OKX) ----------------
+   Three referral desks that sit under every scan result and again in the
+   footer. Each link opens in a new tab; the fee tags are plain text. */
+const FT_LINKS = [
+  { cls: "ft-trojan", ico: "🛡️", name: "Trojan Bot", tag: "10% Fee Off",
+    href: "https://t.me/solana_trojanbot?start=r-00junjne4u5",
+    title: "Trojan Bot on Telegram — 10% fee off" },
+  { cls: "ft-gmgn", ico: "🧠", name: "GMGN.AI", tag: "Smart Money &amp; Chart",
+    href: "https://gmgn.ai/?ref=jE7Ondch",
+    title: "GMGN.AI — smart money tracking and charts" },
+  { cls: "ft-okx", ico: "🪙", name: "OKX Web3", tag: "5% Fee Off",
+    href: "https://web3.okx.com/join/AUTOCAT",
+    title: "OKX Web3 wallet — 5% fee off" }
+];
+function ftButtons(indent) {
+  return FT_LINKS.map(l => `${indent}<a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.title}">
+${indent}  <span class="ft-ico" aria-hidden="true">${l.ico}</span>
+${indent}  <span class="ft-txt"><b>${l.name}</b><em>${l.tag}</em></span>
+${indent}  <span class="ft-arw" aria-hidden="true">↗</span>
+${indent}</a>`).join("\n");
+}
+function fastTrade() {
+  return `    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast trade and snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the scan, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+${ftButtons("        ")}
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>`;
+}
+function fastTradeFoot() {
+  return `    <div class="ft-foot" aria-label="Fast trade and snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.title}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
+    </div>`;
+}
+
 /* ---------------- the related-scan block (shared by all pages) ---------------- */
 function related(t) {
   let out = `    <!-- ======================= RELATED SCANS ======================= -->
@@ -301,6 +343,8 @@ function page(t) {
       <p class="fine">${t.riskNote}</p>
     </section>
 
+${fastTrade()}
+
     <!-- ======================= EDITORIAL ======================= -->
     <article class="article">
       <h2>What ${esc(t.name)} (${esc(t.sym)}) is</h2>
@@ -334,6 +378,7 @@ ${related(t)}
 <footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>
       <a href="/scan/">Token scans</a>
@@ -483,6 +528,8 @@ ${JSON.stringify(ld, null, 2)}
     <p class="lg-lede">${ALL.length} tokens that get asked about most — memecoins, AI agents, DeFi and DePIN — each with its own page: live price and tape from DexScreener, a RugCheck risk summary, and a one-tap jump into the AutoCat terminal scan with the address already filled in. No wallet, no sign-up, nothing to install.</p>
 
 ${cards}
+${fastTrade()}
+
     <article class="article">
       <h2>What each scan page shows</h2>
       <p>Every page carries the same two panels, so you can compare tokens without learning a new layout. The market panel reads the deepest Solana pool DexScreener indexes for that exact mint: price, 24h change with the 1h and 6h context, traded volume, pool depth, market cap and the 24h buy/sell split. The risk table reads RugCheck's public report for the same mint: its normalised risk score, every flag it raises, whether a mint or freeze authority still exists, the holder count, and the number of wallets its transfer graph links.</p>
@@ -502,6 +549,7 @@ ${cards}
 <footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>
       <a href="/scan/">Token scans</a>
@@ -591,6 +639,23 @@ ALL.forEach(t => {
 
 writeIfChanged(path.join(SCAN, "index.html"), hub());
 writeIfChanged(path.join(ROOT, "sitemap.xml"), sitemap());
+
+/* ⚡ fast-trade card + footer chips on every page, the ten originals included
+   (their articles are hand-written, so they are patched in place and the
+   presence check keeps a rebuild from adding the block twice). */
+ALL.forEach(t => {
+  const file = path.join(SCAN, t.slug + ".html");
+  if (!fs.existsSync(file)) return;
+  let html = fs.readFileSync(file, "utf8");
+  const before = html;
+  if (html.indexOf('class="fasttrade"') === -1) {
+    html = html.replace(/\n    <!-- =+ EDITORIAL =+ -->/, "\n" + fastTrade() + "\n\n    <!-- ======================= EDITORIAL ======================= -->");
+  }
+  if (html.indexOf('class="ft-foot"') === -1) {
+    html = html.replace(/(<span>© 2026 AutoCat · Solana · free public data<\/span>)/, "$1\n" + fastTradeFoot());
+  }
+  if (html !== before) { fs.writeFileSync(file, html); console.log("  ~ fast-trade: " + t.slug + ".html"); }
+});
 
 /* index.html footer */
 let index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");

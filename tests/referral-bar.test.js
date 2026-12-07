@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+/* =====================================================================
+   Tests for the ⚡ Fast Trade & Snipe referral bar and the /ai.html guard.
+
+   1. The three referral desks — Trojan Bot, GMGN.AI, OKX Web3 — ship on the
+      main site twice (under the scanner result and in the bottom utility
+      section), on all 71 /scan/ token pages and on the scan hub, with the
+      exact URLs, target="_blank" and rel="noopener noreferrer".
+   2. The bar is translated into all seven languages of the terminal: every
+      ft.* key in the static dictionary carries six non-English strings.
+   3. ai.html stays ad-safe: zero coin / finance words, and no referral
+      link, ad unit or ad script sneaks into the page Meta reviews.
+   4. The ad slots on the main site are still where they were: both A-ADS
+      units and the AdSense site code, with the adaptive unit under the
+      scanner.
+
+   Run: node tests/referral-bar.test.js
+   ===================================================================== */
+"use strict";
+
+var fs = require("fs");
+var path = require("path");
+
+var ROOT = path.join(__dirname, "..");
+var failures = 0;
+
+function ok(label, cond, extra) {
+  if (cond) console.log("PASS  " + label);
+  else { failures++; console.log("FAIL  " + label + (extra === undefined ? "" : " -> " + JSON.stringify(extra))); }
+}
+function count(hay, needle) { return hay.split(needle).length - 1; }
+
+var REF = [
+  ["Trojan Bot", "https://t.me/solana_trojanbot?start=r-00junjne4u5", "10% Fee Off"],
+  ["GMGN.AI", "https://gmgn.ai/?ref=jE7Ondch", "Smart Money &amp; Chart"],
+  ["OKX Web3", "https://web3.okx.com/join/AUTOCAT", "5% Fee Off"]
+];
+
+/* ------------------------------------------------------------------ */
+/* 1. the main site                                                    */
+/* ------------------------------------------------------------------ */
+var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+ok("index.html carries the bar under the scanner", /<div class="ft-bar" id="ftScan">/.test(html));
+ok("index.html carries the bottom utility bar", /<section id="fastTrade"[\s\S]{0,400}<div class="ft-bar reveal" id="ftBottom">/.test(html));
+ok("the scan bar sits after the scan result", html.indexOf('id="scanOut"') < html.indexOf('id="ftScan"'));
+
+REF.forEach(function (r) {
+  var name = r[0], href = r[1], tag = r[2];
+  var anchorRe = new RegExp('<a class="ft-btn [^"]+" href="' + href.replace(/[.?&]/g, function (c) { return "\\" + c; }) + '" target="_blank" rel="noopener noreferrer"', "g");
+  var anchors = html.match(anchorRe) || [];
+  ok("index.html links " + name + " twice with target=_blank + rel=noopener noreferrer", anchors.length === 2, anchors.length);
+  ok("index.html tags " + name + " with its fee / feature line", count(html, "<b>" + name + "</b><em data-i18n-key") === 2,
+    count(html, "<b>" + name + "</b><em data-i18n-key"));
+  ok("index.html shows the \"" + tag + "\" tag", html.indexOf(">" + tag + "</em>") !== -1);
+});
+
+/* the seven-language wiring of every new key */
+function readDict(name) {
+  var s = html.indexOf("var " + name + " = {");
+  if (s === -1) return null;
+  var i = html.indexOf("{", s);
+  var depth = 0, inStr = false, quote = "", esc = false, end = -1;
+  for (; i < html.length; i += 1) {
+    var c = html.charAt(i);
+    if (inStr) {
+      if (esc) { esc = false; continue; }
+      if (c === "\\") { esc = true; continue; }
+      if (c === quote) inStr = false;
+      continue;
+    }
+    if (c === '"' || c === "'") { inStr = true; quote = c; continue; }
+    if (c === "{") depth += 1;
+    else if (c === "}") { depth -= 1; if (depth === 0) { end = i + 1; break; } }
+  }
+  if (end === -1) return null;
+  try { return new Function("return " + html.slice(html.indexOf("{", s), end))(); } catch (e) { return null; }
+}
+var L = readDict("L");
+ok("the static dictionary parses", !!L);
+
+var FT_KEYS = ["ft.k", "ft.scanLead", "ft.lead", "ft.tag", "ft.trojanTag", "ft.gmgnTag", "ft.okxTag", "ft.note"];
+FT_KEYS.forEach(function (k) {
+  ok("L." + k + " exists with six translations", !!L[k] && L[k].length === 6, L[k] ? L[k].length : null);
+  ok("L." + k + " has no empty language", !!L[k] && L[k].every(function (v) { return String(v).trim().length > 0; }));
+});
+/* every data-i18n-key the bar uses must resolve, in both copies */
+var barHtml = (html.match(/<div class="ft-bar[^>]*>[\s\S]*?<\/div>\s*<\/div>/g) || []).join(" ");
+var barKeys = (barHtml.match(/data-i18n-key="([^"]+)"/g) || []).map(function (m) { return m.slice(15, -1); });
+var unresolved = barKeys.filter(function (k) { return !L[k]; });
+ok("the bar is wired for translation in every copy", barKeys.length >= 10 && unresolved.length === 0, unresolved);
+
+/* ------------------------------------------------------------------ */
+/* 2. the ad slots                                                     */
+/* ------------------------------------------------------------------ */
+ok("A-ADS square unit 2464501 still present", html.indexOf("a-ads.com/2464501/") !== -1);
+ok("A-ADS adaptive unit 2464504 still present", html.indexOf("acceptable.a-ads.com/2464504/") !== -1);
+ok("AdSense site code still present", html.indexOf("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122") !== -1);
+ok("the adaptive ad follows the scanner and the bar, in that order",
+  html.indexOf('id="scanOut"') < html.indexOf('id="ftScan"') &&
+  html.indexOf('id="ftScan"') < html.indexOf('id="aads-unit-2464504"'));
+ok("the ad card keeps its Advertisement label", /class="ad-scan"[\s\S]{0,300}class="sp-ad-tag" data-i18n-key="sp.ad">Advertisement</.test(html));
+
+/* ------------------------------------------------------------------ */
+/* 3. every /scan/ page and the hub                                    */
+/* ------------------------------------------------------------------ */
+var DATA = require("../tools/scan-tokens.data.js");
+var DATA2 = require("../tools/scan-tokens.batch2.js");
+var TOKENS = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2);
+var SCAN = path.join(ROOT, "scan");
+var pages = TOKENS.map(function (t) { return path.join(SCAN, t.slug + ".html"); }).concat([path.join(SCAN, "index.html")]);
+var missing = [], thin = [];
+pages.forEach(function (file) {
+  var page = fs.readFileSync(file, "utf8");
+  REF.forEach(function (r) {
+    if (page.indexOf('href="' + r[1] + '"') === -1) missing.push(path.basename(file) + ": " + r[0]);
+  });
+  if (count(page, 'class="fasttrade"') !== 1 || count(page, 'class="ft-foot"') !== 1) thin.push(path.basename(file));
+  if (count(page, 'href="' + REF[0][1] + '"') !== 2) thin.push(path.basename(file) + ": trojan x" + count(page, 'href="' + REF[0][1] + '"'));
+});
+ok("all " + pages.length + " scan pages carry the three referral desks", missing.length === 0, missing.slice(0, 5));
+ok("all scan pages carry exactly one card and one footer row", thin.length === 0, thin.slice(0, 5));
+
+var hub = fs.readFileSync(path.join(SCAN, "index.html"), "utf8");
+REF.forEach(function (r) {
+  ok("the hub links " + r[0], hub.indexOf('href="' + r[1] + '"') !== -1);
+});
+ok("scan pages style the bar", fs.readFileSync(path.join(SCAN, "scan.css"), "utf8").indexOf(".ft-btn") !== -1);
+
+/* ------------------------------------------------------------------ */
+/* 4. ai.html — the page Meta reviews                                  */
+/* ------------------------------------------------------------------ */
+var ai = fs.readFileSync(path.join(ROOT, "ai.html"), "utf8");
+var BANNED = [
+  "crypto", "cryptocurrency", "token", "tokens", "coin", "coins", "memecoin",
+  "solana", "pumpfun", "pump.fun", "wallet", "wallets", "rug", "rugged",
+  "rugpull", "investment", "invest", "profit", "profits", "profitable",
+  "$AUTOCAT", "blockchain", "on-chain", "mint", "airdrop", "degen",
+  "hodl", "moonshot", "presale", "dexscreener", "rugcheck", "geckoterminal",
+  "referral", "affiliate"
+];
+var hits = [];
+BANNED.forEach(function (w) {
+  var re = new RegExp("(^|[^a-z0-9])" + w.replace(/[.$]/g, "\\$&") + "([^a-z0-9]|$)", "i");
+  var m = ai.match(new RegExp(re.source, "gi"));
+  if (m) hits.push(w + " x" + m.length);
+});
+ok("ai.html has zero coin / finance words", hits.length === 0, hits.join(", "));
+ok("ai.html has no referral link", REF.every(function (r) { return ai.indexOf(r[1]) === -1; }));
+ok("ai.html has no ad unit or ad script",
+  ai.indexOf("a-ads.com") === -1 && ai.indexOf("adsbygoogle") === -1 && ai.indexOf("googletagmanager") === -1);
+ok("ai.html hero hands off to the full terminal",
+  /hero-cta[\s\S]{0,400}class="btn btn-primary btn-hub" href="https:\/\/autocatsol\.com\/">Open Full 171-Tool Terminal/.test(ai));
+ok("ai.html bottom CTA hands off to the full terminal",
+  count(ai, 'class="btn btn-primary btn-hub" href="https://autocatsol.com/"') === 2,
+  count(ai, 'class="btn btn-primary btn-hub" href="https://autocatsol.com/"'));
+ok("ai.html still keeps a plain Open Full Workspace button",
+  /<a class="btn btn-primary[^"]*" href="https:\/\/autocatsol\.com\/">Open Full Workspace/.test(ai));
+ok("the glowing hand-off button has its own style", /\.btn-hub\{/.test(ai) && /@keyframes hubGlow/.test(ai));
+ok("the glow respects reduced motion", /prefers-reduced-motion:reduce\)\{\.btn-hub\{animation:none\}\}/.test(ai));
+ok("ai.html keeps a single h1", (ai.match(/<h1[\s>]/g) || []).length === 1);
+
+if (failures) {
+  console.error("\n" + failures + " referral-bar check" + (failures === 1 ? "" : "s") + " failed.");
+  process.exit(1);
+}
+console.log("\nAll referral-bar checks passed (3 desks, " + pages.length + " scan pages, ai.html clean).");
