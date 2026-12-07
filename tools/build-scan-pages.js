@@ -32,6 +32,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { ORIGINAL, ADDED, CATS } = require("./scan-tokens.data.js");
 const { ADDED2 } = require("./scan-tokens.batch2.js");
 const COMPARE = require("./compare-pages.data.js");
+const GUIDES_DATA = require("./guides-pages.data.js");
 
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
 const NEW = ADDED.concat(ADDED2);
@@ -249,6 +250,31 @@ ${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="
     </div>`;
 }
 
+/* ---------------- the three-scan block (shared by all pages) ----------------
+   Playbook #286: a short "Related Solana Token Scans" row above the full
+   list, so every token page offers three contextual next reads instead of
+   only the 71-link index. Deterministic: the picks rotate with the token's
+   position in ALL, so no two neighbouring pages point at the same three and
+   a rebuild reproduces the same links byte for byte. */
+function relatedPicks(t) {
+  const idx = ALL.indexOf(t);
+  const pool = ALL.filter(x => x.slug !== t.slug);
+  const same = pool.filter(x => x.cat === t.cat);
+  const src = same.length >= 3 ? same : pool;
+  return [0, 1, 2].map(n => src[(idx * 3 + n) % src.length]);
+}
+function relatedThree(t) {
+  const picks = relatedPicks(t);
+  return `    <!-- ======================= RELATED SCANS (3) ======================= -->
+    <section class="related3" aria-label="Related Solana token scans">
+      <h2>Related Solana Token Scans</h2>
+      <p class="fine">Three more tokens in the same part of the market, each with its own live page: price, tape, pool depth and a RugCheck risk summary from free public data.</p>
+      <ul class="scan-links">
+${picks.map(x => `        <li><a href="${x.slug}.html"><b>${esc(x.sym)}</b><span>${esc(x.name)}</span></a></li>`).join("\n")}
+      </ul>
+    </section>`;
+}
+
 /* ---------------- the related-scan block (shared by all pages) ---------------- */
 function related(t) {
   let out = `    <!-- ======================= RELATED SCANS ======================= -->
@@ -372,6 +398,8 @@ ${faq(t).map(q => `      <div class="qa"><b>${esc(q.q)}</b><p>${esc(q.a)}</p></d
         <a class="btn" href="/#whale-cluster">Whale cluster map →</a>
       </div>
     </article>
+
+${relatedThree(t)}
 
 ${related(t)}
 
@@ -582,6 +610,10 @@ function sitemap() {
   rows.push(["https://autocatsol.com/compare/", COMPARE.TODAY, "monthly", "0.9"]);
   COMPARE.PAGES.forEach(p => rows.push(["https://autocatsol.com/compare/" + p.slug + ".html", COMPARE.TODAY, "monthly", "0.8"]));
   rows.push(["https://autocatsol.com/guides.html", TODAY, "monthly", "0.8"]);
+  /* the /guides/ cluster is written by tools/build-guides-pages.js; keep its
+     URLs here too, so rebuilding the scan cluster never drops them. */
+  rows.push(["https://autocatsol.com/guides/", GUIDES_DATA.TODAY, "monthly", "0.9"]);
+  GUIDES_DATA.GUIDES.forEach(g => rows.push(["https://autocatsol.com/guides/" + g.slug + ".html", GUIDES_DATA.TODAY, "monthly", "0.8"]));
   rows.push(["https://autocatsol.com/whitepaper.html", "2026-12-05", "weekly", "0.7"]);
   rows.push(["https://autocatsol.com/privacy.html", "2026-12-06", "yearly", "0.4"]);
   rows.push(["https://autocatsol.com/terms.html", "2026-12-06", "yearly", "0.4"]);
@@ -634,6 +666,22 @@ if (CHECK_ONLY) process.exit(0);
 
 NEW.forEach(t => writeIfChanged(path.join(SCAN, t.slug + ".html"), page(t)));
 
+/* the full-list patch below finds its block by the RELATED SCANS marker;
+   the first pass of the three-scan row consumed it on a few pages, so put it
+   back where it is missing instead of skipping those pages forever. */
+ALL.forEach(t => {
+  const file = path.join(SCAN, t.slug + ".html");
+  if (!fs.existsSync(file)) return;
+  let html = fs.readFileSync(file, "utf8");
+  const marker = '    <!-- ======================= RELATED SCANS ======================= -->';
+  if (html.indexOf(marker) !== -1) return;
+  if (html.indexOf('<section class="related"') === -1) return;
+  const next = html.replace(/(\n)([ \t]*)<section class="related"/, function (m, nl, ind) {
+    return nl + marker + "\n" + ind + '<section class="related"';
+  });
+  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ related marker: " + t.slug + ".html"); }
+});
+
 /* related block on every page, the ten originals included */
 ALL.forEach(t => {
   const file = path.join(SCAN, t.slug + ".html");
@@ -643,6 +691,23 @@ ALL.forEach(t => {
   if (!re.test(html)) { console.log("  ! no related block in " + t.slug + ".html"); return; }
   const next = html.replace(re, "\n" + related(t));
   if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ related: " + t.slug + ".html"); }
+});
+
+/* the three-scan row above it, once per page (playbook #286) */
+ALL.forEach(t => {
+  const file = path.join(SCAN, t.slug + ".html");
+  if (!fs.existsSync(file)) return;
+  let html = fs.readFileSync(file, "utf8");
+  if (html.indexOf("<!-- ======================= RELATED SCANS (3)") !== -1) return;
+  const anchor = /\n[ \t]*<!-- =+ RELATED SCANS =+ -->/;
+  if (!anchor.test(html)) { console.log("  ! no related anchor in " + t.slug + ".html"); return; }
+  /* put the marker back in the replacement: the full-list patch below finds
+     the block by it on the next rebuild, so dropping it would orphan the
+     page from every later update. */
+  const next = html.replace(anchor, function () {
+    return "\n" + relatedThree(t) + "\n\n    <!-- ======================= RELATED SCANS ======================= -->";
+  });
+  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ related3: " + t.slug + ".html"); }
 });
 
 writeIfChanged(path.join(SCAN, "index.html"), hub());

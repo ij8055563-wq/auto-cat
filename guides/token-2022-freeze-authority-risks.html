@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token-2022 Freeze Authority Risks: What to Check First | AutoCat</title>
+<meta name="description" content="Token-2022 adds extensions that SPL tokens never had — freeze authority, permanent delegate, transfer hooks and fees. What each one can do to your tokens, and how to check.">
+<meta name="keywords" content="token-2022 freeze authority, token 2022 risks, permanent delegate solana, transfer hook token 2022, solana token extensions, freeze authority check">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-guides5a">
+<link rel="canonical" href="https://autocatsol.com/guides/token-2022-freeze-authority-risks.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Token-2022 Freeze Authority Risks: What to Check First">
+<meta property="og:description" content="Token-2022 adds extensions that SPL tokens never had — freeze authority, permanent delegate, transfer hooks and fees. What each one can do to your tokens, and how to check.">
+<meta property="og:url" content="https://autocatsol.com/guides/token-2022-freeze-authority-risks.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Token-2022 Freeze Authority Risks: What to Check First">
+<meta name="twitter:description" content="Token-2022 adds extensions that SPL tokens never had — freeze authority, permanent delegate, transfer hooks and fees. What each one can do to your tokens, and how to check.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html#webpage",
+      "url": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html",
+      "name": "Token-2022 Freeze Authority Risks: What to Check First",
+      "description": "Token-2022 adds extensions that SPL tokens never had — freeze authority, permanent delegate, transfer hooks and fees. What each one can do to your tokens, and how to check.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Token-2022 authorities on Solana",
+        "description": "Token-2022 freeze authority risks"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Token-2022 freeze authority risks",
+          "item": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html#howto",
+      "name": "How to check Token-2022 extensions on a mint",
+      "description": "Read a mint account, list its extensions, and decide whether the authorities are acceptable.",
+      "totalTime": "PT2M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Open the mint account",
+          "text": "Search the contract address on Solana Explorer or Solscan and open the mint. The owner program distinguishes the original SPL Token program from Token-2022.",
+          "url": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "List the extensions",
+          "text": "Read every extension on the mint: freeze authority, permanent delegate, transfer fee, transfer hook, default account state, non-transferable, confidential transfer.",
+          "url": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Identify each authority",
+          "text": "For each extension, note which address controls it. A revoked or timelocked authority is a very different risk from a wallet that can change the value tomorrow.",
+          "url": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Cross-check the risk report",
+          "text": "Compare with a free report such as RugCheck's, which prints the mint and freeze authority and raises flags for the extensions it can parse.",
+          "url": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Test the exit",
+          "text": "If the pool allows it, buy a small amount and sell it immediately. A freeze or transfer hook shows up here and nowhere else.",
+          "url": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Token-2022 less safe than the original token program?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not by itself. The program is audited and most Token-2022 tokens use none of the powerful extensions. The difference is optionality: the original standard cannot express a permanent delegate or a default-frozen account, and Token-2022 can. A mint with no extensions behaves like an ordinary token; a mint with a live authority holds a permission that the original standard could not grant."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a freeze authority be revoked later?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, and revocation is irreversible — once the freeze authority is set to none, no one can freeze an account for that mint again. That is why the safest tokens show the freeze authority as revoked. The exception is a mint with a default account state extension: if accounts are created frozen and the authority is revoked, there is no way left to thaw them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I know a token is Token-2022?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open the mint account on an explorer. The owner program field names the program: Token-2022 has its own program id, and the page lists an extensions section that the original program never shows. In the CLI, spl-token display prints the program and the extensions for the mint."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a permanent delegate mean I will be robbed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No — it means a named address can move your tokens without your signature. Regulated issuers use it for clawbacks, and some games use it for inventory. The risk is governance: if that address is a team wallet with no published policy, your balance depends on their behaviour, which is a different kind of holding from a self-custodied token."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/token-2022-freeze-authority-risks.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "24 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="page">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Token-2022 freeze authority risks</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 02 · Token standards</p>
+      <h1>Token-2022 freeze authority risks</h1>
+      <p class="lg-meta">Published 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Token-2022 is the newer Solana token program, and it is strictly more powerful than the original — which is the point and also the problem. A Token-2022 mint can carry extensions that the original standard could never express: an authority that can freeze your account, a delegate that can move your tokens, a fee that can change. This guide explains each one in plain terms and shows how to check a mint before you buy it.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Extension table</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">How to check</span>
+        <span class="cmp-badge free">Free public data</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Authority is a permission, and permissions outlive the trade</h2>
+      <ul>
+        <li><b>Freeze authority</b> lets its holder stop your token account from sending — you can buy and not sell.</li>
+        <li><b>Permanent delegate</b> is a Token-2022 extension that can move tokens out of your account at any time, and it cannot be revoked for tokens already issued.</li>
+        <li><b>Transfer hooks and fees</b> run code and take a cut on every transfer, and some of them can be changed later by an authority.</li>
+        <li><b>Checking is free</b>: the mint account lists every extension and who controls it. RugCheck flags most of them; the explorer shows all of them.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Two token programs, one ticker</h2>
+      <p>Solana has two token programs. The original (the SPL Token program) has a small fixed feature set: mint authority, freeze authority, decimals, supply. Almost every token you have traded uses it. The newer Token-2022 program (also called Token Extensions) keeps all of that and adds optional modules that change how a token behaves.</p>
+      <p>Most Token-2022 tokens are perfectly ordinary. The extensions exist for real reasons: regulated assets need a freeze switch, reward tokens need interest accrual, games need non-transferable items, and anyone issuing a token with a fee needs a fee that cannot be dodged. The risk is not the standard. The risk is a specific extension in the hands of a specific authority — and the fact that a buyer looking at a chart cannot see any of it.</p>
+      <p>On both programs, the rule is the same: you cannot tell from the price, the market cap or the holder list. You have to read the mint account.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The extensions that can hurt a buyer</h2>
+      <table>
+        <thead><tr><th>Extension</th><th>What it can do</th><th>How much it should worry you</th></tr></thead>
+        <tbody>
+          <tr><td><b>Freeze authority</b></td><td>Freeze a token account, so its owner cannot transfer or sell. On Token-2022 it can also start new accounts frozen by default.</td><td>High if held by a live wallet — you can buy and not sell</td></tr>
+          <tr><td><b>Permanent delegate</b></td><td>A single address can move or burn tokens from any account, forever, with no signature from you.</td><td>Very high — this is custodial, not self-custody</td></tr>
+          <tr><td><b>Transfer fee</b></td><td>Takes a percentage on every transfer, sent to a fee authority. The rate can often be raised up to a cap.</td><td>Medium — a cost, and a way to make exits expensive</td></tr>
+          <tr><td><b>Transfer hook</b></td><td>Runs a program on every transfer, which can reject the transfer or add conditions.</td><td>Medium to high — permits allow-lists and blocks</td></tr>
+          <tr><td><b>Mint close authority</b></td><td>Can close the mint account. Mostly housekeeping.</td><td>Low on its own</td></tr>
+          <tr><td><b>Default account state</b></td><td>New token accounts are created frozen until the authority thaws them.</td><td>High — you may not be able to receive or sell at all</td></tr>
+          <tr><td><b>Non-transferable</b></td><td>The token cannot be transferred by anyone, ever.</td><td>Fatal for trading — soulbound by design</td></tr>
+          <tr><td><b>Confidential transfer</b></td><td>Hides amounts and balances.</td><td>Low risk to you; makes analysis harder</td></tr>
+        </tbody>
+      </table>
+      <p>Two of these deserve their own paragraph: freeze authority and permanent delegate. Everything else changes the economics of a transfer; those two remove your control of the asset.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Freeze authority: the switch that stops your exit</h2>
+      <p>A mint's freeze authority can freeze any token account for that mint. A frozen account can still receive, but its owner cannot send — which means you can be holding a token that no one will buy from you because the transfer reverts. On the original token program this is a single boolean: the authority exists or it was revoked, and revocation is permanent.</p>
+      <p>Token-2022 keeps the same idea but adds the default account state extension: new accounts can be created frozen and only thawed by the authority. A token with that extension asks its holders to be whitelisted before they can sell. If the team's thaw process is manual, your exit depends on a person answering.</p>
+      <p>Revoking the freeze authority is the fix, and on both programs it is irreversible — once revoked, no one can freeze again. That is why "freeze authority: revoked" is one of the first things a rug report prints, and why a live freeze authority on a token with no regulated purpose is a red flag rather than a neutral fact.</p>
+      <div class="note"><p>Revoked is the safe read on the original program. On Token-2022, also check whether a default account state extension was added before the authority was revoked: a mint whose new accounts start frozen and whose authority is gone has no way to thaw them.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Permanent delegate: the extension with no undo</h2>
+      <p>Permanent delegate is the one extension that changes what ownership means. A single address is granted the right to transfer or burn tokens from <em>any</em> token account of that mint, without the account owner's signature, at any time. It is designed for regulated assets — clawbacks, court orders, compliance — and it is exactly as powerful as it sounds.</p>
+      <p>The reason it matters more than the freeze authority is that it cannot be removed for tokens already issued. A team can revoke a freeze authority at any point; a permanent delegate stays until the mint itself is closed, and a delegated transfer of your balance looks, on chain, like an ordinary transfer.</p>
+      <p>If a token you are considering carries a permanent delegate controlled by a wallet the team holds, treat the token as a custodial claim on that team. That can still be a trade — you are trusting an intermediary — but it is not the same instrument as a self-custodied SPL token, and it should not be sized like one.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Transfer fees and hooks: the exit tax</h2>
+      <p>A transfer fee takes a percentage of every transfer and pays it to a fee authority. Token-2022 caps the fee rate and lets an authority change it within that cap, which means the number you checked may not be the number you pay later.</p>
+      <p>A transfer hook runs a program on every transfer of the token. Legitimate uses are allow-lists for regulated assets and reward accounting. Abusive uses are the same mechanism: a hook that refuses transfers from wallets that are not on a list is a honeypot that passes every static check, and a hook that calls an external program can be changed by whoever controls it.</p>
+      <ul>
+        <li><b>Fee on both sides</b> — a 5% fee is 10% round trip, before slippage. On a memecoin that is most of a good trade.</li>
+        <li><b>Fee cap, not fee rate</b> — if the authority can raise the fee to 10%, the risk is 10%, not the 1% you saw.</li>
+        <li><b>Hook plus fee</b> — the combination is where exits get genuinely expensive, and it is invisible on a chart.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to check a mint in two minutes</h2>
+      <ol>
+        <li><b>Open the token's page on a block explorer</b> (Solana Explorer or Solscan) and look at the mint account. The owner program tells you which standard you are dealing with: the SPL Token program or Token-2022.</li>
+        <li><b>Read the extensions list.</b> If there are none, the mint is a plain token and the only questions are the mint and freeze authorities. If there are, read every row: the extension, its value and its authority.</li>
+        <li><b>Check the authorities.</b> Mint authority, freeze authority and any extension authority should be either revoked or a documented, timelocked or multisig address. A bare wallet holding a freeze authority is a person, not a process.</li>
+        <li><b>Cross-check with a free risk report.</b> RugCheck's public report prints the freeze authority, the mint authority and the flags it can see. AutoCat prints that report next to the chart, and its <a href="/#scanPanel">scan card</a> shows the authority fields for the exact mint.</li>
+        <li><b>Do a live test.</b> If the pool is deep enough, buy a small amount and immediately try to sell it. A token you cannot sell is a token you cannot sell, and no static check replaces that test.</li>
+      </ol>
+      <p>The CLI equivalent, if you prefer a terminal: <code>spl-token display &lt;MINT&gt;</code> prints the mint's extensions and authorities in one block. It reads the same chain data the explorer shows, so it needs no account and no key.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a clean check does not mean</h2>
+      <ul>
+        <li><b>It does not mean the price can go up.</b> A token with every authority revoked and zero extensions is only a token that cannot be modified. Its price is decided by who is buying.</li>
+        <li><b>It does not cover the pool.</b> A clean mint next to a pool the deployer controls is a rug with good paperwork. Check the LP: burned or locked is the healthy read.</li>
+        <li><b>It does not freeze the extensions.</b> An extension controlled by a live authority can change after you check it. Read who holds the authority, not just what it currently says.</li>
+        <li><b>It does not apply to wrapped or bridged tokens.</b> A "token" that is a claim on another chain inherits that bridge's risks, which no Solana mint check can see.</li>
+      </ul>
+      <div class="warn"><p>The practical rule: a live freeze authority, a default-frozen account state or a permanent delegate are reasons to treat the token as a custodial product. If the team is not regulated and does not explain them, that is not a risk you are being compensated for.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>How to check Token-2022 extensions on a mint</h2>
+      <p>Read a mint account, list its extensions, and decide whether the authorities are acceptable. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Open the mint account.</b> Search the contract address on Solana Explorer or Solscan and open the mint. The owner program distinguishes the original SPL Token program from Token-2022.</li>
+        <li id="step-2"><b>List the extensions.</b> Read every extension on the mint: freeze authority, permanent delegate, transfer fee, transfer hook, default account state, non-transferable, confidential transfer.</li>
+        <li id="step-3"><b>Identify each authority.</b> For each extension, note which address controls it. A revoked or timelocked authority is a very different risk from a wallet that can change the value tomorrow.</li>
+        <li id="step-4"><b>Cross-check the risk report.</b> Compare with a free report such as RugCheck's, which prints the mint and freeze authority and raises flags for the extensions it can parse.</li>
+        <li id="step-5"><b>Test the exit.</b> If the pool allows it, buy a small amount and sell it immediately. A freeze or transfer hook shows up here and nowhere else.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Where AutoCat prints this</h2>
+      <p>AutoCat is read-only and free, and it prints the mint's authority fields exactly as the public risk report gives them — no wallet, no sign-up.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">Authority panel</a></b><span>Mint authority and freeze authority for the exact mint, printed next to the score.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Risk flags</a></b><span>The flags RugCheck raises for the mint, unedited, including extension-related ones.</span></div>
+        <div class="tool"><b><a href="/#whale-cluster">Pool depth</a></b><span>Liquidity against market cap, which is how you find out whether the exit exists at all.</span></div>
+        <div class="tool"><b><a href="/#whale-cluster">Sell-impact simulator</a></b><span>What a sell of your size would do to the price in the current pool.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Token-2022 freeze risks: questions people ask</h2>
+      <div class="qa"><b>Is Token-2022 less safe than the original token program?</b><p>Not by itself. The program is audited and most Token-2022 tokens use none of the powerful extensions. The difference is optionality: the original standard cannot express a permanent delegate or a default-frozen account, and Token-2022 can. A mint with no extensions behaves like an ordinary token; a mint with a live authority holds a permission that the original standard could not grant.</p></div>
+      <div class="qa"><b>Can a freeze authority be revoked later?</b><p>Yes, and revocation is irreversible — once the freeze authority is set to none, no one can freeze an account for that mint again. That is why the safest tokens show the freeze authority as revoked. The exception is a mint with a default account state extension: if accounts are created frozen and the authority is revoked, there is no way left to thaw them.</p></div>
+      <div class="qa"><b>How do I know a token is Token-2022?</b><p>Open the mint account on an explorer. The owner program field names the program: Token-2022 has its own program id, and the page lists an extensions section that the original program never shows. In the CLI, spl-token display prints the program and the extensions for the mint.</p></div>
+      <div class="qa"><b>Does a permanent delegate mean I will be robbed?</b><p>No — it means a named address can move your tokens without your signature. Regulated issuers use it for clawbacks, and some games use it for inventory. The risk is governance: if that address is a team wallet with no published policy, your balance depends on their behaviour, which is a different kind of holding from a self-custodied token.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All five guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="how-to-spot-solana-bundler.html"><b>Spot a Solana bundler</b><span>Six on-chain signals, in the order they show up</span></a></li>
+          <li><a href="calculate-amm-slippage-before-selling.html"><b>Calculate AMM slippage</b><span>The number to work out before you buy</span></a></li>
+          <li><a href="paper-trading-solana-memecoins.html"><b>Paper trade memecoins</b><span>A 30-day plan that builds a habit, not a fantasy</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Five long-tail reads on Solana risk and execution</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 8 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
