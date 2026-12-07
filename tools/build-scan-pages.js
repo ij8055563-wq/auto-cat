@@ -31,6 +31,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { ORIGINAL, ADDED, CATS } = require("./scan-tokens.data.js");
 const { ADDED2 } = require("./scan-tokens.batch2.js");
+const COMPARE = require("./compare-pages.data.js");
 
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
 const NEW = ADDED.concat(ADDED2);
@@ -576,6 +577,10 @@ function sitemap() {
   rows.push(["https://autocatsol.com/", "2026-12-07", "daily", "1.0"]);
   rows.push(["https://autocatsol.com/scan/", "2026-12-07", "daily", "0.9"]);
   ALL.forEach(t => rows.push(["https://autocatsol.com/scan/" + t.slug + ".html", TODAY, "daily", "0.8"]));
+  /* the /compare/ cluster is written by tools/build-compare-pages.js; keep its
+     URLs here too, so rebuilding the scan cluster never drops them. */
+  rows.push(["https://autocatsol.com/compare/", COMPARE.TODAY, "monthly", "0.9"]);
+  COMPARE.PAGES.forEach(p => rows.push(["https://autocatsol.com/compare/" + p.slug + ".html", COMPARE.TODAY, "monthly", "0.8"]));
   rows.push(["https://autocatsol.com/guides.html", TODAY, "monthly", "0.8"]);
   rows.push(["https://autocatsol.com/whitepaper.html", "2026-12-05", "weekly", "0.7"]);
   rows.push(["https://autocatsol.com/privacy.html", "2026-12-06", "yearly", "0.4"]);
