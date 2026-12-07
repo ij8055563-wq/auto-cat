@@ -58,6 +58,30 @@ if (btnRule) ok("nav buttons cannot shrink", /flex:\s*0\s+0\s+auto/.test(btnRule
 ok("every direct child of .nav-links is flex:0 0 auto",
   html.indexOf(".nav-links>*, .nav-links .nav-dd-btn{flex:0 0 auto}") !== -1);
 
+/* ---------- 1b. the brand keeps its gap even when the row overflows ---------- */
+/* 2026-12-08 (2): the row was 645px of labels in 661px of room, so the 21px
+   the brand had came only from centring slack — a browser whose fonts run ~7%
+   wider ate all of it and the labels spilled left onto "AutoCat $AUTOCAT" (the
+   no-gap photo). safe center turns that spill into start alignment, the 6px
+   start padding plus the 16px .nav-inner gap keeps >=22px, and the labels give
+   back 2px of side padding each so the row needs 28px less room. */
+var linksRow = cssRule("  .nav-links{display:flex");
+ok("the links row exists", !!linksRow);
+if (linksRow) {
+  ok("the links row centres safely instead of spilling over the brand",
+    /justify-content:\s*safe center/.test(linksRow), linksRow);
+  ok("older engines keep the plain centre as a fallback",
+    /justify-content:\s*center;/.test(linksRow), linksRow);
+  ok("the links row reserves its own gap next to the brand",
+    /padding-left:\s*[4-9]px/.test(linksRow), linksRow);
+}
+if (btnRule) {
+  ok("nav buttons give back 2px of side padding so the row fits any font",
+    /padding:\s*7px 6px/.test(btnRule), btnRule);
+}
+ok("the 171 Tools anchor matches the buttons' padding",
+  /a\.nav-dd-btn\{[^}]*padding:7px 6px/.test(html));
+
 /* ---------- 2. one label size, and the two spacers stay out ---------- */
 ok("labels are a single 12px size", html.indexOf("font-size:12px;font-weight:600;line-height:1.2;") !== -1);
 ok("the Follow the cat text button stays out of the bar",

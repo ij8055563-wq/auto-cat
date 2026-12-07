@@ -86,7 +86,7 @@ ok("the back-to-top pill is lifted above the bubble", /\.to-top\{bottom:90px\}/.
 /* ---------------- 3. constraints that must not move ---------------- */
 ok("171 tools is still the count", html.indexOf("171 tools") !== -1);
 ok("24 commands / 147 desks still hold", html.indexOf("24 commands") !== -1 && html.indexOf("147 browser desks") !== -1);
-check("version.json build stamp is untouched", html.indexOf('var BUILD = "2026-12-08-live19b";') !== -1, true);
+check("version.json build stamp is untouched", html.indexOf('var BUILD = "2026-12-08-live19c";') !== -1, true);
 ["updateBar", "update-bar", "checkBuild", "ub-x", "autocat_build_reload", "AutoCatCheckBuild"]
   .forEach(function (s) { check("no " + s + " came back", count(s), 0); });
 check("nothing fetches version.json", count('fetch("version.json'), 0);

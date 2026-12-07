@@ -313,12 +313,12 @@ check("the removed new-build bar stayed removed", html.split('id="updateBar"').l
 ok("no upgrade polling came back", html.indexOf("checkBuild") === -1 && html.indexOf("update-bar") === -1);
 ok("the new section never prints a holder count",
   !/\bholders?\b/i.test(html.slice(html.indexOf('<section id="live19Kit"'), html.indexOf("<!-- ================= PAPER TRADING ARENA"))));
-ok("the build stamp is live19a", html.indexOf('content="2026-12-08-live19b"') !== -1);
-ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-08-live19b";') !== -1);
+ok("the build stamp is live19a", html.indexOf('content="2026-12-08-live19c"') !== -1);
+ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-08-live19c";') !== -1);
 ok("the page now says 171 free tools", html.indexOf("171 free tools") !== -1 && html.indexOf("171 Tools") !== -1);
 ok("the 24 + 147 arithmetic is stated", html.indexOf("24 commands") !== -1 && html.indexOf("147 more desks") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
-check("version.json names the Live 19 build", ver.build, "2026-12-08-live19b");
+check("version.json names the Live 19 build", ver.build, "2026-12-08-live19c");
 
 /* ai.html is the Meta review page: byte-for-byte locked. Approved changes
    after the lock: the silent visitor ping (same free counter as index.html,
