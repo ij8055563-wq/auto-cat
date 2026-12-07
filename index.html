@@ -2256,6 +2256,229 @@
   html[lang="ko"] .hm-msg,html[lang="ko"] .hm-sym b{word-break:keep-all;overflow-wrap:anywhere}
   /* ===== /LIVE9:CSS ===== */
   /* ===== /LIVE8:CSS ===== */
+
+  /* ============ 30. FAQ + FLOATING AI HELPER (2026-12-07) ============
+     Two additions that share one palette: a ten-question accordion built on
+     native <details> (so it opens and closes with no script at all) and a
+     bottom-right helper bubble. The bubble sits where the ↑Top pill used to,
+     so .to-top is lifted above it — see the last rule in this block. */
+
+  /* ---- 30a. FAQ ---- */
+  #faqSection .faq-grid{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+    margin-top:32px;align-items:start;
+  }
+  .fc-item{
+    border:1px solid var(--line-soft);border-radius:16px;
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    transition:border-color .2s ease,background .2s ease,box-shadow .2s ease;
+    overflow:hidden;
+  }
+  .fc-item:hover{border-color:rgba(153,69,255,.42)}
+  .fc-item[open]{
+    border-color:rgba(20,241,149,.42);
+    background:linear-gradient(180deg,rgba(20,241,149,.07),rgba(255,255,255,.012));
+    box-shadow:0 18px 44px -34px rgba(20,241,149,.5);
+  }
+  .fc-item summary{
+    display:flex;align-items:flex-start;gap:11px;padding:15px 16px;
+    cursor:pointer;list-style:none;outline:none;
+  }
+  .fc-item summary::-webkit-details-marker{display:none}
+  .fc-item summary:hover .fc-q{color:#fff}
+  .fc-item summary:focus-visible{box-shadow:inset 0 0 0 2px rgba(20,241,149,.55);border-radius:16px}
+  .fc-n{
+    flex:0 0 auto;font-family:var(--mono);font-size:10px;font-weight:800;line-height:1.9;
+    color:var(--green);opacity:.85;
+  }
+  .fc-q{font-size:14px;font-weight:800;line-height:1.5;color:var(--text);letter-spacing:-.01em}
+  .fc-ico{
+    flex:0 0 auto;margin-left:auto;font-size:15px;line-height:1.4;font-weight:700;color:var(--purple-soft);
+    transition:transform .22s ease,color .22s ease;
+  }
+  .fc-item[open] .fc-ico{transform:rotate(45deg);color:var(--green)}
+  .fc-a{
+    padding:0 16px 16px 42px;font-size:13px;line-height:1.78;color:var(--muted);
+    animation:fcFade .28s ease both;
+  }
+  .fc-a b{color:var(--text);font-weight:700}
+  .fc-a code{font-family:var(--mono);font-size:11.5px;color:var(--green);overflow-wrap:anywhere}
+  .fc-a a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
+  .fc-a a:hover{color:#fff}
+  .fc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  .fc-actions .fc-copy,.fc-actions .fc-open{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+    font-size:11.5px;font-weight:800;cursor:pointer;
+    border:1px solid rgba(20,241,149,.4);background:rgba(20,241,149,.08);color:var(--green);
+    transition:background .18s ease,border-color .18s ease,color .18s ease;
+  }
+  .fc-actions .fc-copy:hover,.fc-actions .fc-open:hover{background:rgba(20,241,149,.16);border-color:rgba(20,241,149,.7);color:#fff}
+  .fc-foot{
+    display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;
+    margin-top:22px;padding:16px 18px;border-radius:16px;
+    border:1px dashed rgba(153,69,255,.4);background:rgba(153,69,255,.06);
+  }
+  .fc-foot p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+  .fc-ask{
+    display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;
+    border:1px solid transparent;cursor:pointer;font-weight:800;font-size:13.5px;color:#08050f;
+    background:linear-gradient(120deg,var(--green),#7ef7c4);white-space:nowrap;
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .fc-ask:hover{transform:translateY(-1px);box-shadow:0 12px 30px -14px rgba(20,241,149,.9)}
+  @keyframes fcFade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  html[lang="ko"] .fc-q,html[lang="ko"] .fc-a{word-break:keep-all}
+  @media (max-width:900px){
+    #faqSection .faq-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:560px){
+    .fc-item summary{padding:14px}
+    .fc-a{padding:0 14px 14px 14px;font-size:12.5px}
+    .fc-foot{flex-direction:column;align-items:stretch}
+    .fc-ask{justify-content:center}
+  }
+
+  /* ---- 30b. floating helper ---- */
+  #autocatChatWidget{
+    position:fixed;z-index:90;right:18px;bottom:18px;
+    display:flex;flex-direction:column;align-items:flex-end;
+    font-family:var(--font);
+  }
+  #autocatChatBtn{
+    position:relative;width:58px;height:58px;border-radius:50%;cursor:pointer;
+    display:grid;place-items:center;padding:0;
+    border:1px solid rgba(20,241,149,.55);
+    background:radial-gradient(circle at 32% 26%,rgba(153,69,255,.95),rgba(12,7,28,.98) 68%);
+    box-shadow:0 16px 38px -16px rgba(153,69,255,.95),0 0 0 6px rgba(20,241,149,.07);
+    transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #autocatChatBtn:hover{transform:translateY(-3px);border-color:rgba(20,241,149,.9);box-shadow:0 20px 44px -14px rgba(20,241,149,.5),0 0 0 7px rgba(20,241,149,.1)}
+  #autocatChatBtn:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+  .acw-cat{font-size:26px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+  .acw-x{display:none;font-size:20px;line-height:1;font-weight:800;color:#fff}
+  #autocatChatWidget[data-acw="true"] #autocatChatBtn{background:radial-gradient(circle at 32% 26%,rgba(20,241,149,.9),rgba(9,6,20,.98) 70%)}
+  #autocatChatWidget[data-acw="true"] .acw-cat{display:none}
+  #autocatChatWidget[data-acw="true"] .acw-x{display:block}
+  .acw-ping{
+    position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;
+    background:var(--green);box-shadow:0 0 0 3px rgba(6,4,15,.9);
+    animation:acwPing 2.4s ease-in-out infinite;
+  }
+  #autocatChatWidget[data-acw="true"] .acw-ping,#autocatChatWidget[data-seen="true"] .acw-ping{display:none}
+  @keyframes acwPing{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+
+  #autocatChatPanel{
+    position:absolute;right:0;bottom:70px;
+    width:min(384px,calc(100vw - 36px));
+    max-height:min(74vh,620px);
+    display:flex;flex-direction:column;overflow:hidden;
+    border-radius:22px;border:1px solid rgba(153,69,255,.5);
+    background:linear-gradient(180deg,#100a24 0%,#0a0616 46%,#07040f 100%);
+    box-shadow:0 34px 90px -34px rgba(0,0,0,.95),0 0 0 1px rgba(20,241,149,.08) inset;
+    animation:acwIn .22s cubic-bezier(.2,.9,.3,1) both;
+  }
+  #autocatChatPanel[hidden]{display:none}
+  @keyframes acwIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+  .acw-head{
+    display:flex;align-items:center;gap:10px;padding:13px 14px;
+    background:linear-gradient(120deg,rgba(153,69,255,.22),rgba(20,241,149,.1));
+    border-bottom:1px solid rgba(255,255,255,.08);flex:0 0 auto;
+  }
+  .acw-av{
+    width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:18px;
+    background:rgba(6,4,15,.72);border:1px solid rgba(20,241,149,.4);flex:0 0 auto;
+  }
+  .acw-id{min-width:0}
+  .acw-id b{display:block;font-size:13.5px;font-weight:800;color:var(--text);letter-spacing:-.01em}
+  .acw-id em{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--muted-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acw-close{
+    margin-left:auto;flex:0 0 auto;width:28px;height:28px;border-radius:9px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--muted);
+    font-size:13px;line-height:1;display:grid;place-items:center;
+  }
+  .acw-close:hover{color:#fff;border-color:rgba(20,241,149,.6)}
+  .acw-log{
+    flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;
+  }
+  .acw-log::-webkit-scrollbar{width:6px}
+  .acw-log::-webkit-scrollbar-thumb{background:rgba(153,69,255,.4);border-radius:99px}
+  .acw-msg{display:flex;flex-direction:column;gap:8px;max-width:100%;animation:fcFade .2s ease both}
+  .acw-msg .acw-body{
+    font-size:12.8px;line-height:1.66;padding:10px 12px;border-radius:14px;
+    border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.045);color:var(--text);
+    overflow-wrap:anywhere;
+  }
+  .acw-msg.is-me{align-items:flex-end}
+  .acw-msg.is-me .acw-body{
+    background:linear-gradient(120deg,rgba(20,241,149,.24),rgba(20,241,149,.1));
+    border-color:rgba(20,241,149,.42);color:#eafff5;max-width:86%;
+  }
+  .acw-msg .acw-body b{color:#fff}
+  .acw-msg .acw-body code{font-family:var(--mono);font-size:11px;color:var(--green);overflow-wrap:anywhere}
+  .acw-tools{display:flex;flex-wrap:wrap;gap:6px}
+  .acw-tool{
+    display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:10px;cursor:pointer;
+    font-size:11.5px;font-weight:800;text-align:left;line-height:1.3;
+    border:1px solid rgba(153,69,255,.48);background:rgba(153,69,255,.14);color:#e8dbff;
+    transition:background .16s ease,border-color .16s ease,transform .16s ease;
+  }
+  .acw-tool:hover{background:rgba(153,69,255,.26);border-color:rgba(153,69,255,.85);color:#fff;transform:translateY(-1px)}
+  .acw-tool i{font-style:normal;opacity:.75;font-size:10px}
+  .acw-acts{display:flex;flex-wrap:wrap;gap:6px;padding-top:2px}
+  .acw-act{
+    display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;cursor:pointer;
+    font-size:11px;font-weight:800;text-decoration:none;
+    border:1px solid rgba(20,241,149,.45);background:rgba(20,241,149,.1);color:var(--green);
+  }
+  .acw-act:hover{background:rgba(20,241,149,.2);color:#fff;border-color:rgba(20,241,149,.8)}
+  .acw-chiprow{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 0;flex:0 0 auto;scrollbar-width:none}
+  .acw-chiprow::-webkit-scrollbar{display:none}
+  .acw-chip{
+    flex:0 0 auto;padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;
+    font-size:11px;font-weight:700;font-family:inherit;
+    border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--muted);
+    transition:color .16s ease,border-color .16s ease,background .16s ease;
+  }
+  .acw-chip:hover{color:var(--text);border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.09)}
+  .acw-form{display:flex;gap:7px;padding:10px 14px;flex:0 0 auto}
+  .acw-form input{
+    flex:1 1 auto;min-width:0;padding:11px 13px;border-radius:12px;font-family:inherit;font-size:12.5px;
+    border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);color:var(--text);outline:none;
+  }
+  .acw-form input::placeholder{color:var(--muted-2)}
+  .acw-form input:focus{border-color:rgba(20,241,149,.65);background:rgba(20,241,149,.06)}
+  .acw-send{
+    flex:0 0 auto;width:42px;height:42px;border-radius:12px;cursor:pointer;border:1px solid transparent;
+    background:linear-gradient(120deg,var(--green),#7ef7c4);color:#06110c;font-size:17px;font-weight:900;
+    display:grid;place-items:center;
+  }
+  .acw-send:hover{filter:brightness(1.08)}
+  .acw-note{
+    margin:0;padding:0 14px 11px;font-size:9.5px;line-height:1.55;color:var(--muted-2);flex:0 0 auto;
+  }
+  .fc-flash{animation:fcFlash 1.7s ease}
+  @keyframes fcFlash{
+    0%{box-shadow:0 0 0 0 rgba(20,241,149,.85)}
+    35%{box-shadow:0 0 0 4px rgba(20,241,149,.55)}
+    100%{box-shadow:0 0 0 0 rgba(20,241,149,0)}
+  }
+  /* the ↑Top pill rides above the helper bubble instead of under it */
+  .to-top{bottom:90px}
+  @media (max-width:620px){
+    #autocatChatWidget{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+    #autocatChatBtn{width:52px;height:52px}
+    .acw-cat{font-size:23px}
+    #autocatChatPanel{
+      position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom,0px));
+      width:auto;max-height:calc(100dvh - 104px);border-radius:20px;
+    }
+    .acw-log{padding:12px 12px 4px}
+    .acw-chiprow{padding:8px 12px 0}
+    .acw-form{padding:9px 12px}
+    .to-top{right:12px;bottom:80px;padding:9px 12px;font-size:11px}
+  }
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
@@ -5662,7 +5885,123 @@
     </div>
   </section>
 
+  <!-- ================= FAQ ================= -->
+  <section id="faqSection" class="section-pad">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow" data-i18n-key="faq.eb">FAQ · straight answers</p>
+        <h2 data-i18n-key="faq.h2">Everything people ask before they click. <span class="grad">Answered in one screen.</span></h2>
+        <p class="lede" data-i18n-key="faq.lede">The ten questions that come back in every DM, ad comment and Telegram room — answered the same way here. Tap one to open it; tap again to close. If your question is not on the list, the 🐱 helper in the corner knows all 171 tools and jumps you straight to the right one.</p>
+      </div>
 
+      <div class="faq-grid">
+        <details class="fc-item" open>
+          <summary>
+            <span class="fc-n" aria-hidden="true">01</span>
+            <span class="fc-q" data-i18n-key="faq.q1">Are all 171 tools really free?</span>
+            <span class="fc-ico" aria-hidden="true">+</span>
+          </summary>
+          <div class="fc-a" data-i18n-key="faq.a1">Yes — all of them, with no asterisk. <b>24 commands</b> live in the Telegram bot <b>@autocat_sol_ai_bot</b> and <b>147 browser desks</b> sit on this page: <b>171 tools</b> in total, every one free, with no paywall, no trial, no sign-up and no card. They run on free public data feeds, so there is nothing to meter and nothing to bill.</div>
+        </details>
+
+        <details class="fc-item">
+          <summary>
+            <span class="fc-n" aria-hidden="true">02</span>
+            <span class="fc-q" data-i18n-key="faq.q2">Do I need to connect a wallet or sign in?</span>
+            <span class="fc-ico" aria-hidden="true">+</span>
+          </summary>
+          <div class="fc-a" data-i18n-key="faq.a2">No wallet, no account, no email. Paste a Solana contract address or tap a preset and the desks read it — everything is read-only and the site never asks you to sign anything. Watchlists, alerts and bookmarks are saved in this browser's own storage. The bot is the same in Telegram: a CA is all it needs.</div>
+        </details>
+
+        <details class="fc-item">
+          <summary>
+            <span class="fc-n" aria-hidden="true">03</span>
+            <span class="fc-q" data-i18n-key="faq.q3">Where does the data come from, and what does “unknown” mean?</span>
+            <span class="fc-ico" aria-hidden="true">+</span>
+          </summary>
+          <div class="fc-a" data-i18n-key="faq.a3">Every number is read at that moment from free public feeds — <b>DexScreener</b>, <b>RugCheck</b>, <b>GeckoTerminal</b>, <b>Jupiter</b>, a public <b>Solana RPC</b>, and <b>alternative.me</b> for fear &amp; greed. No paid API sits behind any card. When a feed stays silent the card prints <b>unknown</b> or a dash instead of a zero: a failed read never becomes a green light. That one rule is kept on every desk.</div>
+        </details>
+
+        <details class="fc-item">
+          <summary>
+            <span class="fc-n" aria-hidden="true">04</span>
+            <span class="fc-q" data-i18n-key="faq.q4">How do I use the Telegram bot?</span>
+            <span class="fc-ico" aria-hidden="true">+</span>
+          </summary>
+          <div class="fc-a" data-i18n-key="faq.a4">Open <b>@autocat_sol_ai_bot</b>, tap Start, then send <b>/price</b>, <b>/check &lt;CA&gt;</b> or any of the 24 commands — a CA can go straight after the command, e.g. <b>/whale bonk</b>. Add the bot to a group and every scan it answers carries <b>Powered by $AUTOCAT</b>. Free, no wallet, no sign-up.</div>
+        </details>
+
+        <details class="fc-item">
+          <summary>
+            <span class="fc-n" aria-hidden="true">05</span>
+            <span class="fc-q" data-i18n-key="faq.q5">What is the $AUTOCAT contract address, and where are the official channels?</span>
+            <span class="fc-ico" aria-hidden="true">+</span>
+          </summary>
+          <div class="fc-a" data-i18n-key="faq.a5">CA: <code>D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump</code>. Official channels are this site (<b>autocatsol.com</b>), X <b>@autocat_ai</b>, the Telegram room <b>@autocat_sol</b> and the bot <b>@autocat_sol_ai_bot</b> — nothing else. Copy the CA below and check the first and last four characters before you swap.</div>
+          <div class="fc-actions">
+            <button type="button" class="fc-copy" data-fc-copy data-i18n-key="chat.copyCa">Copy CA</button>
+            <a class="fc-open" href="https://dexscreener.com/solana/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump" target="_blank" rel="noopener noreferrer">Chart ↗</a>
+          </div>
+        </details>
+
+        <details class="fc-item">
+          <summary>
+            <span class="fc-n" aria-hidden="true">06</span>
+            <span class="fc-q" data-i18n-key="faq.q6">Does it work on a phone as well as a desktop?</span>
+            <span class="fc-ico" aria-hidden="true">+</span>
+          </summary>
+          <div class="fc-a" data-i18n-key="faq.a6">Both, from one responsive page with no app to install: any current <b>Chrome, Safari, Edge or Firefox</b> on <b>iOS, Android, Windows or Mac</b>. The widest desks (the 100-card Live 19 lab, the backtester, the five-token matrix) are easier to read on a big screen, but every tool loads and runs on a phone.</div>
+        </details>
+
+        <details class="fc-item">
+          <summary>
+            <span class="fc-n" aria-hidden="true">07</span>
+            <span class="fc-q" data-i18n-key="faq.q7">How accurate are the rug check, the Token-2022 audit and whale tracking?</span>
+            <span class="fc-ico" aria-hidden="true">+</span>
+          </summary>
+          <div class="fc-a" data-i18n-key="faq.a7">They report what the public feeds say at that second — mint and freeze authority, LP lock, holder concentration, insider and bundled wallets, Token-2022 extensions (transfer fee, delegate, hook), and the buy/sell tape behind each whale print. It is a screen, not a promise: a clean scan means nothing was flagged, not that the token is safe. Read it next to price and liquidity, and size the position as if the scan could be wrong.</div>
+        </details>
+
+        <details class="fc-item">
+          <summary>
+            <span class="fc-n" aria-hidden="true">08</span>
+            <span class="fc-q" data-i18n-key="faq.q8">What are the /scan token pages?</span>
+            <span class="fc-ico" aria-hidden="true">+</span>
+          </summary>
+          <div class="fc-a" data-i18n-key="faq.a8">71 static pages under <b>/scan</b>, one per popular Solana token from $BONK to $AUTOCAT — each with live price, liquidity, volume, the 0–100 risk score, the whale cluster map and a one-tap jump into the AI scanner for that exact mint. They are plain HTML, made to be found by search and shared as a link that always opens the same token.</div>
+          <div class="fc-actions">
+            <a class="fc-open" href="scan/">Open /scan ↗</a>
+          </div>
+        </details>
+
+        <details class="fc-item">
+          <summary>
+            <span class="fc-n" aria-hidden="true">09</span>
+            <span class="fc-q" data-i18n-key="faq.q9">How do I avoid impersonators and scams?</span>
+            <span class="fc-ico" aria-hidden="true">+</span>
+          </summary>
+          <div class="fc-a" data-i18n-key="faq.a9">Nobody from AutoCat will ever DM you first to connect a wallet, send SOL, “verify” a seed phrase or join a presale. There is no presale, no team allocation and no airdrop that needs your seed. A DM offering a “boost”, a “listing fee” or a “private CA” is not us — block it. The only official links are the ones on this page and in the footer.</div>
+        </details>
+
+        <details class="fc-item">
+          <summary>
+            <span class="fc-n" aria-hidden="true">10</span>
+            <span class="fc-q" data-i18n-key="faq.q10">Is the code open, and how do I check it myself?</span>
+            <span class="fc-ico" aria-hidden="true">+</span>
+          </summary>
+          <div class="fc-a" data-i18n-key="faq.a10">The site is public on GitHub (<b>ij8055563-wq/auto-cat</b>) with every commit visible, and the token launched on pump.fun with mint and freeze authority revoked, 0% team allocation and no presale. The signal scorecard on this page grades the cat's own calls in public, and the whitepaper lists every data source. Check the repo and the chain rather than taking our word for it.</div>
+          <div class="fc-actions">
+            <a class="fc-open" href="https://github.com/ij8055563-wq/auto-cat" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </details>
+      </div>
+
+      <div class="fc-foot reveal">
+        <p data-i18n-key="faq.foot">Still unclear? The 🐱 helper reads all 171 tools and takes you to the one that answers it.</p>
+        <button type="button" class="fc-ask" data-fc-ask data-i18n-key="faq.ask">Ask the cat 🐱</button>
+      </div>
+    </div>
+  </section>
 
   <!-- ================= COMMUNITY ================= -->
   <section id="vote" class="section-pad">
@@ -5757,6 +6096,7 @@
         <a href="#memes">Memes</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#listings">Listings</a>
+        <a href="#faqSection" data-i18n-key="foot.faq">FAQ</a>
         <a href="whitepaper.html">Whitepaper</a>
         <a data-x href="https://x.com/autocat_ai" target="_blank" rel="noopener noreferrer">X</a>
         <a data-tg href="#" target="_blank" rel="noopener noreferrer">Telegram</a>
@@ -5924,6 +6264,32 @@
 </footer>
 
 <a class="to-top" id="toTop" href="#top" aria-label="Back to top">↑ Top</a>
+
+<!-- ================= FLOATING AI HELPER ================= -->
+<div id="autocatChatWidget" data-acw="false">
+  <button id="autocatChatBtn" type="button" aria-expanded="false" aria-controls="autocatChatPanel" aria-label="AutoCat AI helper">
+    <span class="acw-cat" aria-hidden="true">🐱</span>
+    <span class="acw-x" aria-hidden="true">✕</span>
+    <span class="acw-ping" aria-hidden="true"></span>
+  </button>
+  <section id="autocatChatPanel" role="dialog" aria-label="AutoCat AI helper" hidden>
+    <header class="acw-head">
+      <span class="acw-av" aria-hidden="true">🐱</span>
+      <div class="acw-id">
+        <b id="acwTitle">AutoCat AI helper</b>
+        <em id="acwSub">171 tools · free · no wallet · 24/7</em>
+      </div>
+      <button class="acw-close" id="acwClose" type="button" aria-label="Close helper">✕</button>
+    </header>
+    <div class="acw-log" id="acwLog" role="log" aria-live="polite"></div>
+    <div class="acw-chiprow" id="acwChips" role="group" aria-label="Quick questions"></div>
+    <form class="acw-form" id="acwForm" autocomplete="off">
+      <input id="acwInput" type="text" maxlength="120" placeholder="Ask about a tool, a CA, or “is this safe?”" aria-label="Ask the AutoCat helper">
+      <button class="acw-send" type="submit" aria-label="Send">→</button>
+    </form>
+    <p class="acw-note" id="acwNote">Answers are built in your browser from this page's own tool index — no server, no wallet, nothing sent. Not financial advice.</p>
+  </section>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -16853,9 +17219,74 @@ window.AutoCatSurvive = (function () {
     "l19.t.alertliq": ["Liq Drop Trigger", "유동성 하락 트리거", "流動性低下トリガー", "流动性下降触发", "Caída de liquidez", "Kích hoạt thanh khoản", "Pemicu likuiditas"],
     "l19.t.percentile": ["Peer Percentile Rank", "동종 백분위", "同種パーセンタイル", "同侪百分位", "Percentil de pares", "Bách phân vị", "Persentil pembanding"],
     "l19.t.grade": ["Overall Desk Grade (A–F)", "종합 데스크 등급", "総合デスク評価", "综合评级 (A–F)", "Nota global (A–F)", "Điểm tổng (A–F)", "Nilai total (A–F)"],
+
+    /* ---- FAQ + floating helper (2026-12-07). Same seven languages, English
+       first. The faq.* keys are copied into L below so the static accordion
+       translates like the rest of the page; the chat.* keys are read at
+       runtime through AutoCatI18n.t() while the helper redraws itself. ---- */
+    "faq.eb": ["FAQ · straight answers", "FAQ · 한 번에 정리", "FAQ・ズバリ回答", "常见问题 · 直接回答", "FAQ · respuestas directas", "FAQ · trả lời thẳng", "FAQ · jawaban langsung"],
+    "faq.h2": ["Everything people ask before they click. <span class=\"grad\">Answered in one screen.</span>", "클릭 전에 다들 묻는 것들. <span class=\"grad\">한 화면에 답합니다.</span>", "クリック前に誰もが聞くこと。<span class=\"grad\">1画面で答えます。</span>", "点击前大家都会问的事。<span class=\"grad\">一屏答完。</span>", "Lo que todos preguntan antes de hacer clic. <span class=\"grad\">Respondido en una pantalla.</span>", "Những gì ai cũng hỏi trước khi bấm. <span class=\"grad\">Trả lời gọn một màn hình.</span>", "Yang semua orang tanyakan sebelum klik. <span class=\"grad\">Dijawab dalam satu layar.</span>"],
+    "faq.lede": ["The ten questions that come back in every DM, ad comment and Telegram room — answered the same way here. Tap one to open it, tap again to close. If your question is not on the list, the 🐱 helper in the corner knows all 171 tools and jumps you straight to the right one.", "DM, 광고 댓글, 텔레그램 방마다 반복되는 열 가지 질문 — 여기서도 같은 답으로 정리했습니다. 눌러서 열고 다시 눌러 닫으세요. 목록에 없는 질문이면 모서리의 🐱 도우미가 171개 툴을 모두 알고 바로 그 툴로 데려갑니다.", "DM・広告コメント・Telegramで繰り返される10の質問を、ここでも同じ答えで。タップで開き、もう一度タップで閉じます。載っていない質問は、隅の🐱ヘルパーが171ツールから該当するものを案内します。", "私信、广告评论和 Telegram 群里反复出现的十个问题——这里用同一套答案。点一下展开，再点一下收起。列表里没有的问题，角落的🐱助手熟悉全部 171 个工具，会直接把你带到对应的那个。", "Las diez preguntas que se repiten en cada DM, comentario de anuncio y grupo de Telegram, respondidas igual aquí. Toca una para abrirla y otra vez para cerrarla. Si tu pregunta no está, el ayudante 🐱 de la esquina conoce las 171 herramientas y te lleva a la correcta.", "Mười câu hỏi lặp lại trong mọi DM, bình luận quảng cáo và nhóm Telegram — trả lời y như vậy ở đây. Chạm để mở, chạm lần nữa để đóng. Nếu câu hỏi không có trong danh sách, trợ lý 🐱 ở góc biết cả 171 công cụ và đưa bạn tới đúng cái cần.", "Sepuluh pertanyaan yang berulang di setiap DM, komentar iklan, dan grup Telegram — dijawab sama di sini. Ketuk untuk membuka, ketuk lagi untuk menutup. Kalau pertanyaanmu tidak ada, asisten 🐱 di sudut tahu semua 171 alat dan mengantarmu ke yang tepat."],
+    "faq.q1": ["Are all 171 tools really free?", "171개 툴이 진짜 다 무료인가요?", "171ツールは本当に全部無料？", "171 个工具真的全免费吗？", "¿Las 171 herramientas son de verdad gratis?", "171 công cụ có thật sự miễn phí?", "Benarkah 171 alat semuanya gratis?"],
+    "faq.a1": ["Yes — all of them, with no asterisk. <b>24 commands</b> live in the Telegram bot <b>@autocat_sol_ai_bot</b> and <b>147 browser desks</b> sit on this page: <b>171 tools</b> in total, every one free, with no paywall, no trial, no sign-up and no card. They run on free public data feeds, so there is nothing to meter and nothing to bill.", "네, 예외 없이 전부 무료입니다. 텔레그램 봇 <b>@autocat_sol_ai_bot</b>에 <b>명령어 24개</b>, 이 페이지에 <b>브라우저 데스크 147개</b> — 합쳐서 <b>171개</b>이고 유료 벽도, 체험판도, 가입도, 카드도 없습니다. 무료 공개 데이터 피드로 돌기 때문에 과금할 것도, 사용량을 잴 것도 없습니다.", "はい、例外なく全部無料です。Telegramボット<b>@autocat_sol_ai_bot</b>に<b>コマンド24個</b>、このページに<b>ブラウザデスク147個</b>——合計<b>171ツール</b>で、課金の壁も体験版も登録もカードもありません。無料の公開データフィードで動くので、課金する対象も計測する対象もありません。", "是的，一个例外都没有。Telegram 机器人 <b>@autocat_sol_ai_bot</b> 里有 <b>24 个命令</b>，本页有 <b>147 个工作台</b>——合计 <b>171 个工具</b>，没有付费墙、没有试用期、不用注册、不要银行卡。全部跑在免费公开数据源上，既没什么可计费，也没什么可限额。", "Sí, todos y sin asteriscos. <b>24 comandos</b> viven en el bot <b>@autocat_sol_ai_bot</b> y <b>147 escritorios</b> están en esta página: <b>171 herramientas</b> en total, todas gratis, sin muro de pago, sin prueba, sin registro y sin tarjeta. Corren sobre fuentes públicas gratuitas, así que no hay nada que medir ni nada que cobrar.", "Đúng, tất cả, không có dấu sao. <b>24 lệnh</b> trong bot <b>@autocat_sol_ai_bot</b> và <b>147 bàn công cụ</b> trên trang này: tổng cộng <b>171 công cụ</b>, tất cả miễn phí, không tường phí, không bản dùng thử, không đăng ký, không cần thẻ. Tất cả chạy trên nguồn dữ liệu công khai miễn phí nên không có gì để tính phí.", "Ya, semuanya, tanpa tanda bintang. <b>24 perintah</b> ada di bot <b>@autocat_sol_ai_bot</b> dan <b>147 meja browser</b> ada di halaman ini: total <b>171 alat</b>, semuanya gratis, tanpa paywall, tanpa uji coba, tanpa daftar, tanpa kartu. Semua berjalan di sumber data publik gratis, jadi tidak ada yang ditagih."],
+    "faq.q2": ["Do I need to connect a wallet or sign in?", "지갑 연결이나 로그인이 필요한가요?", "ウォレット接続やログインは必要？", "需要连接钱包或登录吗？", "¿Hay que conectar una billetera o iniciar sesión?", "Có cần kết nối ví hay đăng nhập không?", "Perlu sambungkan wallet atau masuk?"],
+    "faq.a2": ["No wallet, no account, no email. Paste a Solana contract address or tap a preset and the desks read it — everything is read-only and the site never asks you to sign anything. Watchlists, alerts and bookmarks are saved in this browser's own storage. The bot is the same in Telegram: a CA is all it needs.", "지갑도 계정도 이메일도 필요 없습니다. 솔라나 컨트랙트 주소를 붙여넣거나 프리셋을 누르면 데스크가 읽습니다 — 전부 읽기 전용이고 서명을 요구하지 않습니다. 관심 코인·알림·북마크는 이 브라우저 저장소에만 남습니다. 텔레그램 봇도 똑같이 CA 하나면 됩니다.", "ウォレットもアカウントもメールも不要です。Solanaのコントラクトアドレスを貼るかプリセットを押せばデスクが読みます——すべて読み取り専用で、署名を求めません。ウォッチリスト・アラート・ブックマークはこのブラウザの保存領域だけに残ります。TelegramのボットもCAひとつで動きます。", "不用钱包、不用账号、不用邮箱。粘贴 Solana 合约地址或点预设，工作台就会读取——全部只读，从不要求签名。自选、提醒和收藏只保存在本浏览器里。Telegram 机器人也一样，只要一个 CA。", "Sin billetera, sin cuenta, sin correo. Pega una dirección de contrato de Solana o toca un preset y los escritorios la leen: todo es de solo lectura y el sitio nunca pide una firma. Las listas, alertas y marcadores quedan en el almacenamiento de este navegador. El bot funciona igual en Telegram: solo necesita la CA.", "Không ví, không tài khoản, không email. Dán địa chỉ hợp đồng Solana hoặc chạm preset là các bàn đọc ngay — tất cả chỉ đọc và trang không bao giờ yêu cầu ký. Danh sách theo dõi, cảnh báo và bookmark chỉ lưu trong trình duyệt này. Bot trên Telegram cũng vậy: chỉ cần một CA.", "Tanpa wallet, tanpa akun, tanpa email. Tempel alamat kontrak Solana atau ketuk preset dan mejanya membaca — semuanya hanya baca dan situs tidak pernah meminta tanda tangan. Daftar pantau, peringatan, dan bookmark tersimpan di penyimpanan browser ini. Bot di Telegram pun begitu: cukup satu CA."],
+    "faq.q3": ["Where does the data come from, and what does “unknown” mean?", "데이터는 어디서 오고, “unknown”은 무슨 뜻인가요?", "データの出所は？「unknown」とは？", "数据从哪来？“unknown” 是什么意思？", "¿De dónde salen los datos y qué significa «unknown»?", "Dữ liệu từ đâu và “unknown” nghĩa là gì?", "Dari mana datanya, dan apa arti “unknown”?"],
+    "faq.a3": ["Every number is read at that moment from free public feeds — <b>DexScreener</b>, <b>RugCheck</b>, <b>GeckoTerminal</b>, <b>Jupiter</b>, a public <b>Solana RPC</b>, and <b>alternative.me</b> for fear &amp; greed. No paid API sits behind any card. When a feed stays silent the card prints <b>unknown</b> or a dash instead of a zero: a failed read never becomes a green light. That one rule is kept on every desk.", "모든 숫자는 그 순간 무료 공개 피드에서 읽습니다 — <b>DexScreener</b>, <b>RugCheck</b>, <b>GeckoTerminal</b>, <b>Jupiter</b>, 공개 <b>Solana RPC</b>, 공포·탐욕 지수는 <b>alternative.me</b>. 어떤 카드 뒤에도 유료 API는 없습니다. 피드가 응답하지 않으면 카드는 0 대신 <b>unknown</b>이나 —를 적습니다. 실패한 판독이 초록불이 되는 일은 없습니다. 이 규칙은 모든 데스크에 똑같이 적용됩니다.", "すべての数値はその瞬間に無料の公開フィードから読みます——<b>DexScreener</b>、<b>RugCheck</b>、<b>GeckoTerminal</b>、<b>Jupiter</b>、公開<b>Solana RPC</b>、恐怖・強欲指数は<b>alternative.me</b>。どのカードの裏にも有料APIはありません。フィードが黙ればカードは0ではなく<b>unknown</b>や—と表示します。失敗した読み取りが青信号になることはありません。この原則は全デスク共通です。", "每个数字都是那一刻从免费公开数据源读取的——<b>DexScreener</b>、<b>RugCheck</b>、<b>GeckoTerminal</b>、<b>Jupiter</b>、公开 <b>Solana RPC</b>，恐慌与贪婪指数用 <b>alternative.me</b>。任何卡片背后都没有付费 API。数据源没响应时，卡片显示 <b>unknown</b> 或破折号，而不是 0：读取失败绝不会变成绿灯。这条规则每个工作台都一样。", "Cada número se lee en ese momento de fuentes públicas gratuitas: <b>DexScreener</b>, <b>RugCheck</b>, <b>GeckoTerminal</b>, <b>Jupiter</b>, un <b>RPC de Solana</b> público y <b>alternative.me</b> para miedo y codicia. No hay API de pago detrás de ninguna tarjeta. Cuando una fuente calla, la tarjeta escribe <b>unknown</b> o una raya en vez de un cero: una lectura fallida nunca se vuelve luz verde. Esa regla se mantiene en todos los escritorios.", "Mọi con số được đọc ngay lúc đó từ nguồn công khai miễn phí — <b>DexScreener</b>, <b>RugCheck</b>, <b>GeckoTerminal</b>, <b>Jupiter</b>, <b>RPC Solana</b> công khai, và <b>alternative.me</b> cho chỉ số sợ hãi &amp; tham lam. Không có API trả phí sau bất kỳ thẻ nào. Khi nguồn im lặng, thẻ ghi <b>unknown</b> hoặc dấu gạch thay vì số 0: lần đọc lỗi không bao giờ thành đèn xanh. Quy tắc đó giữ nguyên trên mọi bàn.", "Setiap angka dibaca saat itu dari sumber publik gratis — <b>DexScreener</b>, <b>RugCheck</b>, <b>GeckoTerminal</b>, <b>Jupiter</b>, <b>RPC Solana</b> publik, dan <b>alternative.me</b> untuk fear &amp; greed. Tidak ada API berbayar di balik kartu mana pun. Saat sumber diam, kartu menulis <b>unknown</b> atau tanda hubung, bukan nol: bacaan gagal tidak pernah jadi lampu hijau. Aturan itu berlaku di semua meja."],
+    "faq.q4": ["How do I use the Telegram bot?", "텔레그램 봇은 어떻게 쓰나요?", "Telegramボットの使い方は？", "Telegram 机器人怎么用？", "¿Cómo se usa el bot de Telegram?", "Dùng bot Telegram thế nào?", "Bagaimana cara pakai bot Telegram?"],
+    "faq.a4": ["Open <b>@autocat_sol_ai_bot</b>, tap Start, then send <b>/price</b>, <b>/check &lt;CA&gt;</b> or any of the 24 commands — a CA can go straight after the command, e.g. <b>/whale bonk</b>. Add the bot to a group and every scan it answers carries <b>Powered by $AUTOCAT</b>. Free, no wallet, no sign-up.", "<b>@autocat_sol_ai_bot</b>을 열고 시작을 누른 뒤 <b>/price</b>, <b>/check &lt;CA&gt;</b> 또는 24개 명령어 중 아무거나 보내세요. 명령어 뒤에 CA를 바로 붙여도 됩니다(예: <b>/whale bonk</b>). 봇을 그룹에 넣으면 봇이 답하는 모든 스캔에 <b>Powered by $AUTOCAT</b>이 붙습니다. 무료, 지갑 없음, 가입 없음.", "<b>@autocat_sol_ai_bot</b>を開いて開始を押し、<b>/price</b>、<b>/check &lt;CA&gt;</b>、または24コマンドのどれかを送ります。コマンドの直後にCAを付けても構いません（例：<b>/whale bonk</b>）。グループに追加すると、ボットが返すすべてのスキャンに<b>Powered by $AUTOCAT</b>が付きます。無料・ウォレット不要・登録不要。", "打开 <b>@autocat_sol_ai_bot</b>，点开始，然后发 <b>/price</b>、<b>/check &lt;CA&gt;</b> 或 24 个命令里的任意一个。命令后面可以直接跟 CA（例如 <b>/whale bonk</b>）。把机器人拉进群，它回复的每次扫描都会带上 <b>Powered by $AUTOCAT</b>。免费、不用钱包、不用注册。", "Abre <b>@autocat_sol_ai_bot</b>, pulsa Iniciar y envía <b>/price</b>, <b>/check &lt;CA&gt;</b> o cualquiera de los 24 comandos: la CA puede ir justo después, por ejemplo <b>/whale bonk</b>. Añádelo a un grupo y cada escaneo que responde lleva <b>Powered by $AUTOCAT</b>. Gratis, sin billetera y sin registro.", "Mở <b>@autocat_sol_ai_bot</b>, bấm Bắt đầu rồi gửi <b>/price</b>, <b>/check &lt;CA&gt;</b> hoặc bất kỳ lệnh nào trong 24 lệnh — có thể gắn CA ngay sau lệnh, ví dụ <b>/whale bonk</b>. Thêm bot vào nhóm thì mọi lần quét bot trả lời đều mang <b>Powered by $AUTOCAT</b>. Miễn phí, không ví, không đăng ký.", "Buka <b>@autocat_sol_ai_bot</b>, ketuk Start, lalu kirim <b>/price</b>, <b>/check &lt;CA&gt;</b>, atau salah satu dari 24 perintah — CA bisa langsung setelah perintah, misalnya <b>/whale bonk</b>. Tambahkan bot ke grup dan setiap pindaian yang dijawabnya membawa <b>Powered by $AUTOCAT</b>. Gratis, tanpa wallet, tanpa daftar."],
+    "faq.q5": ["What is the $AUTOCAT contract address, and where are the official channels?", "$AUTOCAT 컨트랙트 주소(CA)와 공식 채널은?", "$AUTOCATのコントラクトアドレス（CA）と公式チャンネルは？", "$AUTOCAT 的合约地址（CA）和官方渠道是？", "¿Cuál es la dirección del contrato de $AUTOCAT y dónde están los canales oficiales?", "Địa chỉ hợp đồng (CA) của $AUTOCAT và kênh chính thức ở đâu?", "Apa alamat kontrak (CA) $AUTOCAT dan di mana kanal resminya?"],
+    "faq.a5": ["CA: <code>D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump</code>. Official channels are this site (<b>autocatsol.com</b>), X <b>@autocat_ai</b>, the Telegram room <b>@autocat_sol</b> and the bot <b>@autocat_sol_ai_bot</b> — nothing else. Copy the CA below and check the first and last four characters before you swap.", "CA: <code>D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump</code>. 공식 채널은 이 사이트(<b>autocatsol.com</b>), X <b>@autocat_ai</b>, 텔레그램 방 <b>@autocat_sol</b>, 봇 <b>@autocat_sol_ai_bot</b> — 그 외에는 없습니다. 아래에서 CA를 복사하고, 스왑 전에 앞뒤 네 글자를 꼭 대조하세요.", "CA：<code>D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump</code>。公式チャンネルはこのサイト（<b>autocatsol.com</b>）、X <b>@autocat_ai</b>、Telegram部屋<b>@autocat_sol</b>、ボット<b>@autocat_sol_ai_bot</b>のみです。下のボタンでCAをコピーし、スワップ前に最初と最後の4文字を確認してください。", "CA：<code>D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump</code>。官方渠道只有本站（<b>autocatsol.com</b>）、X <b>@autocat_ai</b>、Telegram 群 <b>@autocat_sol</b> 和机器人 <b>@autocat_sol_ai_bot</b>。用下面的按钮复制 CA，兑换前核对首尾各四位。", "CA: <code>D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump</code>. Los canales oficiales son este sitio (<b>autocatsol.com</b>), X <b>@autocat_ai</b>, el grupo de Telegram <b>@autocat_sol</b> y el bot <b>@autocat_sol_ai_bot</b>: nada más. Copia la CA abajo y compara los cuatro primeros y últimos caracteres antes de cambiar.", "CA: <code>D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump</code>. Kênh chính thức chỉ có trang này (<b>autocatsol.com</b>), X <b>@autocat_ai</b>, nhóm Telegram <b>@autocat_sol</b> và bot <b>@autocat_sol_ai_bot</b>. Sao chép CA bên dưới và đối chiếu bốn ký tự đầu và cuối trước khi swap.", "CA: <code>D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump</code>. Kanal resmi hanya situs ini (<b>autocatsol.com</b>), X <b>@autocat_ai</b>, grup Telegram <b>@autocat_sol</b>, dan bot <b>@autocat_sol_ai_bot</b>. Salin CA di bawah dan cocokkan empat karakter awal dan akhir sebelum swap."],
+    "faq.q6": ["Does it work on a phone as well as a desktop?", "PC와 모바일에서 다 되나요?", "PCでもスマホでも使える？", "电脑和手机都能用吗？", "¿Funciona en el móvil y en el ordenador?", "Có dùng được trên điện thoại lẫn máy tính?", "Bisa dipakai di ponsel maupun desktop?"],
+    "faq.a6": ["Both, from one responsive page with no app to install: any current <b>Chrome, Safari, Edge or Firefox</b> on <b>iOS, Android, Windows or Mac</b>. The widest desks (the 100-card Live 19 lab, the backtester, the five-token matrix) are easier to read on a big screen, but every tool loads and runs on a phone.", "둘 다 됩니다. 설치할 앱 없이 반응형 페이지 하나로 <b>iOS·Android·Windows·Mac</b>의 최신 <b>Chrome·Safari·Edge·Firefox</b>에서 열립니다. 100장짜리 Live 19 랩, 백테스터, 5토큰 매트릭스처럼 넓은 데스크는 큰 화면이 읽기 편하지만, 모든 툴이 폰에서도 열리고 돌아갑니다.", "どちらでも。インストール不要のレスポンシブ1ページで、<b>iOS・Android・Windows・Mac</b>の最新<b>Chrome・Safari・Edge・Firefox</b>で開けます。100枚のLive 19ラボ、バックテスター、5トークン行列のような広いデスクは大画面が読みやすいですが、すべてのツールがスマホでも動きます。", "都能。一个响应式页面、不用装 App，<b>iOS、Android、Windows、Mac</b> 上的新版 <b>Chrome、Safari、Edge、Firefox</b> 都能打开。100 张卡片的 Live 19 实验室、回测器、五币矩阵在大屏上更好读，但每个工具在手机上都能加载运行。", "Los dos: una página adaptable y ninguna app que instalar, en cualquier <b>Chrome, Safari, Edge o Firefox</b> actual sobre <b>iOS, Android, Windows o Mac</b>. Los escritorios más anchos (el laboratorio Live 19 de 100 tarjetas, el backtester, la matriz de cinco tokens) se leen mejor en pantalla grande, pero cada herramienta carga y corre en un móvil.", "Cả hai: một trang responsive, không cần cài app, trên <b>Chrome, Safari, Edge hoặc Firefox</b> hiện hành ở <b>iOS, Android, Windows hay Mac</b>. Các bàn rộng (lab Live 19 với 100 thẻ, backtester, ma trận năm token) dễ đọc hơn trên màn hình lớn, nhưng mọi công cụ đều chạy trên điện thoại.", "Keduanya: satu halaman responsif tanpa aplikasi, di <b>Chrome, Safari, Edge, atau Firefox</b> terbaru pada <b>iOS, Android, Windows, atau Mac</b>. Meja terlebar (lab Live 19 dengan 100 kartu, backtester, matriks lima token) lebih enak dibaca di layar besar, tapi semua alat tetap jalan di ponsel."],
+    "faq.q7": ["How accurate are the rug check, the Token-2022 audit and whale tracking?", "러그체크·Token-2022 감사·고래 추적은 얼마나 정확한가요?", "ラグチェック、Token-2022監査、クジラ追跡の精度は？", "跑路检测、Token-2022 审计和巨鲸追踪有多准？", "¿Qué precisión tienen el rug check, la auditoría Token-2022 y el seguimiento de ballenas?", "Rug check, kiểm tra Token-2022 và theo dõi cá voi chính xác đến đâu?", "Seakurat apa rug check, audit Token-2022, dan pelacakan paus?"],
+    "faq.a7": ["They report what the public feeds say at that second — mint and freeze authority, LP lock, holder concentration, insider and bundled wallets, Token-2022 extensions (transfer fee, delegate, hook), and the buy/sell tape behind each whale print. It is a screen, not a promise: a clean scan means nothing was flagged, not that the token is safe. Read it next to price and liquidity, and size the position as if the scan could be wrong.", "그 순간 공개 피드가 말하는 것을 그대로 적습니다 — 민트·프리즈 권한, LP 락, 보유 집중도, 내부자·번들 지갑, Token-2022 확장(전송 수수료·위임·훅), 그리고 각 고래 체결 뒤의 매수·매도 테이프입니다. 이건 검문이지 보증이 아닙니다. 깨끗한 스캔은 걸린 게 없었다는 뜻이지 안전하다는 뜻이 아닙니다. 가격·유동성과 나란히 읽고, 틀릴 수 있다고 가정해 포지션 크기를 정하세요.", "その瞬間に公開フィードが語ることをそのまま書きます——ミント・フリーズ権限、LPロック、保有集中度、インサイダーとバンドルウォレット、Token-2022拡張（転送手数料・デリゲート・フック）、各クジラ約定の裏の売買テープ。これは検査であって保証ではありません。クリーンなスキャンは「引っかからなかった」だけで「安全」ではありません。価格と流動性と並べて読み、外れる前提でサイズを決めてください。", "它们照实写出那一刻公开数据源说的话——铸造与冻结权限、LP 锁定、持仓集中度、内部人与捆绑钱包、Token-2022 扩展（转账费、委托、钩子），以及每笔巨鲸成交背后的买卖流水。这是筛查，不是承诺：扫描干净只代表没被标记，不代表安全。请与价格、流动性一起读，并按扫描可能出错来定仓位。", "Dicen lo que la fuente pública dice en ese segundo: autoridades mint y freeze, bloqueo de LP, concentración, carteras insider y agrupadas, extensiones Token-2022 (comisión de transferencia, delegado, hook) y la cinta de compras y ventas detrás de cada ballena. Es un filtro, no una promesa: un escaneo limpio significa que nada se marcó, no que el token sea seguro. Léelo junto al precio y la liquidez, y dimensiona como si el escaneo pudiera equivocarse.", "Chúng ghi đúng điều nguồn công khai nói ở giây đó — quyền mint và freeze, khóa LP, mức tập trung, ví nội bộ và ví gom, tiện ích Token-2022 (phí chuyển, ủy quyền, hook), và dòng mua/bán sau mỗi lệnh cá voi. Đây là màn sàng lọc, không phải lời hứa: quét sạch nghĩa là không có gì bị gắn cờ, không phải là an toàn. Hãy đọc cùng giá và thanh khoản, và vào vị thế như thể lần quét có thể sai.", "Mereka melaporkan apa yang dikatakan sumber publik saat itu — otoritas mint dan freeze, kunci LP, konsentrasi pemegang, dompet insider dan bundle, ekstensi Token-2022 (biaya transfer, delegate, hook), serta pita beli/jual di balik tiap cetakan paus. Ini penyaring, bukan janji: hasil pindai bersih berarti tidak ada yang ditandai, bukan berarti aman. Baca bersama harga dan likuiditas, dan tentukan ukuran posisi seolah pindaian bisa salah."],
+    "faq.q8": ["What are the /scan token pages?", "/scan 코인 페이지는 무엇인가요?", "/scanのトークンページとは？", "/scan 代币页面是什么？", "¿Qué son las páginas /scan de tokens?", "Các trang token /scan là gì?", "Apa itu halaman token /scan?"],
+    "faq.a8": ["71 static pages under <b>/scan</b>, one per popular Solana token from $BONK to $AUTOCAT — each with live price, liquidity, volume, the 0–100 risk score, the whale cluster map and a one-tap jump into the AI scanner for that exact mint. They are plain HTML, made to be found by search and shared as a link that always opens the same token.", "<b>/scan</b> 아래 정적 페이지 71개, $BONK부터 $AUTOCAT까지 인기 솔라나 코인마다 하나씩입니다. 페이지마다 실시간 가격·유동성·거래량, 0–100 리스크 점수, 고래 클러스터 맵, 그리고 그 민트로 AI 스캐너를 바로 여는 버튼이 있습니다. 검색에 걸리고, 같은 코인으로 늘 열리는 링크로 공유되도록 만든 순수 HTML입니다.", "<b>/scan</b>配下の静的ページ71枚、$BONKから$AUTOCATまで人気Solanaトークンごとに1枚。各ページにライブ価格・流動性・出来高、0–100のリスクスコア、クジラクラスターマップ、そのミントでAIスキャナーを開くワンタップボタンがあります。検索に見つかり、同じトークンが必ず開くリンクとして共有できる素のHTMLです。", "<b>/scan</b> 下的 71 个静态页面，$BONK 到 $AUTOCAT 每个热门 Solana 代币一页。每页有实时价格、流动性、成交额、0–100 风险分、巨鲸聚集图和一键用该 mint 打开 AI 扫描器的按钮。它们是纯 HTML，为被搜索到、也为分享后始终打开同一个代币而做。", "71 páginas estáticas bajo <b>/scan</b>, una por cada token popular de Solana desde $BONK hasta $AUTOCAT: precio en vivo, liquidez, volumen, nota de riesgo de 0 a 100, el mapa de clústeres de ballenas y un toque para abrir el escáner AI con ese mint exacto. Son HTML plano, hechas para aparecer en buscadores y para compartirse como un enlace que siempre abre el mismo token.", "71 trang tĩnh dưới <b>/scan</b>, mỗi token Solana phổ biến một trang, từ $BONK đến $AUTOCAT — mỗi trang có giá trực tiếp, thanh khoản, khối lượng, điểm rủi ro 0–100, bản đồ cụm cá voi và một chạm mở máy quét AI với đúng mint đó. Đây là HTML thuần, để công cụ tìm kiếm thấy và chia sẻ thành liên kết luôn mở đúng token.", "71 halaman statis di bawah <b>/scan</b>, satu per token Solana populer dari $BONK sampai $AUTOCAT — tiap halaman berisi harga langsung, likuiditas, volume, skor risiko 0–100, peta klaster paus, dan satu ketukan membuka pemindai AI untuk mint itu. Semuanya HTML biasa, dibuat agar ditemukan mesin pencari dan dibagikan sebagai tautan yang selalu membuka token yang sama."],
+    "faq.q9": ["How do I avoid impersonators and scams?", "사칭과 스캠은 어떻게 피하나요?", "なりすましや詐欺はどう避ける？", "怎么防冒充和诈骗？", "¿Cómo evito suplantaciones y estafas?", "Làm sao tránh kẻ giả mạo và lừa đảo?", "Bagaimana menghindari peniru dan penipuan?"],
+    "faq.a9": ["Nobody from AutoCat will ever DM you first to connect a wallet, send SOL, “verify” a seed phrase or join a presale. There is no presale, no team allocation and no airdrop that needs your seed. A DM offering a “boost”, a “listing fee” or a “private CA” is not us — block it. The only official links are the ones on this page and in the footer.", "AutoCat 쪽에서 먼저 DM을 보내 지갑 연결, SOL 전송, 시드 문구 인증, 프리세일 참여를 요구하는 일은 없습니다. 프리세일도, 팀 물량도, 시드를 요구하는 에어드랍도 없습니다. 부스트·상장비·비공개 CA를 제안하는 DM은 우리가 아닙니다 — 차단하세요. 공식 링크는 이 페이지와 푸터에 있는 것뿐입니다.", "AutoCatから先にDMしてウォレット接続やSOL送金、シードフレーズの確認、プレセール参加を求めることは絶対にありません。プレセールもチーム配分も、シードを要求するエアドロップもありません。ブースト・上場費用・非公開CAを売るDMは当方ではありません——ブロックしてください。公式リンクはこのページとフッターのものだけです。", "AutoCat 绝不会先私信你要求连接钱包、转 SOL、验证助记词或参加预售。没有预售、没有团队份额、也没有需要你助记词的空投。私信卖 boost、上币费、内部 CA 的不是我们——直接拉黑。官方链接只有本页和页脚里的那些。", "Nadie de AutoCat te escribirá primero para conectar una billetera, enviar SOL, «verificar» una frase semilla o entrar en una preventa. No hay preventa, ni asignación del equipo, ni airdrop que pida tu semilla. Un mensaje que ofrezca un «boost», una «cuota de listado» o una «CA privada» no es nuestro: bloquéalo. Los únicos enlaces oficiales son los de esta página y el pie.", "Không ai từ AutoCat nhắn tin trước để yêu cầu kết nối ví, gửi SOL, xác minh cụm từ khôi phục hay tham gia presale. Không có presale, không có phần cho đội, không có airdrop nào cần seed của bạn. Tin nhắn chào boost, phí niêm yết hay CA riêng không phải chúng tôi — hãy chặn. Liên kết chính thức chỉ là những cái trên trang này và ở chân trang.", "Tidak ada orang AutoCat yang lebih dulu DM untuk menyambungkan wallet, mengirim SOL, memverifikasi seed phrase, atau ikut presale. Tidak ada presale, tidak ada jatah tim, tidak ada airdrop yang minta seed-mu. DM yang menawarkan boost, biaya listing, atau CA privat bukan kami — blokir. Tautan resmi hanya yang ada di halaman ini dan di footer."],
+    "faq.q10": ["Is the code open, and how do I check it myself?", "오픈소스인가요? 직접 어떻게 확인하나요?", "コードは公開されている？自分で確認するには？", "代码开源吗？我怎么自己核对？", "¿El código es abierto y cómo lo compruebo?", "Mã nguồn có mở không và tự kiểm tra thế nào?", "Apakah kodenya terbuka, dan bagaimana saya memeriksanya?"],
+    "faq.a10": ["The site is public on GitHub (<b>ij8055563-wq/auto-cat</b>) with every commit visible, and the token launched on pump.fun with mint and freeze authority revoked, 0% team allocation and no presale. The signal scorecard on this page grades the cat's own calls in public, and the whitepaper lists every data source. Check the repo and the chain rather than taking our word for it.", "사이트는 GitHub(<b>ij8055563-wq/auto-cat</b>)에 공개되어 커밋이 모두 보이고, 토큰은 pump.fun에서 민트·프리즈 권한을 폐기하고 팀 물량 0%, 프리세일 없이 발행됐습니다. 이 페이지의 시그널 성적표는 고양이 자신의 콜을 공개로 채점하고, 백서에는 모든 데이터 출처가 적혀 있습니다. 말을 믿기보다 저장소와 체인을 직접 확인하세요.", "サイトはGitHub（<b>ij8055563-wq/auto-cat</b>）で公開され、全コミットが見えます。トークンはpump.funでミント・フリーズ権限を破棄し、チーム配分0%、プレセールなしで発行されました。このページのシグナル成績表は猫自身のコールを公開採点し、ホワイトペーパーには全データ出所が載っています。言葉を信じるより、リポジトリとチェーンを確認してください。", "站点公开在 GitHub（<b>ij8055563-wq/auto-cat</b>），每次提交都能看到；代币在 pump.fun 发行，铸造与冻结权限已废弃，团队份额 0%，没有预售。本页的信号成绩单公开给猫自己的判断打分，白皮书列出全部数据来源。别只听我们说，去看仓库和链上。", "El sitio es público en GitHub (<b>ij8055563-wq/auto-cat</b>) con cada commit visible, y el token salió en pump.fun con las autoridades mint y freeze revocadas, 0% para el equipo y sin preventa. El marcador de señales de esta página califica en público las llamadas del gato, y el whitepaper lista cada fuente. Revisa el repositorio y la cadena en vez de creernos.", "Trang web công khai trên GitHub (<b>ij8055563-wq/auto-cat</b>), mọi commit đều thấy được, và token ra mắt trên pump.fun với quyền mint và freeze đã thu hồi, 0% cho đội, không presale. Bảng điểm tín hiệu trên trang này chấm công khai chính các dự đoán của mèo, còn whitepaper liệt kê mọi nguồn dữ liệu. Hãy xem repo và chuỗi thay vì tin lời chúng tôi.", "Situsnya publik di GitHub (<b>ij8055563-wq/auto-cat</b>) dengan setiap commit terlihat, dan token diluncurkan di pump.fun dengan otoritas mint dan freeze dicabut, 0% jatah tim, tanpa presale. Kartu skor sinyal di halaman ini menilai panggilan si kucing secara terbuka, dan whitepaper mencantumkan setiap sumber data. Periksa repo dan rantainya, jangan hanya percaya kata kami."],
+    "faq.foot": ["Still unclear? The 🐱 helper reads all 171 tools and takes you to the one that answers it.", "아직 애매한가요? 🐱 도우미가 171개 툴을 읽고 답이 있는 툴로 데려갑니다.", "まだ曖昧ですか？🐱ヘルパーが171ツールから答えのあるものを案内します。", "还是不清楚？🐱 助手熟悉全部 171 个工具，会带你去能回答的那个。", "¿Sigue sin estar claro? El ayudante 🐱 conoce las 171 herramientas y te lleva a la que responde.", "Vẫn chưa rõ? Trợ lý 🐱 đọc cả 171 công cụ và đưa bạn tới cái trả lời được.", "Masih belum jelas? Asisten 🐱 membaca semua 171 alat dan mengantarmu ke yang menjawabnya."],
+    "faq.ask": ["Ask the cat 🐱", "고양이에게 묻기 🐱", "猫に聞く 🐱", "问猫 🐱", "Preguntar al gato 🐱", "Hỏi mèo 🐱", "Tanya kucing 🐱"],
+    "foot.faq": ["FAQ", "FAQ", "FAQ", "FAQ", "FAQ", "FAQ", "FAQ"],
+    "chat.title": ["AutoCat AI helper", "AutoCat AI 도우미", "AutoCat AIヘルパー", "AutoCat AI 助手", "Ayudante AI de AutoCat", "Trợ lý AI AutoCat", "Asisten AI AutoCat"],
+    "chat.sub": ["171 tools · free · no wallet · 24/7", "171개 툴 · 무료 · 지갑 없음 · 24/7", "171ツール・無料・ウォレット不要・24/7", "171 个工具 · 免费 · 免钱包 · 24/7", "171 herramientas · gratis · sin billetera · 24/7", "171 công cụ · miễn phí · không ví · 24/7", "171 alat · gratis · tanpa wallet · 24/7"],
+    "chat.greet": ["Hi 🐱 I know all 171 tools. Tell me what you want to check — a token, a wallet, a fee, a strategy — or pick one of the questions below.", "안녕하세요 🐱 171개 툴을 다 알고 있어요. 무엇을 확인하고 싶은지 말해 주세요 — 코인, 지갑, 수수료, 전략 — 아니면 아래 질문에서 골라도 됩니다.", "こんにちは 🐱 171ツールは全部知っています。確認したいことを教えてください——トークン、ウォレット、手数料、戦略——下の質問から選んでも構いません。", "你好 🐱 171 个工具我全都知道。告诉我你想查什么——代币、钱包、手续费、策略——也可以点下面的问题。", "Hola 🐱 conozco las 171 herramientas. Dime qué quieres revisar: un token, una billetera, una comisión, una estrategia, o elige una de las preguntas.", "Chào 🐱 mình biết cả 171 công cụ. Nói xem bạn muốn kiểm tra gì — token, ví, phí, chiến lược — hoặc chọn một câu hỏi bên dưới.", "Hai 🐱 saya tahu semua 171 alat. Ceritakan apa yang ingin dicek — token, wallet, biaya, strategi — atau pilih pertanyaan di bawah."],
+    "chat.ph": ["Ask about a tool, a CA, or “is this safe?”", "툴, CA, 또는 “이거 안전한가요?”를 물어보세요", "ツール、CA、「これ安全？」を聞いてください", "问工具、CA，或“这个安全吗？”", "Pregunta por una herramienta, una CA o «¿esto es seguro?»", "Hỏi về công cụ, CA, hoặc “cái này có an toàn?”", "Tanya alat, CA, atau “apakah ini aman?”"],
+    "chat.note": ["Built in your browser from this page's own tool index — no server, no wallet, nothing sent. Not financial advice.", "이 페이지의 툴 인덱스만으로 브라우저에서 만들어집니다 — 서버도, 지갑도, 전송되는 것도 없습니다. 투자 조언이 아닙니다.", "このページのツール索引だけでブラウザ内で生成します——サーバーもウォレットも送信もありません。投資助言ではありません。", "只用本页的工具索引在浏览器里生成——没有服务器、没有钱包、不发送任何数据。非投资建议。", "Se genera en tu navegador con el índice de herramientas de esta página: sin servidor, sin billetera y sin enviar nada. No es asesoramiento financiero.", "Được tạo ngay trong trình duyệt từ chỉ mục công cụ của trang này — không máy chủ, không ví, không gửi gì đi. Không phải lời khuyên đầu tư.", "Dibuat di browser dari indeks alat halaman ini — tanpa server, tanpa wallet, tidak ada yang dikirim. Bukan saran keuangan."],
+    "chat.copyCa": ["Copy CA", "CA 복사", "CAをコピー", "复制 CA", "Copiar CA", "Sao chép CA", "Salin CA"],
+    "chat.copied": ["CA copied ✓", "CA 복사됨 ✓", "CAをコピーしました ✓", "已复制 CA ✓", "CA copiada ✓", "Đã sao chép CA ✓", "CA disalin ✓"],
+    "chat.openBot": ["Open the bot", "봇 열기", "ボットを開く", "打开机器人", "Abrir el bot", "Mở bot", "Buka bot"],
+    "chat.jump": ["Open", "열기", "開く", "打开", "Abrir", "Mở", "Buka"],
+    "chat.chip1": ["How do I use the 171 tools?", "171개 툴 어떻게 써요?", "171ツールの使い方", "171 个工具怎么用？", "¿Cómo uso las 171 herramientas?", "Dùng 171 công cụ thế nào?", "Bagaimana pakai 171 alat?"],
+    "chat.chip2": ["Is it free? Wallet needed?", "무료인가요? 지갑 필요해요?", "無料？ウォレット必要？", "免费吗？要钱包吗？", "¿Es gratis? ¿Necesito billetera?", "Miễn phí? Cần ví không?", "Gratis? Perlu wallet?"],
+    "chat.chip3": ["Copy CA", "CA 복사", "CAをコピー", "复制 CA", "Copiar CA", "Sao chép CA", "Salin CA"],
+    "chat.chip4": ["Telegram bot help", "텔레그램 봇 안내", "Telegramボット案内", "Telegram 机器人", "Ayuda con el bot", "Hướng dẫn bot", "Bantuan bot"],
+    "chat.chip5": ["Which tool checks safety?", "안전 검사 툴 추천", "安全チェックはどれ？", "哪个工具查安全？", "¿Qué revisa la seguridad?", "Công cụ nào kiểm tra an toàn?", "Alat mana cek keamanan?"],
+    "chat.a.tools": ["Start at the 171-tool desk: 24 commands in the bot and 147 browser desks. The Live 19 search filters all of them by name or keyword, and the tool grid lists the 24 bot commands.", "171개 툴 데스크에서 시작하세요. 봇 명령어 24개, 브라우저 데스크 147개입니다. Live 19 검색창에서 이름이나 키워드로 전부 걸러낼 수 있고, 그 아래 툴 그리드에 봇 명령어 24개가 있습니다.", "171ツールのデスクから。ボットのコマンド24個とブラウザデスク147個です。Live 19の検索で名前やキーワードで絞り込め、下のツールグリッドにボットの24コマンドがあります。", "从 171 工具台开始：机器人 24 个命令，浏览器工作台 147 个。Live 19 搜索能按名称或关键词筛选全部，下面的工具网格列出 24 个机器人命令。", "Empieza en el escritorio de 171 herramientas: 24 comandos en el bot y 147 escritorios. La búsqueda de Live 19 filtra todas por nombre o palabra clave, y la rejilla lista los 24 comandos del bot.", "Bắt đầu ở bàn 171 công cụ: 24 lệnh trong bot và 147 bàn trình duyệt. Ô tìm kiếm Live 19 lọc tất cả theo tên hoặc từ khóa, lưới công cụ bên dưới liệt kê 24 lệnh của bot.", "Mulai dari meja 171 alat: 24 perintah di bot dan 147 meja browser. Pencarian Live 19 menyaring semuanya menurut nama atau kata kunci, dan kisi alat di bawah memuat 24 perintah bot."],
+    "chat.a.whale": ["Whale flow sits in three places: the $500+ print tracker, the wallet X-ray, and the holder cluster map that draws who holds with whom.", "고래 흐름은 세 곳에 있습니다: $500 이상 체결 추적, 지갑 엑스레이, 그리고 누가 누구와 함께 들고 있는지 그리는 보유자 클러스터 맵입니다.", "クジラの流れは3か所：$500以上の約定トラッカー、ウォレットX線、誰が誰と保有しているかを描く保有者クラスターマップです。", "巨鲸资金流在三个地方：$500 以上成交追踪、钱包透视，以及画出谁和谁一起持有的持仓聚集图。", "El flujo de ballenas está en tres sitios: el rastreador de impresiones de $500+, el rayos X de billetera y el mapa de clústeres que dibuja quién sostiene con quién.", "Dòng cá voi nằm ở ba chỗ: bộ theo dõi lệnh từ $500, X-quang ví, và bản đồ cụm người giữ vẽ ai giữ cùng ai.", "Aliran paus ada di tiga tempat: pelacak cetakan $500+, rontgen wallet, dan peta klaster pemegang yang menggambar siapa memegang dengan siapa."],
+    "chat.a.tps": ["Live TPS, slot time, priority fees and a congestion grade are in the Solana network suite of the Live 19 desk.", "실시간 TPS, 슬롯 타임, 우선 수수료, 혼잡 등급은 Live 19 데스크의 솔라나 네트워크 스위트에 있습니다.", "ライブTPS、スロット時間、優先手数料、混雑評価はLive 19のSolanaネットワークスイートにあります。", "实时 TPS、出块间隔、优先费和拥堵评级在 Live 19 的 Solana 网络套件里。", "TPS en vivo, tiempo de slot, priority fees y una nota de congestión están en la suite de red de Solana del escritorio Live 19.", "TPS trực tiếp, thời gian slot, phí ưu tiên và điểm tắc nghẽn nằm trong bộ Solana network của bàn Live 19.", "TPS langsung, waktu slot, priority fee, dan nilai kemacetan ada di suite jaringan Solana pada meja Live 19."],
+    "chat.a.fee": ["Priority fee at three speeds, the DEX fee drag and the break-even price sit in the execution-math desks.", "세 단계 우선 수수료, DEX 수수료 부담, 손익분기 가격은 실행 수학 데스크에 있습니다.", "3段階の優先手数料、DEX手数料の負担、損益分岐価格は執行計算デスクにあります。", "三档优先费、DEX 手续费拖累和盈亏平衡价在执行数学工作台里。", "La priority fee en tres velocidades, el arrastre de la comisión DEX y el precio de equilibrio están en los escritorios de matemática de ejecución.", "Phí ưu tiên ba mức, gánh nặng phí DEX và giá hòa vốn nằm ở các bàn toán thực thi.", "Priority fee tiga tingkat, beban biaya DEX, dan harga impas ada di meja matematika eksekusi."],
+    "chat.a.kelly": ["Position sizing: the Kelly fraction, R:R, stop distance, TP ladder and the biggest order the pool can take.", "포지션 크기: 켈리 비율, 손익비, 손절 거리, 익절 사다리, 그리고 이 풀이 감당할 최대 주문입니다.", "ポジションサイズ：ケリー比率、R:R、ストップ距離、利確ラダー、このプールが受けられる最大注文です。", "仓位大小：凯利比例、盈亏比、止损距离、止盈阶梯，以及池子能承受的最大订单。", "Tamaño de posición: fracción de Kelly, R:R, distancia al stop, escalera de TP y el pedido máximo que aguanta el pool.", "Cỡ vị thế: tỷ lệ Kelly, R:R, khoảng dừng lỗ, thang chốt lời và lệnh lớn nhất pool chịu được.", "Ukuran posisi: fraksi Kelly, R:R, jarak stop, tangga TP, dan order terbesar yang sanggup ditampung pool."],
+    "chat.a.airdrop": ["Airdrop and sybil clusters: top wallets grouped by the 90-second window in which they first touched the chain.", "에어드랍·시빌 클러스터: 상위 지갑을 처음 체인에 닿은 90초 구간으로 묶어 보여줍니다.", "エアドロップ・シビルクラスター：上位ウォレットを初めてチェーンに触れた90秒の窓でまとめます。", "空投与女巫聚集：按首次接触链上的 90 秒窗口把前位钱包分组。", "Clústeres de airdrop y sybil: las carteras top agrupadas por la ventana de 90 segundos en que tocaron la cadena por primera vez.", "Cụm airdrop và sybil: các ví hàng đầu được nhóm theo cửa sổ 90 giây khi chúng chạm chuỗi lần đầu.", "Klaster airdrop dan sybil: dompet teratas dikelompokkan menurut jendela 90 detik saat pertama menyentuh rantai."],
+    "chat.a.arena": ["The paper-trading arena hands you $10,000 of virtual USDC on live prices — no wallet, no sign-up.", "페이퍼 트레이딩 아레나는 실시간 가격으로 가상 USDC 1만 달러를 줍니다 — 지갑도 가입도 없습니다.", "ペーパートレードアリーナはライブ価格で仮想USDC 1万ドルを渡します——ウォレットも登録も不要。", "模拟交易场按实时价格给你 1 万美元虚拟 USDC——不用钱包、不用注册。", "La arena de paper trading te da 10.000 USDC virtuales a precios en vivo: sin billetera y sin registro.", "Đấu trường giao dịch giấy cho bạn 10.000 USDC ảo theo giá trực tiếp — không ví, không đăng ký.", "Arena paper trading memberi $10.000 USDC virtual pada harga langsung — tanpa wallet, tanpa daftar."],
+    "chat.a.price": ["Live $AUTOCAT price, market cap, liquidity and today's buys versus sells are in the chart section.", "$AUTOCAT 실시간 가격, 시가총액, 유동성, 오늘의 매수·매도는 차트 섹션에 있습니다.", "$AUTOCATのライブ価格、時価総額、流動性、本日の買い／売りはチャート欄にあります。", "$AUTOCAT 的实时价格、市值、流动性和今日买卖在图表区。", "Precio de $AUTOCAT en vivo, capitalización, liquidez y compras frente a ventas de hoy están en la sección del gráfico.", "Giá $AUTOCAT trực tiếp, vốn hóa, thanh khoản và mua/bán hôm nay nằm ở phần biểu đồ.", "Harga $AUTOCAT langsung, kapitalisasi, likuiditas, dan beli/jual hari ini ada di bagian grafik."],
+    "chat.a.buy": ["How to buy in four steps is in the How to Buy section, with the CA to verify before you swap.", "구매 방법 네 단계는 구매 방법 섹션에 있고, 스왑 전에 대조할 CA도 함께 있습니다.", "買い方の4ステップは購入方法の欄に、スワップ前に確認するCAも一緒にあります。", "四步买入在“如何购买”区，还带着兑换前要核对的 CA。", "Cómo comprar en cuatro pasos está en la sección Cómo comprar, con la CA que verificar antes de cambiar.", "Cách mua bốn bước nằm ở mục Cách mua, kèm CA để đối chiếu trước khi swap.", "Cara beli empat langkah ada di bagian Cara Beli, lengkap dengan CA yang dicek sebelum swap."],
+    "chat.a.scanPages": ["71 token pages under /scan, each with live numbers and a one-tap jump into the scanner.", "/scan 아래 토큰 페이지 71개, 각 페이지에 실시간 숫자와 스캐너로 바로 가는 버튼이 있습니다.", "/scanの下にトークンページが71枚、ライブ数値とスキャナーへのワンタップボタン付きです。", "/scan 下 71 个代币页面，每个都有实时数字和一键进扫描器。", "71 páginas de token bajo /scan, con cifras en vivo y un toque para ir al escáner.", "71 trang token dưới /scan, mỗi trang có số liệu trực tiếp và một chạm vào máy quét.", "71 halaman token di /scan, masing-masing dengan angka langsung dan satu ketukan ke pemindai."],
+    "chat.a.safe": ["Safety first: the 0–100 AI scanner, the Token-2022 audit and the eight-point pre-trade gate. Read them together before you buy.", "안전이 먼저입니다: 0–100 AI 스캐너, Token-2022 감사, 8항목 매수 전 게이트. 사기 전에 셋을 함께 읽으세요.", "まず安全から：0–100のAIスキャナー、Token-2022監査、8項目の買い前ゲート。買う前に3つを一緒に読んでください。", "安全优先：0–100 AI 扫描器、Token-2022 审计、八项买入前闸门。买之前一起看。", "Primero la seguridad: el escáner AI de 0 a 100, la auditoría Token-2022 y la puerta de ocho controles. Léelos juntos antes de comprar.", "An toàn trước: máy quét AI 0–100, kiểm tra Token-2022 và cổng tám mục trước khi mua. Đọc cùng nhau trước khi vào lệnh.", "Keamanan dulu: pemindai AI 0–100, audit Token-2022, dan gerbang delapan pemeriksaan. Baca bersamaan sebelum membeli."],
+    "chat.a.found": ["Closest tools on the desk for that:", "그건 이 툴들이 가장 가깝습니다:", "それに近いツールはこちら：", "最接近的工具是这些：", "Las herramientas más cercanas para eso:", "Công cụ gần nhất với điều đó:", "Alat paling dekat untuk itu:"],
+    "chat.a.nomatch": ["I don't have that one mapped yet. Try a keyword like rug, whale, fee, kelly, airdrop or tps — or paste a Solana CA and I'll take you straight to its scan.", "아직 그건 매핑되어 있지 않아요. rug, whale, fee, kelly, airdrop, tps 같은 키워드를 써 보시거나, 솔라나 CA를 붙여넣으면 바로 스캔으로 데려갑니다.", "それはまだ対応表にありません。rug、whale、fee、kelly、airdrop、tps などのキーワードを試すか、Solana CAを貼ればスキャンへ直接案内します。", "这个我还不知道怎么对应。试试 rug、whale、fee、kelly、airdrop、tps 这类关键词，或者粘贴 Solana CA，我直接带你去扫描。", "Esa todavía no la tengo mapeada. Prueba una palabra clave como rug, whale, fee, kelly, airdrop o tps, o pega una CA de Solana y te llevo directo a su escaneo.", "Cái đó mình chưa ánh xạ. Thử từ khóa như rug, whale, fee, kelly, airdrop hay tps — hoặc dán CA Solana, mình đưa thẳng tới bản quét.", "Itu belum saya petakan. Coba kata kunci seperti rug, whale, fee, kelly, airdrop, atau tps — atau tempel CA Solana dan saya antar langsung ke pindaiannya."],
+    "chat.a.caScan": ["That looks like a Solana address. Open the AI scanner with it loaded:", "솔라나 주소로 보입니다. 이 주소를 넣고 AI 스캐너를 엽니다:", "Solanaアドレスに見えます。これを入れてAIスキャナーを開きます：", "这看起来是 Solana 地址。用这个地址打开 AI 扫描器：", "Eso parece una dirección de Solana. Abre el escáner AI con ella cargada:", "Có vẻ là địa chỉ Solana. Mở máy quét AI với địa chỉ này:", "Sepertinya alamat Solana. Buka pemindai AI dengan alamat itu:"],
+    "chat.scanBtn": ["Scan this CA", "이 CA 스캔", "このCAをスキャン", "扫描这个 CA", "Escanear esta CA", "Quét CA này", "Pindai CA ini"],
+    "chat.a.hi": ["Hey 🐱 Paste a CA, or ask me about any of the 171 tools — safety, whales, fees, sizing, airdrops.", "안녕하세요 🐱 CA를 붙여넣거나, 171개 툴 중 무엇이든 물어보세요 — 안전, 고래, 수수료, 포지션, 에어드랍.", "やあ 🐱 CAを貼るか、171ツールの何でも聞いてください——安全、クジラ、手数料、サイズ、エアドロップ。", "嘿 🐱 粘贴 CA，或者问我 171 个工具里的任何事——安全、巨鲸、手续费、仓位、空投。", "Hola 🐱 Pega una CA o pregúntame por cualquiera de las 171 herramientas: seguridad, ballenas, comisiones, tamaño, airdrops.", "Chào 🐱 Dán CA, hoặc hỏi mình về bất kỳ công cụ nào trong 171 — an toàn, cá voi, phí, cỡ lệnh, airdrop.", "Hai 🐱 Tempel CA, atau tanya apa saja soal 171 alat — keamanan, paus, biaya, ukuran posisi, airdrop."],
   };
   /* Live 19 static copy rides the same seven-language table */
   Object.keys(D).forEach(function (k) { if (k.indexOf("l19.") === 0) L[k] = D[k].slice(1); });
+  /* The FAQ accordion and its footer link ride it too (2026-12-07) */
+  Object.keys(D).forEach(function (k) {
+    if (k.indexOf("faq.") === 0 || k.indexOf("chat.") === 0 || k === "foot.faq") L[k] = D[k].slice(1);
+  });
 
   /* ---------- registry: [selector, key, mode] ---------- */
   var REG = [];
@@ -33252,6 +33683,485 @@ window.AutoCatLive19 = (function () {
 })();
 /* <<< live19-dom */
 
+</script>
+
+<script id="faq-chat-widget">
+/* =====================================================================
+   🐱 FAQ accordion + the floating AutoCat AI helper (2026-12-07)
+   ---------------------------------------------------------------------
+   The FAQ is native <details>; this block only adds two delegated buttons
+   (copy the CA, open the helper).
+
+   The helper is a client-side intent engine and costs nothing to run:
+     • INTENTS — keyword table (English + Korean + Japanese + Chinese +
+       Spanish + Vietnamese + Indonesian) matched against what is typed.
+     • INDEX   — built once from the tools already on this page: the 24 bot
+       commands in #tools, every *Panel desk, and the 100 Live 19 cards, so
+       a jump button always scrolls a real element into view.
+     • Answers come from the seven-language table in the i18n block above
+       through AutoCatI18n.t(), so the language picker translates the chat
+       too. A supplied keyword/extract is not sent to any server.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
+  var BOT = "https://t.me/autocat_sol_ai_bot";
+  var I = window.AutoCatI18n;
+
+  function T(key, fb) {
+    if (I && typeof I.t === "function") {
+      var s = I.t(key);
+      if (s && s !== key) return s;
+    }
+    return fb === undefined ? key : fb;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ---------- clipboard (same two-step the page already uses) ---------- */
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; })
+        .catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  /* ---------- the tool palette worth naming outright ---------- */
+  var TOOL = {
+    scanner: { l: "\ud83d\udd0d AI Scanner 2.0", s: "#scanPanel" },
+    rugRadar: { l: "\ud83d\udd0e Rug-Pull Radar", s: "#rugRadarPanel" },
+    tokenAudit: { l: "\ud83d\udd13 Token Authority & LP Audit", s: "#tokenAuditPanel" },
+    t2022: { l: "\ud83d\udee1\ufe0f Token-2022 Audit", s: "#token2022Panel" },
+    gate: { l: "\u2705 8-Point Pre-Trade Gate", s: "#quickChecklistPanel" },
+    whale: { l: "\ud83d\udc0b Whale Flow & Cluster Map", s: "#whale-cluster" },
+    wallet: { l: "\ud83d\udc5b Wallet X-Ray", s: "#walletPanel" },
+    bubble: { l: "\ud83d\udd78\ufe0f Holder Bubble Map", s: "#bubblePanel" },
+    devExit: { l: "\ud83c\udfaf Sniper & Dev Exit", s: "#devExitPanel" },
+    alerts: { l: "\ud83d\udd14 Whale & Price Alerts", s: "#alertRadar" },
+    backtest: { l: "\ud83e\uddea Strategy Backtester", s: "#backtestLab" },
+    whaleSuite: { l: "\ud83d\udc0b Whale behaviour suite", s: "#live19Suite4" },
+    mathSuite: { l: "\ud83e\uddee Execution math suite", s: "#live19Suite6" },
+    netSuite: { l: "\u26a1 Solana network suite", s: "#live19Suite8" },
+    riskSuite: { l: "\ud83e\uddef Portfolio risk suite", s: "#live19Suite9" },
+    scanHub: { l: "\ud83d\udcc4 71 /scan pages", s: "scan/" },
+    arena: { l: "\ud83c\udfae Paper-trading arena", s: "#arena" },
+    chart: { l: "\ud83d\udcc8 $AUTOCAT chart", s: "#chart" },
+    buy: { l: "\ud83d\udecd\ufe0f How to buy", s: "#buy" },
+    tools: { l: "\ud83e\udd16 171-tool desk", s: "#tools" },
+    live19: { l: "\u2728 Live 19 lab", s: "#live19Kit" },
+    faq: { l: "\u2753 FAQ", s: "#faqSection" }
+  };
+
+  /* ---------- intents: keywords -> answer + jump buttons ----------
+     A longer keyword scores higher, so "wallet xray" beats "wallet". */
+  var INTENTS = [
+    { k: ["faq", "question", "help me", "설명", "説明", "帮助", "ayuda", "giải thích", "bantuan"], a: "faq.lede", t: ["faq", "tools"] },
+    { k: ["171", "how do i use", "how to use", "tool", "tools", "desk", "start", "begin", "툴", "도구", "기능", "쓰는", "使い方", "ツール", "工具", "herramienta", "công cụ", "alat"], a: "chat.a.tools", t: ["tools", "live19"] },
+    { k: ["free", "cost", "pay", "paid", "subscription", "charge", "무료", "유료", "가격", "결제", "돈", "無料", "有料", "免费", "收费", "gratis", "pago", "miễn phí", "trả phí", "bayar"], a: "faq.a1", t: ["tools", "faq"] },
+    { k: ["wallet xray", "wallet x-ray", "지갑 엑스레이", "지갑 분석", "win rate", "승률", "dump habit", "지갑", "wallet", "ウォレット", "钱包", "billetera", "ví", "dompet"], a: "chat.a.whale", t: ["wallet", "devExit"] },
+    { k: ["wallet login", "wallet connect", "connect wallet", "need a wallet", "need wallet", "wallet needed", "login", "sign in", "sign up", "signup", "account", "지갑 연결", "지갑 필요", "로그인", "가입", "연결", "ログイン", "登録", "登录", "注册", "conectar", "registro", "iniciar sesión", "đăng nhập", "đăng ký", "masuk", "daftar"], a: "faq.a2", t: ["scanner", "faq"] },
+    { k: ["unknown", "where does the data", "data source", "source", "출처", "데이터", "unknown", "データ", "出所", "数据", "来源", "fuente", "datos", "nguồn", "dữ liệu", "sumber", "data"], a: "faq.a3", t: ["faq", "scanner"] },
+    { k: ["bot", "telegram", "tg", "command", "/price", "봇", "텔레그램", "명령어", "ボット", "电报", "机器人", "命令", "comando", "lệnh", "perintah"], a: "faq.a4", t: ["tools", "live19"] },
+    { k: ["ca", "contract", "address", "mint", "컨트랙트", "주소", "민트", "コントラクト", "アドレス", "合约", "地址", "contrato", "dirección", "endereço", "địa chỉ", "alamat", "kontrak"], a: "faq.a5", t: ["chart", "scanHub"] },
+    { k: ["phone", "mobile", "ios", "android", "desktop", "pc", "모바일", "폰", "핸드폰", "スマホ", "手机", "móvil", "teléfono", "điện thoại", "ponsel", "hp"], a: "faq.a6", t: ["faq"] },
+    { k: ["rug", "rugcheck", "safe", "safety", "scam token", "honeypot", "안전", "러그", "사기 토큰", "위험", "安全", "ラグ", "跑路", "seguro", "estafa", "an toàn", "lừa đảo", "aman", "penipuan"], a: "chat.a.safe", t: ["scanner", "t2022", "gate", "rugRadar"] },
+    { k: ["token-2022", "token2022", "transfer fee", "2022", "전송 수수료", "拡張", "扩展", "extensión", "tiện ích mở rộng", "ekstensi"], a: "faq.a7", t: ["t2022", "tokenAudit"] },
+    { k: ["whale", "whales", "big buy", "large sell", "고래", "큰 매수", "クジラ", "巨鲸", "ballena", "cá voi", "paus"], a: "chat.a.whale", t: ["whale", "bubble", "whaleSuite"] },
+    { k: ["tps", "slot", "congestion", "network", "latency", "속도", "네트워크", "혼잡", "ネットワーク", "拥堵", "网络", "red", "congestión", "mạng", "jaringan"], a: "chat.a.tps", t: ["netSuite", "scanner"] },
+    { k: ["fee", "priority fee", "gas", "slippage", "수수료", "요금", "슬리피지", "가스", "手数料", "手续费", "滑点", "comisión", "phí", "biaya"], a: "chat.a.fee", t: ["mathSuite", "netSuite"] },
+    { k: ["kelly", "position", "size", "sizing", "risk", "stop loss", "켈리", "포지션", "사이즈", "리스크", "손절", "ケリー", "ポジション", "止损", "仓位", "tamaño", "riesgo", "cỡ lệnh", "vị thế", "ukuran", "risiko"], a: "chat.a.kelly", t: ["mathSuite", "riskSuite", "gate"] },
+    { k: ["airdrop", "sybil", "에어드랍", "시빌", "エアドロップ", "空投", "女巫", "bản thảo", "airdrop"], a: "chat.a.airdrop", t: ["whaleSuite", "wallet"] },
+    { k: ["scan page", "/scan", "scan pages", "토큰 페이지", "코인 페이지", "ページ", "代币页", "página", "trang token", "halaman token"], a: "chat.a.scanPages", t: ["scanHub", "scanner"] },
+    { k: ["arena", "paper", "simulator", "game", "아레나", "페이퍼", "게임", "模擬", "游戏", "juego", "trò chơi", "permainan"], a: "chat.a.arena", t: ["arena"] },
+    { k: ["price", "chart", "market cap", "volume", "얼마", "시세", "가격", "차트", "시총", "価格", "チャート", "价格", "图表", "precio", "gráfico", "giá", "biểu đồ", "harga", "grafik"], a: "chat.a.price", t: ["chart", "chart"] },
+    { k: ["buy", "how to buy", "swap", "구매", "매수", "사는", "買い方", "购买", "comprar", "mua", "beli"], a: "chat.a.buy", t: ["buy", "chart"] },
+    { k: ["impersonat", "impostor", "phishing", "fake", "사칭", "피싱", "なりすまし", "冒充", "钓鱼", "suplantación", "giả mạo", "peniru"], a: "faq.a9", t: ["faq"] },
+    { k: ["open source", "github", "code", "repo", "transparen", "오픈소스", "코드", "깃허브", "オープンソース", "开源", "代码", "código", "abierto", "mã nguồn", "kode"], a: "faq.a10", t: ["faq"] },
+    { k: ["hello", "hi", "hey", "안녕", "하이", "こんにちは", "你好", "hola", "xin chào", "halo", "help"], a: "chat.a.hi", t: ["tools"] }
+  ];
+
+  /* Korean / CJK shorthand that should reach an English keyword too */
+  var BRIDGE = [
+    ["수수료", "fee"], ["고래", "whale"], ["안전", "safe"], ["지갑", "wallet"],
+    ["무료", "free"], ["봇", "bot"], ["주소", "address"], ["에어드랍", "airdrop"],
+    ["손절", "stop loss"], ["시총", "market cap"], ["차트", "chart"], ["구매", "buy"],
+    ["사칭", "fake"], ["코드", "code"], ["모바일", "mobile"]
+  ];
+
+  function norm(q) {
+    return String(q || "").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+
+  var INDEX = null;
+  function buildIndex() {
+    if (INDEX) return INDEX;
+    INDEX = [];
+    var seen = {};
+    function add(label, sub, el, sel) {
+      var key = sel || (el && el.id) || label;
+      if (!key || seen[key]) return;
+      seen[key] = 1;
+      INDEX.push({
+        label: String(label || "").replace(/\s+/g, " ").trim(),
+        sub: String(sub || "").replace(/\s+/g, " ").trim(),
+        el: el || null,
+        sel: sel || null,
+        hay: (String(label || "") + " " + String(sub || "")).toLowerCase()
+      });
+    }
+    var cards = document.querySelectorAll("#tools .tool");
+    for (var i = 0; i < cards.length; i += 1) {
+      var what = cards[i].querySelector(".what");
+      add(cards[i].getAttribute("title") || "", what ? what.textContent : "", cards[i]);
+    }
+    var panels = document.querySelectorAll('[id$="Panel"]');
+    for (var p = 0; p < panels.length; p += 1) {
+      var el = panels[p];
+      if (el.id === "stripPanel" || el.id === "autocatChatPanel") continue;
+      var k = el.querySelector(".k"), h3 = el.querySelector("h3");
+      var label = k ? k.textContent : (h3 ? h3.textContent : el.id);
+      add(label, h3 ? h3.textContent : "", el);
+    }
+    var L19 = window.AutoCatLive19;
+    if (L19 && L19.TOOLS && L19.TOOLS.length) {
+      for (var j = 0; j < L19.TOOLS.length; j += 1) {
+        var tool = L19.TOOLS[j];
+        var node = document.getElementById("l19t-" + tool.id);
+        add(T(tool.name), L19.SUITES && L19.SUITES[tool.s] ? T(L19.SUITES[tool.s].name) : "", node);
+      }
+    }
+    return INDEX;
+  }
+
+  var B58 = /[1-9A-HJ-NP-Za-km-z]{32,44}/;
+
+  /* ---------- the matcher: pure, so the test can call it ---------- */
+  /* a short keyword has to be a whole word, so "ca" stops matching "scan" */
+  function hit(q, kw) {
+    if (kw.length <= 3 && /^[a-z0-9]+$/.test(kw)) {
+      return new RegExp("(^|[^a-z0-9])" + kw + "([^a-z0-9]|$)").test(q);
+    }
+    return q.indexOf(kw) >= 0;
+  }
+
+  function ask(raw) {
+    /* the CA is case-sensitive, so it is read from the raw string */
+    var m = String(raw || "").match(B58);
+    if (m && m[0].length >= 32) return { kind: "ca", ca: m[0], a: "chat.a.caScan", t: [] };
+    var q = norm(raw);
+    if (!q) return { kind: "empty", a: "chat.a.hi", t: ["tools", "scanner"] };
+
+    var expanded = q;
+    for (var b = 0; b < BRIDGE.length; b += 1) {
+      if (q.indexOf(BRIDGE[b][0]) >= 0 && q.indexOf(BRIDGE[b][1]) < 0) expanded += " " + BRIDGE[b][1];
+    }
+
+    var best = null, bestScore = 0;
+    for (var i = 0; i < INTENTS.length; i += 1) {
+      var it = INTENTS[i], score = 0;
+      for (var k = 0; k < it.k.length; k += 1) {
+        if (hit(expanded, it.k[k])) score += 10 + it.k[k].length;
+      }
+      if (score > bestScore) { bestScore = score; best = it; }
+    }
+    if (best && bestScore >= 10) return { kind: "answer", a: best.a, t: best.t.slice(), score: bestScore };
+
+    /* nothing in the intent table: search the live tool index */
+    var words = expanded.split(/[^a-z0-9\u00c0-\uffff]+/).filter(function (w) { return w.length >= 3; });
+    var idx = buildIndex(), hits = [];
+    for (var x = 0; x < idx.length; x += 1) {
+      var sc = 0;
+      for (var w = 0; w < words.length; w += 1) {
+        if (idx[x].hay.indexOf(words[w]) >= 0) sc += 10 + words[w].length;
+      }
+      if (sc > 0) hits.push({ e: idx[x], sc: sc });
+    }
+    hits.sort(function (a2, b2) { return b2.sc - a2.sc; });
+    if (hits.length) {
+      return { kind: "tools", a: "chat.a.found", found: hits.slice(0, 4).map(function (h) { return h.e; }) };
+    }
+    return { kind: "nomatch", a: "chat.a.nomatch", t: ["tools", "faq"] };
+  }
+
+  /* the matcher is exported before any DOM work, so a headless test can
+     boot this block with an empty document and still exercise it */
+  window.AutoCatChat = { ask: ask, index: buildIndex, ca: CA };
+
+  /* ---------- DOM ---------- */
+  var W = document.getElementById("autocatChatWidget");
+  var btn = document.getElementById("autocatChatBtn");
+  var panel = document.getElementById("autocatChatPanel");
+  var log = document.getElementById("acwLog");
+  var form = document.getElementById("acwForm");
+  var input = document.getElementById("acwInput");
+  var chipBox = document.getElementById("acwChips");
+  var closeBtn = document.getElementById("acwClose");
+  if (!W || !btn || !panel || !log) return;
+
+  var model = [];
+
+  function jump(sel) {
+    if (!sel) return;
+    if (sel.charAt(0) !== "#") { window.open(sel, "_blank", "noopener"); return; }
+    var el = document.getElementById(sel.slice(1));
+    if (!el) return;
+    var suite = el.closest ? el.closest(".l19-suite") : null;
+    if (suite && suite.hidden) {
+      var n = suite.id.replace("live19Suite", "");
+      var tab = document.getElementById("l19Tab" + n);
+      if (tab) tab.click();
+    }
+    close(false);
+    function go() {
+      try { el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      catch (e) { el.scrollIntoView(); }
+      el.classList.remove("fc-flash");
+      void el.offsetWidth;
+      el.classList.add("fc-flash");
+      setTimeout(function () { el.classList.remove("fc-flash"); }, 1900);
+    }
+    setTimeout(go, 60);
+  }
+
+  function acts() {
+    var row = document.createElement("div");
+    row.className = "acw-acts";
+    var cp = document.createElement("button");
+    cp.type = "button";
+    cp.className = "acw-act";
+    cp.textContent = T("chat.copyCa", "Copy CA");
+    cp.addEventListener("click", function () {
+      copyText(CA).then(function (ok) {
+        cp.textContent = ok ? T("chat.copied", "CA copied ✓") : T("chat.copyCa", "Copy CA");
+        setTimeout(function () { cp.textContent = T("chat.copyCa", "Copy CA"); }, 1600);
+      });
+    });
+    row.appendChild(cp);
+    var a = document.createElement("a");
+    a.className = "acw-act";
+    a.href = BOT;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = T("chat.openBot", "Open the bot") + " ↗";
+    row.appendChild(a);
+    return row;
+  }
+
+  function toolBtn(label, sel) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "acw-tool";
+    b.innerHTML = esc(label) + ' <i aria-hidden="true">→</i>';
+    b.addEventListener("click", function () { jump(sel); });
+    return b;
+  }
+
+  function paintLog() {
+    log.innerHTML = "";
+    for (var i = 0; i < model.length; i += 1) {
+      var m = model[i];
+      var wrap = document.createElement("div");
+      wrap.className = "acw-msg" + (m.me ? " is-me" : "");
+      var body = document.createElement("div");
+      body.className = "acw-body";
+      body.innerHTML = m.me ? esc(m.text) : T(m.a);
+      wrap.appendChild(body);
+
+      if (!m.me && m.found && m.found.length) {
+        var row = document.createElement("div");
+        row.className = "acw-tools";
+        for (var f = 0; f < m.found.length; f += 1) {
+          var e = m.found[f];
+          if (e.sel) row.appendChild(toolBtn(e.label, e.sel));
+          else if (e.el) {
+            (function (node, label) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "acw-tool";
+              b.innerHTML = esc(label) + ' <i aria-hidden="true">→</i>';
+              b.addEventListener("click", function () {
+                var suite = node.closest ? node.closest(".l19-suite") : null;
+                if (suite && suite.hidden) {
+                  var n = suite.id.replace("live19Suite", "");
+                  var tb = document.getElementById("l19Tab" + n);
+                  if (tb) tb.click();
+                }
+                close(false);
+                setTimeout(function () {
+                  try { node.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (er) { node.scrollIntoView(); }
+                  node.classList.add("fc-flash");
+                  setTimeout(function () { node.classList.remove("fc-flash"); }, 1900);
+                }, 60);
+              });
+              row.appendChild(b);
+            }(e.el, e.label));
+          }
+        }
+        wrap.appendChild(row);
+      } else if (!m.me && m.t && m.t.length) {
+        var row2 = document.createElement("div");
+        row2.className = "acw-tools";
+        for (var j = 0; j < m.t.length; j += 1) {
+          var tk = TOOL[m.t[j]];
+          if (!tk) continue;
+          row2.appendChild(toolBtn(tk.l, tk.s));
+        }
+        wrap.appendChild(row2);
+      }
+
+      if (!m.me && m.kind === "ca" && m.ca) {
+        var row3 = document.createElement("div");
+        row3.className = "acw-tools";
+        var scan = document.createElement("button");
+        scan.type = "button";
+        scan.className = "acw-tool";
+        scan.innerHTML = esc(T("chat.scanBtn", "Scan this CA")) + ' <i aria-hidden="true">→</i>';
+        scan.addEventListener("click", function (ca) {
+          return function () {
+            var box = document.getElementById("scanInput");
+            if (box) box.value = ca;
+            if (typeof window.AutoCatScan === "function") { try { window.AutoCatScan(ca); } catch (e) {} }
+            jump("#scanPanel");
+          };
+        }(m.ca));
+        row3.appendChild(scan);
+        wrap.appendChild(row3);
+      }
+
+      if (!m.me) wrap.appendChild(acts());
+      log.appendChild(wrap);
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function reply(q) {
+    model.push({ me: true, text: q });
+    var r = ask(q);
+    model.push({ me: false, a: r.a, t: r.t || [], found: r.found || null, kind: r.kind, ca: r.ca || null });
+    paintLog();
+  }
+
+  function chips() {
+    if (!chipBox) return;
+    chipBox.innerHTML = "";
+    var keys = ["chat.chip1", "chat.chip2", "chat.chip3", "chat.chip4", "chat.chip5"];
+    for (var i = 0; i < keys.length; i += 1) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "acw-chip";
+      b.textContent = T(keys[i]);
+      b.setAttribute("data-q", keys[i]);
+      chipBox.appendChild(b);
+    }
+  }
+
+  function labels() {
+    var title = document.getElementById("acwTitle");
+    var sub = document.getElementById("acwSub");
+    var note = document.getElementById("acwNote");
+    if (title) title.textContent = T("chat.title");
+    if (sub) sub.textContent = T("chat.sub");
+    if (note) note.textContent = T("chat.note");
+    if (input) {
+      input.setAttribute("placeholder", T("chat.ph"));
+      input.setAttribute("aria-label", T("chat.ph"));
+    }
+  }
+
+  function close(want) {
+    var open = want === undefined ? W.getAttribute("data-acw") !== "true" : !!want;
+    W.setAttribute("data-acw", open ? "true" : "false");
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      W.setAttribute("data-seen", "true");
+      setTimeout(function () {
+        try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (e2) {} }
+      }, 70);
+    }
+  }
+
+  /* ---------- wire ---------- */
+  btn.addEventListener("click", function () { close(); });
+  if (closeBtn) closeBtn.addEventListener("click", function () { close(false); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && W.getAttribute("data-acw") === "true") close(false);
+  });
+
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = input ? input.value : "";
+      if (!v || !v.trim()) return;
+      input.value = "";
+      reply(v);
+    });
+  }
+  if (chipBox) {
+    chipBox.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-q]") : null;
+      if (!b) return;
+      var label = b.textContent;
+      var r = ask(label);
+      model.push({ me: true, text: label });
+      model.push({ me: false, a: r.a, t: r.t || [], found: r.found || null, kind: r.kind, ca: r.ca || null });
+      paintLog();
+    });
+  }
+
+  /* FAQ buttons (delegated, so a language repaint cannot unbind them) */
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("[data-fc-copy],[data-fc-ask]") : null;
+    if (!el) return;
+    if (el.hasAttribute("data-fc-copy")) {
+      e.preventDefault();
+      copyText(CA).then(function (ok) {
+        var old = el.textContent;
+        if (!ok) return;
+        el.textContent = T("chat.copied", "CA copied ✓");
+        setTimeout(function () { el.textContent = old; }, 1700);
+      });
+      return;
+    }
+    e.preventDefault();
+    close(true);
+    if (!model.length) model.push({ me: false, a: "chat.greet", t: ["tools", "scanner", "faq"] });
+    paintLog();
+  });
+
+  /* first paint */
+  labels();
+  chips();
+  model.push({ me: false, a: "chat.greet", t: ["tools", "scanner", "faq"] });
+  paintLog();
+
+  if (I && typeof I.onChange === "function") {
+    I.onChange(function () { labels(); chips(); paintLog(); });
+  }
+
+  window.AutoCatChat.open = close;
+  window.AutoCatChat.jump = jump;
+})();
 </script>
 </body>
 </html>

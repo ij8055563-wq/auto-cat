@@ -66,6 +66,8 @@ AutoCat is a single static page (plus a Telegram bot) that turns public Solana d
 
 Plus the supporting panels: Fear & Greed, an upside simulator, a raid-ment generator, a signal scorecard that grades the bot's own calls, and a no-login watchlist.
 
+And two things for the people who only want one answer: a ten-question **FAQ** (free or not, wallet or not, where the data comes from, what `unknown` means, the CA and the official channels, the bot, phone vs desktop, accuracy, the `/scan` pages, impersonators) and a floating **🐱 AI helper** in the bottom-right corner. The helper is a client-side intent engine over the page's own tool index — type `rug`, `whale`, `fee`, `kelly`, `tps`, a Korean question or paste a CA, and it answers with the page's copy plus a button that scrolls the matching tool into view. No server, no key, no cost.
+
 ## Seven languages
 
 The whole page — navigation, panels and generated copy — ships in **English, Korean, 日本語, 中文, Español, Tiếng Việt and Bahasa Indonesia**. The choice is remembered in `localStorage`; `?lang=ko` deep-links it.
@@ -125,6 +127,7 @@ node tests/live11.test.js        # dev exit tracker + wallet X-ray
 node tests/whale-cluster.test.js # whale flow, bubble map, i18n contract
 node tests/no-update-banner.test.js # the removed new-build bar stays removed
 node tests/live19.test.js        # 100 Live 19 tools: 10 suites, cards, grades, 171-tool search
+node tests/faq-chatbot.test.js   # FAQ accordion, floating helper, intent matching in seven languages
 node tests/og-count.test.js      # every preview card says 171 tools
 node tests/seo-pages.test.js     # the /scan/ cluster and its metadata
 node tests/hot-movers.test.js
