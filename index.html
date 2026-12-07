@@ -27108,12 +27108,14 @@ window.AutoCatReport = (function () {
       var label = PERP[i][0], symbol = PERP[i][1];
       var jobs = await Promise.allSettled([
         getJson("https://api.bitget.com/api/v2/mix/market/current-fund-rate?symbol=" + symbol + "&productType=usdt-futures", 9000),
-        getJson("https://api.bitget.com/api/v2/mix/market/account-long-short?symbol=" + symbol + "&period=1h&productType=usdt-futures", 9000)
+        getJsonRetry("https://api.bitget.com/api/v2/mix/market/account-long-short?symbol=" + symbol + "&period=1h&productType=usdt-futures", 9000)
       ]);
       var fund = jobs[0].status === "fulfilled" && jobs[0].value && Array.isArray(jobs[0].value.data) && jobs[0].value.data.length
         ? jobs[0].value.data[0] : null;
       var rat = jobs[1].status === "fulfilled" && jobs[1].value && Array.isArray(jobs[1].value.data) && jobs[1].value.data.length
         ? jobs[1].value.data[jobs[1].value.data.length - 1] : null;
+      /* two calls per market; a short pause keeps the venue's 429 off the next one */
+      await new Promise(function (res) { setTimeout(res, 260); });
       if (!fund && !rat) continue;
       answered += 1;
       var lr = rat && num(rat.longAccountRatio) !== null ? num(rat.longAccountRatio) * 100 : null;
