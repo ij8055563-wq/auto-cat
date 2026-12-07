@@ -1724,7 +1724,7 @@
   .nav-strip-grid .nav-dd-h{grid-column:1/-1;padding:2px 2px 0}
   @media (max-width:520px){ .nav-strip-grid{grid-template-columns:1fr} }
 
-  /* ---- 21b. LIVE pulse toggle + new-build bar ---- */
+  /* ---- 21b. LIVE pulse toggle ---- */
   .live-toggle{
     display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:999px;
     border:1px solid rgba(20,241,149,.36);background:rgba(20,241,149,.09);color:var(--green);
@@ -1736,22 +1736,6 @@
   .live-toggle[aria-pressed="false"]{border-color:var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted-2)}
   .live-toggle[aria-pressed="false"] .dot{background:var(--muted-2);box-shadow:none;animation:none}
   @media (max-width:620px){ .live-toggle em{display:none} .live-toggle{padding:0 9px;height:34px} }
-  .update-bar{
-    position:fixed;left:50%;top:82px;transform:translateX(-50%);z-index:75;
-    display:flex;align-items:center;gap:9px;max-width:calc(100vw - 20px);
-    padding:9px 10px 9px 14px;border-radius:999px;border:1px solid rgba(153,69,255,.6);
-    background:linear-gradient(100deg,rgba(35,20,66,.985),rgba(10,34,27,.985));
-    box-shadow:0 20px 52px -18px rgba(0,0,0,.95);font-size:12px;font-weight:700;color:var(--text);
-  }
-  .update-bar[hidden]{display:none}
-  .update-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .update-bar button{
-    flex:0 0 auto;font-size:11px;font-weight:800;padding:6px 12px;border-radius:999px;
-    border:1px solid transparent;background:linear-gradient(120deg,var(--purple),#14c47c);color:#fff;white-space:nowrap;
-  }
-  .update-bar .ub-x{background:none;border-color:var(--line-soft);color:var(--muted);padding:6px 9px}
-  @media (max-width:520px){ .update-bar{font-size:11px;padding:8px 8px 8px 11px} .update-bar span{white-space:normal;line-height:1.3} }
-  @media (max-width:980px){ .update-bar{top:112px} }
   .chart-sum{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--muted-2);min-width:0;flex-wrap:wrap}
   .chart-sum b{color:var(--text);font-size:12px}
   .chart-sum .up{color:var(--green)}
@@ -2023,7 +2007,6 @@
     .scan-msg{line-height:1.5}
     .vote-row{flex-direction:column;align-items:stretch}
     .vote-btn{justify-content:center}
-    .update-bar button{min-height:36px}
   }
   @media (max-width:420px){
     .meta-grid{gap:7px}
@@ -2291,12 +2274,8 @@
 <div class="backdrop" aria-hidden="true"></div>
 <div class="noise" aria-hidden="true"></div>
 
-<!-- A new build was deployed while this tab stayed open -->
-<div class="update-bar" id="updateBar" role="status" hidden>
-  <span id="updateText">🆕 New build is live — the tools got an upgrade</span>
-  <button type="button" id="updateNow">Load it now</button>
-  <button type="button" class="ub-x" id="updateClose" aria-label="Dismiss until the next build">✕</button>
-</div>
+<!-- The purple new-build upgrade bar was removed on 2026-12-07 at the owner's
+     request. Nothing on the page polls version.json or reloads itself any more. -->
 
 <!-- ================= NAV ================= -->
 <header class="nav" id="nav">
@@ -4995,19 +4974,21 @@
 
 <script>
 /* =====================================================================
-   🧭 Live 6.0 shell — the dropdown header, the 🟢 LIVE auto-refresh toggle,
-   the new-build bar and the header price line.
+   🧭 Live 6.0 shell — the dropdown header, the 🟢 LIVE auto-refresh toggle
+   and the header price line.
 
    • Every panel registers its own refresh function on window.AutoCatLive, so
      the 20-second tick only re-reads the free feeds and never reloads a page.
    • The dropdowns open on hover and on click (a click locks one open), close
      on Escape, on an outside tap, or when a tool inside is picked.
-   • version.json is compared with this build; a newer one raises the bar.
+   • No new-build bar: version.json is not polled and the page never reloads
+     itself. A visitor keeps the code the tab loaded; a hard refresh gets the
+     newest build.
    ===================================================================== */
 (function () {
   "use strict";
 
-  var BUILD = "2026-12-06-live9a";
+  var BUILD = "2026-12-07-live14a";
   var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
 
   /* ---------------- 1. the live refresh registry ---------------- */
@@ -5259,62 +5240,12 @@
   add("price", loadPrice, 20);
   setTimeout(loadPrice, 1400);
 
-  /* ---------------- 6. new-build detection ----------------
-     A newer version.json means the tab is running stale code, so it reloads
-     itself once with a cache-busting ?v=. sessionStorage remembers the build
-     that forced a reload: when the same version is still served (a CDN cache
-     or a static preview) the bar simply waits for a tap — no reload loop. */
-  var bar = document.getElementById("updateBar");
-  var barText = document.getElementById("updateText");
-  var dismissed = "";
-  var detected = "";
-  var RELOAD_KEY = "autocat_build_reload";
-
-  function reloadTo(v) {
-    var url = location.pathname + "?v=" + encodeURIComponent(v) + (location.hash || "");
-    try { sessionStorage.setItem(RELOAD_KEY, v); } catch (e) {}
-    try { location.replace(url); } catch (e) { location.reload(); }
-  }
-  function showBar(v, auto) {
-    if (!bar) return;
-    if (barText) {
-      barText.textContent = auto
-        ? "🆕 New build " + v + " is live — reloading to it now"
-        : "🆕 New build " + v + " is live — load the upgrade";
-    }
-    bar.hidden = false;
-  }
-  async function checkBuild() {
-    try {
-      var res = await fetch("version.json?t=" + Date.now(), { headers: { accept: "application/json" }, cache: "no-store" });
-      if (!res.ok) return null;
-      var d = await res.json();
-      var v = d && d.build ? String(d.build) : "";
-      detected = v;
-      if (!v || v === BUILD || v === dismissed) return v;
-      var already = "";
-      try { already = sessionStorage.getItem(RELOAD_KEY) || ""; } catch (e) { already = ""; }
-      if (already === v) { showBar(v, false); return v; }
-      showBar(v, true);
-      reloadTo(v);
-      return v;
-    } catch (e) {
-      return null; /* offline or a local preview: no bar, no noise */
-    }
-  }
-  var updateNow = document.getElementById("updateNow");
-  if (updateNow) updateNow.addEventListener("click", function () { window.location.reload(); });
-  var updateClose = document.getElementById("updateClose");
-  if (updateClose) updateClose.addEventListener("click", function () {
-    dismissed = detected;
-    if (bar) bar.hidden = true;
-  });
-  window.AutoCatCheckBuild = checkBuild;
-  setTimeout(checkBuild, 6000);
-  setInterval(checkBuild, 120000);
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) checkBuild();
-  });
+  /* ---------------- 6. new-build bar — removed ----------------
+     The bar used to compare version.json with BUILD and then reload the tab by
+     itself, which put the purple "New build … is live" strip on screen for
+     every visitor whose tab was older than the deploy. The owner asked for it
+     gone: no markup, no CSS, no version.json poll, no self-reload. BUILD stays
+     as the stamp the rest of the shell reports on window.AutoCatLive.build. */
 })();
 </script>
 
