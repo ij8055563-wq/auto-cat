@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Preview-card guard — every page's share surface must say 46, not a
+   Preview-card guard — every page's share surface must say 51, not a
    stale tool count.
 
    X, Discord and Telegram build their link previews from <title>,
    meta[name=description], og:* and twitter:*. A leftover "36 Free
-   Solana AI Tools" in any of those makes a 46-tool site look like the
+   Solana AI Tools" in any of those makes a 51-tool site look like the
    old build in every channel we post to.
 
    Run:  node tests/og-count.test.js
@@ -16,7 +16,7 @@ var fs = require("fs");
 var path = require("path");
 
 var ROOT = path.join(__dirname, "..");
-var TOOLS = 46;
+var TOOLS = 51;
 var failures = 0;
 
 function check(label, ok, detail) {
@@ -103,8 +103,8 @@ function metaContent(attr, key) {
   var v = metaContent("name", key);
   check(key + " exists", !!v);
 });
-check("twitter:title says " + TOOLS, /\b46\b/.test(metaContent("name", "twitter:title")), metaContent("name", "twitter:title").slice(0, 80));
-check("meta description says " + TOOLS + " free", /\b46\b/.test(metaContent("name", "description")), metaContent("name", "description").slice(0, 60));
+check("twitter:title says " + TOOLS, /\b51\b/.test(metaContent("name", "twitter:title")), metaContent("name", "twitter:title").slice(0, 80));
+check("meta description says " + TOOLS + " free", /\b51\b/.test(metaContent("name", "description")), metaContent("name", "description").slice(0, 60));
 check("og:image is absolute and on the domain", /^https:\/\/autocatsol\.com\/.+\.png$/.test(metaContent("property", "og:image")), metaContent("property", "og:image"));
 check("twitter card is a large image", /summary_large_image/.test(metaContent("name", "twitter:card")));
 

@@ -241,12 +241,12 @@ check("the footer still keeps fifty directory badges", (foot.match(/<a /g) || []
 ok("the scan cluster still has 71 tokens", fs.readdirSync(path.join(__dirname, "..", "scan")).filter(function (f) {
   return /\.html$/.test(f) && f !== "index.html";
 }).length >= 71);
-ok("the build stamp is live15a", html.indexOf('content="2026-12-07-live15a"') !== -1);
-ok("the page now says 46 free tools", html.indexOf("46 free tools") !== -1 && html.indexOf("41 free tools") === -1);
-ok("the navigation count moved with it", html.indexOf("🤖 46 Tools") !== -1 && html.indexOf("🤖 41 Tools") === -1);
-ok("the roadmap counts the new desks", html.indexOf("22 free browser desks") !== -1);
+ok("the build stamp is live16a", html.indexOf('content="2026-12-07-live16a"') !== -1);
+ok("the page now says 46 free tools", html.indexOf("51 free tools") !== -1 && html.indexOf("41 free tools") === -1);
+ok("the navigation count moved with it", html.indexOf("🤖 51 Tools") !== -1 && html.indexOf("🤖 41 Tools") === -1);
+ok("the roadmap counts the new desks", html.indexOf("27 free browser desks") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
-ok("version.json has moved on to the Live 15 build", ver.build.indexOf("live15") !== -1, ver.build);
+ok("version.json has moved on to the Live 16 build", ver.build.indexOf("live16") !== -1, ver.build);
 ok("the quick-jump row reaches the new desks", ["#lpHeatmapPanel", "#costBasisPanel", "#stressTestPanel", "#overlapPanel", "#rugRadarPanel"].every(function (h) {
   return html.indexOf('href="' + h + '"') !== -1;
 }));

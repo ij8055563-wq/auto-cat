@@ -71,9 +71,9 @@ ok("panels still register refresh hooks", (html.match(/add\("/g) || []).length >
 ok("the LIVE toggle survived", html.indexOf('id="liveToggle"') !== -1);
 ok("the dropdown header survived", html.indexOf('class="nav-links"') !== -1);
 ok("the toast region survived", html.indexOf('id="toast"') !== -1);
-ok("the 46-tool navigation count survived", html.indexOf("🤖 46 Tools") !== -1 && html.indexOf("🤖 41 Tools") === -1);
-ok("the build stamp still names this build", html.indexOf('content="2026-12-07-live15a"') !== -1);
-ok("BUILD in the shell matches version.json", html.indexOf('var BUILD = "2026-12-07-live15a";') !== -1);
+ok("the 51-tool navigation count survived", html.indexOf("🤖 51 Tools") !== -1 && html.indexOf("🤖 41 Tools") === -1);
+ok("the build stamp still names this build", html.indexOf('content="2026-12-07-live16a"') !== -1);
+ok("BUILD in the shell matches version.json", html.indexOf('var BUILD = "2026-12-07-live16a";') !== -1);
 
 /* ---------------- 6. only index.html ever carried the bar ---------------- */
 fs.readdirSync(root).filter(function (f) {
