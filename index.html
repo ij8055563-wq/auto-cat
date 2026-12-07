@@ -14638,7 +14638,7 @@ window.AutoCatSurvive = (function () {
     "rb.score": ["Safety score", "안전 점수", "安全性スコア", "安全评分", "Nota de seguridad", "Điểm an toàn", "Skor keamanan"],
     "rb.bs": ["Buy/sell ratio (1h)", "매수/매도 비율 (1시간)", "売買比率（1時間）", "买卖比（1小时）", "Ratio compra/venta (1h)", "Tỷ lệ mua/bán (1h)", "Rasio beli/jual (1j)"],
     "rb.price": ["Price", "가격", "価格", "价格", "Precio", "Giá", "Harga"],
-    "rb.empty": ["No rules yet — add one above.", "아직 규칙이 없습니다. 위에서 추가하세요.", "ルールがまだありません。上で追加してください。", "还没有规则——在上方添加。", "Aún no hay reglas: añade una arriba.", "Chưa có quy tắc — thêm ở trên.", "Belum ada aturan — tambahkan di atas."],
+    "rb.empty": ["No rules yet — build one below.", "아직 규칙이 없습니다. 아래에서 만들어 보세요.", "ルールがまだありません。下で作成してください。", "还没有规则——在下方添加。", "Aún no hay reglas: crea una abajo.", "Chưa có quy tắc — tạo một cái ở dưới.", "Belum ada aturan — buat satu di bawah."],
     "rb.badRule": ["That rule is incomplete — pick a metric, a condition and a number.", "규칙이 불완전합니다. 지표·조건·숫자를 모두 고르세요.", "ルールが不完全です。指標・条件・数値を選んでください。", "规则不完整——请选择指标、条件和数值。", "Esa regla está incompleta: elige métrica, condición y número.", "Quy tắc chưa đủ — chọn chỉ số, điều kiện và số.", "Aturan belum lengkap — pilih metrik, kondisi, dan angka."],
     "rb.saved": ["{n} rule(s) saved in this browser.", "이 브라우저에 규칙 {n}개를 저장했습니다.", "このブラウザにルール{n}件を保存しました。", "已在此浏览器保存 {n} 条规则。", "{n} reglas guardadas en este navegador.", "Đã lưu {n} quy tắc trong trình duyệt này.", "{n} aturan tersimpan di browser ini."],
     "rb.cleared": ["All rules cleared.", "규칙을 모두 지웠습니다.", "ルールをすべて消しました。", "已清空全部规则。", "Todas las reglas borradas.", "Đã xóa toàn bộ quy tắc.", "Semua aturan dihapus."],
@@ -14669,6 +14669,8 @@ window.AutoCatSurvive = (function () {
     "du.wins": ["{s} rows", "{s} 우세", "{s}の優勢", "{s} 占优", "Filas {s}", "{s} thắng", "Baris {s}"],
     "du.ties": ["Ties", "동률", "同点", "平手", "Empates", "Hòa", "Seri"],
     "du.vWinner": ["{s} wins by {d} points on the weighted table.", "가중 표에서 {s}가 {d}점 차로 이깁니다.", "加重表で{s}が{d}ポイント差で勝ちます。", "加权表上 {s} 以 {d} 分胜出。", "{s} gana por {d} puntos en la tabla ponderada.", "{s} thắng {d} điểm trên bảng có trọng số.", "{s} menang {d} poin di tabel berbobot."],
+    "du.few": ["Only {n} of 100 weight had data on both sides — too few fields to call a winner.", "양쪽 데이터가 있는 가중치가 100 중 {n}뿐입니다. 승자를 부르기엔 항목이 너무 적습니다.", "両側にデータがある重みは100中{n}のみ。勝者を決めるには項目が少なすぎます。", "两边都有数据的权重只有 {n}/100——字段太少，无法判定胜者。", "Solo {n} de 100 de peso tuvo datos en ambos lados: muy pocos campos para un ganador.", "Chỉ {n}/100 trọng số có dữ liệu hai bên — quá ít tiêu chí để gọi người thắng.", "Hanya {n} dari 100 bobot punya data di kedua sisi — terlalu sedikit untuk memutuskan pemenang."],
+    "du.nThin": ["{n} of 100 weight answered on both sides.", "양쪽이 답한 가중치는 100 중 {n}입니다.", "両側が答えた重みは100中{n}。", "两边都回应的权重为 {n}/100。", "{n} de 100 de peso respondió en ambos lados.", "{n}/100 trọng số có dữ liệu hai bên.", "{n} dari 100 bobot dijawab kedua sisi."],
     "du.close": ["Too close to call — under five points apart.", "판정하기 어렵습니다 — 5점 미만 차이입니다.", "判定困難 — 5ポイント未満の差です。", "难以判定——差距不到五分。", "Demasiado cerca: menos de cinco puntos.", "Quá sát — dưới năm điểm.", "Terlalu dekat — kurang dari lima poin."],
     "du.done": ["Duel run: {a} vs {b}.", "대결: {a} 대 {b}.", "対決: {a} 対 {b}。", "对决：{a} 对 {b}。", "Duelo: {a} contra {b}.", "Đối đầu: {a} vs {b}.", "Duel: {a} vs {b}."],
     "du.noA": ["Paste the first contract address.", "첫 번째 컨트랙트 주소를 넣어 주세요.", "1つ目のコントラクトアドレスを入れてください。", "请填入第一个合约地址。", "Pega la primera dirección de contrato.", "Nhập địa chỉ hợp đồng thứ nhất.", "Masukkan alamat kontrak pertama."],
@@ -22747,10 +22749,13 @@ window.AutoCatDuel = (function () {
     var scoreA = Math.round(sumA / used * 100);
     var scoreB = Math.round(sumB / used * 100);
     var diff = scoreA - scoreB;
-    var winner = Math.abs(diff) >= 5 ? (diff > 0 ? "a" : "b") : "tie";
+    /* one field is not a duel: below 40 of 100 weight the table says so */
+    var winner = used < 40 ? "few"
+      : Math.abs(diff) >= 5 ? (diff > 0 ? "a" : "b") : "tie";
 
     var notes = [];
     notes.push({ key: "du.nWeight" });
+    if (winner === "few") notes.push({ key: "du.nThin", vars: { n: used } });
     if (used < 100) notes.push({ key: "du.nPartial", vars: { n: used } });
     if (rows.some(function (r) { return r.win === "none"; })) notes.push({ key: "du.nNone" });
     notes.push({ key: "du.note" });
@@ -22762,6 +22767,7 @@ window.AutoCatDuel = (function () {
       scoreA: scoreA,
       scoreB: scoreB,
       diff: diff,
+      used: used,
       winner: winner,
       aSym: a.sym || "A",
       bSym: b.sym || "B",
@@ -23451,6 +23457,7 @@ window.AutoCatDuel = (function () {
         "</tr>";
     }).join("");
     var verdict = m.winner === "tie" ? t("du.close")
+      : m.winner === "few" ? t("du.few", { n: Math.round(m.used) })
       : t("du.vWinner", { s: m.winner === "a" ? m.aSym : m.bSym, d: Math.abs(m.diff) });
     duOut.innerHTML =
       '<div class="l15-duel">' +

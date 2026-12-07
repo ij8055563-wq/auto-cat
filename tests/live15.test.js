@@ -300,6 +300,11 @@ check("a missing first side is an error key", DU.compare({ b: { ca: "B" } }).err
 check("a missing second side is an error key", DU.compare({ a: { ca: "A" } }).error, "du.noB");
 check("two sides with nothing comparable is an error key",
   DU.compare({ a: { ca: "A" }, b: { ca: "B" } }).error, "du.noRows");
+check("one field is not a verdict", DU.compare({ a: { ca: "A", liq: 1000 }, b: { ca: "B", liq: 2000 } }).winner, "few");
+ok("and the thin table is named",
+  DU.compare({ a: { ca: "A", liq: 1000 }, b: { ca: "B", liq: 2000 } })
+    .notes.some(function (n) { return n.key === "du.nThin"; }));
+check("the full table still has a winner", duel.used, 100);
 ok("a field one side cannot answer is shown but not scored",
   DU.compare({ a: { ca: "A", safety: 80, liq: 1000 }, b: { ca: "B", safety: 60 } })
     .notes.some(function (n) { return n.key === "du.nNone"; }));
