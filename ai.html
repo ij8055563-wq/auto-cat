@@ -1193,8 +1193,10 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
 
     var out = 0, maxZ = 0, i;
     for (i = Math.max(0, win.length - 12); i < win.length; i++) {
+      if (Math.abs(zScore(win[i], m, s)) > 2) out++;
+    }
+    for (i = 0; i < win.length; i++) {
       var zi = Math.abs(zScore(win[i], m, s));
-      if (zi > 2) out++;
       if (zi > maxZ) maxZ = zi;
     }
     var volN = clamp(clamp(s / (Math.abs(m) > 1e-9 ? m : 1), 0, 0.3) / 0.3, 0, 1);
@@ -1216,8 +1218,8 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
     if (r.anom >= 30) {
       return "<b>Anomaly " + Math.round(r.anom) + ".</b> The latest reading is " + zTxt + " out, past this sensitivity's " + r.thresh.toFixed(2) + "σ line. On the watch list, not a confirmed break.";
     }
-    if (r.z >= 2) {
-      return "<b>Below the threshold.</b> Nothing crossed " + r.thresh.toFixed(2) + "σ, but the latest reading is " + zTxt + " out (window max " + maxTxt + "). Raise the sensitivity to flag it.";
+    if (r.maxZ >= 2) {
+      return "<b>Below the threshold.</b> Nothing crossed " + r.thresh.toFixed(2) + "σ, but the latest reading is " + zTxt + " out and the " + WINDOW + "-sample window peaked at " + maxTxt + ". Raise the sensitivity to flag it.";
     }
     return "<b>Quiet window.</b> No reading in the last " + WINDOW + " is beyond ±2σ (window max " + maxTxt + "). Risk " + Math.round(r.risk) + "/100, momentum " + Math.round(r.mom) + "/100.";
   }
