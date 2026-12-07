@@ -406,8 +406,8 @@ check("the footer now keeps fifty directory badges", (foot.match(/<a /g) || []).
    listing board was rewritten, so version.json and the build meta both moved.
    live12d (2026-12-07): three badge-gated directories added to the footer and the
    five newest free submissions added to the listing board, so the stamp moved again. */
-/* live16a (2026-12-07): the five paid-grade desks of Live 16 ship, so the stamp moved again. */
-ok("the build stamp is live16a", html.indexOf('content="2026-12-07-live16a"') !== -1);
+/* live17a (2026-12-07): the ten paid-grade desks of Live 17 ship, so the stamp moved again. */
+ok("the build stamp is live17a", html.indexOf('content="2026-12-07-live17a"') !== -1);
 
 if (failures) {
   console.error("\n" + failures + " whale-cluster check" + (failures === 1 ? "" : "s") + " failed.");

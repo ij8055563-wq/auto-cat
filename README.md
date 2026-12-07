@@ -1,6 +1,6 @@
 # AutoCat ($AUTOCAT) — Free Solana AI Terminal
 
-**51+ free tools for reading Solana on-chain data in your browser: whale flow, a holder cluster bubble map, an early sniper & dev exit tracker, a wallet win-rate X-Ray, a live whale & price alert radar, a strategy backtester, a 3-second rug check, a wallet funding tracer, an accumulation-versus-distribution score, an organic-versus-wash split, an alert rule builder, 1v1 token battles and a $10K paper-trading arena.**
+**61+ free tools for reading Solana on-chain data in your browser: whale flow, a holder cluster bubble map, an early sniper & dev exit tracker, a wallet win-rate X-Ray, a live whale & price alert radar, a strategy backtester, a 3-second rug check, a wallet funding tracer, an accumulation-versus-distribution score, an organic-versus-wash split, an alert rule builder, 1v1 token battles and a $10K paper-trading arena.**
 
 No paywall. No sign-up. No wallet connection. Every number comes from free public APIs and is read client-side.
 
@@ -8,7 +8,7 @@ No paywall. No sign-up. No wallet connection. Every number comes from free publi
 
 [![Live](https://img.shields.io/badge/live-autocatsol.com-14F195?style=flat-square)](https://autocatsol.com/)
 [![Chain](https://img.shields.io/badge/chain-Solana-9945FF?style=flat-square)](https://solscan.io/token/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump)
-[![Tools](https://img.shields.io/badge/tools-51%2B%20free-5AC8FA?style=flat-square)](https://autocatsol.com/#tools)
+[![Tools](https://img.shields.io/badge/tools-61%2B%20free-5AC8FA?style=flat-square)](https://autocatsol.com/#tools)
 [![Languages](https://img.shields.io/badge/languages-7-FFD66E?style=flat-square)](https://autocatsol.com/)
 [![License](https://img.shields.io/badge/data-public%20APIs-7C749B?style=flat-square)](https://autocatsol.com/privacy.html)
 
@@ -50,6 +50,16 @@ AutoCat is a single static page (plus a Telegram bot) that turns public Solana d
 | ⚡ **MEV / Sandwich Scanner** | Pool depth against turnover, average fill and short volatility — a Low/Med/High exposure score and the slippage a front-run would try to take |
 | 🌊 **Multi-DEX Liquidity & Arbitrage Radar** | Every Solana pool for one mint with price, liquidity, 24h volume, the gap against the cheapest pool and the best buy → sell route after fees |
 | 🧮 **Whale Exit & Break-Even Simulator** | Real top holders against real pool reserves under x·y=k: each holder's sell impact, the top-five exit, and the price your own buy must reach to break even |
+| ⚡ **Priority Fee &amp; Congestion** | Normal / Fast / Turbo from the RPC's recent fees at 200k CU, with live TPS and a congestion band |
+| 🎯 **Sybil &amp; Airdrop Clusters** | Top wallets grouped by when each first touched the chain — a same-90-second birth cluster and its supply share |
+| 📈 **Perp Funding &amp; Overheat** | Annualised funding and long-account share for SOL and the big memes, scored into one heat |
+| 🔄 **Multi-DEX Pool Share &amp; Arbitrage** | Every pool's dollar share, the widest price gap and what survives a 0.6% round trip |
+| 🛡️ **Token-2022 Extension Audit** | Transfer fee, permanent delegate, transfer hook, frozen default state and close authority read off the mint |
+| 🔥 **Viral &amp; Trade Velocity** | 5m/1h/6h/24h tape converted to per-hour rates, acceleration multiples and a 0–100 score |
+| 💎 **Diamond vs Paper Hands** | Buy/sell dollar balance, turnover and fill size against pool depth → a 0–100 hands index |
+| ⏱️ **Volatility-Aware DCA Planner** | 3–5 tranches spaced by realized hourly volatility, with the weighted average entry |
+| 🌐 **Beta vs SOL** | Hourly beta, correlation and R² against SOL's deepest pool |
+| 📋 **One-Click Research Report** | Every read on one page: copy the markdown or save .md / .json |
 | ⚔️ **1:1 Token Battle** | Two CAs, five axes, one winner |
 | 🎮 **$10K Paper Arena** | Virtual USDC, live BTC / SOL / $AUTOCAT prices, a leaderboard, zero risk |
 | 🤖 **Telegram bot** | The same reads in chat: `/check`, `/signal`, `/wallet`, `/whale`, `/graduating` and more |
@@ -105,6 +115,7 @@ The tools call public APIs from your browser, so they need an internet connectio
 The maths lives in marked blocks inside `index.html`; the test suite cuts those blocks out and feeds them the shapes the real APIs return.
 
 ```bash
+node tests/live17.test.js        # priority fee, clusters, funding, pool split, Token-2022, velocity, hands, DCA, beta, report
 node tests/live16.test.js        # narrative heatmap, deployer history, LP lock, walls, exit planner
 node tests/live15.test.js        # funding tracer, accumulation, organic split, rule builder, duel
 node tests/live14.test.js        # float, cost basis, slippage curve, overlap, rug radar
@@ -113,7 +124,7 @@ node tests/live12.test.js        # alert radar, backtester and the five extra de
 node tests/live11.test.js        # dev exit tracker + wallet X-ray
 node tests/whale-cluster.test.js # whale flow, bubble map, i18n contract
 node tests/no-update-banner.test.js # the removed new-build bar stays removed
-node tests/og-count.test.js      # every preview card says 51 tools
+node tests/og-count.test.js      # every preview card says 61 tools
 node tests/seo-pages.test.js     # the /scan/ cluster and its metadata
 node tests/hot-movers.test.js
 node tests/share-card.test.js

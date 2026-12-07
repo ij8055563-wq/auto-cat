@@ -16,7 +16,7 @@ var fs = require("fs");
 var path = require("path");
 
 var ROOT = path.join(__dirname, "..");
-var TOOLS = 51;
+var TOOLS = 61;
 var failures = 0;
 
 function check(label, ok, detail) {
@@ -103,8 +103,8 @@ function metaContent(attr, key) {
   var v = metaContent("name", key);
   check(key + " exists", !!v);
 });
-check("twitter:title says " + TOOLS, /\b51\b/.test(metaContent("name", "twitter:title")), metaContent("name", "twitter:title").slice(0, 80));
-check("meta description says " + TOOLS + " free", /\b51\b/.test(metaContent("name", "description")), metaContent("name", "description").slice(0, 60));
+check("twitter:title says " + TOOLS, new RegExp("\\b" + TOOLS + "\\b").test(metaContent("name", "twitter:title")), metaContent("name", "twitter:title").slice(0, 80));
+check("meta description says " + TOOLS + " free", new RegExp("\\b" + TOOLS + "\\b").test(metaContent("name", "description")), metaContent("name", "description").slice(0, 60));
 check("og:image is absolute and on the domain", /^https:\/\/autocatsol\.com\/.+\.png$/.test(metaContent("property", "og:image")), metaContent("property", "og:image"));
 check("twitter card is a large image", /summary_large_image/.test(metaContent("name", "twitter:card")));
 
