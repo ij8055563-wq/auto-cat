@@ -11,7 +11,7 @@
 
    The owner asked for it gone, so the bar, its CSS, the poll and the
    self-reload were all deleted. These checks keep them deleted, and make sure
-   the shell that the 41 tools ride on is still intact.
+   the shell that the 46 tools ride on is still intact.
 
    Run:  node tests/no-update-banner.test.js
    ===================================================================== */
@@ -71,9 +71,9 @@ ok("panels still register refresh hooks", (html.match(/add\("/g) || []).length >
 ok("the LIVE toggle survived", html.indexOf('id="liveToggle"') !== -1);
 ok("the dropdown header survived", html.indexOf('class="nav-links"') !== -1);
 ok("the toast region survived", html.indexOf('id="toast"') !== -1);
-ok("the 41-tool navigation count survived", html.indexOf("🤖 41 Tools") !== -1 && html.indexOf("🤖 36 Tools") === -1);
-ok("the build stamp still names this build", html.indexOf('content="2026-12-07-live14a"') !== -1);
-ok("BUILD in the shell matches version.json", html.indexOf('var BUILD = "2026-12-07-live14a";') !== -1);
+ok("the 46-tool navigation count survived", html.indexOf("🤖 46 Tools") !== -1 && html.indexOf("🤖 41 Tools") === -1);
+ok("the build stamp still names this build", html.indexOf('content="2026-12-07-live15a"') !== -1);
+ok("BUILD in the shell matches version.json", html.indexOf('var BUILD = "2026-12-07-live15a";') !== -1);
 
 /* ---------------- 6. only index.html ever carried the bar ---------------- */
 fs.readdirSync(root).filter(function (f) {

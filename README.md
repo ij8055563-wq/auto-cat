@@ -1,6 +1,6 @@
 # AutoCat ($AUTOCAT) — Free Solana AI Terminal
 
-**41+ free tools for reading Solana on-chain data in your browser: whale flow, a holder cluster bubble map, an early sniper & dev exit tracker, a wallet win-rate X-Ray, a live whale & price alert radar, a strategy backtester, a 3-second rug check, 1v1 token battles and a $10K paper-trading arena.**
+**46+ free tools for reading Solana on-chain data in your browser: whale flow, a holder cluster bubble map, an early sniper & dev exit tracker, a wallet win-rate X-Ray, a live whale & price alert radar, a strategy backtester, a 3-second rug check, a wallet funding tracer, an accumulation-versus-distribution score, an organic-versus-wash split, an alert rule builder, 1v1 token battles and a $10K paper-trading arena.**
 
 No paywall. No sign-up. No wallet connection. Every number comes from free public APIs and is read client-side.
 
@@ -8,7 +8,7 @@ No paywall. No sign-up. No wallet connection. Every number comes from free publi
 
 [![Live](https://img.shields.io/badge/live-autocatsol.com-14F195?style=flat-square)](https://autocatsol.com/)
 [![Chain](https://img.shields.io/badge/chain-Solana-9945FF?style=flat-square)](https://solscan.io/token/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump)
-[![Tools](https://img.shields.io/badge/tools-41%2B%20free-5AC8FA?style=flat-square)](https://autocatsol.com/#tools)
+[![Tools](https://img.shields.io/badge/tools-46%2B%20free-5AC8FA?style=flat-square)](https://autocatsol.com/#tools)
 [![Languages](https://img.shields.io/badge/languages-7-FFD66E?style=flat-square)](https://autocatsol.com/)
 [![License](https://img.shields.io/badge/data-public%20APIs-7C749B?style=flat-square)](https://autocatsol.com/privacy.html)
 
@@ -105,9 +105,15 @@ The tools call public APIs from your browser, so they need an internet connectio
 The maths lives in marked blocks inside `index.html`; the test suite cuts those blocks out and feeds them the shapes the real APIs return.
 
 ```bash
+node tests/live15.test.js        # funding tracer, accumulation, organic split, rule builder, duel
+node tests/live14.test.js        # float, cost basis, slippage curve, overlap, rug radar
+node tests/live13.test.js        # bundler forensics, authority audit, MEV, multi-DEX, whale exit
 node tests/live12.test.js        # alert radar, backtester and the five extra desks
 node tests/live11.test.js        # dev exit tracker + wallet X-ray
 node tests/whale-cluster.test.js # whale flow, bubble map, i18n contract
+node tests/no-update-banner.test.js # the removed new-build bar stays removed
+node tests/og-count.test.js      # every preview card says 46 tools
+node tests/seo-pages.test.js     # the /scan/ cluster and its metadata
 node tests/hot-movers.test.js
 node tests/share-card.test.js
 node tests/visitor-format.test.js

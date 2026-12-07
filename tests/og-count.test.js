@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Preview-card guard — every page's share surface must say 41, not a
+   Preview-card guard — every page's share surface must say 46, not a
    stale tool count.
 
    X, Discord and Telegram build their link previews from <title>,
    meta[name=description], og:* and twitter:*. A leftover "36 Free
-   Solana AI Tools" in any of those makes a 41-tool site look like the
+   Solana AI Tools" in any of those makes a 46-tool site look like the
    old build in every channel we post to.
 
    Run:  node tests/og-count.test.js
@@ -16,7 +16,7 @@ var fs = require("fs");
 var path = require("path");
 
 var ROOT = path.join(__dirname, "..");
-var TOOLS = 41;
+var TOOLS = 46;
 var failures = 0;
 
 function check(label, ok, detail) {
@@ -37,7 +37,7 @@ function walk(dir, out) {
   return out;
 }
 
-// Inside a preview string, a count that is not 41 is stale.
+// Inside a preview string, a count that is not 46 is stale.
 var COUNT_PATTERNS = [
   /(\d{1,2})\s*(?:free|Free|FREE)\s+Solana/g,          // 36 Free Solana
   /(\d{1,2})\s*(?:free|Free)\s+(?:Solana\s+)?(?:AI\s+)?tools/g, // 36 free tools
@@ -87,7 +87,7 @@ files.forEach(function (file) {
 
 check("no preview string carries a stale tool count", stale.length === 0, stale.slice(0, 6).join(" | "));
 
-// The homepage is what every channel links to: pin its share surface to 41.
+// The homepage is what every channel links to: pin its share surface to 46.
 var home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 function metaContent(attr, key) {
   var re = new RegExp("<meta\\s+" + attr + '="' + key + '"\\s+content="([^"]*)"', "i");
@@ -103,8 +103,8 @@ function metaContent(attr, key) {
   var v = metaContent("name", key);
   check(key + " exists", !!v);
 });
-check("twitter:title says " + TOOLS, /\b41\b/.test(metaContent("name", "twitter:title")), metaContent("name", "twitter:title").slice(0, 80));
-check("meta description says " + TOOLS + " free", /\b41\b/.test(metaContent("name", "description")), metaContent("name", "description").slice(0, 60));
+check("twitter:title says " + TOOLS, /\b46\b/.test(metaContent("name", "twitter:title")), metaContent("name", "twitter:title").slice(0, 80));
+check("meta description says " + TOOLS + " free", /\b46\b/.test(metaContent("name", "description")), metaContent("name", "description").slice(0, 60));
 check("og:image is absolute and on the domain", /^https:\/\/autocatsol\.com\/.+\.png$/.test(metaContent("property", "og:image")), metaContent("property", "og:image"));
 check("twitter card is a large image", /summary_large_image/.test(metaContent("name", "twitter:card")));
 
