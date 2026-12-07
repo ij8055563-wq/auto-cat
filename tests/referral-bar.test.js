@@ -2,8 +2,8 @@
 /* =====================================================================
    Tests for the ⚡ Fast Trade & Snipe referral bar and the /ai.html guard.
 
-   1. The three referral desks — Trojan Bot, GMGN.AI, OKX Web3 — ship on the
-      main site twice (under the scanner result and in the bottom utility
+   1. The four referral desks — Trojan Bot, GMGN.AI, OKX Web3, Bybit — ship on
+      the main site twice (under the scanner result and in the bottom utility
       section), on all 71 /scan/ token pages and on the scan hub, with the
       exact URLs, target="_blank" and rel="noopener noreferrer".
    2. The bar is translated into all seven languages of the terminal: every
@@ -33,7 +33,8 @@ function count(hay, needle) { return hay.split(needle).length - 1; }
 var REF = [
   ["Trojan Bot", "https://t.me/solana_trojanbot?start=r-00junjne4u5", "10% Fee Off"],
   ["GMGN.AI", "https://gmgn.ai/?ref=jE7Ondch", "Smart Money &amp; Chart"],
-  ["OKX Web3", "https://web3.okx.com/join/AUTOCAT", "5% Fee Off"]
+  ["OKX Web3", "https://web3.okx.com/join/AUTOCAT", "5% Fee Off"],
+  ["Bybit", "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link", "$100 Welcome Gift"]
 ];
 
 /* ------------------------------------------------------------------ */
@@ -53,6 +54,16 @@ REF.forEach(function (r) {
     count(html, "<b>" + name + "</b><em data-i18n-key"));
   ok("index.html shows the \"" + tag + "\" tag", html.indexOf(">" + tag + "</em>") !== -1);
 });
+
+/* four buttons in every grid, four columns at desktop width */
+var grids = html.match(/<div class="ft-grid">[\s\S]*?<\/div>/g) || [];
+ok("both grids ship four desks each", grids.length === 2 && grids.every(function (g) { return count(g, 'class="ft-btn ') === 4; }),
+  grids.map(function (g) { return count(g, 'class="ft-btn '); }));
+ok("the bar's grid is four columns wide", /\.ft-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\);gap:10px\}/.test(html));
+ok("the bar wraps to two columns before it stacks", /\.ft-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/.test(html));
+ok("the Bybit desk has its own accent",
+  html.indexOf(".ft-bybit .ft-txt em{color:#FFD79A}") !== -1 && html.indexOf(".ft-bybit:hover") !== -1);
+ok("the bottom bar no longer says three desks", html.indexOf("three desks") === -1 && html.indexOf("The four desks the cat trades on") !== -1);
 
 /* the seven-language wiring of every new key */
 function readDict(name) {
@@ -78,7 +89,7 @@ function readDict(name) {
 var L = readDict("L");
 ok("the static dictionary parses", !!L);
 
-var FT_KEYS = ["ft.k", "ft.scanLead", "ft.lead", "ft.tag", "ft.trojanTag", "ft.gmgnTag", "ft.okxTag", "ft.note"];
+var FT_KEYS = ["ft.k", "ft.scanLead", "ft.lead", "ft.tag", "ft.trojanTag", "ft.gmgnTag", "ft.okxTag", "ft.bybitTag", "ft.note"];
 FT_KEYS.forEach(function (k) {
   ok("L." + k + " exists with six translations", !!L[k] && L[k].length === 6, L[k] ? L[k].length : null);
   ok("L." + k + " has no empty language", !!L[k] && L[k].every(function (v) { return String(v).trim().length > 0; }));
@@ -117,14 +128,19 @@ pages.forEach(function (file) {
   if (count(page, 'class="fasttrade"') !== 1 || count(page, 'class="ft-foot"') !== 1) thin.push(path.basename(file));
   if (count(page, 'href="' + REF[0][1] + '"') !== 2) thin.push(path.basename(file) + ": trojan x" + count(page, 'href="' + REF[0][1] + '"'));
 });
-ok("all " + pages.length + " scan pages carry the three referral desks", missing.length === 0, missing.slice(0, 5));
+ok("all " + pages.length + " scan pages carry the four referral desks", missing.length === 0, missing.slice(0, 5));
 ok("all scan pages carry exactly one card and one footer row", thin.length === 0, thin.slice(0, 5));
 
 var hub = fs.readFileSync(path.join(SCAN, "index.html"), "utf8");
 REF.forEach(function (r) {
   ok("the hub links " + r[0], hub.indexOf('href="' + r[1] + '"') !== -1);
 });
-ok("scan pages style the bar", fs.readFileSync(path.join(SCAN, "scan.css"), "utf8").indexOf(".ft-btn") !== -1);
+var scanCss = fs.readFileSync(path.join(SCAN, "scan.css"), "utf8");
+ok("scan pages style the bar", scanCss.indexOf(".ft-btn") !== -1);
+ok("the scan bar is four columns wide and styles Bybit",
+  scanCss.indexOf("grid-template-columns:repeat(4,minmax(0,1fr))") !== -1 && scanCss.indexOf(".ft-bybit") !== -1);
+var bybitCards = pages.filter(function (file) { return count(fs.readFileSync(file, "utf8"), 'class="ft-btn ft-bybit"') === 1; });
+ok("all " + pages.length + " scan pages carry exactly one Bybit card", bybitCards.length === pages.length, pages.length - bybitCards.length);
 
 /* ------------------------------------------------------------------ */
 /* 4. ai.html — the page Meta reviews                                  */
@@ -163,4 +179,4 @@ if (failures) {
   console.error("\n" + failures + " referral-bar check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll referral-bar checks passed (3 desks, " + pages.length + " scan pages, ai.html clean).");
+console.log("\nAll referral-bar checks passed (4 desks, " + pages.length + " scan pages, ai.html clean).");

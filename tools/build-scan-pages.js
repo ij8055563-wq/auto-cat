@@ -203,8 +203,8 @@ function faq(t) {
   ];
 }
 
-/* ---------------- ⚡ fast trade & snipe (Trojan · GMGN · OKX) ----------------
-   Three referral desks that sit under every scan result and again in the
+/* ---------------- ⚡ fast trade & snipe (Trojan · GMGN · OKX · Bybit) ----------------
+   Four referral desks that sit under every scan result and again in the
    footer. Each link opens in a new tab; the fee tags are plain text. */
 const FT_LINKS = [
   { cls: "ft-trojan", ico: "🛡️", name: "Trojan Bot", tag: "10% Fee Off",
@@ -215,7 +215,10 @@ const FT_LINKS = [
     title: "GMGN.AI — smart money tracking and charts" },
   { cls: "ft-okx", ico: "🪙", name: "OKX Web3", tag: "5% Fee Off",
     href: "https://web3.okx.com/join/AUTOCAT",
-    title: "OKX Web3 wallet — 5% fee off" }
+    title: "OKX Web3 wallet — 5% fee off" },
+  { cls: "ft-bybit", ico: "🏦", name: "Bybit", tag: "$100 Welcome Gift",
+    href: "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link",
+    title: "Bybit — $100 welcome gift for new users" }
 ];
 function ftButtons(indent) {
   return FT_LINKS.map(l => `${indent}<a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.title}">
@@ -649,10 +652,21 @@ ALL.forEach(t => {
   let html = fs.readFileSync(file, "utf8");
   const before = html;
   if (html.indexOf('class="fasttrade"') === -1) {
-    html = html.replace(/\n    <!-- =+ EDITORIAL =+ -->/, "\n" + fastTrade() + "\n\n    <!-- ======================= EDITORIAL ======================= -->");
+    html = html.replace(/\n    <!-- =+ EDITORIAL =+ -->/, function () { return "\n" + fastTrade() + "\n\n    <!-- ======================= EDITORIAL ======================= -->"; });
   }
   if (html.indexOf('class="ft-foot"') === -1) {
-    html = html.replace(/(<span>© 2026 AutoCat · Solana · free public data<\/span>)/, "$1\n" + fastTradeFoot());
+    html = html.replace(/(<span>© 2026 AutoCat · Solana · free public data<\/span>)/, function (m) { return m + "\n" + fastTradeFoot(); });
+  }
+  /* the Bybit desk was added on top of the three-desk version (2026-12-07):
+     refresh the two generated blocks in place so the pages that already
+     carry the old bar pick the fourth button up. */
+  if (html.indexOf("ft-bybit") === -1) {
+    if (html.indexOf('class="fasttrade"') !== -1) {
+      html = html.replace(/[ \t]*<section class="fasttrade"[\s\S]*?<\/section>/, function () { return fastTrade().replace(/^[^\n]*\n/, ""); });
+    }
+    if (html.indexOf('class="ft-foot"') !== -1) {
+      html = html.replace(/[ \t]*<div class="ft-foot"[\s\S]*?<\/div>/, function () { return fastTradeFoot(); });
+    }
   }
   if (html !== before) { fs.writeFileSync(file, html); console.log("  ~ fast-trade: " + t.slug + ".html"); }
 });
