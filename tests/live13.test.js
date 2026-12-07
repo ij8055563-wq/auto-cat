@@ -258,7 +258,7 @@ check("a pool without reserves is an error key", WH.simulate({ base: 0, quote: 0
   check("the Live 13 " + id + " exists once", html.split('id="' + id + '"').length - 1, 1);
 });
 ok("the Live 13 section sits before the arena", html.indexOf('<section id="live13Kit"') > html.indexOf('<section id="live12Kit"') &&
-  html.indexOf('<section id="live13Kit"') < html.indexOf('<!-- ================= PAPER TRADING ARENA'));
+  html.indexOf('<section id="live13Kit"') < html.indexOf('<!-- ================= LIVE 19'));
 ["scanPanel", "alertRadar", "backtestLab", "copyTraderPanel", "tradeJournalPanel", "devExitPanel", "wxPanel", "whale-cluster", "arena"].forEach(function (id) {
   ok("the earlier " + id + " survived", html.indexOf('id="' + id + '"') !== -1);
 });
@@ -268,11 +268,11 @@ check("the footer still keeps fifty directory badges", (foot.match(/<a /g) || []
 ok("the scan cluster still has 71 tokens", require("fs").readdirSync(path.join(__dirname, "..", "scan")).filter(function (f) {
   return /\.html$/.test(f) && f !== "index.html";
 }).length >= 71);
-ok("the build stamp moved on to live18a", html.indexOf('content="2026-12-07-live18a"') !== -1);
-ok("the page now says 71 free tools", html.indexOf("71 free tools") !== -1 && html.indexOf("61 free tools") === -1);
-ok("the navigation count moved with it", html.indexOf("🤖 71 Tools") !== -1);
+ok("the build stamp moved on to live18a", html.indexOf('content="2026-12-07-live19a"') !== -1);
+ok("the page now says 171 free tools", html.indexOf("171 free tools") !== -1 && html.indexOf("61 free tools") === -1);
+ok("the navigation count moved with it", html.indexOf("🤖 171 Tools") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
-ok("version.json is at least the Live 18 build", ver.build.indexOf("live18") !== -1, ver.build);
+ok("version.json is at least the Live 18 build", ver.build.indexOf("live19") !== -1, ver.build);
 
 /* ======================= seven-language copy ======================= */
 function readDict(name) {
@@ -301,7 +301,7 @@ ok("the static dictionary parses", !!L);
 ok("the runtime dictionary parses", !!D);
 
 var startMark = html.indexOf('<section id="live13Kit"');
-var endMark = html.indexOf('<!-- ================= PAPER TRADING ARENA');
+var endMark = html.indexOf('<!-- ================= LIVE 19');
 var newHtml = html.slice(startMark, endMark);
 var keys = [];
 var kre = /data-i18n-key="([^"]+)"|data-i18n-placeholder="([^"]+)"|data-i18n-aria="([^"]+)"/g, km;

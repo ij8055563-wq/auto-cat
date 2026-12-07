@@ -16,7 +16,7 @@ var fs = require("fs");
 var path = require("path");
 
 var ROOT = path.join(__dirname, "..");
-var TOOLS = 71;
+var TOOLS = 171;
 var failures = 0;
 
 function check(label, ok, detail) {
@@ -39,14 +39,14 @@ function walk(dir, out) {
 
 // Inside a preview string, a count that is not 46 is stale.
 var COUNT_PATTERNS = [
-  /(\d{1,2})\s*(?:free|Free|FREE)\s+Solana/g,          // 36 Free Solana
-  /(\d{1,2})\s*(?:free|Free)\s+(?:Solana\s+)?(?:AI\s+)?tools/g, // 36 free tools
-  /無料ツール\s*(\d{1,2})/g,
-  /무료\s*(?:툴|도구)\s*(\d{1,2})/g,
-  /(\d{1,2})\s*个?免费/g,
-  /(\d{1,2})\s*herramientas gratis/g,
-  /(\d{1,2})\s*công cụ miễn phí/g,
-  /(\d{1,2})\s*alat gratis/g
+  /(\d{1,3})\s*(?:free|Free|FREE)\s+Solana/g,          // 36 Free Solana
+  /(\d{1,3})\s*(?:free|Free)\s+(?:Solana\s+)?(?:AI\s+)?tools/g, // 36 free tools
+  /無料ツール\s*(\d{1,3})/g,
+  /무료\s*(?:툴|도구)\s*(\d{1,3})/g,
+  /(\d{1,3})\s*个?免费/g,
+  /(\d{1,3})\s*herramientas gratis/g,
+  /(\d{1,3})\s*công cụ miễn phí/g,
+  /(\d{1,3})\s*alat gratis/g
 ];
 
 function previewStrings(html) {

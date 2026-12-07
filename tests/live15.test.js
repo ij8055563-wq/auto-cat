@@ -317,7 +317,7 @@ ok("a field one side cannot answer is shown but not scored",
 });
 ok("the Live 15 section sits after Live 14 and before the arena",
   html.indexOf('<section id="live15Kit"') > html.indexOf('<section id="live14Kit"') &&
-  html.indexOf('<section id="live15Kit"') < html.indexOf("<!-- ================= PAPER TRADING ARENA"));
+  html.indexOf('<section id="live15Kit"') < html.indexOf("<!-- ================= LIVE 19"));
 ["scanPanel", "alertRadar", "backtestLab", "copyTraderPanel", "tradeJournalPanel", "devExitPanel",
   "wxPanel", "whale-cluster", "arena", "bundlerPanel", "tokenAuditPanel", "mevPanel", "multiDexPanel",
   "whaleImpactPanel", "lpHeatmapPanel", "costBasisPanel", "stressTestPanel", "overlapPanel", "rugRadarPanel"].forEach(function (id) {
@@ -330,13 +330,13 @@ check("the footer still keeps fifty directory badges", (foot.match(/<a /g) || []
 ok("the scan cluster still has 71 tokens", fs.readdirSync(path.join(__dirname, "..", "scan")).filter(function (f) {
   return /\.html$/.test(f) && f !== "index.html";
 }).length >= 71);
-ok("the build stamp is live18a", html.indexOf('content="2026-12-07-live18a"') !== -1);
-ok("the page now says 71 free tools", html.indexOf("71 free tools") !== -1 && html.indexOf("61 free tools") === -1);
-ok("the navigation count moved with it", html.indexOf("🤖 71 Tools") !== -1 && html.indexOf("🤖 61 Tools") === -1);
-ok("the roadmap counts the new desks", html.indexOf("47 free browser desks") !== -1);
+ok("the build stamp is live18a", html.indexOf('content="2026-12-07-live19a"') !== -1);
+ok("the page now says 171 free tools", html.indexOf("171 free tools") !== -1 && html.indexOf("61 free tools") === -1);
+ok("the navigation count moved with it", html.indexOf("🤖 171 Tools") !== -1 && html.indexOf("🤖 61 Tools") === -1);
+ok("the roadmap counts the new desks", html.indexOf("147 free browser desks") !== -1);
 ok("the tool lede names the new desks", html.indexOf("the wallet funding tracer, the accumulation score, the organic-versus-wash split, the alert rule builder and the token duel") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
-ok("version.json names the Live 18 build", ver.build.indexOf("live18") !== -1, ver.build);
+ok("version.json names the Live 18 build", ver.build.indexOf("live19") !== -1, ver.build);
 ok("the quick-jump row reaches the new desks", ["#fundingPanel", "#accumPanel", "#organicPanel", "#rulePanel", "#duelPanel"].every(function (h) {
   return html.indexOf('href="' + h + '"') !== -1;
 }));
@@ -369,7 +369,7 @@ ok("the static dictionary parses", !!L);
 ok("the runtime dictionary parses", !!D);
 
 var startMark = html.indexOf('<section id="live15Kit"');
-var endMark = html.indexOf("<!-- ================= PAPER TRADING ARENA");
+var endMark = html.indexOf("<!-- ================= LIVE 19");
 var newHtml = html.slice(startMark, endMark);
 var keys = [];
 var kre = /data-i18n-key="([^"]+)"|data-i18n-placeholder="([^"]+)"|data-i18n-aria="([^"]+)"/g, km;

@@ -498,7 +498,7 @@ ok("nothing is scored when nothing was read", thin.missing === 22, thin.missing)
 });
 ok("the Live 17 section sits after Live 16 and before the arena",
   html.indexOf('<section id="live17Kit"') > html.indexOf('<section id="live16Kit"') &&
-  html.indexOf('<section id="live17Kit"') < html.indexOf("<!-- ================= PAPER TRADING ARENA"));
+  html.indexOf('<section id="live17Kit"') < html.indexOf("<!-- ================= LIVE 19"));
 ["narrativePanel", "deployerPanel", "lpLockPanel", "wallPanel", "roiPlannerPanel",
   "scanPanel", "alertRadar", "backtestLab", "copyTraderPanel", "tradeJournalPanel", "devExitPanel",
   "wxPanel", "whale-cluster", "arena", "bundlerPanel", "tokenAuditPanel", "mevPanel", "multiDexPanel",
@@ -508,16 +508,16 @@ ok("the Live 17 section sits after Live 16 and before the arena",
 });
 check("the removed new-build bar stayed removed", html.split('id="updateBar"').length - 1, 0);
 ok("no upgrade polling came back", html.indexOf("checkBuild") === -1 && html.indexOf("update-bar") === -1);
-ok("the build stamp is live18a", html.indexOf('content="2026-12-07-live18a"') !== -1);
-ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-07-live18a";') !== -1);
-ok("the page now says 71 free tools", html.indexOf("71 free tools") !== -1 && html.indexOf("61 free tools") === -1);
-ok("the navigation count moved with it", html.indexOf("🤖 71 Tools") !== -1 && html.indexOf("🤖 61 Tools") === -1);
-ok("the roadmap counts the new desks", html.indexOf("47 free browser desks") !== -1 && html.indexOf("71 tools in all") !== -1);
+ok("the build stamp is live18a", html.indexOf('content="2026-12-07-live19a"') !== -1);
+ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-07-live19a";') !== -1);
+ok("the page now says 171 free tools", html.indexOf("171 free tools") !== -1 && html.indexOf("61 free tools") === -1);
+ok("the navigation count moved with it", html.indexOf("🤖 171 Tools") !== -1 && html.indexOf("🤖 61 Tools") === -1);
+ok("the roadmap counts the new desks", html.indexOf("147 free browser desks") !== -1 && html.indexOf("171 tools in all") !== -1);
 ok("the tool lede names the new desks",
   html.indexOf("priority-fee ladder, the wallet-birth cluster detector, the perp funding gauge") !== -1);
-ok("the 24 + 47 arithmetic is stated", html.indexOf("24 commands") !== -1 && html.indexOf("47 more desks") !== -1);
+ok("the 24 + 47 arithmetic is stated", html.indexOf("24 commands") !== -1 && html.indexOf("147 more desks") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
-check("version.json names the Live 18 build", ver.build, "2026-12-07-live18a");
+check("version.json names the Live 18 build", ver.build, "2026-12-07-live19a");
 ok("the quick-jump row reaches the new desks", ["#priorityFeePanel", "#airdropClusterPanel", "#perpSentimentPanel",
   "#dexMigrationPanel", "#token2022Panel", "#socialVelocityPanel", "#diamondHandsPanel", "#dcaPlannerPanel",
   "#sectorBetaPanel", "#reportExportPanel"].every(function (h) {
@@ -526,7 +526,7 @@ ok("the quick-jump row reaches the new desks", ["#priorityFeePanel", "#airdropCl
 ok("the scanner feeds the new desks", html.indexOf("window.AutoCatLive17.onScan") !== -1);
 ok("the new script block is present", html.indexOf('<script id="live17-features">') !== -1);
 ok("the new section never prints a holder count",
-  !/\bholders?\b/i.test(html.slice(html.indexOf('<section id="live17Kit"'), html.indexOf("<!-- ================= PAPER TRADING ARENA"))));
+  !/\bholders?\b/i.test(html.slice(html.indexOf('<section id="live17Kit"'), html.indexOf("<!-- ================= LIVE 19"))));
 
 /* ======================= seven-language copy ======================= */
 function readDict(name) {
@@ -555,7 +555,7 @@ ok("the static dictionary parses", !!Ldict);
 ok("the runtime dictionary parses", !!Ddict);
 
 var startMark = html.indexOf('<section id="live17Kit"');
-var endMark = html.indexOf("<!-- ================= PAPER TRADING ARENA");
+var endMark = html.indexOf("<!-- ================= LIVE 19");
 var newHtml = html.slice(startMark, endMark);
 var keys = [];
 var kre = /data-i18n-key="([^"]+)"|data-i18n-placeholder="([^"]+)"|data-i18n-aria="([^"]+)"/g, km;
