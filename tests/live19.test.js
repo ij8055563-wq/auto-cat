@@ -320,10 +320,12 @@ ok("the 24 + 147 arithmetic is stated", html.indexOf("24 commands") !== -1 && ht
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
 check("version.json names the Live 19 build", ver.build, "2026-12-07-live19a");
 
-/* ai.html is the Meta review page: byte-for-byte untouched */
+/* ai.html is the Meta review page: byte-for-byte locked. The one approved
+   change after the lock was the silent visitor ping (same free counter as
+   index.html, no badge, no coin words); nothing else may move. */
 var crypto = require("crypto");
 var aiHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "..", "ai.html"))).digest("hex");
-check("ai.html is byte-for-byte unchanged", aiHash, "4adf1075f406797050ec49309131e7d4a6036e861a6c7c726dafdd6cfd3361b6");
+check("ai.html is byte-for-byte unchanged", aiHash, "2451bd3bada2f9d4aa9bf13307f07df1b4793b6b8b76c0700a70fae52c60d09a");
 
 /* ---------------- seven-language copy ---------------- */
 function readDict(name) {

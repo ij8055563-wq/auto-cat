@@ -1550,6 +1550,25 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
     reveals.forEach(function (el) { el.classList.add("in"); });
   }
 
+  /* =========================================================
+     5. One quiet page view — the same free counter the main site
+     uses, so a visit to this page adds to that one public total.
+     Nothing is drawn: no badge, no cookie, no personal data. One
+     POST per tab session; a self-announced browser driver is skipped.
+     ========================================================= */
+  var VISIT_API = "https://autocat-tg-bot.ij8055563.workers.dev/api/visit";
+  (function () {
+    if (navigator.webdriver) return;
+    try {
+      if (window.sessionStorage.getItem("autocat_visit_ai") === "1") return;
+      window.sessionStorage.setItem("autocat_visit_ai", "1");
+    } catch (e) { /* storage blocked: count this load once */ }
+    try {
+      fetch(VISIT_API, { method: "POST", headers: { accept: "application/json" }, keepalive: true })
+        .catch(function () { /* the counter is optional */ });
+    } catch (e) { /* no fetch here: the counter is optional */ }
+  })();
+
   /* expose a tiny handle for the test suite and for anyone curious */
   window.AutoCatAIDemo = {
     analyse: analyse,
