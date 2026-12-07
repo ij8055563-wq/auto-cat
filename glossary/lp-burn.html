@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LP Burn and Liquidity Locks: What They Do and Don't Prove</title>
+<meta name="description" content="LP burn sends pool ownership to an address nobody controls; a lock only rents that safety. How to tell burned from locked from unlocked, and what each one still leaves open.">
+<meta name="keywords" content="lp burn solana, lp locked meaning, solana liquidity lock, lp burned check, what is lp burn, lp unlock rug">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary20a">
+<link rel="canonical" href="https://autocatsol.com/glossary/lp-burn.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="LP Burn and Liquidity Locks: What They Do and Don't Prove">
+<meta property="og:description" content="LP burn sends pool ownership to an address nobody controls; a lock only rents that safety. How to tell burned from locked from unlocked, and what each one still leaves open.">
+<meta property="og:url" content="https://autocatsol.com/glossary/lp-burn.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="LP Burn and Liquidity Locks: What They Do and Don't Prove">
+<meta name="twitter:description" content="LP burn sends pool ownership to an address nobody controls; a lock only rents that safety. How to tell burned from locked from unlocked, and what each one still leaves open.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/lp-burn.html#term",
+      "name": "LP Burn",
+      "description": "LP burn is the permanent destruction of a liquidity pool's LP tokens by sending them to an unrecoverable address, so the pool can only be traded against and never withdrawn.",
+      "url": "https://autocatsol.com/glossary/lp-burn.html",
+      "termCode": "lp-burn",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/lp-burn.html#webpage",
+      "url": "https://autocatsol.com/glossary/lp-burn.html",
+      "name": "LP Burn and Liquidity Locks: What They Do and Don't Prove",
+      "description": "LP burn sends pool ownership to an address nobody controls; a lock only rents that safety. How to tell burned from locked from unlocked, and what each one still leaves open.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/lp-burn.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/lp-burn.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/lp-burn.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/lp-burn.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "LP Burn",
+          "item": "https://autocatsol.com/glossary/lp-burn.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/lp-burn.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is burned LP the same as a locked LP?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Burning destroys the LP tokens at an address nobody controls, permanently; the pool can never be redeemed. Locking moves them to a custodian for a fixed term, after which they return to someone. A burn is a one-way door and a lock is a calendar, so a lock ending soon is closer to unlocked than to burned."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a token rug after the LP is burned?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, through supply or behaviour rather than withdrawal. An open mint authority can print tokens and sell them into the burned pool; a creator holding a large allocation can sell for weeks; a freeze authority can block holders. Burning the LP removes one rug, not all of them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the incinerator address?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is a well-known Solana address used to destroy tokens: it has no private key, so anything sent there is unrecoverable. Sending LP tokens to it is the standard way to prove the pool can never be withdrawn. Verify the address before trusting a claim — a lookalike address controlled by the team proves nothing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a high LP-locked percentage mean the token is safe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only that the pool cannot be withdrawn for the lock term, and only if the percentage comes from a custodian you can check. It says nothing about supply, concentration or depth elsewhere. Read the LP state beside the mint and freeze authority rather than on its own."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/lp-burn.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>LP Burn</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 05 · Pool ownership</p>
+      <h1>LP burn</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">LP burn means sending the pool's ownership tokens to an address that cannot spend them. It removes the single most common rug: nobody can withdraw the liquidity. It does not make a token safe, and the difference between burned, locked and merely &quot;locked by us&quot; is where most of the confusion lives.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">LP burn is the permanent destruction of a liquidity pool's LP tokens by sending them to an unrecoverable address, so the pool can only be traded against and never withdrawn.</p>
+    </section>
+
+    <div class="toc">
+      <a href="rug-pull.html">Rug Pull</a>
+      <a href="liquidity-depth.html">Liquidity Depth</a>
+      <a href="mint-authority.html">Mint Authority</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check whether the pool can still be withdrawn</h2>
+      <ul>
+        <li><b>LP tokens are the deed to the pool.</b> Whoever holds them can redeem the pool's assets at any time.</li>
+        <li><b>Burned is permanent.</b> The tokens went to an address with no private key; nothing can redeem them again.</li>
+        <li><b>Locked is temporary.</b> A lock has an end date and a custodian; both are worth reading, and either can be worse than they look.</li>
+        <li><b>Burned LP caps the pool, not the supply.</b> An open mint authority can still print and sell into it.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What LP tokens are</h2>
+      <p>An automated market maker pool holds two assets — usually SOL and the token — and gives the liquidity provider LP tokens that represent a proportional claim on both. On Raydium, Meteora, Orca and most Solana venues the same rule holds: burn or redeem the LP tokens and you take your share of the pool out. Selling the token into the pool is a trade; redeeming the LP is a withdrawal.</p>
+      <p>That asymmetry is why the LP matters more than any other single field. A trade moves the price along a curve; a withdrawal removes the curve. When a pool is emptied, holders can still see their balance and the token still has a mint, but there is nothing left to sell into at any price.</p>
+      <p>Burning is the irreversible fix: send the LP tokens to an address whose private key does not exist, such as the well-known incinerator address, and the pool can never be redeemed. Locking is the reversible one: the LP tokens go to a custody program or a third-party locker for a fixed term, after which they come back to someone.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Burned, locked, unlocked: three different promises</h2>
+      <table>
+        <thead><tr><th>State</th><th>What it promises</th><th>What it does not</th></tr></thead>
+        <tbody>
+          <tr><td>Burned</td><td>The pool can never be withdrawn by anyone</td><td>Supply can still be printed; the creator can still sell what they hold</td></tr>
+          <tr><td>Locked with a public locker</td><td>The pool stays until the unlock date</td><td>The lock can end, the custodian can be the team, and the unlock is a scheduled exit</td></tr>
+          <tr><td>"Locked" with no address or date</td><td>Nothing you can verify</td><td>Treat as unlocked</td></tr>
+          <tr><td>Unlocked, held by the deployer</td><td>The pool can be pulled at any moment</td><td>Everything else is secondary</td></tr>
+          <tr><td>Unlocked but LP sent to a burn-looking address</td><td>Depends on the address</td><td>Check that the address has no key and is not a team wallet</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>A lock ending next week is a countdown, not a safety feature. If the team wanted the pool permanent they would have burned it; a lock usually means they intend to get the liquidity back.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to check whether the LP is burned</h2>
+      <p>Find the token's main pool on DexScreener, then open the pool's LP mint on Solscan. The LP supply and its largest holders tell you the state: if the LP supply is held by an address with no transaction history and no key, it is burned; if one wallet holds most of it, that wallet owns the pool.</p>
+      <p>RugCheck prints a markets section with an LP-locked percentage and the LP owner for each market. AutoCat's scan pages read the same fields and print the deepest pool's state. Where a locker is involved, the percentage comes from the locker's own record — which is a claim by the custodian, not by the chain.</p>
+      <p class="fine">If two sources disagree, trust the LP mint's holder list on Solscan: it is the chain's own record of who can redeem the pool.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a burn does not cover</h2>
+      <p>A burned pool with an open mint authority is still printable: the team can mint supply and sell it into the burned pool until the pool is drained. A burned pool with a large creator allocation is still a slow rug: the creator sells into every rally. And a burned pool with tiny depth is still an exit problem — your sell moves the price more than any rug would.</p>
+      <p>There is also a subtle case: burning the LP of one pool says nothing about the others. A token can have five pools; the burned one may be a decoy with $2,000 in it while the real depth sits in an unlocked pool the team controls. Check the pool you would actually trade in.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it usually means</th><th>How to read it</th></tr></thead>
+        <tbody>
+          <tr><td>LP burned, mint authority revoked</td><td>No withdrawal and no printing</td><td>The cleanest pool state available</td></tr>
+          <tr><td>LP burned, mint authority open</td><td>Pool is safe, supply is not</td><td>Dilution risk remains</td></tr>
+          <tr><td>LP locked until a near date</td><td>A scheduled exit</td><td>Price the unlock into your hold time</td></tr>
+          <tr><td>LP locked by an address the team controls</td><td>A lock in name only</td><td>Treat as unlocked</td></tr>
+          <tr><td>LP unlocked and one wallet holds it</td><td>The classic rug setup</td><td>Do not buy until it changes</td></tr>
+          <tr><td>Deep pool burned, but a second pool is not</td><td>Depth may be somewhere else</td><td>Check the pool you would actually exit into</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check whether a Solana pool's LP is burned</h2>
+      <p>Four steps using DexScreener, Solscan and a free checker.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Find the pool you would trade in.</b> Open the token on DexScreener and note the deepest Solana pair and its venue. That pool, not any other, is the one your exit depends on.</li>
+        <li id="step-2"><b>Open the LP mint.</b> From the pool page, open the LP token's mint on Solscan. Look at total supply and the top holders of that LP mint.</li>
+        <li id="step-3"><b>Read the holder.</b> If the largest LP holder is an address with no outgoing transfers and no key, the LP is burned. If it is a wallet or a locker contract, note the address and the share it holds.</li>
+        <li id="step-4"><b>Cross-check the report.</b> Compare with RugCheck's markets section, which prints the LP-locked percentage and owner per market. Where they disagree, the on-chain holder list wins.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Reads LP state, mint authority and pool depth together</span></div>
+        <div class="tool"><b><a href="/glossary/liquidity-depth.html">Pool depth and slippage</a></b><span>What your exit actually costs at each size</span></div>
+        <div class="tool"><b><a href="/glossary/rug-pull.html">Rug pull</a></b><span>The other ways value leaves a token</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>LP state printed on 71 token pages</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>LP Burn: questions people ask</h2>
+      <div class="qa"><b>Is burned LP the same as a locked LP?</b><p>No. Burning destroys the LP tokens at an address nobody controls, permanently; the pool can never be redeemed. Locking moves them to a custodian for a fixed term, after which they return to someone. A burn is a one-way door and a lock is a calendar, so a lock ending soon is closer to unlocked than to burned.</p></div>
+      <div class="qa"><b>Can a token rug after the LP is burned?</b><p>Yes, through supply or behaviour rather than withdrawal. An open mint authority can print tokens and sell them into the burned pool; a creator holding a large allocation can sell for weeks; a freeze authority can block holders. Burning the LP removes one rug, not all of them.</p></div>
+      <div class="qa"><b>What is the incinerator address?</b><p>It is a well-known Solana address used to destroy tokens: it has no private key, so anything sent there is unrecoverable. Sending LP tokens to it is the standard way to prove the pool can never be withdrawn. Verify the address before trusting a claim — a lookalike address controlled by the team proves nothing.</p></div>
+      <div class="qa"><b>Does a high LP-locked percentage mean the token is safe?</b><p>Only that the pool cannot be withdrawn for the lock term, and only if the percentage comes from a custodian you can check. It says nothing about supply, concentration or depth elsewhere. Read the LP state beside the mint and freeze authority rather than on its own.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 20 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="rug-pull.html"><b>Rug Pull</b><span>If you only check one thing, check who can remove the pool</span></a></li>
+          <li><a href="liquidity-depth.html"><b>Liquidity Depth</b><span>If you only check one thing, check the pool against your size</span></a></li>
+          <li><a href="mint-authority.html"><b>Mint Authority</b><span>If you only check one thing, check whether the field is empty</span></a></li>
+          <li><a href="/glossary/"><b>All 20 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 20 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html" aria-current="page">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

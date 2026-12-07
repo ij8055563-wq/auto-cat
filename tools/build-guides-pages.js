@@ -29,6 +29,7 @@ const OUT = path.join(ROOT, "guides");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { GUIDES, TODAY, LAST_CHECKED } = require("./guides-pages.data.js");
+const { TERMS } = require("./glossary-pages.data.js");
 
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-08-guides5a";
@@ -262,6 +263,7 @@ function headerNav() {
       <a href="/scan/">Token scans</a>
       <a href="/compare/">Compare</a>
       <a href="/guides/" aria-current="page">Guides</a>
+      <a href="/glossary/">Glossary</a>
       <a href="/privacy.html">Privacy</a>
     </nav>
   </div>
@@ -277,6 +279,7 @@ ${fastTradeFoot()}
       <a href="/scan/">Token scans</a>
       <a href="/compare/">Compare</a>
       <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
       <a href="/guides.html">Research library</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
@@ -421,7 +424,7 @@ ${faqHtml}
 ${seeAlso}
           <li><a href="/guides/"><b>All guides</b><span>Five long-tail reads on Solana risk and execution</span></a></li>
       </ul>
-      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
     </section>
 
 ${disclaimer()}
@@ -573,6 +576,15 @@ ${cards}
         <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
         <a class="btn" href="/scan/">Live token scans →</a>
         <a class="btn" href="/compare/">Free tool comparisons →</a>
+      </div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The words these guides use, defined</h2>
+      <p>Every method above leans on a term that is easier to misuse than to look up: a bundle, a revoked authority, a burned LP, a tolerance. The <a href="/glossary/">Solana glossary</a> gives each one its own page — what it means, how to check it on chain for free, and what the check cannot prove.</p>
+      <div class="toc">
+${TERMS.map(t => `        <a href="/glossary/${t.slug}.html">${esc(t.short)}</a>`).join("\n")}
+        <a href="/glossary/">All 20 terms</a>
       </div>
     </section>
 

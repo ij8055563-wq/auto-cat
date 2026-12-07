@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priority Fee on Solana: What It Buys and What It Doesn't</title>
+<meta name="description" content="A priority fee is a bid for block space, not for a better price. How Solana computes it, how to read it, and when paying more just costs more.">
+<meta name="keywords" content="priority fee solana, solana transaction fee, compute unit price, solana fee too low, priority fee meaning, solana transaction dropped">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary20a">
+<link rel="canonical" href="https://autocatsol.com/glossary/priority-fee.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Priority Fee on Solana: What It Buys and What It Doesn't">
+<meta property="og:description" content="A priority fee is a bid for block space, not for a better price. How Solana computes it, how to read it, and when paying more just costs more.">
+<meta property="og:url" content="https://autocatsol.com/glossary/priority-fee.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Priority Fee on Solana: What It Buys and What It Doesn't">
+<meta name="twitter:description" content="A priority fee is a bid for block space, not for a better price. How Solana computes it, how to read it, and when paying more just costs more.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/priority-fee.html#term",
+      "name": "Priority Fee",
+      "description": "A priority fee is an optional per-compute-unit payment attached to a Solana transaction to make it more attractive to the validator scheduling the next block.",
+      "url": "https://autocatsol.com/glossary/priority-fee.html",
+      "termCode": "priority-fee",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/priority-fee.html#webpage",
+      "url": "https://autocatsol.com/glossary/priority-fee.html",
+      "name": "Priority Fee on Solana: What It Buys and What It Doesn't",
+      "description": "A priority fee is a bid for block space, not for a better price. How Solana computes it, how to read it, and when paying more just costs more.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/priority-fee.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/priority-fee.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/priority-fee.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/priority-fee.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Priority Fee",
+          "item": "https://autocatsol.com/glossary/priority-fee.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/priority-fee.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a normal priority fee on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no normal number, because it is a market rate that moves with demand. In quiet periods the floor is enough; during launches and airdrops the rate can rise by orders of magnitude for a few minutes. Read getRecentPrioritizationFees or recent transactions rather than copying a figure from a guide."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a higher priority fee make my trade fill at a better price?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The priority fee buys inclusion and position in the block, not a better price. Your execution price is set by the pool and your slippage tolerance. Raising the fee only changes how likely and how quickly the transaction lands, and how much it costs when it does not work."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why was my transaction dropped even with a fee?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the fee is a bid, not a reservation. If the block filled with higher bids, or the transaction expired before it was included, it never landed. By then its blockhash is stale, so the fix is to rebuild and resubmit with a current blockhash and a fee read from the current market."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the priority fee refunded if the transaction fails?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The fee is paid for the attempt, not the result. A reverted swap still costs the base fee and the priority fee, which is why a retry loop on a failing trade is expensive and why reading the error before resubmitting matters."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/priority-fee.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Priority Fee</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 09 · Inclusion</p>
+      <h1>Priority fee</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A priority fee is how a Solana transaction competes for space in a block. It is set per compute unit, and it buys position relative to other transactions asking for the same block — nothing more. It does not improve your price, it does not protect you from a sandwich, and paying the maximum does not guarantee inclusion.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">A priority fee is an optional per-compute-unit payment attached to a Solana transaction to make it more attractive to the validator scheduling the next block.</p>
+    </section>
+
+    <div class="toc">
+      <a href="jito-tip.html">Jito Tip</a>
+      <a href="mev-sandwich.html">MEV / Sandwich Attack</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check whether your fee matches current demand</h2>
+      <ul>
+        <li><b>It is a bid for space.</b> Compute unit limit times compute unit price, paid whether or not the transaction does what you hoped.</li>
+        <li><b>Too low and you wait, or get dropped.</b> The transaction expires if it is not included before its blockhash does.</li>
+        <li><b>Too high and you overpay.</b> Nothing about a large fee improves your fill or your safety.</li>
+        <li><b>Market rate changes by the minute.</b> Read recent fees on chain instead of copying a number from a post.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What you are actually paying for</h2>
+      <p>A Solana transaction declares a compute budget: a limit on how much work it may do, and optionally a price per unit of that work. The fee is the limit multiplied by the price. The base fee is tiny and fixed; the priority fee is the part that varies, and it is what makes a validator prefer your transaction over another when the block is full.</p>
+      <p>Setting a compute unit limit too high overpays, because you are bidding on units you will never use. Setting it too low can make the transaction fail during execution, which still costs the fee. That is why the sensible pattern is to simulate first, then set the limit close to the simulated usage and the price close to the current market.</p>
+      <p>The fee is not escrowed for success. A transaction that reverts still pays, so a losing trade can cost you the fee twice if you retry. This is the part people forget when they raise the fee to "make it work": it does not make the trade better, it just makes the attempt more expensive.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to read the current rate</h2>
+      <p>The RPC method getRecentPrioritizationFees returns the fees recent blocks actually paid, per slot. Wallets and bots use it to pick a percentile. Public data also shows up on explorers: open any recent transaction and read the prioritization fee line, then compare with a transaction from a quiet hour to see the spread.</p>
+      <ul>
+        <li><b>Quiet hours:</b> the market rate is close to the floor, and a small fee is enough.</li>
+        <li><b>Launch and airdrop moments:</b> the market rate spikes, and a modest fee that worked an hour ago will not land.</li>
+        <li><b>Failed transactions:</b> read whether the failure was compute exhaustion (raise the limit) or a revert (the trade itself did not work).</li>
+      </ul>
+      <p class="fine">Free sources: Solana Explorer and Solscan show the prioritization fee on any transaction; getRecentPrioritizationFees on any public RPC returns the recent distribution.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Setting it without guessing</h2>
+      <ol>
+        <li>Simulate the transaction to see how many compute units it really uses.</li>
+        <li>Set the compute unit limit just above that number, not at the maximum.</li>
+        <li>Read recent prioritization fees and set the price around a high percentile of what actually landed.</li>
+        <li>If it fails, read the error before raising anything: compute exhaustion and a reverted trade need opposite fixes.</li>
+      </ol>
+      <p>This is also the honest limit of fee tuning. Past a certain point you are in a bidding war with bots that will always be able to outbid a retail trade on a launch. Paying more to lose the race more expensively is not a strategy.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the fee cannot do</h2>
+      <p>It cannot improve your execution price, and it cannot stop a sandwich. A searcher's bundle is ordered around your transaction regardless of what you paid; a high fee can even make the sandwich more profitable because it confirms the trade is worth capturing.</p>
+      <p>It also cannot make an illiquid trade liquid. If the pool is thin, the fee is noise next to the price impact. And it cannot guarantee inclusion: if the block is full of higher bids, your transaction waits and eventually expires, at which point you need a fresh blockhash.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it means</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>Transaction dropped repeatedly</td><td>Priority fee below the current market</td><td>Read recent fees and raise modestly</td></tr>
+          <tr><td>Compute budget exceeded</td><td>Limit too low for the instruction set</td><td>Raise the limit from a simulation</td></tr>
+          <tr><td>Transaction reverts but the fee is charged</td><td>The trade failed, not the network</td><td>Fix the trade; do not raise the fee</td></tr>
+          <tr><td>Fee set to the maximum "to be safe"</td><td>Overpaying on every leg</td><td>Simulate and read the market rate</td></tr>
+          <tr><td>Launch-day fee war</td><td>Bots outbid retail by design</td><td>Accept the loss of the race or skip it</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Read what a transaction really paid</h2>
+      <p>Four checks on free explorers and public RPC data.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Open the transaction.</b> Paste the signature into Solscan or Solana Explorer and read the fee breakdown: base fee, prioritization fee and compute units consumed.</li>
+        <li id="step-2"><b>Compare with the market.</b> Look at a few transactions in nearby slots and note their prioritization fees. That range is the market rate you were bidding against.</li>
+        <li id="step-3"><b>Check the compute usage.</b> Compare units consumed with the limit set. A large gap means the transaction overpaid for headroom it never used.</li>
+        <li id="step-4"><b>Diagnose failures before raising.</b> Read the error: compute exhaustion needs a higher limit, an insufficient balance or a reverted swap needs a different fix entirely.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Free contract and pool reads before you sign anything</span></div>
+        <div class="tool"><b><a href="/glossary/jito-tip.html">Jito tip</a></b><span>The other way a Solana transaction buys position</span></div>
+        <div class="tool"><b><a href="/glossary/mev-sandwich.html">MEV sandwich</a></b><span>Why a higher fee does not protect a fill</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Check the pool before you pay to trade it</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Priority Fee: questions people ask</h2>
+      <div class="qa"><b>What is a normal priority fee on Solana?</b><p>There is no normal number, because it is a market rate that moves with demand. In quiet periods the floor is enough; during launches and airdrops the rate can rise by orders of magnitude for a few minutes. Read getRecentPrioritizationFees or recent transactions rather than copying a figure from a guide.</p></div>
+      <div class="qa"><b>Does a higher priority fee make my trade fill at a better price?</b><p>No. The priority fee buys inclusion and position in the block, not a better price. Your execution price is set by the pool and your slippage tolerance. Raising the fee only changes how likely and how quickly the transaction lands, and how much it costs when it does not work.</p></div>
+      <div class="qa"><b>Why was my transaction dropped even with a fee?</b><p>Because the fee is a bid, not a reservation. If the block filled with higher bids, or the transaction expired before it was included, it never landed. By then its blockhash is stale, so the fix is to rebuild and resubmit with a current blockhash and a fee read from the current market.</p></div>
+      <div class="qa"><b>Is the priority fee refunded if the transaction fails?</b><p>No. The fee is paid for the attempt, not the result. A reverted swap still costs the base fee and the priority fee, which is why a retry loop on a failing trade is expensive and why reading the error before resubmitting matters.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 20 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="jito-tip.html"><b>Jito Tip</b><span>If you only check one thing, check which market your transaction is in</span></a></li>
+          <li><a href="mev-sandwich.html"><b>MEV / Sandwich Attack</b><span>If you only check one thing, check how much slippage you are willing to hand over</span></a></li>
+          <li><a href="slippage.html"><b>Slippage</b><span>If you only check one thing, check your size against the pool</span></a></li>
+          <li><a href="/glossary/"><b>All 20 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 20 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html" aria-current="page">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEV and Sandwich Attacks on Solana: How They Work</title>
+<meta name="description" content="MEV is profit taken by reordering transactions. How sandwich attacks work on Solana, why Jito bundles changed the game, and the settings that shrink the window.">
+<meta name="keywords" content="mev solana, sandwich attack solana, what is mev, solana frontrun, jito bundle mev, mev sandwich meaning, solana transaction ordering">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary20a">
+<link rel="canonical" href="https://autocatsol.com/glossary/mev-sandwich.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="MEV and Sandwich Attacks on Solana: How They Work">
+<meta property="og:description" content="MEV is profit taken by reordering transactions. How sandwich attacks work on Solana, why Jito bundles changed the game, and the settings that shrink the window.">
+<meta property="og:url" content="https://autocatsol.com/glossary/mev-sandwich.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="MEV and Sandwich Attacks on Solana: How They Work">
+<meta name="twitter:description" content="MEV is profit taken by reordering transactions. How sandwich attacks work on Solana, why Jito bundles changed the game, and the settings that shrink the window.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/mev-sandwich.html#term",
+      "name": "MEV / Sandwich Attack",
+      "description": "MEV (maximal extractable value) is profit earned by reordering, inserting or censoring transactions; a sandwich attack is a buy placed immediately before a victim's trade and a sell immediately after, capturing the price move the victim creates.",
+      "url": "https://autocatsol.com/glossary/mev-sandwich.html",
+      "termCode": "mev-sandwich",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/mev-sandwich.html#webpage",
+      "url": "https://autocatsol.com/glossary/mev-sandwich.html",
+      "name": "MEV and Sandwich Attacks on Solana: How They Work",
+      "description": "MEV is profit taken by reordering transactions. How sandwich attacks work on Solana, why Jito bundles changed the game, and the settings that shrink the window.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/mev-sandwich.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/mev-sandwich.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/mev-sandwich.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/mev-sandwich.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "MEV / Sandwich Attack",
+          "item": "https://autocatsol.com/glossary/mev-sandwich.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/mev-sandwich.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are sandwich attacks common on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The Ethereum-style version that watches a public mempool is not the main pattern, because Solana does not expose pending transactions that way. Sandwiches do happen through bundle auctions, where an ordered bundle can include a buy, another user's swap and a sell atomically. They concentrate on launches and thin pools, where the price move per trade is large enough to pay for the attempt."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does lowering slippage tolerance stop sandwiches?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It caps the profit available from your trade, which is the part you control. At a tight tolerance the attacker cannot push far enough to cover fees, so the attempt is not worth making, and your transaction either fills close to the quote or reverts. It does not remove MEV from the market, only from your order."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a higher priority fee protect me from MEV?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A priority fee buys you inclusion and position relative to other transactions competing for the same block space; it does not hide your order or stop a bundle from being ordered around it. A very high fee can even make your transaction a more attractive target because it confirms the value of the sandwich."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a Jito bundle in plain terms?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A Jito bundle is an ordered group of transactions that executes atomically in one slot. Searchers pay a tip to have bundles included. That design is efficient, and it is also what makes an atomic sandwich possible on Solana: buy, victim, sell, all in one bundle, all or nothing."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/mev-sandwich.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>MEV / Sandwich Attack</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 07 · Order flow</p>
+      <h1>MEV / sandwich attack</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">MEV is the profit available to whoever decides the order of transactions. A sandwich attack is its most visible form: a bot buys in front of your trade and sells behind it, and your slippage pays for both legs. Solana's ordering rules and Jito's bundle market make the mechanics different from Ethereum's, but the cost to you is the same.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">MEV (maximal extractable value) is profit earned by reordering, inserting or censoring transactions; a sandwich attack is a buy placed immediately before a victim's trade and a sell immediately after, capturing the price move the victim creates.</p>
+    </section>
+
+    <div class="toc">
+      <a href="slippage.html">Slippage</a>
+      <a href="priority-fee.html">Priority Fee</a>
+      <a href="jito-tip.html">Jito Tip</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check how much slippage you are willing to hand over</h2>
+      <ul>
+        <li><b>A sandwich is two trades around yours.</b> The attacker buys first, your trade pushes the price, the attacker sells into your impact.</li>
+        <li><b>Your tolerance is their budget.</b> A 20% tolerance tells every searcher that a 20% move is available at your expense.</li>
+        <li><b>Solana orders by leader, not by fee market.</b> There is no public mempool to watch, but bundles and priority fees still buy position inside a slot.</li>
+        <li><b>Mitigation is boring and effective:</b> tighter tolerance, smaller size, private routes, and avoiding thin pools at busy moments.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What MEV is on Solana</h2>
+      <p>Every blockchain processes transactions in some order, and the person or program that chooses the order can profit from it. On Ethereum that role is the block builder; on Solana it is the scheduled leader plus the validator's transaction scheduler. A searcher who can get two transactions into the right positions inside one slot can extract value from anyone trading in between.</p>
+      <p>The classic sandwich needs three trades in one block: the attacker's buy, the victim's buy, the attacker's sell. The victim's own order moves the price up; the attacker's sell captures that move. The victim receives fewer tokens than quoted, within whatever slippage tolerance they allowed.</p>
+      <p>Solana does not have a public mempool where pending transactions are visible, so the Ethereum-style copy-the-mempool sandwich is not the main pattern. Instead, searchers work through bundle auctions — Jito's is the largest — where a bundle is an ordered list of transactions executed atomically. Bundles can contain other people's transactions, which is how a sandwich gets built on Solana.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How your settings become their budget</h2>
+      <p>Slippage tolerance is the maximum price movement your swap will accept. A searcher who can see or infer that tolerance knows exactly how far a sandwich can push you before the transaction reverts. That is why the same trade is sandwiched at 20% tolerance and left alone at 1%: the profit is in the tolerance, not the token.</p>
+      <p>Order size matters for the same reason. A large order on a thin pool moves the price a lot by itself, so the attacker's profit per sandwich is larger. On a deep pool, the same size produces a smaller move and a smaller prize — which is why sandwiches concentrate on launches and low-liquidity tokens.</p>
+      <div class="note"><p>A failed transaction is not free protection. Reverted swaps still cost the network fee and the priority fee, and repeated reverts on a moving pool are a sign that your tolerance and the pool's real volatility are out of step.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reducing the window</h2>
+      <ul>
+        <li><b>Measure impact and set tolerance just above it.</b> The gap between measured impact and tolerance is the budget you hand to searchers.</li>
+        <li><b>Split large orders</b> into sizes the pool absorbs without moving much, and accept that you will pay more fees and more legs.</li>
+        <li><b>Use a private or protected route</b> where your venue offers one, so your transaction is not visible as an order to be sandwiched.</li>
+        <li><b>Avoid thin pools at launch</b>, which is exactly where sandwiches are most profitable and most common.</li>
+      </ul>
+      <p>None of this removes MEV. It reduces what you hand over per trade, which is the only part you control. The rest is a cost of trading on a public market.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What you cannot see from a chart</h2>
+      <p>A sandwich does not leave a mark on the price chart; it leaves a mark on your fill. To find one, compare your quoted price with the executed price and count the transactions immediately before and after yours in the same slot. Two trades by one wallet, one before you and one after, with the second selling what the first bought, is the signature.</p>
+      <p>What public data cannot show is intent. A wallet that bought just before you and sold just after may be a searcher, a fast trader, or a coincidence in a busy slot. The pattern is evidence of the cost, not proof of a crime — and either way, the cost is real.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it means</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>Fill far worse than the quote on a thin pool</td><td>Your own impact, or a sandwich, or both</td><td>Measure impact first; tighten tolerance</td></tr>
+          <tr><td>Same wallet buys just before and sells just after your swap</td><td>Sandwich signature</td><td>Lower tolerance and size, or use a protected route</td></tr>
+          <tr><td>Tolerance set very high "so it fills"</td><td>An open invitation to searchers</td><td>Tolerance just above measured impact</td></tr>
+          <tr><td>Repeated reverts on a volatile token</td><td>Your guard is below the pool's movement</td><td>Wait, split, or raise slightly — never disable</td></tr>
+          <tr><td>Large order into a launch pool</td><td>Maximum sandwich profitability</td><td>Split, wait for depth, or skip</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check a fill for a sandwich</h2>
+      <p>Four steps on free public data. No wallet needed.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Compare quote and fill.</b> Note the quoted price before you sign and the average fill after. The gap is your total slippage; your own price impact is the part you can calculate from size and depth.</li>
+        <li id="step-2"><b>Open your transaction in Solscan.</b> Look at the transactions in the same slot immediately before and after yours. A sandwich is a buy by one wallet just before and a sell by the same wallet just after.</li>
+        <li id="step-3"><b>Check the attacker's two legs.</b> If the same address appears on both sides, compare the amounts: roughly equal token amounts in the first buy and the second sell is the classic pattern.</li>
+        <li id="step-4"><b>Adjust the two knobs you own.</b> Halve the size and set tolerance just above measured impact, then compare the next fill. Fewer sandwiches and lower cost on the same pool is the measurable result.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">Slippage simulator</a></b><span>Price your impact before a searcher prices it for you</span></div>
+        <div class="tool"><b><a href="/glossary/slippage.html">Slippage</a></b><span>Impact versus tolerance, and the round-trip maths</span></div>
+        <div class="tool"><b><a href="/glossary/priority-fee.html">Priority fee</a></b><span>What you pay for inclusion, and what it does not buy</span></div>
+        <div class="tool"><b><a href="/guides/calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a></b><span>The formula with worked numbers</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>MEV / Sandwich Attack: questions people ask</h2>
+      <div class="qa"><b>Are sandwich attacks common on Solana?</b><p>The Ethereum-style version that watches a public mempool is not the main pattern, because Solana does not expose pending transactions that way. Sandwiches do happen through bundle auctions, where an ordered bundle can include a buy, another user's swap and a sell atomically. They concentrate on launches and thin pools, where the price move per trade is large enough to pay for the attempt.</p></div>
+      <div class="qa"><b>Does lowering slippage tolerance stop sandwiches?</b><p>It caps the profit available from your trade, which is the part you control. At a tight tolerance the attacker cannot push far enough to cover fees, so the attempt is not worth making, and your transaction either fills close to the quote or reverts. It does not remove MEV from the market, only from your order.</p></div>
+      <div class="qa"><b>Does a higher priority fee protect me from MEV?</b><p>No. A priority fee buys you inclusion and position relative to other transactions competing for the same block space; it does not hide your order or stop a bundle from being ordered around it. A very high fee can even make your transaction a more attractive target because it confirms the value of the sandwich.</p></div>
+      <div class="qa"><b>What is a Jito bundle in plain terms?</b><p>A Jito bundle is an ordered group of transactions that executes atomically in one slot. Searchers pay a tip to have bundles included. That design is efficient, and it is also what makes an atomic sandwich possible on Solana: buy, victim, sell, all in one bundle, all or nothing.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 20 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="slippage.html"><b>Slippage</b><span>If you only check one thing, check your size against the pool</span></a></li>
+          <li><a href="priority-fee.html"><b>Priority Fee</b><span>If you only check one thing, check whether your fee matches current demand</span></a></li>
+          <li><a href="jito-tip.html"><b>Jito Tip</b><span>If you only check one thing, check which market your transaction is in</span></a></li>
+          <li><a href="/glossary/"><b>All 20 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 20 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html" aria-current="page">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -18,6 +18,9 @@
   var DEX = "https://api.dexscreener.com/latest/dex/tokens/";
   var RUG = "https://api.rugcheck.xyz/v1/tokens/";
   var REFRESH_MS = 60000;
+  /* set by initShare on a token page: paintMarket calls it so the share text
+     can carry the live price without the share code knowing about the panel */
+  var onMarket = null;
 
   /* ---------------- formatting ---------------- */
   function num(n) {
@@ -160,6 +163,7 @@
       ? int(tx.buys) + " buys vs " + int(tx.sells) + " sells"
       : "—");
     if (!busy) setText("[data-updated]", "updated " + new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }));
+    if (onMarket) onMarket({ px: px, chg: num(chg.h24) });
     return { px: px, chg: num(chg.h24), liq: liq, cap: cap };
   }
 
@@ -223,6 +227,83 @@
     }
   }
 
+  /* ---------------- share this scan ----------------
+     Two controls under the live panel: an X intent (a plain link, so it
+     works with no script at all) and a copy button. The text is a summary
+     plus the canonical URL, and it is rebuilt with the live price once the
+     feeds answer. Nothing here claims a direction or a return. */
+  function canonicalUrl() {
+    var link = document.querySelector ? document.querySelector('link[rel="canonical"]') : null;
+    if (link && link.href) return link.href;
+    if (typeof location !== "undefined" && location && location.origin) return location.origin + location.pathname;
+    return "https://autocatsol.com/scan/";
+  }
+
+  function shareLine(sym, live) {
+    var head = sym || "Solana token";
+    if (live && live.px) {
+      head += " " + price(live.px);
+      if (live.chg !== null && live.chg !== undefined) head += " (" + pct(live.chg) + " 24h)";
+    }
+    return head + " — free rug check, whale map & sniper read on AutoCat @autocat_ai\n" + canonicalUrl();
+  }
+
+  function copyText(text, done) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.left = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+    } else fallback();
+  }
+
+  function initShare(sym) {
+    var x = el("[data-share-x]");
+    var copy = el("[data-copy-link]");
+    var note = el("[data-copy-note]");
+    if (!x && !copy) return;
+    var baseNote = note ? note.textContent : "";
+    var timer = null;
+
+    function paint(live) {
+      var text = shareLine(sym, live);
+      if (x) x.setAttribute("href", "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text));
+      if (copy) copy.setAttribute("data-copy-text", text);
+    }
+
+    function say(msg, kind) {
+      if (!note) return;
+      note.textContent = msg;
+      note.className = "ss-note" + (kind ? " " + kind : "");
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        note.textContent = baseNote;
+        note.className = "ss-note";
+      }, 4000);
+    }
+
+    if (copy) copy.addEventListener("click", function () {
+      copyText(copy.getAttribute("data-copy-text") || shareLine(sym, null), function (ok) {
+        if (ok) say("Copied — paste it into X, Telegram or Discord.", "ok");
+        else say("Copy is blocked in this browser; the link is in the address bar.", "err");
+      });
+    });
+
+    paint(null);
+    onMarket = paint;
+  }
+
   /* ---------------- the page ---------------- */
   function bootToken() {
     var body = document.body;
@@ -262,6 +343,7 @@
 
     var retry = el("[data-retry]");
     if (retry) retry.addEventListener("click", function () { load(true); });
+    initShare(sym);
     load(false);
     setInterval(function () {
       if (document.hidden) return;

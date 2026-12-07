@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honeypot Token: Why You Can Buy but Not Sell</title>
+<meta name="description" content="A honeypot lets you buy and blocks the sell. How the pattern appears on Solana through freeze authorities and Token-2022 extensions, and how to test an exit for free.">
+<meta name="keywords" content="honeypot token solana, what is a honeypot crypto, cannot sell token solana, honeypot check solana, solana token sell blocked, honeypot meaning">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary20a">
+<link rel="canonical" href="https://autocatsol.com/glossary/honeypot.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Honeypot Token: Why You Can Buy but Not Sell">
+<meta property="og:description" content="A honeypot lets you buy and blocks the sell. How the pattern appears on Solana through freeze authorities and Token-2022 extensions, and how to test an exit for free.">
+<meta property="og:url" content="https://autocatsol.com/glossary/honeypot.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Honeypot Token: Why You Can Buy but Not Sell">
+<meta name="twitter:description" content="A honeypot lets you buy and blocks the sell. How the pattern appears on Solana through freeze authorities and Token-2022 extensions, and how to test an exit for free.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/honeypot.html#term",
+      "name": "Honeypot",
+      "description": "A honeypot is a token that accepts buys but blocks or taxes sells so heavily that holders cannot exit, leaving the price as a display rather than a market.",
+      "url": "https://autocatsol.com/glossary/honeypot.html",
+      "termCode": "honeypot",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/honeypot.html#webpage",
+      "url": "https://autocatsol.com/glossary/honeypot.html",
+      "name": "Honeypot Token: Why You Can Buy but Not Sell",
+      "description": "A honeypot lets you buy and blocks the sell. How the pattern appears on Solana through freeze authorities and Token-2022 extensions, and how to test an exit for free.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/honeypot.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/honeypot.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/honeypot.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/honeypot.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Honeypot",
+          "item": "https://autocatsol.com/glossary/honeypot.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/honeypot.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How can I tell if a token is a honeypot before buying?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Read the mint's permissions before anything else: an open freeze authority, a transfer hook, a near-maximum transfer fee or a permanent delegate are each enough to block an exit. Then read the pool's depth. A simulated sell and, if you still want in, a tiny real round trip are the only checks that test the exit itself."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a honeypot the same as a rug pull?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A rug removes the liquidity or prints supply; a honeypot leaves the market looking intact and blocks your side of it. The loss is similar — you cannot realise value — but the mechanism is different, and so is the check. A token can be a honeypot with a burned LP and a perfect rug score."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do my sells fail while buys still work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the block is applied to transfers out, not in. On Solana that usually means a freeze on your token account, a transfer hook rejecting the transfer, or a fee so high the swap would exceed your slippage limit. The failed transaction on Solscan names which one it was."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a token become a honeypot after I buy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, if the permission still exists. A freeze authority can freeze your account later, a fee authority can raise a transfer fee, and an upgradeable hook program can change its rules. That is why the live permission list matters more than a clean sell you saw yesterday."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/honeypot.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Honeypot</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 19 · Sell block</p>
+      <h1>Honeypot</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A honeypot is a token designed to let money in and not out. Buying works; every attempt to sell fails or pays a ruinous fee, and the price keeps looking healthy because nobody can realise it. On Solana there is no hidden contract code to audit — the mechanism is always one of a small set of permissions, and every one is public.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">A honeypot is a token that accepts buys but blocks or taxes sells so heavily that holders cannot exit, leaving the price as a display rather than a market.</p>
+    </section>
+
+    <div class="toc">
+      <a href="freeze-authority.html">Freeze Authority</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="liquidity-depth.html">Liquidity Depth</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check that a sell is possible</h2>
+      <ul>
+        <li><b>A honeypot needs a permission, not code.</b> Freeze authority, a transfer hook, a 100% transfer fee, or a permanent delegate.</li>
+        <li><b>Buys succeeding proves nothing.</b> The trap is on the other side of the trade.</li>
+        <li><b>Failed sells are the signature.</b> On Solscan, a reverted swap with a token-program error is the trace.</li>
+        <li><b>The exit is testable before you buy</b>, with a simulator or a tiny live sell you are willing to lose.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a honeypot is, and how it differs from a rug</h2>
+      <p>A rug takes the pool away. A honeypot leaves the pool in place and takes your ability to use it. The chart can look perfectly normal: buys land, the price ticks up, the pool depth is visible. The only thing that does not work is the direction you need.</p>
+      <p>On EVM chains a honeypot is usually a hidden branch in the token contract — a check that blocks transfers from addresses that are not the deployer. Solana's token program has no such branch in the original standard, so the trap has to be built from permissions: a freeze authority that freezes sellers, a Token-2022 transfer hook that rejects transfers out, a transfer fee set near 100%, a permanent delegate that empties seller accounts, or accounts that start frozen by default.</p>
+      <p>That difference is useful: every Solana honeypot mechanism is a field you can read before buying, and none of them require trusting an audit. The hard part is remembering to look at the right side of the trade.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The mechanisms that make a Solana honeypot</h2>
+      <table>
+        <thead><tr><th>Mechanism</th><th>How it blocks a sell</th><th>Where to see it</th></tr></thead>
+        <tbody>
+          <tr><td>Freeze authority</td><td>Sellers' accounts are frozen and cannot transfer</td><td>Mint account freeze authority field</td></tr>
+          <tr><td>Token-2022 transfer hook</td><td>A program rejects the transfer out</td><td>Mint extension list, then the hook program</td></tr>
+          <tr><td>Token-2022 transfer fee near the maximum</td><td>Selling costs almost the whole amount</td><td>Mint extension list and fee authority</td></tr>
+          <tr><td>Permanent delegate</td><td>The delegate can empty or burn seller accounts</td><td>Mint extension list</td></tr>
+          <tr><td>Default account state frozen</td><td>New accounts must be thawed before trading</td><td>Mint extension list</td></tr>
+          <tr><td>No mechanism, just no depth</td><td>Sells land at a price near zero</td><td>Pool depth and ladder</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Testing an exit before you buy</h2>
+      <ol>
+        <li>Read the mint: freeze authority, Token-2022 extensions, and the fee or hook configuration.</li>
+        <li>Read the pool: depth, LP ownership and whether a sell of your size has a price at all.</li>
+        <li>Simulate the sell with the terminal's sell-impact simulator, which applies the pool's curve to your size.</li>
+        <li>If you still want in, buy a tiny amount and sell it immediately. A small loss is the cheapest audit available.</li>
+      </ol>
+      <div class="note"><p>A simulation cannot catch a hook or freeze that triggers on a specific wallet or after a certain time. Only a real sell can. That is why the tiny round trip is worth doing on any token whose contract you do not fully understand.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the checks cannot prove</h2>
+      <p>A clean contract does not prove the exit works. If depth is near zero, your sell will land at a price that is functionally a honeypot even though every permission is revoked. The mechanism and the market are two different traps.</p>
+      <p>A working sell today does not prove it works tomorrow: a fee authority can raise a transfer fee, a hook program can be upgraded, a freeze authority can freeze a specific wallet after a delay. The safe reading is the live permission list, not the last successful sell you saw.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it means</th><th>How to read it</th></tr></thead>
+        <tbody>
+          <tr><td>Freeze authority open while the team promotes buys</td><td>Sellers can be frozen later</td><td>Do not buy until it is revoked</td></tr>
+          <tr><td>Transfer fee near the maximum with a live fee authority</td><td>Exit tax that can be raised</td><td>Price both legs; assume the worst setting</td></tr>
+          <tr><td>Transfer hook from an upgradeable program</td><td>Rules can change after your buy</td><td>Treat the exit as conditional</td></tr>
+          <tr><td>Sells failing while buys succeed</td><td>Honeypot in progress</td><td>Do not buy more; read the failed transaction</td></tr>
+          <tr><td>Pool depth near zero</td><td>A sell is technically possible and economically fatal</td><td>Same outcome, different mechanism</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Test whether a Solana token can be sold</h2>
+      <p>Four steps, free until the last one.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the permissions.</b> Open the mint and check freeze authority and, if it is Token-2022, the extension list. Any mechanism that can block or tax a transfer goes on the list.</li>
+        <li id="step-2"><b>Read the pool.</b> Open the deepest pair and note liquidity. A pool too small to absorb your size is a sell-block by economics rather than by code.</li>
+        <li id="step-3"><b>Simulate the sell.</b> Run your size through the terminal's sell-impact simulator. If the simulated fill is a fraction of the quote, the exit is already gone.</li>
+        <li id="step-4"><b>Do a tiny round trip.</b> Buy a small amount and sell it immediately. If the sell fails, read the error on Solscan before adding anything: the failure names the mechanism.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Freeze, extensions, depth and sell-impact in one read</span></div>
+        <div class="tool"><b><a href="/glossary/freeze-authority.html">Freeze authority</a></b><span>The classic sell-block permission</span></div>
+        <div class="tool"><b><a href="/glossary/token-2022.html">Token-2022</a></b><span>Hooks, fees and delegates that block a transfer</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Authorities and pool depth on 71 tokens</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Honeypot: questions people ask</h2>
+      <div class="qa"><b>How can I tell if a token is a honeypot before buying?</b><p>Read the mint's permissions before anything else: an open freeze authority, a transfer hook, a near-maximum transfer fee or a permanent delegate are each enough to block an exit. Then read the pool's depth. A simulated sell and, if you still want in, a tiny real round trip are the only checks that test the exit itself.</p></div>
+      <div class="qa"><b>Is a honeypot the same as a rug pull?</b><p>No. A rug removes the liquidity or prints supply; a honeypot leaves the market looking intact and blocks your side of it. The loss is similar — you cannot realise value — but the mechanism is different, and so is the check. A token can be a honeypot with a burned LP and a perfect rug score.</p></div>
+      <div class="qa"><b>Why do my sells fail while buys still work?</b><p>Because the block is applied to transfers out, not in. On Solana that usually means a freeze on your token account, a transfer hook rejecting the transfer, or a fee so high the swap would exceed your slippage limit. The failed transaction on Solscan names which one it was.</p></div>
+      <div class="qa"><b>Can a token become a honeypot after I buy?</b><p>Yes, if the permission still exists. A freeze authority can freeze your account later, a fee authority can raise a transfer fee, and an upgradeable hook program can change its rules. That is why the live permission list matters more than a clean sell you saw yesterday.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 20 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="freeze-authority.html"><b>Freeze Authority</b><span>If you only check one thing, check that nobody can freeze you</span></a></li>
+          <li><a href="token-2022.html"><b>Token-2022</b><span>If you only check one thing, check the mint's program</span></a></li>
+          <li><a href="liquidity-depth.html"><b>Liquidity Depth</b><span>If you only check one thing, check the pool against your size</span></a></li>
+          <li><a href="/glossary/"><b>All 20 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 20 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html" aria-current="page">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

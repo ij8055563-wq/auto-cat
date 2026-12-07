@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slippage on Solana: Price Impact, Tolerance and Real Cost</title>
+<meta name="description" content="Slippage is the gap between the quote and the fill. How AMM price impact is calculated, why tolerance is not the same as impact, and how to price your exit before you buy.">
+<meta name="keywords" content="slippage solana, what is slippage crypto, price impact vs slippage, solana slippage calculator, amm slippage formula, slippage tolerance meaning">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary20a">
+<link rel="canonical" href="https://autocatsol.com/glossary/slippage.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Slippage on Solana: Price Impact, Tolerance and Real Cost">
+<meta property="og:description" content="Slippage is the gap between the quote and the fill. How AMM price impact is calculated, why tolerance is not the same as impact, and how to price your exit before you buy.">
+<meta property="og:url" content="https://autocatsol.com/glossary/slippage.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Slippage on Solana: Price Impact, Tolerance and Real Cost">
+<meta name="twitter:description" content="Slippage is the gap between the quote and the fill. How AMM price impact is calculated, why tolerance is not the same as impact, and how to price your exit before you buy.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/slippage.html#term",
+      "name": "Slippage",
+      "description": "Slippage is the difference between the expected and executed price of a trade, caused by your own order moving an AMM pool and by other orders landing first.",
+      "url": "https://autocatsol.com/glossary/slippage.html",
+      "termCode": "slippage",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/slippage.html#webpage",
+      "url": "https://autocatsol.com/glossary/slippage.html",
+      "name": "Slippage on Solana: Price Impact, Tolerance and Real Cost",
+      "description": "Slippage is the gap between the quote and the fill. How AMM price impact is calculated, why tolerance is not the same as impact, and how to price your exit before you buy.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/slippage.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/slippage.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/slippage.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/slippage.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Slippage",
+          "item": "https://autocatsol.com/glossary/slippage.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/slippage.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between slippage and price impact?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Price impact is the cost your own order creates by moving the pool along its curve; it is arithmetic and predictable from size and depth. Slippage is the total gap between expected and executed price, which includes your impact plus anything that moved the pool between quote and fill. Tolerance is the limit you set on that gap, not a charge."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my 1 SOL buy cost more on one token than another?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the pools differ in depth. A 1 SOL order in a deep pool is a small fraction of the reserve; the same order in a thin pool is a large fraction, and impact grows faster than size. The token's price has nothing to do with it — the pool's depth does."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I set slippage tolerance high to make sure the trade fills?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A tolerance far above the measured impact does not improve the fill; it only removes the protection that stops a transaction filling at a much worse price. Measure the impact, then set tolerance just above it. If a trade keeps reverting, the pool is moving faster than you priced, which is information."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does slippage matter on the way out as well as the way in?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It matters more, because the exit is the moment you need the pool to work. Both legs pay impact, so a token must rise by more than the sum of both impacts and all fees before the round trip breaks even. Price the exit before you buy, not after."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/slippage.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Slippage</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 06 · Execution cost</p>
+      <h1>Slippage</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Slippage is the difference between the price a trade was quoted at and the price it actually got. On an automated market maker it is not an accident: the pool pays out along a curve, and the size of your order relative to the pool decides how far along that curve you push it. Slippage tolerance is a separate thing — a limit you set, not a cost you pay.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">Slippage is the difference between the expected and executed price of a trade, caused by your own order moving an AMM pool and by other orders landing first.</p>
+    </section>
+
+    <div class="toc">
+      <a href="liquidity-depth.html">Liquidity Depth</a>
+      <a href="mev-sandwich.html">MEV / Sandwich Attack</a>
+      <a href="priority-fee.html">Priority Fee</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check your size against the pool</h2>
+      <ul>
+        <li><b>Price impact is arithmetic, not bad luck.</b> On a constant-product pool, doubling your order does not double the cost — it roughly quadruples the impact.</li>
+        <li><b>Tolerance is a limit, not a fee.</b> Setting 5% does not charge 5%; it allows the fill to be up to 5% worse before the transaction reverts.</li>
+        <li><b>Liquidity depth is the real variable.</b> A $2M pool and a $20,000 pool quote the same token very differently.</li>
+        <li><b>Round trips pay twice.</b> You pay impact on the way in and again on the way out, so a token must rise more than both to break even.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Two different numbers called slippage</h2>
+      <p>Price impact is what your own order does to the pool. A constant-product AMM holds reserves of two assets and prices them by a formula; a large buy takes more of the scarce side, so each unit costs more than the last. The average price you pay is worse than the quote you saw before the trade, and the gap grows faster than your size.</p>
+      <p>Slippage tolerance is the maximum worse price you will accept before the transaction fails. Set it too low and your buy reverts when the pool moves; set it too high and a sandwich or a fast pool will fill you at the worst edge of your limit. It is a guard rail, not a cost — but on a thin pool the guard rail is the only thing between you and an absurd fill.</p>
+      <p>A third number, fee, is separate again: the venue's swap fee and any Token-2022 transfer fee come out of the trade on top of price impact. A 1% transfer fee on both sides is 2% of your round trip before the pool has moved at all.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The arithmetic, without the hand-waving</h2>
+      <p>For a constant-product pool with reserves x and y, selling an amount dx of x returns dy = (y · dx) / (x + dx). The average execution price is dy/dx, which is always worse than y/x, and the gap is roughly proportional to dx/x. That is why impact explodes as your order approaches the pool's size: at 1% of the reserve the impact is about 1%, at 10% it is about 10%, and the second 10% costs far more than the first.</p>
+      <p>Concentrated-liquidity pools change the shape but not the direction: depth is concentrated in a range, so a trade that stays inside the active range costs little and a trade that crosses out of it costs a lot. The practical rule is the same — measure your size against the depth at the price you are trading.</p>
+      <p class="fine">The <a href="/guides/calculate-amm-slippage-before-selling.html">slippage guide</a> works the formula with real numbers, and the terminal's slippage simulator applies it to the pool you paste in.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to price a trade before you send it</h2>
+      <ol>
+        <li>Open the pool on DexScreener and read its liquidity, not the token's market cap.</li>
+        <li>Put your actual order size into a depth ladder or slippage simulator and read the average fill and the impact.</li>
+        <li>Add the venue fee and any token transfer fee to get the true round-trip cost.</li>
+        <li>Set tolerance just above the measured impact so the trade fills only if the pool is still what you priced, and no higher.</li>
+      </ol>
+      <p>Do it in both directions. The exit impact is what decides whether a trade was ever profitable: a token that must rise 8% before you break even is a different trade from one that must rise 1%.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What slippage numbers cannot tell you</h2>
+      <p>A simulated impact is a snapshot. Pools change between quote and fill, and on a busy launch the depth you measured may be gone by the time your transaction lands. A simulator also cannot see pending orders: on Solana the leader schedules transactions, and a bundle can move the price between your quote and your fill in the same slot.</p>
+      <p>Finally, low impact is not safety. A deep, honest pool on a token nobody wants will still fall; a shallow pool on a token everyone wants will still cost you a fortune to exit. Slippage prices the exit, not the asset.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it means</th><th>How to read it</th></tr></thead>
+        <tbody>
+          <tr><td>Your order is more than ~2% of pool depth</td><td>Impact starts to dominate the trade</td><td>Split the order or size down</td></tr>
+          <tr><td>Tolerance set at 10-50% "to be safe"</td><td>A sandwich or a moving pool fills you at the worst edge</td><td>Measure impact and set tolerance just above it</td></tr>
+          <tr><td>Liquidity under a few thousand dollars</td><td>Any real sell moves the price badly</td><td>Treat the position as illiquid</td></tr>
+          <tr><td>Token-2022 with a transfer fee</td><td>A second cost on every transfer</td><td>Add it to both legs of the round trip</td></tr>
+          <tr><td>Quote keeps failing on a volatile token</td><td>Your tolerance is below the pool's real movement</td><td>Raise slightly or wait; do not disable the guard</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Measure slippage before you trade</h2>
+      <p>Four free steps that turn a feeling into a number.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read pool depth.</b> Open the token's deepest Solana pair on DexScreener and note the liquidity figure. That, not market cap, is what your order trades against.</li>
+        <li id="step-2"><b>Size the order against it.</b> Enter your real order size into the AutoCat depth ladder or a constant-product calculator. Read the average fill price and the impact percentage.</li>
+        <li id="step-3"><b>Add the fees.</b> Add the venue swap fee and, if the mint is Token-2022, the transfer fee. Repeat for the sell leg to get the true round-trip cost.</li>
+        <li id="step-4"><b>Set tolerance from the number.</b> Set slippage tolerance just above the measured impact. A tolerance far above it is not extra safety; it is permission for a worse fill.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">Slippage simulator</a></b><span>Applies the AMM formula to the pool you paste in</span></div>
+        <div class="tool"><b><a href="/guides/calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a></b><span>The formula with worked examples, before you sell</span></div>
+        <div class="tool"><b><a href="/glossary/liquidity-depth.html">Liquidity depth</a></b><span>Why the same order costs more on some pools</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Pool depth printed for 71 tokens</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Slippage: questions people ask</h2>
+      <div class="qa"><b>What is the difference between slippage and price impact?</b><p>Price impact is the cost your own order creates by moving the pool along its curve; it is arithmetic and predictable from size and depth. Slippage is the total gap between expected and executed price, which includes your impact plus anything that moved the pool between quote and fill. Tolerance is the limit you set on that gap, not a charge.</p></div>
+      <div class="qa"><b>Why does my 1 SOL buy cost more on one token than another?</b><p>Because the pools differ in depth. A 1 SOL order in a deep pool is a small fraction of the reserve; the same order in a thin pool is a large fraction, and impact grows faster than size. The token's price has nothing to do with it — the pool's depth does.</p></div>
+      <div class="qa"><b>Should I set slippage tolerance high to make sure the trade fills?</b><p>No. A tolerance far above the measured impact does not improve the fill; it only removes the protection that stops a transaction filling at a much worse price. Measure the impact, then set tolerance just above it. If a trade keeps reverting, the pool is moving faster than you priced, which is information.</p></div>
+      <div class="qa"><b>Does slippage matter on the way out as well as the way in?</b><p>It matters more, because the exit is the moment you need the pool to work. Both legs pay impact, so a token must rise by more than the sum of both impacts and all fees before the round trip breaks even. Price the exit before you buy, not after.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 20 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="liquidity-depth.html"><b>Liquidity Depth</b><span>If you only check one thing, check the pool against your size</span></a></li>
+          <li><a href="mev-sandwich.html"><b>MEV / Sandwich Attack</b><span>If you only check one thing, check how much slippage you are willing to hand over</span></a></li>
+          <li><a href="priority-fee.html"><b>Priority Fee</b><span>If you only check one thing, check whether your fee matches current demand</span></a></li>
+          <li><a href="/glossary/"><b>All 20 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 20 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html" aria-current="page">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -33,6 +33,7 @@ const { ORIGINAL, ADDED, CATS } = require("./scan-tokens.data.js");
 const { ADDED2 } = require("./scan-tokens.batch2.js");
 const COMPARE = require("./compare-pages.data.js");
 const GUIDES_DATA = require("./guides-pages.data.js");
+const GLOSSARY_DATA = require("./glossary-pages.data.js");
 
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
 const NEW = ADDED.concat(ADDED2);
@@ -301,6 +302,29 @@ function related(t) {
   return out;
 }
 
+/* ---------------- share this scan (playbook #276-300) ----------------
+   One X intent and one copy button under the live panel. The intent text is
+   built here, so it works with no JavaScript at all; scan.js refreshes it
+   with the live price when the feeds answer. Nothing about the token is
+   claimed beyond what the panels above print. */
+function shareTextFor(t) {
+  return t.sym + " — free rug check, whale map & sniper read on AutoCat @autocat_ai\n" +
+    "https://autocatsol.com/scan/" + t.slug + ".html";
+}
+function shareBlock(t) {
+  var text = shareTextFor(t);
+  var href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
+  return `    <!-- ======================= SHARE THIS SCAN ======================= -->
+    <div class="scan-share" role="group" aria-label="Share this scan">
+      <p class="ss-k"><span class="dot" aria-hidden="true"></span>Share this scan</p>
+      <div class="ss-row">
+        <a class="ss-btn ss-x" data-share-x href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="ss-ico" aria-hidden="true">𝕏</span> Share Scan on X</a>
+        <button class="ss-btn ss-copy" type="button" data-copy-link data-copy-text="${esc(text).replace(/\n/g, "&#10;")}"><span class="ss-ico" aria-hidden="true">🔗</span> Copy Link</button>
+      </div>
+      <p class="ss-note" data-copy-note role="status" aria-live="polite">One summary and the link, ready to paste into X, Telegram or Discord.</p>
+    </div>`;
+}
+
 /* ---------------- one token page ---------------- */
 function page(t) {
   const scanHref = "/?ca=" + t.mint;
@@ -353,6 +377,8 @@ function page(t) {
         <a class="btn ghost" href="https://dexscreener.com/solana/${t.mint}" target="_blank" rel="noopener noreferrer">DexScreener chart ↗</a>
       </div>
     </section>
+
+${shareBlock(t)}
 
     <!-- ======================= RISK SUMMARY ======================= -->
     <section class="risk" aria-label="${esc(t.sym)} risk summary">
@@ -614,6 +640,10 @@ function sitemap() {
      URLs here too, so rebuilding the scan cluster never drops them. */
   rows.push(["https://autocatsol.com/guides/", GUIDES_DATA.TODAY, "monthly", "0.9"]);
   GUIDES_DATA.GUIDES.forEach(g => rows.push(["https://autocatsol.com/guides/" + g.slug + ".html", GUIDES_DATA.TODAY, "monthly", "0.8"]));
+  /* the /glossary/ cluster is written by tools/build-glossary-pages.js; keep
+     its URLs here too, so a scan rebuild never drops them. */
+  rows.push(["https://autocatsol.com/glossary/", GLOSSARY_DATA.TODAY, "monthly", "0.9"]);
+  GLOSSARY_DATA.TERMS.forEach(g => rows.push(["https://autocatsol.com/glossary/" + g.slug + ".html", GLOSSARY_DATA.TODAY, "monthly", "0.7"]));
   rows.push(["https://autocatsol.com/whitepaper.html", "2026-12-05", "weekly", "0.7"]);
   rows.push(["https://autocatsol.com/privacy.html", "2026-12-06", "yearly", "0.4"]);
   rows.push(["https://autocatsol.com/terms.html", "2026-12-06", "yearly", "0.4"]);
@@ -741,6 +771,28 @@ ALL.forEach(t => {
   if (html !== before) { fs.writeFileSync(file, html); console.log("  ~ fast-trade: " + t.slug + ".html"); }
 });
 
+/* share this scan: the ten hand-written pages get the same block as the
+   generated ones, placed after the live panel and before the risk table.
+   The presence check keeps a rebuild from adding it twice. */
+ALL.forEach(t => {
+  const file = path.join(SCAN, t.slug + ".html");
+  if (!fs.existsSync(file)) return;
+  let html = fs.readFileSync(file, "utf8");
+  if (html.indexOf('class="scan-share"') !== -1) {
+    /* a rebuild also normalises the copy text back to a single attribute line,
+       so an attribute value can never carry a raw newline */
+    const fixed = html.replace(/(data-copy-link data-copy-text=")([^"]*)(")/, function (m, a, b, c) {
+      return a + b.replace(/\r?\n/g, "&#10;") + c;
+    });
+    if (fixed !== html) { fs.writeFileSync(file, fixed); console.log("  ~ share text: " + t.slug + ".html"); }
+    return;
+  }
+  const anchor = /(\n[ \t]*<!-- =+ RISK SUMMARY =+ -->)/;
+  if (!anchor.test(html)) { console.log("  ! no risk anchor in " + t.slug + ".html"); return; }
+  const next = html.replace(anchor, function (m) { return "\n" + shareBlock(t) + "\n" + m; });
+  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ share: " + t.slug + ".html"); }
+});
+
 /* index.html footer */
 let index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const footRe = /    <div class="foot-scans" aria-label="Popular Solana token scans">[\s\S]*?<\/div>(?:\n\n    <div class="foot-scans" aria-label="More Solana token scans">[\s\S]*?<\/div>)?/;
@@ -752,11 +804,16 @@ if (footRe.test(index)) {
   console.log("  ! index.html .foot-scans block not found");
 }
 
-/* guides.html toc */
+/* guides.html toc — only the toc inside the "Popular Solana token scans"
+   card is rewritten. The page now carries more than one .toc block (the
+   glossary card has its own), and an unanchored match used to eat whichever
+   came first. */
 let guides = fs.readFileSync(path.join(ROOT, "guides.html"), "utf8");
-const tocRe = /      <div class="toc">[\s\S]*?<\/div>/;
+const tocRe = /(<section class="card" aria-label="Popular Solana token scans">[\s\S]*?)      <div class="toc">[\s\S]*?<\/div>/;
 if (tocRe.test(guides)) {
-  let next = guides.replace(tocRe, `      <div class="toc">\n${guidesToc()}      </div>`);
+  let next = guides.replace(tocRe, function (m, lead) {
+    return lead + `      <div class="toc">\n${guidesToc()}      </div>`;
+  });
   next = next.replace(/<p>Ten live pages that apply the methods above[^<]*<\/p>/,
     `<p>${ALL.length} live pages that apply the methods above — memecoins, AI agents, DeFi and DePIN — each with price, tape, pool depth and a RugCheck risk summary from free public data, with the terminal scan one tap away.</p>`);
   next = next.replace('<p><a class="lg-back" href="scan/">All ten token scans →</a></p>',

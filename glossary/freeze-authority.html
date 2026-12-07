@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freeze Authority: Why a Token You Bought Cannot Be Sold</title>
+<meta name="description" content="Freeze authority lets one address freeze any holder's token account on Solana, so their tokens cannot move. How to read it free and why revoked is the only safe state.">
+<meta name="keywords" content="freeze authority solana, what is freeze authority, solana token frozen, freeze authority check, cannot sell solana token, revoke freeze authority">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary20a">
+<link rel="canonical" href="https://autocatsol.com/glossary/freeze-authority.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Freeze Authority: Why a Token You Bought Cannot Be Sold">
+<meta property="og:description" content="Freeze authority lets one address freeze any holder's token account on Solana, so their tokens cannot move. How to read it free and why revoked is the only safe state.">
+<meta property="og:url" content="https://autocatsol.com/glossary/freeze-authority.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Freeze Authority: Why a Token You Bought Cannot Be Sold">
+<meta name="twitter:description" content="Freeze authority lets one address freeze any holder's token account on Solana, so their tokens cannot move. How to read it free and why revoked is the only safe state.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/freeze-authority.html#term",
+      "name": "Freeze Authority",
+      "description": "Freeze authority is the address permitted by a Solana token's mint account to freeze a token account, blocking that holder from sending or selling until it is thawed.",
+      "url": "https://autocatsol.com/glossary/freeze-authority.html",
+      "termCode": "freeze-authority",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/freeze-authority.html#webpage",
+      "url": "https://autocatsol.com/glossary/freeze-authority.html",
+      "name": "Freeze Authority: Why a Token You Bought Cannot Be Sold",
+      "description": "Freeze authority lets one address freeze any holder's token account on Solana, so their tokens cannot move. How to read it free and why revoked is the only safe state.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/freeze-authority.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/freeze-authority.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/freeze-authority.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/freeze-authority.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Freeze Authority",
+          "item": "https://autocatsol.com/glossary/freeze-authority.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/freeze-authority.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can a frozen token account be unfrozen by anyone else?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Only the mint's current freeze authority can thaw an account, and it is not obliged to. If the authority is a single wallet, that wallet decides; if it is a multisig, the threshold decides. There is no on-chain appeal, and the token program has no timeout."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a revoked freeze authority mean I can always sell?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It means no freeze instruction can stop you. It does not guarantee a buyer: a pool with no depth, a Token-2022 transfer hook, or a transfer fee can still make selling impossible or ruinous. Read the extension list and the pool depth as well as the authority field."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why would a legitimate token keep a freeze authority?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Compliance is the usual answer: a regulated issuer may need to freeze accounts on a court order, and a stablecoin-style token may treat it as a safety tool. For a memecoin with no issuer there is no compliance story, which is why an open freeze authority there is read as a sell-block waiting to happen."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is a freeze different from a transfer hook?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A freeze is an explicit instruction from the freeze authority against a specific token account, and it is visible as such. A Token-2022 transfer hook is a program that runs on every transfer and can reject it based on its own rules. Both can stop you selling; the hook does not need a freeze authority at all."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/freeze-authority.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Freeze Authority</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 04 · Sell risk</p>
+      <h1>Freeze authority</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A freeze authority is the power to switch a holder's token account off. The tokens stay in the wallet, the balance still shows on chain, and every attempt to sell fails. It is the cleanest way to turn a bad trade into a total loss without touching the price, and it is a single field you can read before buying.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">Freeze authority is the address permitted by a Solana token's mint account to freeze a token account, blocking that holder from sending or selling until it is thawed.</p>
+    </section>
+
+    <div class="toc">
+      <a href="mint-authority.html">Mint Authority</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check that nobody can freeze you</h2>
+      <ul>
+        <li><b>A freeze is not a price event.</b> Your balance stays visible; the transfer instruction is simply rejected while the account is frozen.</li>
+        <li><b>Revoked is the only safe state.</b> An open freeze authority is a sell-block that can be used at any time, on any holder.</li>
+        <li><b>It is separate from mint authority.</b> A token can have fixed supply and still be freezable.</li>
+        <li><b>Token-2022 adds more ways to block a transfer</b>, so read the extension list too, not just this field.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the freeze authority can do</h2>
+      <p>The token program gives a mint an optional freeze authority. That address can issue a freeze instruction against any token account of that mint. A frozen account can still receive tokens in most configurations, but it cannot send them: the token program rejects the transfer until the same authority thaws the account. The authority is not obliged to thaw anything, and holders have no recourse on chain.</p>
+      <p>This is what people mean when they say a token is a honeypot. On EVM chains the trap is usually code in the token contract; on Solana the clean version is just an open freeze authority plus a team that freezes sellers. Nothing in the chart shows it, and the wallet still reads a healthy balance.</p>
+      <p>Freezing is occasionally legitimate. A regulated issuer may freeze accounts for legal reasons, and a stablecoin-style token may use it as a compliance tool. For a memecoin with no issuer, the only reason to keep the power is to use it.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How it shows up on chain</h2>
+      <ul>
+        <li><b>RugCheck</b> prints freeze authority next to mint authority: an address means open, blank means revoked.</li>
+        <li><b>Solscan and the Solana Explorer</b> show "Freeze Authority" in the mint account overview, with the address linked.</li>
+        <li><b>A transaction view</b> shows a freeze as a token-program instruction with the authority's signature. If you are already frozen, this is how you find out why.</li>
+        <li><b>Token-2022 mints</b> may also carry a transfer hook or permanent delegate that blocks or moves tokens without any freeze instruction at all.</li>
+      </ul>
+      <p>Because the whole thing is one field, there is no excuse for not checking it. The terminal shows it in the risk table on every scan page, and the scan card names it in the same breath as the mint authority.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Checking it before you buy</h2>
+      <p>Read the freeze authority, then read the mint's program. If the program is Token-2022, list the extensions: a transfer hook can return an error on every transfer, a permanent delegate can move your tokens without a freeze, and a transfer fee can tax a sale to nothing. Those are the same class of risk under different names.</p>
+      <ol>
+        <li>Open the token in RugCheck or the AutoCat terminal and find the freeze authority row.</li>
+        <li>If it shows an address, open that address: a single wallet is one key, a multisig is several, a program may be a launchpad default.</li>
+        <li>If the mint is Token-2022, open the extension list and check for transfer hook, permanent delegate and transfer fee.</li>
+        <li>If you are already holding and cannot sell, look up the failed transaction on Solscan to see whether a freeze is the reason.</li>
+      </ol>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What it cannot tell you</h2>
+      <p>A revoked freeze authority means nobody can freeze your account through this mechanism. It does not mean you can sell at a good price: pool depth and slippage decide that, and a token with a clean mint can still have a pool too thin to exit. Nor does it cover Token-2022 extensions, which are separate permissions in the same mint.</p>
+      <p>An open authority is not proof that anyone will use it. Plenty of tokens keep one and never freeze a wallet. But a power that exists can be used on the day the team wants out, and it is used on sellers specifically — the one moment you need the market to work.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it means</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>Freeze authority is a single wallet</td><td>Any holder can be frozen at will</td><td>Treat the position as unsellable until it is revoked</td></tr>
+          <tr><td>Freeze authority is a multisig</td><td>Several keys can freeze</td><td>Still a sell-block; check who signs</td></tr>
+          <tr><td>Freeze authority revoked</td><td>No freeze path through this field</td><td>Check Token-2022 extensions instead</td></tr>
+          <tr><td>Token-2022 transfer hook present</td><td>Transfers can be rejected by a program</td><td>Read the hook program before buying</td></tr>
+          <tr><td>Token-2022 permanent delegate present</td><td>Tokens can be moved or burned without you</td><td>Same class of risk as a freeze</td></tr>
+          <tr><td>Sells failing while buys succeed</td><td>The honeypot pattern in progress</td><td>Stop buying; check for a freeze on the failed transaction</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check a token's freeze authority</h2>
+      <p>Four checks on free public data, including the Token-2022 case.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the field.</b> Open the mint in RugCheck or the AutoCat terminal and find freeze authority. An address means the power exists; blank means revoked.</li>
+        <li id="step-2"><b>Identify the holder.</b> Open the authority address in Solscan. One wallet, a multisig, or a launchpad program each imply a different practical risk.</li>
+        <li id="step-3"><b>Read the mint's program and extensions.</b> If the mint is owned by Token-2022, list every extension. Transfer hook, permanent delegate and transfer fee can block or tax a sale without a freeze.</li>
+        <li id="step-4"><b>Test the exit before it matters.</b> Use a sell-impact or slippage simulator on the actual pool to see what your size costs. A clean mint with no depth is its own kind of trap.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Freeze authority, mint authority and extensions on one screen</span></div>
+        <div class="tool"><b><a href="/guides/token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a></b><span>The full guide to extensions that block or tax a sale</span></div>
+        <div class="tool"><b><a href="/glossary/honeypot.html">Honeypot</a></b><span>The glossary entry for the buy-but-cannot-sell pattern</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Authority rows filled in on 71 real tokens</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Freeze Authority: questions people ask</h2>
+      <div class="qa"><b>Can a frozen token account be unfrozen by anyone else?</b><p>No. Only the mint's current freeze authority can thaw an account, and it is not obliged to. If the authority is a single wallet, that wallet decides; if it is a multisig, the threshold decides. There is no on-chain appeal, and the token program has no timeout.</p></div>
+      <div class="qa"><b>Does a revoked freeze authority mean I can always sell?</b><p>It means no freeze instruction can stop you. It does not guarantee a buyer: a pool with no depth, a Token-2022 transfer hook, or a transfer fee can still make selling impossible or ruinous. Read the extension list and the pool depth as well as the authority field.</p></div>
+      <div class="qa"><b>Why would a legitimate token keep a freeze authority?</b><p>Compliance is the usual answer: a regulated issuer may need to freeze accounts on a court order, and a stablecoin-style token may treat it as a safety tool. For a memecoin with no issuer there is no compliance story, which is why an open freeze authority there is read as a sell-block waiting to happen.</p></div>
+      <div class="qa"><b>How is a freeze different from a transfer hook?</b><p>A freeze is an explicit instruction from the freeze authority against a specific token account, and it is visible as such. A Token-2022 transfer hook is a program that runs on every transfer and can reject it based on its own rules. Both can stop you selling; the hook does not need a freeze authority at all.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 20 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="mint-authority.html"><b>Mint Authority</b><span>If you only check one thing, check whether the field is empty</span></a></li>
+          <li><a href="token-2022.html"><b>Token-2022</b><span>If you only check one thing, check the mint's program</span></a></li>
+          <li><a href="honeypot.html"><b>Honeypot</b><span>If you only check one thing, check that a sell is possible</span></a></li>
+          <li><a href="/glossary/"><b>All 20 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 20 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html" aria-current="page">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

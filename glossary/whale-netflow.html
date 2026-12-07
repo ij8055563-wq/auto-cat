@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whale Netflow: Reading Large Wallet Flow on Solana</title>
+<meta name="description" content="Whale netflow is the net change in what large wallets hold. How to measure it free on Solana, what a positive or negative reading means, and where the method breaks.">
+<meta name="keywords" content="whale netflow solana, solana whale tracker, whale flow meaning, large wallet flow solana, solana top holder changes, whale accumulation">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary20a">
+<link rel="canonical" href="https://autocatsol.com/glossary/whale-netflow.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Whale Netflow: Reading Large Wallet Flow on Solana">
+<meta property="og:description" content="Whale netflow is the net change in what large wallets hold. How to measure it free on Solana, what a positive or negative reading means, and where the method breaks.">
+<meta property="og:url" content="https://autocatsol.com/glossary/whale-netflow.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Whale Netflow: Reading Large Wallet Flow on Solana">
+<meta name="twitter:description" content="Whale netflow is the net change in what large wallets hold. How to measure it free on Solana, what a positive or negative reading means, and where the method breaks.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/whale-netflow.html#term",
+      "name": "Whale Netflow",
+      "description": "Whale netflow is the net change in token or SOL holdings of a defined set of large wallets over a chosen window, positive when they accumulated and negative when they distributed.",
+      "url": "https://autocatsol.com/glossary/whale-netflow.html",
+      "termCode": "whale-netflow",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/whale-netflow.html#webpage",
+      "url": "https://autocatsol.com/glossary/whale-netflow.html",
+      "name": "Whale Netflow: Reading Large Wallet Flow on Solana",
+      "description": "Whale netflow is the net change in what large wallets hold. How to measure it free on Solana, what a positive or negative reading means, and where the method breaks.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/whale-netflow.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/whale-netflow.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/whale-netflow.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/whale-netflow.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Whale Netflow",
+          "item": "https://autocatsol.com/glossary/whale-netflow.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/whale-netflow.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What counts as a whale on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no fixed threshold. A practical definition is a wallet whose position is large enough that selling it would move the pool materially — often the top 10 to 20 owned accounts, excluding pools and exchange wallets. The set should be chosen for the token and stated, because the number only means something relative to the supply."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is positive whale netflow a buy signal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is a fact about the past window, not a signal. Large wallets adding while price is flat can be accumulation, or one owner moving tokens between their own wallets. The reading is only useful when you check who the wallets are, whether the buys were real swaps, and how much supply the same wallets still control."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does netflow disagree with the price?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because price is set at the margin by the pool, while netflow measures balances over a window. A few large sellers can cap a rally while smaller buyers keep the price up for days, and a large buyer can be absorbing slowly without moving the price. The two readings answer different questions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I track whale flow without paying for an indexer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, slowly. The chain lists every token account and its history, and a spreadsheet over the top 20 owned wallets is enough for a weekly read. Paid tools automate the labelling and the history; the underlying data is the same public ledger."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/whale-netflow.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Whale Netflow</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 16 · Holder flow</p>
+      <h1>Whale netflow</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Whale netflow is the difference between what large wallets bought and what they sold over a period. It is the closest thing to a position read on a public market: not what holders say, but what the biggest ones did with their balances. Read correctly it is informative; read alone it is a way to be late.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">Whale netflow is the net change in token or SOL holdings of a defined set of large wallets over a chosen window, positive when they accumulated and negative when they distributed.</p>
+    </section>
+
+    <div class="toc">
+      <a href="dev-sell.html">Dev Sell / Dev Dump</a>
+      <a href="sybil-cluster.html">Sybil Cluster</a>
+      <a href="market-cap-vs-fdv.html">Market Cap vs FDV</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check what the top wallets did this week</h2>
+      <ul>
+        <li><b>It is a change, not a level.</b> Who holds supply matters less than whether they added or sold.</li>
+        <li><b>The set of whales is a choice.</b> Top 20 holders, wallets above a size, or known smart-money addresses — each gives a different number.</li>
+        <li><b>Negative netflow into a rally is distribution</b>, even while the price rises.</li>
+        <li><b>Positive netflow can be a wallet moving house</b>, not accumulating: transfers between own wallets look like buying.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What netflow measures</h2>
+      <p>A netflow reading takes a set of wallets, measures what they held at the start and the end of a window, and subtracts. If the set held more at the end, netflow is positive — accumulation. If it held less, negative — distribution. The window matters as much as the set: a day, a week and a month can tell opposite stories on the same token.</p>
+      <p>On Solana the data is free: the token's largest accounts are listed by RugCheck and by any explorer, and each account's balance history is public. DexScreener and the terminal show the price and volume side; the holder side comes from the chain.</p>
+      <p>The reason traders watch it is that price follows supply. A token where large wallets are quietly selling into a rally has a cap on how far it can go, even if the chart looks strong. The reverse — large wallets adding while the price is flat — is the setup people call accumulation.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to compute it without an indexer</h2>
+      <ol>
+        <li>Define the set: the top 20 token accounts, excluding known pool and exchange addresses.</li>
+        <li>Record each one's balance at the start of the window, from its token account history.</li>
+        <li>Record each one's balance at the end, and list the transfers and swaps that changed it.</li>
+        <li>Sum the difference and divide by circulating supply to express it as a percentage.</li>
+      </ol>
+      <p>A spreadsheet with a column per wallet and one row per day is enough. The manual version also forces you to see the exceptions: a wallet that moved its whole balance to another wallet of its own, a pool address that looks like a holder, a burn that looks like a sale.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading a positive or negative number</h2>
+      <table>
+        <thead><tr><th>Reading</th><th>What it usually means</th><th>What to check next</th></tr></thead>
+        <tbody>
+          <tr><td>Positive netflow, flat price</td><td>Large wallets absorbing supply</td><td>Whether buys are real swaps or wallet moves</td></tr>
+          <tr><td>Positive netflow, rising price</td><td>Accumulation into strength</td><td>Whether the buyers are the creator's side wallets</td></tr>
+          <tr><td>Negative netflow, rising price</td><td>Distribution into strength</td><td>Which wallets sold and how much is left</td></tr>
+          <tr><td>Negative netflow, falling price</td><td>Everyone leaving; no one absorbing</td><td>Pool depth and whether a bid exists</td></tr>
+          <tr><td>Near-zero netflow, high volume</td><td>Churn; the same wallets trading</td><td>Whether volume is wash trading</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>Netflow is a description of the past window, not a forecast. A week of accumulation can end with one wallet dumping the whole position, and the netflow number will still read positive until it does.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the method breaks</h2>
+      <p>Wallet moves. A whale splitting a position across five new wallets shows as five buys and no sells, which is a false positive. The tell is that the source wallet lost the same amount at the same time; netflow across a superset of related wallets cancels it out, but only if you know they are related.</p>
+      <p>Pool and exchange addresses. A liquidity pool holds a large token balance and changes constantly with every trade. Counting it as a whale makes the number meaningless, so exclude known venues and compare only owned accounts.</p>
+      <p>Label lag. Wallets are identified by behaviour, and behaviour changes. A wallet that was a smart buyer last month may be the creator's exit wallet this month. Treat every label as provisional.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it means</th><th>How to read it</th></tr></thead>
+        <tbody>
+          <tr><td>Whales selling while price rallies</td><td>You are the exit liquidity</td><td>Check how much overhang remains</td></tr>
+          <tr><td>Whales adding but price flat</td><td>Possible accumulation or wallet moves</td><td>Read the source wallets</td></tr>
+          <tr><td>One wallet holds most of the netflow</td><td>Concentration hiding behind a total</td><td>Read the single wallet, not the sum</td></tr>
+          <tr><td>Netflow positive, volume mostly between the same wallets</td><td>Wash trading</td><td>Ignore the volume; price the supply</td></tr>
+          <tr><td>Constant netflow with no price response</td><td>Supply is not the constraint; demand is</td><td>Look at depth and buyers instead</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Measure whale netflow on a Solana token</h2>
+      <p>Four steps with a spreadsheet and free explorer data.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Pick the whale set.</b> Read the top token accounts from RugCheck or an explorer, exclude known pool and exchange addresses, and note the addresses you will track.</li>
+        <li id="step-2"><b>Record start balances.</b> For each wallet, open its token account history and write down the balance at the start of your window — a week is a good default.</li>
+        <li id="step-3"><b>Record end balances and the changes.</b> Repeat at the end of the window, then list the swaps and transfers that moved each balance. Separate real sales from transfers to other wallets.</li>
+        <li id="step-4"><b>Convert to a share of supply.</b> Sum the net change, divide by circulating supply, and read it beside the price change for the same window. That pair is the story.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/#whale-cluster">Whale cluster map</a></b><span>Wallet relationships and flows drawn as a graph</span></div>
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Holder and pool reads on any mint</span></div>
+        <div class="tool"><b><a href="/guides/solana-whale-wallet-tracking-free.html">Track whale wallets free</a></b><span>The full method without a paid API</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Live tape and pool depth beside the risk table</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Whale Netflow: questions people ask</h2>
+      <div class="qa"><b>What counts as a whale on Solana?</b><p>There is no fixed threshold. A practical definition is a wallet whose position is large enough that selling it would move the pool materially — often the top 10 to 20 owned accounts, excluding pools and exchange wallets. The set should be chosen for the token and stated, because the number only means something relative to the supply.</p></div>
+      <div class="qa"><b>Is positive whale netflow a buy signal?</b><p>It is a fact about the past window, not a signal. Large wallets adding while price is flat can be accumulation, or one owner moving tokens between their own wallets. The reading is only useful when you check who the wallets are, whether the buys were real swaps, and how much supply the same wallets still control.</p></div>
+      <div class="qa"><b>Why does netflow disagree with the price?</b><p>Because price is set at the margin by the pool, while netflow measures balances over a window. A few large sellers can cap a rally while smaller buyers keep the price up for days, and a large buyer can be absorbing slowly without moving the price. The two readings answer different questions.</p></div>
+      <div class="qa"><b>Can I track whale flow without paying for an indexer?</b><p>Yes, slowly. The chain lists every token account and its history, and a spreadsheet over the top 20 owned wallets is enough for a weekly read. Paid tools automate the labelling and the history; the underlying data is the same public ledger.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 20 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="dev-sell.html"><b>Dev Sell / Dev Dump</b><span>If you only check one thing, check the deployer's remaining balance</span></a></li>
+          <li><a href="sybil-cluster.html"><b>Sybil Cluster</b><span>If you only check one thing, follow the first SOL each wallet received</span></a></li>
+          <li><a href="market-cap-vs-fdv.html"><b>Market Cap vs FDV</b><span>If you only check one thing, check the ratio</span></a></li>
+          <li><a href="/glossary/"><b>All 20 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 20 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html" aria-current="page">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
