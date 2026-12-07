@@ -1,0 +1,492 @@
+#!/usr/bin/env node
+/* =====================================================================
+   Builds the localized guide cluster: /ko/ /ja/ /zh/ /fr/ under guides/.
+
+     node tools/build-guides-intl.js            # write pages + sitemap rows
+     node tools/build-guides-intl.js --check    # validate only, no writes
+
+   What it writes:
+     <lang>/guides/<slug>.html   one page per guide × language (8 pages)
+     sitemap.xml                 one <url> per page (idempotent)
+
+   The pages share the English cluster's stylesheets (legal.css, scan.css,
+   compare.css and guides/guides.css) and the same blocks: hero, short
+   answer, sections, HowTo steps, tool cards, the static terminal strip,
+   the ⚡ Fast Trade & Snipe bar with the same four referral links, FAQ and
+   a localized disclaimer. Copy lives in tools/guides-intl.data.js.
+
+   Structured data per page: WebPage + BreadcrumbList + HowTo + FAQPage +
+   SoftwareApplication + Organization, with inLanguage set to the page's
+   language. Every page carries hreflang alternates for the same topic in
+   the other languages, plus x-default to the English /guides/ hub.
+
+   ai.html is never read or written by this builder.
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
+
+const { UI, GUIDES_INTL, TODAY, LANGS } = require("./guides-intl.data.js");
+
+const SITE = "https://autocatsol.com";
+const BUILD = "2026-12-08-guides-intl1";
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr" };
+const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français" };
+
+let problems = 0;
+function bad(msg) { problems++; console.log("  FAIL " + msg); }
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function urlFor(lang, slug) { return SITE + "/" + lang + "/guides/" + slug + ".html"; }
+function pagePath(lang, slug) { return path.join(ROOT, lang, "guides", slug + ".html"); }
+
+/* ---------------- validation ---------------- */
+const TOPIC_SLUGS = ["solana-rugpull-check", "solana-bundle-wallet-check"];
+const seen = {};
+const BANNED = [
+  [/\b(guaranteed (profit|returns?|gains?)|risk[- ]free profit|get rich|100x)\b/i, "a profit promise"],
+  [/\b\d[\d,.]{2,}\s*(holders|holder wallets|détenteurs)\b/i, "a holder count"],
+  [/\d[\d,.]{2,}\s*(명|人)\b/, "a holder count"],
+  [/(수익\s*보장|확정\s*수익|원금\s*보장|무조건\s*오릅니다)/, "a promise in Korean"],
+  [/(必ず儲か|絶対に利益|確実に利益|元本保証)/, "a promise in Japanese"],
+  [/(保证盈利|保证收益|稳赚|保本)/, "a promise in Chinese"],
+  [/(profit garanti|rendement garanti|gains garantis|sans risque)/i, "a promise in French"],
+  [/41 (free )?tools/i, "old 41-tool copy"]
+];
+
+GUIDES_INTL.forEach(g => {
+  const key = g.lang + "/" + g.slug;
+  if (seen[key]) bad("duplicate page " + key);
+  seen[key] = g;
+  if (!UI[g.lang]) { bad(key + ": unknown language"); return; }
+  if (g.title.length < 15 || g.title.length > 80) bad(key + ": title length " + g.title.length);
+  if (g.desc.length < 40 || g.desc.length > 220) bad(key + ": description length " + g.desc.length);
+  if (!g.faq || g.faq.length !== 4) bad(key + ": needs four FAQ entries");
+  (g.faq || []).forEach(q => { if (!q[1] || q[1].length < 40) bad(key + ": FAQ answer too short"); });
+  if (!g.sections || g.sections.length < 5) bad(key + ": needs at least five sections");
+  if (!g.howto || !g.howto.steps || g.howto.steps.length < 4) bad(key + ": needs four HowTo steps");
+  if (!g.tools || g.tools.length !== 4) bad(key + ": needs four tool cards");
+  if (!g.quick || !g.quick.lines || g.quick.lines.length !== 4) bad(key + ": quick card needs four lines");
+  if (!g.badges || g.badges.length !== 4) bad(key + ": needs four badges");
+  const blob = JSON.stringify(g);
+  BANNED.forEach(b => { if (b[0].test(blob)) bad(key + ": " + b[1]); });
+});
+TOPIC_SLUGS.forEach(slug => {
+  LANGS.forEach(lang => { if (!seen[lang + "/" + slug]) bad("missing page " + lang + "/" + slug); });
+});
+LANGS.forEach(lang => {
+  const n = GUIDES_INTL.filter(g => g.lang === lang).length;
+  if (n !== 2) bad(lang + ": expected two guides, found " + n);
+});
+
+/* ---------------- ⚡ fast trade & snipe (same four desks) ---------------- */
+const REF = [
+  { cls: "ft-trojan", ico: "🛡️", name: "Trojan Bot",
+    href: "https://t.me/solana_trojanbot?start=r-00junjne4u5" },
+  { cls: "ft-gmgn", ico: "🧠", name: "GMGN.AI",
+    href: "https://gmgn.ai/?ref=jE7Ondch" },
+  { cls: "ft-okx", ico: "🪙", name: "OKX Web3",
+    href: "https://web3.okx.com/join/AUTOCAT" },
+  { cls: "ft-bybit", ico: "🏦", name: "Bybit",
+    href: "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" }
+];
+const FT_TAG = {
+  ko: ["10% 수수료 할인", "스마트머니 · 차트", "5% 수수료 할인", "$100 웰컴 기프트"],
+  ja: ["手数料10%オフ", "スマートマネー＆チャート", "手数料5%オフ", "$100 ウェルカム特典"],
+  zh: ["手续费 10% 优惠", "聪明钱与图表", "手续费 5% 优惠", "$100 新人礼"],
+  fr: ["10 % de frais en moins", "Smart money et graphiques", "5 % de frais en moins", "100 $ de bienvenue"]
+};
+function links(lang) {
+  return REF.map((r, i) => Object.assign({}, r, { tag: FT_TAG[lang][i] }));
+}
+function fastTrade(lang) {
+  const ui = UI[lang];
+  return `    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="${ui.ftK.replace(/&amp;/g, "&")}">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>${ui.ftK}</p>
+        <p class="ft-sub">${esc(ui.ftSub)}</p>
+        <span class="ft-tag">${esc(ui.ftTag)}</span>
+      </div>
+      <div class="ft-grid">
+${links(lang).map(l => `        <a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.name} — ${esc(l.tag)}">
+          <span class="ft-ico" aria-hidden="true">${l.ico}</span>
+          <span class="ft-txt"><b>${l.name}</b><em>${esc(l.tag)}</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>`).join("\n")}
+      </div>
+      <p class="ft-note">${esc(ui.ftNote)}</p>
+    </section>`;
+}
+function fastTradeFoot(lang) {
+  const ui = UI[lang];
+  return `    <div class="ft-foot" aria-label="${ui.ftK.replace(/&amp;/g, "&")}">
+      <span class="ft-foot-k">${ui.ftFootK}</span>
+${links(lang).map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.name} — ${esc(l.tag)}">${l.ico} ${l.name} <em>${esc(l.tag)}</em></a>`).join("\n")}
+    </div>`;
+}
+
+/* ---------------- structured data ---------------- */
+function ldFor(g) {
+  const ui = UI[g.lang];
+  const url = urlFor(g.lang, g.slug);
+  const alternates = LANGS.filter(l => l !== g.lang).map(l => ({ "@type": "WebPage", "@id": urlFor(l, g.slug) }));
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": url + "#webpage",
+        url: url,
+        name: g.title,
+        description: g.desc,
+        inLanguage: ui.htmlLang,
+        isPartOf: { "@id": SITE + "/#website" },
+        about: { "@type": "Thing", name: g.h1 },
+        datePublished: TODAY,
+        dateModified: TODAY,
+        breadcrumb: { "@id": url + "#breadcrumb" },
+        primaryImageOfPage: { "@id": SITE + "/#logo" },
+        significantLink: alternates
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": url + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "AutoCat", item: SITE + "/" },
+          { "@type": "ListItem", position: 2, name: ui.crumbGuides, item: SITE + "/guides/" },
+          { "@type": "ListItem", position: 3, name: g.h1, item: url }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "@id": url + "#howto",
+        name: g.howto.name,
+        description: g.howto.description,
+        totalTime: g.howto.totalTime,
+        inLanguage: ui.htmlLang,
+        supply: [{ "@type": "HowToSupply", name: g.howto.supply || "Mint 주소" }],
+        tool: [{ "@type": "HowToTool", name: "AutoCat — 176 free Solana tools" }],
+        step: g.howto.steps.map((s, i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          name: s.name,
+          text: s.text,
+          url: url + "#step-" + (i + 1)
+        }))
+      },
+      {
+        "@type": "FAQPage",
+        "@id": url + "#faq",
+        mainEntity: g.faq.map(q => ({
+          "@type": "Question", name: q[0],
+          acceptedAnswer: { "@type": "Answer", text: q[1] }
+        }))
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": url + "#app",
+        name: "AutoCat — 176 Free Solana AI Tools",
+        url: SITE + "/",
+        applicationCategory: "FinanceApplication",
+        operatingSystem: "Any browser",
+        description: "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        isAccessibleForFree: true,
+        inLanguage: ui.htmlLang,
+        featureList: [
+          "RugCheck contract risk, mint and freeze authority",
+          "Bundle X-ray and wallet funding trace",
+          "Whale cluster map and sell-impact simulator",
+          "Pool-depth ladder and slippage simulator",
+          "Net-ROI calculator and 8-point pre-trade gate",
+          "24 Telegram commands and a $10,000 paper arena"
+        ],
+        publisher: { "@id": SITE + "/#org" }
+      },
+      {
+        "@type": "Organization",
+        "@id": SITE + "/#org",
+        name: "AutoCat",
+        url: SITE + "/",
+        logo: { "@type": "ImageObject", "@id": SITE + "/#logo", url: SITE + "/autocat_logo.png" },
+        sameAs: ["https://x.com/autocat_ai", "https://t.me/autocat_sol"]
+      }
+    ]
+  };
+}
+
+/* ---------------- head ---------------- */
+function head(g) {
+  const ui = UI[g.lang];
+  const url = urlFor(g.lang, g.slug);
+  const t = esc(g.title), d = esc(g.desc);
+  const alts = LANGS.map(l =>
+    `  <link rel="alternate" hreflang="${HREFLANG[l]}" href="${urlFor(l, g.slug)}">`).join("\n");
+  return `<!DOCTYPE html>
+<html lang="${ui.htmlLang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${t} | AutoCat</title>
+<meta name="description" content="${d}">
+<meta name="keywords" content="${esc(g.keywords)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="${BUILD}">
+<link rel="canonical" href="${url}">
+  <link rel="alternate" hreflang="x-default" href="${SITE}/guides/">
+${alts}
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="${ui.locale}">
+<meta property="og:title" content="${t}">
+<meta property="og:description" content="${d}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="${t}">
+<meta name="twitter:description" content="${d}">
+<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../favicon-192.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../legal.css">
+<link rel="stylesheet" href="../../scan/scan.css">
+<link rel="stylesheet" href="../../compare/compare.css">
+<link rel="stylesheet" href="../../guides/guides.css">
+<script type="application/ld+json">
+${JSON.stringify(ldFor(g), null, 2)}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>`;
+}
+
+/* ---------------- shared chrome ---------------- */
+function headerNav(lang) {
+  const ui = UI[lang];
+  const href = ["/", "/scan/", "/compare/", "/guides/", "/glossary/", "/privacy.html"];
+  return `<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+${ui.nav.map((n, i) => `      <a href="${href[i]}"${i === 3 ? ' aria-current="page"' : ""}>${esc(n)}</a>`).join("\n")}
+    </nav>
+  </div>
+</header>`;
+}
+function footerNav(lang) {
+  const ui = UI[lang];
+  const href = ["/", "/scan/", "/compare/", "/guides/", "/glossary/", "/guides.html", "/privacy.html", "/terms.html", "/whitepaper.html"];
+  return `<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+${fastTradeFoot(lang)}
+    <nav aria-label="Footer">
+${ui.foot.map((n, i) => `      <a href="${href[i]}">${esc(n)}</a>`).join("\n")}
+    </nav>
+  </div>
+</footer>`;
+}
+function disclaimer(lang) {
+  return `    <p class="disclaimer-box">${UI[lang].disclaimer(TODAY)}</p>`;
+}
+
+/* ---------------- blocks ---------------- */
+function renderBlock(b) {
+  if (b.p !== undefined) return `      <p>${b.p}</p>`;
+  if (b.h3 !== undefined) return `      <h3>${b.h3}</h3>`;
+  if (b.ul) return `      <ul>\n${b.ul.map(x => `        <li>${x}</li>`).join("\n")}\n      </ul>`;
+  if (b.ol) return `      <ol>\n${b.ol.map(x => `        <li>${x}</li>`).join("\n")}\n      </ol>`;
+  if (b.note !== undefined) return `      <div class="note"><p>${b.note}</p></div>`;
+  if (b.warn !== undefined) return `      <div class="warn"><p>${b.warn}</p></div>`;
+  if (b.fine !== undefined) return `      <p class="fine">${b.fine}</p>`;
+  if (b.table) {
+    const head = b.table.head.map(h => `<th>${h}</th>`).join("");
+    const rows = b.table.rows.map(r => `          <tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("\n");
+    return `      <table>\n        <thead><tr>${head}</tr></thead>\n        <tbody>\n${rows}\n        </tbody>\n      </table>`;
+  }
+  bad("unknown block in " + JSON.stringify(b).slice(0, 60));
+  return "";
+}
+
+/* ---------------- one page ---------------- */
+function page(g) {
+  const ui = UI[g.lang];
+  const url = urlFor(g.lang, g.slug);
+  const others = GUIDES_INTL.filter(x => x.lang === g.lang && x.slug !== g.slug);
+
+  const sections = g.sections.map(s => `    <section class="cmp-section">
+      <h2>${s.h2}</h2>
+${s.blocks.map(renderBlock).join("\n")}
+    </section>`).join("\n\n");
+
+  const howto = g.howto.steps.map((s, i) =>
+    `        <li id="step-${i + 1}"><b>${s.name}.</b> ${s.text}</li>`).join("\n");
+
+  const tools = g.tools.map(t =>
+    `        <div class="tool"><b><a href="${t[2]}">${t[0]}</a></b><span>${t[1]}</span></div>`).join("\n");
+
+  const faqHtml = g.faq.map(q => `      <div class="qa"><b>${esc(q[0])}</b><p>${esc(q[1])}</p></div>`).join("\n");
+
+  const langRow = LANGS.map(l =>
+    l === g.lang
+      ? `        <a href="${urlFor(l, g.slug)}" aria-current="page">${LANG_LABEL[l]}</a>`
+      : `        <a href="${urlFor(l, g.slug)}" hreflang="${HREFLANG[l]}" lang="${UI[l].htmlLang}">${LANG_LABEL[l]}</a>`
+  ).concat([`        <a href="/guides/" hreflang="en" lang="en">English</a>`]).join("\n");
+
+  const siblings = others.map(x => `          <li><a href="/${x.lang}/guides/${x.slug}.html"><b>${esc(x.h1)}</b><span>${esc(x.desc)}</span></a></li>`).join("\n");
+
+  return `${head(g)}
+<body>
+
+${headerNav(g.lang)}
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">${esc(ui.crumbGuides)}</a><span class="sep">/</span><span>${esc(g.h1)}</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">${esc(g.eyebrow)}</p>
+      <h1>${esc(g.h1)}</h1>
+      <p class="lg-meta">${esc(ui.meta(TODAY))}</p>
+      <p class="lg-lede">${esc(g.lede)}</p>
+      <div class="cmp-badges">
+${g.badges.map(b => `        <span class="cmp-badge free">${esc(b)}</span>`).join("\n")}
+      </div>
+    </div>
+
+    <div class="toc" aria-label="${esc(ui.langHead)}">
+${langRow}
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="${esc(ui.shortAnswer)}">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>${esc(ui.shortAnswer)}</p>
+      <h2>${esc(g.quick.head)}</h2>
+      <ul>
+${g.quick.lines.map(v => `        <li>${v}</li>`).join("\n")}
+      </ul>
+    </section>
+
+${sections}
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>${esc(g.howto.name)}</h2>
+      <p>${esc(g.howto.description)} ${esc(ui.fiveMin)}</p>
+      <ol class="steps">
+${howto}
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>${esc(g.toolsHead)}</h2>
+      <p>${esc(g.toolsIntro)}</p>
+      <div class="tools">
+${tools}
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="${SITE}/">${esc(ui.ctaPrimary)}</a>
+        <a class="btn" href="/scan/">${esc(ui.ctaScans)}</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">${esc(ui.ctaTg)}</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="${esc(ui.stripHead)}">
+      <div class="tb"><i></i><i></i><i></i><span>${esc(ui.stripHead)}</span></div>
+      <div class="rows">
+${ui.strip.map(r => `        <div class="row"><span>${esc(r[0])}</span><b class="${r[2]}">${esc(r[1])}</b></div>`).join("\n")}
+      </div>
+    </div>
+
+${fastTrade(g.lang)}
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>${esc(ui.faqTitle(g.h1))}</h2>
+${faqHtml}
+      <div class="cta-row">
+        <a class="btn primary" href="${SITE}/">${esc(ui.ctaRun)}</a>
+        <a class="btn" href="/guides/">${esc(ui.ctaAll)}</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="${esc(ui.readNext)}">
+      <h2>${esc(ui.readNext)}</h2>
+      <ul class="cmp-links">
+${siblings}
+          <li><a href="/guides/"><b>${esc(ui.allInLang)}</b><span>Solana · 176 tools · free public data</span></a></li>
+      </ul>
+      <p class="fine"><a href="/guides/">AutoCat guides (English)</a> · <a href="/glossary/">Glossary</a> · <a href="/compare/">Tool comparisons</a> · <a href="/scan/">Token scans</a></p>
+    </section>
+
+${disclaimer(g.lang)}
+  </div>
+</main>
+
+${footerNav(g.lang)}
+</body>
+</html>
+`;
+}
+
+/* ---------------- sitemap (insert missing rows, keep everything else) ---------------- */
+function sitemapEntries() {
+  return GUIDES_INTL.map(g => ({ loc: urlFor(g.lang, g.slug), priority: "0.8" }));
+}
+function updateSitemap() {
+  const file = path.join(ROOT, "sitemap.xml");
+  let xml = fs.readFileSync(file, "utf8");
+  const missing = sitemapEntries().filter(e => xml.indexOf("<loc>" + e.loc + "</loc>") === -1);
+  if (!missing.length) { console.log("  = sitemap already lists the localized guides"); return; }
+  const block = missing.map(e => `  <url>
+    <loc>${e.loc}</loc>
+    <lastmod>${TODAY}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>${e.priority}</priority>
+  </url>`).join("\n");
+  if (xml.indexOf("</urlset>") === -1) { bad("sitemap.xml has no </urlset>"); return; }
+  xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
+  if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (" + missing.length + " localized URLs)"); }
+}
+
+/* ---------------- run ---------------- */
+if (problems) { console.log("\n" + problems + " problem(s); nothing written."); process.exit(1); }
+console.log("data ok: " + GUIDES_INTL.length + " localized guides across " + LANGS.length + " languages");
+
+if (!CHECK_ONLY) {
+  GUIDES_INTL.forEach(g => {
+    const dir = path.join(ROOT, g.lang, "guides");
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(pagePath(g.lang, g.slug), page(g));
+    console.log("  + " + g.lang + "/guides/" + g.slug + ".html");
+  });
+}
+updateSitemap();
+console.log("\ndone: " + GUIDES_INTL.length + " pages" + (CHECK_ONLY ? " (check only)" : ""));

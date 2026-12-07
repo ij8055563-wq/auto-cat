@@ -6,7 +6,7 @@
      node tools/build-guides-pages.js --check    # validate only, no writes
 
    What it writes:
-     guides/<slug>.html   five long-tail guides (data: tools/guides-pages.data.js)
+     guides/<slug>.html   ten long-tail guides (data: tools/guides-pages.data.js)
      guides/index.html    the guide hub
      guides/guides.css    the guide-only styles (shared palette, shared chrome)
      sitemap.xml          ensures one <url> per guide + the hub (idempotent)
@@ -30,9 +30,10 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { GUIDES, TODAY, LAST_CHECKED } = require("./guides-pages.data.js");
 const { TERMS } = require("./glossary-pages.data.js");
+const { GUIDES_INTL, LANGS } = require("./guides-intl.data.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-guides5a";
+const BUILD = "2026-12-08-guides10a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -413,7 +414,7 @@ ${fastTrade()}
 ${faqHtml}
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
-        <a class="btn" href="/guides/">All five guides →</a>
+        <a class="btn" href="/guides/">All ten guides →</a>
       </div>
     </section>
 
@@ -422,7 +423,7 @@ ${faqHtml}
       <h2>Read next</h2>
       <ul class="cmp-links">
 ${seeAlso}
-          <li><a href="/guides/"><b>All guides</b><span>Five long-tail reads on Solana risk and execution</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Ten long-tail reads on Solana risk and execution</span></a></li>
       </ul>
       <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
     </section>
@@ -437,11 +438,23 @@ ${footerNav()}
 `;
 }
 
+/* ---------------- localized guide cards (hub) ---------------- */
+const INTL_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français" };
+const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr" };
+function intlCards() {
+  return GUIDES_INTL.map(g => `        <li><a class="hub-card" href="/${g.lang}/guides/${g.slug}.html" hreflang="${INTL_HREF[g.lang]}" lang="${g.lang === "zh" ? "zh-Hans" : g.lang}">
+          <span class="hk">${INTL_LABEL[g.lang]} · ${esc(g.slug === "solana-rugpull-check" ? "rug check" : "bundle check")}</span>
+          <b>${esc(g.h1)}</b>
+          <p>${esc(g.desc)}</p>
+          <span class="go">Read in ${INTL_LABEL[g.lang]} →</span>
+        </a></li>`).join("\n");
+}
+
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/guides/";
-  const title = "Free Solana Guides: Bundles, Token-2022, Whales, Slippage | AutoCat";
-  const desc = "Five free, in-depth Solana guides — spotting bundles, Token-2022 authorities, tracking whales without an API, AMM slippage math and a 30-day paper-trading plan.";
+  const title = "Free Solana Guides: Rug Checks, Bundles, MEV and LP Locks | AutoCat";
+  const desc = "Ten free, in-depth Solana guides — spotting bundles and sniper bots, Token-2022 authorities, whale tracking without an API, slippage math, pump.fun migration, Jito MEV, LP burn versus lock and paper trading.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -549,12 +562,12 @@ ${headerNav()}
       <a href="/">AutoCat</a><span class="sep">/</span><span>Guides</span>
     </nav>
     <div class="cmp-hero g-hero">
-      <p class="lg-eyebrow">Guide library · five long-tail reads</p>
+      <p class="lg-eyebrow">Guide library · ten long-tail reads</p>
       <h1>Solana guides that answer the question before the buy</h1>
       <p class="lg-meta">Published ${LAST_CHECKED} · AutoCat research desk · every method runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Five guides for the questions that come up between seeing a ticker and pressing buy: is this launch bundled, what can the token's authorities do to me, who actually holds this, what will my exit cost, and how do I practise without losing money. Each one is written to be checked, not believed.</p>
+      <p class="lg-lede">Ten guides for the questions that come up between seeing a ticker and pressing buy: is this launch bundled, was the first slot bought by software, what can the token's authorities do to me, who actually holds this, what will my exit cost, what survives a migration, who is taking a cut of my trade, and is the liquidity really locked. Each one is written to be checked, not believed.</p>
       <div class="cmp-badges">
-        <span class="cmp-badge free">5 guides</span>
+        <span class="cmp-badge free">10 guides</span>
         <span class="cmp-badge free">176 tools · $0</span>
         <span class="cmp-badge free">No wallet</span>
         <span class="cmp-badge free">No sign-up</span>
@@ -586,6 +599,16 @@ ${cards}
 ${TERMS.map(t => `        <a href="/glossary/${t.slug}.html">${esc(t.short)}</a>`).join("\n")}
         <a href="/glossary/">All 20 terms</a>
       </div>
+    </section>
+
+    <!-- ======================= LOCALIZED GUIDES ======================= -->
+    <section class="cmp-section" aria-label="Guides in other languages">
+      <h2>The same checks in 한국어, 日本語, 中文 and Français</h2>
+      <p>Two of these guides are also written in four other languages, because the questions they answer are asked in every market: is this token a rug, and are these wallets one hand. Each localized page carries the same measurements, the same free-tool links and its own <code>hreflang</code> set, so a Korean, Japanese, Chinese or French search lands on a page in that language rather than on a translated widget.</p>
+      <ul class="hub-grid">
+${intlCards()}
+      </ul>
+      <p class="fine">The English ten are the source; the localized pages are complete guides rather than summaries. Every page carries the four-desk ⚡ Fast Trade &amp; Snipe bar and the 176-tool terminal button.</p>
     </section>
 
 ${fastTrade()}
@@ -658,27 +681,52 @@ function updateSitemap() {
   if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (" + missing.length + " guide URLs)"); }
 }
 
-/* ---------------- index.html footer row ---------------- */
+/* ---------------- index.html footer rows ---------------- */
 function footerRow() {
   const chips = GUIDES.map(p => `      <a href="guides/${p.slug}.html">${esc(p.short[0])}</a>`).join("\n");
   return `    <div class="foot-scans" aria-label="Free Solana guides">
       <span class="fb-label">Free Solana Guides</span>
 ${chips}
       <a class="all" href="guides/">All guides →</a>
-    </div>
-
-`;
+    </div>`;
+}
+function intlFooterRow() {
+  return `    <div class="foot-scans" aria-label="Guides in other languages">
+      <span class="fb-label">Guides in other languages</span>
+${LANGS.map(l => `      <a href="${l}/guides/solana-rugpull-check.html" hreflang="${INTL_HREF[l]}" lang="${l === "zh" ? "zh-Hans" : l}">${INTL_LABEL[l]}</a>`).join("\n")}
+      <a class="all" href="guides/">English hub →</a>
+    </div>`;
+}
+function footerBlock() {
+  return `<!-- guides-footer:start -->\n${footerRow()}\n\n${intlFooterRow()}\n    <!-- guides-footer:end -->`;
 }
 function updateIndexFooter() {
   const file = path.join(ROOT, "index.html");
   let html = fs.readFileSync(file, "utf8");
-  if (html.indexOf('aria-label="Free Solana guides"') !== -1) { console.log("  = index.html already has the guide footer row"); return; }
-  const anchor = '    <div class="foot-scans" aria-label="Free tool comparisons">';
-  const scanAnchor = '    <div class="foot-scans" aria-label="Popular Solana token scans">';
-  if (html.indexOf(anchor) === -1 && html.indexOf(scanAnchor) === -1) { bad("index.html footer anchor not found"); return; }
-  const target = html.indexOf(anchor) !== -1 ? anchor : scanAnchor;
-  html = html.replace(target, footerRow() + target);
-  if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + index.html guide footer row"); }
+  const startMark = "<!-- guides-footer:start -->";
+  const endMark = "<!-- guides-footer:end -->";
+  let start = html.indexOf(startMark);
+  let end = html.indexOf(endMark);
+
+  if (start === -1 || end === -1) {
+    /* first run: adopt the row the first SEO batch wrote */
+    const marker = '    <div class="foot-scans" aria-label="Free Solana guides">';
+    start = html.indexOf(marker);
+    if (start === -1) { bad("index.html footer anchor not found"); return; }
+    end = html.indexOf("</div>", start);
+    if (end === -1) { bad("index.html footer row is not closed"); return; }
+    end += "</div>".length;
+    const next = footerBlock();
+    if (!CHECK_ONLY) { fs.writeFileSync(file, html.slice(0, start) + next + html.slice(end)); console.log("  + index.html guide footer rows"); }
+    return;
+  }
+  end += endMark.length;
+  const current = html.slice(start, end);
+  if (current === footerBlock()) { console.log("  = index.html already has the guide footer rows"); return; }
+  if (!CHECK_ONLY) {
+    fs.writeFileSync(file, html.slice(0, start) + footerBlock() + html.slice(end));
+    console.log("  + index.html guide footer rows");
+  }
 }
 
 /* ---------------- run ---------------- */

@@ -34,6 +34,7 @@ const { ADDED2 } = require("./scan-tokens.batch2.js");
 const COMPARE = require("./compare-pages.data.js");
 const GUIDES_DATA = require("./guides-pages.data.js");
 const GLOSSARY_DATA = require("./glossary-pages.data.js");
+const INTL_DATA = require("./guides-intl.data.js");
 
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
 const NEW = ADDED.concat(ADDED2);
@@ -644,6 +645,9 @@ function sitemap() {
      its URLs here too, so a scan rebuild never drops them. */
   rows.push(["https://autocatsol.com/glossary/", GLOSSARY_DATA.TODAY, "monthly", "0.9"]);
   GLOSSARY_DATA.TERMS.forEach(g => rows.push(["https://autocatsol.com/glossary/" + g.slug + ".html", GLOSSARY_DATA.TODAY, "monthly", "0.7"]));
+  /* the localized guides are written by tools/build-guides-intl.js; keep their
+     URLs here too, so a scan rebuild never drops /ko/ /ja/ /zh/ /fr/. */
+  INTL_DATA.GUIDES_INTL.forEach(g => rows.push(["https://autocatsol.com/" + g.lang + "/guides/" + g.slug + ".html", INTL_DATA.TODAY, "monthly", "0.8"]));
   rows.push(["https://autocatsol.com/whitepaper.html", "2026-12-05", "weekly", "0.7"]);
   rows.push(["https://autocatsol.com/privacy.html", "2026-12-06", "yearly", "0.4"]);
   rows.push(["https://autocatsol.com/terms.html", "2026-12-06", "yearly", "0.4"]);

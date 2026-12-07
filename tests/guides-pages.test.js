@@ -155,14 +155,14 @@ var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /guides/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/guides/">') !== -1);
 ok("hub lists all five guides", GUIDES.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
-ok("hub JSON-LD has an ItemList of five", hub.indexOf('"numberOfItems": 5') !== -1);
+ok("hub JSON-LD has an ItemList of all ten", hub.indexOf('"numberOfItems": ' + GUIDES.length) !== -1);
 ok("hub has the 176-tool button", hub.indexOf('href="https://autocatsol.com/"') !== -1);
 ok("hub links the scans and the comparisons",
   hub.indexOf('href="/scan/"') !== -1 && hub.indexOf('href="/compare/"') !== -1);
 
 /* ---------- the research library links the cluster ---------- */
 var lib = fs.readFileSync(path.join(ROOT, "guides.html"), "utf8");
-ok("guides.html links all five long-tail guides",
+ok("guides.html links all " + GUIDES.length + " long-tail guides",
   GUIDES.every(function (p) { return lib.indexOf('href="guides/' + p.slug + '.html"') !== -1; }));
 ok("guides.html links the guide hub", lib.indexOf('href="guides/"') !== -1);
 

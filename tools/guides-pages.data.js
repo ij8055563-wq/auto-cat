@@ -754,6 +754,670 @@ const GUIDES = [
     ],
     seeAlso: ["calculate-amm-slippage-before-selling", "how-to-spot-solana-bundler", "solana-whale-wallet-tracking-free"],
   },
+
+  /* ---------------- 06 — sniper bots ---------------- */
+  {
+    slug: "solana-sniper-bot-detection",
+    key: "Sniper bot detection",
+    short: ["Spot sniper bots", "Who was in the launch slot, and what it cost them"],
+    title: "How to Spot Solana Sniper Bots: Launch-Slot Buys Explained",
+    desc: "How to tell a sniper bot from an early buyer in a Solana launch — launch-slot timestamps, priority fees, wallet age, funding and the sell pattern behind the buy.",
+    keywords: "solana sniper bot, sniper bot detection solana, solana launch sniper, first slot buyers solana, jito sniper bundle, solana new token sniper check",
+    eyebrow: "Guide 06 · Execution forensics",
+    h1: "How to spot a Solana sniper bot",
+    lede: "Every new Solana token has an audience waiting in the first slot, and most of them are software. That is not automatically bad news: a sniper that buys and leaves in ninety seconds is a cost you can price in, while a sniper that is still holding half the float is a wall above your entry. This guide is how to tell the two apart from free public data, and where the evidence stops.",
+    badges: ["4 signals", "176 tools · $0", "Free public data", "No wallet"],
+    quick: {
+      head: "If you only check one thing, check the slot and the fee",
+      lines: [
+        "<b>A sniper</b> is software that buys in the first slots of a pool's life. It is normal, permitted, and present on almost every permissionless launch.",
+        "<b>The launch slot is the tell.</b> Buys sharing the pool's first slot number, or the one after it, were signed before the token was tradeable by hand.",
+        "<b>The fee is the second tell.</b> A buyer paying a priority fee or a Jito tip far above the network average paid to win a race, not to invest.",
+        "<b>The number that matters</b> is not how many snipers bought — it is how much of that supply they still hold at your entry price."
+      ]
+    },
+    sections: [
+      {
+        h2: "What a sniper bot actually does in the first slot",
+        blocks: [
+          { p: "A new pool's first trade is a moment, not a period. Solana produces a slot roughly every 400 milliseconds, and a pool's initialisation and the first swap can land inside the same one. A sniper is a program that already knows the mint address, already has a signed transaction, and fires it the instant liquidity exists." },
+          { p: "Three kinds of participant show up in that window, and they behave differently afterwards:" },
+          { ul: [
+            "<b>Snipers</b> — buy in the first one to three slots, take profit into the first wave of organic buying, and are gone. They were always going to sell; the question is at whose expense.",
+            "<b>Bundlers</b> — wallets bought as one coordinated hand, usually funded from one source, and often still holding. Bundle detection is its own guide; this page is about the software that races.",
+            "<b>MEV searchers</b> — not buying the token for its story, but placing themselves between a large incoming order and the pool to take a slice of the price impact. Their trades look like snipes and are a different animal."
+          ] },
+          { p: "The practical difference between the three is what happens to the price after the first minute. A sniper's exit is a fixed cost: the supply comes back to the pool and the launch trades on. A bundle that never sells is a permanent overhang. A searcher is transient but will eat part of every large buy." },
+          { note: "Useful framing: a sniper is a tax on the launch, a bundle is a mortgage on it. The tax is paid early and hurts less than people think. The mortgage is what you inherit when you buy at minute five." }
+        ]
+      },
+      {
+        h2: "Signal 1 — buys that share the launch slot",
+        blocks: [
+          { p: "Open the token's transaction list and read the slot numbers on the earliest trades. If several buys carry the same slot as the pool's first trade, those wallets were prepared in advance. There is no human workflow that produces four independent buys in 400 milliseconds." },
+          { p: "What to record: the number of wallets in the launch slot, the size of each, and the total share of supply they hold. What it proves: coordination and foreknowledge. What it does not prove: that those wallets are still holding, or that whoever launched the token was involved — a sniper can be a stranger who watches the launchpad's API." },
+          { table: {
+            head: ["Pattern", "What it suggests", "How much weight to give it"],
+            rows: [
+              ["3–10 buys sharing the first slot, small sizes, all sold within 5 minutes", "A commercial sniper bot", "Low risk to you — priced in"],
+              ["10+ buys in the first two slots, similar sizes, none sold", "An organised bundle with tokens still held", "High — treat the supply as insider supply"],
+              ["One huge buy in the first slot, funded minutes earlier", "Project insider buying their own curve", "High — check the funder's history"],
+              ["First buys 30–90 seconds after the pool opens", "Humans and slower bots", "Normal launch noise"]
+            ]
+          } },
+          { fine: "Explorer tip: sort by slot rather than by time. Timestamps on a block explorer are rounded and a busy slot can carry dozens of transactions; the slot number is the only ordering Solana guarantees." }
+        ]
+      },
+      {
+        h2: "Signal 2 — the fee they paid to get there",
+        blocks: [
+          { p: "Every Solana transaction carries a priority fee: compute units multiplied by micro-lamports per unit. A normal swap on a calm day pays a few thousand lamports. A transaction engineered to land in the launch slot can pay a hundred times that, and if it was routed through a Jito bundle it also carries a tip transferred to a Jito tip account in the same atomic bundle." },
+          { p: "This is the cleanest discriminator between a bot and an excited human, because a human has no way to set a fee that aggressive on a phone wallet, and no reason to. Read the earliest transactions' fee lines and the tip transfers, then compare them with the fee on a normal token trade that day." },
+          { ul: [
+            "<b>Fee far above the median</b> — the wallet paid to be early. Software.",
+            "<b>A tip transfer to a Jito tip account inside the same transaction</b> — the trade arrived as a bundle: atomic, private until it landed, and ordered by a block engine rather than by the public queue.",
+            "<b>Normal fee, early slot</b> — likely a launchpad bot watching a websocket, not a bundle sniper. Cheaper for them, and easier for you to follow."
+          ] },
+          { p: "AutoCat reads the earliest trades with their fees and flags wallets that both landed in the launch slot and paid an outlier fee, so the two signals are shown together instead of being two tabs you have to reconcile. The <a href=\"/#scanPanel\">scan panel</a> also shows the token's RugCheck flags beside them, because a sniper that is still holding matters much more when the mint can also be frozen." }
+        ]
+      },
+      {
+        h2: "Signal 3 — wallet age, funding and the shape of the bag",
+        blocks: [
+          { p: "Sniper wallets are consumables. They are created shortly before the launch, funded with a small round amount of SOL, used once or twice, and abandoned. A wallet whose entire history is one deposit, one buy of this token and one sell is a tool, not a trader." },
+          { p: "Three things are worth recording about each launch-slot wallet, and they are all free to look up:" },
+          { ol: [
+            "<b>First fee payer.</b> Where did the SOL for the wallet's first transaction come from? A shared funder across the launch-slot wallets is the difference between ten strangers and one operator.",
+            "<b>Wallet age at launch.</b> Funded minutes or hours earlier: purpose-built for this. Funded weeks earlier with a normal trading history: a person or a reused bot that has been working this launchpad for a while.",
+            "<b>Bag size versus wallet balance.</b> A wallet that spends 92% of its balance on one buy is software executing a fixed instruction. A wallet that spends 5% behaves like a person who might add later — or panic."
+          ] },
+          { p: "The same checks that expose a bundle expose a sniper ring: one funder, identical top-ups, identical buy sizes. The difference is what they do next, which is the next signal." }
+        ]
+      },
+      {
+        h2: "Signal 4 — the sell pattern, which is where the money is",
+        blocks: [
+          { p: "Snipers sell in a shape. The first sell usually arrives within a minute or two of the first organic buy, sized to take profit without crashing the pool. Then a ladder of partial sells at fixed intervals or fixed price levels. If you plot the launch-slot wallets' sells on the token chart, they will cluster at moments that look random on the price line and identical in the transaction list." },
+          { table: {
+            head: ["Sell pattern", "Interpretation", "What it means for your entry"],
+            rows: [
+              ["Most launch wallets sold within 10 minutes", "Standard sniper round", "The overhang is gone; the launch is cleaner than it looks"],
+              ["Launch wallets sold 20–40% and kept the rest", "Sniper with a thesis, or a soft bundle", "Assume driven supply above you"],
+              ["Launch wallets never sold through the first hour", "Either a bundle, or a team holding its own float", "Size down or wait for a re-test"],
+              ["Launch wallets bought more after the first dip", "They are running the token, not sniping it", "Treat the chart as managed"]
+            ]
+          } },
+          { p: "This is the signal that changes a decision. A launch can be 60% sniper-bought and be perfectly tradeable, if the snipers left. A launch can be 8% bundle-bought and be a trap, because the 8% is a seller who never left and who knows the mint authority personally." },
+          { note: "A useful habit: screenshot the launch-slot wallets at the moment you enter, then check them again when you are up. If the same wallets are still there and you are the exit liquidity, the price chart will not tell you." }
+        ]
+      },
+      {
+        h2: "What sniper detection cannot tell you",
+        blocks: [
+          { p: "It cannot tell you intent. A sniper bot is not evidence of a scam; most launchpads would say snipers are a normal part of price discovery, and some teams snipe their own launch precisely to stop strangers doing it first. The check tells you who is early and whether they are still there." },
+          { p: "It also cannot see the trades that were never sent. A bundle that failed, a sniper that was outbid, an order cancelled before landing — none of that is on chain. Nor can it see a wallet that bought through a fresh intermediary on every trade, which is what a patient operator does." },
+          { p: "Finally, it cannot price the risk for you. The output is a list of wallets, the size of their remaining bags and the price at which they were acquired. Turning that into a position size is a separate decision, and the free tools on this site will help you make it — but they will not make it for you." },
+          { warn: "Not every early buy is a bot, and not every bot is a threat. The error that costs money in both directions is treating a launch-slot buy as proof of a rug, or treating a quiet first minute as proof of a clean launch." }
+        ]
+      }
+    ],
+    howto: {
+      name: "How to check a Solana launch for sniper bots in five minutes",
+      description: "Read the first slots, the fees, the funders and the sells, then decide whether the supply above you is leaving or staying.",
+      totalTime: "PT5M",
+      steps: [
+        { name: "Open the token's earliest transactions", text: "Sort by slot, not by time, and find the slot in which the pool's first trade landed. Note every buy that shares it." },
+        { name: "Count the launch-slot wallets", text: "Write down how many there were, what each bought, and what share of supply they took together. Ten wallets holding 6% is a different fact from ten holding 40%." },
+        { name: "Read the fees on those trades", text: "Compare the priority fee and any Jito tip with a normal trade on the same day. A fee ten times the median is software that paid to win a race." },
+        { name: "Trace each wallet's first funding", text: "Use the funding trace or a block explorer to see who paid the first fee. Shared funders turn a crowd into one operator." },
+        { name: "Check what they still hold", text: "Compare the bought amount with the current balance. Supply that was sold is a cost already paid; supply still held is a seller waiting." },
+        { name: "Set the entry rule before you buy", text: "Write the maximum insider share you will accept, the wallet list you will re-check, and the size that survives all of it being sold at once." }
+      ]
+    },
+    toolsHead: "Read the launch slot for free",
+    toolsIntro: "Four AutoCat views answer the sniper question from public data, with no wallet and no sign-up.",
+    tools: [
+      ["Bundle X-ray", "Groups the first buyers by shared slot and shared funder, then prints the group's remaining holding.", "/#bubblePanel"],
+      ["Funding trace", "Walks each wallet's first fee payer back to the address that created it.", "/#scanPanel"],
+      ["Whale and cluster map", "Draws the relationships between the top wallets so a ring is visible at a glance.", "/#whale-cluster"],
+      ["RugCheck flags", "Mint and freeze authority, LP status and holder concentration, beside the launch data.", "/#scanPanel"]
+    ],
+    faq: [
+      ["Is sniping on Solana illegal or against the rules?", "No. Buying a token as soon as liquidity exists is ordinary trading, and launchpads generally allow it. What is against some platforms' rules is using their private APIs or infrastructure to get the mint address early, and that is between the bot operator and the launchpad. From your side the question is not legality but exposure: how much supply sits with software that bought at a fraction of your price."],
+      ["How do I tell a sniper from a normal early buyer?", "Three things together: the slot, the fee and the wallet's history. A normal early buyer is in a later slot, pays an ordinary priority fee, and has a wallet with a past — other tokens, other trades, a balance that predates the launch. A sniper is in the launch slot, overpays to be there, and has a wallet whose entire history is this one trade."],
+      ["Does a sniper bot mean the token will rug?", "No. Most snipers are independent operators who never touch the mint and simply sell into the first wave. The rug risk lives in the mint: freeze authority, mint authority, a transfer hook or a permanent delegate on Token-2022, and in who holds enough supply to drain the pool. Snipers tell you about the launch; the mint tells you about the token."],
+      ["What is a Jito bundle and why does it matter here?", "A Jito bundle is a group of transactions executed atomically and in order by Jito's block engine, with a tip paid to a Jito tip account. For a sniper it means landing before the public queue. For you it means a launch-slot trade may show no dramatic priority fee, only a tip transfer in the same transaction — so check both the fee line and the transfers before you conclude a trade was ordinary."]
+    ],
+    seeAlso: ["how-to-spot-solana-bundler", "check-solana-wallet-sybil-cluster", "solana-jito-mev-protection-guide"]
+  },
+
+  /* ---------------- 07 — pump.fun graduation ---------------- */
+  {
+    slug: "pumpfun-graduation-migration-guide",
+    key: "pump.fun graduation",
+    short: ["pump.fun graduation", "What the curve does when it fills, and after"],
+    title: "pump.fun Graduation: Bonding Curve and Migration Checks",
+    desc: "What pump.fun graduation really changes — where the bonding curve stands, who holds into migration, where the liquidity goes and what the first day on a real pool looks like.",
+    keywords: "pumpfun graduation, pump fun migration, pumpfun bonding curve, pumpfun graduated token, pumpswap migration, pumpfun market cap graduated",
+    eyebrow: "Guide 07 · Launch mechanics",
+    h1: "pump.fun graduation: what actually happens at migration",
+    lede: "Graduation is the moment a pump.fun token stops being a bonding curve and becomes a real pool, and it is the most mis-described event in the memecoin calendar. The curve filling does not make a token good, and it does not end the supply problem — it moves it. Here is what changes, in what order, and which numbers to check before and after.",
+    badges: ["4 checks", "176 tools · $0", "Free public data", "No wallet"],
+    quick: {
+      head: "If you only check one thing, check whether the curve is actually full",
+      lines: [
+        "<b>Graduation</b> is automatic: the bonding curve sells its allocation, the raised SOL seeds a pool, and trading moves to that pool with the remaining supply and the SOL as liquidity.",
+        "<b>The percentage on the token page is the curve's progress</b>, not its quality. 97% is not a better token than 60%; it is a token closer to a different set of rules.",
+        "<b>Migration changes the exit, not the supply.</b> The holders who were there before are the holders who arrive after, and their cost basis is far below the migrated price.",
+        "<b>The dangerous hour is the one after migration</b>, when the new pool is thin enough to move and everyone who bought on the curve is finally able to sell into it."
+      ]
+    },
+    sections: [
+      {
+        h2: "What graduation means on pump.fun",
+        blocks: [
+          { p: "A pump.fun token starts with no pool. It has a bonding curve: a program that sells tokens at a price that rises as supply is bought, and buys them back at a price that falls as supply is sold. There is no counterparty and no liquidity provider; the curve is the market." },
+          { p: "As pump.fun has long documented, the design sells a fixed share of the supply on the curve and holds the rest for the migration. When the curve's remaining inventory is exhausted — the progress bar reaches 100% — the program stops selling, takes the SOL it collected, and seeds a real liquidity pool with the reserved supply and that SOL. From that moment the token trades against a pool, not against a program." },
+          { p: "Both moving parts have changed during pump.fun's life: the amount of SOL that completes the curve has been adjusted more than once, and the destination pool has moved from an external AMM to pump.fun's own exchange. So the honest instruction is: read the threshold and the destination off the token's own page, not off a guide written months ago." },
+          { note: "The word graduation implies a promotion. On chain it is a change of venue. The token has the same mint, the same authorities, the same holders and the same supply — only the mechanism that prices it is different." }
+        ]
+      },
+      {
+        h2: "Check 1 — where the curve really is",
+        blocks: [
+          { p: "The progress percentage on a launchpad page is a convenience. The numbers behind it are public, and they are the ones worth reading: how much of the curve allocation has been sold, how much SOL is in the curve's reserves, and what market capitalisation that implies at the current price." },
+          { p: "Why it matters: a token at 96% has a very different risk profile from one at 40%, and not because it is better. At 96%, the buyers who matter are the ones deciding whether to hold through migration. At 40%, the interesting question is whether anyone will still be there when the curve gets close." },
+          { table: {
+            head: ["Curve progress", "What is actually happening", "The question to ask"],
+            rows: [
+              ["Under 40%", "Price discovery is thin and reversible", "Is there a reason for volume to arrive, or is this a launch that already failed?"],
+              ["40–85%", "The middle, where most launches live and most die", "Is the buying concentrated in wallets that bought below 20%?"],
+              ["85–99%", "A migration trade is forming", "Who is holding the 30% bought earlier, and will they sell into the new pool?"],
+              ["100%, migrated", "A real pool with real liquidity and real sellers", "What does the pool absorb, and what is the insider share?" ]
+            ]
+          } },
+          { fine: "A curve can sit at 99% for hours. That is not a bug: the last few percent is where buyers stop paying up, and it is the most common place for a launch to stall permanently." }
+        ]
+      },
+      {
+        h2: "Check 2 — who is holding into the migration",
+        blocks: [
+          { p: "This is the check that decides whether a graduated token is tradeable. Everyone who bought on the curve has a cost basis between the first curve price and the last one. At migration the price is whatever the pool says, and the cheapest holders are deciding whether to realise." },
+          { p: "Read the holder list before migration and sort it by acquisition price, not by size. A wallet with 4% bought at 10% of the final price is a seller at the first sign of weakness; a wallet with 1% bought at 90% is a bagholder who will hold through the migration because selling is a loss." },
+          { ul: [
+            "<b>Insider share at migration.</b> If early wallets still hold a large combined share, the migrated pool is being asked to absorb a supply overhang it was not sized for.",
+            "<b>Number of holders.</b> A graduation with a few hundred holders is a different market from one with a few thousand — the first has a handful of exit decisions, the second has a crowd.",
+            "<b>Wallets that never sold on the curve.</b> They bought early and held through the whole rise. Some are believers; most are waiting for the pool."
+          ] },
+          { p: "A useful cross-check is the buy-side depth on the curve in the final hour: if the last 10% of the curve was bought by 30 new wallets, the post-migration holder base is broader than the first hour suggested. If it was bought by three, the migration is a private exit." }
+        ]
+      },
+      {
+        h2: "Check 3 — what happens to the liquidity at migration",
+        blocks: [
+          { p: "At migration the raised SOL and the reserved supply become a pool. The important questions are whether the pool's liquidity is actually locked or burned, whether the LP tokens exist as a supply you can inspect, and whether the mint that controls those LP tokens still has an authority that can print more." },
+          { p: "On most launchpad migrations the LP is burned by design, which is the strongest version of the guarantee: the pool cannot be withdrawn by anyone, including the team. But burned LP is not the same as safe token. It means the liquidity stays; it does not mean the supply is distributed, the mint is revoked or the top holder is not the deployer." },
+          { ul: [
+            "<b>Burn by design</b> — the launchpad sends the LP tokens to an incinerator address. Verify the LP mint's supply against the burned balance rather than trusting a badge.",
+            "<b>Locked</b> — the LP sits in a lock program with an unlock date. Useful, but the date is the whole story; check it.",
+            "<b>Neither</b> — the LP is held by a wallet. That wallet can remove the pool at any moment, and no amount of chart reading changes it."
+          ] },
+          { p: "The <a href=\"/guides/solana-lp-burn-vs-lock-check.html\">LP burn versus lock guide</a> walks through the on-chain check step by step. For a graduated pump.fun token the short version is: find the pool address, read the LP mint's supply, and see where the supply is." }
+        ]
+      },
+      {
+        h2: "Check 4 — the first day on the real pool",
+        blocks: [
+          { p: "The hour after migration is the thinnest the token's real market will ever be. The pool is large enough to look legitimate and small enough that a single insider selling 3% moves the price by double digits. Two things happen at once: curve buyers finally have an exit that is not the curve, and the price discovery that was mechanical becomes competitive." },
+          { p: "What to watch in that window:" },
+          { ol: [
+            "<b>Pool depth against the insider share.</b> If the early wallets hold 20% and the pool holds $60,000 of SOL, their exit is 20% of the pool — price impact, not a trickle.",
+            "<b>The first big sell and how it is absorbed.</b> A pool that absorbs a 5% sell and holds the level is being bought. One that gaps 30% and does not recover was never supported.",
+            "<b>Volume that is not wash trading.</b> Migrated tokens attract volume bots to look alive. Unique traders and the ratio of buys to sells tell you more than the volume number.",
+            "<b>Whether the deployer wallet is still holding.</b> If the deployer sold into the migration, that is the clearest statement anyone will make about the token."
+          ] },
+          { p: "AutoCat's <a href=\"/#whale-cluster\">cluster map</a> and sell-impact simulator are built for this exact hour: enter the size you are considering and see what the pool would pay you if you were wrong at the same moment you are buying." }
+        ]
+      },
+      {
+        h2: "Trading a graduation without pretending to know the future",
+        blocks: [
+          { p: "There are two honest ways to trade a graduation, and both are about mechanics rather than prophecy." },
+          { ul: [
+            "<b>Buy the curve, sell the migration.</b> Enter while the curve is still mechanical, accept that the price is set by a program, and exit into the pool's first liquidity. The risk is that the curve stalls at 96% forever and your entry has no exit.",
+            "<b>Wait for the pool, buy the first pullback.</b> Skip the migration candle, let the curve buyers sell, and enter after the pool has shown it can absorb a real sell. The risk is that there is no pullback and you watch."
+          ] },
+          { p: "What is not honest is expecting the migration to create value. Nothing is created at migration: the same tokens, the same holders and the same SOL exist before and after, arranged differently. The pool makes the token tradeable by strangers. Whether that is good depends entirely on whether the strangers are buying or the insiders are selling." },
+          { warn: "A graduated token is not a vetted token. Launchpads graduate tokens automatically; the program does not check the mint's authorities, the deployer's history or the holder distribution. Those checks are yours, and they take about five minutes on free public data." }
+        ]
+      }
+    ],
+    howto: {
+      name: "How to check a pump.fun token before and after graduation",
+      description: "Read the curve, the holder cost basis, the migrated pool and the first hour of real trading, in that order.",
+      totalTime: "PT6M",
+      steps: [
+        { name: "Read the curve's real reserves", text: "Open the token page and note the sold share of the curve allocation, the SOL in the curve and the implied market cap — not just the progress percentage." },
+        { name: "List the holders and their cost basis", text: "Sort the top holders by when they bought rather than by size. Early buyers are the sellers the migrated pool has to absorb." },
+        { name: "Find the pool and its LP", text: "After migration, identify the pool address, read the LP mint's supply and confirm whether that supply is burned, locked, or sitting in a wallet." },
+        { name: "Price the insider exit", text: "Enter the insider share as a sell size in the sell-impact simulator and see what it costs the pool. If it is a third of the depth, that is the ceiling on the chart." },
+        { name: "Watch the first hour of pool trading", text: "Look for the first 5% sell and how the price recovers, whether the deployer is still holding, and whether volume comes from many wallets or a few." },
+        { name: "Write the invalidation before entry", text: "Decide the price at which the thesis is wrong and the size that survives the insider share being sold in one go. Then buy only inside those numbers." }
+      ]
+    },
+    toolsHead: "Check the curve, the pool and the exit for free",
+    toolsIntro: "Migration changes the venue, so the checks change with it. These four views cover both sides of the event.",
+    tools: [
+      ["Sell-impact simulator", "Prices the insider exit against the new pool before you buy into it.", "/#whale-cluster"],
+      ["Depth ladder", "Shows how much each 1% of price movement can absorb on the migrated pool.", "/#whale-cluster"],
+      ["Bundle X-ray", "Groups the curve buyers by funder and slot, so the early block is visible as one hand or many.", "/#bubblePanel"],
+      ["RugCheck flags", "Mint and freeze authority, LP status and top-holder concentration on the same screen.", "/#scanPanel"]
+    ],
+    faq: [
+      ["What market cap does a pump.fun token graduate at?", "The completion threshold is set by pump.fun and has been changed more than once, so read it off the token page rather than from a guide. What is stable is the design: a fixed share of supply sells on the curve, the rest plus the raised SOL seeds the migrated pool, and the completion market cap is simply the curve's final price multiplied by supply. Anyone quoting an exact number without a date is quoting history."],
+      ["Is a graduated token safer than one still on the curve?", "No. Graduation is automatic and says nothing about the mint, the deployer or the holders. What graduation does change is liquidity: a real pool with burned LP cannot be withdrawn by the team, which removes one specific rug mechanism. The others — mint authority, freeze authority, a permanent delegate, an insider overhang — survive migration untouched."],
+      ["What happens to my tokens when the curve fills?", "Nothing. The mint and your balance are the same before and after; only the market you can sell into changes. Your wallet does not need to migrate anything, and anyone asking you to claim or migrate tokens by signing a transaction is not part of pump.fun's mechanics. The one thing that can change is the price you can get, because the pool's depth is different from the curve's."],
+      ["Why does the price drop right after graduation?", "Because the people who bought cheapest finally have a pool deep enough to sell into, and the pool is at its thinnest. Curve buyers who sat through the last 40% of the rise take profit, the price impact of their sells is large relative to the new pool, and the chart prints a candle that looks like a rug and is usually just an exit. Whether it recovers depends on whether new buyers arrive to absorb it."]
+    ],
+    seeAlso: ["solana-lp-burn-vs-lock-check", "how-to-spot-solana-bundler", "calculate-amm-slippage-before-selling"]
+  },
+
+  /* ---------------- 08 — Jito and MEV ---------------- */
+  {
+    slug: "solana-jito-mev-protection-guide",
+    key: "MEV protection",
+    short: ["Jito, tips and MEV", "What a bundle protects, and what it does not"],
+    title: "Jito Bundles and MEV: Protecting a Solana Trade",
+    desc: "How sandwiching works on Solana, what a priority fee buys versus a Jito tip, how to route a trade through a bundle, and the slippage setting that gives you away.",
+    keywords: "solana mev protection, jito bundle, jito tip, solana sandwich attack, solana priority fee, solana mev sandwich, jito mev protection",
+    eyebrow: "Guide 08 · Execution safety",
+    h1: "Jito bundles and MEV: protecting a Solana trade",
+    lede: "Solana has no public mempool in the Ethereum sense, and people repeat that as if it means there is no MEV. There is: transactions are forwarded to leaders and to block engines before they land, and the same information that makes a trade fast makes it visible to someone who can profit from being in front of it. This guide is what actually protects a trade, what only looks like protection, and which setting hands your exit to a stranger.",
+    badges: ["3 mechanisms", "176 tools · $0", "Free public data", "No wallet"],
+    quick: {
+      head: "If you only change one thing, change how you set slippage",
+      lines: [
+        "<b>A sandwich</b> is a buy in front of your order and a sell behind it. The attacker's profit is bounded by your slippage tolerance: they can push the price up to exactly your limit.",
+        "<b>A priority fee</b> buys compute priority in the leader's queue. It does not hide your transaction from anyone.",
+        "<b>A Jito tip</b> buys inclusion in an atomic bundle executed by a block engine, which is private until it lands and cannot be partially front-run inside the bundle.",
+        "<b>The dangerous habit</b> is setting slippage to 10–20% because a swap failed once. That number is not a fix; it is the size of the door."
+      ]
+    },
+    sections: [
+      {
+        h2: "What a sandwich looks like on Solana",
+        blocks: [
+          { p: "A sandwich needs three things: a victim order large enough to move the price, an attacker who knows about it before it lands, and a victim who will accept the worse price. Remove any one and the attack is not worth running." },
+          { p: "On Solana the middle condition is the interesting one. A swap is signed by your wallet and sent to an RPC, which forwards it to the current leader and, commonly, to a block engine. Anyone who sees it while it is still pending can submit a buy with a higher priority fee or a bigger tip, land before you, and sell immediately after your trade has pushed the price up." },
+          { p: "You will not see the attack in your wallet history as an attack. You will see a fill at a worse average price than the quote you were shown, a token balance smaller than expected, and, if your slippage was tight, a failed transaction that cost a fee and did nothing else." },
+          { note: "Small trades are not worth sandwiching. The economics only work when your order is large relative to the pool: a few thousand dollars into a thin memecoin pool is a target, a hundred dollars is not. The defence that costs nothing is size." }
+        ]
+      },
+      {
+        h2: "Priority fee, Jito tip, and what each one actually buys",
+        blocks: [
+          { p: "These two numbers are conflated constantly, and they do different jobs." },
+          { table: {
+            head: ["Mechanism", "What it buys", "What it does not do"],
+            rows: [
+              ["Priority fee (compute unit price)", "Position in the leader's processing queue relative to other transactions with lower fees", "Hide your transaction, or keep it out of a searcher's view"],
+              ["Jito tip", "Inclusion in a bundle that a block engine executes atomically, in order, at the top of a block", "Guarantee inclusion; bundles that lose the auction do not land"],
+              ["Higher slippage", "Your swap fills even when the price moved", "Protect you from the reason the price moved"],
+              ["Private RPC or protected route", "Fewer eyes on the pending transaction", "Stop an attacker who is watching the pool itself"]
+            ]
+          } },
+          { p: "A priority fee is priced per compute unit: compute units multiplied by micro-lamports per unit, and you set a cap on both. Paying a large priority fee makes your transaction land sooner in a busy slot, which is exactly what a sniper wants and almost never what a seller needs." },
+          { p: "A Jito tip is a transfer to one of Jito's tip accounts inside the bundle. It is not a network fee: it goes to the block engine's validator and searcher ecosystem as payment for ordering. Bundles are limited to a handful of transactions, execute in order, and revert as a unit if any part fails." }
+        ]
+      },
+      {
+        h2: "How a bundle protects a trade",
+        blocks: [
+          { p: "The protection is atomicity and ordering, not secrecy in a vault. When your swap is in a bundle, the block engine executes the bundle's transactions in sequence with nothing inserted between them. A searcher cannot slip a buy in front of your swap and a sell behind it, because the bundle's slots are already allocated." },
+          { p: "What this does not stop: someone trading the same pool a slot earlier based on public information, or the pool's own price moving because of ordinary flow. And it does not stop a bad fill. If the pool has already moved before your bundle is built, the bundle will faithfully execute at the worse price — or revert, if your slippage limit refuses it." },
+          { ul: [
+            "<b>Use it when the trade is large relative to the pool.</b> That is the case where a sandwich has economics.",
+            "<b>Keep the tip proportionate.</b> A tip is a cost like any other. On a $200 trade, a tip larger than the expected impact is pure loss.",
+            "<b>Set slippage from the pool's depth</b>, not from the last failure. The impact estimate in the <a href=\"/guides/calculate-amm-slippage-before-selling.html\">slippage guide</a> gives you the number the tolerance should cover."
+          ] },
+          { p: "AutoCat does not place orders and has no wallet, so it cannot route anything for you. What it can do is price the decision: the <a href=\"/#scanPanel\">net-ROI calculator</a> nets out entry fee, exit fee, priority fee and impact, so you can see whether the protection you are buying costs more than the exposure it removes." }
+        ]
+      },
+      {
+        h2: "The slippage setting that gives you away",
+        blocks: [
+          { p: "This is the part most people get wrong, and it is not subtle. Your slippage tolerance is a public promise: it says the price you are willing to accept. An attacker who can see your pending swap knows exactly how far they can push the pool before your transaction reverts, and that distance is their profit." },
+          { p: "Setting 15% because a token once failed at 2% is the equivalent of leaving the door open because the lock was stiff. The correct response to a failed swap is smaller size, a deeper pool, or a route with better depth — not a wider door." },
+          { table: {
+            head: ["Slippage set", "What it tells an attacker", "When it is defensible"],
+            rows: [
+              ["0.5–1%", "Very little room", "Deep pools, small trades, calm markets"],
+              ["2–3%", "Moderate room", "Thin memecoin pools, sized against the impact estimate"],
+              ["5%", "A comfortable sandwich", "Only when the trade is small relative to the pool and you accept the cost"],
+              ["10%+", "Take what you want", "Never as a habit; the expected loss exceeds the fee you are avoiding"]
+            ]
+          } },
+          { fine: "Fee and slippage are different numbers and both are capped in the wallet. Raising the priority fee does not make a swap fill at a worse price; raising slippage does. When a swap reverts, check which limit was hit before changing either." }
+        ]
+      },
+      {
+        h2: "A protected trade, in order",
+        blocks: [
+          { p: "The sequence below is written for someone trading a memecoin with a pool in the low hundreds of thousands. Adjust the numbers, keep the order." },
+          { ol: [
+            "<b>Estimate impact first.</b> Size ÷ (size + liquidity ÷ 2). If that is above the rule you set, reduce size before doing anything else.",
+            "<b>Check the mint.</b> Freeze authority, mint authority, Token-2022 extensions. A protected execution of a token that can be frozen is still a total loss.",
+            "<b>Set slippage to the impact plus a small margin.</b> Not to your hope. If the swap fails at that number, the pool moved more than your own trade explains, and that is information.",
+            "<b>Route through a bundle if the size justifies it.</b> Keep the tip small and explicit; it is a cost line, not a bet.",
+            "<b>Send one trade, not five.</b> Each attempt is another public statement about your order and another fee.",
+            "<b>Record the fill against the quote.</b> The gap between them is what execution actually cost you, and it is the number to improve next time."
+          ] },
+          { p: "The point of the routine is to convert an invisible risk into a line item. Once the cost of execution is a number, the decision about whether a trade is worth taking stops being a feeling." }
+        ]
+      },
+      {
+        h2: "What MEV protection cannot do",
+        blocks: [
+          { p: "It cannot make a thin pool deep. If your exit is 10% of the liquidity, the price impact is yours whether or not anyone sandwiches you, and no bundle changes that arithmetic." },
+          { p: "It cannot protect a token whose mint can freeze your account or whose pool can be withdrawn. Those are contract and liquidity risks, and they are checked before execution, on chain, not routed around." },
+          { p: "And it cannot make a losing trade a winner. The best it does is remove a cost that other people were quietly taking from you — which, over a hundred trades, is the difference between a strategy and a donation." },
+          { warn: "Some wallets advertise MEV protection that is really just a private RPC endpoint plus a higher fee. Ask what it does with the transaction: hidden until it lands is protection, a queue position is speed, and the two are sold with the same words." }
+        ]
+      }
+    ],
+    howto: {
+      name: "How to protect a Solana swap from a sandwich",
+      description: "Price the impact, set the slippage from the pool's depth, and use a bundle only when the size makes a sandwich worth running.",
+      totalTime: "PT4M",
+      steps: [
+        { name: "Measure the pool's depth", text: "Read the deepest pool's liquidity in dollars and halve it for the quote side, which is what your sell trades against." },
+        { name: "Price your own impact", text: "Impact ≈ size ÷ (size + liquidity ÷ 2). If the result is above your rule, the trade is too big for this pool." },
+        { name: "Set slippage from that number", text: "Use the impact plus a small margin, and treat a failure at that limit as information about the pool rather than a reason to widen it." },
+        { name: "Check the mint before routing", text: "Freeze and mint authority, Token-2022 extensions and LP status. Protection from MEV is worthless on a token that can be frozen." },
+        { name: "Route through a bundle when size justifies it", text: "Use a Jito bundle with an explicit tip for trades that are large relative to the pool, and skip it for small ones where the tip exceeds the risk." },
+        { name: "Compare the fill with the quote", text: "Record the difference, including fees and tips, as the real execution cost. It is the number you can actually improve." }
+      ]
+    },
+    toolsHead: "Price the execution before you send it",
+    toolsIntro: "None of these place a trade. They price what a trade will cost so the protection can be judged against the exposure.",
+    tools: [
+      ["Sell-impact simulator", "Shows the average price and dollar cost of your exit against the current pool.", "/#whale-cluster"],
+      ["Net-ROI calculator", "Adds entry fee, exit fee and priority fee to the trade so the break-even is the real one.", "/#scanPanel"],
+      ["Pre-trade gate", "Eight checks including the mint's authorities, run before any execution decision.", "/#scanPanel"],
+      ["Slippage and fees", "The estimate that should set your tolerance, with the formula shown.", "/guides/calculate-amm-slippage-before-selling.html"]
+    ],
+    faq: [
+      ["Is a priority fee the same as a Jito tip?", "No. A priority fee is part of the Solana fee, priced per compute unit, and it buys your transaction a better place in the leader's processing queue. A Jito tip is a separate SOL transfer to a Jito tip account inside a bundle, and it buys inclusion in an atomically executed, ordered group of transactions. A tip can land your trade without a large priority fee, and a large priority fee can land a trade with no bundle at all."],
+      ["Can my Solana swap really be sandwiched?", "Yes, though not the way Ethereum's public mempool makes it easy. A swap is visible to some parties before it lands, and an attacker who sees a large order can buy in front of it and sell after, keeping the difference up to your slippage tolerance. The attack is only worth running when your order is large relative to the pool, which is why position size is the cheapest protection there is."],
+      ["What slippage should I set on a memecoin?", "Set it from the pool's depth, not from a fear of failure. Estimate the impact of your size against the quote side of the pool, add a small margin, and use that as the limit. On a pool with a few hundred thousand dollars of liquidity a 1–3% limit is common for a small trade; if your own trade needs 10%, the pool is too thin for that size and the right answer is a smaller trade."],
+      ["Does a Jito bundle guarantee my transaction lands?", "No. Bundles compete in an auction each slot and only the winners are executed, so a bundle can miss entirely and cost you nothing. What the bundle guarantees, when it does land, is atomicity: its transactions run in order with nothing inserted between them, which is what removes a sandwich from inside your trade. A failed bundle is a non-event on chain, not a reverted transaction with a fee."]
+    ],
+    seeAlso: ["calculate-amm-slippage-before-selling", "solana-sniper-bot-detection", "how-to-spot-solana-bundler"]
+  },
+
+  /* ---------------- 09 — LP burn vs lock ---------------- */
+  {
+    slug: "solana-lp-burn-vs-lock-check",
+    key: "LP burn vs lock",
+    short: ["LP burned or locked", "The difference, and how to verify it on chain"],
+    title: "LP Burned or Locked? How to Check Solana Liquidity",
+    desc: "How to verify a Solana pool's LP on chain — burned supply versus a lock with an expiry, the mint authorities a badge never shows, and what neither check can prove.",
+    keywords: "solana lp burned, solana lp locked, check lp lock solana, lp burn address solana, raydium lp lock check, solana liquidity check rug",
+    eyebrow: "Guide 09 · Liquidity checks",
+    h1: "LP burned or locked? How to check a Solana pool",
+    lede: "Every rug report says one of two things about liquidity: the LP was burned, or the LP is locked. They are not the same promise, and neither one is a guarantee about the token. This guide is the difference in plain terms, the five-minute on-chain check that does not depend on a badge, and the specific traps that survive both words.",
+    badges: ["4 checks", "176 tools · $0", "Free public data", "No wallet"],
+    quick: {
+      head: "If you only check one thing, check who can still mint LP",
+      lines: [
+        "<b>LP tokens</b> are the shares of a pool. Whoever holds them can withdraw the pool's liquidity, in proportion to their share.",
+        "<b>Burned</b> means the shares were sent to an address nobody controls. That is permanent and verifiable by reading supply.",
+        "<b>Locked</b> means the shares are held by a program that releases them at a date. It is a contract with an expiry, not a burn.",
+        "<b>The trap</b> is a live LP mint authority: burned supply plus a wallet that can mint new LP is a pool that can still be drained."
+      ]
+    },
+    sections: [
+      {
+        h2: "LP tokens in one paragraph",
+        blocks: [
+          { p: "An automated market maker pool is a pot of two assets that anyone can trade against. Ownership of that pot is represented by a token: the LP mint. If you deposited 10% of the pot's value, you hold 10% of the LP supply, and you can redeem it for 10% of the pool at any time." },
+          { p: "So the LP mint is the key to the pool. Whoever holds a large share of it can remove that share of the liquidity, which is exactly what a liquidity pull is. The entire vocabulary of burned and locked is about answering one question: who holds the key, and can they use it?" },
+          { p: "Neither answer protects the token itself. Liquidity is one attack; the mint's freeze authority, an insider overhang and a Token-2022 transfer hook are others, and they are on different pages of the report." }
+        ]
+      },
+      {
+        h2: "Burned: irreversible and easy to verify",
+        blocks: [
+          { p: "Burning LP means sending the LP tokens to an address whose private key does not exist, so the tokens can never move again. On Solana the canonical destination is the incinerator address, 1nc1nerator11111111111111111111111111111111, and several launchpads burn there as part of migration." },
+          { p: "Verifying a burn is arithmetic, not trust. Read the LP mint's total supply, read the balance held by the incinerator, and compare. If 100% of the supply sits at the burn address, the pool cannot be withdrawn by anyone. If 87% sits there, then 13% is somewhere else and that somewhere is what matters." },
+          { ul: [
+            "<b>Burned by design</b> — the launchpad does it at migration. Best case, and easy to see: the LP supply was minted and burned in the same flow.",
+            "<b>Burned by the team later</b> — a manual burn, sometimes a year after launch. Fine, but check what happened before the burn.",
+            "<b>Partially burned</b> — a share burned and a share held. The held share is the real answer, and it is often the team's own position."
+          ] },
+          { p: "A burn is the strongest statement a team can make about liquidity because it removes their own ability to act. It is also the easiest to misrepresent, because a burn of a second, tiny pool proves nothing about the pool people actually trade in." }
+        ]
+      },
+      {
+        h2: "Locked: a promise with an expiry date",
+        blocks: [
+          { p: "Locking means sending the LP tokens to a program that holds them and releases them on a schedule. It is a real constraint while it lasts, and it is only as good as three things: the unlock date, whether the lock can be cancelled early, and who controls the program." },
+          { p: "Solana has several lock venues and they are not equivalent. Some are immutable programs with a fixed release date; some are admin-controlled vaults where the same team can retrieve the tokens; some are a wallet with a public promise and no program at all. A badge that says LP LOCKED does not distinguish between them." },
+          { table: {
+            head: ["What the report says", "What to check", "Risk left"],
+            rows: [
+              ["LP burned 100%", "LP supply equals the incinerator balance", "Only mint authority and the token's own authorities"],
+              ["LP locked, date shown", "Program address, unlock timestamp, whether an admin can release early", "Early release; the date itself"],
+              ["LP locked, no date shown", "What the lock program is and who owns it", "Unknown — treat as unlocked"],
+              ["LP held by a wallet", "That wallet's history and its relation to the deployer", "Full pull available at any moment"]
+            ]
+          } },
+          { note: "A lock that expires in three days is a scheduled risk, not a safety feature. If the unlock is inside your holding period, plan for it the way you would plan for a token unlock: know the date, and know the depth the pool will have left." }
+        ]
+      },
+      {
+        h2: "The on-chain check, step by step",
+        blocks: [
+          { p: "This is doable with a block explorer and no tools, in about five minutes. AutoCat shows the same numbers with a badge already interpreted, which is convenient but not a substitute for the reading." },
+          { ol: [
+            "<b>Find the pool that actually trades.</b> Not the token page's first pool — the one with the volume. A token can have three pools and a burn in the smallest.",
+            "<b>Open the pool account and find its LP mint.</b> On an AMM the LP mint is a field of the pool state; the explorer labels it as the LP token.",
+            "<b>Read the LP mint's supply.</b> Then read the balance held by the incinerator, and the balance held by any lock program or wallet.",
+            "<b>Read the LP mint's authorities.</b> If the mint authority is still set, new LP can be minted and the pool can be drained regardless of what was burned.",
+            "<b>Check the pool's share of the token's liquidity.</b> A burned LP in a pool holding 4% of the token's liquidity is a technicality; the other 96% is somewhere else."
+          ] },
+          { fine: "Explorer tip: the LP mint's supply and the incinerator's balance should match to the lamport. A badge rounds to a percentage and can hide a 2% remainder in a wallet, which on a $200,000 pool is $4,000 of exit liquidity that is not locked." }
+        ]
+      },
+      {
+        h2: "The traps a badge will not show you",
+        blocks: [
+          { p: "These are the cases where a page says burned or locked and the pool can still be pulled, or the label means less than it appears to." },
+          { ul: [
+            "<b>A live LP mint authority.</b> Burned supply proves the current LP cannot move. A mint authority means new LP can be created and sold into the pool, or the pool's accounting can be manipulated. Both authorities should be revoked.",
+            "<b>A freeze authority on the LP mint.</b> It cannot un-burn tokens, but it can freeze a locker's LP, turning a lock into a permanent lock — or freeze a holder's share of a vault. It is a control surface that a well-run launch removes.",
+            "<b>Concentrated liquidity.</b> On a CLMM pool, liquidity is a set of positions, often held as NFTs inside a range. A burn figure computed from an LP mint can be meaningless there, because the positions are not one fungible token.",
+            "<b>Multiple pools.</b> Burning the LP of the pool with $8,000 in it says nothing about the pool with $800,000. Check the pool with the volume.",
+            "<b>A lock that the locker can cancel.</b> Read the lock program, not the badge. If an admin key can release the tokens, it is an escrow with a promise."
+          ] },
+          { p: "AutoCat's RugCheck panel shows LP status next to the mint authorities for exactly this reason: the two facts only mean something together. A burned LP with a revoked mint is a different object from a burned LP with a live mint." }
+        ]
+      },
+      {
+        h2: "What an LP check proves and what it does not",
+        blocks: [
+          { p: "It proves one narrow, useful thing: whether the liquidity you are trading against can be removed by someone. That removes a specific rug mechanism, and it is worth checking every time, because it is cheap." },
+          { p: "It does not prove the token is safe. With the pool locked forever, the top holder can still sell 30% of the supply into it, the mint can still be inflated if the mint authority is live, the token can still be frozen if the freeze authority is live, and the price can still go to zero because nobody wants it." },
+          { p: "And it does not prove intent. Plenty of honest launches never lock LP because they want to add and remove liquidity as the market grows; plenty of dishonest ones lock it and rug through the mint instead. The check tells you which tool the team kept, and you can judge from that." },
+          { warn: "A pool with burned LP and a live mint authority is not a safe pool. It is a pool that has been made to look safe. Read both authorities, every time." }
+        ]
+      }
+    ],
+    howto: {
+      name: "How to verify a Solana pool's LP in five minutes",
+      description: "Find the pool with the volume, read the LP supply, its holders and its authorities, and decide what the label actually means.",
+      totalTime: "PT5M",
+      steps: [
+        { name: "Pick the pool that trades", text: "Use the pool with the volume, not the first one listed. Note its address and its liquidity in dollars." },
+        { name: "Read the LP mint's total supply", text: "Open the pool account, find the LP mint, and note the total supply to the lamport rather than a percentage." },
+        { name: "See where the supply sits", text: "Check the incinerator balance, any lock program balance and any wallet balance. The three should add to the supply." },
+        { name: "Read the LP mint's authorities", text: "Mint authority and freeze authority. A live mint authority means new LP can be created, whatever was burned." },
+        { name: "Check the lock's terms if it is locked", text: "Read the unlock timestamp and whether an admin can release early. A date inside your holding period is a scheduled risk." },
+        { name: "Check the pool's share of liquidity", text: "Confirm this pool holds most of the token's liquidity. A burned LP in a side pool is a technicality." }
+      ]
+    },
+    toolsHead: "Read the pool, not the badge",
+    toolsIntro: "AutoCat prints the LP status and the mint authorities together, then prices the exit against the depth that is actually there.",
+    tools: [
+      ["RugCheck flags", "LP burned or locked, mint and freeze authority, and holder concentration on one panel.", "/#scanPanel"],
+      ["Depth ladder", "How much the pool can absorb at each 1% of price movement.", "/#whale-cluster"],
+      ["Sell-impact simulator", "What your exit would get against the liquidity that exists now.", "/#whale-cluster"],
+      ["Token-2022 authority check", "Transfer fee, permanent delegate and freeze extensions that survive a burned LP.", "/guides/token-2022-freeze-authority-risks.html"]
+    ],
+    faq: [
+      ["Is a locked LP as good as a burned LP?", "Usually not, and always less certain. Burned means the tokens are gone and the pool cannot be withdrawn by anyone. Locked means someone else holds them under a program's rules, so the strength of the guarantee depends on the program: who can release it, whether the release can be brought forward, and what happens if the program is upgraded. A lock with an immutable end date from an audited program is close to a burn; a wallet with a public promise is not."],
+      ["Where do I find the LP mint for a Solana pool?", "Open the pool's account on a block explorer. An AMM pool's state includes its LP mint address, and the explorer labels the LP token on the pool page. From there you can read the mint's total supply, the token accounts holding it and the mint's authorities. If you cannot find an LP mint at all, the pool may be a concentrated-liquidity pool holding positions as NFTs, which needs a different check."],
+      ["Can a team rug a token with burned LP?", "Yes, through the mint rather than the pool. If the mint authority is live they can create supply and sell it into the burned-LP pool; if the freeze authority is live on a Token-2022 token they can freeze holders; if one wallet holds 25% of supply it can sell that into the pool whenever it wants. Burning LP removes one of several ways to take the liquidity, and it is the cheapest one to check, not the only one that matters."],
+      ["What percentage of LP is safe to consider locked?", "Read the number rather than rounding it. If 97% of the LP supply is at the incinerator and 3% is in a wallet, then 3% of the pool can be withdrawn at any time, which on a $200,000 pool is $6,000 of exit liquidity that is not locked. A pool is only fully locked or fully burned at 100%; anything less is a partial guarantee, and the remainder should be traced to a wallet you can identify."]
+    ],
+    seeAlso: ["token-2022-freeze-authority-risks", "pumpfun-graduation-migration-guide", "calculate-amm-slippage-before-selling"]
+  },
+
+  /* ---------------- 10 — sybil clusters ---------------- */
+  {
+    slug: "check-solana-wallet-sybil-cluster",
+    key: "Sybil clusters",
+    short: ["Find a sybil cluster", "One operator behind many wallets, traced for free"],
+    title: "Solana Sybil Clusters: One Wallet, Many Bags, Traced",
+    desc: "How to find a Solana sybil cluster behind a token — shared funding trees, identical gas behaviour, wash trading between siblings and the timing that gives them away.",
+    keywords: "solana sybil cluster, solana wash trading check, solana wallet cluster, solana fake volume, solana multiple wallets one person, solana wallet funding trace",
+    eyebrow: "Guide 10 · Wallet forensics",
+    h1: "How to find a Solana sybil cluster",
+    lede: "A sybil cluster is one person wearing many wallets. It is how a launch fakes a holder base, how a trader fakes volume, and how a team holds a supply it says it does not hold. The give-away is never one wallet — it is the pattern between them. This guide is the four patterns that survive casual camouflage, and how much weight each one deserves.",
+    badges: ["4 signals", "176 tools · $0", "Free public data", "No wallet"],
+    quick: {
+      head: "If you only check one thing, check who funded the first fee",
+      lines: [
+        "<b>A sybil cluster</b> is many wallets controlled by one operator, used to look like many independent participants.",
+        "<b>Funding is the weakest link.</b> Every wallet needs SOL for rent and fees, and the SOL has to come from somewhere.",
+        "<b>Wash trading</b> between siblings inflates volume and maker counts, which is why volume alone is a bad signal of interest.",
+        "<b>What it changes</b>: the real float is smaller than the holder list says, and the number of sellers who can exit at once is one."
+      ]
+    },
+    sections: [
+      {
+        h2: "What a sybil cluster is on Solana",
+        blocks: [
+          { p: "Sybil means many identities, one actor. On Solana an identity is a keypair, and keypairs are free: a script can create a hundred wallets in a second. What is not free is funding them, because each one needs SOL for the token account rent and for transaction fees." },
+          { p: "That cost is what makes the cluster findable. Creating wallets is trivial; making them look independent is expensive and tedious, and most operators do not bother beyond the first layer of obfuscation." },
+          { p: "Clusters are used for four things, and the seriousness differs:" },
+          { ul: [
+            "<b>Fake holder distribution</b> — the same supply split across forty wallets so no single holder looks large. This is the one that changes your risk.",
+            "<b>Wash trading</b> — siblings trading with each other to print volume and maker counts, so the token looks alive.",
+            "<b>Airdrop and points farming</b> — many wallets farming a campaign. Mostly a cost to the project, not to you.",
+            "<b>Raid parties and social coordination</b> — many accounts, mainly off chain. Little to do with the token's on-chain risk."
+          ] },
+          { note: "The useful question is not “is there a cluster?” — on a memecoin there usually is one somewhere. It is “does the cluster own the supply I am buying into?”" }
+        ]
+      },
+      {
+        h2: "Signal 1 — the funding tree",
+        blocks: [
+          { p: "Every Solana wallet's first transaction has a fee payer, and that wallet needed SOL before it could do anything. Follow the first incoming transfer and you find the parent. Follow the parent and you find the operator, or the exchange withdrawal that funded it." },
+          { p: "A cluster looks like a tree: one root wallet, ten children funded in a batch minutes apart, and often a second layer of grandchildren created later to buy the token. The children rarely trade the same token from the same day; the grandchildren often do." },
+          { table: {
+            head: ["Funding shape", "What it suggests", "How much it matters"],
+            rows: [
+              ["Ten wallets funded from one address within an hour", "One operator, deliberate setup", "High"],
+              ["Wallets funded from one exchange withdrawal address", "Could be one person or one exchange's hot wallet", "Low — check the amount and timing"],
+              ["Each wallet funded from a different source, days apart", "Either organic or a careful operator", "Unknown — look at behaviour"],
+              ["Wallets funded by each other in a chain", "Layering to hide a common origin", "High"],
+              ["Rent paid by a third-party program", "A launch tool or airdrop service", "Medium — the tool is the operator"]
+            ]
+          } },
+          { fine: "Exchange hot wallets fund thousands of unrelated users, so one shared exchange funder proves nothing. What to look at instead is the amount: forty wallets each receiving exactly the same round number within the same minute is not a crowd withdrawing from an exchange." }
+        ]
+      },
+      {
+        h2: "Signal 2 — identical gas behaviour",
+        blocks: [
+          { p: "Humans and independent bots differ in how they pay. A cluster usually shares one configuration: the same priority fee in micro-lamports, the same compute unit limit, the same tip, the same slippage, the same swap route. Read the fee lines on a dozen of the suspected wallets' transactions and compare them." },
+          { p: "This is strong evidence because it is invisible to the operator: nobody thinks about their compute unit limit as a fingerprint, and changing it per wallet is tedious. Wallets that all pay 12,000 micro-lamports per unit with a 200,000 unit limit and a 0.5% slippage are running the same script with the same settings." },
+          { ul: [
+            "<b>Identical priority fees</b> across wallets at different times, especially odd numbers that no wallet UI would pick.",
+            "<b>Identical Jito tips</b>, down to the lamport, which also suggests the same bundle infrastructure.",
+            "<b>Identical slippage</b> — a cluster set to 1% will fail and retry together on the same candle.",
+            "<b>Identical failed transactions</b> — the same reverted swaps at the same moment is a script hitting a limit, not a coincidence."
+          ] },
+          { p: "AutoCat's bundle X-ray prints the fee and slot for each early wallet side by side, which makes this comparison a matter of reading one column instead of opening thirty transactions." }
+        ]
+      },
+      {
+        h2: "Signal 3 — trading with yourself",
+        blocks: [
+          { p: "Wash trading on Solana is straightforward: wallet A buys, wallet B sells, the pool takes a fee each way, and the volume counter goes up. The token's price barely moves because the same size goes both ways, and the maker count rises because each wallet looks like an independent trader." },
+          { p: "The tell is in the flows. Siblings tend to trade in matched sizes minutes apart, buy and sell the same amount repeatedly, and never hold a position for long. If a token's volume is large but the net position of the top wallets never changes, the volume is being manufactured." },
+          { ol: [
+            "<b>Compare volume with unique traders.</b> A million dollars of volume from forty wallets is a loop; from four thousand wallets it is a market.",
+            "<b>Look at the buys and sells ratio per wallet.</b> A wallet with 40 buys and 40 sells of near-identical size is a wash trader, not a trader.",
+            "<b>Check whether the same wallets appear on both sides of a trade.</b> On an AMM you cannot trade with a specific counterparty, but you can trade with a pool immediately after a sibling, which has the same effect on the chart."
+          ] },
+          { note: "Wash trading is not always sinister. Volume bots are sold openly as marketing, and a launch team using them is telling you the demand is manufactured. That is worth knowing before you read the volume chart as interest." }
+        ]
+      },
+      {
+        h2: "Signal 4 — timing fingerprints",
+        blocks: [
+          { p: "Wallets controlled by one script act at the same instant, because the script sends all the transactions together. In a transaction list sorted by slot, a cluster's trades sit in the same two or three slots, often with sequential signatures." },
+          { p: "The timestamps are the second layer: a human buying in five wallets does it over minutes, on a phone, at different prices. A script does it in one slot, at one price. When forty wallets all bought inside 1.2 seconds, you are looking at one decision." },
+          { ul: [
+            "<b>Same-slot clusters</b> — many wallets, one or two slots. One operator, with very few exceptions.",
+            "<b>Regular intervals</b> — trades every 30 seconds for an hour is a scheduler, not a person.",
+            "<b>Synchronised exits</b> — a cluster that sells together is the same hand that bought together, and it is the hand that will leave first."
+          ] },
+          { p: "This is the signal that matters most at exit time. A token whose holder list is a third cluster wallets has two thirds of real holders and one seller holding everything the cluster owns." }
+        ]
+      },
+      {
+        h2: "Reading a cluster map without over-reading it",
+        blocks: [
+          { p: "A cluster map draws lines between wallets that transfer to each other, share a funder, or trade in the same slots. It is the fastest way to see a ring, and the easiest way to see rings that are not there." },
+          { p: "Three things inflate a cluster map: exchange and bridge wallets (which connect thousands of strangers), the deployer paying rent for many users' token accounts, and a popular launch tool that funds every buyer's first transaction. All three create lines that mean “shared infrastructure”, not “shared owner”." },
+          { p: "The discipline is to ask what a line proves. A direct SOL transfer from wallet A to wallet B proves A controlled funds that reached B. A shared funder that is an exchange proves nothing. A same-slot trade proves coordination at that moment, not ownership." },
+          { p: "Layered evidence is what you act on: shared funder plus identical fees plus same-slot buys plus matched wash trades is one operator. Any one of those alone is a hint." },
+          { warn: "Accusing a team of running sybils on the strength of a bubble map is a common and expensive mistake. Label your findings as what they are: shared funding, similar configuration, coordinated timing. Intent is not on chain." }
+        ]
+      }
+    ],
+    howto: {
+      name: "How to check a Solana token for a sybil cluster",
+      description: "Build the funding tree, compare gas settings, look for wash trades and timing, then weigh the evidence instead of the picture.",
+      totalTime: "PT6M",
+      steps: [
+        { name: "Take the top wallets and their first fee payer", text: "For each of the top holders and the earliest buyers, follow the first incoming SOL transfer back one hop." },
+        { name: "Group wallets by funder", text: "Sort them into groups that share a parent. Note the amount and timing of each funding — identical round amounts minutes apart are a batch." },
+        { name: "Compare fee settings across the group", text: "Priority fee, compute limit, tip and slippage. Identical odd numbers across wallets are a shared script." },
+        { name: "Look for wash trades", text: "For each wallet in the group, compare buys and sells. Matched sizes minutes apart with no lasting position are manufactured volume." },
+        { name: "Check the timing", text: "Sort trades by slot. Wallets acting in the same one or two slots, repeatedly, are one decision maker." },
+        { name: "Weigh the combined share", text: "Add up what the group holds together. That number, not the number of wallets, is the real concentration — and the size of the exit that can arrive at once." }
+      ]
+    },
+    toolsHead: "Trace the cluster on free data",
+    toolsIntro: "Four views that put the links, the fees and the sizes in one place so a ring is a reading, not a guess.",
+    tools: [
+      ["Cluster map", "Draws the top wallets as a graph of transfers, shared funders and same-slot trades.", "/#whale-cluster"],
+      ["Funding trace", "Walks each wallet's first fee payer back to its source, one hop at a time.", "/#scanPanel"],
+      ["Bundle X-ray", "Groups the first buyers by funder and slot and prints the group's remaining share.", "/#bubblePanel"],
+      ["Sell-impact simulator", "Prices the group's combined holding as a single exit against the pool.", "/#whale-cluster"]
+    ],
+    faq: [
+      ["What is a sybil cluster in crypto?", "A group of wallets controlled by one person or team, created to look like independent participants. On Solana, where wallets are free to create, the only real cost is funding each one with SOL for rent and fees. Clusters are used to fake holder distribution, manufacture trading volume, farm airdrops or hold supply without any single wallet appearing large."],
+      ["How can I tell if a token's volume is wash trading?", "Compare volume with the number of unique traders, then read the individual wallets. A million dollars of volume from forty wallets that buy and sell matched sizes in short intervals is a loop, not a market. Real volume comes from many wallets with varied sizes and holding periods. On an AMM you cannot trade with a chosen counterparty, but trading immediately after a sibling wallet has the same effect on the chart."],
+      ["Can two wallets share a funder and not be the same person?", "Yes, and this is the most common false positive. Exchange hot wallets, bridges and launch tools fund thousands of unrelated users, so a shared funder on its own proves nothing. What narrows it is the shape of the funding: identical round amounts sent to many wallets within the same minute, funded wallets that only ever trade the same token, and identical fee settings across all of them."],
+      ["Does a cluster mean the token is a scam?", "No. Teams legitimately create wallets to hold treasury, provide liquidity or distribute tokens, and many launch tools fund buyers' first transactions. What a cluster changes is the real float: if a group of wallets that acts as one holds 30% of supply, the token has one large seller rather than thirty small ones, and the exit you can get is priced against that. That is a sizing decision, not a verdict."]
+    ],
+    seeAlso: ["how-to-spot-solana-bundler", "solana-sniper-bot-detection", "solana-lp-burn-vs-lock-check"]
+  },
 ];
 
 module.exports = { GUIDES, TODAY, LAST_CHECKED: "8 December 2026" };

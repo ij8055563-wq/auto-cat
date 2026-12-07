@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jito Bundles and MEV: Protecting a Solana Trade | AutoCat</title>
+<meta name="description" content="How sandwiching works on Solana, what a priority fee buys versus a Jito tip, how to route a trade through a bundle, and the slippage setting that gives you away.">
+<meta name="keywords" content="solana mev protection, jito bundle, jito tip, solana sandwich attack, solana priority fee, solana mev sandwich, jito mev protection">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-guides10a">
+<link rel="canonical" href="https://autocatsol.com/guides/solana-jito-mev-protection-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Jito Bundles and MEV: Protecting a Solana Trade">
+<meta property="og:description" content="How sandwiching works on Solana, what a priority fee buys versus a Jito tip, how to route a trade through a bundle, and the slippage setting that gives you away.">
+<meta property="og:url" content="https://autocatsol.com/guides/solana-jito-mev-protection-guide.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Jito Bundles and MEV: Protecting a Solana Trade">
+<meta name="twitter:description" content="How sandwiching works on Solana, what a priority fee buys versus a Jito tip, how to route a trade through a bundle, and the slippage setting that gives you away.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#webpage",
+      "url": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html",
+      "name": "Jito Bundles and MEV: Protecting a Solana Trade",
+      "description": "How sandwiching works on Solana, what a priority fee buys versus a Jito tip, how to route a trade through a bundle, and the slippage setting that gives you away.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "MEV protection on Solana",
+        "description": "Jito bundles and MEV: protecting a Solana trade"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Jito bundles and MEV: protecting a Solana trade",
+          "item": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#howto",
+      "name": "How to protect a Solana swap from a sandwich",
+      "description": "Price the impact, set the slippage from the pool's depth, and use a bundle only when the size makes a sandwich worth running.",
+      "totalTime": "PT4M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Measure the pool's depth",
+          "text": "Read the deepest pool's liquidity in dollars and halve it for the quote side, which is what your sell trades against.",
+          "url": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Price your own impact",
+          "text": "Impact ≈ size ÷ (size + liquidity ÷ 2). If the result is above your rule, the trade is too big for this pool.",
+          "url": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Set slippage from that number",
+          "text": "Use the impact plus a small margin, and treat a failure at that limit as information about the pool rather than a reason to widen it.",
+          "url": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Check the mint before routing",
+          "text": "Freeze and mint authority, Token-2022 extensions and LP status. Protection from MEV is worthless on a token that can be frozen.",
+          "url": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Route through a bundle when size justifies it",
+          "text": "Use a Jito bundle with an explicit tip for trades that are large relative to the pool, and skip it for small ones where the tip exceeds the risk.",
+          "url": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#step-5"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Compare the fill with the quote",
+          "text": "Record the difference, including fees and tips, as the real execution cost. It is the number you can actually improve.",
+          "url": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#step-6"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is a priority fee the same as a Jito tip?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A priority fee is part of the Solana fee, priced per compute unit, and it buys your transaction a better place in the leader's processing queue. A Jito tip is a separate SOL transfer to a Jito tip account inside a bundle, and it buys inclusion in an atomically executed, ordered group of transactions. A tip can land your trade without a large priority fee, and a large priority fee can land a trade with no bundle at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can my Solana swap really be sandwiched?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, though not the way Ethereum's public mempool makes it easy. A swap is visible to some parties before it lands, and an attacker who sees a large order can buy in front of it and sell after, keeping the difference up to your slippage tolerance. The attack is only worth running when your order is large relative to the pool, which is why position size is the cheapest protection there is."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What slippage should I set on a memecoin?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Set it from the pool's depth, not from a fear of failure. Estimate the impact of your size against the quote side of the pool, add a small margin, and use that as the limit. On a pool with a few hundred thousand dollars of liquidity a 1–3% limit is common for a small trade; if your own trade needs 10%, the pool is too thin for that size and the right answer is a smaller trade."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a Jito bundle guarantee my transaction lands?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Bundles compete in an auction each slot and only the winners are executed, so a bundle can miss entirely and cost you nothing. What the bundle guarantees, when it does land, is atomicity: its transactions run in order with nothing inserted between them, which is what removes a sandwich from inside your trade. A failed bundle is a non-event on chain, not a reverted transaction with a fee."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/solana-jito-mev-protection-guide.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "24 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="page">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Jito bundles and MEV: protecting a Solana trade</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 08 · Execution safety</p>
+      <h1>Jito bundles and MEV: protecting a Solana trade</h1>
+      <p class="lg-meta">Published 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Solana has no public mempool in the Ethereum sense, and people repeat that as if it means there is no MEV. There is: transactions are forwarded to leaders and to block engines before they land, and the same information that makes a trade fast makes it visible to someone who can profit from being in front of it. This guide is what actually protects a trade, what only looks like protection, and which setting hands your exit to a stranger.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">3 mechanisms</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only change one thing, change how you set slippage</h2>
+      <ul>
+        <li><b>A sandwich</b> is a buy in front of your order and a sell behind it. The attacker's profit is bounded by your slippage tolerance: they can push the price up to exactly your limit.</li>
+        <li><b>A priority fee</b> buys compute priority in the leader's queue. It does not hide your transaction from anyone.</li>
+        <li><b>A Jito tip</b> buys inclusion in an atomic bundle executed by a block engine, which is private until it lands and cannot be partially front-run inside the bundle.</li>
+        <li><b>The dangerous habit</b> is setting slippage to 10–20% because a swap failed once. That number is not a fix; it is the size of the door.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a sandwich looks like on Solana</h2>
+      <p>A sandwich needs three things: a victim order large enough to move the price, an attacker who knows about it before it lands, and a victim who will accept the worse price. Remove any one and the attack is not worth running.</p>
+      <p>On Solana the middle condition is the interesting one. A swap is signed by your wallet and sent to an RPC, which forwards it to the current leader and, commonly, to a block engine. Anyone who sees it while it is still pending can submit a buy with a higher priority fee or a bigger tip, land before you, and sell immediately after your trade has pushed the price up.</p>
+      <p>You will not see the attack in your wallet history as an attack. You will see a fill at a worse average price than the quote you were shown, a token balance smaller than expected, and, if your slippage was tight, a failed transaction that cost a fee and did nothing else.</p>
+      <div class="note"><p>Small trades are not worth sandwiching. The economics only work when your order is large relative to the pool: a few thousand dollars into a thin memecoin pool is a target, a hundred dollars is not. The defence that costs nothing is size.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Priority fee, Jito tip, and what each one actually buys</h2>
+      <p>These two numbers are conflated constantly, and they do different jobs.</p>
+      <table>
+        <thead><tr><th>Mechanism</th><th>What it buys</th><th>What it does not do</th></tr></thead>
+        <tbody>
+          <tr><td>Priority fee (compute unit price)</td><td>Position in the leader's processing queue relative to other transactions with lower fees</td><td>Hide your transaction, or keep it out of a searcher's view</td></tr>
+          <tr><td>Jito tip</td><td>Inclusion in a bundle that a block engine executes atomically, in order, at the top of a block</td><td>Guarantee inclusion; bundles that lose the auction do not land</td></tr>
+          <tr><td>Higher slippage</td><td>Your swap fills even when the price moved</td><td>Protect you from the reason the price moved</td></tr>
+          <tr><td>Private RPC or protected route</td><td>Fewer eyes on the pending transaction</td><td>Stop an attacker who is watching the pool itself</td></tr>
+        </tbody>
+      </table>
+      <p>A priority fee is priced per compute unit: compute units multiplied by micro-lamports per unit, and you set a cap on both. Paying a large priority fee makes your transaction land sooner in a busy slot, which is exactly what a sniper wants and almost never what a seller needs.</p>
+      <p>A Jito tip is a transfer to one of Jito's tip accounts inside the bundle. It is not a network fee: it goes to the block engine's validator and searcher ecosystem as payment for ordering. Bundles are limited to a handful of transactions, execute in order, and revert as a unit if any part fails.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How a bundle protects a trade</h2>
+      <p>The protection is atomicity and ordering, not secrecy in a vault. When your swap is in a bundle, the block engine executes the bundle's transactions in sequence with nothing inserted between them. A searcher cannot slip a buy in front of your swap and a sell behind it, because the bundle's slots are already allocated.</p>
+      <p>What this does not stop: someone trading the same pool a slot earlier based on public information, or the pool's own price moving because of ordinary flow. And it does not stop a bad fill. If the pool has already moved before your bundle is built, the bundle will faithfully execute at the worse price — or revert, if your slippage limit refuses it.</p>
+      <ul>
+        <li><b>Use it when the trade is large relative to the pool.</b> That is the case where a sandwich has economics.</li>
+        <li><b>Keep the tip proportionate.</b> A tip is a cost like any other. On a $200 trade, a tip larger than the expected impact is pure loss.</li>
+        <li><b>Set slippage from the pool's depth</b>, not from the last failure. The impact estimate in the <a href="/guides/calculate-amm-slippage-before-selling.html">slippage guide</a> gives you the number the tolerance should cover.</li>
+      </ul>
+      <p>AutoCat does not place orders and has no wallet, so it cannot route anything for you. What it can do is price the decision: the <a href="/#scanPanel">net-ROI calculator</a> nets out entry fee, exit fee, priority fee and impact, so you can see whether the protection you are buying costs more than the exposure it removes.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The slippage setting that gives you away</h2>
+      <p>This is the part most people get wrong, and it is not subtle. Your slippage tolerance is a public promise: it says the price you are willing to accept. An attacker who can see your pending swap knows exactly how far they can push the pool before your transaction reverts, and that distance is their profit.</p>
+      <p>Setting 15% because a token once failed at 2% is the equivalent of leaving the door open because the lock was stiff. The correct response to a failed swap is smaller size, a deeper pool, or a route with better depth — not a wider door.</p>
+      <table>
+        <thead><tr><th>Slippage set</th><th>What it tells an attacker</th><th>When it is defensible</th></tr></thead>
+        <tbody>
+          <tr><td>0.5–1%</td><td>Very little room</td><td>Deep pools, small trades, calm markets</td></tr>
+          <tr><td>2–3%</td><td>Moderate room</td><td>Thin memecoin pools, sized against the impact estimate</td></tr>
+          <tr><td>5%</td><td>A comfortable sandwich</td><td>Only when the trade is small relative to the pool and you accept the cost</td></tr>
+          <tr><td>10%+</td><td>Take what you want</td><td>Never as a habit; the expected loss exceeds the fee you are avoiding</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Fee and slippage are different numbers and both are capped in the wallet. Raising the priority fee does not make a swap fill at a worse price; raising slippage does. When a swap reverts, check which limit was hit before changing either.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>A protected trade, in order</h2>
+      <p>The sequence below is written for someone trading a memecoin with a pool in the low hundreds of thousands. Adjust the numbers, keep the order.</p>
+      <ol>
+        <li><b>Estimate impact first.</b> Size ÷ (size + liquidity ÷ 2). If that is above the rule you set, reduce size before doing anything else.</li>
+        <li><b>Check the mint.</b> Freeze authority, mint authority, Token-2022 extensions. A protected execution of a token that can be frozen is still a total loss.</li>
+        <li><b>Set slippage to the impact plus a small margin.</b> Not to your hope. If the swap fails at that number, the pool moved more than your own trade explains, and that is information.</li>
+        <li><b>Route through a bundle if the size justifies it.</b> Keep the tip small and explicit; it is a cost line, not a bet.</li>
+        <li><b>Send one trade, not five.</b> Each attempt is another public statement about your order and another fee.</li>
+        <li><b>Record the fill against the quote.</b> The gap between them is what execution actually cost you, and it is the number to improve next time.</li>
+      </ol>
+      <p>The point of the routine is to convert an invisible risk into a line item. Once the cost of execution is a number, the decision about whether a trade is worth taking stops being a feeling.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What MEV protection cannot do</h2>
+      <p>It cannot make a thin pool deep. If your exit is 10% of the liquidity, the price impact is yours whether or not anyone sandwiches you, and no bundle changes that arithmetic.</p>
+      <p>It cannot protect a token whose mint can freeze your account or whose pool can be withdrawn. Those are contract and liquidity risks, and they are checked before execution, on chain, not routed around.</p>
+      <p>And it cannot make a losing trade a winner. The best it does is remove a cost that other people were quietly taking from you — which, over a hundred trades, is the difference between a strategy and a donation.</p>
+      <div class="warn"><p>Some wallets advertise MEV protection that is really just a private RPC endpoint plus a higher fee. Ask what it does with the transaction: hidden until it lands is protection, a queue position is speed, and the two are sold with the same words.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>How to protect a Solana swap from a sandwich</h2>
+      <p>Price the impact, set the slippage from the pool's depth, and use a bundle only when the size makes a sandwich worth running. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Measure the pool's depth.</b> Read the deepest pool's liquidity in dollars and halve it for the quote side, which is what your sell trades against.</li>
+        <li id="step-2"><b>Price your own impact.</b> Impact ≈ size ÷ (size + liquidity ÷ 2). If the result is above your rule, the trade is too big for this pool.</li>
+        <li id="step-3"><b>Set slippage from that number.</b> Use the impact plus a small margin, and treat a failure at that limit as information about the pool rather than a reason to widen it.</li>
+        <li id="step-4"><b>Check the mint before routing.</b> Freeze and mint authority, Token-2022 extensions and LP status. Protection from MEV is worthless on a token that can be frozen.</li>
+        <li id="step-5"><b>Route through a bundle when size justifies it.</b> Use a Jito bundle with an explicit tip for trades that are large relative to the pool, and skip it for small ones where the tip exceeds the risk.</li>
+        <li id="step-6"><b>Compare the fill with the quote.</b> Record the difference, including fees and tips, as the real execution cost. It is the number you can actually improve.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Price the execution before you send it</h2>
+      <p>None of these place a trade. They price what a trade will cost so the protection can be judged against the exposure.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#whale-cluster">Sell-impact simulator</a></b><span>Shows the average price and dollar cost of your exit against the current pool.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Net-ROI calculator</a></b><span>Adds entry fee, exit fee and priority fee to the trade so the break-even is the real one.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade gate</a></b><span>Eight checks including the mint's authorities, run before any execution decision.</span></div>
+        <div class="tool"><b><a href="/guides/calculate-amm-slippage-before-selling.html">Slippage and fees</a></b><span>The estimate that should set your tolerance, with the formula shown.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Jito, tips and MEV: questions people ask</h2>
+      <div class="qa"><b>Is a priority fee the same as a Jito tip?</b><p>No. A priority fee is part of the Solana fee, priced per compute unit, and it buys your transaction a better place in the leader's processing queue. A Jito tip is a separate SOL transfer to a Jito tip account inside a bundle, and it buys inclusion in an atomically executed, ordered group of transactions. A tip can land your trade without a large priority fee, and a large priority fee can land a trade with no bundle at all.</p></div>
+      <div class="qa"><b>Can my Solana swap really be sandwiched?</b><p>Yes, though not the way Ethereum's public mempool makes it easy. A swap is visible to some parties before it lands, and an attacker who sees a large order can buy in front of it and sell after, keeping the difference up to your slippage tolerance. The attack is only worth running when your order is large relative to the pool, which is why position size is the cheapest protection there is.</p></div>
+      <div class="qa"><b>What slippage should I set on a memecoin?</b><p>Set it from the pool's depth, not from a fear of failure. Estimate the impact of your size against the quote side of the pool, add a small margin, and use that as the limit. On a pool with a few hundred thousand dollars of liquidity a 1–3% limit is common for a small trade; if your own trade needs 10%, the pool is too thin for that size and the right answer is a smaller trade.</p></div>
+      <div class="qa"><b>Does a Jito bundle guarantee my transaction lands?</b><p>No. Bundles compete in an auction each slot and only the winners are executed, so a bundle can miss entirely and cost you nothing. What the bundle guarantees, when it does land, is atomicity: its transactions run in order with nothing inserted between them, which is what removes a sandwich from inside your trade. A failed bundle is a non-event on chain, not a reverted transaction with a fee.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All ten guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="calculate-amm-slippage-before-selling.html"><b>Calculate AMM slippage</b><span>The number to work out before you buy</span></a></li>
+          <li><a href="solana-sniper-bot-detection.html"><b>Spot sniper bots</b><span>Who was in the launch slot, and what it cost them</span></a></li>
+          <li><a href="how-to-spot-solana-bundler.html"><b>Spot a Solana bundler</b><span>Six on-chain signals, in the order they show up</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Ten long-tail reads on Solana risk and execution</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 8 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

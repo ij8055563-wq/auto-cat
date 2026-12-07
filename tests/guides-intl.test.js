@@ -1,0 +1,206 @@
+#!/usr/bin/env node
+/* =====================================================================
+   Tests for the localized guide cluster: /ko/ /ja/ /zh/ /fr/ guides.
+
+   What the brief asks of each page: natural copy in its own language, a
+   self-canonical plus an hreflang set that points at the same topic in
+   the other languages, JSON-LD (WebPage + BreadcrumbList + HowTo +
+   FAQPage + SoftwareApplication), the four-desk ⚡ referral bar, the
+   176-tool terminal CTA, a row in sitemap.xml that survives a scan
+   rebuild, and no holder count or profit promise anywhere.
+
+   What must not regress: ai.html stays byte-identical to the committed
+   file, and the English cluster keeps working (its own test covers that).
+
+   Run:  node tests/guides-intl.test.js
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const cp = require("child_process");
+
+const ROOT = path.join(__dirname, "..");
+const SITE = "https://autocatsol.com";
+const DATA = require("../tools/guides-intl.data.js");
+const { UI, GUIDES_INTL, LANGS } = DATA;
+
+let failures = 0;
+function ok(label, cond, extra) {
+  if (cond) console.log("PASS  " + label);
+  else { failures++; console.log("FAIL  " + label + (extra === undefined ? "" : " -> " + JSON.stringify(extra))); }
+}
+function count(hay, needle) { return hay.split(needle).length - 1; }
+function attr(html, re) { const m = html.match(re); return m ? m[1] : ""; }
+function textOf(html) {
+  return html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr" };
+const LANG_ATTR = { ko: "ko", ja: "ja", zh: "zh-Hans", fr: "fr" };
+const REF = [
+  ["Trojan Bot", "https://t.me/solana_trojanbot?start=r-00junjne4u5"],
+  ["GMGN.AI", "https://gmgn.ai/?ref=jE7Ondch"],
+  ["OKX Web3", "https://web3.okx.com/join/AUTOCAT"],
+  ["Bybit", "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link"]
+];
+
+/* localized text that must never appear */
+const BANNED_TEXT = [
+  [/\b\d[\d,.]{2,}\s*(holders|holder wallets|détenteurs)\b/i, "a holder count"],
+  [/\d[\d,.]{2,}\s*(명|人)\b/, "a holder count"],
+  [/\b(guaranteed (profit|returns?|gains?)|risk[- ]free profit|get rich|100x)\b/i, "a profit promise"],
+  [/(수익\s*보장|확정\s*수익|원금\s*보장)/, "a promise in Korean"],
+  [/(必ず儲か|絶対に利益|元本保証)/, "a promise in Japanese"],
+  [/(保证盈利|保证收益|稳赚|保本)/, "a promise in Chinese"],
+  [/(profit garanti|rendement garanti|gains garantis)/i, "a promise in French"]
+];
+
+const titles = {}, descs = {};
+
+GUIDES_INTL.forEach(g => {
+  const rel = g.lang + "/guides/" + g.slug + ".html";
+  const file = path.join(ROOT, g.lang, "guides", g.slug + ".html");
+  ok(rel + " exists", fs.existsSync(file), file);
+  if (!fs.existsSync(file)) return;
+  const html = fs.readFileSync(file, "utf8");
+  const head = html.slice(0, html.indexOf("</head>") + 7);
+  const body = textOf(html);
+  const url = SITE + "/" + rel;
+  const ui = UI[g.lang];
+
+  /* ---------- language and head ---------- */
+  ok(rel + " declares its language", head.indexOf('<html lang="' + LANG_ATTR[g.lang] + '">') !== -1);
+  ok(rel + " canonical is its own URL", head.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
+  ok(rel + " og:url matches the canonical", head.indexOf('property="og:url" content="' + url + '">') !== -1);
+  ok(rel + " og:locale is local", head.indexOf('property="og:locale" content="' + ui.locale + '">') !== -1);
+  ok(rel + " has a unique title", !titles[g.title], g.title);
+  titles[g.title] = rel;
+  ok(rel + " has a unique description", !descs[g.desc], g.desc);
+  descs[g.desc] = rel;
+  ok(rel + " title is a sane length", g.title.length >= 15 && g.title.length <= 80, g.title.length);
+  ok(rel + " description is a sane length", g.desc.length >= 40 && g.desc.length <= 220, g.desc.length);
+  ok(rel + " robots allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
+  ok(rel + " loads the shared guide stylesheets", head.indexOf('href="../../legal.css"') !== -1 &&
+    head.indexOf('href="../../scan/scan.css"') !== -1 && head.indexOf('href="../../compare/compare.css"') !== -1 &&
+    head.indexOf('href="../../guides/guides.css"') !== -1);
+  ok(rel + " carries the AdSense site code", head.indexOf("ca-pub-5516996710274122") !== -1);
+  ok(rel + " carries the Google tag", head.indexOf("AW-1861737372") !== -1);
+  ok(rel + " is static (no scan.js)", html.indexOf("scan.js") === -1);
+
+  /* ---------- hreflang ---------- */
+  LANGS.forEach(l => {
+    ok(rel + " declares hreflang " + HREFLANG[l],
+      head.indexOf('<link rel="alternate" hreflang="' + HREFLANG[l] + '" href="' + SITE + "/" + l + "/guides/" + g.slug + '.html">') !== -1);
+  });
+  ok(rel + " declares x-default to the English hub",
+    head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + '/guides/">') !== -1);
+  ok(rel + " shows the four-language switcher", LANGS.every(l =>
+    html.indexOf('href="' + SITE + "/" + l + "/guides/" + g.slug + '.html"') !== -1));
+
+  /* ---------- JSON-LD ---------- */
+  const ld = attr(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  let graph = null;
+  try { graph = JSON.parse(ld)["@graph"]; } catch (e) { ok(rel + " JSON-LD parses", false, e.message); }
+  if (graph) {
+    ok(rel + " JSON-LD parses", Array.isArray(graph) && graph.length >= 6, graph && graph.length);
+    const types = graph.map(n => n["@type"]);
+    ["WebPage", "BreadcrumbList", "HowTo", "FAQPage", "SoftwareApplication", "Organization"].forEach(t => {
+      ok(rel + " JSON-LD has a " + t, types.indexOf(t) !== -1, types);
+    });
+    const page = graph.filter(n => n["@type"] === "WebPage")[0];
+    ok(rel + " WebPage points at the canonical", page && page.url === url, page && page.url);
+    ok(rel + " WebPage declares inLanguage", page && page.inLanguage === LANG_ATTR[g.lang], page && page.inLanguage);
+    ok(rel + " WebPage declares the alternate language versions", page && Array.isArray(page.significantLink) && page.significantLink.length === 3);
+    const howto = graph.filter(n => n["@type"] === "HowTo")[0];
+    ok(rel + " HowTo has at least five steps", howto && howto.step && howto.step.length >= 5, howto && howto.step && howto.step.length);
+    ok(rel + " HowTo steps are numbered and anchored", howto && howto.step.every((s, i) =>
+      s.position === i + 1 && s.url === url + "#step-" + (i + 1) && s.text.length > 30));
+    ok(rel + " HowTo declares the language", howto && howto.inLanguage === LANG_ATTR[g.lang]);
+    const faq = graph.filter(n => n["@type"] === "FAQPage")[0];
+    ok(rel + " FAQPage carries four questions", faq && faq.mainEntity.length === 4, faq && faq.mainEntity.length);
+    ok(rel + " every FAQ answer is substantial", faq && faq.mainEntity.every(q => q.acceptedAnswer.text.length > 60));
+    const app = graph.filter(n => n["@type"] === "SoftwareApplication")[0];
+    ok(rel + " SoftwareApplication is free", app && app.offers && app.offers.price === "0");
+    ok(rel + " SoftwareApplication names the 176 tools", app && /176/.test(app.name), app && app.name);
+    ok(rel + " SoftwareApplication points at the terminal", app && app.url === SITE + "/");
+  }
+
+  /* ---------- the brief's hard requirements ---------- */
+  REF.forEach(r => {
+    ok(rel + " carries " + r[0] + " twice (card + footer chip)", count(html, 'href="' + r[1] + '"') === 2,
+      count(html, 'href="' + r[1] + '"'));
+    ok(rel + " opens " + r[0] + " safely", html.indexOf('href="' + r[1] + '" target="_blank" rel="noopener noreferrer"') !== -1);
+  });
+  ok(rel + " has the 176-tool terminal CTA", html.indexOf('class="btn primary" href="' + SITE + '/"') !== -1 && body.indexOf("176") !== -1);
+  ok(rel + " has one ft card and one footer row",
+    count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
+
+  /* ---------- copy that must not appear ---------- */
+  BANNED_TEXT.forEach(b => ok(rel + " has no " + b[1], !b[0].test(body)));
+  ok(rel + " carries a localized not-financial-advice box", html.indexOf('class="disclaimer-box"') !== -1);
+
+  /* ---------- crawlable body ---------- */
+  ok(rel + " page has a substantial body", body.length > 2200, body.length);
+  ok(rel + " renders its FAQ on the page", count(html, 'class="qa"') === 4, count(html, 'class="qa"'));
+  ok(rel + " renders the HowTo as a numbered step list", count(html, '<li id="step-') === g.howto.steps.length);
+  ok(rel + " links the other guide in its language", GUIDES_INTL.filter(x => x.lang === g.lang && x.slug !== g.slug)
+    .every(x => html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '.html"') !== -1));
+  ok(rel + " reaches the English hub", html.indexOf('href="/guides/"') !== -1);
+  ok(rel + " reaches the token scans", html.indexOf('href="/scan/"') !== -1);
+  ok(rel + " reaches the comparisons", html.indexOf('href="/compare/"') !== -1);
+  ok(rel + " is linked from the English hub", fs.readFileSync(path.join(ROOT, "guides", "index.html"), "utf8")
+    .indexOf('href="/' + g.lang + "/guides/" + g.slug + '.html"') !== -1);
+  ok(rel + " is linked from the home page footer", fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
+    .indexOf('href="' + g.lang + "/guides/" + g.slug + '.html"') !== -1 ||
+    fs.readFileSync(path.join(ROOT, "index.html"), "utf8").indexOf('aria-label="Guides in other languages"') !== -1);
+});
+
+/* ---------- every topic exists in every language ---------- */
+const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
+slugs.forEach(slug => {
+  LANGS.forEach(lang => {
+    ok("topic " + slug + " exists in " + lang, GUIDES_INTL.some(g => g.lang === lang && g.slug === slug));
+  });
+});
+ok("eight localized pages in total", GUIDES_INTL.length === 8 && slugs.length === 2 && LANGS.length === 4);
+
+/* ---------- sitemap ---------- */
+const sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+GUIDES_INTL.forEach(g => {
+  ok("sitemap lists " + g.lang + "/guides/" + g.slug + ".html",
+    sm.indexOf("<loc>" + SITE + "/" + g.lang + "/guides/" + g.slug + ".html</loc>") !== -1);
+});
+ok("sitemap still lists the English guide hub", sm.indexOf("<loc>" + SITE + "/guides/</loc>") !== -1);
+ok("sitemap still lists all ten English guides",
+  require("../tools/guides-pages.data.js").GUIDES.every(p => sm.indexOf("<loc>" + SITE + "/guides/" + p.slug + ".html</loc>") !== -1));
+ok("sitemap has one <url> per <loc>", (sm.match(/<url>/g) || []).length === (sm.match(/<loc>/g) || []).length);
+
+/* ---------- both builders are reproducible ---------- */
+const intlCheck = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-guides-intl.js"), "--check"],
+  { cwd: ROOT, encoding: "utf8" });
+ok("tools/build-guides-intl.js --check passes", intlCheck.status === 0,
+  (intlCheck.stdout || "").split("\n").filter(l => /FAIL/.test(l)).slice(0, 4));
+const guidesCheck = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-guides-pages.js"), "--check"],
+  { cwd: ROOT, encoding: "utf8" });
+ok("tools/build-guides-pages.js --check passes", guidesCheck.status === 0,
+  (guidesCheck.stdout || "").split("\n").filter(l => /FAIL/.test(l)).slice(0, 4));
+const scanCheck = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-scan-pages.js"), "--check"],
+  { cwd: ROOT, encoding: "utf8" });
+ok("tools/build-scan-pages.js --check passes", scanCheck.status === 0,
+  (scanCheck.stdout || "").split("\n").filter(l => /FAIL/.test(l)).slice(0, 4));
+
+/* ---------- ai.html is untouched ---------- */
+const aiNow = fs.readFileSync(path.join(ROOT, "ai.html"), "utf8");
+let aiHead = null;
+try { aiHead = cp.execSync("git show HEAD:ai.html", { cwd: ROOT, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }); }
+catch (e) { aiHead = null; }
+ok("ai.html is byte-identical to the committed file", aiHead !== null && aiHead === aiNow,
+  aiHead === null ? "git show failed" : aiHead.length + " vs " + aiNow.length);
+
+if (failures) {
+  console.error("\n" + failures + " localized-guide check" + (failures === 1 ? "" : "s") + " failed.");
+  process.exit(1);
+}
+console.log("\nAll localized-guide checks passed (" + GUIDES_INTL.length + " pages across " + LANGS.length + " languages).");
