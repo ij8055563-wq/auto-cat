@@ -318,7 +318,7 @@ function shareBlock(t) {
     <div class="scan-share" role="group" aria-label="Share this scan">
       <p class="ss-k"><span class="dot" aria-hidden="true"></span>Share this scan</p>
       <div class="ss-row">
-        <a class="ss-btn ss-x" data-share-x href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="ss-ico" aria-hidden="true">𝕏</span> Share Scan on X</a>
+        <a class="ss-btn ss-x" data-share-x href="${esc(href)}" target="_blank" rel="noopener noreferrer">Share Scan on X</a>
         <button class="ss-btn ss-copy" type="button" data-copy-link data-copy-text="${esc(text).replace(/\n/g, "&#10;")}"><span class="ss-ico" aria-hidden="true">🔗</span> Copy Link</button>
       </div>
       <p class="ss-note" data-copy-note role="status" aria-live="polite">One summary and the link, ready to paste into X, Telegram or Discord.</p>
@@ -783,7 +783,7 @@ ALL.forEach(t => {
        so an attribute value can never carry a raw newline */
     const fixed = html.replace(/(data-copy-link data-copy-text=")([^"]*)(")/, function (m, a, b, c) {
       return a + b.replace(/\r?\n/g, "&#10;") + c;
-    });
+    }).replace('<span class="ss-ico" aria-hidden="true">𝕏</span> ', "");
     if (fixed !== html) { fs.writeFileSync(file, fixed); console.log("  ~ share text: " + t.slug + ".html"); }
     return;
   }
