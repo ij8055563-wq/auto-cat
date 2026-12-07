@@ -6,7 +6,7 @@
    description, OpenGraph/Twitter cards, JSON-LD with a SoftwareApplication
    and a four-question FAQPage, and a substantial body. What the brief
    requires: the four referral desks (Trojan · GMGN · OKX · Bybit), a
-   https://autocatsol.com/ 171-tool button, and a sitemap that lists every
+   https://autocatsol.com/ 176-tool button, and a sitemap that lists every
    page. What must not regress: ai.html is byte-identical to the committed
    file, and the copy never states a holder count.
 
@@ -87,7 +87,7 @@ PAGES.forEach(function (p) {
     ok(p.slug + " WebPage was modified today", page && page.dateModified === "2026-12-08", page && page.dateModified);
     var app = graph.filter(function (n) { return n["@type"] === "SoftwareApplication"; })[0];
     ok(p.slug + " SoftwareApplication is free", app && app.offers && app.offers.price === "0");
-    ok(p.slug + " SoftwareApplication names the 171 tools", app && /171/.test(app.name), app && app.name);
+    ok(p.slug + " SoftwareApplication names the 176 tools", app && /176/.test(app.name), app && app.name);
     ok(p.slug + " SoftwareApplication points at the terminal", app && app.url === SITE + "/", app && app.url);
     ok(p.slug + " SoftwareApplication lists features", app && app.featureList && app.featureList.length >= 5);
     var faq = graph.filter(function (n) { return n["@type"] === "FAQPage"; })[0];
@@ -105,10 +105,10 @@ PAGES.forEach(function (p) {
       count(html, 'href="' + r[1] + '"'));
     ok(p.slug + " opens " + r[0] + " safely", html.indexOf('href="' + r[1] + '" target="_blank" rel="noopener noreferrer"') !== -1);
   });
-  ok(p.slug + " has the 171-tool terminal button", html.indexOf('href="https://autocatsol.com/"') !== -1 && /171-tool terminal/.test(html));
+  ok(p.slug + " has the 171-tool terminal button", html.indexOf('href="https://autocatsol.com/"') !== -1 && /176-tool terminal/.test(html));
   ok(p.slug + " has exactly one ft card and one footer row",
     count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
-  ok(p.slug + " shows the $0 badge", /171 tools · \$0/.test(html));
+  ok(p.slug + " shows the $0 badge", /176 tools · \$0/.test(html));
 
   /* ---------- copy that must not appear ---------- */
   ok(p.slug + " states no holder count", !/\b\d[\d,.]*\s*(holders|holder wallets)\b/i.test(html.replace(/<[^>]+>/g, " ")));
@@ -134,7 +134,7 @@ ok("hub canonical is /compare/", hub.indexOf('<link rel="canonical" href="https:
 ok("hub lists all five pages", PAGES.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
 ok("hub JSON-LD has an ItemList of five", hub.indexOf('"numberOfItems": 5') !== -1);
-ok("hub has the 171-tool button", hub.indexOf('href="https://autocatsol.com/"') !== -1);
+ok("hub has the 176-tool button", hub.indexOf('href="https://autocatsol.com/"') !== -1);
 
 /* ---------- the stylesheet ---------- */
 var css = fs.readFileSync(path.join(CMP, "compare.css"), "utf8");

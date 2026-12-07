@@ -143,11 +143,11 @@ function ldFor(p) {
       {
         "@type": "SoftwareApplication",
         "@id": url + "#app",
-        name: "AutoCat — 171 Free Solana AI Tools",
+        name: "AutoCat — 176 Free Solana AI Tools",
         url: SITE + "/",
         applicationCategory: "FinanceApplication",
         operatingSystem: "Any browser",
-        description: "A free, read-only Solana research terminal: 171 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+        description: "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         isAccessibleForFree: true,
         featureList: [
@@ -201,7 +201,7 @@ function head(p) {
 <meta property="og:image" content="${SITE}/autocat_logo.png">
 <meta property="og:image:width" content="1080">
 <meta property="og:image:height" content="1080">
-<meta property="og:image:alt" content="AutoCat logo — 171 free Solana AI tools">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${t}">
@@ -353,7 +353,7 @@ ${p.limits.map(x => `        <p>${esc(x)}</p>`).join("\n")}
 ${tools}
       </div>
       <div class="cta-row">
-        <a class="btn primary" href="https://autocatsol.com/">Open the free 171-tool terminal →</a>
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
         <a class="btn" href="/scan/">Live token scans →</a>
         <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
       </div>
@@ -415,7 +415,7 @@ ${footerNav()}
 function hub() {
   const url = SITE + "/compare/";
   const title = "Free Solana Tool Alternatives: 5 Comparisons | AutoCat";
-  const desc = "Five side-by-side comparisons — Bubblemaps, Birdeye, RugCheck, DexScreener and GMGN — against AutoCat's 171 free Solana tools. No wallet, no sign-up.";
+  const desc = "Five side-by-side comparisons — Bubblemaps, Birdeye, RugCheck, DexScreener and GMGN — against AutoCat's 176 free Solana tools. No wallet, no sign-up.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -481,7 +481,7 @@ function hub() {
 <meta property="og:image" content="${SITE}/autocat_logo.png">
 <meta property="og:image:width" content="1080">
 <meta property="og:image:height" content="1080">
-<meta property="og:image:alt" content="AutoCat logo — 171 free Solana AI tools">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${esc(title)}">
@@ -519,9 +519,9 @@ ${headerNav()}
       <p class="lg-eyebrow">Comparisons · Free alternatives</p>
       <h1>Free alternatives to the paid Solana tool stack</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · every AutoCat column is a free tool on this site · no wallet, no sign-up</p>
-      <p class="lg-lede">Bubblemaps, Birdeye, RugCheck, DexScreener and GMGN each do something well, and each stops somewhere. These five pages put the honest comparison in one place: what they are good at, what they do not cover, and which of AutoCat's 171 free tools picks up the rest — read-only, with nothing to connect.</p>
+      <p class="lg-lede">Bubblemaps, Birdeye, RugCheck, DexScreener and GMGN each do something well, and each stops somewhere. These five pages put the honest comparison in one place: what they are good at, what they do not cover, and which of AutoCat's 176 free tools picks up the rest — read-only, with nothing to connect.</p>
       <div class="cmp-badges">
-        <span class="cmp-badge free">171 tools · $0</span>
+        <span class="cmp-badge free">176 tools · $0</span>
         <span class="cmp-badge free">No wallet</span>
         <span class="cmp-badge free">No sign-up</span>
         <span class="cmp-badge">5 comparisons</span>
@@ -540,7 +540,7 @@ ${cards}
       <p>None of these pages claims a competitor is bad. A paid product is usually paid because it is expensive to run, and the free tier is usually a real product. What the pages separate is scope: a bubble map is not a bundle audit, a chart is not a slippage calculation, and a wallet-connected terminal is a different risk surface from a read-only page.</p>
       <p>AutoCat's own limits are on every page too. It is Solana-only, it has no API, it cannot place an order, and its data is free public feeds rather than paid indexers. It prints which feed each number came from and what that feed cannot show. If a paid tool is the right purchase for what you do, the comparison says so.</p>
       <div class="cta-row">
-        <a class="btn primary" href="https://autocatsol.com/">Open the free 171-tool terminal →</a>
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
         <a class="btn" href="/scan/">Live token scans →</a>
       </div>
     </section>

@@ -14,7 +14,7 @@
       questions — and a pasted Solana CA. It must answer from the page's own
       copy and never from a server.
 
-   3. What must not move: 171 tools (24 commands + 147 desks), the 18 earlier
+   3. What must not move: 176 tools (24 commands + 152 desks), the 18 earlier
       test files' ground rules, no new-build bar, and no live-holder count.
 
    Run:  node tests/faq-chatbot.test.js
@@ -61,7 +61,7 @@ for (var i = 1; i <= 10; i++) {
   ok("question " + i + " is wired to faq.q" + i, faq.indexOf('data-i18n-key="faq.q' + i + '"') !== -1);
   ok("answer " + i + " is wired to faq.a" + i, faq.indexOf('data-i18n-key="faq.a' + i + '"') !== -1);
 }
-ok("the FAQ explains the 171 split", faq.indexOf("24 commands") !== -1 && faq.indexOf("147 browser desks") !== -1);
+ok("the FAQ explains the 176 split", faq.indexOf("24 commands") !== -1 && faq.indexOf("152 browser desks") !== -1);
 ok("the FAQ carries the real CA", faq.indexOf("D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump") !== -1);
 ok("the FAQ names the bot", faq.indexOf("@autocat_sol_ai_bot") !== -1);
 ok("the FAQ explains unknown", faq.indexOf("unknown") !== -1);
@@ -84,9 +84,9 @@ ok("the widget is placed after the back-to-top pill", html.indexOf('id="autocatC
 ok("the back-to-top pill is lifted above the bubble", /\.to-top\{bottom:90px\}/.test(html));
 
 /* ---------------- 3. constraints that must not move ---------------- */
-ok("171 tools is still the count", html.indexOf("171 tools") !== -1);
-ok("24 commands / 147 desks still hold", html.indexOf("24 commands") !== -1 && html.indexOf("147 browser desks") !== -1);
-check("version.json build stamp is untouched", html.indexOf('var BUILD = "2026-12-08-live19c";') !== -1, true);
+ok("171 tools is still the count", html.indexOf("176 tools") !== -1);
+ok("24 commands / 147 desks still hold", html.indexOf("24 commands") !== -1 && html.indexOf("152 browser desks") !== -1);
+check("version.json build stamp is untouched", html.indexOf('var BUILD = "2026-12-08-live20a";') !== -1, true);
 ["updateBar", "update-bar", "checkBuild", "ub-x", "autocat_build_reload", "AutoCatCheckBuild"]
   .forEach(function (s) { check("no " + s + " came back", count(s), 0); });
 check("nothing fetches version.json", count('fetch("version.json'), 0);
@@ -190,7 +190,7 @@ if (Chat) {
   expect("ca", "faq.a5");
   expect("what is the contract address", "faq.a5");
   expect("telegram bot", "faq.a4");
-  expect("how do I use the 171 tools?", "chat.a.tools");
+  expect("how do I use the 176 tools?", "chat.a.tools");
   expect("free?", "faq.a1");
   expect("wallet login", "faq.a2");
 

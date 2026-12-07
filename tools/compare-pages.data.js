@@ -28,12 +28,12 @@ const PAGES = [
     slug: "bubblemaps-alternative",
     key: "Bubblemaps",
     title: "Bubblemaps Alternative: Free Bundle & Whale Cluster Map",
-    desc: "A free Bubblemaps alternative for Solana: bundle and sniper cluster maps, wallet funding traces and 171 free tools, with no wallet and no sign-up.",
+    desc: "A free Bubblemaps alternative for Solana: bundle and sniper cluster maps, wallet funding traces and 176 free tools, with no wallet and no sign-up.",
     keywords: "bubblemaps alternative, free bubblemaps, solana wallet cluster map, bundle detector solana, whale cluster map, free solana analysis",
     eyebrow: "Comparison · Free alternative",
     h1: "A free Bubblemaps alternative for Solana",
     lede: "Bubblemaps made the wallet bubble map a household tool for people who buy memecoins, and its free tier is genuinely useful. Where it stops is the question the map raises: who funded those wallets, when were they born, and how much of the supply do they still hold? AutoCat runs a bubble map of its own next to a bundle X-ray, a funding tracer and 168 more free tools — in the browser, with no wallet and no sign-up.",
-    badges: ["No wallet", "No sign-up", "171 tools · $0"],
+    badges: ["No wallet", "No sign-up", "176 tools · $0"],
     verdictHead: "Keep Bubblemaps for the picture. Open AutoCat when the picture is only the first question.",
     verdict: [
       "<b>Bubblemaps</b> is the best-known visual graph of which Solana wallets are connected, with a real free tier and paid Pro tooling on top.",
@@ -42,7 +42,7 @@ const PAGES = [
     ],
     tableHead: ["What you need", "Bubblemaps", "AutoCat (free)"],
     rows: [
-      ["Price", "Free tier; paid Pro", "Free — all 171 tools"],
+      ["Price", "Free tier; paid Pro", "Free — all 176 tools"],
       ["Account", "Free account for saved maps", "None"],
       ["Wallet connection", "Not needed to view maps", "Never asked"],
       ["Holder bubble map", "Yes — the core product", "Yes — interactive canvas map"],
@@ -94,17 +94,17 @@ const PAGES = [
   {
     slug: "birdeye-free-alternative",
     key: "Birdeye",
-    title: "Birdeye Free Alternative: 171 Free Solana Tools",
-    desc: "Birdeye's deepest analytics sit in paid plans. AutoCat gives 171 free Solana tools — rug checks, whale clusters, pool depth and slippage — with no account or wallet.",
-    keywords: "birdeye free alternative, birdeye pricing alternative, free solana token analytics, solana token data free, autocat 171 tools",
+    title: "Birdeye Free Alternative: 176 Free Solana Tools",
+    desc: "Birdeye's deepest analytics sit in paid plans. AutoCat gives 176 free Solana tools — rug checks, whale clusters, pool depth and slippage — with no account or wallet.",
+    keywords: "birdeye free alternative, birdeye pricing alternative, free solana token analytics, solana token data free, autocat 176 tools",
     eyebrow: "Comparison · Free alternative",
     h1: "A free alternative to Birdeye's paid analytics",
-    lede: "Birdeye is a serious data product. Its token pages, trade feeds and API are what professional desks pay for, and a retail trader gets a real free tier to look at. AutoCat answers the narrower question a retail trader actually has before a swap — can this contract hurt me, and what does my own order do to the pool? — with 171 free tools that need no account, no API key and no wallet.",
-    badges: ["No API key", "No account", "171 tools · $0"],
+    lede: "Birdeye is a serious data product. Its token pages, trade feeds and API are what professional desks pay for, and a retail trader gets a real free tier to look at. AutoCat answers the narrower question a retail trader actually has before a swap — can this contract hurt me, and what does my own order do to the pool? — with 176 free tools that need no account, no API key and no wallet.",
+    badges: ["No API key", "No account", "176 tools · $0"],
     verdictHead: "Birdeye for depth and data access. AutoCat for the three-second read before a trade.",
     verdict: [
       "<b>Birdeye</b> is broad and professional: multi-chain token and pool analytics, trade history, wallet views and an API used by dashboards and bots.",
-      "<b>AutoCat</b> is deliberately narrow and free: 171 browser and Telegram tools for the safety and impact questions around one Solana token.",
+      "<b>AutoCat</b> is deliberately narrow and free: 176 browser and Telegram tools for the safety and impact questions around one Solana token.",
       "If you need programmatic data at scale, a paid Birdeye plan is the right purchase. If you need to know whether to touch a token, AutoCat costs nothing."
     ],
     tableHead: ["What you need", "Birdeye", "AutoCat (free)"],
@@ -130,7 +130,7 @@ const PAGES = [
       "The parts of Birdeye a trader reaches for under time pressure — alerting, exports, longer history, API calls — are metered by plan. That is normal for a data business, and it means the free view is a view, not a toolkit you can lean on every day.",
       "What neither the free tier nor the paid plans do is answer the two questions that cost retail traders the most money: are the early wallets one group, and what does my size do to the pool when I sell? Those are not data-feed problems. They are read problems, and they need a simulator, not another chart."
     ],
-    toolsHead: "The 171 free tools that cover the retail question",
+    toolsHead: "The 176 free tools that cover the retail question",
     toolsIntro: "Every desk below is free, wallet-free and in the same terminal. None of them needs an API key.",
     tools: [
       ["3-second rug check", "RugCheck's score and flags, mint and freeze authority and LP status for any Solana mint, printed with the feed it came from."],
@@ -148,7 +148,7 @@ const PAGES = [
     ],
     faq: [
       ["Is there a free alternative to Birdeye?",
-        "For Solana token safety and trade sizing, yes — AutoCat's 171 tools are free and need no account. For multi-chain data or an API, no: AutoCat is Solana-only and offers no API, so a paid Birdeye plan remains the honest answer for programmatic use."],
+        "For Solana token safety and trade sizing, yes — AutoCat's 176 tools are free and need no account. For multi-chain data or an API, no: AutoCat is Solana-only and offers no API, so a paid Birdeye plan remains the honest answer for programmatic use."],
       ["Does AutoCat have an API?",
         "No. AutoCat is a browser terminal and a Telegram bot, not a data service. Everything it shows comes from free public feeds that are themselves documented and callable, but AutoCat does not resell them and does not issue keys."],
       ["Is free public data good enough to make a decision?",
@@ -163,12 +163,12 @@ const PAGES = [
     slug: "rugcheck-vs-autocat",
     key: "RugCheck",
     title: "RugCheck vs AutoCat: Contract Risk vs Full Rug Check",
-    desc: "RugCheck answers the contract question. AutoCat prints that same report and adds price, tape, bundles, whale clusters and slippage — 171 free tools, no wallet.",
+    desc: "RugCheck answers the contract question. AutoCat prints that same report and adds price, tape, bundles, whale clusters and slippage — 176 free tools, no wallet.",
     keywords: "rugcheck vs autocat, solana rug check, rugcheck alternative, free solana rug check, contract risk solana, rug pull checker",
     eyebrow: "Comparison · Rug check",
     h1: "RugCheck vs AutoCat: the same report, plus everything after it",
     lede: "RugCheck is the reference for one question: can this contract hurt me? AutoCat does not compete with that answer. It prints RugCheck's public report, unedited, and puts the market layer that decides most losses next to it — price, tape, bundle clusters, whale exits and the slippage your own order will pay.",
-    badges: ["Uses RugCheck's API", "No wallet", "171 tools · $0"],
+    badges: ["Uses RugCheck's API", "No wallet", "176 tools · $0"],
     verdictHead: "For contract risk alone, RugCheck is enough. For the other half of a rug check, open AutoCat.",
     verdict: [
       "<b>RugCheck</b> is free, fast and contract-level: a risk score, mint and freeze authority, LP status, holder graph and every flag it finds.",
@@ -177,7 +177,7 @@ const PAGES = [
     ],
     tableHead: ["The question", "RugCheck", "AutoCat (free)"],
     rows: [
-      ["Price", "Free", "Free — all 171 tools"],
+      ["Price", "Free", "Free — all 176 tools"],
       ["Account", "None", "None"],
       ["Risk score", "Yes — its own", "Yes — RugCheck's, printed as-is"],
       ["Mint / freeze authority", "Yes", "Yes, on the same card"],
@@ -231,12 +231,12 @@ const PAGES = [
     slug: "dexscreener-tools-alternative",
     key: "DexScreener",
     title: "DexScreener Tools Alternative: Bundles, Slippage & Whales",
-    desc: "DexScreener shows the chart. AutoCat adds what the chart leaves out — bundle X-ray, whale clusters, a pool-depth ladder, slippage math and 171 free tools.",
+    desc: "DexScreener shows the chart. AutoCat adds what the chart leaves out — bundle X-ray, whale clusters, a pool-depth ladder, slippage math and 176 free tools.",
     keywords: "dexscreener alternative tools, dexscreener bundle detector, solana slippage calculator, pool depth ladder, free solana chart analysis",
     eyebrow: "Comparison · Companion screen",
     h1: "A DexScreener companion: the analysis the chart leaves out",
     lede: "DexScreener is where most Solana trades begin, and it is free. What it does not show is who bought the first block, which wallets are actually one person, what your size does to the pool, or what happens when the top ten sell. AutoCat is a free second screen for exactly those questions — read-only, no wallet, no sign-up.",
-    badges: ["Reads DexScreener's feed", "No wallet", "171 tools · $0"],
+    badges: ["Reads DexScreener's feed", "No wallet", "176 tools · $0"],
     verdictHead: "Keep DexScreener for price. Open AutoCat for the questions price does not answer.",
     verdict: [
       "<b>DexScreener</b> is the fastest free chart across DEXes: pairs, liquidity, trades, filters and alerts, with no account in the way.",
@@ -289,7 +289,7 @@ const PAGES = [
       ["Can AutoCat tell me whether a token is bundled?",
         "It can show you the evidence: which early wallets share a funding source, which were created in the same window, which bought in the same slot, and how much supply they still hold. That is stronger than a yes-or-no badge, but it is still evidence, not a verdict — a bundle can be harmless and a clean distribution can be one person."],
       ["Does AutoCat cost anything or need a wallet?",
-        "No and no. All 171 tools are free, there is no account and no wallet connection, and the site cannot move funds. It is funded by ads and referral links to trading desks; your fee on those desks is unchanged."]
+        "No and no. All 176 tools are free, there is no account and no wallet connection, and the site cannot move funds. It is funded by ads and referral links to trading desks; your fee on those desks is unchanged."]
     ]
   },
 
@@ -298,12 +298,12 @@ const PAGES = [
     slug: "gmgn-vs-autocat",
     key: "GMGN",
     title: "GMGN vs AutoCat: Wallet-Free Solana Research Terminal",
-    desc: "GMGN is a trading terminal that starts with a wallet. AutoCat is a free 171-tool research desk with no wallet and no sign-up — then trade on GMGN, Trojan, OKX or Bybit.",
+    desc: "GMGN is a trading terminal that starts with a wallet. AutoCat is a free 176-tool research desk with no wallet and no sign-up — then trade on GMGN, Trojan, OKX or Bybit.",
     keywords: "gmgn vs autocat, gmgn alternative, wallet free solana terminal, solana research tool no wallet, gmgn smart money, free solana trading tools",
     eyebrow: "Comparison · Research vs execution",
     h1: "GMGN vs AutoCat: execute there, research here",
-    lede: "The two get compared because both put smart-money data in front of a Solana trader. They answer different questions. GMGN is built to trade: connect a wallet and it will snipe, copy and track. AutoCat is built to read: 171 tools, no wallet, no sign-up, and nothing in it can execute a trade. That difference is the whole comparison.",
-    badges: ["No wallet", "No sign-up", "Read-only", "171 tools · $0"],
+    lede: "The two get compared because both put smart-money data in front of a Solana trader. They answer different questions. GMGN is built to trade: connect a wallet and it will snipe, copy and track. AutoCat is built to read: 176 tools, no wallet, no sign-up, and nothing in it can execute a trade. That difference is the whole comparison.",
+    badges: ["No wallet", "No sign-up", "Read-only", "176 tools · $0"],
     verdictHead: "If you are about to trade, GMGN. If you are deciding whether to, AutoCat.",
     verdict: [
       "<b>GMGN</b> is a wallet-connected terminal: smart-money tracking, copy trading, sniping and fast execution in one place.",
@@ -350,7 +350,7 @@ const PAGES = [
     ],
     faq: [
       ["Is AutoCat a trading bot?",
-        "No. AutoCat cannot place, sign or route an order. It has no wallet connection, no key and no execution path; the 171 tools are read-only desks that display public data. The referral links open trading desks, and the trade happens there, under your own wallet."],
+        "No. AutoCat cannot place, sign or route an order. It has no wallet connection, no key and no execution path; the 176 tools are read-only desks that display public data. The referral links open trading desks, and the trade happens there, under your own wallet."],
       ["Why does AutoCat refuse to connect a wallet?",
         "Because reading does not require it. Every figure AutoCat shows comes from free public feeds, so a wallet would add risk without adding information. Not asking for one also means there is nothing on the site to phish and no approval to revoke."],
       ["Can I use AutoCat and GMGN together?",
@@ -364,7 +364,7 @@ const PAGES = [
 /* Short labels for the hub, related block and footer chips. */
 const SHORT = {
   "bubblemaps-alternative": ["Bubblemaps", "Free bubble and bundle map"],
-  "birdeye-free-alternative": ["Birdeye", "Free 171-tool alternative"],
+  "birdeye-free-alternative": ["Birdeye", "Free 176-tool alternative"],
   "rugcheck-vs-autocat": ["RugCheck", "Contract risk vs full check"],
   "dexscreener-tools-alternative": ["DexScreener", "The off-chart reads"],
   "gmgn-vs-autocat": ["GMGN", "Research without a wallet"]

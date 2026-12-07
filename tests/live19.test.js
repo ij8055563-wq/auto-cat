@@ -26,7 +26,7 @@
      exports     JSON, markdown, CSV, share card, four alert levels, peer
                  percentile and an overall desk grade
 
-   Also: the 171-tool index (24 commands + 47 classic desks + 100 new), the
+   Also: the 176-tool index (24 commands + 52 classic desks + 100 new), the
    suite tabs, search, presets, bookmarks and the seven-language copy.
 
    Run:  node tests/live19.test.js
@@ -292,12 +292,12 @@ ok("the quick-jump row reaches the new suites", html.indexOf('href="#live19Kit" 
   html.indexOf('data-l19-open-suite="9"') !== -1);
 ok("the navigation names the new desk", html.indexOf("✨ Live 19 · 100 new") !== -1);
 
-/* the 171-tool index is built from 24 commands + 47 classic desks + 100 tools */
+/* the 176-tool index is built from 24 commands + 52 classic desks + 100 tools */
 ok("the command reader exists", script.indexOf('querySelectorAll("#tools .tool")') !== -1);
 var classicBlock = script.slice(script.indexOf("var CLASSIC = ["), script.indexOf("var CMDS = []"));
 var classicCount = (classicBlock.match(/\["[^"]+", "[^"]+", "#[^"]+"\]/g) || []).length;
-check("47 classic desks are indexed", classicCount, 47);
-ok("the index arithmetic is 24 + 47 + 100", 24 + classicCount + 100 === 171);
+check("52 classic desks are indexed", classicCount, 52);
+ok("the index arithmetic is 24 + 52 + 100", 24 + classicCount + 100 === 176);
 
 /* bookmarks and recent history live in this browser */
 ok("recent scans use localStorage", script.indexOf('"autocat_l19_recent"') !== -1);
@@ -313,12 +313,12 @@ check("the removed new-build bar stayed removed", html.split('id="updateBar"').l
 ok("no upgrade polling came back", html.indexOf("checkBuild") === -1 && html.indexOf("update-bar") === -1);
 ok("the new section never prints a holder count",
   !/\bholders?\b/i.test(html.slice(html.indexOf('<section id="live19Kit"'), html.indexOf("<!-- ================= PAPER TRADING ARENA"))));
-ok("the build stamp is live19a", html.indexOf('content="2026-12-08-live19c"') !== -1);
-ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-08-live19c";') !== -1);
-ok("the page now says 171 free tools", html.indexOf("171 free tools") !== -1 && html.indexOf("171 Tools") !== -1);
-ok("the 24 + 147 arithmetic is stated", html.indexOf("24 commands") !== -1 && html.indexOf("147 more desks") !== -1);
+ok("the build stamp is live19a", html.indexOf('content="2026-12-08-live20a"') !== -1);
+ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-08-live20a";') !== -1);
+ok("the page now says 171 free tools", html.indexOf("176 free tools") !== -1 && html.indexOf("176 Tools") !== -1);
+ok("the 24 + 152 arithmetic is stated", html.indexOf("24 commands") !== -1 && html.indexOf("152 more desks") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
-check("version.json names the Live 19 build", ver.build, "2026-12-08-live19c");
+check("version.json names the Live 19 build", ver.build, "2026-12-08-live20a");
 
 /* ai.html is the Meta review page: byte-for-byte locked. Approved changes
    after the lock: the silent visitor ping (same free counter as index.html,
