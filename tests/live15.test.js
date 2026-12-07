@@ -240,7 +240,7 @@ var sn = RB.snapshot({
 });
 near("the 5m volume multiple is 12x", sn.volX, 12, 0.01);
 near("safety is 100 minus the risk", sn.score, 78, 1e-9);
-check("holders come from RugCheck", sn.holders, 1800);
+check("the snapshot keeps the holder reading for the tapes above", sn.holders, 1800);
 near("the buy/sell ratio is 1.5", sn.bs, 1.5, 1e-9);
 near("the price is read", sn.price, 0.0025, 1e-12);
 near("liquidity is read", sn.liq, 45000, 1);
@@ -250,7 +250,7 @@ check("the deepest Solana pair wins", sn.sym, "TST");
 var res = RB.evaluate([
   { metric: "volX", op: ">=", value: 10 },
   { metric: "score", op: ">=", value: 80 },
-  { metric: "holders", op: "<", value: 1000 },
+  { metric: "chg24", op: "<", value: 0 },
   { metric: "chg1h", op: "<=", value: 0 }
 ], sn);
 ok("the rule set evaluates", res.ok);
@@ -283,12 +283,14 @@ ok("the duel answers", duel.ok);
 check("seven fields are compared", duel.rows.length, 7);
 check("A takes five of them", duel.wins.a, 5);
 check("B takes two", duel.wins.b, 2);
-check("A scores 57", duel.scoreA, 57);
-check("B scores 43", duel.scoreB, 43);
+check("A scores 56", duel.scoreA, 56);
+check("B scores 44", duel.scoreB, 44);
 check("A wins the duel", duel.winner, "a");
 check("the lower risk wins its row", duel.rows[1].win, "a");
 check("the bigger volume wins its row", duel.rows[3].win, "b");
 near("depth is liquidity over market cap", DU.depthOf({ liq: 120000, mcap: 1000000 }), 12, 1e-9);
+near("turnover is a day of volume over the pool", DU.turnoverOf({ liq: 80000, vol24: 900000 }), 11.25, 1e-9);
+check("the busier pool wins the turnover row", duel.rows[6].win, "b");
 
 var draw = DU.compare({
   a: { ca: "A", sym: "AAA", safety: 60, risk: 40, liq: 50000, vol24: 100000 },
