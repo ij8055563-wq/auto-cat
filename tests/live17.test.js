@@ -220,6 +220,11 @@ check("43 is a cool market", ps.band, "cool");
 check("two markets lean long and one short", ps.longs + "/" + ps.shorts, "2/1");
 ok("the missing long/short ratio is named", ps.notes.some(function (n) { return n.key === "ps.nNoRatio"; }));
 
+var psFour = PS.read({ rows: [{ sym: "SOL", funding: 0.0001, longRatio: 60, intervalHours: 4 }] });
+near("a 4h funding interval annualises twice as fast", psFour.rows[0].apr, 21.9, 0.01);
+var psEight = PS.read({ rows: [{ sym: "SOL", funding: 0.0001, longRatio: 60, intervalHours: 8 }] });
+near("an 8h interval is three settlements a day", psEight.rows[0].apr, 10.95, 0.01);
+
 var psHot = PS.read({ rows: [{ sym: "SOL", funding: 0.002, longRatio: 72 }] });
 check("very heavy funding is hot", psHot.band, "hot");
 ok("the hot note is printed", psHot.notes.some(function (n) { return n.key === "ps.nHot"; }));

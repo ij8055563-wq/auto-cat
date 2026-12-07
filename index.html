@@ -25958,7 +25958,9 @@ window.AutoCatPerp = (function () {
       if (f === null && lr === null) { skipped += 1; return; }
       if (lr === null) noRatio += 1;
       if (f === null) noFunding += 1;
-      var apr = f === null ? null : round(f * 3 * 365 * 100, 2);
+      var iv = num(r.intervalHours);
+      var perDay = (iv !== null && iv > 0) ? 24 / iv : 3;
+      var apr = f === null ? null : round(f * perDay * 365 * 100, 2);
       var skew = lr === null ? null : round(lr - 50, 1);
       var fScore = apr === null ? null : clamp(Math.abs(apr) / 60 * 100, 0, 100);
       var sScore = skew === null ? null : clamp(Math.abs(skew) * 2, 0, 100);
@@ -27090,33 +27092,37 @@ window.AutoCatReport = (function () {
      ===================================================================== */
   var psLoad = $("psLoad"), psMsg = $("psMsg"), psOut = $("psOut"), psPanel = $("perpSentimentPanel");
   var psOnce = false;
-  var PERP = ["SOL", "DOGE", "PEPE", "BONK"];
+  var PERP = [
+    ["SOL", "SOLUSDT"], ["DOGE", "DOGEUSDT"], ["PEPE", "PEPEUSDT"],
+    ["WIF", "WIFUSDT"], ["BONK×1000", "1000BONKUSDT"]
+  ];
 
-  /* OKX publishes both the current funding rate and the long/short account
-     ratio for every swap, from a public endpoint that answers a browser in
-     Korea — the venues that block this region would leave the panel empty. */
+  /* Bitget's public mix endpoints answer a browser in Korea with CORS open,
+     and publish both the funding rate and the account long/short ratio — the
+     venues that block this region would leave the panel empty. */
   async function readPerp() {
     if (!psOut) return;
     setMsg(psMsg, "x.loading");
     var rows = [], answered = 0;
     for (var i = 0; i < PERP.length; i += 1) {
-      var ccy = PERP[i];
+      var label = PERP[i][0], symbol = PERP[i][1];
       var jobs = await Promise.allSettled([
-        getJson("https://www.okx.com/api/v5/public/funding-rate?instId=" + ccy + "-USDT-SWAP", 9000),
-        getJson("https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=" + ccy + "&period=1H", 9000)
+        getJson("https://api.bitget.com/api/v2/mix/market/current-fund-rate?symbol=" + symbol + "&productType=usdt-futures", 9000),
+        getJson("https://api.bitget.com/api/v2/mix/market/account-long-short?symbol=" + symbol + "&period=1h&productType=usdt-futures", 9000)
       ]);
       var fund = jobs[0].status === "fulfilled" && jobs[0].value && Array.isArray(jobs[0].value.data) && jobs[0].value.data.length
         ? jobs[0].value.data[0] : null;
       var rat = jobs[1].status === "fulfilled" && jobs[1].value && Array.isArray(jobs[1].value.data) && jobs[1].value.data.length
-        ? jobs[1].value.data[0] : null;
+        ? jobs[1].value.data[jobs[1].value.data.length - 1] : null;
       if (!fund && !rat) continue;
       answered += 1;
-      var ratio = (rat && num(rat[1]) !== null && num(rat[1]) > 0) ? num(rat[1]) : null;
+      var lr = rat && num(rat.longAccountRatio) !== null ? num(rat.longAccountRatio) * 100 : null;
       rows.push({
-        sym: ccy,
+        sym: label,
         funding: fund ? num(fund.fundingRate) : null,
+        intervalHours: fund ? num(fund.fundingRateInterval) : null,
         markPrice: null,
-        longRatio: ratio === null ? null : Math.round(ratio / (1 + ratio) * 1000) / 10,
+        longRatio: lr === null ? null : Math.round(lr * 10) / 10,
         chg24: null
       });
     }
