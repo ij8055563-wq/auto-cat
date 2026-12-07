@@ -72,8 +72,8 @@ ok("the LIVE toggle survived", html.indexOf('id="liveToggle"') !== -1);
 ok("the dropdown header survived", html.indexOf('class="nav-links"') !== -1);
 ok("the toast region survived", html.indexOf('id="toast"') !== -1);
 ok("the 71-tool navigation count survived", html.indexOf("🤖 171 Tools") !== -1 && html.indexOf("🤖 61 Tools") === -1);
-ok("the build stamp still names this build", html.indexOf('content="2026-12-07-live19a"') !== -1);
-ok("BUILD in the shell matches version.json", html.indexOf('var BUILD = "2026-12-07-live19a";') !== -1);
+ok("the build stamp still names this build", html.indexOf('content="2026-12-08-live19b"') !== -1);
+ok("BUILD in the shell matches version.json", html.indexOf('var BUILD = "2026-12-08-live19b";') !== -1);
 
 /* ---------------- 6. only index.html ever carried the bar ---------------- */
 fs.readdirSync(root).filter(function (f) {

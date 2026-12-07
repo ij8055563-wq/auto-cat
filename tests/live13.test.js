@@ -268,7 +268,7 @@ check("the footer still keeps fifty directory badges", (foot.match(/<a /g) || []
 ok("the scan cluster still has 71 tokens", require("fs").readdirSync(path.join(__dirname, "..", "scan")).filter(function (f) {
   return /\.html$/.test(f) && f !== "index.html";
 }).length >= 71);
-ok("the build stamp moved on to live18a", html.indexOf('content="2026-12-07-live19a"') !== -1);
+ok("the build stamp moved on to live18a", html.indexOf('content="2026-12-08-live19b"') !== -1);
 ok("the page now says 171 free tools", html.indexOf("171 free tools") !== -1 && html.indexOf("61 free tools") === -1);
 ok("the navigation count moved with it", html.indexOf("🤖 171 Tools") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
