@@ -15279,6 +15279,7 @@ window.AutoCatSurvive = (function () {
     "pf.nFew": ["Only {n} fee samples were returned; percentiles on a sample this small move easily.", "수수료 표본이 {n}개뿐입니다. 이렇게 작은 표본의 백분위는 쉽게 흔들립니다.", "手数料サンプルが{n}件だけです。これほど小さい標本のパーセンタイルは動きやすいです。", "只返回了 {n} 个手续费样本，这么小的样本分位数很容易晃动。", "Solo llegaron {n} muestras de comisión; los percentiles con una muestra así se mueven fácil.", "Chỉ có {n} mẫu phí; phân vị trên mẫu nhỏ vậy dễ xê dịch.", "Hanya {n} sampel biaya; persentil pada sampel sekecil ini mudah bergeser."],
     "pf.nSpike": ["One recent fee hit {v} µLamports/CU — a spike, not the normal price.", "최근 수수료 하나가 {v} µLamports/CU까지 튀었습니다 — 정상가가 아니라 급등입니다.", "直近の手数料が1件{v} µLamports/CUまで跳ねました — 通常価格ではなく急騰です。", "有一笔近期手续费冲到 {v} µLamports/CU——是尖峰，不是常态价。", "Una comisión reciente llegó a {v} µLamports/CU: un pico, no el precio normal.", "Một mức phí gần đây vọt lên {v} µLamports/CU — đỉnh nhọn, không phải giá thường.", "Satu biaya terakhir menyentuh {v} µLamports/CU — lonjakan, bukan harga normal."],
     "pf.nCheap": ["The 90th percentile is still under 1,000 µLamports/CU — priority is cheap right now.", "90% 수수료가 아직 1,000 µLamports/CU 아래입니다 — 지금 우선 수수료가 쌉니다.", "90パーセンタイルがまだ1,000 µLamports/CU未満 — 今は優先手数料が安いです。", "90 分位仍在 1,000 µLamports/CU 以下——现在优先费很便宜。", "El percentil 90 sigue bajo 1.000 µLamports/CU: la prioridad está barata ahora.", "Phân vị 90 vẫn dưới 1.000 µLamports/CU — phí ưu tiên đang rẻ.", "Persentil 90 masih di bawah 1.000 µLamports/CU — prioritas sedang murah."],
+    "pf.nZero": ["Every sample in this window was 0 µLamports/CU — the RPC is reporting an empty priority market, and the ladder below is a real zero, not a failed read.", "이 구간의 모든 표본이 0 µLamports/CU였습니다 — RPC가 빈 우선 수수료 시장을 보고하고 있으며, 아래 사다리는 읽기 실패가 아닌 실제 0입니다.", "この区間の全サンプルが0 µLamports/CU — RPCは空の優先手数料市場を返しており、下の階段は読み取り失敗ではなく実際の0です。", "这个窗口的所有样本都是 0 µLamports/CU——RPC 报告的是空的手续费市场，下面的阶梯是真实的 0，不是读取失败。", "Todas las muestras de esta ventana fueron 0 µLamports/CU: el RPC reporta un mercado de prioridad vacío, y la escalera de abajo es un cero real, no una lectura fallida.", "Mọi mẫu trong khung này đều là 0 µLamports/CU — RPC báo thị trường ưu tiên trống, và thang bên dưới là số 0 thật, không phải đọc lỗi.", "Semua sampel di jendela ini 0 µLamports/CU — RPC melaporkan pasar prioritas kosong, dan tangga di bawah adalah nol sungguhan, bukan bacaan gagal."],
 
     "ac.done": ["{n} top wallets read at {t}.", "{t} 기준 상위 지갑 {n}개를 읽었습니다.", "{t}時点で上位ウォレット{n}件を読みました。", "已读取 {n} 个顶级钱包（{t}）。", "{n} billeteras top leídas a las {t}.", "Đã đọc {n} ví top lúc {t}.", "{n} dompet top dibaca pukul {t}."],
     "ac.noRug": ["RugCheck did not answer for that CA, so there are no top wallets to read.", "그 CA에 RugCheck가 응답하지 않아 읽을 상위 지갑이 없습니다.", "そのCAにRugCheckが応答せず、読む上位ウォレットがありません。", "该 CA 的 RugCheck 没有响应，没有可读的顶级钱包。", "RugCheck no respondió para ese CA: no hay billeteras top que leer.", "RugCheck không trả lời cho CA đó nên không có ví top để đọc.", "RugCheck tidak menjawab untuk CA itu, jadi tak ada dompet top untuk dibaca."],
@@ -25765,12 +25766,14 @@ window.AutoCatPriority = (function () {
     samples.forEach(function (s) {
       var t = num(s && s.numTransactions), sl = num(s && s.numSlots), per = num(s && s.samplePeriodSecs);
       if (t === null || sl === null || per === null || t < 0 || sl <= 0 || per <= 0) return;
-      tx += t; secs += sl * per; used += 1;
+      /* numTransactions is the whole sample window, so the rate divides by
+         samplePeriodSecs alone; numSlots only proves the window is real. */
+      tx += t; secs += per; used += 1;
     });
     var tps = secs > 0 ? round(tx / secs, 0) : null;
 
-    var band = tps === null ? "unknown" : tps >= 4000 ? "congested" : tps >= 2500 ? "busy" : tps >= 1200 ? "normal" : "quiet";
-    var advice = tps === null ? "pf.aUnknown" : tps >= 4000 ? "pf.aCongested" : tps >= 2500 ? "pf.aBusy" : tps >= 1200 ? "pf.aNormal" : "pf.aQuiet";
+    var band = tps === null ? "unknown" : tps >= 3000 ? "congested" : tps >= 2000 ? "busy" : tps >= 900 ? "normal" : "quiet";
+    var advice = tps === null ? "pf.aUnknown" : tps >= 3000 ? "pf.aCongested" : tps >= 2000 ? "pf.aBusy" : tps >= 900 ? "pf.aNormal" : "pf.aQuiet";
 
     function solOf(fee) { return fee === null ? null : round(fee * cu / 1e6 / 1e9, 8); }
     var tiers = [
@@ -25786,6 +25789,7 @@ window.AutoCatPriority = (function () {
       notes.push({ key: "pf.nSpike", vars: { v: Math.round(top) } });
     }
     if (p90 !== null && p90 < 1000) notes.push({ key: "pf.nCheap" });
+    if (top !== null && top === 0) notes.push({ key: "pf.nZero" });
 
     return {
       ok: true,
@@ -27036,13 +27040,15 @@ window.AutoCatReport = (function () {
       .slice(0, 10);
     if (!tops.length) { setMsg(acMsg, "ac.noTops", true); return; }
 
-    var wallets = [];
-    for (var i = 0; i < tops.length; i += 1) {
-      var owner = String(tops[i].owner);
-      var pct = num(tops[i].pct);
-      var seen = null;
-      try { seen = await firstSeen(owner); } catch (e) { seen = null; }
-      wallets.push({ addr: owner, pct: pct, firstSeen: seen });
+    var wallets = [], i;
+    for (i = 0; i < tops.length; i += 4) {
+      var batch = tops.slice(i, i + 4);
+      var seen = await Promise.all(batch.map(function (h) {
+        return firstSeen(String(h.owner)).catch(function () { return null; });
+      }));
+      batch.forEach(function (h, k) {
+        wallets.push({ addr: String(h.owner), pct: num(h.pct), firstSeen: seen[k] });
+      });
     }
     var model = AC.detect({ wallets: wallets, windowSec: 90, minWallets: 3 });
     if (!model.ok) { setMsg(acMsg, model.error, true); return; }
@@ -27084,28 +27090,33 @@ window.AutoCatReport = (function () {
      ===================================================================== */
   var psLoad = $("psLoad"), psMsg = $("psMsg"), psOut = $("psOut"), psPanel = $("perpSentimentPanel");
   var psOnce = false;
-  var PERP = ["SOLUSDT", "DOGEUSDT", "1000PEPEUSDT", "1000BONKUSDT"];
-  var PERP_LABEL = { SOLUSDT: "SOL", DOGEUSDT: "DOGE", "1000PEPEUSDT": "PEPE×1000", "1000BONKUSDT": "BONK×1000" };
+  var PERP = ["SOL", "DOGE", "PEPE", "BONK"];
 
+  /* OKX publishes both the current funding rate and the long/short account
+     ratio for every swap, from a public endpoint that answers a browser in
+     Korea — the venues that block this region would leave the panel empty. */
   async function readPerp() {
     if (!psOut) return;
     setMsg(psMsg, "x.loading");
     var rows = [], answered = 0;
     for (var i = 0; i < PERP.length; i += 1) {
-      var sym = PERP[i];
+      var ccy = PERP[i];
       var jobs = await Promise.allSettled([
-        getJson("https://fapi.binance.com/fapi/v1/premiumIndex?symbol=" + sym, 9000),
-        getJson("https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=" + sym + "&period=1h&limit=1", 9000)
+        getJson("https://www.okx.com/api/v5/public/funding-rate?instId=" + ccy + "-USDT-SWAP", 9000),
+        getJson("https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=" + ccy + "&period=1H", 9000)
       ]);
-      if (jobs[0].status !== "fulfilled" && jobs[1].status !== "fulfilled") continue;
+      var fund = jobs[0].status === "fulfilled" && jobs[0].value && Array.isArray(jobs[0].value.data) && jobs[0].value.data.length
+        ? jobs[0].value.data[0] : null;
+      var rat = jobs[1].status === "fulfilled" && jobs[1].value && Array.isArray(jobs[1].value.data) && jobs[1].value.data.length
+        ? jobs[1].value.data[0] : null;
+      if (!fund && !rat) continue;
       answered += 1;
-      var pre = jobs[0].status === "fulfilled" ? jobs[0].value : null;
-      var lr = jobs[1].status === "fulfilled" && Array.isArray(jobs[1].value) && jobs[1].value.length ? jobs[1].value[0] : null;
+      var ratio = (rat && num(rat[1]) !== null && num(rat[1]) > 0) ? num(rat[1]) : null;
       rows.push({
-        sym: PERP_LABEL[sym] || sym,
-        funding: pre ? num(pre.lastFundingRate) : null,
-        markPrice: pre ? num(pre.markPrice) : null,
-        longRatio: lr && num(lr.longAccount) !== null ? num(lr.longAccount) * 100 : null,
+        sym: ccy,
+        funding: fund ? num(fund.fundingRate) : null,
+        markPrice: null,
+        longRatio: ratio === null ? null : Math.round(ratio / (1 + ratio) * 1000) / 10,
         chg24: null
       });
     }

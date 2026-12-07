@@ -100,16 +100,16 @@ var feeRows = fees.map(function (v) { return { prioritizationFee: v }; });
 var pf = PF.assess({
   fees: feeRows,
   samples: [
-    { numTransactions: 200000, numSlots: 10, samplePeriodSecs: 60 },
-    { numTransactions: 250000, numSlots: 10, samplePeriodSecs: 60 }
+    { numTransactions: 100000, numSlots: 150, samplePeriodSecs: 60 },
+    { numTransactions: 90000, numSlots: 149, samplePeriodSecs: 60 }
   ]
 });
 ok("the fee ladder answers", pf.ok);
 check("every fee sample was read", pf.read, 10);
 check("both performance samples were used", pf.samplesRead, 2);
-check("TPS is transactions over slots × period", pf.tps, 375);
-check("375 TPS is a quiet block space", pf.band, "quiet");
-check("and the advice says so", pf.advice, "pf.aQuiet");
+check("TPS is transactions over the sample period", pf.tps, 1583);
+check("1,583 TPS is a normal block space", pf.band, "normal");
+check("and the advice says so", pf.advice, "pf.aNormal");
 check("the median fee is 3,500 µLamports/CU", pf.p50, 3500);
 check("p75 sits above the median", pf.p75, 17500);
 check("p90 above that", pf.p90, 55000);
@@ -131,8 +131,12 @@ check("no fees at all is an error key", PF.assess({}).error, "pf.noFees");
 check("an empty list is the same error", PF.assess({ fees: [] }).error, "pf.noFees");
 ok("a busy network moves the band", PF.assess({
   fees: [{ prioritizationFee: 1000 }],
-  samples: [{ numTransactions: 1600000, numSlots: 10, samplePeriodSecs: 60 }]
+  samples: [{ numTransactions: 130000, numSlots: 150, samplePeriodSecs: 60 }]
 }).band === "busy");
+ok("a congested network moves it further", PF.assess({
+  fees: [{ prioritizationFee: 1000 }],
+  samples: [{ numTransactions: 200000, numSlots: 150, samplePeriodSecs: 60 }]
+}).band === "congested");
 
 /* ====================== sybil / airdrop clusters ===================== */
 var T0 = 1700000000000;
