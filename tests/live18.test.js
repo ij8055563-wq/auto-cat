@@ -205,6 +205,9 @@ ok("a different symbol is not a clone", cc.clones.every(function (c) { return c.
 var clean = CC.scan({ ca: "A", symbol: "CAT", markets: [{ addr: "A", sym: "CAT", name: "Cat", liq: 1000, mcap: 2000, created: 1 }] });
 check("a lone market is clean", clean.verdict, "clean");
 ok("and says so", clean.notes.some(function (n) { return n.key === "cc.nClean"; }));
+var ccf = CC.scan({ ca: "A", symbol: "CAT", target: { sym: "CAT", liq: 50000, mcap: 500000 }, markets: [{ addr: "B", sym: "CAT", name: "Cat", liq: 1000, mcap: 10000 }] });
+ok("a pool read only through GeckoTerminal still anchors the table", ccf.ok && ccf.ca === "A", ccf.ca);
+check("and the clone is measured against it", ccf.clones[0].share, 2);
 check("no markets is an error key", CC.scan({}).error, "cc.none");
 check("an unknown CA with no same symbol is an error", CC.scan({ ca: "Z", symbol: "ZZZ", markets: [{ addr: "A", sym: "CAT", liq: 1 }] }).error, "cc.noSelf");
 
