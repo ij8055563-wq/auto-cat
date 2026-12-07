@@ -16449,6 +16449,7 @@ window.AutoCatSurvive = (function () {
     "l19.e.feed": ["The feed did not answer — try again.", "피드가 응답하지 않았습니다 — 다시 시도하세요.", "フィードが応答しません — 再試行してください。", "数据未响应——请重试。", "La fuente no respondió: inténtalo de nuevo.", "Nguồn không trả lời — thử lại.", "Sumber tidak menjawab — coba lagi."],
     "l19.i.math.unknown": ["Inputs or feed missing — nothing to calculate.", "입력이나 피드가 없어 계산할 수 없습니다.", "入力またはフィードがなく計算できません。", "缺少输入或数据，无法计算。", "Faltan datos para calcular.", "Thiếu dữ liệu để tính.", "Input atau data kurang."],
     "l19.i.export.unknown": ["No token loaded — nothing to export yet.", "토큰이 없어 내보낼 것이 없습니다.", "トークン未読込で書き出すものがありません。", "尚未载入代币，无可导出。", "Sin token cargado: nada que exportar.", "Chưa tải token — chưa có để xuất.", "Belum ada token — belum bisa ekspor."],
+    "l19.e.nofeed": ["GeckoTerminal did not answer (free rate limit) — the tape or candles are unread, not empty.", "GeckoTerminal이 응답하지 않았습니다(무료 호출 한도) — 체결·캔들이 비어 있는 게 아니라 읽지 못한 것입니다.", "GeckoTerminalが応答しません（無料枠の制限）— 約定・キャンドルは空ではなく未読です。", "GeckoTerminal未响应（免费额度限制）——成交与K线不是空的，而是未读到。", "GeckoTerminal no respondió (límite gratuito): la cinta o las velas están sin leer, no vacías.", "GeckoTerminal không trả lời (giới hạn miễn phí) — tape hoặc nến chưa đọc, không phải trống.", "GeckoTerminal tidak menjawab (batas gratis) — pita atau candle belum terbaca, bukan kosong."],
 
     "l19.l.adj": ["Beta-adjusted", "베타 조정", "ベータ調整", "贝塔调整", "Ajustado por beta", "Điều chỉnh beta", "Disesuaikan beta"],
     "l19.l.age": ["Age", "나이", "年齢", "年龄", "Edad", "Tuổi", "Usia"],
@@ -31441,7 +31442,7 @@ window.AutoCatLive19 = (function () {
 
   add("micro", 2, "l19.t.micro", [], function (c) {
     var tt = tape(c);
-    if (tt.length < 8) return K.miss("l19.e.notape");
+    if (tt.length < 8) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var small = 0;
     tt.forEach(function (x) { if ((n(x.usd) || 0) < 20) small += 1; });
     var s = round(small / tt.length * 100, 1);
@@ -31463,7 +31464,7 @@ window.AutoCatLive19 = (function () {
   add("exhaust", 2, "l19.t.exhaust", [], function (c) {
     var m5 = n(c.chg && c.chg.m5), h1 = n(c.chg && c.chg.h1), h6 = n(c.chg && c.chg.h6);
     var bs = buyShare(c, "m5"), v = n(c.vol && c.vol.h1), m = n(c.mcap);
-    if (m5 === null || h1 === null || bs === null) return K.miss("l19.e.notape");
+    if (m5 === null || h1 === null || bs === null) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var s = 0;
     if (h6 !== null && h6 > 20) s += 15;
     if (h1 > 5 && m5 < 0) s += 25;
@@ -31498,7 +31499,7 @@ window.AutoCatLive19 = (function () {
       if (hi > 0 && last !== null) p = round((hi - last) / hi * 100, 2);
     }
     if (p === null) {
-      if (h6 === null || h1 === null) return K.miss("l19.e.nocandles");
+      if (h6 === null || h1 === null) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
       p = round(Math.max(0, h6 - h1), 2);
     }
     return K.out([row("l19.l.pullback", share(p)), row("l19.l.h1", pc(h1)), row("l19.l.h6", pc(h6))],
@@ -31514,10 +31515,10 @@ window.AutoCatLive19 = (function () {
   }
   add("wentry", 3, "l19.t.wentry", [], function (c) {
     var t = tape(c);
-    if (t.length < 5) return K.miss("l19.e.notape");
+    if (t.length < 5) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var buys = tape(c, "buy");
     var bigB = big(buys, 1000);
-    var top = 0; bigB.forEach(function (x) { if ((n(x.usd) || 0) > top) top = n(x.usd); });
+    var top = 0; buys.forEach(function (x) { if ((n(x.usd) || 0) > top) top = n(x.usd); });
     var total = 0; buys.forEach(function (x) { total += n(x.usd) || 0; });
     var s = total > 0 ? round(bigB.reduce(function (a, x) { return a + (n(x.usd) || 0); }, 0) / total * 100, 1) : null;
     return K.out([row("l19.l.largest", usd(top)), row("l19.l.count", String(bigB.length)), row("l19.l.whale", share(s))],
@@ -31526,9 +31527,9 @@ window.AutoCatLive19 = (function () {
 
   add("wexit", 3, "l19.t.wexit", [], function (c) {
     var sells = tape(c, "sell");
-    if (sells.length < 3) return K.miss("l19.e.notape");
+    if (sells.length < 3) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var bigS = big(sells, 1000);
-    var top = 0; bigS.forEach(function (x) { if ((n(x.usd) || 0) > top) top = n(x.usd); });
+    var top = 0; sells.forEach(function (x) { if ((n(x.usd) || 0) > top) top = n(x.usd); });
     var span = 1;
     if (sells.length > 1) {
       var ts = sells.map(function (x) { return n(x.ts); }).filter(function (v) { return v !== null; });
@@ -31541,7 +31542,7 @@ window.AutoCatLive19 = (function () {
 
   add("wnet", 3, "l19.t.wnet", [], function (c) {
     var t = tape(c);
-    if (t.length < 5) return K.miss("l19.e.notape");
+    if (t.length < 5) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var b = 0, s = 0;
     big(tape(c, "buy"), 1000).forEach(function (x) { b += n(x.usd) || 0; });
     big(tape(c, "sell"), 1000).forEach(function (x) { s += n(x.usd) || 0; });
@@ -31554,14 +31555,14 @@ window.AutoCatLive19 = (function () {
 
   add("split", 3, "l19.t.split", [], function (c) {
     var t = tape(c);
-    if (t.length < 5) return K.miss("l19.e.notape");
+    if (t.length < 5) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var w = 0, r = 0, wc = 0;
     t.forEach(function (x) {
       var u = n(x.usd) || 0;
       if (u >= 1000) { w += u; wc += 1; } else r += u;
     });
     var tot = w + r;
-    if (tot <= 0) return K.miss("l19.e.notape");
+    if (tot <= 0) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var ws = round(w / tot * 100, 1);
     var wcn = round(wc / t.length * 100, 1);
     return K.out([row("l19.l.whale", share(ws)), row("l19.l.retail", share(100 - ws)), row("l19.l.whalecount", share(wcn))],
@@ -31570,7 +31571,7 @@ window.AutoCatLive19 = (function () {
 
   add("concdelta", 3, "l19.t.concdelta", [], function (c) {
     var t = tape(c);
-    if (t.length < 5) return K.miss("l19.e.notape");
+    if (t.length < 5) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var net = 0;
     t.forEach(function (x) {
       var u = n(x.usd) || 0;
@@ -31586,7 +31587,7 @@ window.AutoCatLive19 = (function () {
 
   add("fresh", 3, "l19.t.fresh", [], function (c) {
     var t = tape(c);
-    if (t.length < 8) return K.miss("l19.e.notape");
+    if (t.length < 8) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var seen = {}, single = 0, total = 0, hasWallet = false;
     t.forEach(function (x) {
       if (!x.wallet) return;
@@ -31608,9 +31609,9 @@ window.AutoCatLive19 = (function () {
 
   add("dormant", 3, "l19.t.dormant", [], function (c) {
     var t = tape(c).filter(function (x) { return n(x.ts) !== null; }).sort(function (a, b) { return a.ts - b.ts; });
-    if (t.length < 10) return K.miss("l19.e.notape");
+    if (t.length < 10) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var span = (t[t.length - 1].ts - t[0].ts) / 60;
-    if (span < 20) return K.miss("l19.e.notape");
+    if (span < 20) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var by = {}, w = 0;
     t.forEach(function (x) {
       if (!x.wallet) return;
@@ -31633,7 +31634,7 @@ window.AutoCatLive19 = (function () {
 
   add("repeat", 3, "l19.t.repeat", [], function (c) {
     var t = tape(c, "buy");
-    if (t.length < 6) return K.miss("l19.e.notape");
+    if (t.length < 6) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var seen = {}, multi = 0, wallets = 0;
     t.forEach(function (x) {
       if (!x.wallet) return;
@@ -31663,7 +31664,7 @@ window.AutoCatLive19 = (function () {
 
   add("conviction", 3, "l19.t.conviction", [], function (c) {
     var bs = buyShare(c, "h1");
-    if (bs === null) return K.miss("l19.e.notape");
+    if (bs === null) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
     var t = tape(c, "buy");
     var bigShare = 0, tot = 0;
     t.forEach(function (x) { var u = n(x.usd) || 0; tot += u; if (u >= 1000) bigShare += u; });
@@ -32095,14 +32096,14 @@ window.AutoCatLive19 = (function () {
 
   add("corr", 8, "l19.t.corr", [], function (c) {
     var v = n(c.corr);
-    if (v === null) return K.miss("l19.e.nocandles");
+    if (v === null) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
     return K.out([row("l19.l.corr", v.toFixed(2)), row("l19.l.beta", n(c.beta) === null ? "—" : n(c.beta).toFixed(2))],
       v >= 0.7 ? "l19.b.high" : v >= 0.35 ? "l19.b.medium" : "l19.b.low", "neutral");
   });
 
   add("beta", 8, "l19.t.beta", [{ k: "l19.f.position", def: 100 }], function (c, a) {
     var b = n(c.beta), p = fv(a, "l19.f.position");
-    if (b === null) return K.miss("l19.e.nocandles");
+    if (b === null) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
     if (p === null) return K.miss("l19.e.noinput");
     var adj = Math.abs(b) < 0.05 ? p : p / Math.max(Math.abs(b), 0.05);
     return K.out([row("l19.l.beta", b.toFixed(2)), row("l19.l.position", usd(p)), row("l19.l.adj", usd(adj))],
@@ -32112,7 +32113,7 @@ window.AutoCatLive19 = (function () {
 
   add("atr", 8, "l19.t.atr", [], function (c) {
     var v = n(c.atrPct);
-    if (v === null) return K.miss("l19.e.nocandles");
+    if (v === null) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
     return K.out([row("l19.l.atr", share(v)), row("l19.l.band", v <= 4 ? "l19.v.tight" : v <= 10 ? "l19.v.normal" : "l19.v.wide")],
       v <= 4 ? "l19.b.low" : v <= 10 ? "l19.b.medium" : "l19.b.high",
       v <= 4 ? "safe" : v <= 10 ? "caution" : "danger");
@@ -32120,9 +32121,9 @@ window.AutoCatLive19 = (function () {
 
   add("sharpe", 8, "l19.t.sharpe", [], function (c) {
     var r = c.returns;
-    if (!r || r.length < 8) return K.miss("l19.e.nocandles");
+    if (!r || r.length < 8) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
     var mu = mean(r), sd = stdev(r);
-    if (mu === null || sd === null || sd <= 0) return K.miss("l19.e.nocandles");
+    if (mu === null || sd === null || sd <= 0) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
     var sh = mu / sd * Math.sqrt(24);
     return K.out([row("l19.l.sharpe", sh.toFixed(2)), row("l19.l.hourly", share(mu * 100, 2)), row("l19.l.vol", share(sd * 100, 2))],
       sh >= 1 ? "l19.b.strong" : sh >= 0.3 ? "l19.b.mixed" : "l19.b.weak",
@@ -32132,9 +32133,9 @@ window.AutoCatLive19 = (function () {
   add("var", 8, "l19.t.var", [{ k: "l19.f.position", def: 100 }], function (c, a) {
     var p = fv(a, "l19.f.position"), r = c.returns;
     if (p === null) return K.miss("l19.e.noinput");
-    if (!r || r.length < 8) return K.miss("l19.e.nocandles");
+    if (!r || r.length < 8) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
     var sd = stdev(r);
-    if (sd === null) return K.miss("l19.e.nocandles");
+    if (sd === null) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
     var v = 1.645 * sd * p;
     return K.out([row("l19.l.var", usd(v)), row("l19.l.vol", share(sd * 100, 2)), row("l19.l.position", usd(p))],
       v / p <= 0.08 ? "l19.b.low" : v / p <= 0.2 ? "l19.b.medium" : "l19.b.high",
@@ -32761,9 +32762,9 @@ window.AutoCatLive19 = (function () {
     };
   }
   var gtCache = {};
-  function gtCached(url) {
+  function gtCached(url, ttl) {
     var c = gtCache[url];
-    if (c && Date.now() - c.at < 60000) return Promise.resolve(c.data);
+    if (c && Date.now() - c.at < (ttl || 60000)) return Promise.resolve(c.data);
     return getJson(url, 12000).then(function (d) {
       gtCache[url] = { at: Date.now(), data: d };
       return d;
@@ -32789,25 +32790,28 @@ window.AutoCatLive19 = (function () {
     return out;
   }
   async function gtTrades(addr) {
-    if (!addr) return [];
+    if (!addr) return null;
     try {
-      var feed = await gtCached(GT + "/networks/solana/pools/" + encodeURIComponent(addr) + "/trades");
+      var feed = await gtCached(GT + "/networks/solana/pools/" + encodeURIComponent(addr) + "/trades", 45000);
       var list = feed && Array.isArray(feed.data) ? feed.data : [];
       return list.map(function (tr) {
         var a = tr && tr.attributes ? tr.attributes : {};
         return { kind: a.kind, usd: n(a.volume_in_usd), ts: a.block_timestamp ? Date.parse(a.block_timestamp) / 1000 : null,
           wallet: a.tx_from_address || a.from_address || null };
       });
-    } catch (e) { return []; }
+    } catch (e) { return null; }
   }
   async function gtCandles(addr) {
-    if (!addr) return [];
+    if (!addr) return null;
     try {
-      var feed = await gtCached(GT + "/networks/solana/pools/" + encodeURIComponent(addr) + "/ohlcv/hour?aggregate=1&limit=72");
-      var list = feed && feed.data && Array.isArray(feed.data.attributes) ? feed.data.attributes.ohlcv_list : [];
+      var feed = await gtCached(GT + "/networks/solana/pools/" + encodeURIComponent(addr) + "/ohlcv/hour?aggregate=1&limit=72", 300000);
+      var list = feed && feed.data && feed.data.attributes && Array.isArray(feed.data.attributes.ohlcv_list)
+        ? feed.data.attributes.ohlcv_list : [];
       return list.map(function (r) { return { t: r[0] * 1000, o: n(r[1]), h: n(r[2]), l: n(r[3]), c: n(r[4]), v: n(r[5]) }; }).filter(function (x) { return x.c !== null; });
-    } catch (e) { return []; }
+    } catch (e) { return null; }
   }
+  function tradesOk(t) { return Array.isArray(t) ? t : []; }
+  function candlesOk2(cs) { return Array.isArray(cs) ? cs : []; }
   function returnsOf(candles) {
     var out = [];
     for (var i = 1; i < candles.length; i += 1) {
@@ -32908,7 +32912,15 @@ window.AutoCatLive19 = (function () {
 
     var candles = await gtCandles(pair.pairAddress);
     var solPair = bestPair(solDex);
-    var solCandles = solPair ? await gtCandles(solPair.pairAddress) : [];
+    var solCandles = null;
+    if (solPair) {
+      var nowMs = Date.now();
+      if (window.__l19sol && nowMs - window.__l19sol.at < 600000) solCandles = window.__l19sol.data;
+      else {
+        solCandles = await gtCandles(solPair.pairAddress);
+        if (Array.isArray(solCandles)) window.__l19sol = { at: nowMs, data: solCandles };
+      }
+    }
     var trades = await gtTrades(pair.pairAddress);
 
     var sym = pair.baseToken ? String(pair.baseToken.symbol || "") : "";
@@ -32950,6 +32962,11 @@ window.AutoCatLive19 = (function () {
     var feeVals = fees.map(function (f) { return n(f && f.prioritizationFee); }).filter(function (v) { return v !== null; }).sort(function (a, b) { return a - b; });
     function q(p) { if (!feeVals.length) return null; var i = (feeVals.length - 1) * p; return feeVals[Math.floor(i)]; }
     var rpcMs = Math.round(((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - started);
+    var tapeOk = Array.isArray(trades);
+    var candlesOk = Array.isArray(candles);
+    trades = tradesOk(trades);
+    candles = candlesOk2(candles);
+    solCandles = candlesOk2(solCandles);
     var ret = returnsOf(candles), solRet = returnsOf(solCandles);
     var bc = betaOf(ret, solRet);
 
@@ -33001,7 +33018,7 @@ window.AutoCatLive19 = (function () {
       lpLockedPct: lp, burnedPct: burned,
       pools: pa, poolSum: poolSum,
       baseUsd: baseUsd, quoteUsd: quoteUsd,
-      trades: trades, candles: candles, returns: ret,
+      trades: trades, tapeOk: tapeOk, candlesOk: candlesOk, candles: candles, returns: ret,
       atrPct: atrOf(candles), beta: bc.beta, corr: bc.corr,
       pump: /pump$/i.test(ca) || /pump/i.test(sym),
       peers: peers,
@@ -33101,6 +33118,7 @@ window.AutoCatLive19 = (function () {
       if (input) input.value = ca;
       setMsg("l19.loaded", false, { sym: c.symbol || "—", src: c.src });
     } catch (e) {
+      window.AutoCatLive19LastError = e && (e.stack || e.message);
       setMsg("l19.e.feed", true);
     }
     busy = false;
