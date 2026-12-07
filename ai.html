@@ -125,6 +125,7 @@ p{margin:0}
   transition:color .18s,background .18s;
 }
 .nav-links a:hover,.nav-links a:focus-visible{color:var(--text);background:rgba(255,255,255,.055)}
+.nav-links a.btn-primary,.nav-links a.btn-primary:hover,.nav-links a.btn-primary:focus-visible{color:#04121A;background:linear-gradient(135deg,#7DF0FF,#4CE0FF 38%,#8FE9FF 72%,#B9F4FF)}
 .nav .btn{margin-left:6px}
 
 .btn{
@@ -309,7 +310,8 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .sec-head p{margin-top:14px;color:var(--muted);font-size:16px;line-height:1.65}
 
 /* ---------------- tools ---------------- */
-.tool-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:28px 0 22px}
+.tool-bar{display:flex;flex-direction:column;gap:12px;align-items:stretch;margin:26px 0 16px}
+.tool-bar-2{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .chips{display:flex;gap:7px;flex-wrap:wrap}
 .chip{
   font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.035);
@@ -319,7 +321,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .chip:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
 .chip[aria-pressed="true"]{color:#04121A;background:linear-gradient(135deg,#8DEFFF,#4CE0FF);border-color:transparent;box-shadow:0 8px 22px -12px rgba(76,224,255,.95)}
 .chip .n{font-size:10.5px;opacity:.66;font-variant-numeric:tabular-nums}
-.search{margin-left:auto;position:relative;min-width:min(260px,100%)}
+.search{position:relative;flex:0 1 340px;min-width:min(240px,100%)}
 .search input{
   width:100%;font:inherit;font-size:13.5px;font-weight:600;color:var(--text);
   background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:11px;
@@ -327,7 +329,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 }
 .search input::placeholder{color:var(--muted-2)}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted-2);pointer-events:none}
-.tool-count{font-size:12px;color:var(--muted-2);font-weight:700;margin-left:2px;font-variant-numeric:tabular-nums}
+.tool-count{font-size:12px;color:var(--muted-2);font-weight:700;margin-left:auto;font-variant-numeric:tabular-nums}
 .tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:12px}
 .tool{
   position:relative;padding:15px 16px 14px;border-radius:15px;border:1px solid var(--line-soft);
@@ -446,7 +448,7 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
   .stats{grid-template-columns:repeat(2,1fr)}
   .ctl{min-width:100%}
   .ctl-btns{margin-left:0;width:100%}
-  .search{margin-left:0;width:100%}
+  .search{flex:1 1 100%;width:100%}
   .tool-bar{gap:10px}
   .g-ring b{font-size:21px}
 }
@@ -621,12 +623,14 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
         <button class="chip" type="button" data-filter="forecast" aria-pressed="false">Forecast &amp; sim <span class="n">8</span></button>
         <button class="chip" type="button" data-filter="report" aria-pressed="false">Report &amp; export <span class="n">9</span></button>
       </div>
+      <div class="tool-bar-2">
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
         <input id="toolSearch" type="search" placeholder="Search 61 tools…" aria-label="Search tools" autocomplete="off">
       </div>
+      <p class="tool-count" id="toolCount" aria-live="polite">61 of 61 shown</p>
+      </div>
     </div>
-    <p class="tool-count" id="toolCount" aria-live="polite">61 of 61 shown</p>
 
     <div class="tools-grid" id="toolsGrid">
       <!-- ========== SCAN & SCORE (9) ========== -->
@@ -1187,9 +1191,11 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
     var trend = (mean(recent) - mean(prior)) / (s > 1e-9 ? s : 1);
     var mom = clamp(50 + trend * 26, 0, 100);
 
-    var out = 0, i;
+    var out = 0, maxZ = 0, i;
     for (i = Math.max(0, win.length - 12); i < win.length; i++) {
-      if (Math.abs(zScore(win[i], m, s)) > 2) out++;
+      var zi = Math.abs(zScore(win[i], m, s));
+      if (zi > 2) out++;
+      if (zi > maxZ) maxZ = zi;
     }
     var volN = clamp(clamp(s / (Math.abs(m) > 1e-9 ? m : 1), 0, 0.3) / 0.3, 0, 1);
     var risk = clamp(100 * (0.5 * (anom / 100) + 0.24 * volN + 0.26 * (out / 12)), 0, 100);
@@ -1198,18 +1204,22 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
     if (anom >= 55) {
       shape = Math.abs(zScore(win[win.length - 2], m, s)) > thresh * 0.8 ? "step change" : "one-off spike";
     }
-    return { mean: m, sd: s, latest: latest, z: z, thresh: thresh, anom: anom, mom: mom, risk: risk, outliers: out, shape: shape };
+    return { mean: m, sd: s, latest: latest, z: z, maxZ: maxZ, thresh: thresh, anom: anom, mom: mom, risk: risk, outliers: out, shape: shape };
   }
 
   function verdictText(r) {
     var zTxt = r.z.toFixed(2) + "σ";
+    var maxTxt = r.maxZ.toFixed(2) + "σ";
     if (r.anom >= 70) {
-      return "<b>Anomaly " + Math.round(r.anom) + ".</b> The latest reading sits " + zTxt + " from a " + WINDOW + "-sample baseline — read as a " + r.shape + ". Next window decides whether it holds.";
+      return "<b>Anomaly " + Math.round(r.anom) + ".</b> The latest reading sits " + zTxt + " from a " + WINDOW + "-sample baseline — read as a " + r.shape + ". The next window decides whether it holds.";
     }
-    if (r.anom >= 35) {
-      return "<b>Anomaly " + Math.round(r.anom) + ".</b> One reading is just outside the noise band (" + zTxt + ") while the baseline holds. Worth a look, not yet a break.";
+    if (r.anom >= 30) {
+      return "<b>Anomaly " + Math.round(r.anom) + ".</b> The latest reading is " + zTxt + " out, past this sensitivity's " + r.thresh.toFixed(2) + "σ line. On the watch list, not a confirmed break.";
     }
-    return "<b>Quiet window.</b> Every reading is inside the ±2σ band (latest " + zTxt + "). Risk " + Math.round(r.risk) + "/100, momentum " + Math.round(r.mom) + "/100.";
+    if (r.z >= 2) {
+      return "<b>Below the threshold.</b> Nothing crossed " + r.thresh.toFixed(2) + "σ, but the latest reading is " + zTxt + " out (window max " + maxTxt + "). Raise the sensitivity to flag it.";
+    }
+    return "<b>Quiet window.</b> No reading in the last " + WINDOW + " is beyond ±2σ (window max " + maxTxt + "). Risk " + Math.round(r.risk) + "/100, momentum " + Math.round(r.mom) + "/100.";
   }
 
   /* ---- gauges ---- */
@@ -1370,9 +1380,9 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
     if (!reset) {
       if (r.anom >= 70 && lastAnomSeen < 70) {
         logLine("HIGH", "high", r.z.toFixed(2) + "σ break · " + r.shape);
-      } else if (r.anom >= 40 && lastAnomSeen < 40) {
+      } else if (r.anom >= 30 && lastAnomSeen < 30) {
         logLine("WATCH", "warn", r.z.toFixed(2) + "σ outside the band");
-      } else if (r.anom < 12 && lastAnomSeen >= 40) {
+      } else if (r.anom < 12 && lastAnomSeen >= 30) {
         logLine("BACK", "info", "reading returned inside the band");
       }
     }
@@ -1532,7 +1542,7 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
       });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0 });
     reveals.forEach(function (el) { io.observe(el); });
   } else {
     reveals.forEach(function (el) { el.classList.add("in"); });
