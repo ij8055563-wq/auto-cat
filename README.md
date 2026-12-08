@@ -4,17 +4,21 @@
 
 No paywall. No sign-up. No wallet connection. Every number comes from free public APIs and is read client-side.
 
+The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one command, zero dependencies — and behind the page sits a static site of **501 indexed pages**.
+
 **[▶ Open the live 176-tool terminal → autocatsol.com](https://autocatsol.com/)**
 
 [![Live](https://img.shields.io/badge/live-176%20tools%20%C2%B7%20autocatsol.com-14F195?style=flat-square)](https://autocatsol.com/)
 [![1-second demo](https://img.shields.io/badge/demo-1%E2%80%91second%20AI%20scan-5AC8FA?style=flat-square)](https://autocatsol.com/ai.html)
 [![Bookmarklet](https://img.shields.io/badge/install-1%E2%80%91click%20bookmarklet-FFD66E?style=flat-square)](https://autocatsol.com/bookmarklet.html)
+[![CLI](https://img.shields.io/badge/cli-autocat--scan%20v1.0.0%20%C2%B7%200%20deps-2EA44F?style=flat-square)](https://autocatsol.com/cli.html)
 [![Chrome extension](https://img.shields.io/badge/chrome%20extension-v1.0%20%C2%B7%20activeTab%20only-4285F4?style=flat-square)](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0)
 [![Chain](https://img.shields.io/badge/chain-Solana-9945FF?style=flat-square)](https://solscan.io/token/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump)
 [![Languages](https://img.shields.io/badge/languages-7-FFD66E?style=flat-square)](https://autocatsol.com/)
 [![Privacy](https://img.shields.io/badge/privacy-no%20account%20%C2%B7%20no%20wallet%20connect-7C749B?style=flat-square)](https://autocatsol.com/privacy.html)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
-## Four ways in — every one free, none needs a wallet
+## Five ways in — every one free, none needs a wallet
 
 | Way in | What it is | Open it |
 | --- | --- | --- |
@@ -22,6 +26,7 @@ No paywall. No sign-up. No wallet connection. Every number comes from free publi
 | **⚡ 1-second demo** | `/ai.html` — a short, policy-clean tour of the 61 AI research and data-analytics tools. One input, one press, the answer, then the full terminal is one click away. | [autocatsol.com/ai.html](https://autocatsol.com/ai.html) |
 | **🔖 1-click bookmarklet** | A one-line JavaScript bookmarklet: drag it to your bookmarks bar, press it on any token page (DexScreener, pump.fun, Solscan…) and the free scan opens with that address filled in. No extension, no install. | [autocatsol.com/bookmarklet.html](https://autocatsol.com/bookmarklet.html) |
 | **🧩 Chrome extension v1.0** | **AutoCat Quick Scan** — 46 KB, Manifest V3, **`activeTab` as the only permission**, zero network calls, zero storage, zero wallet access. Detects the token address in the tab you are on and opens the scan. | [Release ext-v1.0](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0) |
+| **⌨️ `autocat-scan` CLI v1.0.0** | The terminal way in: install the release tarball (`npm i -g`) or run `node cli/bin/autocat-scan.js $MINT`. Price, market cap, 24h volume, liquidity, holders, mint & freeze authority, LP locked, top holder and RugCheck's 0–100 risk score in one screen; `--json` for pipelines and exit codes for scripts. Zero dependencies — Node 18.17+ and nothing else. | [autocatsol.com/cli.html](https://autocatsol.com/cli.html) · [`cli/`](cli) |
 
 ## The 176 tools, by category
 
@@ -38,11 +43,26 @@ No paywall. No sign-up. No wallet connection. Every number comes from free publi
 | 🧪 **Live 19 lab (100 tools)** | Ten searchable suites of ten, one CA lighting all of them. | 🔬 Token forensics · 💧 Liquidity & pool depth · 📈 Momentum & volume · 🐋 Whale & wallet behaviour · 🛡️ Security & contract guard · 🧮 Trading & execution math · 🎯 Valuation & mcap targets · ⚡ Solana network & microstructure · 🧯 Portfolio & risk control · 📤 Export, alerts & benchmarks |
 | 🤖 **Telegram bot (24 commands)** | The same reads in chat, no browser. | `/check`, `/analyze`, `/signal`, `/whale`, `/meta`, `/graduating`, `/wallet`, `/rent`, `/trending`, `/call`, `/ask`, `/links` |
 
+## The static site behind the terminal — 501 pages
+
+`sitemap.xml` lists **501 pages**, all static, no build step:
+
+| Family | Pages | What it is |
+| --- | --- | --- |
+| `/scan/` | 288 + hub | One page per token with the reads for that mint, plus the searchable scan index |
+| `/glossary/` | 60 + hub | Solana term by term, from bonding curve to Token-2022 |
+| `/errors/` | 50 + hub | Explorer, wallet, RPC and Anchor error messages in plain language |
+| `/compare/` | 30 + hub | Head-to-head tool comparisons |
+| `/guides/` | 20 + hub | Long-form research guides |
+| `/ko/ /ja/ /zh/ /es/ /fr/ /de/ /pt/ /tr/ /vi/ /id/guides/` | 38 | the same guides translated — four pages in eight languages, three in Vietnamese and Indonesian |
+| Top level | 9 | the terminal, about, contact, bookmarklet, `/cli.html`, the guides hub, privacy, terms and the whitepaper |
+| `/badge/` | 1 | the embeddable "checked by AutoCat" badge for other sites |
+
 ---
 
 ## What it does
 
-AutoCat is a single static page (plus a Telegram bot) that turns public Solana data into a readable receipt for any token or wallet. You paste a contract address or a wallet address; the page fetches the public report, the market tape and the on-chain history, and draws it.
+AutoCat is a static site — the terminal page, 501 indexed pages around it, a Telegram bot and the `autocat-scan` CLI — that turns public Solana data into a readable receipt for any token or wallet. You paste a contract address or a wallet address; the page fetches the public report, the market tape and the on-chain history, and draws it.
 
 | Tool | What you get |
 | --- | --- |
@@ -87,7 +107,7 @@ AutoCat is a single static page (plus a Telegram bot) that turns public Solana d
 | 🌐 **Beta vs SOL** | Hourly beta, correlation and R² against SOL's deepest pool |
 | 📋 **One-Click Research Report** | Every read on one page: copy the markdown or save .md / .json |
 | ⚔️ **1:1 Token Battle** | Two CAs, five axes, one winner |
-| 🎮 **$10K Paper Arena** | Virtual USDC, live BTC / SOL / $AUTOCAT prices, a leaderboard, zero risk |
+| 🎮 **$10K Paper Arena** | Virtual USDC, live BTC / SOL / $AUTOCAT prices, a leaderboard, zero risk — and a **40-tick mini chart** of the coin you picked (a neon price line, the area under it, your average entry as a dashed line, and a silence longer than 90 seconds breaking the line instead of drawing across it) |
 | 🤖 **Telegram bot** | The same reads in chat: `/check`, `/signal`, `/wallet`, `/whale`, `/graduating` and more |
 
 Plus the supporting panels: Fear & Greed, an upside simulator, a raid-ment generator, a signal scorecard that grades the bot's own calls, and a no-login watchlist.
@@ -115,21 +135,32 @@ The whole page — navigation, panels and generated copy — ships in **English,
 - **1-second demo:** https://autocatsol.com/ai.html
 - **1-click bookmarklet:** https://autocatsol.com/bookmarklet.html
 - **Chrome extension v1.0 (AutoCat Quick Scan):** https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0 — `activeTab` only, no network calls, no storage
+- **CLI `autocat-scan` v1.0.0:** https://autocatsol.com/cli.html — source in [`cli/`](cli), release [cli-v1.0](https://github.com/ij8055563-wq/auto-cat/releases/tag/cli-v1.0), MIT, zero dependencies
+- **License:** [MIT](LICENSE)
 - **Legal:** [Privacy Policy](https://autocatsol.com/privacy.html) · [Terms of Service](https://autocatsol.com/terms.html)
 
 ## Repo layout
 
 ```
 index.html          the whole terminal (one page, no build step)
+assets/js/          the desk scripts the terminal loads (live4 … live20, arena, suites)
+assets/img/         the home art, served as WebP
+ai.html             the 1-second demo / AI research entry
+cli.html            the autocat-scan CLI page
+cli/                autocat-scan v1.0.0 — bin, lib, tests, its own MIT LICENSE
 bookmarklet.html    the free 1-click check bookmarklet (one line of JS, no extension)
 bookmarklet.css     the styles that page adds
 whitepaper.html     the project whitepaper
-guides.html         four research guides
-privacy.html        privacy policy — the site, the bot and the Chrome extension
-terms.html          terms of service
+guides.html         the research guide hub (the 20 guides live in guides/)
+about.html · contact.html · privacy.html · terms.html   the trust pages
 legal.css           shared style for the static pages
-version.json        the build stamp the page self-checks against
+scan/ · glossary/ · errors/ · compare/ · guides/   the 448 generated pages
+ko/ ja/ zh/ es/ fr/ de/ pt/ tr/ vi/ id/guides/   the translated guides
+i18n/               the six translation dictionaries the terminal loads
+badge/              the embeddable "checked by AutoCat" badge page
+sitemap.xml · robots.txt · llms.txt · version.json   crawl and build stamps
 tests/              node test suite (no dependencies)
+LICENSE             MIT
 ```
 
 ## Run it locally
@@ -145,34 +176,20 @@ The tools call public APIs from your browser, so they need an internet connectio
 
 ## Tests
 
-The maths lives in marked blocks inside `index.html`; the test suite cuts those blocks out and feeds them the shapes the real APIs return.
+The maths lives in marked blocks inside `index.html` and `assets/js/*.js`; the test suite cuts those blocks out and feeds them the shapes the real APIs return.
 
 ```bash
-node tests/trust-pages.test.js   # about + contact: shape, channels, footer links on every page, sitemap rows
-node tests/privacy-page.test.js  # privacy page covers the Chrome extension and the ad networks; llms.txt/README entry points; hub answer blocks
-node tests/bookmarklet-page.test.js   # the 1-click bookmarklet: one line of JS run against seven page shapes
-node tests/live17.test.js        # priority fee, clusters, funding, pool split, Token-2022, velocity, hands, DCA, beta, report
-node tests/live16.test.js        # narrative heatmap, deployer history, LP lock, walls, exit planner
-node tests/live15.test.js        # funding tracer, accumulation, organic split, rule builder, duel
-node tests/live14.test.js        # float, cost basis, slippage curve, overlap, rug radar
-node tests/live13.test.js        # bundler forensics, authority audit, MEV, multi-DEX, whale exit
-node tests/live12.test.js        # alert radar, backtester and the five extra desks
-node tests/live11.test.js        # dev exit tracker + wallet X-ray
-node tests/whale-cluster.test.js # whale flow, bubble map, i18n contract
-node tests/no-update-banner.test.js # the removed new-build bar stays removed
-node tests/live19.test.js        # 100 Live 19 tools: 10 suites, cards, grades, 176-tool search
-node tests/faq-chatbot.test.js   # FAQ accordion, floating helper, intent matching in seven languages
-node tests/og-count.test.js      # every preview card says 176 tools
-node tests/seo-pages.test.js     # the /scan/ cluster and its metadata
-node tests/hot-movers.test.js
-node tests/share-card.test.js
-node tests/visitor-format.test.js
-node tests/meme-time.test.js
-node tests/guides-intl.test.js   # 33 localized guides in ten languages: hreflang, JSON-LD, TL;DR box, tagged terminal CTA
-node tests/referral-bar.test.js  # the four referral desks, the result-matched line under the scanner (clean / mixed / risky), ai.html clean
+node --test tests/               # all 42 files; ~11 s, no network, no dependencies
+node tests/arena-chart.test.js   # one file on its own
 ```
 
+**42 test files.** They cover the tool maths (`live11`–`live20`, `whale-cluster`), the paper-trading mini chart (`arena-chart`), and every page family: `/scan/`, `/glossary/`, `/errors/`, `/compare/`, `/guides/` and the 38 translated guides, the trust pages, the sitemap's 501 URLs, the i18n split, the WebP assets, the OG cards and the FAQ helper.
+
 No dependencies — plain `node`.
+
+## License
+
+[MIT](LICENSE) © 2026 AutoCat — free to use, copy, modify and redistribute with the copyright notice. `cli/` carries the same MIT licence in its own file.
 
 ## Disclaimer
 
