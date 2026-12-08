@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AccountNotInitialized on Solana: Cause and Fix (3012)</title>
+<meta name="description" content="InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.">
+<meta name="keywords" content="accountnotinitialized solana, custom program error 3012, associated token account not initialized, solana token account does not exist, anchor account not initialized">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors10a">
+<link rel="canonical" href="https://autocatsol.com/errors/account-not-initialized.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="AccountNotInitialized on Solana: Cause and Fix (3012)">
+<meta property="og:description" content="InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.">
+<meta property="og:url" content="https://autocatsol.com/errors/account-not-initialized.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="AccountNotInitialized on Solana: Cause and Fix (3012)">
+<meta name="twitter:description" content="InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/account-not-initialized.html#webpage",
+      "url": "https://autocatsol.com/errors/account-not-initialized.html",
+      "name": "AccountNotInitialized on Solana: Cause and Fix (3012)",
+      "description": "InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "3012 — AccountNotInitialized: the account exists, the data does not"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/account-not-initialized.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/account-not-initialized.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/account-not-initialized.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "3012 error",
+          "item": "https://autocatsol.com/errors/account-not-initialized.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/account-not-initialized.html#howto",
+      "name": "Fix AccountNotInitialized in four steps",
+      "description": "Find out which account is uninitialised, then create it properly.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the account index in the error",
+          "text": "The instruction index tells you which instruction failed; the account index tells you which account in its list was not initialised.",
+          "url": "https://autocatsol.com/errors/account-not-initialized.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Check whether the account exists",
+          "text": "Query the address. No account means it was never created; an account with zero data means it was never initialised.",
+          "url": "https://autocatsol.com/errors/account-not-initialized.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Create it the right way",
+          "text": "A token account: createAssociatedTokenAccountIdempotent with about 0.00204 SOL of rent. A program state account: the program's own init instruction, not a transfer.",
+          "url": "https://autocatsol.com/errors/account-not-initialized.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Repeat the original instruction",
+          "text": "Now that the account is initialised, the same instruction should pass. If it returns a different error, that error is the real one and this one was the prerequisite.",
+          "url": "https://autocatsol.com/errors/account-not-initialized.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/account-not-initialized.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does AccountNotInitialized mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An instruction was given an account that exists on chain but has no data initialised for the job — usually a token account that has not been created yet. The transaction failed before transferring anything; creating the account and repeating the instruction resolves it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a token send fail the first time to a new wallet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the recipient has no associated token account for that mint, and a transfer instruction cannot create one unless the transaction includes a create instruction. Most wallets add it automatically; scripts and some dApps do not."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is error 3012?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is the Anchor framework's AccountNotInitialized code, 3000 plus 12. Anchors programs number their errors from 6000, so 3012 sits in the framework's own range. The message is the same as the token program's uninitialised account: the account needs initialising."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does fixing this cost anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "About 0.00203928 SOL of rent for a token account, paid once and recoverable when the account is closed. Nothing is paid to a person; the lamports stay in an account that belongs to whoever created it."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/account-not-initialized.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>3012</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 04 · Account state</p>
+      <h1>AccountNotInitialized: the account exists, the data does not</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A Solana account can exist and still be unusable for a job. It has lamports, it has an address, and its data is empty or belongs to something else. An instruction that expects a token account or an initialised program state finds that empty shell and returns AccountNotInitialized — a message about missing setup, not about missing funds.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">3012</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">AccountNotInitialized — custom error 3012 in Anchor-based programs, and the UninitializedState family in the token programs — means an instruction was given an account that exists on chain but was never initialised for that job, most often an associated token account that has not been created yet.</p>
+    </section>
+
+    <div class="toc">
+      <a href="insufficient-lamports-for-rent.html">Insufficient lamports for rent</a>
+      <a href="account-owned-by-wrong-program.html">AccountOwnedByWrongProgram</a>
+      <a href="account-frozen-error.html">Account is frozen</a>
+      <a href="/errors/">All 10 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Create the account, then send again</h2>
+      <ul>
+        <li><b>Most common case:</b> the recipient's associated token account (ATA) for that mint does not exist yet, and something in the path sends without creating it.</li>
+        <li><b>Second case:</b> a program call expecting an initialised state account — a position, a pool, a config — was given a fresh address.</li>
+        <li><b>Third case:</b> the account exists but belongs to the other token program, which shows up as a different error with the same practical fix.</li>
+        <li><b>Fixing it costs about 0.00204 SOL</b> of rent for a token account, and most wallets do it for you when they send a token.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>An account is not a thing until something initialises it</h2>
+      <p>On Solana, an address is just a 32-byte public key. An account at that address holds lamports, an owner program, and a data buffer. A brand-new associated token account can be addressed before it exists: the address is derived from the owner and the mint, so the wallet knows where the tokens would go — but there is nothing there yet.</p>
+      <ul>
+        <li><b>Not created</b> — no account at the ATA address. Sending tokens there requires creating it in the same transaction.</li>
+        <li><b>Created but empty</b> — a system account with lamports and no token data. The token program has not initialised it.</li>
+        <li><b>Initialised for something else</b> — data of the wrong type, or of the same type with the wrong mint.</li>
+        <li><b>Closed</b> — a token account that was closed to reclaim rent. The address is reusable, and the old balance is not there.</li>
+      </ul>
+      <div class="note"><p>AccountNotInitialized is a setup error. It is worth separating that from the errors about amounts and authorities: this one never means "you are too poor" or "the token is frozen".</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The five situations that produce it</h2>
+      <table>
+        <thead><tr><th>Situation</th><th>Where it shows up</th><th>What is missing</th></tr></thead>
+        <tbody>
+          <tr><td>First time a wallet receives a mint</td><td>Wallet or exchange send, custom script</td><td>The recipient's ATA for that mint</td></tr>
+          <tr><td>Opening a position or pool in an app</td><td>Anchor program, 3012</td><td>The state account the program must initialise first</td></tr>
+          <tr><td>A token transfer from a program</td><td>Custom contract call</td><td>The destination ATA, if the program does not create it</td></tr>
+          <tr><td>Token-2022 with an extension</td><td>Transfer with fee or hook</td><td>The extension account or the initialised account type</td></tr>
+          <tr><td>A closed account reused</td><td>Old scripts, dashboards</td><td>The account was closed; it must be created again</td></tr>
+        </tbody>
+      </table>
+      <p>The first row accounts for most of the traffic. A wallet that has never held a particular token has no token account for it, and the transfer instruction cannot create one on the recipient's behalf for free — the sender pays the rent, and the transaction must say so.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The fix for a transfer: create the ATA in the same transaction</h2>
+      <p>The standard construction is two instructions: <code>createAssociatedTokenAccountIdempotent</code>, then the transfer. The idempotent version does nothing if the account already exists, which makes it safe to include on every send and removes the need to branch on the recipient's state.</p>
+      <ol>
+        <li>Derive the ATA from the recipient's wallet and the mint — the wallet does this for you.</li>
+        <li>Add the create instruction before the transfer in the same transaction.</li>
+        <li>Fund it with at least 0.00203928 SOL of rent; the instruction pays it from the payer.</li>
+        <li>Send both together. A transaction that creates the account and fails the transfer still leaves the account in place, which is fine and reusable.</li>
+      </ol>
+      <p>Most wallets and exchanges handle this silently — that is why the error often appears in scripts and bots rather than in Phantom. If you are writing the send yourself, the create instruction is not optional; if you are using a dApp that fails here, the dApp is paying for the account and its logic has a gap.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The fix for a program call: read the account list</h2>
+      <p>In an Anchor program the accounts are passed in a fixed order, and each one has constraints: a PDA with a seed, a system-owned account with a given size, an account owned by the program. Passing a fresh keypair where an initialised state account is expected produces 3012 with an index pointing at the account.</p>
+      <ul>
+        <li><b>Anchor error 3012</b> — <code>AccountNotInitialized</code>: the account at that position has no data.</li>
+        <li><b>Read the index</b> in the error. It names the account in the accounts list, which turns a vague error into a specific one.</li>
+        <li><b>init_if_needed</b> — the program can create it, but only if its IDL says so. A program that requires a separate init instruction will not do it for you.</li>
+        <li><b>PDA seeds</b> — a wrong seed derives a different address that has never been initialised. Check the seeds before assuming the account is broken.</li>
+      </ul>
+      <p>For Token-2022, an account can be initialised for the base mint but not for an extension the instruction needs. The extension data lives in the same account, so the error reads as "not initialized" when the real answer is "this mint's extension was never enabled".</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What AccountNotInitialized does not mean</h2>
+      <p>It does not mean the token is unsafe, the wallet is hacked, or the transfer is lost. In nearly every case nothing moved and nothing was lost but the fee — the transaction failed before the transfer executed, which is the cleanest kind of failure.</p>
+      <p>It also does not mean you need to send tokens to a "creator" or an "activation" wallet. Any instruction to fund an unknown address to unblock an error is a theft pattern, and this error never requires it: the only account that needs funding is the one the transaction itself names.</p>
+      <div class="warn"><p>If a dApp asks you to send SOL to a personal wallet to "initialise" your account, close it. Legitimate initialisation creates an account whose rent stays yours and returns when you close it.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix AccountNotInitialized in four steps</h2>
+      <p>Find out which account is uninitialised, then create it properly.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the account index in the error.</b> The instruction index tells you which instruction failed; the account index tells you which account in its list was not initialised.</li>
+        <li id="step-2"><b>Check whether the account exists.</b> Query the address. No account means it was never created; an account with zero data means it was never initialised.</li>
+        <li id="step-3"><b>Create it the right way.</b> A token account: createAssociatedTokenAccountIdempotent with about 0.00204 SOL of rent. A program state account: the program's own init instruction, not a transfer.</li>
+        <li id="step-4"><b>Repeat the original instruction.</b> Now that the account is initialised, the same instruction should pass. If it returns a different error, that error is the real one and this one was the prerequisite.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Mint state, decimals and authorities — the checks that tell you whether creating an account for this mint is worth it.</span></div>
+        <div class="tool"><b><a href="/#bubblePanel">Bundle X-ray</a></b><span>Whether the recipients of a token are fresh accounts or one hand, before you create accounts for them.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Real mints with account and pool detail, useful while writing a send script.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">8-point pre-trade gate</a></b><span>The checks in the order a transaction needs them, setup included.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>3012: questions people ask</h2>
+      <div class="qa"><b>What does AccountNotInitialized mean on Solana?</b><p>An instruction was given an account that exists on chain but has no data initialised for the job — usually a token account that has not been created yet. The transaction failed before transferring anything; creating the account and repeating the instruction resolves it.</p></div>
+      <div class="qa"><b>Why does a token send fail the first time to a new wallet?</b><p>Because the recipient has no associated token account for that mint, and a transfer instruction cannot create one unless the transaction includes a create instruction. Most wallets add it automatically; scripts and some dApps do not.</p></div>
+      <div class="qa"><b>What is error 3012?</b><p>It is the Anchor framework's AccountNotInitialized code, 3000 plus 12. Anchors programs number their errors from 6000, so 3012 sits in the framework's own range. The message is the same as the token program's uninitialised account: the account needs initialising.</p></div>
+      <div class="qa"><b>Does fixing this cost anything?</b><p>About 0.00203928 SOL of rent for a token account, paid once and recoverable when the account is closed. Nothing is paid to a person; the lamports stay in an account that belongs to whoever created it.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 10 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="insufficient-lamports-for-rent.html"><b>Rent · Insufficient lamports for rent</b><span>Why Solana says &quot;insufficient funds for rent&quot;, what the rent-exempt minimum of a token account is, and the cheapest way to fix it or get it back.</span></a></li>
+          <li><a href="account-owned-by-wrong-program.html"><b>Owner · AccountOwnedByWrongProgram</b><span>Why Solana returns AccountOwnedByWrongProgram when a Token account meets a Token-2022 instruction (or the reverse), how to read a mint's owner, and what to do.</span></a></li>
+          <li><a href="account-frozen-error.html"><b>17 · Account is frozen</b><span>&quot;Account is frozen&quot; (SPL Token error 17) means the freeze authority locked the account. Who can thaw it, how to check before buying, and the Token-2022 version.</span></a></li>
+          <li><a href="/errors/"><b>All 10 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 71 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 10 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html" aria-current="page"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

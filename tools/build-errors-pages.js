@@ -1,0 +1,858 @@
+#!/usr/bin/env node
+/* =====================================================================
+   Builds the /errors/ cluster — the ten Solana error messages people
+   search for most, plus a hub.
+
+     node tools/build-errors-pages.js            # write pages, hub, sitemap, footer rows
+     node tools/build-errors-pages.js --check    # validate only, no writes
+
+   What it writes:
+     errors/<slug>.html    one page per error (data: tools/errors-pages.data.js)
+     errors/index.html     the hub (CollectionPage + ItemList + FAQPage)
+     errors/errors.css     the error-only styles on top of the shared system
+     sitemap.xml           one <url> per error + the hub (idempotent)
+     index.html            a "Solana Error Codes" footer row (idempotent)
+     guides.html           one card linking the hub (idempotent)
+
+   Every page is static: no script, no wallet, no live feed. Structured data
+   is WebPage + BreadcrumbList + HowTo + FAQPage + SoftwareApplication +
+   Organization, so Google can read each page as the fix for one message.
+
+   The design system is the one /guides/, /compare/ and /glossary/ use:
+   legal.css, scan/scan.css, compare/compare.css and guides/guides.css,
+   then this cluster's own errors.css.
+
+   ai.html is never read or written by this builder.
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const OUT = path.join(ROOT, "errors");
+const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
+
+const { ERRORS, TODAY, LAST_CHECKED } = require("./errors-pages.data.js");
+
+const SITE = "https://autocatsol.com";
+const BUILD = "2026-12-08-errors10a";
+let problems = 0;
+function bad(msg) { problems++; console.log("  FAIL " + msg); }
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function urlFor(slug) { return SITE + "/errors/" + slug + ".html"; }
+
+/* ---------------- validation ---------------- */
+const seenTitle = {}, seenDesc = {}, seenSlug = {};
+const BANNED = [
+  [/\$\s?AUTOCAT\s+holders?/i, "holder-count claim about $AUTOCAT"],
+  [/\b\d[\d,.]{2,}\s*(holders|holder wallets)\b/i, "a holder count"],
+  [/\b(guaranteed (profit|returns?|gains?)|risk[- ]free profit|get rich|100x)\b/i, "a promise"],
+  [/41 (free )?tools/i, "old 41-tool copy"],
+  [/\b\d{1,3}\s*(free|Free)\s+Solana\b/i, "a tool count in the adjective slot"]
+];
+ERRORS.forEach(p => {
+  if (seenSlug[p.slug]) bad("duplicate slug " + p.slug);
+  seenSlug[p.slug] = 1;
+  if (!p.code) bad(p.slug + ": needs a short code label");
+  if (!p.title || p.title.length < 40 || p.title.length > 78) bad(p.slug + ": title length " + (p.title || "").length);
+  if (!p.desc || p.desc.length < 110 || p.desc.length > 200) bad(p.slug + ": description length " + (p.desc || "").length);
+  if (seenTitle[p.title]) bad("duplicate title " + p.title);
+  seenTitle[p.title] = 1;
+  if (seenDesc[p.desc]) bad("duplicate description for " + p.slug);
+  seenDesc[p.desc] = 1;
+  if (!p.definition || p.definition.length < 100) bad(p.slug + ": definition is too short");
+  if (!p.lede || p.lede.length < 180) bad(p.slug + ": lede is too short");
+  if (!p.quick || !p.quick.lines || p.quick.lines.length !== 4) bad(p.slug + ": quick card needs four lines");
+  if (!p.sections || p.sections.length < 5) bad(p.slug + ": needs at least five sections");
+  if (!p.fix || !p.fix.steps || p.fix.steps.length < 4) bad(p.slug + ": needs four fix steps");
+  (p.fix && p.fix.steps || []).forEach(s => { if (!s[1] || s[1].length < 40) bad(p.slug + ": a fix step is too short"); });
+  if (!p.tools || p.tools.length !== 4) bad(p.slug + ": needs four tool cards");
+  if (!p.faq || p.faq.length !== 4) bad(p.slug + ": needs four FAQ entries");
+  (p.faq || []).forEach(q => { if (!q[1] || q[1].length < 80) bad(p.slug + ": FAQ answer too short"); });
+  if (!p.related || p.related.length < 3) bad(p.slug + ": needs three related errors");
+  (p.related || []).forEach(s => {
+    if (!ERRORS.some(g => g.slug === s)) bad(p.slug + ": unknown related error " + s);
+    if (s === p.slug) bad(p.slug + ": relates to itself");
+  });
+  const blob = JSON.stringify(p);
+  BANNED.forEach(b => { if (b[0].test(blob)) bad(p.slug + ": " + b[1]); });
+});
+
+/* ---------------- ⚡ fast trade & snipe (four referral desks) ---------------- */
+const FT_LINKS = [
+  { cls: "ft-trojan", ico: "🛡️", name: "Trojan Bot", tag: "10% Fee Off",
+    href: "https://t.me/solana_trojanbot?start=r-00junjne4u5",
+    title: "Trojan Bot on Telegram — 10% fee off" },
+  { cls: "ft-gmgn", ico: "🧠", name: "GMGN.AI", tag: "Smart Money &amp; Chart",
+    href: "https://gmgn.ai/?ref=jE7Ondch",
+    title: "GMGN.AI — smart money tracking and charts" },
+  { cls: "ft-okx", ico: "🪙", name: "OKX Web3", tag: "5% Fee Off",
+    href: "https://web3.okx.com/join/AUTOCAT",
+    title: "OKX Web3 wallet — 5% fee off" },
+  { cls: "ft-bybit", ico: "🏦", name: "Bybit", tag: "$100 Welcome Gift",
+    href: "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link",
+    title: "Bybit — $100 welcome gift for new users" }
+];
+function ftButtons(indent) {
+  return FT_LINKS.map(l => `${indent}<a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.title}">
+${indent}  <span class="ft-ico" aria-hidden="true">${l.ico}</span>
+${indent}  <span class="ft-txt"><b>${l.name}</b><em>${l.tag}</em></span>
+${indent}  <span class="ft-arw" aria-hidden="true">↗</span>
+${indent}</a>`).join("\n");
+}
+function fastTrade() {
+  return `    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+${ftButtons("        ")}
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>`;
+}
+function fastTradeFoot() {
+  return `    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.title}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
+    </div>`;
+}
+
+/* ---------------- structured data ---------------- */
+const APP = {
+  "@type": "SoftwareApplication",
+  name: "AutoCat — 176 Free Solana AI Tools",
+  url: SITE + "/",
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any browser",
+  description: "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  isAccessibleForFree: true
+};
+const ORG = {
+  "@type": "Organization",
+  "@id": SITE + "/#org",
+  name: "AutoCat",
+  url: SITE + "/",
+  logo: { "@type": "ImageObject", "@id": SITE + "/#logo", url: SITE + "/autocat_logo.png" },
+  sameAs: ["https://x.com/autocat_ai", "https://t.me/autocat_sol"]
+};
+function ldFor(p) {
+  const url = urlFor(p.slug);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": url + "#webpage",
+        url: url,
+        name: p.title,
+        description: p.desc,
+        isPartOf: { "@id": SITE + "/#website" },
+        about: { "@type": "Thing", name: p.code + " — " + p.h1 },
+        mainEntity: { "@id": url + "#howto" },
+        inLanguage: "en",
+        datePublished: TODAY,
+        dateModified: TODAY,
+        breadcrumb: { "@id": url + "#breadcrumb" },
+        primaryImageOfPage: { "@id": SITE + "/#logo" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": url + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "AutoCat", item: SITE + "/" },
+          { "@type": "ListItem", position: 2, name: "Solana errors", item: SITE + "/errors/" },
+          { "@type": "ListItem", position: 3, name: p.code + " error", item: url }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "@id": url + "#howto",
+        name: p.fix.name,
+        description: p.fix.intro,
+        totalTime: "PT3M",
+        inLanguage: "en",
+        supply: [{ "@type": "HowToSupply", name: "The transaction signature or the error text" }],
+        tool: [{ "@type": "HowToTool", name: "AutoCat — 176 free Solana tools" }],
+        step: p.fix.steps.map((s, i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          name: s[0],
+          text: s[1],
+          url: url + "#step-" + (i + 1)
+        }))
+      },
+      {
+        "@type": "FAQPage",
+        "@id": url + "#faq",
+        mainEntity: p.faq.map(q => ({
+          "@type": "Question", name: q[0],
+          acceptedAnswer: { "@type": "Answer", text: q[1] }
+        }))
+      },
+      Object.assign({}, APP, { "@id": url + "#app", inLanguage: "en", publisher: { "@id": SITE + "/#org" } }),
+      ORG
+    ]
+  };
+}
+
+/* ---------------- head ---------------- */
+function head(p) {
+  const url = urlFor(p.slug);
+  const t = esc(p.title), d = esc(p.desc);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${t}</title>
+<meta name="description" content="${d}">
+<meta name="keywords" content="${esc(p.keywords)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="${BUILD}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${t}">
+<meta property="og:description" content="${d}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="${t}">
+<meta name="twitter:description" content="${d}">
+<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+${JSON.stringify(ldFor(p), null, 2)}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>`;
+}
+
+/* ---------------- shared chrome ---------------- */
+function headerNav() {
+  return `<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>`;
+}
+function footerNav() {
+  return `<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+${fastTradeFoot()}
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>`;
+}
+function disclaimer() {
+  return `    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on ${LAST_CHECKED}; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>`;
+}
+
+/* ---------------- blocks ---------------- */
+function renderBlock(b) {
+  if (b.p !== undefined) return `      <p>${b.p}</p>`;
+  if (b.h3 !== undefined) return `      <h3>${b.h3}</h3>`;
+  if (b.ul) return `      <ul>\n${b.ul.map(x => `        <li>${x}</li>`).join("\n")}\n      </ul>`;
+  if (b.ol) return `      <ol>\n${b.ol.map(x => `        <li>${x}</li>`).join("\n")}\n      </ol>`;
+  if (b.note !== undefined) return `      <div class="note"><p>${b.note}</p></div>`;
+  if (b.warn !== undefined) return `      <div class="warn"><p>${b.warn}</p></div>`;
+  if (b.fine !== undefined) return `      <p class="fine">${b.fine}</p>`;
+  if (b.table) {
+    const th = b.table.head.map(h => `<th>${h}</th>`).join("");
+    const rows = b.table.rows.map(r => `          <tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("\n");
+    return `      <table>\n        <thead><tr>${th}</tr></thead>\n        <tbody>\n${rows}\n        </tbody>\n      </table>`;
+  }
+  bad("unknown block in " + JSON.stringify(b).slice(0, 60));
+  return "";
+}
+
+/* ---------------- error chips ---------------- */
+function errChips(current) {
+  return ERRORS.map(t => {
+    const cur = t.slug === current ? ' aria-current="page"' : "";
+    return `      <a href="${t.slug}.html"${cur}><code>${esc(t.code)}</code> ${esc(t.short)}</a>`;
+  }).join("\n");
+}
+
+/* ---------------- one error page ---------------- */
+function page(p) {
+  const sections = p.sections.map(s => `    <section class="cmp-section">
+      <h2>${s.h2}</h2>
+${s.blocks.map(renderBlock).join("\n")}
+    </section>`).join("\n\n");
+
+  const steps = p.fix.steps.map((s, i) =>
+    `        <li id="step-${i + 1}"><b>${s[0]}.</b> ${s[1]}</li>`).join("\n");
+
+  const tools = p.tools.map(t =>
+    `        <div class="tool"><b><a href="${t[2]}">${t[0]}</a></b><span>${t[1]}</span></div>`).join("\n");
+
+  const faqHtml = p.faq.map(q => `      <div class="qa"><b>${esc(q[0])}</b><p>${esc(q[1])}</p></div>`).join("\n");
+
+  const related = p.related.map(s => {
+    const g = ERRORS.filter(x => x.slug === s)[0];
+    return `          <li><a href="${g.slug}.html"><b>${esc(g.code)} · ${esc(g.short)}</b><span>${esc(g.desc)}</span></a></li>`;
+  }).join("\n");
+
+  const toc = p.related.map(s => {
+    const g = ERRORS.filter(x => x.slug === s)[0];
+    return `      <a href="${g.slug}.html">${esc(g.short)}</a>`;
+  }).join("\n");
+
+  return `${head(p)}
+<body>
+
+${headerNav()}
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>${esc(p.code)}</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">${esc(p.eyebrow)}</p>
+      <h1>${esc(p.h1)}</h1>
+      <p class="lg-meta">Checked ${LAST_CHECKED} · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">${esc(p.lede)}</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">${esc(p.code)}</span>
+        <span class="cmp-badge free">Fix in ${p.fix.steps.length} steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">${esc(p.definition)}</p>
+    </section>
+
+    <div class="toc">
+${toc}
+      <a href="/errors/">All 10 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>${p.quick.head}</h2>
+      <ul>
+${p.quick.lines.map(v => `        <li>${v}</li>`).join("\n")}
+      </ul>
+    </section>
+
+${sections}
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>${esc(p.fix.name)}</h2>
+      <p>${esc(p.fix.intro)}</p>
+      <ol class="steps">
+${steps}
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+${tools}
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+${fastTrade()}
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>${esc(p.code)}: questions people ask</h2>
+${faqHtml}
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 10 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+${related}
+          <li><a href="/errors/"><b>All 10 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 71 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 10 errors, A–Z</h2>
+      <div class="er-chips">
+${errChips(p.slug)}
+      </div>
+    </section>
+
+${disclaimer()}
+  </div>
+</main>
+
+${footerNav()}
+</body>
+</html>
+`;
+}
+
+/* ---------------- the hub ---------------- */
+function hub() {
+  const url = SITE + "/errors/";
+  const title = "Solana Errors Explained: 10 Messages and Their Fixes";
+  const desc = "Ten Solana error messages decoded — custom program error 0x1, slippage 6001, expired blockhash, AccountNotInitialized, AccountFrozen, 429 — each with the cause and the fix.";
+  const GROUPS = [
+    ["Amounts and fees", ["custom-program-error-0x1", "insufficient-lamports-for-rent", "compute-budget-exceeded"]],
+    ["Accounts and tokens", ["account-not-initialized", "account-owned-by-wrong-program", "account-frozen-error"]],
+    ["Execution", ["slippage-tolerance-exceeded-6001", "transaction-too-large"]],
+    ["Network and RPC", ["blockhash-not-found-expired", "rpc-429-rate-limit"]]
+  ];
+  const HUB_FAQ = [
+    ["Where do I find the program id in a Solana error?", "In Phantom open the transaction details and follow the explorer link; on Solscan the instruction that failed is expanded and its program id is shown next to the error. The program id decides which of the ten pages here applies, because the same code number means different things in different programs."],
+    ["Does a failed Solana transaction cost anything?", "The network fee — 5,000 lamports per signature plus whatever priority fee the transaction set. State changes are rolled back, so nothing is transferred or swapped. An expired transaction that never reached a leader is the exception: it was never processed, so it is not charged."],
+    ["Can I fix these errors without connecting a wallet?", "Yes. Every page here explains the error and the on-chain check without a wallet: read the mint, the token account, the pool and the transaction in an explorer, or use AutoCat's free panels. A wallet is only needed when you send the corrected transaction."],
+    ["Which error should I read first?", "Start with the message text: 0x1 is an amount problem, 6001 (or 0x1771) is a price problem, \"AccountNotInitialized\" is a setup problem, and 429 is a rate limit from the RPC rather than from the chain. Each page starts with the one-sentence version before the detail."]
+  ];
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": url + "#page",
+        url: url,
+        name: "Solana errors explained",
+        description: desc,
+        isPartOf: { "@id": SITE + "/#website" },
+        inLanguage: "en",
+        datePublished: TODAY,
+        dateModified: TODAY,
+        breadcrumb: { "@id": url + "#breadcrumb" },
+        mainEntity: { "@id": url + "#list" }
+      },
+      {
+        "@type": "ItemList",
+        "@id": url + "#list",
+        name: "Solana error messages",
+        numberOfItems: ERRORS.length,
+        itemListElement: ERRORS.map((p, i) => ({
+          "@type": "ListItem", position: i + 1, name: p.code + " — " + p.title, url: urlFor(p.slug)
+        }))
+      },
+      {
+        "@type": "FAQPage",
+        "@id": url + "#faq",
+        mainEntity: HUB_FAQ.map(q => ({
+          "@type": "Question", name: q[0],
+          acceptedAnswer: { "@type": "Answer", text: q[1] }
+        }))
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": url + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "AutoCat", item: SITE + "/" },
+          { "@type": "ListItem", position: 2, name: "Solana errors", item: url }
+        ]
+      },
+      Object.assign({}, APP, { "@id": url + "#app", inLanguage: "en", publisher: { "@id": SITE + "/#org" } }),
+      ORG
+    ]
+  };
+
+  const cards = ERRORS.map(p => `        <li><a class="hub-card" href="${p.slug}.html">
+          <span class="hk">${esc(p.eyebrow)}</span>
+          <b><code>${esc(p.code)}</code> ${esc(p.short)}</b>
+          <p>${esc(p.definition)}</p>
+          <span class="go">Read the fix →</span>
+        </a></li>`).join("\n");
+
+  const groups = GROUPS.map(g => {
+    const items = g[1].map(s => ERRORS.filter(x => x.slug === s)[0].code).join(" · ");
+    return `        <div class="er-group"><b>${g[0]}</b><span>${items}</span></div>`;
+  }).join("\n");
+
+  const faqHtml = HUB_FAQ.map(q => `      <div class="qa"><b>${esc(q[0])}</b><p>${esc(q[1])}</p></div>`).join("\n");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="keywords" content="solana error codes, custom program error, slippage tolerance exceeded, blockhash not found, accountnotinitialized, accountfrozen, solana transaction failed, solana rpc 429">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="${BUILD}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+${JSON.stringify(ld, null, 2)}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+${headerNav()}
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><span>Errors</span>
+    </nav>
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error codes · 10 messages · free public data</p>
+      <h1>The message is the diagnosis</h1>
+      <p class="lg-meta">Checked ${LAST_CHECKED} · AutoCat research desk · every explanation runs on free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Most Solana failures are five or six conditions wearing a hundred different sentences. This dictionary takes the ten messages people search for most, says what each one actually checks, and gives the fix in the order the runtime checks it — plus the part a fix cannot tell you, which is whether the token is worth the trade at all.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">10 errors</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+        <span class="cmp-badge free">No sign-up</span>
+      </div>
+    </div>
+
+    <section class="cmp-section">
+      <h2>Pick the message you got</h2>
+      <ul class="hub-grid">
+${cards}
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to read a Solana error</h2>
+      <p>An error line has three parts and only one of them is the code: the instruction index tells you where in the transaction it failed, the program id tells you which program judged it, and the code tells you what that program decided. Two of the three are usually visible in the wallet, and all three are visible in an explorer.</p>
+      <p>That is why \"Custom program error: 0x1\" is not one error: the same number is a lamport shortfall in the System Program and a token shortfall in the SPL Token program. Read the program before you read the number, and half of these pages resolve in a glance.</p>
+      <div class="er-groups">
+${groups}
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn" href="/guides/">The long guides →</a>
+        <a class="btn ghost" href="/glossary/">Solana glossary →</a>
+      </div>
+      <p class="fine">Free public data only. No page here asks for a wallet, an RPC key or an email, and none of them can spend anything.</p>
+    </section>
+
+    <section class="article">
+      <h2>Questions about Solana errors</h2>
+${faqHtml}
+    </section>
+
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 10 errors, A–Z</h2>
+      <div class="er-chips">
+${errChips(null)}
+      </div>
+    </section>
+
+${fastTrade()}
+
+${disclaimer()}
+  </div>
+</main>
+
+${footerNav()}
+</body>
+</html>
+`;
+}
+
+/* ---------------- errors.css ---------------- */
+function css() {
+  return `/* AutoCat — styles for the /errors/ cluster.
+   Loaded after legal.css, scan.css, compare.css and guides.css, so the
+   palette, the article styles, the ⚡ Fast Trade & Snipe bar and the card
+   furniture are all shared. Only what is specific to an error lives here. */
+:root{--max:1040px}
+
+/* the hero names a message, not a product: keep the headline short */
+.er-hero h1{max-width:26ch}
+.er-hero .lg-lede{max-width:78ch}
+
+/* the plain-words card sits above the fold and carries the sentence
+   Google reads as the page's summary */
+.er-def{border:1px solid rgba(20,241,149,.28);border-radius:18px;padding:15px 18px 14px;margin:22px 0 0;
+  background:linear-gradient(180deg,rgba(20,241,149,.09),rgba(20,241,149,.025))}
+.er-def-k{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-family:var(--mono);font-size:10px;
+  font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9BF3CB}
+.er-def-k .dot{width:7px;height:7px;border-radius:50%;background:var(--green,#14F195);box-shadow:0 0 10px 2px rgba(20,241,149,.6)}
+.er-def-b{margin:0;font-size:16px;line-height:1.62;color:var(--text)}
+
+/* an error code is read as a code, not as prose */
+.er-hero .cmp-badge code,
+.hub-card code,
+.er-chips code{font-family:var(--mono);font-weight:800;letter-spacing:0}
+.er-hero .cmp-badge:first-child{color:#06040F}
+
+/* the chip wall: all ten messages on every page */
+.er-az{border-top:1px solid var(--line-soft);margin-top:34px;padding-top:22px}
+.er-az h2{margin-top:0;font-size:19px}
+.er-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.er-chips a{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:999px;
+  border:1px solid var(--line-soft);background:rgba(255,255,255,.035);color:var(--muted)}
+.er-chips a code{font-size:11px;color:inherit}
+.er-chips a:hover,.er-chips a:focus-visible{color:var(--text);border-color:rgba(20,241,149,.5);text-decoration:none}
+.er-chips a[aria-current="page"]{color:#06040F;background:var(--green,#14F195);border-color:transparent}
+
+/* the hub's groups: four rows that say which messages belong together */
+.er-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;margin:16px 0 0}
+.er-group{border:1px solid var(--line-soft);border-radius:13px;padding:11px 13px;background:rgba(255,255,255,.02)}
+.er-group b{display:block;font-size:13px;color:var(--text)}
+.er-group span{display:block;margin-top:4px;font-family:var(--mono);font-size:11.5px;line-height:1.6;color:var(--muted-2)}
+
+/* a table in an error page is a cause table: keep the first column readable */
+.cmp-section table th:first-child,
+.cmp-section table td:first-child{min-width:9em}
+
+/* a program id, a hash or a base58 address is one unbreakable word */
+.er-def-b,.cmp-section p,.cmp-section li,.steps li,.qa p,.hub-card p{overflow-wrap:anywhere}
+
+/* the fix list deep-links each step so the HowTo markup has a target */
+.steps li[id]{scroll-margin-top:80px}
+
+@media (max-width:560px){
+  .er-hero h1{max-width:none}
+  .er-def{padding:13px 14px 12px}
+  .er-def-b{font-size:15px}
+  .cmp-section table th:first-child,
+  .cmp-section table td:first-child{min-width:0}
+}
+`;
+}
+
+/* ---------------- sitemap (insert missing rows, keep everything else) ---------------- */
+function sitemapEntries() {
+  return [{ loc: SITE + "/errors/", priority: "0.9" }].concat(
+    ERRORS.map(p => ({ loc: urlFor(p.slug), priority: "0.7" }))
+  );
+}
+function updateSitemap() {
+  const file = path.join(ROOT, "sitemap.xml");
+  let xml = fs.readFileSync(file, "utf8");
+  const missing = sitemapEntries().filter(e => xml.indexOf("<loc>" + e.loc + "</loc>") === -1);
+  if (!missing.length) { console.log("  = sitemap already lists the error cluster"); return; }
+  const block = missing.map(e => `  <url>
+    <loc>${e.loc}</loc>
+    <lastmod>${TODAY}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>${e.priority}</priority>
+  </url>`).join("\n");
+  if (xml.indexOf("</urlset>") === -1) { bad("sitemap.xml has no </urlset>"); return; }
+  xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
+  if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (" + missing.length + " error URLs)"); }
+}
+
+/* ---------------- index.html footer row ---------------- */
+function footerRow() {
+  const picks = ["custom-program-error-0x1", "slippage-tolerance-exceeded-6001", "blockhash-not-found-expired", "account-not-initialized", "account-frozen-error", "rpc-429-rate-limit"];
+  const chips = picks.map(s => {
+    const t = ERRORS.filter(x => x.slug === s)[0];
+    return `      <a href="errors/${t.slug}.html">${esc(t.code)}</a>`;
+  }).join("\n");
+  return `    <div class="foot-scans" aria-label="Solana error codes">
+      <span class="fb-label">Solana Error Codes</span>
+${chips}
+      <a class="all" href="errors/">All 10 errors →</a>
+    </div>
+
+`;
+}
+function updateIndexFooter() {
+  const file = path.join(ROOT, "index.html");
+  let html = fs.readFileSync(file, "utf8");
+  if (html.indexOf('aria-label="Solana error codes"') !== -1) { console.log("  = index.html already has the error footer row"); return; }
+  /* sit it after the glossary row and above the token-scan rows: the scan
+     builder rewrites its own two rows from the "Popular Solana token scans"
+     anchor downward, so anything above that anchor survives a scan rebuild. */
+  const anchor = '    <div class="foot-scans" aria-label="Popular Solana token scans">';
+  if (html.indexOf(anchor) === -1) { bad("index.html footer anchor not found"); return; }
+  html = html.replace(anchor, footerRow() + anchor);
+  if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + index.html error footer row"); }
+}
+
+/* ---------------- guides.html card ---------------- */
+function guidesCard() {
+  const chips = ERRORS.map(p => `        <a href="errors/${p.slug}.html"><code>${esc(p.code)}</code></a>`).join("\n");
+  return `    <!-- errors-card:start -->
+    <section class="card" aria-label="Solana error codes">
+      <h3>When the transaction fails, the message is a diagnosis</h3>
+      <p>Ten Solana errors decoded in the order the runtime checks them: too few lamports or tokens (0x1), slippage beyond tolerance (6001 / 0x1771), an expired blockhash, an uninitialised token account, Token vs Token-2022, compute units, rent, the 1232-byte packet limit, a frozen account, and RPC 429. Each page gives the fix and what the fix cannot prove.</p>
+      <div class="toc">
+${chips}
+        <a href="errors/">All 10 errors</a>
+      </div>
+    </section>
+    <!-- errors-card:end -->
+
+`;
+}
+function updateGuides() {
+  const file = path.join(ROOT, "guides.html");
+  let html = fs.readFileSync(file, "utf8");
+  const startMark = "<!-- errors-card:start -->";
+  const endMark = "<!-- errors-card:end -->";
+  const start = html.indexOf(startMark);
+  const end = html.indexOf(endMark);
+  if (start !== -1 && end !== -1) {
+    const current = html.slice(start, end + endMark.length).replace(/\s+$/, "");
+    const next = guidesCard().replace(/^\s+/, "").replace(/\s+$/, "");
+    if (current === next) { console.log("  = guides.html already links the error hub"); return; }
+        if (!CHECK_ONLY) {
+      fs.writeFileSync(file, html.slice(0, start) + next + html.slice(end + endMark.length));
+      console.log("  ~ guides.html error card");
+    }
+    return;
+  }
+  if (html.indexOf('aria-label="Solana error codes"') !== -1) {
+    /* adopt the card an earlier run wrote without markers */
+    const at = html.indexOf('    <section class="card" aria-label="Solana error codes">');
+    const close = at === -1 ? -1 : html.indexOf("</section>", at);
+    if (close === -1) { bad("guides.html error card is not closed"); return; }
+    const next = guidesCard().replace(/^\s+/, "").replace(/\s+$/, "");
+    if (!CHECK_ONLY) {
+      fs.writeFileSync(file, html.slice(0, at) + next + html.slice(close + "</section>".length));
+      console.log("  ~ guides.html error card");
+    }
+    return;
+  }
+  /* after the glossary card: the scan builder only rewrites the token-scan
+     .toc above this point, so a card here survives its rebuilds. */
+  const anchor = '    <!-- ============================ GUIDE 1 ============================ -->';
+  if (html.indexOf(anchor) === -1) { bad("guides.html anchor not found"); return; }
+  html = html.replace(anchor, guidesCard() + anchor);
+  if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + guides.html error card"); }
+}
+
+/* ---------------- run ---------------- */
+if (problems) { console.log("\n" + problems + " problem(s); nothing written."); process.exit(1); }
+console.log("data ok: " + ERRORS.length + " errors");
+
+if (!CHECK_ONLY) {
+  if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
+  ERRORS.forEach(p => {
+    fs.writeFileSync(path.join(OUT, p.slug + ".html"), page(p));
+    console.log("  + errors/" + p.slug + ".html");
+  });
+  fs.writeFileSync(path.join(OUT, "index.html"), hub());
+  console.log("  + errors/index.html");
+  fs.writeFileSync(path.join(OUT, "errors.css"), css());
+  console.log("  + errors/errors.css");
+}
+updateSitemap();
+updateIndexFooter();
+updateGuides();
+console.log("\ndone: " + ERRORS.length + " error pages + hub" + (CHECK_ONLY ? " (check only)" : ""));

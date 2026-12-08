@@ -33,9 +33,9 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { UI, GUIDES_INTL, TODAY, LANGS } = require("./guides-intl.data.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-guides-intl1";
-const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr" };
-const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français" };
+const BUILD = "2026-12-08-guides-intl2";
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de" };
+const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch" };
 
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
@@ -59,6 +59,8 @@ const BANNED = [
   [/(必ず儲か|絶対に利益|確実に利益|元本保証)/, "a promise in Japanese"],
   [/(保证盈利|保证收益|稳赚|保本)/, "a promise in Chinese"],
   [/(profit garanti|rendement garanti|gains garantis|sans risque)/i, "a promise in French"],
+  [/(beneficio garantizado|ganancias garantizadas|rentabilidad garantizada|sin riesgo)/i, "a promise in Spanish"],
+  [/(garantierter gewinn|garantierte rendite|risikofrei|risikolos)/i, "a promise in German"],
   [/41 (free )?tools/i, "old 41-tool copy"]
 ];
 
@@ -102,7 +104,9 @@ const FT_TAG = {
   ko: ["10% 수수료 할인", "스마트머니 · 차트", "5% 수수료 할인", "$100 웰컴 기프트"],
   ja: ["手数料10%オフ", "スマートマネー＆チャート", "手数料5%オフ", "$100 ウェルカム特典"],
   zh: ["手续费 10% 优惠", "聪明钱与图表", "手续费 5% 优惠", "$100 新人礼"],
-  fr: ["10 % de frais en moins", "Smart money et graphiques", "5 % de frais en moins", "100 $ de bienvenue"]
+  fr: ["10 % de frais en moins", "Smart money et graphiques", "5 % de frais en moins", "100 $ de bienvenue"],
+  es: ["10% menos de comisión", "Smart money y gráficos", "5% menos de comisión", "$100 de bienvenida"],
+  de: ["10 % weniger Gebühr", "Smart Money &amp; Chart", "5 % weniger Gebühr", "100 $ Willkommensbonus"]
 };
 function links(lang) {
   return REF.map((r, i) => Object.assign({}, r, { tag: FT_TAG[lang][i] }));

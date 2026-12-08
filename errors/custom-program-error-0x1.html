@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Program Error 0x1 on Solana: Insufficient Funds Fix</title>
+<meta name="description" content="What &quot;Custom program error: 0x1&quot; means on Solana — too few lamports or too few tokens, which program returned it, and the exact arithmetic that fixes it.">
+<meta name="keywords" content="custom program error 0x1, solana insufficient funds, phantom custom program error, solana transaction failed 0x1, spl token error 1, solana not enough sol for fee">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors10a">
+<link rel="canonical" href="https://autocatsol.com/errors/custom-program-error-0x1.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Custom Program Error 0x1 on Solana: Insufficient Funds Fix">
+<meta property="og:description" content="What &quot;Custom program error: 0x1&quot; means on Solana — too few lamports or too few tokens, which program returned it, and the exact arithmetic that fixes it.">
+<meta property="og:url" content="https://autocatsol.com/errors/custom-program-error-0x1.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Custom Program Error 0x1 on Solana: Insufficient Funds Fix">
+<meta name="twitter:description" content="What &quot;Custom program error: 0x1&quot; means on Solana — too few lamports or too few tokens, which program returned it, and the exact arithmetic that fixes it.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/custom-program-error-0x1.html#webpage",
+      "url": "https://autocatsol.com/errors/custom-program-error-0x1.html",
+      "name": "Custom Program Error 0x1 on Solana: Insufficient Funds Fix",
+      "description": "What \"Custom program error: 0x1\" means on Solana — too few lamports or too few tokens, which program returned it, and the exact arithmetic that fixes it.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "0x1 — Custom program error: 0x1 — the amount does not fit"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/custom-program-error-0x1.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/custom-program-error-0x1.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/custom-program-error-0x1.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "0x1 error",
+          "item": "https://autocatsol.com/errors/custom-program-error-0x1.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/custom-program-error-0x1.html#howto",
+      "name": "Fix Custom program error 0x1 in five steps",
+      "description": "Work in the order the runtime checks: read the program, compare the balances, correct one of them, then send once.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the full error line",
+          "text": "In Phantom, open the transaction details; in an explorer, open the failed transaction. Note the instruction index and the program id — System Program, SPL Token, Token-2022 or a router.",
+          "url": "https://autocatsol.com/errors/custom-program-error-0x1.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Compare the balance to the amount plus costs",
+          "text": "For SOL: amount + 0.000005 per signature + priority fee + 0.00203928 per created token account. For tokens: raw amount at the mint's decimals, in the exact account the instruction debits.",
+          "url": "https://autocatsol.com/errors/custom-program-error-0x1.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Correct the amount or the balance",
+          "text": "Add SOL, lower the size, close empty token accounts to reclaim rent, or move the tokens into the account the dApp uses.",
+          "url": "https://autocatsol.com/errors/custom-program-error-0x1.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Send once with a fresh blockhash",
+          "text": "Build the transaction again rather than resending the old bytes; the old blockhash may already be expired, which would add a second error to the first.",
+          "url": "https://autocatsol.com/errors/custom-program-error-0x1.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "If it repeats, stop and measure",
+          "text": "A third identical failure means one of the three numbers is still wrong. Read the simulation log — it names the failing instruction and the program, which is the number you need.",
+          "url": "https://autocatsol.com/errors/custom-program-error-0x1.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/custom-program-error-0x1.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does Custom program error 0x1 mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is instruction error code 1 from a program. In the System Program it means the payer cannot cover the transfer plus the fee; in the SPL Token program it means the token account holds less than the transferred amount. The program id in the error tells you which of the two you have."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does 0x1 appear when my wallet shows enough SOL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the number shown is not the number spendable. The fee, the priority fee and the rent-exempt minimum for any account the transaction creates all come out of the same balance, and every token account you own locks 0.00203928 SOL of its own until it is closed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a failed transaction with 0x1 cost me anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, the network fee — 5,000 lamports per signature plus whatever priority fee the transaction set. Nothing is swapped or transferred. A failed transaction is not free, which is why repeated retries can drain a small balance."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 0x1 a sign that a token is a scam?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is an arithmetic failure in your own transaction. A token can be entirely honest and still return 0x1 when the amount exceeds the balance, and a token can be a rug and never return it at all. Judge the token by its authorities, its pool and its holders, not by this error."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/custom-program-error-0x1.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>0x1</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 01 · Instruction error</p>
+      <h1>Custom program error: 0x1 — the amount does not fit</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">0x1 is the most common error message in Solana support threads, and it is also one of the few that is almost never a mystery. A program asked for a transfer and the account could not cover it: too few lamports for a SOL transfer plus the fee, or too few of the token for a token transfer. This page shows which program returned the 0x1, the three balances that have to line up, and the fix for each case.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">0x1</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">Custom program error 0x1 is the instruction error code 1 returned by a Solana program. In the System Program it means the payer cannot cover the transfer plus the fee; in the SPL Token program it means the token account does not hold at least the requested amount.</p>
+    </section>
+
+    <div class="toc">
+      <a href="slippage-tolerance-exceeded-6001.html">Slippage tolerance exceeded</a>
+      <a href="insufficient-lamports-for-rent.html">Insufficient lamports for rent</a>
+      <a href="account-not-initialized.html">AccountNotInitialized (3012)</a>
+      <a href="/errors/">All 10 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>0x1 means the amount does not fit — in lamports or in tokens</h2>
+      <ul>
+        <li><b>What you see:</b> Phantom's "Custom program error: 0x1" or Solscan's <code>InstructionError [1, {Custom: 1}]</code>. The 1 is a code the program defines, not a Solana-wide number.</li>
+        <li><b>Which program failed</b> decides the meaning: System Program → lamports for the transfer plus the fee; SPL Token or Token-2022 → the token amount in the account.</li>
+        <li><b>Check in the right unit:</b> SOL for fees and rent, the token's own decimals for the amount. A balance of "1,000" tokens can be 0.001 of a mint with six decimals.</li>
+        <li><b>The fix is arithmetic, not a retry:</b> add SOL, lower the size by the fee and the rent-exempt floor, or move the tokens into the account the instruction actually debits.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the 0x1 comes from</h2>
+      <p>A Solana instruction returns <code>Custom(n)</code> when the program itself decides something is wrong. The number is defined per program, so 0x1 in the System Program and 0x1 in the SPL Token program are two different complaints that happen to share a number. That is why the first useful step is not to search the message, but to read the program id in the error.</p>
+      <table>
+        <thead><tr><th>Program</th><th>What code 1 means there</th><th>Typical trigger</th></tr></thead>
+        <tbody>
+          <tr><td>System Program (1111…1111)</td><td>Insufficient funds for instruction</td><td>A SOL transfer or account creation whose amount plus fee exceeds the balance.</td></tr>
+          <tr><td>SPL Token (Tokenkeg…)</td><td>InsufficientFunds</td><td>A token transfer larger than the source token account's balance.</td></tr>
+          <tr><td>Token-2022 (TokenzQd…)</td><td>InsufficientFunds, plus extension checks</td><td>The same shortfall, often with a transfer fee taken out of the amount in flight.</td></tr>
+          <tr><td>Anchor-based program</td><td>Rarely 1 — Anchor errors start at 6000</td><td>Seeing a plain 1 usually means the token program under it failed, not the app.</td></tr>
+          <tr><td>Raydium / Jupiter router</td><td>Vendor-specific enum</td><td>A route that could not fill; a 0x1 here is usually a wrapped-SOL shortfall inside the route.</td></tr>
+        </tbody>
+      </table>
+      <p>Wallets shorten the line. Phantom shows the message without the program, and the program id sits one tap away under "View details" or in the explorer link. Read it before changing anything.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The three balances that have to line up</h2>
+      <p>For a SOL-denominated instruction, the balance that matters is not your spendable-looking number. Three amounts compete for the same lamports: the transfer, the network fee, and — if the transaction creates an account — that account's rent-exempt minimum. A wallet that shows 0.010 SOL can still fail a 0.010 SOL transfer, because the fee and the rent floor come out of the same purse.</p>
+      <ul>
+        <li><b>Transfer amount</b> — what the instruction moves.</li>
+        <li><b>Fee</b> — 5,000 lamports per signature, plus a priority fee when the transaction sets one. A congested moment can raise this several times over.</li>
+        <li><b>Rent-exempt minimum</b> — 0.00203928 SOL for a 165-byte token account, 0.00089088 SOL for an empty system account. Creating an associated token account in the same transaction brings this cost along.</li>
+        <li><b>Existing rent you cannot spend</b> — every token account you own holds its own rent-exempt floor. Those lamports show in some balances but cannot be transferred out until the account is closed.</li>
+      </ul>
+      <p>For a token-denominated instruction the same idea applies in the mint's smallest unit. The wallet displays the UI amount, the program compares raw amounts, and the two differ by the mint's decimals. A "max" button that fills the UI amount, then lets a fee come out of the same account, is a classic way to produce this error on a transfer that looks affordable.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Case A: the shortfall is SOL</h2>
+      <p>This is the everyday case: a swap, a mint, or a transfer of nearly your whole balance. The transaction builds, simulates, and fails with 0x1 from the System Program because the payer cannot cover the amount plus fee plus any account creation.</p>
+      <ol>
+        <li>Open the transaction in the explorer and read the instruction index in the error. That tells you which transfer failed, not just that one did.</li>
+        <li>Subtract from the balance: the amount, 0.000005 SOL per signature, the priority fee the transaction set, and 0.00203928 SOL per token account it creates.</li>
+        <li>Keep a working buffer of at least 0.01 SOL in the wallet. It covers a normal transaction and a few failed attempts, which cost the fee each time.</li>
+        <li>If you are moving everything out, do it in two steps: close the empty token accounts first (that returns their rent), then send the SOL.</li>
+      </ol>
+      <div class="note"><p>A failed transaction still pays its fee. Ten retries at 0.0001 SOL of priority fee each is 0.001 SOL spent on nothing, and it is the reason a wallet that "had enough" a minute ago no longer does.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Case B: the shortfall is the token</h2>
+      <p>When 0x1 comes from the token program, the token account being debited holds less than the instruction asks for — or the instruction is debiting a different account than the one you are looking at.</p>
+      <ul>
+        <li><b>Decimals</b> — the most common cause. A token with six decimals moves in units of 0.000001; asking for 1.5 when the balance is 1.0 fails no matter what the chart says.</li>
+        <li><b>The wrong account</b> — a wallet can hold several token accounts for the same mint (one per owner context, or leftovers from old tools). The dApp debits the associated account; the balance you see may be in another one.</li>
+        <li><b>Transfer fee</b> — Token-2022 mints can take a fee out of the transferred amount, so the recipient receives less than the instruction asked to move. Some routers then fail their own follow-up check with the token program's 1.</li>
+        <li><b>Frozen account</b> — a frozen account reports a balance but cannot send. The error is usually AccountFrozen (17), yet a router that treats every non-success as a shortfall can surface it as 0x1.</li>
+      </ul>
+      <p>The check costs one click: open the mint in an explorer, read its decimals and its owner program, then open the token account the transaction names and compare raw amounts. AutoCat's RugCheck panel shows the same decimals and authorities next to the price, so the unit question is answered before the trade is built.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What 0x1 does not tell you</h2>
+      <p>The code says the amount did not fit. It says nothing about whether the token is safe, whether the pool is deep, or whether the RPC is healthy. Those are separate checks and each one has its own page.</p>
+      <p>It also does not tell you how much you are short. Programs return a code, not a number; the missing amount is yours to compute from the balance, the fee and the rent floor. Repeating the same transaction without changing any of the three reproduces the same error, which is why "try again" rarely works for 0x1.</p>
+      <div class="warn"><p>If someone offers to "unlock" the transaction or asks for your seed phrase to fix a 0x1, that is a theft attempt. The error is local arithmetic; nobody else can fix it for you, and nobody needs your keys to try.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix Custom program error 0x1 in five steps</h2>
+      <p>Work in the order the runtime checks: read the program, compare the balances, correct one of them, then send once.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the full error line.</b> In Phantom, open the transaction details; in an explorer, open the failed transaction. Note the instruction index and the program id — System Program, SPL Token, Token-2022 or a router.</li>
+        <li id="step-2"><b>Compare the balance to the amount plus costs.</b> For SOL: amount + 0.000005 per signature + priority fee + 0.00203928 per created token account. For tokens: raw amount at the mint's decimals, in the exact account the instruction debits.</li>
+        <li id="step-3"><b>Correct the amount or the balance.</b> Add SOL, lower the size, close empty token accounts to reclaim rent, or move the tokens into the account the dApp uses.</li>
+        <li id="step-4"><b>Send once with a fresh blockhash.</b> Build the transaction again rather than resending the old bytes; the old blockhash may already be expired, which would add a second error to the first.</li>
+        <li id="step-5"><b>If it repeats, stop and measure.</b> A third identical failure means one of the three numbers is still wrong. Read the simulation log — it names the failing instruction and the program, which is the number you need.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Mint decimals, mint and freeze authority, and the owner program of the mint on one screen.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>Balance, authorities, pool depth and exit checks in the order a transaction fails.</span></div>
+        <div class="tool"><b><a href="/#whale-cluster">Pool-depth ladder</a></b><span>What your size does to the average fill, so the amount you enter is one the pool can absorb.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>71 worked examples of the same checks on real mints, free public data only.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>0x1: questions people ask</h2>
+      <div class="qa"><b>What does Custom program error 0x1 mean?</b><p>It is instruction error code 1 from a program. In the System Program it means the payer cannot cover the transfer plus the fee; in the SPL Token program it means the token account holds less than the transferred amount. The program id in the error tells you which of the two you have.</p></div>
+      <div class="qa"><b>Why does 0x1 appear when my wallet shows enough SOL?</b><p>Because the number shown is not the number spendable. The fee, the priority fee and the rent-exempt minimum for any account the transaction creates all come out of the same balance, and every token account you own locks 0.00203928 SOL of its own until it is closed.</p></div>
+      <div class="qa"><b>Does a failed transaction with 0x1 cost me anything?</b><p>Yes, the network fee — 5,000 lamports per signature plus whatever priority fee the transaction set. Nothing is swapped or transferred. A failed transaction is not free, which is why repeated retries can drain a small balance.</p></div>
+      <div class="qa"><b>Is 0x1 a sign that a token is a scam?</b><p>No. It is an arithmetic failure in your own transaction. A token can be entirely honest and still return 0x1 when the amount exceeds the balance, and a token can be a rug and never return it at all. Judge the token by its authorities, its pool and its holders, not by this error.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 10 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="slippage-tolerance-exceeded-6001.html"><b>6001 · Slippage tolerance exceeded</b><span>Why a Solana swap fails with 0x1771 or 6001 on Jupiter and Raydium, what price impact and pool depth have to do with it, and how to size the trade instead of raising slippage.</span></a></li>
+          <li><a href="insufficient-lamports-for-rent.html"><b>Rent · Insufficient lamports for rent</b><span>Why Solana says &quot;insufficient funds for rent&quot;, what the rent-exempt minimum of a token account is, and the cheapest way to fix it or get it back.</span></a></li>
+          <li><a href="account-not-initialized.html"><b>3012 · AccountNotInitialized (3012)</b><span>InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.</span></a></li>
+          <li><a href="/errors/"><b>All 10 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 71 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 10 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html" aria-current="page"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

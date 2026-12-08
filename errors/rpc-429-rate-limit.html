@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana RPC 429 Too Many Requests: Free Endpoint Limits</title>
+<meta name="description" content="Why a Solana RPC answers 429 Too Many Requests, what the free endpoints count, and how to back off, batch and cache so a zero-cost bot keeps running.">
+<meta name="keywords" content="solana rpc 429, too many requests solana, solana public rpc rate limit, helius 429, solana json rpc rate limited, free rpc endpoint limits">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors10a">
+<link rel="canonical" href="https://autocatsol.com/errors/rpc-429-rate-limit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Solana RPC 429 Too Many Requests: Free Endpoint Limits">
+<meta property="og:description" content="Why a Solana RPC answers 429 Too Many Requests, what the free endpoints count, and how to back off, batch and cache so a zero-cost bot keeps running.">
+<meta property="og:url" content="https://autocatsol.com/errors/rpc-429-rate-limit.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Solana RPC 429 Too Many Requests: Free Endpoint Limits">
+<meta name="twitter:description" content="Why a Solana RPC answers 429 Too Many Requests, what the free endpoints count, and how to back off, batch and cache so a zero-cost bot keeps running.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/rpc-429-rate-limit.html#webpage",
+      "url": "https://autocatsol.com/errors/rpc-429-rate-limit.html",
+      "name": "Solana RPC 429 Too Many Requests: Free Endpoint Limits",
+      "description": "Why a Solana RPC answers 429 Too Many Requests, what the free endpoints count, and how to back off, batch and cache so a zero-cost bot keeps running.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "429 — 429 Too Many Requests: the endpoint's limit, not the chain's"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/rpc-429-rate-limit.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/rpc-429-rate-limit.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/rpc-429-rate-limit.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "429 error",
+          "item": "https://autocatsol.com/errors/rpc-429-rate-limit.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/rpc-429-rate-limit.html#howto",
+      "name": "Fix 429 Too Many Requests in four steps",
+      "description": "Slow down first, then reduce — in that order, because reducing while retrying hides the real load.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the status and headers",
+          "text": "429 is a limit; 403 is a block. Check Retry-After; if it is there, that is the answer to how long to wait.",
+          "url": "https://autocatsol.com/errors/rpc-429-rate-limit.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Add backoff with jitter",
+          "text": "0.5s doubling to 30s, random jitter, a retry cap. Apply the same policy to every call including sendTransaction.",
+          "url": "https://autocatsol.com/errors/rpc-429-rate-limit.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Cut the calls",
+          "text": "Batch arrays, getMultipleAccounts, a 60-second cache on slow-changing data, and a WebSocket where the data is live.",
+          "url": "https://autocatsol.com/errors/rpc-429-rate-limit.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Move polling to demand",
+          "text": "Refresh when the page is visible and the user asked, not on a timer. The largest saving is usually the poll nobody is watching.",
+          "url": "https://autocatsol.com/errors/rpc-429-rate-limit.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/rpc-429-rate-limit.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why do I get 429 Too Many Requests from a Solana RPC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The endpoint received more calls in its window than your plan allows. It is an HTTP rate limit from the provider, not a Solana program error: the request was refused before a node processed it, so nothing on chain changed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the public Solana RPC have a rate limit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The public mainnet endpoint is shared and meters requests per second, and heavy methods such as getProgramAccounts are restricted or disabled. Free tiers from providers have similar limits with different numbers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I retry after a 429 without making it worse?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Exponential backoff with jitter — half a second doubling to a cap of about 30 seconds — and honour Retry-After when the response includes it. Add a retry cap so a failure surfaces instead of looping forever."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need a paid RPC endpoint?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not for a read-only tool that caches. Batching, getMultipleAccounts, a short cache and on-demand refreshes usually fit a free tier. A bot polling dozens of accounts every second does not, and that is a design choice rather than a limit to pay past."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/rpc-429-rate-limit.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>429</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 10 · RPC limits</p>
+      <h1>429 Too Many Requests: the endpoint's limit, not the chain's</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">This one is not a Solana error at all. It is an HTTP status from the server you asked, saying your client sent more requests in its window than the plan allows. Every free endpoint has a number, most of them are smaller than people expect, and the fix is a change in how a client polls rather than a change in what it asks.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">429</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">HTTP 429 Too Many Requests is a rate-limit response from a JSON-RPC endpoint: the client sent more calls in the provider's window than its plan allows. The chain is unaffected; the request was refused before any node read it.</p>
+    </section>
+
+    <div class="toc">
+      <a href="blockhash-not-found-expired.html">Blockhash not found / expired</a>
+      <a href="compute-budget-exceeded.html">Compute budget exceeded</a>
+      <a href="transaction-too-large.html">Transaction too large</a>
+      <a href="/errors/">All 10 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Your client is asking faster than the endpoint allows</h2>
+      <ul>
+        <li><b>429 comes from the server</b>, not from a program. Nothing about the token or the transaction is being judged.</li>
+        <li><b>Free tiers count per second and per method</b>, and heavy calls like <code>getProgramAccounts</code> are often limited separately or disabled.</li>
+        <li><b>Back off first:</b> exponential delay with jitter, and respect <code>Retry-After</code> when it is present.</li>
+        <li><b>Then reduce the calls:</b> batch requests, use <code>getMultipleAccounts</code>, cache account data, and poll on demand instead of on a timer.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a 429 actually is</h2>
+      <p>A Solana RPC is an HTTP server in front of a node. It has a capacity plan, and when a client exceeds it the server answers 429 instead of doing the work. The response may carry a JSON-RPC error body, a plain text message, or nothing at all — which is why clients that only parse JSON bodies sometimes report a mysterious failure instead of a rate limit.</p>
+      <ul>
+        <li><b>429</b> — too many requests in the window; wait and retry.</li>
+        <li><b>403</b> — often a blocked method or a banned client, not a rate limit.</li>
+        <li><b>-32005 / -32603</b> — JSON-RPC level errors from the provider, sometimes a disguised limit.</li>
+        <li><b>A timeout with no response</b> — capacity pressure that never reached the limiter.</li>
+      </ul>
+      <p>The distinction matters because a retry loop fixes 429 and makes a 403 worse. Read the status before deciding which one you have.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What counts against the limit</h2>
+      <table>
+        <thead><tr><th>Call</th><th>Weight</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td>getAccountInfo</td><td>Light</td><td>Cheap, but a one-second poll is 3,600 calls an hour</td></tr>
+          <tr><td>getMultipleAccounts</td><td>Light per account</td><td>One call for 100 accounts instead of 100 calls</td></tr>
+          <tr><td>getSignaturesForAddress</td><td>Heavy</td><td>Often limited to a lower rate, and expensive per call</td></tr>
+          <tr><td>getProgramAccounts</td><td>Very heavy</td><td>Disabled on many free endpoints; a scan across a program is not a free operation</td></tr>
+          <tr><td>sendTransaction</td><td>Metered</td><td>Retries count; a client that resends every second is a client that gets limited</td></tr>
+          <tr><td>WebSocket subscription</td><td>One connection</td><td>Cheaper than polling for live account changes</td></tr>
+        </tbody>
+      </table>
+      <p>The arithmetic is unforgiving. Twenty mints polled every second is 72,000 calls an hour; no free tier carries that. The same twenty mints, polled only when a user opens the page, is a few hundred calls a day.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Fix one: back off properly</h2>
+      <p>A retry loop without a delay is a way to turn a soft limit into a hard block. The convention that works is exponential backoff with jitter: wait a short random interval, double it on each failure, and cap it at a sensible maximum.</p>
+      <ol>
+        <li>Read <code>Retry-After</code> if the response carries it; that header is the server telling you exactly how long to wait.</li>
+        <li>Otherwise wait 0.5s, then 1s, 2s, 4s, capped at 30s, with random jitter so several clients do not retry in step.</li>
+        <li>Cap the number of retries and surface the failure rather than hiding it in an infinite loop.</li>
+        <li>Apply the same policy to <code>sendTransaction</code>: resending every 400ms burns the limit and rarely lands faster.</li>
+      </ol>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Fix two: ask for less</h2>
+      <ul>
+        <li><b>Batch:</b> JSON-RPC accepts an array of calls in one request. Most providers count batched calls individually but the round-trips drop, which helps latency and connection limits.</li>
+        <li><b>Aggregate:</b> <code>getMultipleAccounts</code> replaces N calls with one; a portfolio view of 50 tokens is one call, not fifty.</li>
+        <li><b>Cache with a timestamp:</b> mint data changes rarely. A 60-second cache on authorities and decimals removes most of the traffic.</li>
+        <li><b>Subscribe:</b> a WebSocket subscription on an account is one connection instead of a poll loop.</li>
+        <li><b>Ask on demand:</b> a dashboard that refreshes every second when nobody is looking is pure waste; refresh when the tab is visible.</li>
+      </ul>
+      <div class="note"><p>A useful target: a free-data tool can read a token's full state in one or two calls. If a page needs twenty, the page is the thing to fix — this is also why AutoCat's pages are static and read data once per view rather than polling.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What 429 does not mean</h2>
+      <p>It does not mean the token is bad, the transaction failed, or the network is down. The request was refused by a server before any node saw it; the state on chain is exactly as it was.</p>
+      <p>It also does not mean the endpoint is broken. Free endpoints are shared with everyone else building on them, and 429 is the honest answer when the shared budget runs out. The same call a second later may succeed.</p>
+      <p>And it does not mean you have to pay. A poll that becomes an on-demand read, and fifty calls that become one batch, usually fit inside a free tier that looks much too small at first glance.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix 429 Too Many Requests in four steps</h2>
+      <p>Slow down first, then reduce — in that order, because reducing while retrying hides the real load.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the status and headers.</b> 429 is a limit; 403 is a block. Check Retry-After; if it is there, that is the answer to how long to wait.</li>
+        <li id="step-2"><b>Add backoff with jitter.</b> 0.5s doubling to 30s, random jitter, a retry cap. Apply the same policy to every call including sendTransaction.</li>
+        <li id="step-3"><b>Cut the calls.</b> Batch arrays, getMultipleAccounts, a 60-second cache on slow-changing data, and a WebSocket where the data is live.</li>
+        <li id="step-4"><b>Move polling to demand.</b> Refresh when the page is visible and the user asked, not on a timer. The largest saving is usually the poll nobody is watching.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Static pages that read free public data once per view — the shape that avoids a 429 by design.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Authorities, decimals and LP state in one read, instead of several calls per token.</span></div>
+        <div class="tool"><b><a href="https://t.me/autocat_sol_ai_bot">24 Telegram commands</a></b><span>Ask for one number at a time from chat, which is cheaper than a dashboard poll.</span></div>
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>The terms behind the calls — slot, epoch, account — so the request you send is the one you need.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>429: questions people ask</h2>
+      <div class="qa"><b>Why do I get 429 Too Many Requests from a Solana RPC?</b><p>The endpoint received more calls in its window than your plan allows. It is an HTTP rate limit from the provider, not a Solana program error: the request was refused before a node processed it, so nothing on chain changed.</p></div>
+      <div class="qa"><b>Does the public Solana RPC have a rate limit?</b><p>Yes. The public mainnet endpoint is shared and meters requests per second, and heavy methods such as getProgramAccounts are restricted or disabled. Free tiers from providers have similar limits with different numbers.</p></div>
+      <div class="qa"><b>How do I retry after a 429 without making it worse?</b><p>Exponential backoff with jitter — half a second doubling to a cap of about 30 seconds — and honour Retry-After when the response includes it. Add a retry cap so a failure surfaces instead of looping forever.</p></div>
+      <div class="qa"><b>Do I need a paid RPC endpoint?</b><p>Not for a read-only tool that caches. Batching, getMultipleAccounts, a short cache and on-demand refreshes usually fit a free tier. A bot polling dozens of accounts every second does not, and that is a design choice rather than a limit to pay past.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 10 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="blockhash-not-found-expired.html"><b>Blockhash · Blockhash not found / expired</b><span>Why Solana returns &quot;Blockhash not found&quot; or &quot;Transaction expired&quot;, how long a blockhash lives, and how to resubmit so the transaction lands the first time.</span></a></li>
+          <li><a href="compute-budget-exceeded.html"><b>CU · Compute budget exceeded</b><span>What &quot;Computational budget exceeded&quot; means, how the 200k per-instruction and 1.4M per-transaction CU limits work, and how to raise the limit without overpaying.</span></a></li>
+          <li><a href="transaction-too-large.html"><b>1232 B · Transaction too large</b><span>&quot;Transaction too large&quot; means the message passed Solana's 1232-byte packet limit. Why many accounts cause it, and how lookup tables and splitting fix it.</span></a></li>
+          <li><a href="/errors/"><b>All 10 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 71 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 10 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html" aria-current="page"><code>429</code> 429 Too Many Requests</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

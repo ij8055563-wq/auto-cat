@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compute Budget Exceeded on Solana: CU Limits and Fees</title>
+<meta name="description" content="What &quot;Computational budget exceeded&quot; means, how the 200k per-instruction and 1.4M per-transaction CU limits work, and how to raise the limit without overpaying.">
+<meta name="keywords" content="compute budget exceeded, solana compute units, computational budget exceeded, setcomputeunitlimit, solana transaction failed compute, priority fee compute units">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors10a">
+<link rel="canonical" href="https://autocatsol.com/errors/compute-budget-exceeded.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Compute Budget Exceeded on Solana: CU Limits and Fees">
+<meta property="og:description" content="What &quot;Computational budget exceeded&quot; means, how the 200k per-instruction and 1.4M per-transaction CU limits work, and how to raise the limit without overpaying.">
+<meta property="og:url" content="https://autocatsol.com/errors/compute-budget-exceeded.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Compute Budget Exceeded on Solana: CU Limits and Fees">
+<meta name="twitter:description" content="What &quot;Computational budget exceeded&quot; means, how the 200k per-instruction and 1.4M per-transaction CU limits work, and how to raise the limit without overpaying.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/compute-budget-exceeded.html#webpage",
+      "url": "https://autocatsol.com/errors/compute-budget-exceeded.html",
+      "name": "Compute Budget Exceeded on Solana: CU Limits and Fees",
+      "description": "What \"Computational budget exceeded\" means, how the 200k per-instruction and 1.4M per-transaction CU limits work, and how to raise the limit without overpaying.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "CU — Compute budget exceeded: the transaction ran out of CU"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/compute-budget-exceeded.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/compute-budget-exceeded.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/compute-budget-exceeded.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "CU error",
+          "item": "https://autocatsol.com/errors/compute-budget-exceeded.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/compute-budget-exceeded.html#howto",
+      "name": "Fix compute budget exceeded in four steps",
+      "description": "Measure, set, price — in that order.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read which instruction ran out",
+          "text": "The error names the instruction index. A swap that failed at index 2 having used 200,000 CU is a swap that needs a bigger budget, not a different pool.",
+          "url": "https://autocatsol.com/errors/compute-budget-exceeded.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Simulate and read unitsConsumed",
+          "text": "Simulation returns the CU the transaction actually used. That number, plus a margin, is the limit to set.",
+          "url": "https://autocatsol.com/errors/compute-budget-exceeded.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Set the limit and a matching price",
+          "text": "1.2× the simulated usage, and a price per CU that reflects the current moment. Do not default to 1.4 million.",
+          "url": "https://autocatsol.com/errors/compute-budget-exceeded.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Re-simulate before sending",
+          "text": "A second simulation catches a route that changed shape. If it now consumes more than the limit, adjust — the error will otherwise repeat at the new number.",
+          "url": "https://autocatsol.com/errors/compute-budget-exceeded.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/compute-budget-exceeded.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does Computational budget exceeded mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An instruction consumed more compute units than the transaction allowed. Solana gives 200,000 CU per instruction by default and 1.4 million per transaction; when an instruction crosses either, the whole transaction is rolled back and only the fee is charged."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many compute units does a Solana transaction need?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on the instructions. A SOL transfer uses a few hundred; a token transfer a few thousand; a swap through an aggregator tens to hundreds of thousands; anything with a Token-2022 transfer hook or a loop over accounts can pass a million. Simulation returns the exact number for the transaction you built."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a higher CU limit more expensive?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, when a priority price is set, because the fee is limit × price. Raising the limit from 200,000 to 1,400,000 at the same price multiplies the priority fee by seven. Set the limit from simulation and raise the price only when the transaction needs to land faster."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Did I lose my tokens when the transaction failed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A transaction that exceeds its compute budget is rolled back entirely: no swap, no transfer, no account created. The network fee was charged because the transaction was processed, but the state is exactly as it was before."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/compute-budget-exceeded.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>CU</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 06 · Compute units</p>
+      <h1>Compute budget exceeded: the transaction ran out of CU</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Solana bills execution in compute units, and every transaction carries a budget for them. When an instruction needs more CU than it was given, the runtime stops it and rolls the whole transaction back. The message is one of the more fixable ones: the budget is a parameter you set, and the amount you actually need is a number the network will tell you before you send.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">CU</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">Every Solana transaction has a compute budget measured in compute units: 1.4 million CU per transaction, with a per-instruction default of 200,000. &quot;Compute budget exceeded&quot; means an instruction used more CU than its limit, so the transaction was rolled back in full.</p>
+    </section>
+
+    <div class="toc">
+      <a href="transaction-too-large.html">Transaction too large</a>
+      <a href="custom-program-error-0x1.html">Custom program error 0x1</a>
+      <a href="blockhash-not-found-expired.html">Blockhash not found / expired</a>
+      <a href="/errors/">All 10 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>An instruction asked for more CU than the transaction gave it</h2>
+      <ul>
+        <li><b>Two limits:</b> 200,000 CU per instruction by default and 1.4 million CU per transaction, set by two ComputeBudget instructions.</li>
+        <li><b>Simulation tells you the number</b> — <code>simulateTransaction</code> returns <code>unitsConsumed</code>, which is the limit you should set plus a margin.</li>
+        <li><b>The fee is limit × price</b> — a high CU limit with a high price costs more, so set the limit from simulation and the price from the moment.</li>
+        <li><b>It rolled back completely</b> — no partial swap, no partial transfer. Only the fee was spent.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>CU is gas, counted per instruction</h2>
+      <p>Every instruction on Solana consumes compute units: a few thousand for a simple transfer, tens of thousands for a swap with several accounts, more for anything with loops or many cross-program calls. The runtime enforces two ceilings — one per instruction and one per transaction — and a transaction that crosses either is rejected.</p>
+      <ul>
+        <li><b>Per instruction:</b> 200,000 CU unless the transaction raises it with <code>ComputeBudgetProgram.setComputeUnitLimit</code>.</li>
+        <li><b>Per transaction:</b> 1,400,000 CU, the hard ceiling no setting can exceed.</li>
+        <li><b>Price:</b> <code>setComputeUnitPrice</code> sets micro-lamports per CU, which is what a priority fee actually is on Solana.</li>
+        <li><b>Scheduling:</b> the fee is charged on the limit you set, not on the CU used, so an inflated limit costs money even on a quiet block.</li>
+      </ul>
+      <p>A transaction without either instruction gets the defaults, which is why the same swap works in one wallet and fails in another: the wallet that sets a limit knows how much the route needs, and the one that does not is guessing 200,000.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What actually burns CU</h2>
+      <table>
+        <thead><tr><th>Instruction</th><th>Typical CU</th><th>Why it varies</th></tr></thead>
+        <tbody>
+          <tr><td>SOL transfer</td><td>150</td><td>Fixed; a signature and a balance move</td></tr>
+          <tr><td>SPL Token transfer</td><td>4,500–6,000</td><td>Account lookups, optional checks</td></tr>
+          <tr><td>Create an associated token account</td><td>20,000–25,000</td><td>Derivation plus account init</td></tr>
+          <tr><td>Swap through an aggregator</td><td>80,000–400,000</td><td>Number of hops and accounts in the route</td></tr>
+          <tr><td>Token-2022 with transfer hook</td><td>+30,000 and up</td><td>The hook program runs on every transfer</td></tr>
+          <tr><td>A loop over holders</td><td>Rises fast</td><td>CU per iteration; the transaction ceiling arrives quickly</td></tr>
+        </tbody>
+      </table>
+      <p>The pattern is that the error appears when an instruction grows: a route gains a hop, a token gains an extension, a batch adds recipients. The wallet or bot kept the old limit and the new shape does not fit.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Raising the limit is two instructions</h2>
+      <p>The fix is to prepend a ComputeBudget instruction with a limit that covers the instruction's real need. The limit is per transaction in this instruction, and it applies to each instruction's budget as well, which is why a single number is enough for most transactions.</p>
+      <ol>
+        <li>Simulate the transaction unchanged and read <code>unitsConsumed</code> from the simulation result.</li>
+        <li>Set the limit to about 1.2× that number — a margin for state that changed between simulation and execution, not a round 1.4 million.</li>
+        <li>Add <code>setComputeUnitPrice</code> with a price that matches current congestion; the two instructions together are the whole priority-fee mechanism.</li>
+        <li>Re-simulate once. If consumption is now above the new limit, the route changed shape, and the limit has to follow it.</li>
+      </ol>
+      <div class="note"><p>Setting 1.4 million CU on everything is not a fix, it is a surcharge: the fee is limit × price, so the same price on a 7× larger limit is a 7× larger fee for headroom you did not need.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the fee actually charges</h2>
+      <p>The priority fee is <code>compute unit limit × compute unit price</code>, in micro-lamports. A limit of 200,000 at 10,000 micro-lamports per CU is 2,000,000,000 micro-lamports — 0.002 SOL. The same price at a 1,400,000 limit is 0.014 SOL. Both may land; only one is priced for the transaction it carries.</p>
+      <p>This is also why a failed compute-budget transaction still costs: the fee is charged on the limit set, whether or not the instruction completes. A loop that retries with a huge limit pays the huge fee each time.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error does not mean</h2>
+      <p>It does not mean the network is congested, and it does not mean you are out of SOL. Congestion produces a different symptom — a transaction that never lands — and a SOL shortfall produces 0x1. This one is arithmetic about execution, and the number is knowable before you send.</p>
+      <p>It also does not mean the token or pool is at fault. A route that needs 400,000 CU is not a bad route; it is a route with more accounts than the default budget allows.</p>
+      <div class="warn"><p>If a dApp's only advice is to raise the limit to the maximum, it has not measured its own transaction. A simulation takes a second and gives the number.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix compute budget exceeded in four steps</h2>
+      <p>Measure, set, price — in that order.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read which instruction ran out.</b> The error names the instruction index. A swap that failed at index 2 having used 200,000 CU is a swap that needs a bigger budget, not a different pool.</li>
+        <li id="step-2"><b>Simulate and read unitsConsumed.</b> Simulation returns the CU the transaction actually used. That number, plus a margin, is the limit to set.</li>
+        <li id="step-3"><b>Set the limit and a matching price.</b> 1.2× the simulated usage, and a price per CU that reflects the current moment. Do not default to 1.4 million.</li>
+        <li id="step-4"><b>Re-simulate before sending.</b> A second simulation catches a route that changed shape. If it now consumes more than the limit, adjust — the error will otherwise repeat at the new number.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#whale-cluster">Pool-depth ladder</a></b><span>A route with fewer hops needs less CU for the same size, measured on live pools.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Token-2022 extensions are the usual reason a transfer's CU grows; this shows them before the trade.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">8-point pre-trade gate</a></b><span>The checks that make a transaction's shape predictable, which is what a CU limit needs.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>71 tokens with the tape and pool detail that explain why a route got heavier.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>CU: questions people ask</h2>
+      <div class="qa"><b>What does Computational budget exceeded mean?</b><p>An instruction consumed more compute units than the transaction allowed. Solana gives 200,000 CU per instruction by default and 1.4 million per transaction; when an instruction crosses either, the whole transaction is rolled back and only the fee is charged.</p></div>
+      <div class="qa"><b>How many compute units does a Solana transaction need?</b><p>It depends on the instructions. A SOL transfer uses a few hundred; a token transfer a few thousand; a swap through an aggregator tens to hundreds of thousands; anything with a Token-2022 transfer hook or a loop over accounts can pass a million. Simulation returns the exact number for the transaction you built.</p></div>
+      <div class="qa"><b>Is a higher CU limit more expensive?</b><p>Yes, when a priority price is set, because the fee is limit × price. Raising the limit from 200,000 to 1,400,000 at the same price multiplies the priority fee by seven. Set the limit from simulation and raise the price only when the transaction needs to land faster.</p></div>
+      <div class="qa"><b>Did I lose my tokens when the transaction failed?</b><p>No. A transaction that exceeds its compute budget is rolled back entirely: no swap, no transfer, no account created. The network fee was charged because the transaction was processed, but the state is exactly as it was before.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 10 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="transaction-too-large.html"><b>1232 B · Transaction too large</b><span>&quot;Transaction too large&quot; means the message passed Solana's 1232-byte packet limit. Why many accounts cause it, and how lookup tables and splitting fix it.</span></a></li>
+          <li><a href="custom-program-error-0x1.html"><b>0x1 · Custom program error 0x1</b><span>What &quot;Custom program error: 0x1&quot; means on Solana — too few lamports or too few tokens, which program returned it, and the exact arithmetic that fixes it.</span></a></li>
+          <li><a href="blockhash-not-found-expired.html"><b>Blockhash · Blockhash not found / expired</b><span>Why Solana returns &quot;Blockhash not found&quot; or &quot;Transaction expired&quot;, how long a blockhash lives, and how to resubmit so the transaction lands the first time.</span></a></li>
+          <li><a href="/errors/"><b>All 10 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 71 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 10 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html" aria-current="page"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

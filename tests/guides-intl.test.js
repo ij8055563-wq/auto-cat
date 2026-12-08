@@ -37,8 +37,8 @@ function textOf(html) {
     .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr" };
-const LANG_ATTR = { ko: "ko", ja: "ja", zh: "zh-Hans", fr: "fr" };
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de" };
+const LANG_ATTR = { ko: "ko", ja: "ja", zh: "zh-Hans", fr: "fr", es: "es", de: "de" };
 const REF = [
   ["Trojan Bot", "https://t.me/solana_trojanbot?start=r-00junjne4u5"],
   ["GMGN.AI", "https://gmgn.ai/?ref=jE7Ondch"],
@@ -54,7 +54,9 @@ const BANNED_TEXT = [
   [/(수익\s*보장|확정\s*수익|원금\s*보장)/, "a promise in Korean"],
   [/(必ず儲か|絶対に利益|元本保証)/, "a promise in Japanese"],
   [/(保证盈利|保证收益|稳赚|保本)/, "a promise in Chinese"],
-  [/(profit garanti|rendement garanti|gains garantis)/i, "a promise in French"]
+  [/(profit garanti|rendement garanti|gains garantis)/i, "a promise in French"],
+  [/(beneficio garantizado|ganancias garantizadas|rentabilidad garantizada|sin riesgo)/i, "a promise in Spanish"],
+  [/(garantierter gewinn|garantierte rendite|risikofrei|risikolos)/i, "a promise in German"]
 ];
 
 const titles = {}, descs = {};
@@ -96,7 +98,7 @@ GUIDES_INTL.forEach(g => {
   });
   ok(rel + " declares x-default to the English hub",
     head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + '/guides/">') !== -1);
-  ok(rel + " shows the four-language switcher", LANGS.every(l =>
+  ok(rel + " shows the language switcher for all six", LANGS.every(l =>
     html.indexOf('href="' + SITE + "/" + l + "/guides/" + g.slug + '.html"') !== -1));
 
   /* ---------- JSON-LD ---------- */
@@ -112,7 +114,7 @@ GUIDES_INTL.forEach(g => {
     const page = graph.filter(n => n["@type"] === "WebPage")[0];
     ok(rel + " WebPage points at the canonical", page && page.url === url, page && page.url);
     ok(rel + " WebPage declares inLanguage", page && page.inLanguage === LANG_ATTR[g.lang], page && page.inLanguage);
-    ok(rel + " WebPage declares the alternate language versions", page && Array.isArray(page.significantLink) && page.significantLink.length === 3);
+    ok(rel + " WebPage declares the alternate language versions", page && Array.isArray(page.significantLink) && page.significantLink.length === LANGS.length - 1, page && page.significantLink && page.significantLink.length);
     const howto = graph.filter(n => n["@type"] === "HowTo")[0];
     ok(rel + " HowTo has at least five steps", howto && howto.step && howto.step.length >= 5, howto && howto.step && howto.step.length);
     ok(rel + " HowTo steps are numbered and anchored", howto && howto.step.every((s, i) =>
@@ -164,7 +166,7 @@ slugs.forEach(slug => {
     ok("topic " + slug + " exists in " + lang, GUIDES_INTL.some(g => g.lang === lang && g.slug === slug));
   });
 });
-ok("eight localized pages in total", GUIDES_INTL.length === 8 && slugs.length === 2 && LANGS.length === 4);
+ok("twelve localized pages in total", GUIDES_INTL.length === 12 && slugs.length === 2 && LANGS.length === 6);
 
 /* ---------- sitemap ---------- */
 const sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");

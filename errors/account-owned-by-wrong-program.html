@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AccountOwnedByWrongProgram: Token vs Token-2022 on Solana</title>
+<meta name="description" content="Why Solana returns AccountOwnedByWrongProgram when a Token account meets a Token-2022 instruction (or the reverse), how to read a mint's owner, and what to do.">
+<meta name="keywords" content="accountownedbywrongprogram, token 2022 error, solana token program mismatch, tokenkeg tokenzqd, spl token vs token 2022, solana swap token 2022 failed">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors10a">
+<link rel="canonical" href="https://autocatsol.com/errors/account-owned-by-wrong-program.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="AccountOwnedByWrongProgram: Token vs Token-2022 on Solana">
+<meta property="og:description" content="Why Solana returns AccountOwnedByWrongProgram when a Token account meets a Token-2022 instruction (or the reverse), how to read a mint's owner, and what to do.">
+<meta property="og:url" content="https://autocatsol.com/errors/account-owned-by-wrong-program.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="AccountOwnedByWrongProgram: Token vs Token-2022 on Solana">
+<meta name="twitter:description" content="Why Solana returns AccountOwnedByWrongProgram when a Token account meets a Token-2022 instruction (or the reverse), how to read a mint's owner, and what to do.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/account-owned-by-wrong-program.html#webpage",
+      "url": "https://autocatsol.com/errors/account-owned-by-wrong-program.html",
+      "name": "AccountOwnedByWrongProgram: Token vs Token-2022 on Solana",
+      "description": "Why Solana returns AccountOwnedByWrongProgram when a Token account meets a Token-2022 instruction (or the reverse), how to read a mint's owner, and what to do.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Owner — AccountOwnedByWrongProgram: two token programs, one account format"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/account-owned-by-wrong-program.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/account-owned-by-wrong-program.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/account-owned-by-wrong-program.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Owner error",
+          "item": "https://autocatsol.com/errors/account-owned-by-wrong-program.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/account-owned-by-wrong-program.html#howto",
+      "name": "Fix AccountOwnedByWrongProgram in four steps",
+      "description": "Identify the mint's program, then use a client that calls it.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the mint's owner program",
+          "text": "Open the mint in an explorer or the RugCheck panel. Tokenkeg means classic, TokenzQd means Token-2022.",
+          "url": "https://autocatsol.com/errors/account-owned-by-wrong-program.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Check the tool's support",
+          "text": "Wallets and routers that list Token-2022 support will work; older bots and scripts that hard-code Tokenkeg will not.",
+          "url": "https://autocatsol.com/errors/account-owned-by-wrong-program.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Route through a client that knows the program",
+          "text": "Use a wallet or aggregator that derives the program from the mint, and confirm the pool is the same one you priced.",
+          "url": "https://autocatsol.com/errors/account-owned-by-wrong-program.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Check the extensions before trading",
+          "text": "Transfer fee, permanent delegate and transfer hook change what the token can do to your balance. Read them, because a Token-2022 token can be honest or hostile.",
+          "url": "https://autocatsol.com/errors/account-owned-by-wrong-program.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/account-owned-by-wrong-program.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does AccountOwnedByWrongProgram mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The account you passed is owned by a different program than the instruction expects. In practice it is a Token-2022 mint used with the classic SPL Token program, or the reverse. The account is valid; the caller used the wrong program."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I tell if a token is Token-2022?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open the mint in an explorer and read the owner program: TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb means Token-2022, TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA means the classic program. The RugCheck panel on AutoCat shows the same label."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my swap work on one token and fail on another?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The failing token is owned by the other token program and the route you used only speaks one of them. That is a tool limitation, not a problem with your wallet or your funds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Token-2022 more dangerous than the classic token program?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is more capable, and capability cuts both ways: transfer fees can tax a sale, a permanent delegate can move your tokens, and a transfer hook can block a transfer. None of that is automatic — check the mint's extensions before trading."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/account-owned-by-wrong-program.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>Owner</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 05 · Program mismatch</p>
+      <h1>AccountOwnedByWrongProgram: two token programs, one account format</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Solana has two token programs and they look almost identical from the outside. A mint belongs to one of them, and so does every token account for that mint. Hand an account to the other program and it refuses with AccountOwnedByWrongProgram — an error that names the real problem, if you know which program owns what.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Owner</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">AccountOwnedByWrongProgram means the account passed to an instruction is owned by a different program than the one that must read or write it. On Solana the usual case is a token account owned by the SPL Token program handed to a Token-2022 instruction, or the other way round.</p>
+    </section>
+
+    <div class="toc">
+      <a href="account-frozen-error.html">Account is frozen</a>
+      <a href="account-not-initialized.html">AccountNotInitialized (3012)</a>
+      <a href="custom-program-error-0x1.html">Custom program error 0x1</a>
+      <a href="/errors/">All 10 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The token has a program, and the tool used the other one</h2>
+      <ul>
+        <li><b>Two programs:</b> SPL Token (<code>Tokenkeg…</code>) and Token-2022 (<code>TokenzQd…</code>). Each mint belongs to exactly one.</li>
+        <li><b>Accounts follow the mint.</b> A Token-2022 mint's accounts are Token-2022 accounts; the classic program cannot touch them.</li>
+        <li><b>Where it bites:</b> older bots, scripts copied from a 2021 tutorial, and wallets that route every mint through the classic program.</li>
+        <li><b>The fix is routing, not repair:</b> read the mint's owner program and call that program. Nothing is wrong with the account.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Two token programs, one visible difference</h2>
+      <p>SPL Token has been the default since 2020. Token-2022 is its successor: same account layout for the base fields, plus optional extensions — transfer fees, permanent delegate, transfer hooks, confidential transfers, default-frozen state. A mint decides which program owns it at creation, and that decision is permanent.</p>
+      <table>
+        <thead><tr><th>Program</th><th>Program id</th><th>What it means for you</th></tr></thead>
+        <tbody>
+          <tr><td>SPL Token</td><td>TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA</td><td>The classic program; almost every older tool supports it</td></tr>
+          <tr><td>Token-2022</td><td>TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb</td><td>Extensions are possible; support depends on the tool</td></tr>
+          <tr><td>Associated Token Program</td><td>ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL</td><td>Derives and creates the ATA, whichever token program owns the mint</td></tr>
+        </tbody>
+      </table>
+      <p>The failure is not subtle once you look for it: the explorer shows the mint's owner program at the top of the account page, and every tool that fails on a Token-2022 mint is telling you it hard-codes the other program id.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to tell which program owns a mint</h2>
+      <ol>
+        <li>Open the mint address in an explorer and read the "Owner Program" field — it is either Tokenkeg or TokenzQd.</li>
+        <li>Or read it from the pool: a pool that trades the token names the program it calls in its own instructions.</li>
+        <li>In AutoCat, the RugCheck panel labels the token program next to the authorities, so the answer is on screen before a transaction is built.</li>
+        <li>Write it down for the tokens you trade often. It does not change, and it explains a whole class of tool failures.</li>
+      </ol>
+      <div class="note"><p>A mint's owner program is not a risk score. Token-2022 is used by serious projects and by honeypots alike; the program tells you which features are possible, not whether they were used well.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the mismatch actually comes from</h2>
+      <ul>
+        <li><b>A bot built before Token-2022 existed</b> — it calls the classic program for every mint and fails on the ones that do not belong to it.</li>
+        <li><b>A script copied from a tutorial</b> — the program id is a constant in the code, and nothing in the script checks the mint.</li>
+        <li><b>A router choosing the wrong leg</b> — aggregators usually handle both, but a hand-built route can mix a Token-2022 pool with a classic transfer.</li>
+        <li><b>A wallet that reuses one account type</b> — some wallets create a classic account and then try to use it with a Token-2022 mint.</li>
+        <li><b>A token that migrated</b> — rare, but a project can issue a new mint under the other program; the old address stays classic.</li>
+      </ul>
+      <p>In every case the account is fine and the caller is wrong. That is why the error message is unusually helpful: it is one of the few that tells you which component to change.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What to do about it</h2>
+      <p>For a trader, the practical question is whether the tool supports Token-2022. Most modern wallets do; older Telegram bots and some portfolio trackers do not. If a swap fails with this error on a single token while everything else works, that token is Token-2022 and the route needs a program that knows it.</p>
+      <p>For a developer, the fix is to derive the token program from the mint account rather than assuming it: read the mint's owner, then build the instruction against that program. Both programs share the transfer instruction shape, so one code path with a program id parameter covers most cases. Extensions still need their own handling.</p>
+      <div class="warn"><p>Nobody can "convert" a Token-2022 account to a classic one, and any service that claims to is either confused or lying. The mint's program is fixed; you change the tool, not the account.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error does not tell you</h2>
+      <p>It says nothing about the token's safety. Token-2022 enables transfer fees, permanent delegates and transfer hooks; whether this mint uses them is a separate check, and a more important one than the program id.</p>
+      <p>It also does not mean the swap is impossible. It means this route, in this tool, cannot do it. A wallet that supports Token-2022 will trade the same token at the same pool without the error.</p>
+      <p>And it does not mean your funds are stuck. The account still holds what it held; you need a client that speaks its program.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix AccountOwnedByWrongProgram in four steps</h2>
+      <p>Identify the mint's program, then use a client that calls it.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the mint's owner program.</b> Open the mint in an explorer or the RugCheck panel. Tokenkeg means classic, TokenzQd means Token-2022.</li>
+        <li id="step-2"><b>Check the tool's support.</b> Wallets and routers that list Token-2022 support will work; older bots and scripts that hard-code Tokenkeg will not.</li>
+        <li id="step-3"><b>Route through a client that knows the program.</b> Use a wallet or aggregator that derives the program from the mint, and confirm the pool is the same one you priced.</li>
+        <li id="step-4"><b>Check the extensions before trading.</b> Transfer fee, permanent delegate and transfer hook change what the token can do to your balance. Read them, because a Token-2022 token can be honest or hostile.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Shows the token program and the authorities side by side, so the mismatch is visible before the trade.</span></div>
+        <div class="tool"><b><a href="/guides/token-2022-freeze-authority-risks.html">Token-2022 guide</a></b><span>What each extension can do, from transfer fees to permanent delegates, with the free check for each.</span></div>
+        <div class="tool"><b><a href="/glossary/token-2022.html">Token-2022 term page</a></b><span>The short definition and the on-chain check, for when you need the vocabulary.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Tokens that exercise both programs, with the same checks applied.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Owner: questions people ask</h2>
+      <div class="qa"><b>What does AccountOwnedByWrongProgram mean?</b><p>The account you passed is owned by a different program than the instruction expects. In practice it is a Token-2022 mint used with the classic SPL Token program, or the reverse. The account is valid; the caller used the wrong program.</p></div>
+      <div class="qa"><b>How can I tell if a token is Token-2022?</b><p>Open the mint in an explorer and read the owner program: TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb means Token-2022, TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA means the classic program. The RugCheck panel on AutoCat shows the same label.</p></div>
+      <div class="qa"><b>Why did my swap work on one token and fail on another?</b><p>The failing token is owned by the other token program and the route you used only speaks one of them. That is a tool limitation, not a problem with your wallet or your funds.</p></div>
+      <div class="qa"><b>Is Token-2022 more dangerous than the classic token program?</b><p>It is more capable, and capability cuts both ways: transfer fees can tax a sale, a permanent delegate can move your tokens, and a transfer hook can block a transfer. None of that is automatic — check the mint's extensions before trading.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 10 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="account-frozen-error.html"><b>17 · Account is frozen</b><span>&quot;Account is frozen&quot; (SPL Token error 17) means the freeze authority locked the account. Who can thaw it, how to check before buying, and the Token-2022 version.</span></a></li>
+          <li><a href="account-not-initialized.html"><b>3012 · AccountNotInitialized (3012)</b><span>InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.</span></a></li>
+          <li><a href="custom-program-error-0x1.html"><b>0x1 · Custom program error 0x1</b><span>What &quot;Custom program error: 0x1&quot; means on Solana — too few lamports or too few tokens, which program returned it, and the exact arithmetic that fixes it.</span></a></li>
+          <li><a href="/errors/"><b>All 10 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 71 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 10 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html" aria-current="page"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
