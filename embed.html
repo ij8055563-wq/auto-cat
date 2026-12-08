@@ -235,7 +235,6 @@ form{display:flex;gap:7px;margin:0}
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $("f"), input = $("ca"), go = $("go"), st = $("st");
-  var busy = false;
 
   /* ---------------- formatting ---------------- */
   function num(n) { n = Number(n); return isFinite(n) ? n : null; }
@@ -388,8 +387,12 @@ form{display:flex;gap:7px;margin:0}
   }
 
   /* ---------------- the scan ---------------- */
+  /* A second click does not wait for the first scan: every scan takes a
+     number, and a reply that is not the newest one is dropped, so a slow
+     RugCheck report can never paint over the coin the reader asked for
+     last. */
+  var gen = 0;
   function scan(raw) {
-    if (busy) return;
     var typed = String(raw === undefined ? (input ? input.value : "") : raw).trim();
     var ca = typed || DEFAULT_CA;
     if (!BASE58.test(ca)) {
@@ -399,12 +402,13 @@ form{display:flex;gap:7px;margin:0}
     if (input) input.value = typed;
     /* an explicit ?ca= or a chip fills the box; the opening $AUTOCAT scan
        leaves it empty so the placeholder still does its job */
-    busy = true;
+    var id = ++gen;
     if (go) { go.disabled = true; go.textContent = "Scanning…"; }
     say("Scanning on-chain data and live markets…");
     resetCard();
 
     Promise.all([readJson(RUG + ca + "/report"), readJson(DEX + ca)]).then(function (r) {
+      if (id !== gen) return; /* a newer scan owns the card now */
       var rep = r[0], dex = r[1];
       var hasDex = !!(dex && Array.isArray(dex.pairs) && dex.pairs.length);
       if (!rep && !hasDex) {
@@ -415,7 +419,6 @@ form{display:flex;gap:7px;margin:0}
         paint(ca, rep, dex);
         say(rep ? "Read from DexScreener and RugCheck, just now." : "RugCheck did not answer; the market panel is live.", rep ? "good" : "");
       }
-      busy = false;
       if (go) { go.disabled = false; go.textContent = "Scan →"; }
       tellHeight();
     });
