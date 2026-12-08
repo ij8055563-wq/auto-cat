@@ -69,7 +69,8 @@ const DEV_TODAY = "2026-12-09";
 const DEV_ORDER = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url", "password-generator",
   "qr-generator", "timestamp-converter", "uuid-hash", "image-compressor", "word-counter", "diff-checker",
   "utm-builder", "color-converter", "markdown-preview", "date-calculator", "unit-converter",
-  "percentage-calculator"];
+  "percentage-calculator", "cron-parser", "csv-json-converter", "sql-formatter", "loan-calculator",
+  "timezone-converter", "bmi-calorie-calculator"];
 
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
 const NEW = ADDED.concat(ADDED2, ADDED3, ADDED4, ADDED5, ADDED6, WAVEA2, AUTOCAT);
@@ -812,7 +813,7 @@ ${fastTradeFoot()}
 }
 
 /* ---------------- sitemap ---------------- */
-/* The seventeen tools keep the order they were opened to the index in; a page
+/* The twenty-three tools keep the order they were opened to the index in; a page
    added to dev/ afterwards is appended after them, alphabetical, so the count
    in the comment and the rows always match the folder. */
 function devBlock() {

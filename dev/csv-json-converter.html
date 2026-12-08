@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV to JSON Converter — Two-Way, With Table Preview | AutoCat</title>
+<meta name="description" content="Convert CSV to JSON or JSON to CSV in your browser. Handles quoted commas, line breaks inside cells, comma, tab and semicolon files, plus a table preview and a download.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/csv-json-converter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="CSV to JSON Converter — Two-Way, With Table Preview">
+<meta property="og:description" content="Turn a CSV file into a JSON array or a JSON array into CSV. Quoted cells, embedded line breaks and comma, tab or semicolon delimiters are read correctly, and nothing is uploaded.">
+<meta property="og:url" content="https://autocatsol.com/dev/csv-json-converter.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — CSV to JSON Converter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="CSV to JSON Converter — Two-Way, With Table Preview">
+<meta name="twitter:description" content="Paste or load a CSV, read the parsed table, and copy or download the JSON. Or go the other way with a JSON array.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"CSV to JSON Converter","url":"https://autocatsol.com/dev/csv-json-converter.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Convert CSV to JSON and JSON to CSV in the browser, with a parsed table preview, delimiter detection for comma, tab, semicolon and pipe files, and a download of the result.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["CSV to JSON and JSON to CSV","Quoted cells with commas, quotes and line breaks","Comma, tab, semicolon and pipe delimiters, detected automatically","Table preview of the parsed rows","Number and boolean inference that keeps 007 as text","Download as .json or .csv","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Why does a value like 007 come out as text instead of a number?","acceptedAnswer":{"@type":"Answer","text":"The converter only turns a cell into a number when writing the number back produces exactly the same text. 007 would become 7, and 1.50 would become 1.5, so both stay strings. Zip codes, phone numbers, order ids and prices with trailing zeros therefore survive the trip. Turn inference off to keep every cell as text."}},
+{"@type":"Question","name":"How are commas and line breaks inside a cell handled?","acceptedAnswer":{"@type":"Answer","text":"A cell wrapped in double quotes may contain the delimiter, a line break and doubled quotes. That is the RFC 4180 rule and it is what this page follows, so an address such as \"1 Main St, Suite 4\" stays one cell and a multi-line note stays one value in the JSON string."}},
+{"@type":"Question","name":"What happens when rows have different numbers of columns?","acceptedAnswer":{"@type":"Answer","text":"The widest row decides the column count. Short rows are padded with empty cells and extra cells beyond the header become column_4, column_5 and so on, with a warning. Nothing is dropped silently, because a shifted row is usually a quoting mistake worth fixing at the source."}},
+{"@type":"Question","name":"How are nested objects and arrays converted to CSV?","acceptedAnswer":{"@type":"Answer","text":"A CSV cell holds text, so a nested object or array is written as compact JSON inside the cell, quoted as needed. Going back to JSON leaves it as a string. Flatten the structure first if you need real columns for each nested field."}},
+{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The file is read with the browser's own FileReader, the conversion runs in JavaScript in the tab, and the download is a blob built locally. There is no server call, no analytics and no storage; closing the tab discards the data."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"CSV to JSON Converter","item":"https://autocatsol.com/dev/csv-json-converter.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:5px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+
+/* =====================================================================
+   Calculator components (date calculator, unit converter, percentage)
+   Same palette as above; only the shapes a calculator needs.
+   ===================================================================== */
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025)}
+.mode{flex:1 1 150px;min-width:0;font-family:var(--font);font-size:13px;font-weight:700;color:var(--muted);background:transparent;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;line-height:1.25;text-align:center}
+.mode:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.mode.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a)}
+.mode:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 4px}
+.irow{display:flex;gap:8px;align-items:stretch;min-width:0}
+.irow>input,.irow>select{flex:1 1 auto;min-width:0}
+.cgrid .irow>input{flex:1 1 0;min-width:0}
+.cgrid .irow>select{flex:0 0 auto;min-width:132px;max-width:62%}
+.irow>.btn{flex:0 0 auto}
+.field input[type="date"],.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="date"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:13.5px;min-height:38px}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer;opacity:.75}
+.verdict{font-size:15px;color:var(--text);margin:16px 0 14px;line-height:1.55}
+.verdict.big{font-family:var(--mono);font-size:clamp(18px,2.6vw,23px);font-weight:800;letter-spacing:-.01em;color:#9dfbd0;margin:18px 0 14px;overflow-wrap:anywhere}
+.stat.big{grid-column:span 2}
+.stat.big .n{font-size:28px}
+.statgrid.two{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.statgrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.statgrid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid .field>label,.cgrid .field>span{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0 0;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right;overflow-wrap:anywhere}
+.side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 0}
+.side-by-side>.wide{grid-column:span 2}
+.card{border:1px solid var(--line-soft);border-radius:15px;background:rgba(255,255,255,.03);padding:14px 16px;min-width:0}
+.card h3{margin:0 0 4px;font-size:15px;color:var(--text)}
+.card .sub{display:block;font-size:12.5px;color:var(--muted-2);margin:0 0 12px;line-height:1.5}
+.card .cgrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.card .result{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:15px;line-height:1.5;color:var(--muted)}
+.card .result b{display:block;font-size:22px;color:#9dfbd0;letter-spacing:-.01em;margin-top:2px;overflow-wrap:anywhere}
+.card .result .eq{font-size:12px;color:var(--muted-2);display:block;margin-bottom:2px;letter-spacing:.04em}
+.ucols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.utable{margin:14px 0 0}
+.utable table{margin:0;font-size:13.5px}
+.utable tbody tr{cursor:pointer}
+.utable tbody tr:hover td{background:rgba(20,241,149,.05)}
+.utable td.val{font-family:var(--mono);color:var(--text);text-align:right;white-space:nowrap}
+.utable td.unit{color:var(--muted);white-space:nowrap}
+.utable td.unit small{display:inline;font-size:11px;color:var(--muted-2);letter-spacing:.04em;margin-left:8px}
+.utable tr.base td.val{color:#9dfbd0;font-weight:800}
+.tabsline{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tab{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tab:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.tab.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.tab:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+@media (max-width:760px){
+  .side-by-side{grid-template-columns:1fr}
+  .side-by-side>.wide{grid-column:span 1}
+}
+@media (max-width:560px){
+  .stat.big{grid-column:span 2}
+  .stat.big .n{font-size:23px}
+  .mode{flex:1 1 100%;padding:8px}
+  .verdict{font-size:14px}
+  .verdict.big{font-size:17px}
+  .irow>.btn{padding:8px 10px;font-size:12px}
+  .card{padding:12px 13px}
+  .card .result b{font-size:19px}
+}
+
+/* =====================================================================
+   Pack 6 — practitioner tools: cron parser, CSV/JSON, SQL formatter.
+   Same palette and shapes as shared/base.css; nothing new in the type
+   scale, only the controls these three pages need.
+   ===================================================================== */
+
+/* ---- cron ----------------------------------------------------------- */
+.cronbox{border:1px solid var(--line-soft);border-radius:14px;background:#08050f;padding:12px 14px 10px;margin:0 0 4px}
+input.expr{width:100%;font-family:var(--mono);font-size:clamp(15px,2.6vw,20px);letter-spacing:.08em;background:#0b0718;border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:#9dfbd0}
+input.expr::placeholder{color:#544d70;letter-spacing:0}
+.examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ex{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:999px;padding:5px 11px;cursor:pointer;line-height:1.3}
+.ex:hover{color:var(--text);border-color:rgba(20,241,149,.45);background:rgba(20,241,149,.07)}
+.ex:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.split{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;margin:16px 0 0;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.runs-wrap{overflow-x:auto;margin:10px 0 0;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.015)}
+table.runs,table.fields{margin:0;font-size:12.8px;min-width:0;width:100%}
+table.runs th,table.runs td,table.fields th,table.fields td{padding:7px 10px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+table.runs tbody tr:last-child td,table.fields tbody tr:last-child th,table.fields tbody tr:last-child td{border-bottom:0}
+table.runs td.when{color:var(--text);font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+table.runs td.when .rel{display:block;font-size:10.5px;color:var(--muted-2);margin-top:2px;letter-spacing:0}
+table.runs td.time{font-family:var(--mono);color:#9dfbd0;font-weight:700}
+table.runs td.rel{color:var(--muted-2);white-space:normal;min-width:96px}
+table.runs td.idx{color:var(--muted-2);font-family:var(--mono)}
+table.runs td.dash{color:var(--muted-2)}
+table.fields th.fname{color:var(--text);font-size:12px;letter-spacing:0;text-transform:none;font-weight:700}
+table.fields td.range,table.fields td.raw{font-family:var(--mono);color:var(--muted-2);font-size:12px}
+table.fields td.raw{color:#DCD4F5}
+table.fields td.meaning{color:var(--muted);white-space:normal;min-width:110px}
+.refrow{display:flex;gap:8px;align-items:flex-end;margin:8px 0 0}
+.refrow .field{flex:1 1 auto}
+.refrow .btn{flex:0 0 auto}
+.cmd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:14px 0 0;padding:9px 12px;border:1px dashed var(--line);border-radius:11px;background:rgba(153,69,255,.05)}
+.cmd-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.cmd code{flex:1 1 200px;min-width:0;background:none;padding:0;font-size:12.5px;color:#DCD4F5;overflow-wrap:anywhere}
+.notices{margin:10px 0 0}
+.notice{border:1px solid rgba(255,162,77,.32);background:rgba(255,162,77,.06);border-radius:12px;padding:11px 14px;margin-top:8px}
+.notice b{display:block;color:#ffd08a;font-size:13.5px;margin-bottom:3px}
+.notice p{margin:0;color:#EFD9BE;font-size:13px}
+.notice p+p{margin-top:4px}
+.notice.bad{border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.07)}
+.notice.bad b{color:#ffb3b3}
+.notice.bad p{color:#ffd7d7}
+.verdict.big.bad{color:#ffb3b3}
+.build-title{margin:6px 0 2px;font-size:15px}
+.build-hint{margin:0 0 10px}
+.builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bfield{display:flex;flex-direction:column;gap:5px;min-width:0}
+.bfield label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.bfield select,.bfield .binput{width:100%;font-size:12.5px}
+.bfield .binput{padding:7px 10px}
+.footnote{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:12px 0 0}
+
+/* ---- CSV / JSON ------------------------------------------------------ */
+.cvbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
+.dirseg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.dirseg button{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:transparent;border:0;border-right:1px solid var(--line-soft);padding:8px 13px;cursor:pointer}
+.dirseg button:last-child{border-right:0}
+.dirseg button.on{background:rgba(20,241,149,.14);color:#9dfbd0}
+.dirseg button:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.csv-panes .editor,.csv-panes .out{height:300px}
+.pane-tabs{display:flex;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.ptab{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);background:transparent;border:0;border-radius:6px;padding:4px 9px;cursor:pointer;line-height:1.4}
+.ptab:hover{color:var(--text)}
+.ptab.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a)}
+.ptab:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.pane-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.pane-body .out{flex:1;height:auto;max-height:none;min-height:0}
+.pane-body .preview{margin:0;border:0;border-radius:0;max-height:none;flex:1;min-height:0}
+.field.is-off,.check.is-off{opacity:.45}
+.preview{margin:14px 0 0;border:1px solid var(--line-soft);border-radius:12px;background:#07040f;overflow:auto;max-height:340px}
+.preview table{margin:0;font-size:12.5px;border-collapse:separate;border-spacing:0;min-width:100%}
+.preview thead th{position:sticky;top:0;background:#120c22;z-index:1;font-size:10.5px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.preview td{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:pre;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.preview td.num{color:#9dfbd0;text-align:right}
+.preview td.bool{color:#c9a8ff}
+.preview td.null{color:var(--muted-2);font-style:italic}
+.preview td.rownum,.preview th.rownum{color:var(--muted-2);text-align:right;width:44px;background:#0b0718;position:sticky;left:0}
+.preview tr:hover td{background:rgba(255,255,255,.025)}
+.cvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0 0}
+.cvgrid .field select,.cvgrid .field input{width:100%}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0}
+.errline{margin:10px 0 0;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:12px;padding:11px 14px;color:#ffd7d7;font-size:13.5px}
+.errline b{color:#ffb3b3}
+.okline{margin:10px 0 0;border:1px solid rgba(20,241,149,.3);background:rgba(20,241,149,.06);border-radius:12px;padding:11px 14px;color:#c9f7e2;font-size:13.5px}
+.okline b{color:#9dfbd0}
+.statline{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:12px 0 0}
+.statline b{color:var(--text)}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.dlrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+
+/* ---- SQL ------------------------------------------------------------- */
+.sqlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 0}
+.sqlgrid .field select{width:100%}
+pre.sqlout{height:360px;white-space:pre;overflow:auto;tab-size:2}
+pre.sqlout .k{color:#c9a8ff;font-weight:700}
+pre.sqlout .s{color:#9dfbd0}
+pre.sqlout .n{color:#ffd08a}
+pre.sqlout .c{color:#6f678f;font-style:italic}
+pre.sqlout .o{color:#8fd3ff}
+pre.sqlout .id{color:#E6E0FA}
+pre.sqlout .ln{color:#493f66;user-select:none}
+pre.sqlout .line-no{display:inline-block;width:2.6em;color:#493f66;text-align:right;padding-right:12px;user-select:none}
+pre.sqlout mark{background:rgba(255,110,110,.22);color:#ffd7d7;border-radius:3px}
+.minihint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:8px 0 0}
+@media (max-width:560px){
+  table.fields th.frange,table.fields td.range{display:none}
+  .cmd{flex-direction:column;align-items:flex-start;gap:6px}
+  .cmd code{flex:0 0 auto;width:100%;overflow-wrap:anywhere}
+  .preview td{max-width:130px}
+  pre.sqlout{height:280px;font-size:12px}
+  .cronbox{padding:10px 11px}
+  .examples{gap:5px}
+  .ex{font-size:11px;padding:4px 9px}
+  table.runs th,table.runs td,table.fields th,table.fields td{padding:6px 7px}
+  table.runs,table.fields{font-size:12px}
+  table.runs td.rel{min-width:78px}
+}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/csv-json-converter.html" aria-current="page">CSV ⇄ JSON</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>CSV to JSON Converter</p>
+  <p class="lg-eyebrow">Free data tool · no signup</p>
+  <h1>CSV ⇄ JSON Converter</h1>
+  <p class="lg-lede">Paste a CSV file and read the JSON, or paste a JSON array and get a CSV. Quoted commas, line breaks inside cells and semicolon or tab files are handled the way a spreadsheet writes them, with a table preview so you can see what was parsed before you copy anything.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Both ways</b>CSV → JSON and back</div>
+    <div class="chip"><b>Real parsing</b>Quotes and line breaks</div>
+    <div class="chip"><b>Table preview</b>See the rows first</div>
+    <div class="chip"><b>Download</b>.json or .csv file</div>
+  </div>
+
+  <section class="tool" aria-label="CSV JSON converter">
+    <div class="cvbar">
+      <div class="dirseg" role="group" aria-label="Conversion direction">
+        <button type="button" id="dirCsvToJson" class="on" aria-pressed="true">CSV → JSON</button>
+        <button type="button" id="dirJsonToCsv" aria-pressed="false">JSON → CSV</button>
+      </div>
+      <div class="btns">
+        <span class="btn tiny filebtn" id="loadWrap">Load file<input type="file" id="fileInput" aria-label="Load a CSV or JSON file" accept=".csv,.tsv,.txt,.json,text/csv,application/json"></span>
+        <button type="button" class="linkish" id="btnSample">Sample</button>
+        <button type="button" class="linkish" id="btnClearCsv">Clear</button>
+      </div>
+    </div>
+
+    <div class="panes csv-panes">
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title" id="inTitle">CSV input</span>
+          <span class="pane-hint" id="inHint">paste or drop text</span>
+        </div>
+        <div class="editor">
+          <textarea id="csvInput" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Input"></textarea>
+        </div>
+        <div class="pane-foot">
+          <span class="mini" id="inStats">—</span>
+        </div>
+      </div>
+
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title" id="outTitle">JSON output</span>
+          <div class="btns">
+            <button type="button" class="linkish" id="btnCopyOut">Copy</button>
+            <button type="button" class="linkish" id="btnDownload">Download</button>
+          </div>
+        </div>
+        <div class="pane-tabs" role="tablist" aria-label="Output view">
+          <button type="button" class="ptab on" id="tabOut" role="tab" aria-selected="true" aria-controls="paneOut">Output</button>
+          <button type="button" class="ptab" id="tabPreview" role="tab" aria-selected="false" aria-controls="panePreview">Table preview</button>
+        </div>
+        <div class="pane-body">
+          <pre class="out" id="csvOutput" tabindex="0" aria-live="polite"></pre>
+          <div class="preview" id="panePreview" hidden>
+            <table id="previewTable">
+              <thead><tr><th class="rownum" scope="col">#</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="pane-foot">
+          <span class="mini" id="outStats">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cvgrid">
+      <div class="field">
+        <label for="delim">Delimiter</label>
+        <select id="delim">
+          <option value="auto" selected>Detect automatically</option>
+          <option value=",">Comma (,)</option>
+          <option value=";">Semicolon (;)</option>
+          <option value="&#9;">Tab</option>
+          <option value="|">Pipe (|)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="lineEnd">Line endings in the output CSV</label>
+        <select id="lineEnd">
+          <option value="crlf" selected>CRLF (Excel, Windows)</option>
+          <option value="lf">LF (Unix, macOS)</option>
+        </select>
+      </div>
+    </div>
+    <div class="opts">
+      <label class="check"><input type="checkbox" id="optHeader" checked> <span>First row is a <b>header</b></span></label>
+      <label class="check"><input type="checkbox" id="optInfer" checked> <span>Infer <b>numbers and booleans</b></span></label>
+      <label class="check"><input type="checkbox" id="optNull"> <span>Empty cells become <b>null</b></span></label>
+      <label class="check"><input type="checkbox" id="optTrim"> <span>Trim spaces around unquoted cells</span></label>
+    </div>
+
+    <div id="csvError" class="errline" hidden></div>
+    <div id="csvWarn" class="okline" hidden></div>
+    <div class="statline" id="csvStats"></div>
+
+    <div class="statusbar">
+      <span class="pill idle" id="csvStatus"><span id="csvStatusText">Ready</span></span>
+      <span class="mini" id="csvMeta">100% local · nothing uploaded</span>
+    </div>
+  </section>
+
+  <h2 id="how">How to convert a CSV file to JSON</h2>
+  <ol>
+    <li><b>Choose the direction.</b> “CSV → JSON” reads a delimited text file and writes a JSON array; “JSON → CSV” reads a JSON array (or one object) and writes a delimited file.</li>
+    <li><b>Paste or load the file.</b> Text goes into the left pane, or the <b>Load file</b> button reads a <code>.csv</code>, <code>.tsv</code>, <code>.txt</code> or <code>.json</code> file from your device. Nothing is uploaded; the file is read by the browser itself.</li>
+    <li><b>Check the preview.</b> The table tab shows the rows exactly as they were parsed, with numbers right-aligned and empty cells marked. If a row looks shifted, the quotes in the source are wrong, and fixing them there is faster than fixing the output later.</li>
+    <li><b>Copy or download.</b> The output pane holds the finished JSON or CSV. Copy takes it to the clipboard; Download saves a file named <code>converted.json</code> or <code>converted.csv</code>.</li>
+  </ol>
+
+  <h2 id="quoting">Quoting, delimiters and the things that break other converters</h2>
+  <p>A CSV file is not “text split on commas”. The format that spreadsheets actually write is RFC 4180: a cell may be wrapped in double quotes, and inside those quotes a comma is data, a line break is data, and a doubled quote (<code>""</code>) means one literal quote. That is why an address like <code>"1 Main St, Suite 4"</code> is one cell and a note that spans three lines is one value. A converter that splits on commas and stops there will shred both — this page parses character by character, so it does not.</p>
+  <p>The delimiter itself is a setting, not a constant. Excel in a European locale writes semicolons, a copy from a spreadsheet writes tabs, and some exports use pipes. With <b>Detect automatically</b> the page counts fields per line outside quotes for each candidate and picks the one that gives the most lines the same shape, so a semicolon file opens correctly without hunting for a menu. The detected delimiter is named under the stats line; if detection guesses wrong on an unusual file, choose the delimiter by hand.</p>
+  <p>Two smaller details are handled because they cause silent damage. A byte-order mark at the start of a file — which Windows tools add and which otherwise becomes part of the first column name — is stripped. And rows with the wrong number of cells are padded rather than dropped, with a warning, because a short row usually means a stray quote earlier in the file.</p>
+
+  <h2 id="types">Numbers, booleans and why 007 stays text</h2>
+  <p>With inference on, a cell that reads exactly like a number becomes a JSON number and <code>true</code> or <code>false</code> becomes a boolean. The test is deliberately strict: the number is only used when writing it back gives the same characters. <code>30</code> becomes <code>30</code>, but <code>007</code> would become <code>7</code> and <code>1.50</code> would become <code>1.5</code>, so both stay strings. That keeps zip codes, phone numbers, account numbers, order ids that exceed the safe integer range, and prices with trailing zeros intact — the four things that a naive converter quietly ruins. Turn inference off when every value must stay a string, which is what most APIs that expect RFC 4180 text actually want.</p>
+  <p>Empty cells become an empty string by default, or <code>null</code> if you tick that box. The choice matters downstream: an empty string survives a round trip through CSV, while <code>null</code> is what a database insert usually expects for “no value”.</p>
+
+  <h2 id="objects">From JSON back to a table</h2>
+  <p>Going the other way, an array of objects becomes one row per object and one column per key. The column order is the order keys first appear across the whole array, so a key that only appears in row 400 still gets a column instead of being dropped. A missing key becomes an empty cell, not the word “undefined”. A nested object or array has no cell to live in, so it is written as compact JSON inside the cell, quoted as needed; going back to JSON leaves it as a string, which is the honest result rather than a lossy flattening nobody asked for. Flatten your data first if you need a real column for each nested field.</p>
+  <p>An array of arrays becomes a table with generated headers <code>column_1</code>, <code>column_2</code> and so on, and a single object becomes a single row with a note, since that is usually a paste that lost its brackets.</p>
+
+  <h2 id="when">When this is the right tool, and when it is not</h2>
+  <ul>
+    <li><b>Right:</b> moving an export into a JSON fixture, converting an API response into something a spreadsheet can open, checking what a “simple” CSV actually contains before importing it.</li>
+    <li><b>Right:</b> small and medium files — thousands of rows convert instantly; the preview stops at 200 rows to keep the page responsive, while the output and the download contain everything.</li>
+    <li><b>Not ideal:</b> files with a schema that needs typing rules per column, or a hundred megabytes of rows. A streaming command-line tool will be faster and less memory-hungry; this page holds the whole file in memory and in one text box.</li>
+    <li><b>Not a validator:</b> it reads and rewrites your data, and it will not tell you that a date column contains three different date formats.</li>
+  </ul>
+
+  <h2 id="privacy">Nothing you paste is sent anywhere</h2>
+  <p>This is one static HTML file. The text you paste, the file you load and the converted output stay in the tab: there is no upload call, no analytics script, no cookie and no account. The download is a blob assembled locally. Closing the tab discards everything, including a file you loaded to inspect.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Why does a value like 007 come out as text instead of a number?</summary>
+    <p>The converter only turns a cell into a number when writing the number back produces exactly the same text. <code>007</code> would become <code>7</code>, and <code>1.50</code> would become <code>1.5</code>, so both stay strings. Zip codes, phone numbers, order ids and prices with trailing zeros therefore survive the trip. Turn inference off to keep every cell as text.</p>
+  </details>
+  <details>
+    <summary>How are commas and line breaks inside a cell handled?</summary>
+    <p>A cell wrapped in double quotes may contain the delimiter, a line break and doubled quotes. That is the RFC 4180 rule and it is what this page follows, so an address such as <code>"1 Main St, Suite 4"</code> stays one cell and a multi-line note stays one value in the JSON string.</p>
+  </details>
+  <details>
+    <summary>What happens when rows have different numbers of columns?</summary>
+    <p>The widest row decides the column count. Short rows are padded with empty cells and extra cells beyond the header become <code>column_4</code>, <code>column_5</code> and so on, with a warning. Nothing is dropped silently, because a shifted row is usually a quoting mistake worth fixing at the source.</p>
+  </details>
+  <details>
+    <summary>How are nested objects and arrays converted to CSV?</summary>
+    <p>A CSV cell holds text, so a nested object or array is written as compact JSON inside the cell, quoted as needed. Going back to JSON leaves it as a string. Flatten the structure first if you need real columns for each nested field.</p>
+  </details>
+  <details>
+    <summary>Is my data uploaded anywhere?</summary>
+    <p>No. The file is read with the browser's own FileReader, the conversion runs in JavaScript in the tab, and the download is a blob built locally. There is no server call, no analytics and no storage; closing the tab discards the data.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/cron-parser.html"><b>Cron Expression Parser</b><span>Read a cron schedule as a sentence and see the next ten runs.</span></a>
+    <a class="tool-link" href="/dev/sql-formatter.html"><b>SQL Formatter</b><span>Indent a query, tidy keyword case, or squeeze it onto one line.</span></a>
+    <a class="tool-link" href="/dev/json-formatter.html"><b>JSON Formatter</b><span>Pretty-print, validate and minify JSON.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Also in this pack: cron parser · SQL formatter · CSV ⇄ JSON converter · JSON formatter.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * CSV ⇄ JSON engine.
+ *
+ * RFC 4180 parsing and writing, with the two things real files do that the
+ * RFC does not mention: a byte-order mark at the start, and rows whose cell
+ * count does not match the header. Pure functions, no DOM, no network.
+ *
+ * Delimiter detection counts fields per line outside quotes and prefers the
+ * candidate that gives the most lines the same shape, which is what makes a
+ * semicolon file exported by a European Excel readable without a setting.
+ */
+(function (root) {
+  'use strict';
+
+  var DELIMS = [
+    { id: 'comma', ch: ',', label: 'Comma' },
+    { id: 'semicolon', ch: ';', label: 'Semicolon' },
+    { id: 'tab', ch: '\t', label: 'Tab' },
+    { id: 'pipe', ch: '|', label: 'Pipe' }
+  ];
+
+  function delimLabel(ch) {
+    for (var i = 0; i < DELIMS.length; i++) if (DELIMS[i].ch === ch) return DELIMS[i].label;
+    return JSON.stringify(ch);
+  }
+
+  /* Count fields per line without fully parsing: quotes toggle, delimiters
+     inside quotes do not count. Only the first `limit` lines are inspected. */
+  function fieldCounts(text, ch, limit) {
+    var counts = [];
+    var n = 0;
+    var inQuotes = false;
+    var started = false;
+    var i = 0;
+    var lines = 0;
+    while (i < text.length && lines < (limit || 40)) {
+      var c = text.charAt(i);
+      if (c === '"') {
+        if (inQuotes && text.charAt(i + 1) === '"') { i += 2; continue; }
+        inQuotes = !inQuotes;
+        started = true;
+        i += 1;
+        continue;
+      }
+      if (!inQuotes) {
+        if (c === ch) { n += 1; started = true; i += 1; continue; }
+        if (c === '\n' || c === '\r') {
+          if (c === '\r' && text.charAt(i + 1) === '\n') i += 1;
+          counts.push(started ? n + 1 : 0);
+          n = 0;
+          started = false;
+          lines += 1;
+          i += 1;
+          continue;
+        }
+        if (!/[\s]/.test(c)) started = true;
+      }
+      i += 1;
+    }
+    if (started) counts.push(n + 1);
+    return counts;
+  }
+
+  function detectDelimiter(text) {
+    var best = { ch: ',', label: 'Comma', score: -1, fields: 1, consistent: 0 };
+    for (var d = 0; d < DELIMS.length; d++) {
+      var cand = DELIMS[d];
+      var counts = fieldCounts(text, cand.ch, 60).filter(function (n) { return n > 0; });
+      if (!counts.length) continue;
+      var tally = {};
+      var max = 0;
+      for (var i = 0; i < counts.length; i++) {
+        tally[counts[i]] = (tally[counts[i]] || 0) + 1;
+        if (tally[counts[i]] > max) max = tally[counts[i]];
+      }
+      var mode = 1;
+      var modeHits = 0;
+      for (var k in tally) {
+        if (tally[k] > modeHits) { modeHits = tally[k]; mode = parseInt(k, 10); }
+      }
+      var consistent = modeHits / counts.length;
+      var score = (mode - 1) * 2 + consistent * 3;
+      if (mode <= 1) score = 0;
+      if (score > best.score) {
+        best = { ch: cand.ch, label: cand.label, score: score, fields: mode, consistent: consistent };
+      }
+    }
+    return best;
+  }
+
+  /* ---- parse ---------------------------------------------------------- */
+
+  function parse(text, opts) {
+    opts = opts || {};
+    var src = String(text === undefined || text === null ? '' : text);
+    if (src.charCodeAt(0) === 0xfeff) src = src.slice(1);
+    if (!src.trim()) {
+      return {
+        ok: false, error: 'No rows found. Paste CSV or TSV text, or load a file.',
+        grid: [], warnings: [], delimiter: ','
+      };
+    }
+
+    var detected = detectDelimiter(src);
+    var delimiter = opts.delimiter && opts.delimiter !== 'auto' ? opts.delimiter : detected.ch;
+    var warnings = [];
+    var rows = [];
+    var row = [];
+    var field = '';
+    var wasQuoted = false;
+    var inQuotes = false;
+    var justClosed = false;
+    var i = 0;
+    var line = 1;
+    var blankLines = 0;
+    var strayQuotes = 0;
+    var afterQuote = 0;
+
+    function endField() {
+      var v = field;
+      if (opts.trim && !wasQuoted) v = v.trim();
+      row.push(v);
+      field = '';
+      wasQuoted = false;
+      justClosed = false;
+    }
+
+    function endRow() {
+      endField();
+      var empty = row.length === 1 && row[0] === '';
+      if (empty) blankLines += 1;
+      else rows.push(row);
+      row = [];
+    }
+
+    while (i < src.length) {
+      var ch = src.charAt(i);
+
+      if (inQuotes) {
+        if (ch === '"') {
+          if (src.charAt(i + 1) === '"') { field += '"'; i += 2; continue; }
+          inQuotes = false;
+          justClosed = true;
+          i += 1;
+          continue;
+        }
+        if (ch === '\n') line += 1;
+        field += ch;
+        i += 1;
+        continue;
+      }
+
+      if (ch === '"') {
+        if (field === '') {
+          inQuotes = true;
+          wasQuoted = true;
+          i += 1;
+          continue;
+        }
+        strayQuotes += 1;
+        field += ch;
+        i += 1;
+        continue;
+      }
+
+      if (ch === delimiter) {
+        endField();
+        justClosed = false;
+        i += 1;
+        continue;
+      }
+
+      if (ch === '\r' || ch === '\n') {
+        if (ch === '\r' && src.charAt(i + 1) === '\n') i += 1;
+        i += 1;
+        endRow();
+        line += 1;
+        continue;
+      }
+
+      if (justClosed) {
+        /* RFC says nothing may follow a closing quote except a delimiter or a
+           line break. Excel never writes this; hand-edited files do. */
+        afterQuote += 1;
+        justClosed = false;
+      }
+
+      field += ch;
+      i += 1;
+    }
+
+    if (inQuotes) warnings.push('The file ends inside a quoted cell; the last cell was kept as written.');
+    if (field !== '' || row.length || wasQuoted) endRow();
+
+    if (blankLines) warnings.push(blankLines + ' blank line(s) skipped.');
+    if (strayQuotes) warnings.push(strayQuotes + ' quote character(s) inside unquoted cells were kept as text.');
+    if (afterQuote) warnings.push('Text after a closing quote was appended to the cell.');
+
+    if (!rows.length) {
+      return {
+        ok: false, error: 'No rows found. Paste CSV or TSV text, or load a file.',
+        grid: [], warnings: warnings, delimiter: delimiter
+      };
+    }
+
+    var columns = rows[0].length;
+    for (var r = 1; r < rows.length; r++) columns = Math.max(columns, rows[r].length);
+
+    var ragged = 0;
+    for (var q = 0; q < rows.length; q++) {
+      if (rows[q].length !== columns) ragged += 1;
+    }
+    if (ragged) {
+      warnings.push('Some rows did not have ' + columns + ' cells (the widest row); short rows were padded with empty cells and extra cells became new columns.');
+      for (var p = 0; p < rows.length; p++) {
+        while (rows[p].length < columns) rows[p].push('');
+      }
+    }
+
+    return {
+      ok: true,
+      grid: rows,
+      delimiter: delimiter,
+      delimiterLabel: delimLabel(delimiter),
+      warnings: warnings,
+      detected: detected,
+      columns: columns,
+      lineCount: rows.length
+    };
+  }
+
+  /* ---- type inference -------------------------------------------------- */
+
+  function inferCell(text) {
+    var s = text === undefined || text === null ? '' : String(text);
+    if (s === '') return { value: '', type: 'empty' };
+    if (/^(true|false)$/i.test(s)) return { value: s.toLowerCase() === 'true', type: 'bool' };
+    if (/^-?(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(s)) {
+      var n = Number(s);
+      /* Only take the number when writing it back gives the same text, so a
+         zip code 007, an id 100000000000000000001 or 1.50 keeps its shape. */
+      if (String(n) === s) return { value: n, type: 'number' };
+    }
+    return { value: s, type: 'text' };
+  }
+
+  function columnNames(headerRow) {
+    var seen = {};
+    var names = [];
+    for (var i = 0; i < headerRow.length; i++) {
+      var raw = String(headerRow[i] === undefined ? '' : headerRow[i]).trim();
+      var name = raw === '' ? 'column_' + (i + 1) : raw;
+      if (Object.prototype.hasOwnProperty.call(seen, name)) {
+        seen[name] += 1;
+        name = name + '_' + seen[name];
+      } else {
+        seen[name] = 1;
+      }
+      names.push(name);
+    }
+    return names;
+  }
+
+  function tableOf(parsed, opts) {
+    opts = opts || {};
+    var rows = parsed.grid;
+    var hasHeader = opts.header !== false;
+    var width = parsed.columns;
+    var columns = hasHeader ? columnNames(rows[0]) : [];
+    if (!hasHeader) {
+      for (var c = 0; c < width; c++) columns.push('column_' + (c + 1));
+    }
+    var body = hasHeader ? rows.slice(1) : rows;
+    var cells = [];
+    for (var r = 0; r < body.length; r++) {
+      var line = [];
+      for (var i = 0; i < width; i++) {
+        var raw = body[r][i] === undefined ? '' : body[r][i];
+        if (opts.infer === false) {
+          line.push({ value: raw, type: raw === '' ? 'empty' : 'text' });
+        } else {
+          line.push(inferCell(raw));
+        }
+      }
+      cells.push(line);
+    }
+    return { columns: columns, rows: cells, bodyCount: body.length };
+  }
+
+  /* ---- CSV → JSON ------------------------------------------------------ */
+
+  function toJSON(text, opts) {
+    opts = opts || {};
+    var parsed = parse(text, opts);
+    if (!parsed.ok) {
+      return { ok: false, error: parsed.error, warnings: parsed.warnings };
+    }
+    var table = tableOf(parsed, opts);
+    var objects = table.rows.map(function (line) {
+      var o = {};
+      for (var i = 0; i < table.columns.length; i++) {
+        var cell = line[i];
+        if (cell.type === 'empty') {
+          o[table.columns[i]] = opts.emptyAsNull ? null : (opts.infer === false ? '' : '');
+        } else {
+          o[table.columns[i]] = cell.value;
+        }
+      }
+      return o;
+    });
+    var output;
+    try {
+      output = JSON.stringify(objects, null, opts.indent === undefined ? 2 : opts.indent);
+    } catch (e) {
+      return { ok: false, error: 'The values could not be written as JSON: ' + e.message, warnings: parsed.warnings };
+    }
+    return {
+      ok: true,
+      output: output,
+      table: table,
+      columns: table.columns,
+      rowCount: table.rows.length,
+      delimiter: parsed.delimiter,
+      delimiterLabel: parsed.delimiterLabel,
+      warnings: parsed.warnings,
+      parsed: parsed
+    };
+  }
+
+  /* ---- JSON → CSV ------------------------------------------------------ */
+
+  function jsonProblem(message, text) {
+    var m = /position (\d+)/.exec(message || '');
+    if (!m) return message || 'The JSON could not be read.';
+    var pos = parseInt(m[1], 10);
+    var before = text.slice(0, pos);
+    var line = before.split('\n').length;
+    var lastNl = before.lastIndexOf('\n');
+    var col = pos - lastNl;
+    var clean = String(message).replace(/\s*in JSON at position \d+.*$/, '');
+    return clean + ' (line ' + line + ', column ' + col + ')';
+  }
+
+  function cellFromJSON(value) {
+    if (value === null || value === undefined) return { value: '', type: 'null' };
+    if (typeof value === 'number') return { value: value, type: 'number' };
+    if (typeof value === 'boolean') return { value: value, type: 'bool' };
+    if (typeof value === 'string') return { value: value, type: 'text' };
+    return { value: JSON.stringify(value), type: 'json' };
+  }
+
+  function jsonToTable(text) {
+    var src = String(text === undefined || text === null ? '' : text).replace(/^\uFEFF/, '');
+    if (!src.trim()) return { ok: false, error: 'Paste a JSON array or object to convert.' };
+    var data;
+    try {
+      data = JSON.parse(src);
+    } catch (e) {
+      return { ok: false, error: 'Invalid JSON: ' + jsonProblem(e.message, src) };
+    }
+    var warnings = [];
+    var records;
+    var mode;
+
+    if (Array.isArray(data)) {
+      if (!data.length) return { ok: false, error: 'The JSON array is empty, so there is nothing to write as CSV.' };
+      var allObjects = data.every(function (v) { return v && typeof v === 'object' && !Array.isArray(v); });
+      var allArrays = data.every(function (v) { return Array.isArray(v); });
+      if (allObjects) { records = data; mode = 'objects'; }
+      else if (allArrays) { records = data; mode = 'arrays'; }
+      else {
+        records = data.map(function (v) { return [v]; });
+        mode = 'values';
+        warnings.push('The array holds single values rather than objects, so the CSV gets one column called value.');
+      }
+    } else if (data && typeof data === 'object') {
+      records = [data];
+      mode = 'objects';
+      warnings.push('A single object became a single row. Wrap it in [ ] to convert a list.');
+    } else {
+      records = [[data]];
+      mode = 'values';
+      warnings.push('A single value became a one-cell table.');
+    }
+
+    var columns;
+    var matrix = [];
+    var cells = [];
+
+    if (mode === 'objects') {
+      var seen = {};
+      columns = [];
+      for (var i = 0; i < records.length; i++) {
+        var keys = Object.keys(records[i]);
+        for (var k = 0; k < keys.length; k++) {
+          if (!Object.prototype.hasOwnProperty.call(seen, keys[k])) {
+            seen[keys[k]] = true;
+            columns.push(keys[k]);
+          }
+        }
+      }
+      if (!columns.length) {
+        return { ok: false, error: 'The objects have no keys, so there are no columns to write.' };
+      }
+      for (var r = 0; r < records.length; r++) {
+        var line = [];
+        var cellLine = [];
+        for (var c = 0; c < columns.length; c++) {
+          if (!Object.prototype.hasOwnProperty.call(records[r], columns[c])) {
+            cellLine.push({ value: '', type: 'missing' });
+          } else {
+            cellLine.push(cellFromJSON(records[r][columns[c]]));
+          }
+          line.push(cellLine[c].value);
+        }
+        cells.push(cellLine);
+        matrix.push(line);
+      }
+    } else if (mode === 'arrays') {
+      var width = 0;
+      for (var a = 0; a < records.length; a++) width = Math.max(width, records[a].length);
+      for (var b = 0; b < records.length; b++) {
+        if (records[b].length !== width) warnings.push('Row ' + (b + 1) + ' has ' + records[b].length + ' cells; padded to ' + width + '.');
+        var arr = [];
+        var arrCells = [];
+        for (var d = 0; d < width; d++) {
+          var cell = d < records[b].length ? cellFromJSON(records[b][d]) : { value: '', type: 'missing' };
+          arrCells.push(cell);
+          arr.push(cell.value);
+        }
+        cells.push(arrCells);
+        matrix.push(arr);
+      }
+      columns = [];
+      for (var e = 0; e < width; e++) columns.push('column_' + (e + 1));
+    } else {
+      columns = ['value'];
+      for (var f = 0; f < records.length; f++) {
+        var one = cellFromJSON(records[f][0]);
+        cells.push([one]);
+        matrix.push([one.value]);
+      }
+    }
+
+    return {
+      ok: true,
+      columns: columns,
+      cells: cells,
+      matrix: matrix,
+      rowCount: matrix.length,
+      mode: mode,
+      warnings: warnings
+    };
+  }
+
+  /* ---- writing CSV ----------------------------------------------------- */
+
+  function quoteCell(value, delimiter) {
+    var s = value === undefined || value === null ? '' : String(value);
+    var needs = s.indexOf(delimiter) !== -1 || /["\r\n]/.test(s) ||
+      s.charAt(0) === ' ' || s.charAt(s.length - 1) === ' ' || s.charAt(0) === '\t';
+    if (!needs) return s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function toCSV(matrix, opts) {
+    opts = opts || {};
+    var delimiter = opts.delimiter || ',';
+    var eol = opts.eol || '\r\n';
+    var lines = matrix.map(function (row) {
+      return row.map(function (cell) { return quoteCell(cell, delimiter); }).join(delimiter);
+    });
+    return lines.join(eol) + (opts.finalNewline === false ? '' : eol);
+  }
+
+  function jsonToCSV(text, opts) {
+    opts = opts || {};
+    var table = jsonToTable(text);
+    if (!table.ok) return table;
+    var matrix = [table.columns].concat(table.matrix);
+    var output = toCSV(matrix, opts);
+    return {
+      ok: true,
+      output: output,
+      columns: table.columns,
+      rowCount: table.rowCount,
+      mode: table.mode,
+      warnings: table.warnings,
+      table: { columns: table.columns, rows: table.cells, bodyCount: table.rowCount }
+    };
+  }
+
+  function bytesOf(text) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(String(text)).length;
+    return unescape(encodeURIComponent(String(text))).length;
+  }
+
+  var api = {
+    DELIMS: DELIMS,
+    delimLabel: delimLabel,
+    detectDelimiter: detectDelimiter,
+    parse: parse,
+    inferCell: inferCell,
+    columnNames: columnNames,
+    tableOf: tableOf,
+    toJSON: toJSON,
+    jsonToTable: jsonToTable,
+    jsonToCSV: jsonToCSV,
+    quoteCell: quoteCell,
+    toCSV: toCSV,
+    bytesOf: bytesOf
+  };
+
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.CsvJsonEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/*!
+ * CSV ⇄ JSON UI: two panes, a parsed table preview, download and copy.
+ * The conversion itself lives in engine.js so it can be tested in Node.
+ */
+(function (win) {
+  'use strict';
+
+  var SAMPLE_CSV = 'name,team,joined,active,note\n' +
+    'Alice Kim,Operations,2023-04-01,true,"Based in Seoul"\n' +
+    'Bob Smith,Engineering,2024-11-18,false,\n' +
+    '"Chen, Wei",Design,2022-07-09,true,"Line one\nLine two"\n' +
+    'Dana Ruiz,Finance,2021-02-15,true,\n';
+
+  var SAMPLE_JSON = '[\n' +
+    '  {"id": 1, "name": "Alice Kim", "teams": ["Ops"], "active": true},\n' +
+    '  {"id": 2, "name": "Bob Smith", "teams": ["Eng", "Data"], "active": false},\n' +
+    '  {"id": 3, "name": "Chen, Wei", "teams": [], "active": true}\n' +
+    ']\n';
+
+  win.initCsvJsonConverter = function (doc, window_) {
+    var E = (window_ && window_.CsvJsonEngine) || win.CsvJsonEngine;
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      input: $('csvInput'),
+      output: $('csvOutput'),
+      inTitle: $('inTitle'),
+      inHint: $('inHint'),
+      outTitle: $('outTitle'),
+      inStats: $('inStats'),
+      outStats: $('outStats'),
+      tabOut: $('tabOut'),
+      tabPreview: $('tabPreview'),
+      panePreview: $('panePreview'),
+      previewTable: $('previewTable'),
+      dirCsv: $('dirCsvToJson'),
+      dirJson: $('dirJsonToCsv'),
+      delim: $('delim'),
+      lineEnd: $('lineEnd'),
+      optHeader: $('optHeader'),
+      optInfer: $('optInfer'),
+      optNull: $('optNull'),
+      optTrim: $('optTrim'),
+      btnSample: $('btnSample'),
+      btnClear: $('btnClearCsv'),
+      btnCopy: $('btnCopyOut'),
+      btnDownload: $('btnDownload'),
+      fileInput: $('fileInput'),
+      error: $('csvError'),
+      warn: $('csvWarn'),
+      stats: $('csvStats'),
+      status: $('csvStatus'),
+      statusText: $('csvStatusText'),
+      meta: $('csvMeta')
+    };
+
+    var state = { dir: 'csv2json', output: '', error: '', warnings: [], rows: 0, cols: 0, delim: '', mode: '' };
+    var timer = null;
+
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+    function clear(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function text(tag, value, cls) {
+      var n = doc.createElement(tag);
+      if (value !== undefined) n.textContent = String(value);
+      if (cls) n.className = cls;
+      return n;
+    }
+
+    function setStatus(kind, label) {
+      el.status.className = 'pill ' + kind;
+      el.statusText.textContent = label;
+    }
+
+    function showError(message) {
+      state.error = message || '';
+      if (!message) {
+        el.error.hidden = true;
+        el.error.textContent = '';
+        return;
+      }
+      el.error.hidden = false;
+      clear(el.error);
+      el.error.appendChild(text('b', 'Cannot convert this yet'));
+      el.error.appendChild(text('span', ' ' + message));
+    }
+
+    function showWarnings(list) {
+      state.warnings = list || [];
+      if (!state.warnings.length) {
+        el.warn.hidden = true;
+        clear(el.warn);
+        return;
+      }
+      el.warn.hidden = false;
+      clear(el.warn);
+      el.warn.appendChild(text('b', 'Read with notes'));
+      for (var i = 0; i < state.warnings.length; i++) {
+        el.warn.appendChild(text('div', '· ' + state.warnings[i]));
+      }
+    }
+
+    function statsLine(parts) {
+      clear(el.stats);
+      for (var i = 0; i < parts.length; i++) {
+        var span = doc.createElement('span');
+        if (parts[i].label) {
+          span.appendChild(doc.createTextNode(parts[i].label + ' '));
+        }
+        var b = doc.createElement('b');
+        b.textContent = parts[i].value;
+        span.appendChild(b);
+        if (parts[i].tail) span.appendChild(doc.createTextNode(' ' + parts[i].tail));
+        el.stats.appendChild(span);
+      }
+    }
+
+    /* ---- preview table -------------------------------------------------- */
+
+    function renderPreview(columns, rows) {
+      var thead = el.previewTable.tHead;
+      clear(thead);
+      var hr = doc.createElement('tr');
+      hr.appendChild(text('th', '#', 'rownum'));
+      for (var c = 0; c < columns.length; c++) {
+        var th = doc.createElement('th');
+        th.scope = 'col';
+        th.textContent = columns[c];
+        hr.appendChild(th);
+      }
+      thead.appendChild(hr);
+
+      var tbody = el.previewTable.tBodies[0];
+      clear(tbody);
+      var limit = Math.min(rows.length, 200);
+      for (var r = 0; r < limit; r++) {
+        var tr = doc.createElement('tr');
+        tr.appendChild(text('td', r + 1, 'rownum'));
+        for (var i = 0; i < rows[r].length; i++) {
+          var cell = rows[r][i];
+          var cls = cell.type === 'number' ? 'num' : (cell.type === 'bool' ? 'bool' : (cell.type === 'null' || cell.type === 'missing' ? 'null' : ''));
+          var td = text('td', cell.value === '' ? '—' : cell.value, cls);
+          if (cell.type === 'null' || cell.type === 'missing') td.textContent = cell.type === 'null' ? 'null' : '—';
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      if (rows.length > limit) {
+        el.outStats.textContent = 'Preview shows the first ' + limit + ' of ' + rows.length + ' rows.';
+      }
+    }
+
+    /* ---- conversion ----------------------------------------------------- */
+
+    function options() {
+      return {
+        delimiter: el.delim.value === 'auto' ? 'auto' : el.delim.value,
+        header: el.optHeader.checked,
+        infer: el.optInfer.checked,
+        emptyAsNull: el.optNull.checked,
+        trim: el.optTrim.checked,
+        eol: el.lineEnd.value === 'lf' ? '\n' : '\r\n',
+        indent: 2
+      };
+    }
+
+    function convert() {
+      var src = el.input.value;
+      var opts = options();
+      state.mode = state.dir;
+
+      if (!src.trim()) {
+        el.output.textContent = state.dir === 'csv2json'
+          ? 'The JSON will appear here.'
+          : 'The CSV will appear here.';
+        el.output.className = 'out';
+        state.output = '';
+        state.rows = 0;
+        state.cols = 0;
+        el.outStats.textContent = '—';
+        clear(el.previewTable.tBodies[0]);
+        showError('');
+        showWarnings([]);
+        statsLine([{ label: 'Waiting for', value: state.dir === 'csv2json' ? 'CSV' : 'JSON' }]);
+        setStatus('idle', 'Ready');
+        return;
+      }
+
+      var res;
+      if (state.dir === 'csv2json') {
+        res = E.toJSON(src, opts);
+      } else {
+        res = E.jsonToCSV(src, {
+          delimiter: el.delim.value === 'auto' ? ',' : el.delim.value,
+          eol: opts.eol,
+          indent: opts.indent
+        });
+      }
+
+      if (!res.ok) {
+        el.output.textContent = '';
+        el.output.className = 'out';
+        state.output = '';
+        state.rows = 0;
+        state.cols = 0;
+        el.outStats.textContent = '—';
+        clear(el.previewTable.tBodies[0]);
+        showError(res.error);
+        showWarnings(res.warnings || []);
+        statsLine([{ label: 'Input', value: src.length.toLocaleString() + ' characters' }]);
+        setStatus('bad', 'Cannot convert');
+        return;
+      }
+
+      state.output = res.output;
+      state.rows = res.rowCount;
+      state.cols = res.columns.length;
+      el.output.className = 'out';
+      el.output.textContent = res.output;
+      showError('');
+
+      var warnings = (res.warnings || []).slice();
+      if (state.dir === 'csv2json') {
+        state.delim = res.delimiter;
+        var gridRows = res.parsed.grid.length;
+        statsLine([
+          { label: 'Rows', value: res.rowCount },
+          { label: 'Columns', value: res.columns.length },
+          { label: 'Delimiter', value: res.delimiterLabel },
+          { label: 'Output', value: E.bytesOf(res.output).toLocaleString() + ' bytes' }
+        ]);
+        el.outStats.textContent = res.rowCount + ' object' + (res.rowCount === 1 ? '' : 's') +
+          ' · ' + res.columns.length + ' keys · ' + E.bytesOf(res.output).toLocaleString() + ' bytes' +
+          (res.columns.length > 4 ? ' · scroll the table sideways' : '');
+        el.inStats.textContent = gridRows + ' row' + (gridRows === 1 ? '' : 's') + ' read · ' +
+          res.parsed.warnings.length + ' note' + (res.parsed.warnings.length === 1 ? '' : 's');
+        renderPreview(res.table.columns, res.table.rows);
+      } else {
+        state.delim = el.delim.value === 'auto' ? ',' : el.delim.value;
+        statsLine([
+          { label: 'Rows', value: res.rowCount },
+          { label: 'Columns', value: res.columns.length },
+          { label: 'Output', value: E.bytesOf(res.output).toLocaleString() + ' bytes' },
+          { label: 'Mode', value: res.mode }
+        ]);
+        el.outStats.textContent = res.rowCount + ' row' + (res.rowCount === 1 ? '' : 's') +
+          ' · ' + res.columns.length + ' columns · ' + E.bytesOf(res.output).toLocaleString() + ' bytes' +
+          (res.columns.length > 4 ? ' · scroll the table sideways' : '');
+        el.inStats.textContent = src.length.toLocaleString() + ' characters of JSON';
+        renderPreview(res.table.columns, res.table.rows);
+      }
+
+      showWarnings(warnings);
+      setStatus(res.rowCount ? 'ok' : 'warn', res.rowCount + ' row' + (res.rowCount === 1 ? '' : 's') + ' converted');
+    }
+
+    function schedule() {
+      if (timer) window_.clearTimeout(timer);
+      timer = window_.setTimeout(convert, 200);
+    }
+
+    /* ---- direction, tabs, actions --------------------------------------- */
+
+    function setDirection(dir) {
+      if (dir === state.dir) return;
+      var switchingSample = el.input.value === SAMPLE_CSV || el.input.value === SAMPLE_JSON || el.input.value === '';
+      state.dir = dir;
+      var csv = dir === 'csv2json';
+      el.dirCsv.classList.toggle('on', csv);
+      el.dirJson.classList.toggle('on', !csv);
+      el.dirCsv.setAttribute('aria-pressed', csv ? 'true' : 'false');
+      el.dirJson.setAttribute('aria-pressed', csv ? 'false' : 'true');
+      el.inTitle.textContent = csv ? 'CSV input' : 'JSON input';
+      el.outTitle.textContent = csv ? 'JSON output' : 'CSV output';
+      el.inHint.textContent = csv ? 'paste CSV or TSV' : 'paste a JSON array';
+      el.input.placeholder = csv
+        ? 'name,age\nAlice,30\nBob,25'
+        : '[{"name": "Alice", "age": 30}]';
+      el.optHeader.disabled = !csv;
+      el.optInfer.disabled = !csv;
+      el.optNull.disabled = !csv;
+      el.optTrim.disabled = !csv;
+      el.lineEnd.disabled = csv;
+      el.optHeader.parentNode.classList.toggle('is-off', !csv);
+      el.optInfer.parentNode.classList.toggle('is-off', !csv);
+      el.optNull.parentNode.classList.toggle('is-off', !csv);
+      el.optTrim.parentNode.classList.toggle('is-off', !csv);
+      el.lineEnd.parentNode.classList.toggle('is-off', csv);
+      el.fileInput.accept = csv ? '.csv,.tsv,.txt,text/csv,text/plain' : '.json,application/json';
+      if (switchingSample) el.input.value = csv ? SAMPLE_CSV : SAMPLE_JSON;
+      convert();
+    }
+
+    function showTab(which) {
+      var out = which === 'out';
+      el.tabOut.classList.toggle('on', out);
+      el.tabPreview.classList.toggle('on', !out);
+      el.tabOut.setAttribute('aria-selected', out ? 'true' : 'false');
+      el.tabPreview.setAttribute('aria-selected', out ? 'false' : 'true');
+      el.output.hidden = !out;
+      el.panePreview.hidden = out;
+    }
+
+    el.dirCsv.addEventListener('click', function () { setDirection('csv2json'); });
+    el.dirJson.addEventListener('click', function () { setDirection('json2csv'); });
+    el.tabOut.addEventListener('click', function () { showTab('out'); });
+    el.tabPreview.addEventListener('click', function () { showTab('preview'); });
+
+    el.input.addEventListener('input', schedule);
+    el.delim.addEventListener('change', convert);
+    el.lineEnd.addEventListener('change', convert);
+    el.optHeader.addEventListener('change', convert);
+    el.optInfer.addEventListener('change', convert);
+    el.optNull.addEventListener('change', convert);
+    el.optTrim.addEventListener('change', convert);
+
+    el.btnSample.addEventListener('click', function () {
+      el.input.value = state.dir === 'csv2json' ? SAMPLE_CSV : SAMPLE_JSON;
+      convert();
+    });
+
+    el.btnClear.addEventListener('click', function () {
+      el.input.value = '';
+      convert();
+      el.input.focus();
+    });
+
+    el.btnCopy.addEventListener('click', function () {
+      if (!state.output) return;
+      var label = el.btnCopy.textContent;
+      var done = function () {
+        el.btnCopy.textContent = 'Copied';
+        window_.setTimeout(function () { el.btnCopy.textContent = label; }, 1200);
+      };
+      if (window_.navigator && window_.navigator.clipboard && window_.navigator.clipboard.writeText) {
+        window_.navigator.clipboard.writeText(state.output).then(done, function () { done(); });
+      } else {
+        var range = doc.createRange();
+        range.selectNodeContents(el.output);
+        var sel = window_.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try { doc.execCommand('copy'); } catch (e) { /* selection is still on screen */ }
+        done();
+      }
+    });
+
+    el.btnDownload.addEventListener('click', function () {
+      if (!state.output) return;
+      var csv = state.dir === 'csv2json' ? false : true;
+      var name = csv ? 'converted.csv' : 'converted.json';
+      var type = csv ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8';
+      var blob = new window_.Blob([state.output], { type: type });
+      var url = window_.URL.createObjectURL(blob);
+      var a = doc.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.style.display = 'none';
+      doc.body.appendChild(a);
+      a.click();
+      doc.body.removeChild(a);
+      window_.setTimeout(function () { window_.URL.revokeObjectURL(url); }, 1500);
+    });
+
+    el.fileInput.addEventListener('change', function () {
+      var file = el.fileInput.files && el.fileInput.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showError('That file is ' + (file.size / 1048576).toFixed(1) + ' MB. Files over 5 MB are not read here; a command-line tool will handle it better.');
+        return;
+      }
+      var reader = new window_.FileReader();
+      reader.onload = function () {
+        el.input.value = String(reader.result || '');
+        if (/\.json$/i.test(file.name)) setDirection('json2csv');
+        else if (/\.(csv|tsv|txt)$/i.test(file.name)) setDirection('csv2json');
+        convert();
+        el.inHint.textContent = file.name;
+      };
+      reader.onerror = function () {
+        showError('The browser could not read that file.');
+      };
+      reader.readAsText(file, 'utf-8');
+      el.fileInput.value = '';
+    });
+
+    /* ---- first paint ----------------------------------------------------- */
+
+    el.input.value = SAMPLE_CSV;
+    el.lineEnd.disabled = true;
+    el.lineEnd.parentNode.classList.add('is-off');
+    convert();
+    showTab('out');
+
+    return { convert: convert, state: state, setDirection: setDirection, el: el };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initCsvJsonConverter !== 'function') return;
+    window.csvJson = window.initCsvJsonConverter(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan Calculator — Monthly Payment &amp; Amortisation | AutoCat</title>
+<meta name="description" content="Work out the monthly payment, total interest and the full amortisation schedule for a fixed-payment or equal-principal loan, then export every instalment as CSV.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/loan-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Loan Calculator — Monthly Payment &amp; Amortisation">
+<meta property="og:description" content="Monthly payment, total interest and a month-by-month amortisation table for fixed-payment and equal-principal loans, with CSV export.">
+<meta property="og:url" content="https://autocatsol.com/dev/loan-calculator.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — Loan Calculator">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Loan Calculator — Monthly Payment &amp; Amortisation">
+<meta name="twitter:description" content="See the monthly payment, what the loan really costs, and every instalment in a table you can download.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Loan Calculator","url":"https://autocatsol.com/dev/loan-calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Calculate the monthly payment, total interest and amortisation schedule of a loan repaid by equal installments or equal principal. Shows a yearly summary, every monthly row and a CSV export.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Fixed-payment and equal-principal repayment","Monthly payment, total interest and total paid","Yearly summary and month-by-month amortisation table","Extra monthly payment and what it saves","CSV download of the whole schedule","Optional first payment date and payoff date","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is the difference between a fixed-payment and an equal-principal loan?","acceptedAnswer":{"@type":"Answer","text":"With a fixed-payment (annuity) loan the instalment stays the same for the whole term and the mix inside it changes: interest first, principal later. With an equal-principal loan you repay the same slice of principal every month, so the first payment is the largest and each later one is a little smaller. On a 250,000 loan at 6.5% over 30 years the fixed payment is 1,580.17 a month and the total interest is 318,861.58; the equal-principal version starts at 2,048.61 and drops to 699.81, and pays 244,428.64 in interest."}},
+{"@type":"Question","name":"Why is the last payment on the schedule a few cents different?","acceptedAnswer":{"@type":"Answer","text":"Because a monthly payment is rounded to the cent and the true annuity payment is not a whole number of cents. Over hundreds of instalments those fractions add up, so lenders (and this page) apply whatever is left of the balance to the final payment. The schedule always ends at exactly zero, and the difference is normally a few cents, never more than one instalment's worth of rounding."}},
+{"@type":"Question","name":"Does the monthly payment include fees, insurance or taxes?","acceptedAnswer":{"@type":"Answer","text":"No. This is principal and interest only, which is what a bank quotes as the loan payment. Property taxes, home insurance, mortgage insurance premiums and origination fees are added on top of it in many countries, and a fee charged up front raises the real cost of borrowing without changing the payment. That is what the annual percentage rate (APR) is for: it folds the fees into one comparable number, and it is always at least as high as the interest rate."}},
+{"@type":"Question","name":"How is the monthly payment calculated?","acceptedAnswer":{"@type":"Answer","text":"For a fixed-payment loan the payment is P × r ÷ (1 − (1 + r)^−n), where P is the amount borrowed, r is the annual rate divided by 12 and by 100, and n is the number of monthly payments. For a loan with no interest at all the payment is simply P ÷ n. The equal-principal method does not use that formula: it divides the principal by the number of months and adds that month's interest on the remaining balance."}},
+{"@type":"Question","name":"What happens if interest rates change during the loan?","acceptedAnswer":{"@type":"Answer","text":"A variable-rate loan is recalculated whenever the reference rate moves: the remaining balance and remaining term are fed back into the same formula at the new rate, so the payment steps up or down. This page models one rate for the whole term. To see the effect of a change, run the calculation again from the month the rate moves, using the remaining balance shown in the schedule as the new loan amount."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Loan Calculator","item":"https://autocatsol.com/dev/loan-calculator.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:5px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+
+/* =====================================================================
+   Calculator components (date calculator, unit converter, percentage)
+   Same palette as above; only the shapes a calculator needs.
+   ===================================================================== */
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025)}
+.mode{flex:1 1 150px;min-width:0;font-family:var(--font);font-size:13px;font-weight:700;color:var(--muted);background:transparent;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;line-height:1.25;text-align:center}
+.mode:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.mode.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a)}
+.mode:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 4px}
+.irow{display:flex;gap:8px;align-items:stretch;min-width:0}
+.irow>input,.irow>select{flex:1 1 auto;min-width:0}
+.cgrid .irow>input{flex:1 1 0;min-width:0}
+.cgrid .irow>select{flex:0 0 auto;min-width:132px;max-width:62%}
+.irow>.btn{flex:0 0 auto}
+.field input[type="date"],.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="date"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:13.5px;min-height:38px}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer;opacity:.75}
+.verdict{font-size:15px;color:var(--text);margin:16px 0 14px;line-height:1.55}
+.verdict.big{font-family:var(--mono);font-size:clamp(18px,2.6vw,23px);font-weight:800;letter-spacing:-.01em;color:#9dfbd0;margin:18px 0 14px;overflow-wrap:anywhere}
+.stat.big{grid-column:span 2}
+.stat.big .n{font-size:28px}
+.statgrid.two{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.statgrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.statgrid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid .field>label,.cgrid .field>span{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0 0;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right;overflow-wrap:anywhere}
+.kv.stack{grid-template-columns:1fr;gap:0}
+.kv.stack dt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin-top:10px}
+.kv.stack dd{text-align:left;font-size:13.5px;margin-top:1px}
+.side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 0}
+.side-by-side>.wide{grid-column:span 2}
+.card{border:1px solid var(--line-soft);border-radius:15px;background:rgba(255,255,255,.03);padding:14px 16px;min-width:0}
+.card h3{margin:0 0 4px;font-size:15px;color:var(--text)}
+.card .sub{display:block;font-size:12.5px;color:var(--muted-2);margin:0 0 12px;line-height:1.5}
+.card .cgrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.card .result{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:15px;line-height:1.5;color:var(--muted)}
+.card .result b{display:block;font-size:22px;color:#9dfbd0;letter-spacing:-.01em;margin-top:2px;overflow-wrap:anywhere}
+.card .result .eq{font-size:12px;color:var(--muted-2);display:block;margin-bottom:2px;letter-spacing:.04em}
+.ucols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.utable{margin:14px 0 0}
+.utable table{margin:0;font-size:13.5px}
+.utable tbody tr{cursor:pointer}
+.utable tbody tr:hover td{background:rgba(20,241,149,.05)}
+.utable td.val{font-family:var(--mono);color:var(--text);text-align:right;white-space:nowrap}
+.utable td.unit{color:var(--muted);white-space:nowrap}
+.utable td.unit small{display:inline;font-size:11px;color:var(--muted-2);letter-spacing:.04em;margin-left:8px}
+.utable tr.base td.val{color:#9dfbd0;font-weight:800}
+.tabsline{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tab{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tab:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.tab.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.tab:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+@media (max-width:760px){
+  .side-by-side{grid-template-columns:1fr}
+  .side-by-side>.wide{grid-column:span 1}
+}
+@media (max-width:560px){
+  .stat.big{grid-column:span 2}
+  .stat.big .n{font-size:23px}
+  .mode{flex:1 1 100%;padding:8px}
+  .verdict{font-size:14px}
+  .verdict.big{font-size:17px}
+  .irow>.btn{padding:8px 10px;font-size:12px}
+  .card{padding:12px 13px}
+  .card .result b{font-size:19px}
+}
+
+/* =====================================================================
+   Pack 7 components — loan amortisation, world clock, BMI & calories.
+   Same palette and radii as everything above.
+   ===================================================================== */
+.tablewrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.tablewrap table{margin:0;min-width:520px}
+.tablewrap th{position:sticky;top:0;background:#0b0718;z-index:1}
+.sched{max-height:430px;overflow:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.sched table{margin:0;min-width:600px}
+.sched th{position:sticky;top:0;background:#0b0718;z-index:2}
+.sched td.num,.sched th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.sched tr.year td{background:rgba(153,69,255,.09);color:var(--text);font-weight:700;border-top:1px solid var(--line)}
+.sched tr.payoff td{color:#9dfbd0}
+.split-bar{display:flex;height:11px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);margin:4px 0 8px}
+.split-bar span{display:block;height:100%;min-width:2px}
+.split-bar .sp-p{background:linear-gradient(90deg,#14F195,#0fd18a)}
+.split-bar .sp-i{background:linear-gradient(90deg,#9945FF,#7a2fd6)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted-2);font-family:var(--mono)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.legend .lp{background:#14F195}
+.legend .li{background:#9945FF}
+.tzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;margin:14px 0 4px}
+.tzcard{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:10px 12px;min-width:0}
+.tzcard.home{border-color:rgba(20,241,149,.42);background:rgba(20,241,149,.06)}
+.tzcard .tz-city{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.tzcard .tz-city b{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tzcard .tz-abbr{font-family:var(--mono);font-size:10.5px;color:var(--purple-soft);white-space:nowrap}
+.tzcard .tz-time{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1.25;margin-top:2px}
+.tzcard .tz-date{display:block;font-size:11.5px;color:var(--muted-2);margin-top:1px}
+.daytag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:1px}
+.daytag.next{color:#9dfbd0;background:rgba(20,241,149,.14);border:1px solid rgba(20,241,149,.3)}
+.daytag.prev{color:#ffc98a;background:rgba(255,162,77,.12);border:1px solid rgba(255,162,77,.3)}
+.daytag.same{color:var(--muted-2);background:rgba(255,255,255,.05);border:1px solid var(--line-soft)}
+.worktag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:1px 6px;border:1px solid var(--line-soft);color:var(--muted-2)}
+.worktag.on{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.1)}
+.worktag.off{color:#ffc98a;border-color:rgba(255,162,77,.32);background:rgba(255,162,77,.08)}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin:6px 0 0}
+.hours button{appearance:none;border:1px solid transparent;border-radius:4px;height:22px;padding:0;cursor:pointer;background:rgba(255,255,255,.06)}
+.hours button.h-work{background:rgba(20,241,149,.42);border-color:rgba(20,241,149,.55)}
+.hours button.h-edge{background:rgba(255,162,77,.34);border-color:rgba(255,162,77,.45)}
+.hours button.h-night{background:rgba(255,255,255,.055)}
+.hours button.on{outline:2px solid #F3F0FF;outline-offset:1px}
+.hours button:focus-visible{outline:2px solid rgba(20,241,149,.8);outline-offset:1px}
+.hours-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-top:6px}
+.hours-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.hours-legend .hw{background:rgba(20,241,149,.5)}
+.hours-legend .he{background:rgba(255,162,77,.45)}
+.hours-legend .hn{background:rgba(255,255,255,.1)}
+.cityrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025);padding:9px 12px;margin:0 0 8px}
+.cityrow .pick{min-width:0;display:flex;flex-direction:column;gap:4px}
+.cityrow .cityout{min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.cityrow .cityout .t{font-family:var(--mono);font-size:17px;font-weight:800;color:var(--text);white-space:nowrap;line-height:1.2}
+.cityrow .cityout .d{font-size:11.5px;color:var(--muted-2);white-space:nowrap}
+.cityrow .strip{grid-column:1 / -1;margin-top:2px}
+@media (max-width:560px){
+  .cityrow{grid-template-columns:minmax(0,1fr);gap:6px}
+  .cityrow .cityout{align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:4px 8px}
+  .tzcard .tz-time{font-size:19px}
+}
+.gauge{position:relative;height:14px;border-radius:999px;margin:20px 0 6px;
+  background:linear-gradient(90deg,#4fb3ff 0%,#4fb3ff 14%,#14F195 14%,#14F195 40%,#ffc24d 40%,#ffc24d 60%,#ff6b6b 60%,#ff6b6b 100%)}
+.gauge .mark{position:absolute;top:-6px;width:3px;height:26px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(6,4,15,.8);transform:translateX(-1.5px)}
+.gauge-labels{position:relative;height:14px;font-family:var(--mono);font-size:10.5px;color:var(--muted-2);margin-bottom:10px}
+.gauge-labels span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.gauge-labels span:first-child{transform:none}
+.gauge-labels span:last-child{transform:translateX(-100%)}
+.kcal-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:2px 0 4px}
+.kcal-main .n{font-family:var(--mono);font-size:clamp(26px,4vw,34px);font-weight:800;color:#9dfbd0;letter-spacing:-.02em}
+.kcal-main .u{font-family:var(--mono);font-size:12px;color:var(--muted-2);letter-spacing:.06em;text-transform:uppercase}
+.kcal-table td.num,.kcal-table th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.kcal-table tr.hi td{background:rgba(20,241,149,.07);color:var(--text)}
+.kcal-table tr.hi td b{color:#9dfbd0}
+.formula{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:8px 0 0;overflow-wrap:anywhere}
+.sched tr.work td{background:rgba(20,241,149,.05)}
+.cityrow .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin:0 0 2px}
+.cityrow .pick select{width:100%}
+.strip .hours{margin-top:2px}
+.meet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
+.meet-time{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:700}
+.meet-head .linkish{margin-left:12px}
+@media (max-width:560px){
+  .tzgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tzcard{padding:8px 10px}
+  .tzcard .tz-time{font-size:17px}
+  .tzcard .tz-abbr{font-size:9.5px}
+  .tzcard .tz-date{font-size:10.5px}
+  .tzcard .tz-city b{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/loan-calculator.html" aria-current="page">Loan</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Loan Calculator</p>
+  <p class="lg-eyebrow">Free money tool · no signup</p>
+  <h1>Loan Calculator</h1>
+  <p class="lg-lede">Type in an amount, a rate and a term to see the payment, what the loan costs in interest, and every instalment on its own line. Both repayment methods a bank offers — the fixed payment and the equal-principal loan that starts high and falls — and a CSV of the whole schedule.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Two methods</b>Fixed payment or equal principal</div>
+    <div class="chip"><b>Full schedule</b>Every month, plus a yearly view</div>
+    <div class="chip"><b>Extra payments</b>See what overpaying saves</div>
+    <div class="chip"><b>CSV</b>Download the table</div>
+  </div>
+
+  <section class="tool" aria-label="Loan calculator">
+    <div class="modes" role="group" aria-label="Repayment method">
+      <button type="button" class="mode on" id="methodEqualPayment" aria-pressed="true">Fixed payment (annuity)</button>
+      <button type="button" class="mode" id="methodEqualPrincipal" aria-pressed="false">Equal principal</button>
+    </div>
+
+    <div class="cgrid">
+      <div class="field">
+        <label for="amount">Loan amount</label>
+        <div class="irow">
+          <input type="text" id="amount" inputmode="decimal" value="250000" autocomplete="off" spellcheck="false" aria-describedby="fieldNote">
+          <select id="symbol" aria-label="Currency symbol">
+            <option value="">none</option>
+            <option value="$" selected>$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="₩">₩</option>
+            <option value="¥">¥</option>
+            <option value="₹">₹</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="rate">Annual interest rate %</label>
+        <input type="text" id="rate" inputmode="decimal" value="6.5" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="term">Term</label>
+        <div class="irow">
+          <input type="text" id="term" inputmode="decimal" value="30" autocomplete="off" spellcheck="false">
+          <select id="termUnit" aria-label="Term unit">
+            <option value="years" selected>years</option>
+            <option value="months">months</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="startDate">First payment date <span class="sub">optional</span></label>
+        <input type="date" id="startDate" value="">
+      </div>
+      <div class="field" id="extraWrap">
+        <label for="extra">Extra monthly payment <span class="sub">optional</span></label>
+        <input type="text" id="extra" inputmode="decimal" value="0" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <p class="hintline" id="fieldNote">Principal and interest only. A rate of 0 works too.</p>
+
+    <div class="statgrid four" style="margin-top:16px">
+      <div class="stat accent">
+        <span class="k" id="statPaymentLabel">Monthly payment</span>
+        <span class="n" id="statPayment">—</span>
+      </div>
+      <div class="stat" id="statLastWrap" hidden>
+        <span class="k">Last payment</span>
+        <span class="n" id="statLast">—</span>
+      </div>
+      <div class="stat">
+        <span class="k">Total interest</span>
+        <span class="n" id="statInterest">—</span>
+      </div>
+      <div class="stat">
+        <span class="k">Total repaid</span>
+        <span class="n" id="statTotal">—</span>
+      </div>
+      <div class="stat">
+        <span class="k">Payoff</span>
+        <span class="n" id="statPayoff" style="font-size:15px">—</span>
+      </div>
+    </div>
+
+    <p class="verdict" id="verdict">…</p>
+
+    <div class="split-bar" aria-hidden="true">
+      <span class="sp-p" id="barPrincipal" style="width:50%"></span>
+      <span class="sp-i" id="barInterest" style="width:50%"></span>
+    </div>
+    <div class="legend">
+      <span><i class="lp"></i><span id="legendPrincipal">Principal</span></span>
+      <span><i class="li"></i><span id="legendInterest">Interest</span></span>
+      <span id="statShare">—</span>
+    </div>
+    <p class="hintline" id="extraNote"></p>
+
+    <hr class="tool-sep">
+
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Schedule view">
+        <label><input type="radio" name="view" id="viewYearly" value="yearly" checked><span>Yearly</span></label>
+        <label><input type="radio" name="view" id="viewMonthly" value="monthly"><span>Monthly</span></label>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn tiny" id="btnCopy">Copy summary</button>
+        <button type="button" class="btn tiny primary" id="btnCsv">Download CSV</button>
+        <button type="button" class="btn tiny" id="btnReset">Reset</button>
+      </div>
+    </div>
+
+    <div class="sched" id="wrapYearly">
+      <table>
+        <thead>
+          <tr>
+            <th>Year</th><th>Period</th><th class="num">Paid</th><th class="num">Principal</th><th class="num">Interest</th><th class="num">Balance</th>
+          </tr>
+        </thead>
+        <tbody id="bodyYearly"></tbody>
+      </table>
+    </div>
+
+    <div class="sched" id="wrapMonthly" hidden>
+      <table id="monthTable">
+        <thead>
+          <tr>
+            <th class="num">#</th><th>Date</th><th class="num">Payment</th><th class="num">Principal</th><th class="num">Interest</th><th class="num">Balance</th>
+          </tr>
+        </thead>
+        <tbody id="bodyMonthly"></tbody>
+      </table>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill ok" id="status"><span id="statusText">Ready</span></span>
+      <span class="mini">Rounded to the cent each month; the last payment clears the balance.</span>
+    </div>
+  </section>
+
+  <h2 id="how">How to use the loan calculator</h2>
+  <ol>
+    <li><b>Pick the repayment method.</b> “Fixed payment (annuity)” is the instalment every bank advertises: the same amount each month. “Equal principal” repays the same slice of the amount borrowed every month, so the payment starts highest and falls. Both are real products, and the difference in total interest is larger than most people expect.</li>
+    <li><b>Enter the amount, the annual rate and the term.</b> The rate goes in as a percentage per year, exactly as the contract prints it (6.5, not 0.065). The term can be years or months; the select next to it converts the number rather than silently reinterpreting it, so switching from 30 years to months gives 360.</li>
+    <li><b>Leave the first payment date empty</b> if you only want the numbers. Put a date in and every row gets a real calendar date, the yearly view shows calendar periods, and the payoff date appears in the summary.</li>
+    <li><b>Add an extra monthly payment</b> to see what overpaying does. The schedule shortens, the summary says how many months and how much interest you save, and the extra is applied to principal every month.</li>
+    <li><b>Read the yearly table first, then the monthly one.</b> The yearly view answers “what does this loan cost me”, the monthly view answers “what happens in March 2031”. Download CSV if you want the rows in a spreadsheet.</li>
+  </ol>
+
+  <h2 id="methods">Fixed payment or equal principal — which one costs less</h2>
+  <p>Both loans are repaid in full with the same interest rate, so the cheaper one is the one you pay off faster. A fixed-payment loan repays principal slowly at the start, because most of the early instalment is interest on a large balance. An equal-principal loan puts a fixed amount of principal into every payment, so the balance falls quickly and less interest accrues. That is why the equal-principal version always costs less in total, and always starts with a higher payment.</p>
+  <p>Take 250,000 at 6.5% over 30 years. The fixed-payment loan is 1,580.17 a month for 360 months, and 318,861.58 of the 568,861.58 you hand over is interest — more than the amount borrowed. The equal-principal loan starts at 2,048.61 and ends at 699.81; the total interest is 244,428.64, which is 74,432.94 less. The price of that saving is the first years being harder: the first payment is 468.44 more than the fixed one, and it takes ten and a half years before the equal-principal payment drops below the fixed payment.</p>
+  <p>In between sits the third option most lenders offer: a fixed-payment loan with a shorter term. Shortening 30 years to 20 raises the payment to 1,863.93 and cuts the interest to 197,344.64. That is often a better deal than either, if the payment is affordable, because it does not front-load the pain the way equal principal does.</p>
+
+  <h2 id="formulas">The formulas, written out</h2>
+  <p>Everything on this page comes from two lines of arithmetic. The fixed payment is an annuity: the amount borrowed equals the present value of all the payments, so the payment is that equation solved for the payment.</p>
+  <table>
+    <thead><tr><th>Quantity</th><th>Formula</th><th>On 250,000 at 6.5% for 30 years</th></tr></thead>
+    <tbody>
+      <tr><td><b>Monthly rate</b></td><td>annual rate ÷ 12</td><td>6.5 ÷ 12 = 0.5417% a month</td></tr>
+      <tr><td><b>Fixed payment</b></td><td>P × r ÷ (1 − (1 + r)<sup>−n</sup>)</td><td><b>1,580.17</b></td></tr>
+      <tr><td><b>Interest, month 1</b></td><td>balance × r</td><td>250,000 × 0.005417 = 1,354.17</td></tr>
+      <tr><td><b>Principal, month 1</b></td><td>payment − interest</td><td>1,580.17 − 1,354.17 = 226.00</td></tr>
+      <tr><td><b>Equal principal part</b></td><td>P ÷ n</td><td>250,000 ÷ 360 = 694.44 every month</td></tr>
+      <tr><td><b>Equal-principal payment</b></td><td>P ÷ n + balance × r</td><td>2,048.61 in month 1, 699.81 in month 360</td></tr>
+    </tbody>
+  </table>
+  <p>Two consequences fall straight out of the first row. The interest in a given month depends only on the balance at that moment, so paying earlier always saves more than paying later. And in month one of the fixed-payment loan, 86% of the payment is interest; by the last year it is almost nothing, which is why the balance seems to barely move for the first few years.</p>
+
+  <h2 id="extra">What an extra payment actually buys</h2>
+  <p>An extra payment goes straight to principal, so it removes all the future interest that principal would have earned. On the same 250,000 loan at 6.5%, adding 200 a month turns 360 payments into 265, finishes the loan seven years and eleven months early, and saves 97,618.44 in interest. The saving is large because the loan is long and the rate is not small: the last payments of a 30-year loan are almost pure principal, so removing principal early deletes years of compounding.</p>
+  <p>The order matters, though. On a fixed-payment loan, an extra payment shortens the term and leaves the required payment alone. On an equal-principal loan the required payment already falls each month, so extra payments shorten it further and the effect is smaller per unit of money. Also worth checking before you overpay: some lenders charge an early-repayment fee or cap overpayments, and a loan at 3% may be cheaper to keep than to repay early if savings accounts pay more.</p>
+
+  <h2 id="cost">What the payment does not include</h2>
+  <p>This calculator models principal and interest, which is what “the monthly payment” means on a loan agreement. It does not include property tax, home insurance, mortgage insurance, a valuation fee, a broker fee or an arrangement fee. Those can add a meaningful amount to the real monthly outlay, and the up-front ones do not show up in the payment at all. That is the gap the annual percentage rate (APR) exists to close: it folds the fees into one number so two offers can be compared, and it is always at least as high as the nominal rate.</p>
+  <p>It also assumes one rate for the whole term. A variable-rate loan is recalculated when the reference rate moves: the remaining balance and the remaining months are put back through the same formula at the new rate. To model that here, note the balance at the month the rate changes (monthly view), then run the calculation again with that balance as the amount, the remaining months as the term, and the new rate.</p>
+
+  <h2 id="rounding">Rounding, and why the last payment differs</h2>
+  <p>A payment is money, so it is rounded to the cent every month — but the algebra produces a payment with more decimals than that. This page rounds the payment to the cent, charges interest to the cent, and lets the final instalment absorb the difference, which is what a lender's statement does. The schedule therefore ends at exactly zero and the rows add up: the principal column sums to the amount borrowed to the cent, and the payments sum to principal plus interest.</p>
+  <p>Run the same loan through two banks and the last payment can differ by a cent or two, because one may round the interest before subtracting and another after. A difference of a few cents across a 30-year schedule is not an error in either; a difference of a whole payment means one of the two is using a different rate, term or method.</p>
+
+  <h2 id="privacy">Nothing you type leaves the page</h2>
+  <p>This is one static HTML file. The arithmetic runs in your browser tab, there is no upload, no analytics and no cookie, and the CSV is generated on your own machine. A salary, an offer from a bank or a mortgage you are negotiating stays where you typed it and is gone when the tab closes.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>What is the difference between a fixed-payment and an equal-principal loan?</summary>
+    <p>With a fixed-payment (annuity) loan the instalment stays the same for the whole term and the mix inside it changes: interest first, principal later. With an equal-principal loan you repay the same slice of principal every month, so the first payment is the largest and each later one is a little smaller. On a 250,000 loan at 6.5% over 30 years the fixed payment is 1,580.17 a month and the total interest is 318,861.58; the equal-principal version starts at 2,048.61 and drops to 699.81, and pays 244,428.64 in interest.</p>
+  </details>
+  <details>
+    <summary>Why is the last payment on the schedule a few cents different?</summary>
+    <p>Because a monthly payment is rounded to the cent and the true annuity payment is not a whole number of cents. Over hundreds of instalments those fractions add up, so lenders (and this page) apply whatever is left of the balance to the final payment. The schedule always ends at exactly zero, and the difference is normally a few cents, never more than one instalment's worth of rounding.</p>
+  </details>
+  <details>
+    <summary>Does the monthly payment include fees, insurance or taxes?</summary>
+    <p>No. This is principal and interest only, which is what a bank quotes as the loan payment. Property taxes, home insurance, mortgage insurance premiums and origination fees are added on top of it in many countries, and a fee charged up front raises the real cost of borrowing without changing the payment. That is what the annual percentage rate (APR) is for: it folds the fees into one comparable number, and it is always at least as high as the interest rate.</p>
+  </details>
+  <details>
+    <summary>How is the monthly payment calculated?</summary>
+    <p>For a fixed-payment loan the payment is P × r ÷ (1 − (1 + r)<sup>−n</sup>), where P is the amount borrowed, r is the annual rate divided by 12 and by 100, and n is the number of monthly payments. For a loan with no interest at all the payment is simply P ÷ n. The equal-principal method does not use that formula: it divides the principal by the number of months and adds that month's interest on the remaining balance.</p>
+  </details>
+  <details>
+    <summary>What happens if interest rates change during the loan?</summary>
+    <p>A variable-rate loan is recalculated whenever the reference rate moves: the remaining balance and remaining term are fed back into the same formula at the new rate, so the payment steps up or down. This page models one rate for the whole term. To see the effect of a change, run the calculation again from the month the rate moves, using the remaining balance shown in the schedule as the new loan amount.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/timezone-converter.html"><b>Time Zone Converter</b><span>Every city's clock from one time, and a meeting planner for four of them.</span></a>
+    <a class="tool-link" href="/dev/bmi-calorie-calculator.html"><b>BMI &amp; Calorie Calculator</b><span>BMI, resting metabolic rate and daily calories for a goal.</span></a>
+    <a class="tool-link" href="/dev/"><b>All Tools</b><span>Every converter and calculator on the site, in one list.</span></a>
+    <a class="tool-link" href="/ai.html"><b>Free tools</b><span>The full index of what runs on this site without an account.</span></a>
+  </div>
+  <p class="next">Also in this pack: time zone converter · BMI and calorie calculator.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * Loan calculator engine — amortisation for the two repayment methods a bank
+ * actually offers.
+ *
+ *   equal-payment    every instalment is the same (an annuity): the interest
+ *                    share falls and the principal share rises each month.
+ *   equal-principal  the same amount of principal every month, so the payment
+ *                    starts high and falls as the interest share shrinks.
+ *
+ * Money is kept in cents: each row is rounded to two decimals, and the last
+ * instalment is whatever clears the remaining balance. That is what a lender's
+ * statement shows, and it means the rows add up exactly instead of drifting.
+ */
+(function (root) {
+  'use strict';
+
+  var METHODS = ['equal-payment', 'equal-principal'];
+  var MAX_MONTHS = 1200;
+
+  /* A number typed by a person: "250,000", "€250000", " 6.5 ", "6.5%". */
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (typeof v !== 'string') return null;
+    var s = v.trim().replace(/[$€£₩¥₹]/g, '').replace(/,/g, '').trim();
+    if (!s) return null;
+    if (/\s/.test(s)) return null;
+    if (/%$/.test(s)) s = s.slice(0, -1);
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  /* Cents, half away from zero, with a nudge so 1.005 does not land on 1.00. */
+  function round(n, digits) {
+    if (typeof n !== 'number' || !isFinite(n)) return null;
+    var d = digits === undefined ? 2 : digits;
+    var f = Math.pow(10, d);
+    var abs = Math.abs(n);
+    var r = Math.round(abs * f + 1e-7) / f;
+    return (n < 0 ? -r : r) + 0;
+  }
+
+  function group(text) {
+    var parts = String(text).split('.');
+    var neg = parts[0].charAt(0) === '-';
+    if (neg) parts[0] = parts[0].slice(1);
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + parts.join('.');
+  }
+
+  function formatMoney(n, symbol) {
+    if (typeof n !== 'number' || !isFinite(n)) return '—';
+    var s = Math.abs(n).toFixed(2);
+    var sign = n < 0 && Number(s) !== 0 ? '-' : '';
+    return sign + (symbol || '') + group(s);
+  }
+
+  function formatMoney0(n, symbol) {
+    if (typeof n !== 'number' || !isFinite(n)) return '—';
+    var s = Math.abs(Math.round(n)).toFixed(0);
+    var sign = n < 0 && Math.round(n) !== 0 ? '-' : '';
+    return sign + (symbol || '') + group(s);
+  }
+
+  function formatPercent(n, digits) {
+    if (typeof n !== 'number' || !isFinite(n)) return '—';
+    var d = digits === undefined ? 3 : digits;
+    var s = n.toFixed(d);
+    if (s.indexOf('.') !== -1) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return group(s) + '%';
+  }
+
+  /* ---- dates (calendar days in UTC, so a timezone never shifts a payment) */
+
+  function isDate(iso) {
+    if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+    var p = iso.split('-').map(Number);
+    if (p[1] < 1 || p[1] > 12 || p[2] < 1) return false;
+    var dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    return dt.getUTCFullYear() === p[0] && dt.getUTCMonth() === p[1] - 1 && dt.getUTCDate() === p[2];
+  }
+
+  function daysInMonth(y, m) {
+    return new Date(Date.UTC(y, m, 0)).getUTCDate();
+  }
+
+  /* Add whole months keeping the day where the month allows it: 31 January
+     plus one month is 28 (or 29) February, never 3 March. */
+  function addMonths(iso, k) {
+    if (!isDate(iso)) return null;
+    var p = iso.split('-').map(Number);
+    var total = p[0] * 12 + (p[1] - 1) + k;
+    var y = Math.floor(total / 12);
+    var m = total - y * 12 + 1;
+    var d = Math.min(p[2], daysInMonth(y, m));
+    return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
+
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  function dateParts(iso) {
+    if (!isDate(iso)) return null;
+    var p = iso.split('-').map(Number);
+    var dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    return { y: p[0], m: p[1], d: p[2], weekday: dt.getUTCDay() };
+  }
+
+  function formatDate(iso, style) {
+    var p = dateParts(iso);
+    if (!p) return '';
+    if (style === 'long') {
+      return DAYS[p.weekday] + ', ' + p.d + ' ' + MONTHS[p.m - 1] + ' ' + p.y;
+    }
+    if (style === 'medium') {
+      return p.d + ' ' + MONTHS[p.m - 1].slice(0, 3) + ' ' + p.y;
+    }
+    return iso;
+  }
+
+  /* ---- the arithmetic ---------------------------------------------------- */
+
+  function termToMonths(term, unit) {
+    var t = num(term);
+    if (t === null || t <= 0) return null;
+    var months = unit === 'months' ? t : t * 12;
+    months = Math.round(months);
+    if (months < 1 || months > MAX_MONTHS) return null;
+    return months;
+  }
+
+  /* The annuity payment before any rounding. r = 0 is the simple case: the
+     loan is split into equal slices with no interest at all. */
+  function paymentFor(principal, annualPct, months) {
+    var P = num(principal);
+    var a = num(annualPct);
+    var n = num(months);
+    if (P === null || a === null || n === null) return null;
+    if (P <= 0 || a < 0 || n < 1) return null;
+    var r = a / 100 / 12;
+    if (r === 0) return P / n;
+    return P * r / (1 - Math.pow(1 + r, -n));
+  }
+
+  function validate(opts) {
+    var P = num(opts.principal);
+    var a = num(opts.annualPct);
+    var n = num(opts.months);
+    var extra = opts.extra === undefined || opts.extra === '' ? 0 : num(opts.extra);
+    if (opts.method && METHODS.indexOf(opts.method) === -1) return { ok: false, reason: 'unknown method' };
+    if (P === null) return { ok: false, reason: 'Enter the amount you are borrowing.' };
+    if (P <= 0) return { ok: false, reason: 'The loan amount must be greater than zero.' };
+    if (P > 1e11) return { ok: false, reason: 'That amount is outside what this page is built for.' };
+    if (a === null) return { ok: false, reason: 'Enter the annual interest rate.' };
+    if (a < 0) return { ok: false, reason: 'A negative interest rate is not a loan this page can model.' };
+    if (a > 100) return { ok: false, reason: 'An annual rate above 100% is outside what this page is built for.' };
+    if (n === null) return { ok: false, reason: 'Enter a term between 1 month and 100 years.' };
+    if (extra === null) return { ok: false, reason: 'The extra payment must be a number.' };
+    if (extra < 0) return { ok: false, reason: 'The extra payment cannot be negative.' };
+    if (opts.startDate && String(opts.startDate).trim() !== '' && !isDate(String(opts.startDate).trim())) {
+      return { ok: false, reason: 'The first payment date is not a real date.' };
+    }
+    return {
+      ok: true,
+      principal: P,
+      annualPct: a,
+      months: Math.round(n),
+      method: opts.method || 'equal-payment',
+      extra: extra,
+      startDate: opts.startDate ? String(opts.startDate).trim() || null : null
+    };
+  }
+
+  /* Build the schedule. Returns { ok, rows, totals… } or { ok:false, reason }. */
+  function schedule(opts) {
+    var v = validate(opts || {});
+    if (!v.ok) return v;
+    var P = v.principal;
+    var r = v.annualPct / 100 / 12;
+    var n = v.months;
+    var extra = v.extra;
+    var method = v.method;
+
+    var basePayment = paymentFor(P, v.annualPct, n);
+    var pay = round(basePayment, 2);
+    /* A payment that cannot cover the first month's interest would never repay
+       anything; with r>0 the annuity payment always can, but a pathological
+       rounding at an extreme rate could still fail, so guard it. */
+    if (method === 'equal-payment' && pay <= round(P * r, 2) && extra === 0) {
+      return { ok: false, reason: 'At this rate and term the payment does not cover the interest.' };
+    }
+
+    var fixedPrincipal = round(P / n, 2);
+    var balance = P;
+    var rows = [];
+    var totalInterest = 0;
+    var totalPaid = 0;
+    var guard = 0;
+
+    while (balance > 0.004 && guard < MAX_MONTHS + 12) {
+      guard += 1;
+      var i = rows.length + 1;
+      var interest = round(balance * r, 2);
+      var principalPart;
+      if (method === 'equal-principal') {
+        principalPart = fixedPrincipal;
+        if (i === n || principalPart > balance) principalPart = balance;
+      } else {
+        principalPart = round(pay + extra - interest, 2);
+        if (principalPart <= 0) principalPart = 0;
+        if (i === n || principalPart > balance) principalPart = balance;
+      }
+      if (principalPart < 0) principalPart = 0;
+      var payment = round(interest + principalPart, 2);
+      balance = round(balance - principalPart, 2);
+      if (balance < 0.005) balance = 0;
+      rows.push({
+        n: i,
+        date: v.startDate ? addMonths(v.startDate, i - 1) : null,
+        payment: payment,
+        principal: principalPart,
+        interest: interest,
+        balance: balance
+      });
+      totalInterest = round(totalInterest + interest, 2);
+      totalPaid = round(totalPaid + payment, 2);
+      if (principalPart === 0 && method === 'equal-payment') break;
+    }
+
+    if (!rows.length) return { ok: false, reason: 'Nothing to schedule: check the amount and the term.' };
+    if (balance > 0.005) return { ok: false, reason: 'The term is too long for this page to schedule exactly.' };
+
+    var first = rows[0];
+    var last = rows[rows.length - 1];
+    var out = {
+      ok: true,
+      method: method,
+      principal: P,
+      annualPct: v.annualPct,
+      termMonths: n,
+      months: rows.length,
+      monthlyPayment: pay,
+      firstPayment: first.payment,
+      lastPayment: last.payment,
+      totalInterest: totalInterest,
+      totalPaid: totalPaid,
+      interestShare: totalInterest / P * 100,
+      startDate: v.startDate,
+      payoffDate: v.startDate && last.date ? last.date : null,
+      extra: extra,
+      rows: rows
+    };
+
+    /* What an extra payment bought, measured against the same loan without it.
+       Only the equal-payment case has a fixed instalment to add to; for equal
+       principal the extra field is not offered in the page. */
+    if (extra > 0 && method === 'equal-payment') {
+      var base = schedule({
+        principal: P, annualPct: v.annualPct, months: n, method: method,
+        extra: 0, startDate: v.startDate
+      });
+      if (base.ok) {
+        out.baseline = {
+          months: base.months,
+          totalInterest: base.totalInterest,
+          payoffDate: base.payoffDate
+        };
+        out.savedMonths = base.months - out.months;
+        out.savedInterest = round(base.totalInterest - out.totalInterest, 2);
+        out.savedPaid = round(base.totalPaid - out.totalPaid, 2);
+      }
+    }
+
+    return out;
+  }
+
+  /* Twelve rows at a time, labelled Year 1, Year 2 … with the calendar span
+     when there are dates to name. */
+  function yearly(result) {
+    if (!result || !result.ok) return [];
+    var years = [];
+    for (var i = 0; i < result.rows.length; i += 12) {
+      var chunk = result.rows.slice(i, i + 12);
+      var first = chunk[0];
+      var last = chunk[chunk.length - 1];
+      var payment = 0, principal = 0, interest = 0;
+      for (var j = 0; j < chunk.length; j++) {
+        payment += chunk[j].payment;
+        principal += chunk[j].principal;
+        interest += chunk[j].interest;
+      }
+      years.push({
+        year: years.length + 1,
+        from: first.date,
+        to: last.date,
+        months: chunk.length,
+        payment: round(payment, 2),
+        principal: round(principal, 2),
+        interest: round(interest, 2),
+        balance: last.balance
+      });
+    }
+    return years;
+  }
+
+  function csv(result) {
+    if (!result || !result.ok) return '';
+    var lines = ['Month,Date,Payment,Principal,Interest,Balance'];
+    for (var i = 0; i < result.rows.length; i++) {
+      var row = result.rows[i];
+      lines.push([
+        row.n,
+        row.date || '',
+        row.payment.toFixed(2),
+        row.principal.toFixed(2),
+        row.interest.toFixed(2),
+        row.balance.toFixed(2)
+      ].join(','));
+    }
+    lines.push('');
+    lines.push('Total payments,' + (result.months) + '');
+    lines.push('Principal,' + result.principal.toFixed(2));
+    lines.push('Total interest,' + result.totalInterest.toFixed(2));
+    lines.push('Total paid,' + result.totalPaid.toFixed(2));
+    return lines.join('\n') + '\n';
+  }
+
+  var api = {
+    METHODS: METHODS,
+    MAX_MONTHS: MAX_MONTHS,
+    num: num,
+    round: round,
+    group: group,
+    formatMoney: formatMoney,
+    formatMoney0: formatMoney0,
+    formatPercent: formatPercent,
+    isDate: isDate,
+    addMonths: addMonths,
+    daysInMonth: daysInMonth,
+    formatDate: formatDate,
+    termToMonths: termToMonths,
+    paymentFor: paymentFor,
+    schedule: schedule,
+    yearly: yearly,
+    csv: csv
+  };
+
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.LoanEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/*!
+ * Loan calculator UI.
+ *
+ * Reads the six inputs, asks engine.js for a schedule, and paints the summary
+ * cards, the yearly table, the monthly table and the CSV. Everything happens
+ * on this page: no request, no library, no storage.
+ */
+(function (win) {
+  'use strict';
+
+  win.initLoanCalculator = function (doc, window_) {
+    var E = (window_ && window_.LoanEngine) || win.LoanEngine;
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      symbol: $('symbol'),
+      amount: $('amount'),
+      rate: $('rate'),
+      term: $('term'),
+      termUnit: $('termUnit'),
+      startDate: $('startDate'),
+      extra: $('extra'),
+      extraWrap: $('extraWrap'),
+      methodEqualPayment: $('methodEqualPayment'),
+      methodEqualPrincipal: $('methodEqualPrincipal'),
+      statPayment: $('statPayment'),
+      statPaymentLabel: $('statPaymentLabel'),
+      statLastWrap: $('statLastWrap'),
+      statLast: $('statLast'),
+      statInterest: $('statInterest'),
+      statTotal: $('statTotal'),
+      statPayoff: $('statPayoff'),
+      statShare: $('statShare'),
+      verdict: $('verdict'),
+      barPrincipal: $('barPrincipal'),
+      barInterest: $('barInterest'),
+      legendPrincipal: $('legendPrincipal'),
+      legendInterest: $('legendInterest'),
+      viewMonthly: $('viewMonthly'),
+      viewYearly: $('viewYearly'),
+      wrapMonthly: $('wrapMonthly'),
+      wrapYearly: $('wrapYearly'),
+      bodyMonthly: $('bodyMonthly'),
+      bodyYearly: $('bodyYearly'),
+      monthTable: $('monthTable'),
+      btnCsv: $('btnCsv'),
+      btnCopy: $('btnCopy'),
+      btnReset: $('btnReset'),
+      status: $('status'),
+      statusText: $('statusText'),
+      extraNote: $('extraNote'),
+      fieldNote: $('fieldNote')
+    };
+
+    var DEFAULTS = { amount: '250000', rate: '6.5', term: '30', termUnit: 'years', extra: '0', symbol: '$' };
+    var state = { method: 'equal-payment', result: null, lastCopy: '', lastCsv: '' };
+
+    function sym() { return (el.symbol && el.symbol.value) || ''; }
+    function money(n) { return E.formatMoney(n, sym()); }
+    function money0(n) { return E.formatMoney0(n, sym()); }
+
+    function setStatus(kind, text) {
+      if (!el.status) return;
+      el.status.className = 'pill ' + kind;
+      if (el.statusText) el.statusText.textContent = text;
+    }
+
+    function setText(node, text) { if (node) node.textContent = text; }
+
+    function wide(node, pct) {
+      if (node) node.style.width = Math.max(0, Math.min(100, pct)).toFixed(2) + '%';
+    }
+
+    /* ---- reading the form ---------------------------------------------- */
+
+    function opts() {
+      return {
+        principal: el.amount ? el.amount.value : '',
+        annualPct: el.rate ? el.rate.value : '',
+        months: el.term ? E.termToMonths(el.term.value, el.termUnit ? el.termUnit.value : 'years') : null,
+        method: state.method,
+        extra: state.method === 'equal-payment' && el.extra ? el.extra.value : 0,
+        startDate: el.startDate ? el.startDate.value : ''
+      };
+    }
+
+    /* ---- painting ------------------------------------------------------ */
+
+    function paintEmpty(reason) {
+      ['statPayment', 'statLast', 'statInterest', 'statTotal', 'statPayoff', 'statShare']
+        .forEach(function (k) { setText(el[k], '—'); });
+      setText(el.verdict, reason || 'Enter a loan amount, a rate and a term.');
+      wide(el.barPrincipal, 0);
+      wide(el.barInterest, 0);
+      setText(el.legendPrincipal, '0%');
+      setText(el.legendInterest, '0%');
+      setText(el.extraNote, '');
+      if (el.bodyMonthly) el.bodyMonthly.innerHTML = '';
+      if (el.bodyYearly) el.bodyYearly.innerHTML = '';
+      if (el.btnCsv) el.btnCsv.disabled = true;
+      if (el.btnCopy) el.btnCopy.disabled = true;
+    }
+
+    function monthCells(row) {
+      return '<td class="num">' + row.n + '</td>' +
+        '<td>' + (row.date ? E.formatDate(row.date, 'medium') : '—') + '</td>' +
+        '<td class="num">' + money(row.payment) + '</td>' +
+        '<td class="num">' + money(row.principal) + '</td>' +
+        '<td class="num">' + money(row.interest) + '</td>' +
+        '<td class="num">' + money(row.balance) + '</td>';
+    }
+
+    function paintMonthly(res) {
+      if (!el.bodyMonthly) return;
+      var html = '';
+      for (var i = 0; i < res.rows.length; i++) {
+        var row = res.rows[i];
+        var cls = i === res.rows.length - 1 ? ' class="payoff"' : '';
+        html += '<tr' + cls + '>' + monthCells(row) + '</tr>';
+      }
+      el.bodyMonthly.innerHTML = html;
+    }
+
+    function paintYearly(res) {
+      if (!el.bodyYearly) return;
+      var years = E.yearly(res);
+      var html = '';
+      for (var i = 0; i < years.length; i++) {
+        var y = years[i];
+        var period = y.from && y.to ? E.formatDate(y.from, 'medium') + ' – ' + E.formatDate(y.to, 'medium')
+          : 'Months ' + (i * 12 + 1) + '–' + (i * 12 + y.months);
+        html += '<tr' + (i === years.length - 1 ? ' class="payoff"' : '') + '>' +
+          '<td><b>Year ' + y.year + '</b></td>' +
+          '<td>' + period + '</td>' +
+          '<td class="num">' + money(y.payment) + '</td>' +
+          '<td class="num">' + money(y.principal) + '</td>' +
+          '<td class="num">' + money(y.interest) + '</td>' +
+          '<td class="num">' + money(y.balance) + '</td>' +
+          '</tr>';
+      }
+      el.bodyYearly.innerHTML = html;
+    }
+
+    function render() {
+      var view = !!(el.viewMonthly && el.viewMonthly.checked);
+      if (el.wrapMonthly) el.wrapMonthly.hidden = !view;
+      if (el.wrapYearly) el.wrapYearly.hidden = view;
+
+      if (el.extraWrap) el.extraWrap.style.display = state.method === 'equal-payment' ? '' : 'none';
+
+      var res = E.schedule(opts());
+      state.result = res.ok ? res : null;
+
+      if (!res.ok) {
+        paintEmpty(res.reason);
+        setStatus('bad', res.reason);
+        return res;
+      }
+
+      var fixed = res.method === 'equal-payment';
+      setText(el.statPaymentLabel, fixed ? 'Monthly payment' : 'First payment');
+      setText(el.statPayment, money(res.firstPayment));
+      setText(el.statLast, money(res.lastPayment));
+      if (el.statLastWrap) el.statLastWrap.hidden = fixed;
+      setText(el.statInterest, money(res.totalInterest));
+      setText(el.statTotal, money(res.totalPaid));
+      setText(el.statShare, 'interest runs to ' + E.formatPercent(res.interestShare, 1) + ' of the amount borrowed');
+
+      var termText = res.months % 12 === 0 ? (res.months / 12) + (res.months === 12 ? ' year' : ' years')
+        : Math.floor(res.months / 12) + 'y ' + (res.months % 12) + 'm';
+      setText(el.statPayoff, res.payoffDate ? E.formatDate(res.payoffDate, 'medium') : termText + ' (no date)');
+
+      /* The bar splits what you hand over, so principal and interest are
+         shares of the total repaid and always add up to 100%. */
+      var pPct = res.principal / res.totalPaid * 100;
+      var iPct = 100 - pPct;
+      wide(el.barPrincipal, pPct);
+      wide(el.barInterest, iPct);
+      setText(el.legendPrincipal, 'Principal ' + money0(res.principal) + ' · ' + E.formatPercent(pPct, 1));
+      setText(el.legendInterest, 'Interest ' + money0(res.totalInterest) + ' · ' + E.formatPercent(iPct, 1));
+
+      var sentence = fixed
+        ? 'Borrowing ' + money(res.principal) + ' at ' + E.formatPercent(res.annualPct) +
+          ' over ' + termText + ' costs ' + money(res.firstPayment) + ' a month, and ' +
+          money(res.totalInterest) + ' of that ' + money(res.totalPaid) + ' is interest.'
+        : 'Borrowing ' + money(res.principal) + ' at ' + E.formatPercent(res.annualPct) +
+          ' over ' + termText + ' starts at ' + money(res.firstPayment) + ' a month and falls to ' +
+          money(res.lastPayment) + '; ' + money(res.totalInterest) + ' of the ' + money(res.totalPaid) +
+          ' paid is interest.';
+      setText(el.verdict, sentence);
+
+      if (res.extra > 0 && res.baseline) {
+        var saved = 'Paying ' + money(res.extra) + ' extra every month clears the loan in ' +
+          res.months + ' months instead of ' + res.baseline.months +
+          ' — ' + (res.savedMonths >= 12 ? Math.floor(res.savedMonths / 12) + ' years ' + (res.savedMonths % 12) + ' months'
+            : res.savedMonths + ' months') +
+          ' earlier — and saves ' + money(res.savedInterest) + ' in interest.';
+        setText(el.extraNote, saved);
+      } else {
+        setText(el.extraNote, '');
+      }
+
+      paintMonthly(res);
+      paintYearly(res);
+
+      if (el.btnCsv) el.btnCsv.disabled = false;
+      if (el.btnCopy) el.btnCopy.disabled = false;
+      setStatus('ok', (fixed ? 'Fixed payment' : 'Equal principal') + ' · ' + res.months + ' payments · ' +
+        money(res.totalInterest) + ' interest');
+      return res;
+    }
+
+    /* ---- export -------------------------------------------------------- */
+
+    function csv() {
+      var text = E.csv(state.result);
+      state.lastCsv = text;
+      return text;
+    }
+
+    function downloadCsv() {
+      var text = csv();
+      if (!text) { setStatus('warn', 'Nothing to export yet'); return ''; }
+      var name = 'amortization-schedule.csv';
+      try {
+        var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url;
+        a.download = name;
+        a.style.display = 'none';
+        doc.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          try { URL.revokeObjectURL(url); } catch (e) { /* nothing to clean */ }
+          if (a.parentNode) a.parentNode.removeChild(a);
+        }, 0);
+        setStatus('ok', 'Saved ' + name + ' (' + (state.result ? state.result.rows.length : 0) + ' rows)');
+      } catch (e) {
+        setStatus('warn', 'This browser blocked the download — use Copy summary or print the table');
+      }
+      return text;
+    }
+
+    function summary() {
+      var res = state.result;
+      if (!res) return '';
+      var lines = [
+        (res.method === 'equal-payment' ? 'Fixed payment' : 'Equal principal') + ': ' + money(res.principal) +
+          ' at ' + E.formatPercent(res.annualPct) + ' over ' + res.months + ' months',
+        'Payment: ' + money(res.firstPayment) + (res.method === 'equal-principal' ? ' → ' + money(res.lastPayment) : ''),
+        'Total interest: ' + money(res.totalInterest),
+        'Total paid: ' + money(res.totalPaid),
+        res.payoffDate ? 'Payoff date: ' + E.formatDate(res.payoffDate, 'long') : 'Payoff: ' + res.months + ' payments'
+      ];
+      if (res.extra > 0 && res.baseline) {
+        lines.push('Extra ' + money(res.extra) + '/month saves ' + money(res.savedInterest) + ' and ' + res.savedMonths + ' months');
+      }
+      return lines.join('\n');
+    }
+
+    function copySummary() {
+      var text = summary();
+      if (!text) { setStatus('warn', 'Nothing to copy yet'); return ''; }
+      state.lastCopy = text;
+      var done = function () { setStatus('ok', 'Copied the summary'); };
+      var fail = function () { setStatus('warn', 'Copy is blocked here — select the text and copy it'); };
+      try {
+        if (window_ && window_.navigator && window_.navigator.clipboard && window_.navigator.clipboard.writeText) {
+          window_.navigator.clipboard.writeText(text).then(done, fail);
+          return text;
+        }
+      } catch (e) { /* fall through */ }
+      fail();
+      return text;
+    }
+
+    /* ---- controls ------------------------------------------------------ */
+
+    function setMethod(method) {
+      state.method = method;
+      if (el.methodEqualPayment) {
+        var on = method === 'equal-payment';
+        el.methodEqualPayment.classList.toggle('on', on);
+        el.methodEqualPayment.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      if (el.methodEqualPrincipal) {
+        var on2 = method === 'equal-principal';
+        el.methodEqualPrincipal.classList.toggle('on', on2);
+        el.methodEqualPrincipal.setAttribute('aria-pressed', on2 ? 'true' : 'false');
+      }
+      render();
+    }
+
+    function on(node, event, handler) {
+      if (node) node.addEventListener(event, handler);
+    }
+
+    on(el.methodEqualPayment, 'click', function () { setMethod('equal-payment'); });
+    on(el.methodEqualPrincipal, 'click', function () { setMethod('equal-principal'); });
+    [el.amount, el.rate, el.term, el.startDate, el.extra].forEach(function (node) {
+      on(node, 'input', render);
+      on(node, 'change', render);
+    });
+    on(el.termUnit, 'change', function () {
+      /* 30 years and 30 months are different loans, so move the number with
+         the unit instead of silently changing the term. */
+      var v = E.num(el.term.value);
+      if (v !== null) {
+        if (el.termUnit.value === 'months') el.term.value = String(Math.round(v * 12));
+        else el.term.value = String(+(v / 12).toFixed(2));
+      }
+      render();
+    });
+    on(el.symbol, 'change', render);
+    on(el.viewMonthly, 'change', render);
+    on(el.viewYearly, 'change', render);
+    on(el.btnCsv, 'click', downloadCsv);
+    on(el.btnCopy, 'click', copySummary);
+    on(el.btnReset, 'click', function () {
+      el.amount.value = DEFAULTS.amount;
+      el.rate.value = DEFAULTS.rate;
+      el.term.value = DEFAULTS.term;
+      el.termUnit.value = DEFAULTS.termUnit;
+      el.extra.value = DEFAULTS.extra;
+      if (el.symbol) el.symbol.value = DEFAULTS.symbol;
+      if (el.startDate) el.startDate.value = '';
+      setMethod('equal-payment');
+    });
+
+    if (el.startDate && el.startDate.value) { /* keep the date the template printed, if any */ }
+    render();
+
+    return {
+      engine: E,
+      state: state,
+      render: render,
+      setMethod: setMethod,
+      results: function () { return state.result; },
+      csv: csv,
+      downloadCsv: downloadCsv,
+      summary: summary,
+      money: money
+    };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initLoanCalculator !== 'function') return;
+    window.loanCalculator = window.initLoanCalculator(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

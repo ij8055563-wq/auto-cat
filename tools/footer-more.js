@@ -9,7 +9,7 @@
    the pages that actually hold readers — the 500-odd static reads — had
    no path to the newer free products: the week 50 report, the Telegram
    bot, the CLI, the MCP server, the GitHub Action, the holder door and
-   the seventeen free browser tools under /dev/ (opened to the index on
+   the twenty-three free browser tools under /dev/ (opened to the index on
    2026-12-09, and otherwise reachable only from the home page).
 
    This module prints that path as one line, in the page's own language,
@@ -51,7 +51,7 @@ const LABELS = {
     mcp: "MCP server",
     action: "GitHub Action",
     holders: "holder tools",
-    dev: "17 Dev Tools"
+    dev: "23 Dev Tools"
   },
   ko: {
     lead: "AutoCat 무료 도구 더 보기:",
@@ -61,7 +61,7 @@ const LABELS = {
     mcp: "MCP 서버",
     action: "GitHub Action",
     holders: "홀더 도구",
-    dev: "개발자 도구 17개"
+    dev: "개발자 도구 23개"
   },
   ja: {
     lead: "AutoCat の無料ツール:",
@@ -71,7 +71,7 @@ const LABELS = {
     mcp: "MCP サーバー",
     action: "GitHub Action",
     holders: "ホルダーツール",
-    dev: "開発ツール 17種"
+    dev: "開発ツール 23種"
   },
   zh: {
     lead: "AutoCat 更多免费工具：",
@@ -81,7 +81,7 @@ const LABELS = {
     mcp: "MCP 服务器",
     action: "GitHub Action",
     holders: "持有者工具",
-    dev: "17 个开发工具"
+    dev: "23 个开发工具"
   },
   fr: {
     lead: "Autres outils gratuits AutoCat :",
@@ -91,7 +91,7 @@ const LABELS = {
     mcp: "serveur MCP",
     action: "GitHub Action",
     holders: "outils détenteurs",
-    dev: "17 outils dev"
+    dev: "23 outils dev"
   },
   es: {
     lead: "Más herramientas gratis de AutoCat:",
@@ -101,7 +101,7 @@ const LABELS = {
     mcp: "servidor MCP",
     action: "GitHub Action",
     holders: "herramientas de holders",
-    dev: "17 herramientas dev"
+    dev: "23 herramientas dev"
   },
   de: {
     lead: "Mehr kostenlos von AutoCat:",
@@ -111,7 +111,7 @@ const LABELS = {
     mcp: "MCP-Server",
     action: "GitHub Action",
     holders: "Holder-Tools",
-    dev: "17 Dev-Tools"
+    dev: "23 Dev-Tools"
   },
   pt: {
     lead: "Mais ferramentas grátis do AutoCat:",
@@ -121,7 +121,7 @@ const LABELS = {
     mcp: "servidor MCP",
     action: "GitHub Action",
     holders: "ferramentas de holders",
-    dev: "17 ferramentas dev"
+    dev: "23 ferramentas dev"
   },
   vi: {
     lead: "Thêm công cụ miễn phí của AutoCat:",
@@ -131,7 +131,7 @@ const LABELS = {
     mcp: "máy chủ MCP",
     action: "GitHub Action",
     holders: "công cụ holder",
-    dev: "17 công cụ dev"
+    dev: "23 công cụ dev"
   },
   tr: {
     lead: "AutoCat'ten daha fazla ücretsiz araç:",
@@ -141,7 +141,7 @@ const LABELS = {
     mcp: "MCP sunucusu",
     action: "GitHub Action",
     holders: "holder araçları",
-    dev: "17 geliştirici aracı"
+    dev: "23 geliştirici aracı"
   },
   id: {
     lead: "Lebih banyak alat gratis dari AutoCat:",
@@ -151,7 +151,7 @@ const LABELS = {
     mcp: "server MCP",
     action: "GitHub Action",
     holders: "alat holder",
-    dev: "17 alat dev"
+    dev: "23 alat dev"
   }
 };
 

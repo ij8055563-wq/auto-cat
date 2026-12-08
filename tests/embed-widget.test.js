@@ -124,7 +124,7 @@ ok("the section promises no cookie or analytics", /no cookie, no storage, no ana
 
 /* ---------------- 7. the sitemap did not move ---------------- */
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("the sitemap still holds 521 URLs", (xml.match(/<loc>/g) || []).length === 521);
+ok("the sitemap still holds 527 URLs", (xml.match(/<loc>/g) || []).length === 527);
 ok("embed.html is not in the sitemap", xml.indexOf(SITE + "/embed.html") === -1);
 
 /* ---------------- 8. ai.html was not touched ---------------- */

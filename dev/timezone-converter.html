@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Zone Converter — World Clock &amp; Meeting Planner | AutoCat</title>
+<meta name="description" content="Convert a time between 38 cities with daylight saving handled, follow a live world clock, and find the hour that works for a call across up to four time zones.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/timezone-converter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Time Zone Converter — World Clock &amp; Meeting Planner">
+<meta property="og:description" content="A live world clock, a converter that knows about daylight saving, and a four-city planner that finds the best hour for a meeting.">
+<meta property="og:url" content="https://autocatsol.com/dev/timezone-converter.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — Time Zone Converter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Time Zone Converter — World Clock &amp; Meeting Planner">
+<meta name="twitter:description" content="38 cities, correct daylight saving, a live clock and a planner that shows which hour suits everyone.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Time Zone Converter","url":"https://autocatsol.com/dev/timezone-converter.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Convert a date and time between 38 world cities with daylight saving applied, watch the current time everywhere, and compare four cities across a whole day to plan a meeting.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Live world clock for 38 cities","Convert one moment into every city's local time","Day difference and UTC offset for each city","Working-hours highlighting","Four-city meeting planner with an hourly heat strip","24-hour and 12-hour display","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Does this time zone converter handle daylight saving time?","acceptedAnswer":{"@type":"Answer","text":"Yes, and it does so from your device's own time-zone database rather than from a table typed into the page. That means New York shows UTC−5 in January and UTC−4 in July, London shows UTC+0 and UTC+1, and Sydney is ahead of UTC by eleven hours in January but only ten in July. Places that have abolished the change, such as Seoul, Tokyo and most of India, simply stay on one offset all year."}},
+{"@type":"Question","name":"Why do some cities show a different date?","acceptedAnswer":{"@type":"Answer","text":"Because the date line runs through the Pacific and a moment is never the same calendar day everywhere. When it is 23:30 on 9 December in Seoul it is still 06:30 on 9 December in Los Angeles, but already 03:30 on 10 December in Auckland. The planner marks those rows +1 or −1 so the date does not get lost when you copy a meeting time into a calendar."}},
+{"@type":"Question","name":"Why do some time zones have a 30 or 45 minute offset?","acceptedAnswer":{"@type":"Answer","text":"Time zones were drawn for railways and telegraphs, not for the convenience of a round number. India keeps UTC+5:30 so the whole country shares one clock, Nepal chose UTC+5:45, Adelaide is UTC+9:30, and Newfoundland is UTC−3:30. There are also zones that changed by a half hour for daylight saving, so the only safe assumption is zero assumptions."}},
+{"@type":"Question","name":"What is the best time for an international meeting?","acceptedAnswer":{"@type":"Answer","text":"There is no universal answer, but there is a method: put every city on one line of the same day, shade 09:00 to 17:59, and look for the column where the most of them fall inside it. A call between Seoul and Europe will usually land at either end of the European day, a call between Europe and the Americas in the European afternoon, and a call spanning Asia and the Americas late in the evening in Asia. The planner here does that scan for you and names who is left out."}},
+{"@type":"Question","name":"Is my time zone list or my data stored anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The page is one static file, the conversions run inside your browser tab, and nothing is sent to a server, logged or kept after the tab closes. The one thing it reads from your device is the current time zone setting, so it can open on your own clock."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Time Zone Converter","item":"https://autocatsol.com/dev/timezone-converter.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:5px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+
+/* =====================================================================
+   Calculator components (date calculator, unit converter, percentage)
+   Same palette as above; only the shapes a calculator needs.
+   ===================================================================== */
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025)}
+.mode{flex:1 1 150px;min-width:0;font-family:var(--font);font-size:13px;font-weight:700;color:var(--muted);background:transparent;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;line-height:1.25;text-align:center}
+.mode:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.mode.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a)}
+.mode:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 4px}
+.irow{display:flex;gap:8px;align-items:stretch;min-width:0}
+.irow>input,.irow>select{flex:1 1 auto;min-width:0}
+.cgrid .irow>input{flex:1 1 0;min-width:0}
+.cgrid .irow>select{flex:0 0 auto;min-width:132px;max-width:62%}
+.irow>.btn{flex:0 0 auto}
+.field input[type="date"],.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="date"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:13.5px;min-height:38px}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer;opacity:.75}
+.verdict{font-size:15px;color:var(--text);margin:16px 0 14px;line-height:1.55}
+.verdict.big{font-family:var(--mono);font-size:clamp(18px,2.6vw,23px);font-weight:800;letter-spacing:-.01em;color:#9dfbd0;margin:18px 0 14px;overflow-wrap:anywhere}
+.stat.big{grid-column:span 2}
+.stat.big .n{font-size:28px}
+.statgrid.two{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.statgrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.statgrid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid .field>label,.cgrid .field>span{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0 0;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right;overflow-wrap:anywhere}
+.kv.stack{grid-template-columns:1fr;gap:0}
+.kv.stack dt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin-top:10px}
+.kv.stack dd{text-align:left;font-size:13.5px;margin-top:1px}
+.side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 0}
+.side-by-side>.wide{grid-column:span 2}
+.card{border:1px solid var(--line-soft);border-radius:15px;background:rgba(255,255,255,.03);padding:14px 16px;min-width:0}
+.card h3{margin:0 0 4px;font-size:15px;color:var(--text)}
+.card .sub{display:block;font-size:12.5px;color:var(--muted-2);margin:0 0 12px;line-height:1.5}
+.card .cgrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.card .result{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:15px;line-height:1.5;color:var(--muted)}
+.card .result b{display:block;font-size:22px;color:#9dfbd0;letter-spacing:-.01em;margin-top:2px;overflow-wrap:anywhere}
+.card .result .eq{font-size:12px;color:var(--muted-2);display:block;margin-bottom:2px;letter-spacing:.04em}
+.ucols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.utable{margin:14px 0 0}
+.utable table{margin:0;font-size:13.5px}
+.utable tbody tr{cursor:pointer}
+.utable tbody tr:hover td{background:rgba(20,241,149,.05)}
+.utable td.val{font-family:var(--mono);color:var(--text);text-align:right;white-space:nowrap}
+.utable td.unit{color:var(--muted);white-space:nowrap}
+.utable td.unit small{display:inline;font-size:11px;color:var(--muted-2);letter-spacing:.04em;margin-left:8px}
+.utable tr.base td.val{color:#9dfbd0;font-weight:800}
+.tabsline{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tab{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tab:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.tab.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.tab:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+@media (max-width:760px){
+  .side-by-side{grid-template-columns:1fr}
+  .side-by-side>.wide{grid-column:span 1}
+}
+@media (max-width:560px){
+  .stat.big{grid-column:span 2}
+  .stat.big .n{font-size:23px}
+  .mode{flex:1 1 100%;padding:8px}
+  .verdict{font-size:14px}
+  .verdict.big{font-size:17px}
+  .irow>.btn{padding:8px 10px;font-size:12px}
+  .card{padding:12px 13px}
+  .card .result b{font-size:19px}
+}
+
+/* =====================================================================
+   Pack 7 components — loan amortisation, world clock, BMI & calories.
+   Same palette and radii as everything above.
+   ===================================================================== */
+.tablewrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.tablewrap table{margin:0;min-width:520px}
+.tablewrap th{position:sticky;top:0;background:#0b0718;z-index:1}
+.sched{max-height:430px;overflow:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.sched table{margin:0;min-width:600px}
+.sched th{position:sticky;top:0;background:#0b0718;z-index:2}
+.sched td.num,.sched th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.sched tr.year td{background:rgba(153,69,255,.09);color:var(--text);font-weight:700;border-top:1px solid var(--line)}
+.sched tr.payoff td{color:#9dfbd0}
+.split-bar{display:flex;height:11px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);margin:4px 0 8px}
+.split-bar span{display:block;height:100%;min-width:2px}
+.split-bar .sp-p{background:linear-gradient(90deg,#14F195,#0fd18a)}
+.split-bar .sp-i{background:linear-gradient(90deg,#9945FF,#7a2fd6)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted-2);font-family:var(--mono)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.legend .lp{background:#14F195}
+.legend .li{background:#9945FF}
+.tzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;margin:14px 0 4px}
+.tzcard{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:10px 12px;min-width:0}
+.tzcard.home{border-color:rgba(20,241,149,.42);background:rgba(20,241,149,.06)}
+.tzcard .tz-city{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.tzcard .tz-city b{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tzcard .tz-abbr{font-family:var(--mono);font-size:10.5px;color:var(--purple-soft);white-space:nowrap}
+.tzcard .tz-time{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1.25;margin-top:2px}
+.tzcard .tz-date{display:block;font-size:11.5px;color:var(--muted-2);margin-top:1px}
+.daytag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:1px}
+.daytag.next{color:#9dfbd0;background:rgba(20,241,149,.14);border:1px solid rgba(20,241,149,.3)}
+.daytag.prev{color:#ffc98a;background:rgba(255,162,77,.12);border:1px solid rgba(255,162,77,.3)}
+.daytag.same{color:var(--muted-2);background:rgba(255,255,255,.05);border:1px solid var(--line-soft)}
+.worktag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:1px 6px;border:1px solid var(--line-soft);color:var(--muted-2)}
+.worktag.on{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.1)}
+.worktag.off{color:#ffc98a;border-color:rgba(255,162,77,.32);background:rgba(255,162,77,.08)}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin:6px 0 0}
+.hours button{appearance:none;border:1px solid transparent;border-radius:4px;height:22px;padding:0;cursor:pointer;background:rgba(255,255,255,.06)}
+.hours button.h-work{background:rgba(20,241,149,.42);border-color:rgba(20,241,149,.55)}
+.hours button.h-edge{background:rgba(255,162,77,.34);border-color:rgba(255,162,77,.45)}
+.hours button.h-night{background:rgba(255,255,255,.055)}
+.hours button.on{outline:2px solid #F3F0FF;outline-offset:1px}
+.hours button:focus-visible{outline:2px solid rgba(20,241,149,.8);outline-offset:1px}
+.hours-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-top:6px}
+.hours-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.hours-legend .hw{background:rgba(20,241,149,.5)}
+.hours-legend .he{background:rgba(255,162,77,.45)}
+.hours-legend .hn{background:rgba(255,255,255,.1)}
+.cityrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025);padding:9px 12px;margin:0 0 8px}
+.cityrow .pick{min-width:0;display:flex;flex-direction:column;gap:4px}
+.cityrow .cityout{min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.cityrow .cityout .t{font-family:var(--mono);font-size:17px;font-weight:800;color:var(--text);white-space:nowrap;line-height:1.2}
+.cityrow .cityout .d{font-size:11.5px;color:var(--muted-2);white-space:nowrap}
+.cityrow .strip{grid-column:1 / -1;margin-top:2px}
+@media (max-width:560px){
+  .cityrow{grid-template-columns:minmax(0,1fr);gap:6px}
+  .cityrow .cityout{align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:4px 8px}
+  .tzcard .tz-time{font-size:19px}
+}
+.gauge{position:relative;height:14px;border-radius:999px;margin:20px 0 6px;
+  background:linear-gradient(90deg,#4fb3ff 0%,#4fb3ff 14%,#14F195 14%,#14F195 40%,#ffc24d 40%,#ffc24d 60%,#ff6b6b 60%,#ff6b6b 100%)}
+.gauge .mark{position:absolute;top:-6px;width:3px;height:26px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(6,4,15,.8);transform:translateX(-1.5px)}
+.gauge-labels{position:relative;height:14px;font-family:var(--mono);font-size:10.5px;color:var(--muted-2);margin-bottom:10px}
+.gauge-labels span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.gauge-labels span:first-child{transform:none}
+.gauge-labels span:last-child{transform:translateX(-100%)}
+.kcal-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:2px 0 4px}
+.kcal-main .n{font-family:var(--mono);font-size:clamp(26px,4vw,34px);font-weight:800;color:#9dfbd0;letter-spacing:-.02em}
+.kcal-main .u{font-family:var(--mono);font-size:12px;color:var(--muted-2);letter-spacing:.06em;text-transform:uppercase}
+.kcal-table td.num,.kcal-table th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.kcal-table tr.hi td{background:rgba(20,241,149,.07);color:var(--text)}
+.kcal-table tr.hi td b{color:#9dfbd0}
+.formula{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:8px 0 0;overflow-wrap:anywhere}
+.sched tr.work td{background:rgba(20,241,149,.05)}
+.cityrow .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin:0 0 2px}
+.cityrow .pick select{width:100%}
+.strip .hours{margin-top:2px}
+.meet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
+.meet-time{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:700}
+.meet-head .linkish{margin-left:12px}
+@media (max-width:560px){
+  .tzgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tzcard{padding:8px 10px}
+  .tzcard .tz-time{font-size:17px}
+  .tzcard .tz-abbr{font-size:9.5px}
+  .tzcard .tz-date{font-size:10.5px}
+  .tzcard .tz-city b{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/timezone-converter.html" aria-current="page">Time zones</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Time Zone Converter</p>
+  <p class="lg-eyebrow">Free travel &amp; work tool · no signup</p>
+  <h1>Time Zone Converter</h1>
+  <p class="lg-lede">38 cities on one clock. See the current time everywhere, turn any moment into every city's local time with daylight saving applied, and line four cities up across a whole day to find the hour a meeting can actually happen.</p>
+
+  <div class="chips">
+    <div class="chip"><b>38 cities</b>Every offset in use, from −11 to +14</div>
+    <div class="chip"><b>Live clock</b>Updates every second</div>
+    <div class="chip"><b>Daylight saving</b>Handled by the device's own database</div>
+    <div class="chip"><b>Meeting planner</b>Four cities, one glance</div>
+  </div>
+
+  <section class="tool" aria-label="Time zone tools">
+    <div class="toolbar" style="margin:0 0 10px">
+      <div class="seg" role="group" aria-label="Hour format">
+        <label><input type="radio" name="fmt" id="fmt24" value="24" checked><span>24-hour</span></label>
+        <label><input type="radio" name="fmt" id="fmt12" value="12"><span>12-hour</span></label>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn tiny" id="btnNow">Set to now</button>
+        <button type="button" class="btn tiny" id="btnCopyConv">Copy table</button>
+      </div>
+    </div>
+
+    <div class="meet-head">
+      <span class="label">World clock</span>
+      <span class="btns" style="align-items:center">
+        <span class="mini" id="nowStamp">Loading…</span>
+        <button type="button" class="linkish" id="btnAllClock">Show all cities</button>
+      </span>
+    </div>
+    <div class="tzgrid" id="nowGrid"></div>
+    <p class="hintline">Short names are the ones your device's time-zone database uses at that moment, so EST turns into EDT in March and nothing here has to be updated by hand.</p>
+
+    <hr class="tool-sep">
+
+    <div class="label">Convert a time</div>
+    <div class="cgrid">
+      <div class="field">
+        <label for="convInput">Date and time</label>
+        <input type="datetime-local" id="convInput" step="60">
+      </div>
+      <div class="field">
+        <label for="fromZone">In this city</label>
+        <select id="fromZone"></select>
+      </div>
+    </div>
+    <p class="verdict" id="convVerdict">…</p>
+
+    <div class="sched">
+      <table>
+        <thead>
+          <tr><th>City</th><th class="num">Local time</th><th class="num">Date</th><th class="num">Day</th><th class="num">Offset</th></tr>
+        </thead>
+        <tbody id="convBody"></tbody>
+      </table>
+    </div>
+
+    <hr class="tool-sep">
+
+    <div class="meet-head">
+      <span class="label">Meeting planner</span>
+      <span class="meet-time" id="meetTime">—</span>
+    </div>
+    <div class="cgrid" style="margin-bottom:8px">
+      <div class="field">
+        <label for="meetDate">Date in the first city</label>
+        <input type="date" id="meetDate">
+      </div>
+      <div class="field">
+        <label for="meetSlider">Hour in the first city</label>
+        <input type="range" id="meetSlider" min="0" max="95" step="1" value="56" aria-label="Hour of the day in the first city, in 15 minute steps">
+      </div>
+    </div>
+
+    <div class="cityrow">
+      <div class="pick">
+        <span class="lbl">City 1 · anchor</span>
+        <select id="city1" aria-label="First city"></select>
+      </div>
+      <div class="cityout" id="out1"></div>
+      <div class="strip"><div class="hours" id="strip1"></div></div>
+    </div>
+    <div class="cityrow">
+      <div class="pick">
+        <span class="lbl">City 2</span>
+        <select id="city2" aria-label="Second city"></select>
+      </div>
+      <div class="cityout" id="out2"></div>
+      <div class="strip"><div class="hours" id="strip2"></div></div>
+    </div>
+    <div class="cityrow">
+      <div class="pick">
+        <span class="lbl">City 3</span>
+        <select id="city3" aria-label="Third city"></select>
+      </div>
+      <div class="cityout" id="out3"></div>
+      <div class="strip"><div class="hours" id="strip3"></div></div>
+    </div>
+    <div class="cityrow">
+      <div class="pick">
+        <span class="lbl">City 4</span>
+        <select id="city4" aria-label="Fourth city"></select>
+      </div>
+      <div class="cityout" id="out4"></div>
+      <div class="strip"><div class="hours" id="strip4"></div></div>
+    </div>
+
+    <div class="hours-legend">
+      <span><i class="hw"></i>09:00–17:59</span>
+      <span><i class="he"></i>awake, outside working hours</span>
+      <span><i class="hn"></i>night</span>
+      <span>Click an hour to move the whole planner.</span>
+    </div>
+    <p class="verdict" id="meetVerdict">…</p>
+    <div class="btns" style="margin-bottom:4px">
+      <button type="button" class="btn tiny" id="btnBest" hidden>Jump to the best hour</button>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill ok" id="status"><span id="statusText">Ready</span></span>
+      <span class="mini">Times are shown in each city's own clock, not in UTC.</span>
+    </div>
+  </section>
+
+  <h2 id="how">How to use the time zone converter</h2>
+  <ol>
+    <li><b>Watch the world clock.</b> Every card is one city, with its current local time, the date there, a +1 or −1 mark when it is on a different calendar day from your device, and the offset from UTC. It ticks every second without a reload.</li>
+    <li><b>Convert a specific moment.</b> Pick a date and time, choose the city that time belongs to, and every row below shows the same instant in another city's clock. The “Set to now” button puts the current moment in the box; “Copy table” copies the whole list as tab-separated text you can paste into a message or a spreadsheet.</li>
+    <li><b>Check the day column.</b> A meeting at 09:00 in Seoul is 00:00 the same day in London, and 19:00 the previous day in New York. The Day column tells you when a day has been crossed so you do not put the wrong date in the invitation.</li>
+    <li><b>Plan a meeting.</b> Choose a date, then move the hour slider. The first row is the anchor city: everything is expressed in its clock. Each city has a strip of 24 hours shaded green for 09:00–17:59, amber for awake and dark for night, so the workable window appears as a column of green.</li>
+    <li><b>Read the verdict line.</b> The planner scans the whole day and names the stretch where the most cities are inside working hours, and which cities are left out of it, so nobody gets a 03:00 call without seeing it coming.</li>
+  </ol>
+
+  <h2 id="offsets">What an offset actually is</h2>
+  <p>Every city keeps a clock that differs from Coordinated Universal Time (UTC) by a fixed number of minutes — its offset. Seoul is UTC+9 all year, so when it is 00:00 UTC it is 09:00 in Seoul. New York is UTC−5 in winter, which means the same moment is 19:00 the previous day. To convert by hand, you add the target offset and subtract the source offset: 14:00 in Seoul is 14:00 − 9:00 = 05:00 UTC, and 05:00 UTC is 00:00 in New York because New York is five hours behind UTC. That single rule covers every conversion on this page, including the awkward ones.</p>
+  <p>The awkward ones are the half-hour and quarter-hour zones. India is UTC+5:30, Nepal UTC+5:45, Adelaide UTC+9:30, and Newfoundland UTC−3:30. They exist because a country with one clock is easier to govern than a country with four, so the clock was set to the middle of the country rather than to a meridian. This is why a table of whole-hour offsets is not enough, and why this page carries the minutes.</p>
+
+  <h2 id="dst">Daylight saving, and the two hours that break things</h2>
+  <p>About seventy countries move their clocks by an hour for part of the year, and the dates are political: the United States switches on the second Sunday in March and back on the first Sunday in November, the European Union on the last Sundays of March and October, Australia in October and April, and the southern hemisphere in the opposite direction to the north. Countries also change their minds — Turkey, Russia, Brazil, Mexico and Egypt have all altered the rules in the last decade.</p>
+  <p>This page never stores those rules. Every conversion asks the browser's IANA time-zone database, which is the same data your phone uses to show the right time when you land somewhere, so a rule change arrives with a normal software update rather than with an edit to this file. Two moments are still genuinely ambiguous, and the page picks the conventional reading: in spring, a clock time that does not exist (02:30 on the morning the clocks jump to 03:00) is moved forward to 03:30; in autumn, an hour that happens twice is read as the first of the two. Both are marked in the guide rather than hidden, because a meeting booked inside one of those hours is a real problem in real calendars.</p>
+
+  <h2 id="dateline">The date line, and why Tuesday is not everywhere</h2>
+  <p>The date changes at the international date line, which runs through the Pacific with several large detours so that islands and countries stay on the same day as their neighbours. The spread is 25 hours: Kiritimati is UTC+14 and Niue is UTC−11, so at one instant the two are on different dates and different days a full day apart. That is why 23:30 on 9 December in Seoul is 03:30 on 10 December in Auckland, but 06:30 on 9 December in Los Angeles. When you write a meeting time down, write the date with it — “09:00 Seoul, 10 December” is unambiguous, “09:00 our time” is not.</p>
+
+  <h2 id="meetings">Finding an hour that works</h2>
+  <p>International teams usually settle on a rotating slot rather than a perfect one, because a perfect one rarely exists. Seoul and London are eight or nine hours apart, so 09:00 in London is 18:00 in Seoul — the last hour of the Korean working day, and the first of the British one. Add New York and the triangle has no hour where all three are comfortable; the least bad is the European afternoon, which is the Asian evening and the American morning.</p>
+  <p>Two rules make this easier. First, protect the person with the least flexible day — school pickup, a commute, a factory shift — and let everyone else bend. Second, rotate the awkward slot: if the same city always takes the 23:00 call, that team stops attending. The planner here is a tool for seeing the shape of the problem, not for pretending it has a clean solution.</p>
+
+  <h2 id="privacy">Nothing you type leaves the page</h2>
+  <p>One static HTML file, no server round trip, no analytics and no cookie. The only thing it reads from your device is the current time zone, so the clock opens on your own city, and even that stays in the tab. Close it and there is nothing left to find.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Does this time zone converter handle daylight saving time?</summary>
+    <p>Yes, and it does so from your device's own time-zone database rather than from a table typed into the page. That means New York shows UTC−5 in January and UTC−4 in July, London shows UTC+0 and UTC+1, and Sydney is ahead of UTC by eleven hours in January but only ten in July. Places that have abolished the change, such as Seoul, Tokyo and most of India, simply stay on one offset all year.</p>
+  </details>
+  <details>
+    <summary>Why do some cities show a different date?</summary>
+    <p>Because the date line runs through the Pacific and a moment is never the same calendar day everywhere. When it is 23:30 on 9 December in Seoul it is still 06:30 on 9 December in Los Angeles, but already 03:30 on 10 December in Auckland. The planner marks those rows +1 or −1 so the date does not get lost when you copy a meeting time into a calendar.</p>
+  </details>
+  <details>
+    <summary>Why do some time zones have a 30 or 45 minute offset?</summary>
+    <p>Time zones were drawn for railways and telegraphs, not for the convenience of a round number. India keeps UTC+5:30 so the whole country shares one clock, Nepal chose UTC+5:45, Adelaide is UTC+9:30, and Newfoundland is UTC−3:30. There are also zones that changed by a half hour for daylight saving, so the only safe assumption is zero assumptions.</p>
+  </details>
+  <details>
+    <summary>What is the best time for an international meeting?</summary>
+    <p>There is no universal answer, but there is a method: put every city on one line of the same day, shade 09:00 to 17:59, and look for the column where the most of them fall inside it. A call between Seoul and Europe will usually land at either end of the European day, a call between Europe and the Americas in the European afternoon, and a call spanning Asia and the Americas late in the evening in Asia. The planner here does that scan for you and names who is left out.</p>
+  </details>
+  <details>
+    <summary>Is my time zone list or my data stored anywhere?</summary>
+    <p>No. The page is one static file, the conversions run inside your browser tab, and nothing is sent to a server, logged or kept after the tab closes. The one thing it reads from your device is the current time zone setting, so it can open on your own clock.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/loan-calculator.html"><b>Loan Calculator</b><span>Monthly payment, total interest and a full amortisation schedule.</span></a>
+    <a class="tool-link" href="/dev/bmi-calorie-calculator.html"><b>BMI &amp; Calorie Calculator</b><span>BMI, resting metabolic rate and daily calories for a goal.</span></a>
+    <a class="tool-link" href="/dev/"><b>All Tools</b><span>Every converter and calculator on the site, in one list.</span></a>
+    <a class="tool-link" href="/ai.html"><b>Free tools</b><span>The full index of what runs on this site without an account.</span></a>
+  </div>
+  <p class="next">Also in this pack: loan calculator · BMI and calorie calculator.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * Time zone engine.
+ *
+ * Every conversion goes through the browser's own IANA database via
+ * Intl.DateTimeFormat, so daylight saving is whatever the device already
+ * knows: New York is UTC−5 in January and UTC−4 in July without this file
+ * containing a single rule about it.
+ *
+ * Two primitives do all the work:
+ *   partsAt(instant, zone)   an instant → the wall clock a person there reads
+ *   zonedToInstant(y,m,d,h,m, zone)   the wall clock → the instant
+ * Everything else (offsets, dates, day differences, business hours) is built
+ * from those two.
+ */
+(function (root) {
+  'use strict';
+
+  /* The list people actually search for: one row per city, covering every
+     half-hour and quarter-hour offset in use, plus both ends of the date line. */
+  var ZONES = [
+    { id: 'Pacific/Kiritimati', city: 'Kiritimati', country: 'Kiribati' },
+    { id: 'Pacific/Auckland', city: 'Auckland', country: 'New Zealand' },
+    { id: 'Australia/Sydney', city: 'Sydney', country: 'Australia' },
+    { id: 'Australia/Adelaide', city: 'Adelaide', country: 'Australia' },
+    { id: 'Australia/Perth', city: 'Perth', country: 'Australia' },
+    { id: 'Asia/Tokyo', city: 'Tokyo', country: 'Japan' },
+    { id: 'Asia/Seoul', city: 'Seoul', country: 'South Korea' },
+    { id: 'Asia/Shanghai', city: 'Shanghai', country: 'China' },
+    { id: 'Asia/Hong_Kong', city: 'Hong Kong', country: 'Hong Kong' },
+    { id: 'Asia/Singapore', city: 'Singapore', country: 'Singapore' },
+    { id: 'Asia/Manila', city: 'Manila', country: 'Philippines' },
+    { id: 'Asia/Jakarta', city: 'Jakarta', country: 'Indonesia' },
+    { id: 'Asia/Bangkok', city: 'Bangkok', country: 'Thailand' },
+    { id: 'Asia/Dhaka', city: 'Dhaka', country: 'Bangladesh' },
+    { id: 'Asia/Kathmandu', city: 'Kathmandu', country: 'Nepal' },
+    { id: 'Asia/Kolkata', city: 'Mumbai', country: 'India' },
+    { id: 'Asia/Karachi', city: 'Karachi', country: 'Pakistan' },
+    { id: 'Asia/Dubai', city: 'Dubai', country: 'United Arab Emirates' },
+    { id: 'Europe/Moscow', city: 'Moscow', country: 'Russia' },
+    { id: 'Europe/Istanbul', city: 'Istanbul', country: 'Türkiye' },
+    { id: 'Africa/Cairo', city: 'Cairo', country: 'Egypt' },
+    { id: 'Africa/Johannesburg', city: 'Johannesburg', country: 'South Africa' },
+    { id: 'Africa/Lagos', city: 'Lagos', country: 'Nigeria' },
+    { id: 'Europe/Berlin', city: 'Berlin', country: 'Germany' },
+    { id: 'Europe/Paris', city: 'Paris', country: 'France' },
+    { id: 'Europe/Madrid', city: 'Madrid', country: 'Spain' },
+    { id: 'Europe/London', city: 'London', country: 'United Kingdom' },
+    { id: 'Atlantic/Reykjavik', city: 'Reykjavík', country: 'Iceland' },
+    { id: 'America/Sao_Paulo', city: 'São Paulo', country: 'Brazil' },
+    { id: 'America/Argentina/Buenos_Aires', city: 'Buenos Aires', country: 'Argentina' },
+    { id: 'America/New_York', city: 'New York', country: 'United States' },
+    { id: 'America/Chicago', city: 'Chicago', country: 'United States' },
+    { id: 'America/Denver', city: 'Denver', country: 'United States' },
+    { id: 'America/Los_Angeles', city: 'Los Angeles', country: 'United States' },
+    { id: 'America/Anchorage', city: 'Anchorage', country: 'United States' },
+    { id: 'Pacific/Honolulu', city: 'Honolulu', country: 'United States' },
+    { id: 'Pacific/Niue', city: 'Niue', country: 'Niue' },
+    { id: 'UTC', city: 'UTC', country: 'Coordinated Universal Time' }
+  ];
+
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  var partFormatters = {};
+  var nameFormatters = {};
+
+  function formatter(tz) {
+    if (!partFormatters[tz]) {
+      partFormatters[tz] = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit',
+        day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+    return partFormatters[tz];
+  }
+
+  function zoneExists(tz) {
+    try {
+      formatter(tz);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* The wall clock in `tz` at a given instant. */
+  function partsAt(instant, tz) {
+    var date = new Date(instant);
+    if (isNaN(date.getTime())) return null;
+    var raw;
+    try {
+      raw = formatter(tz).formatToParts(date);
+    } catch (e) {
+      return null;
+    }
+    var p = {};
+    for (var i = 0; i < raw.length; i++) {
+      if (raw[i].type !== 'literal') p[raw[i].type] = raw[i].value;
+    }
+    return {
+      y: Number(p.year), m: Number(p.month), d: Number(p.day),
+      h: Number(p.hour) % 24, mi: Number(p.minute), s: Number(p.second)
+    };
+  }
+
+  function wholeSecond(instant) {
+    return Math.floor(instant / 1000) * 1000;
+  }
+
+  /* Minutes east of UTC at that instant — the number the offset label shows,
+     and the one that changes at a daylight-saving boundary. */
+  function offsetMinutes(instant, tz) {
+    var p = partsAt(instant, tz);
+    if (!p) return null;
+    var asUtc = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s);
+    return Math.round((asUtc - wholeSecond(instant)) / 60000);
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function offsetLabel(instant, tz) {
+    var off = offsetMinutes(instant, tz);
+    if (off === null) return '';
+    if (off === 0) return 'UTC';
+    var sign = off < 0 ? '-' : '+';
+    var abs = Math.abs(off);
+    var h = Math.floor(abs / 60);
+    var m = abs % 60;
+    return 'UTC' + sign + h + (m ? ':' + pad(m) : '');
+  }
+
+  /* A wall clock in `tz` → the instant.
+     Two candidate offsets are tried — the one a day before and the one a day
+     after — and the candidate that really exists wins. That single test sorts
+     out both awkward hours: the one a zone skips in spring (no candidate
+     exists, so the wall clock is moved forward by the gap, the way every
+     calendar app does it) and the one it repeats in autumn (two candidates
+     exist, the earlier is used). */
+  function zonedToInstant(y, m, d, h, mi, tz) {
+    if (!zoneExists(tz)) return null;
+    var guess = Date.UTC(y, m - 1, d, h || 0, mi || 0, 0);
+    var day = 86400000;
+    var before = offsetMinutes(guess - day, tz);
+    var after = offsetMinutes(guess + day, tz);
+    if (before === null || after === null) return null;
+    var candidates = [guess - before * 60000, guess - after * 60000].sort(function (a, b) { return a - b; });
+    var valid = [];
+    for (var i = 0; i < candidates.length; i++) {
+      if (offsetMinutes(candidates[i], tz) === Math.round((guess - candidates[i]) / 60000)) {
+        valid.push(candidates[i]);
+      }
+    }
+    if (valid.length === 1) return valid[0];
+    if (valid.length > 1) return valid[0];
+    /* The gap: use the offset in force before it, which lands the clock just
+       past the skipped hour (02:30 becomes 03:30, never 01:30). */
+    return guess - before * 60000;
+  }
+
+  function isRealDate(y, m, d) {
+    if (!(y >= 1900 && y <= 2200) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return false;
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+
+  /* '2026-12-09T14:30' or '2026-12-09 14:30' → parts, or null. */
+  function parseLocal(value) {
+    if (typeof value !== 'string') return null;
+    var m = value.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?$/);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3], h = m[4] === undefined ? 0 : +m[4], mi = m[5] === undefined ? 0 : +m[5];
+    if (!isRealDate(y, mo, d)) return null;
+    if (h > 23 || mi > 59) return null;
+    return { y: y, m: mo, d: d, h: h, mi: mi };
+  }
+
+  function toLocalInput(instant, tz) {
+    var p = partsAt(instant, tz);
+    if (!p) return '';
+    return p.y + '-' + pad(p.m) + '-' + pad(p.d) + 'T' + pad(p.h) + ':' + pad(p.mi);
+  }
+
+  function dateInputValue(instant, tz) {
+    var p = partsAt(instant, tz);
+    if (!p) return '';
+    return p.y + '-' + pad(p.m) + '-' + pad(p.d);
+  }
+
+  function formatTime(instant, tz, hour12) {
+    var p = partsAt(instant, tz);
+    if (!p) return '';
+    if (!hour12) return pad(p.h) + ':' + pad(p.mi);
+    var h = p.h % 12;
+    if (h === 0) h = 12;
+    return h + ':' + pad(p.mi) + (p.h < 12 ? ' AM' : ' PM');
+  }
+
+  function formatDate(instant, tz, style) {
+    var p = partsAt(instant, tz);
+    if (!p) return '';
+    if (style === 'long') {
+      return DAYS[new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()] + ', ' + p.d + ' ' + MONTHS[p.m - 1] + ' ' + p.y;
+    }
+    if (style === 'short') return DAYS[new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()].slice(0, 3) + ' ' + p.d + ' ' + MONTHS[p.m - 1].slice(0, 3);
+    return p.d + ' ' + MONTHS[p.m - 1].slice(0, 3) + ' ' + p.y;
+  }
+
+  /* The short name the zone itself uses at that instant: EST, EDT, KST,
+     GMT+5:30 — taken from the same database, so never stale. */
+  function abbr(instant, tz) {
+    if (!nameFormatters[tz]) {
+      try {
+        nameFormatters[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'short' });
+      } catch (e) {
+        return '';
+      }
+    }
+    try {
+      var parts = nameFormatters[tz].formatToParts(new Date(instant));
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === 'timeZoneName') return parts[i].value;
+      }
+    } catch (e) { /* fall through */ }
+    return '';
+  }
+
+  function dateKey(p) { return p.y * 10000 + p.m * 100 + p.d; }
+
+  /* How many calendar days ahead (+) or behind (−) the target zone's date is
+     than the source zone's, at the same instant. Never more than one. */
+  function dayShift(instant, fromTz, toTz) {
+    var a = partsAt(instant, fromTz);
+    var b = partsAt(instant, toTz);
+    if (!a || !b) return 0;
+    var d1 = Date.UTC(a.y, a.m - 1, a.d);
+    var d2 = Date.UTC(b.y, b.m - 1, b.d);
+    return Math.round((d2 - d1) / 86400000);
+  }
+
+  function isBusinessHour(h) { return h >= 9 && h < 18; }
+
+  /* One row per zone for a conversion table. */
+  function convert(instant, zones, opts) {
+    var o = opts || {};
+    var list = zones || ZONES;
+    var rows = [];
+    for (var i = 0; i < list.length; i++) {
+      var z = list[i];
+      var tz = typeof z === 'string' ? z : z.id;
+      var p = partsAt(instant, tz);
+      if (!p) continue;
+      rows.push({
+        id: tz,
+        city: typeof z === 'string' ? tz : z.city,
+        country: typeof z === 'string' ? '' : z.country,
+        time: formatTime(instant, tz, o.hour12),
+        date: formatDate(instant, tz, 'medium'),
+        dateLong: formatDate(instant, tz, 'long'),
+        dayShift: o.fromTz ? dayShift(instant, o.fromTz, tz) : 0,
+        offset: offsetLabel(instant, tz),
+        offsetMinutes: offsetMinutes(instant, tz),
+        abbr: abbr(instant, tz),
+        hour: p.h,
+        business: isBusinessHour(p.h),
+        parts: p
+      });
+    }
+    return rows;
+  }
+
+  /* The meeting planner: a date and an anchor hour in the first city, then
+     each city's clock at that moment, plus a scan of the whole day for the
+     hour that suits the most of them. */
+  function meeting(anchorTz, dateParts, quarter, zones, hour12) {
+    var base = zonedToInstant(dateParts.y, dateParts.m, dateParts.d, 0, 0, anchorTz);
+    if (base === null) return null;
+    var instant = base + (quarter || 0) * 15 * 60000;
+    var cities = [];
+    for (var i = 0; i < zones.length; i++) {
+      var tz = zones[i];
+      var p = partsAt(instant, tz);
+      if (!p) continue;
+      cities.push({
+        id: tz,
+        time: formatTime(instant, tz, hour12),
+        date: formatDate(instant, tz, 'medium'),
+        dayShift: dayShift(instant, anchorTz, tz),
+        hour: p.h,
+        business: isBusinessHour(p.h),
+        abbr: abbr(instant, tz),
+        offset: offsetLabel(instant, tz)
+      });
+    }
+    return { instant: instant, anchorTz: anchorTz, cities: cities, best: bestWindow(base, zones) };
+  }
+
+  /* Walk the anchor city's day quarter-hour by quarter-hour and find the
+     stretch where the most cities are inside 09:00–17:59. */
+  function bestWindow(baseInstant, zones) {
+    var scores = [];
+    var max = 0;
+    for (var q = 0; q < 96; q++) {
+      var instant = baseInstant + q * 15 * 60000;
+      var count = 0;
+      var working = [];
+      for (var i = 0; i < zones.length; i++) {
+        var p = partsAt(instant, zones[i]);
+        if (p && isBusinessHour(p.h)) { count += 1; working.push(zones[i]); }
+      }
+      scores.push({ q: q, instant: instant, count: count, working: working });
+      if (count > max) max = count;
+    }
+    var runs = [];
+    var cur = null;
+    for (var j = 0; j < scores.length; j++) {
+      if (scores[j].count !== max) { cur = null; continue; }
+      if (cur && scores[j].q === cur.end + 1) cur.end = scores[j].q;
+      else { cur = { start: scores[j].q, end: scores[j].q }; runs.push(cur); }
+    }
+    return {
+      count: max,
+      of: zones.length,
+      all: max === zones.length && max > 0,
+      start: runs.length ? runs[0].start : null,
+      end: runs.length ? runs[0].end : null,
+      runs: runs,
+      scores: scores
+    };
+  }
+
+  function hourLabelFromQuarter(q, hour12) {
+    var h = Math.floor(q / 4);
+    var mi = (q % 4) * 15;
+    if (!hour12) return pad(h) + ':' + pad(mi);
+    var hh = h % 12;
+    if (hh === 0) hh = 12;
+    return hh + ':' + pad(mi) + (h < 12 ? ' AM' : ' PM');
+  }
+
+  function findByCity(name) {
+    for (var i = 0; i < ZONES.length; i++) {
+      if (ZONES[i].city.toLowerCase() === String(name).toLowerCase()) return ZONES[i];
+    }
+    return null;
+  }
+
+  function findById(id) {
+    for (var i = 0; i < ZONES.length; i++) {
+      if (ZONES[i].id === id) return ZONES[i];
+    }
+    return null;
+  }
+
+  var api = {
+    ZONES: ZONES,
+    zoneExists: zoneExists,
+    partsAt: partsAt,
+    offsetMinutes: offsetMinutes,
+    offsetLabel: offsetLabel,
+    zonedToInstant: zonedToInstant,
+    parseLocal: parseLocal,
+    toLocalInput: toLocalInput,
+    dateInputValue: dateInputValue,
+    formatTime: formatTime,
+    formatDate: formatDate,
+    abbr: abbr,
+    dayShift: dayShift,
+    isBusinessHour: isBusinessHour,
+    convert: convert,
+    meeting: meeting,
+    bestWindow: bestWindow,
+    hourLabelFromQuarter: hourLabelFromQuarter,
+    findByCity: findByCity,
+    findById: findById
+  };
+
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.TimeZoneEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/*!
+ * Time zone converter UI.
+ *
+ * Three panels on one page: a live world clock, a converter for a chosen
+ * moment, and a meeting planner that scans a whole day for the hour that
+ * suits the most of up to four cities. All the zone arithmetic is in
+ * engine.js; this file only reads inputs and paints.
+ */
+(function (win) {
+  'use strict';
+
+  win.initTimeZoneConverter = function (doc, window_) {
+    var E = (window_ && window_.TimeZoneEngine) || win.TimeZoneEngine;
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      fmt24: $('fmt24'),
+      fmt12: $('fmt12'),
+      btnNow: $('btnNow'),
+      btnAllClock: $('btnAllClock'),
+      nowGrid: $('nowGrid'),
+      nowStamp: $('nowStamp'),
+      convInput: $('convInput'),
+      fromZone: $('fromZone'),
+      convVerdict: $('convVerdict'),
+      convBody: $('convBody'),
+      btnCopyConv: $('btnCopyConv'),
+      meetDate: $('meetDate'),
+      meetSlider: $('meetSlider'),
+      meetTime: $('meetTime'),
+      meetVerdict: $('meetVerdict'),
+      btnBest: $('btnBest'),
+      city1: $('city1'),
+      city2: $('city2'),
+      city3: $('city3'),
+      city4: $('city4'),
+      out1: $('out1'),
+      out2: $('out2'),
+      out3: $('out3'),
+      out4: $('out4'),
+      strip1: $('strip1'),
+      strip2: $('strip2'),
+      strip3: $('strip3'),
+      strip4: $('strip4'),
+      status: $('status'),
+      statusText: $('statusText')
+    };
+
+    var state = {
+      hour12: false,
+      now: Date.now(),
+      deviceZone: 'UTC',
+      cards: [],
+      meeting: null,
+      lastRows: [],
+      lastCopy: '',
+      showAll: false
+    };
+
+    /* The zone the device is in, if the database knows it. */
+    try {
+      var guess = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (guess && E.zoneExists(guess)) state.deviceZone = guess;
+    } catch (e) { /* keep UTC */ }
+
+    function setStatus(kind, text) {
+      if (!el.status) return;
+      el.status.className = 'pill ' + kind;
+      if (el.statusText) el.statusText.textContent = text;
+    }
+
+    function zoneOptions(selected) {
+      var html = '';
+      var known = {};
+      for (var i = 0; i < E.ZONES.length; i++) {
+        var z = E.ZONES[i];
+        known[z.id] = true;
+        var label = z.city + ' · ' + z.country;
+        html += '<option value="' + z.id + '"' + (z.id === selected ? ' selected' : '') + '>' + label + '</option>';
+      }
+      if (selected && !known[selected]) {
+        html = '<option value="' + selected + '" selected>' + selected + '</option>' + html;
+      }
+      return html;
+    }
+
+    function fillZoneSelects() {
+      if (el.fromZone) el.fromZone.innerHTML = zoneOptions(state.deviceZone);
+      var wanted = ['Asia/Seoul', 'Europe/London', 'America/New_York', 'America/Los_Angeles'];
+      for (var i = 0; i < 4; i++) {
+        var sel = el['city' + (i + 1)];
+        if (sel) sel.innerHTML = zoneOptions(wanted[i]);
+      }
+    }
+
+    /* ---- world clock --------------------------------------------------- */
+
+    /* The twelve cities most people actually look up come first; the rest of
+       the list is one click away rather than a screen and a half of scrolling. */
+    var FEATURED = ['Pacific/Auckland', 'Australia/Sydney', 'Asia/Tokyo', 'Asia/Seoul',
+      'Asia/Shanghai', 'Asia/Singapore', 'Asia/Dubai', 'Europe/Moscow',
+      'Europe/Berlin', 'Europe/London', 'America/New_York', 'America/Los_Angeles'];
+
+    function clockZones() {
+      var out = [];
+      var seen = {};
+      for (var i = 0; i < FEATURED.length; i++) {
+        var z = E.findById(FEATURED[i]);
+        if (z) { out.push(z); seen[z.id] = true; }
+      }
+      for (var j = 0; j < E.ZONES.length; j++) {
+        if (!seen[E.ZONES[j].id]) out.push(E.ZONES[j]);
+      }
+      return out;
+    }
+
+    function buildClock() {
+      if (!el.nowGrid) return;
+      var list = clockZones();
+      var html = '';
+      for (var i = 0; i < list.length; i++) {
+        var extra = i >= FEATURED.length && !state.showAll ? ' hidden' : '';
+        html += '<div class="tzcard' + (list[i].id === state.deviceZone ? ' home' : '') + '"' + extra + '>' +
+          '<div class="tz-city"><b>' + list[i].city + '</b><span class="tz-abbr" data-f="abbr"></span></div>' +
+          '<span class="tz-time" data-f="time">—</span>' +
+          '<span class="tz-date"><span data-f="date">—</span><span data-f="day"></span></span>' +
+          '<span class="tz-date" data-f="offset"></span>' +
+          '</div>';
+      }
+      el.nowGrid.innerHTML = html;
+      state.cards = [];
+      var nodes = el.nowGrid.querySelectorAll('.tzcard');
+      for (var j = 0; j < nodes.length; j++) {
+        state.cards.push({
+          zone: list[j],
+          node: nodes[j],
+          abbr: nodes[j].querySelector('[data-f="abbr"]'),
+          time: nodes[j].querySelector('[data-f="time"]'),
+          date: nodes[j].querySelector('[data-f="date"]'),
+          day: nodes[j].querySelector('[data-f="day"]'),
+          offset: nodes[j].querySelector('[data-f="offset"]')
+        });
+      }
+      if (el.btnAllClock) {
+        el.btnAllClock.textContent = state.showAll ? 'Show fewer cities' : 'Show all ' + list.length + ' cities';
+      }
+    }
+
+    function toggleClock(showAll) {
+      state.showAll = showAll;
+      for (var i = 0; i < state.cards.length; i++) {
+        var beyond = i >= FEATURED.length;
+        if (beyond) state.cards[i].node.hidden = !showAll;
+      }
+      if (el.btnAllClock) {
+        el.btnAllClock.textContent = showAll ? 'Show fewer cities' : 'Show all ' + state.cards.length + ' cities';
+      }
+    }
+
+    function paintClock() {
+      var now = state.now;
+      for (var i = 0; i < state.cards.length; i++) {
+        var c = state.cards[i];
+        var p = E.partsAt(now, c.zone.id);
+        if (!p) continue;
+        if (c.time) c.time.textContent = E.formatTime(now, c.zone.id, state.hour12);
+        if (c.abbr) c.abbr.textContent = E.abbr(now, c.zone.id);
+        if (c.date) c.date.textContent = E.formatDate(now, c.zone.id, 'short');
+        if (c.day) {
+          /* Compared with the reader's own date, which is what “tomorrow”
+             means to them. */
+          var shift = E.dayShift(now, state.deviceZone, c.zone.id);
+          c.day.innerHTML = shift === 1 ? '<span class="daytag next">+1</span>'
+            : shift === -1 ? '<span class="daytag prev">−1</span>' : '';
+        }
+        if (c.offset) c.offset.textContent = E.offsetLabel(now, c.zone.id);
+      }
+      if (el.nowStamp) {
+        el.nowStamp.textContent = 'Updated ' + E.formatTime(now, state.deviceZone) +
+          ' · your device is on ' + state.deviceZone;
+      }
+    }
+
+    /* ---- converter ----------------------------------------------------- */
+
+    function convInstant() {
+      var p = E.parseLocal(el.convInput ? el.convInput.value : '');
+      if (!p) return null;
+      return E.zonedToInstant(p.y, p.m, p.d, p.h, p.mi, el.fromZone ? el.fromZone.value : 'UTC');
+    }
+
+    function paintConverter() {
+      var instant = convInstant();
+      if (instant === null) {
+        if (el.convVerdict) el.convVerdict.textContent = 'Enter a date and a time to convert.';
+        if (el.convBody) el.convBody.innerHTML = '';
+        return;
+      }
+      var from = el.fromZone.value;
+      var rows = E.convert(instant, E.ZONES, { hour12: state.hour12, fromTz: from });
+      if (el.convVerdict) {
+        el.convVerdict.textContent = E.formatTime(instant, from, state.hour12) + ' on ' +
+          E.formatDate(instant, from, 'long') + ' in ' + nameFor(from) +
+          ' is the moment below. Rows shaded green are inside working hours there.';
+      }
+      if (!el.convBody) return;
+      var html = '';
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var day = r.dayShift === 1 ? '<span class="daytag next">+1</span>'
+          : r.dayShift === -1 ? '<span class="daytag prev">−1</span>' : '<span class="daytag same">same</span>';
+        html += '<tr' + (r.business ? ' class="work"' : '') + '>' +
+          '<td><b>' + r.city + '</b>' + (r.country ? ' <span class="mini">' + r.country + '</span>' : '') + '</td>' +
+          '<td class="num" style="font-size:15px;color:var(--text)">' + r.time + '</td>' +
+          '<td class="num">' + r.date + '</td>' +
+          '<td class="num">' + day + '</td>' +
+          '<td class="num">' + r.offset + '</td>' +
+          '</tr>';
+      }
+      el.convBody.innerHTML = html;
+      setStatus('ok', 'Converted for ' + rows.length + ' cities');
+      state.lastRows = rows;
+    }
+
+    /* ---- meeting planner ----------------------------------------------- */
+
+    function cityZones() {
+      var list = [];
+      for (var i = 0; i < 4; i++) {
+        var sel = el['city' + (i + 1)];
+        var tz = sel ? sel.value : null;
+        if (tz) list.push(tz);
+      }
+      return list;
+    }
+
+    function nameFor(tz) {
+      var z = E.findById(tz);
+      if (z) return z.city;
+      var last = String(tz).split('/');
+      return last[last.length - 1].replace(/_/g, ' ');
+    }
+
+    function anchorNameShort(tz) { return nameFor(tz); }
+
+    function meetParts() {
+      var raw = el.meetDate ? el.meetDate.value : '';
+      if (!raw) return null;
+      return E.parseLocal(raw);
+    }
+
+    function buildStrips() {
+      for (var i = 0; i < 4; i++) {
+        var strip = el['strip' + (i + 1)];
+        if (!strip) continue;
+        var html = '';
+        for (var q = 0; q < 96; q += 4) {
+          html += '<button type="button" data-q="' + q + '" aria-label="' + E.hourLabelFromQuarter(q, state.hour12) + '"></button>';
+        }
+        strip.innerHTML = html;
+        strip.setAttribute('role', 'group');
+        strip.setAttribute('aria-label', 'Hours for city ' + (i + 1));
+      }
+    }
+
+    function paintMeeting() {
+      var zones = cityZones();
+      var parts = meetParts();
+      if (!zones.length || !parts) {
+        if (el.meetVerdict) el.meetVerdict.textContent = 'Choose a date and at least one city.';
+        return;
+      }
+      var quarter = el.meetSlider ? Number(el.meetSlider.value) : 0;
+      var m = E.meeting(zones[0], parts, quarter, zones, state.hour12);
+      state.meeting = m;
+      if (!m) return;
+
+      for (var i = 0; i < zones.length; i++) {
+        var out = el['out' + (i + 1)];
+        var c = m.cities[i];
+        if (!out || !c) continue;
+        var badge = c.business ? 'Working hours' : 'Outside 9–18';
+        var day = c.dayShift === 1 ? '<span class="daytag next">next day</span>'
+          : c.dayShift === -1 ? '<span class="daytag prev">prev day</span>' : '';
+        out.innerHTML = '<span class="t">' + c.time + '</span><span class="d">' + c.date + ' ' + day + '</span>' +
+          '<span class="worktag ' + (c.business ? 'on' : 'off') + '">' + badge + '</span>';
+      }
+
+      if (el.meetTime) {
+        el.meetTime.textContent = E.hourLabelFromQuarter(quarter, state.hour12) + ' · ' + nameFor(zones[0]);
+      }
+
+      /* Each strip shades its own city's working hours across the anchor day. */
+      var anchorName = anchorNameShort(zones[0]);
+      for (var k = 0; k < zones.length; k++) {
+        var strip = el['strip' + (k + 1)];
+        if (!strip) continue;
+        var buttons = strip.querySelectorAll('button[data-q]');
+        for (var b = 0; b < buttons.length; b++) {
+          var q = Number(buttons[b].getAttribute('data-q'));
+          var atHour = m.best.scores[q];
+          var spot = atHour ? E.partsAt(atHour.instant, zones[k]) : null;
+          var cls = 'h-night';
+          if (spot) {
+            if (E.isBusinessHour(spot.h)) cls = 'h-work';
+            else if (spot.h >= 7 && spot.h < 22) cls = 'h-edge';
+          }
+          var isAnchorHour = Math.floor(quarter / 4) === Math.floor(q / 4);
+          buttons[b].className = cls + (isAnchorHour ? ' on' : '');
+          buttons[b].title = E.hourLabelFromQuarter(q, false) + ' ' + anchorNameShort(zones[0]) +
+            ' → ' + (spot ? E.formatTime(atHour.instant, zones[k], false) : '—') + ' ' + anchorNameShort(zones[k]);
+        }
+      }
+
+      /* The best stretch of the day, and who is left out of it. */
+      var best = m.best;
+      var text;
+      if (best.count === 0) {
+        text = 'No hour in this day puts even one of these cities inside 09:00–17:59 — check the date and the cities.';
+        if (el.btnBest) el.btnBest.hidden = true;
+      } else if (best.all) {
+        text = 'Every city is inside working hours from ' + E.hourLabelFromQuarter(best.start, state.hour12) +
+          ' to ' + E.hourLabelFromQuarter(best.end + 1, state.hour12) + ' ' + anchorName + ' time.';
+      } else {
+        var atBest = best.scores[best.start];
+        var names = [];
+        for (var n = 0; n < atBest.working.length; n++) {
+          names.push(nameFor(atBest.working[n]));
+        }
+        text = 'No hour puts all ' + best.of + ' in 09:00–17:59. The best stretch is ' +
+          E.hourLabelFromQuarter(best.start, state.hour12) + '–' + E.hourLabelFromQuarter(best.end + 1, state.hour12) +
+          ' ' + anchorName + ' time, with ' + best.count + ' of ' + best.of +
+          ' working (' + names.join(', ') + ').';
+        if (el.btnBest) {
+          el.btnBest.hidden = false;
+          el.btnBest.textContent = 'Jump to ' + E.hourLabelFromQuarter(best.start, state.hour12);
+        }
+      }
+      if (best.all && el.btnBest) {
+        el.btnBest.hidden = false;
+        el.btnBest.textContent = 'Jump to ' + E.hourLabelFromQuarter(best.start, state.hour12);
+      }
+      if (el.meetVerdict) el.meetVerdict.textContent = text;
+    }
+
+    /* ---- actions ------------------------------------------------------- */
+
+    function jumpToNow() {
+      state.now = Date.now();
+      if (el.convInput) el.convInput.value = E.toLocalInput(state.now, el.fromZone.value);
+      paintClock();
+      paintConverter();
+      setStatus('ok', 'Set to the current moment');
+    }
+
+    function copyTable() {
+      var rows = state.lastRows || [];
+      if (!rows.length) { setStatus('warn', 'Nothing to copy yet'); return ''; }
+      var text = rows.map(function (r) {
+        return r.city + '\t' + r.time + '\t' + r.date + '\t' + (r.dayShift === 1 ? '+1 day' : r.dayShift === -1 ? '-1 day' : '') + '\t' + r.offset;
+      }).join('\n');
+      state.lastCopy = text;
+      var done = function () { setStatus('ok', 'Copied ' + rows.length + ' rows'); };
+      var fail = function () { setStatus('warn', 'Copy is blocked here — select the table and copy it'); };
+      try {
+        if (window_ && window_.navigator && window_.navigator.clipboard && window_.navigator.clipboard.writeText) {
+          window_.navigator.clipboard.writeText(text).then(done, fail);
+          return text;
+        }
+      } catch (e) { /* fall through */ }
+      fail();
+      return text;
+    }
+
+    function setFormat(hour12) {
+      state.hour12 = hour12;
+      paintClock();
+      paintConverter();
+      buildStrips();
+      paintMeeting();
+    }
+
+    /* ---- wiring -------------------------------------------------------- */
+
+    function on(node, event, handler) {
+      if (node) node.addEventListener(event, handler);
+    }
+
+    fillZoneSelects();
+    buildClock();
+    buildStrips();
+
+    /* The converter opens on the current time in the reader's own zone. */
+    if (el.convInput && !el.convInput.value) {
+      el.convInput.value = E.toLocalInput(state.now, el.fromZone.value);
+    }
+    if (el.meetDate && !el.meetDate.value) {
+      el.meetDate.value = E.dateInputValue(state.now, el.fromZone.value);
+    }
+    if (el.meetSlider) {
+      el.meetSlider.min = '0';
+      el.meetSlider.max = '95';
+      el.meetSlider.step = '1';
+      if (!el.meetSlider.value) el.meetSlider.value = '56';
+    }
+
+    on(el.convInput, 'input', paintConverter);
+    on(el.convInput, 'change', paintConverter);
+    on(el.fromZone, 'change', paintConverter);
+    on(el.fmt24, 'change', function () { setFormat(false); });
+    on(el.fmt12, 'change', function () { setFormat(true); });
+    on(el.btnNow, 'click', jumpToNow);
+    on(el.btnAllClock, 'click', function () { toggleClock(!state.showAll); });
+    on(el.btnCopyConv, 'click', copyTable);
+    on(el.meetDate, 'input', paintMeeting);
+    on(el.meetDate, 'change', paintMeeting);
+    on(el.meetSlider, 'input', paintMeeting);
+    for (var i = 1; i <= 4; i++) {
+      on(el['city' + i], 'change', paintMeeting);
+    }
+    on(el.btnBest, 'click', function () {
+      if (!state.meeting || state.meeting.best.start === null) return;
+      el.meetSlider.value = String(state.meeting.best.start);
+      paintMeeting();
+    });
+    /* One delegated listener per strip: an hour cell sets the anchor time. */
+    for (var s = 1; s <= 4; s++) {
+      on(el['strip' + s], 'click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('button[data-q]') : null;
+        if (!btn) return;
+        if (el.meetSlider) el.meetSlider.value = btn.getAttribute('data-q');
+        paintMeeting();
+      });
+    }
+
+    paintClock();
+    paintConverter();
+    paintMeeting();
+    setStatus('ok', 'Ready · ' + E.ZONES.length + ' cities');
+
+    var timer = null;
+    if (window_ && window_.setInterval) {
+      timer = window_.setInterval(function () {
+        state.now = Date.now();
+        paintClock();
+      }, 1000);
+    }
+
+    return {
+      engine: E,
+      state: state,
+      tick: function (instant) { state.now = instant; paintClock(); },
+      jumpToNow: jumpToNow,
+      paintConverter: paintConverter,
+      paintMeeting: paintMeeting,
+      setFormat: setFormat,
+      convertAt: function (instant, fromTz) {
+        return E.convert(instant, E.ZONES, { hour12: state.hour12, fromTz: fromTz });
+      },
+      copyTable: copyTable,
+      stop: function () { if (timer) window_.clearInterval(timer); }
+    };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initTimeZoneConverter !== 'function') return;
+    window.timezoneConverter = window.initTimeZoneConverter(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
