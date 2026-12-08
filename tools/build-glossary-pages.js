@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /glossary/ cluster — 20 Solana and memecoin terms plus a hub.
+   Builds the /glossary/ cluster — 40 Solana and memecoin terms plus a hub.
 
      node tools/build-glossary-pages.js            # write pages, hub, sitemap, footer row
      node tools/build-glossary-pages.js --check    # validate only, no writes
@@ -34,7 +34,8 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { TERMS, TODAY, LAST_CHECKED } = require("./glossary-pages.data.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-glossary20a";
+const BUILD = "2026-12-08-glossary40a";
+const N = TERMS.length;
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -428,7 +429,7 @@ ${fastTrade()}
 ${faqHtml}
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
-        <a class="btn" href="/glossary/">All 20 terms →</a>
+        <a class="btn" href="/glossary/">All ${N} terms →</a>
       </div>
     </section>
 
@@ -437,14 +438,14 @@ ${faqHtml}
       <h2>Read next</h2>
       <ul class="cmp-links">
 ${related}
-          <li><a href="/glossary/"><b>All 20 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+          <li><a href="/glossary/"><b>All ${N} terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
       </ul>
       <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
     </section>
 
     <!-- ======================= ALL TERMS ======================= -->
     <section class="gl-az" aria-label="All glossary terms">
-      <h2>All 20 terms, A–Z</h2>
+      <h2>All ${N} terms, A–Z</h2>
       <div class="gl-chips">
 ${termChips(p.slug)}
       </div>
@@ -463,8 +464,8 @@ ${footerNav()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/glossary/";
-  const title = "Solana Glossary: 20 Terms Traders Check Before a Buy";
-  const desc = "Twenty Solana and memecoin terms explained in plain English — rug pull, bundler, mint authority, slippage, MEV, Token-2022 — with the free on-chain check for each.";
+  const title = "Solana Glossary: 40 Terms Traders Check Before a Buy";
+  const desc = "Forty Solana and memecoin terms in plain English — rug pull, bundler, Raydium CPMM, Meteora DLMM, Jito bundle, blind signing — each with its free on-chain check and its limits.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -485,7 +486,7 @@ function hub() {
         "@type": "DefinedTermSet",
         "@id": url + "#set",
         name: "Solana and memecoin glossary",
-        description: "Twenty terms that decide whether a Solana trade is readable before the buy: exit risk, supply control, execution cost and holder behaviour.",
+        description: "Forty terms that decide whether a Solana trade is readable before the buy: exit risk, supply control, AMM mechanics, execution cost, wallet safety and holder behaviour.",
         url: url,
         inLanguage: "en",
         numberOfItems: TERMS.length,
@@ -591,12 +592,12 @@ ${headerNav()}
       <a href="/">AutoCat</a><span class="sep">/</span><span>Glossary</span>
     </nav>
     <div class="cmp-hero g-hero gl-hero">
-      <p class="lg-eyebrow">Glossary · 20 terms · free public data</p>
+      <p class="lg-eyebrow">Glossary · ${N} terms · free public data</p>
       <h1>The words a Solana trade is made of</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · AutoCat research desk · every method runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Most bad trades on Solana are not caused by a missing signal. They are caused by a word someone used without checking it: bundled, locked, revoked, safe. Each of these twenty pages says what the word means, how to check it on chain for free, and what the check cannot prove.</p>
+      <p class="lg-lede">Most bad trades on Solana are not caused by a missing signal. They are caused by a word someone used without checking it: bundled, locked, revoked, safe — or a pool type, a token extension or an order type nobody explained. Each of these forty pages says what the word means, how to check it on chain for free, and what the check cannot prove.</p>
       <div class="cmp-badges">
-        <span class="cmp-badge free">20 terms</span>
+        <span class="cmp-badge free">${N} terms</span>
         <span class="cmp-badge free">176 tools · $0</span>
         <span class="cmp-badge free">No wallet</span>
         <span class="cmp-badge free">No sign-up</span>
@@ -615,11 +616,11 @@ ${cards}
       <p>A definition is only useful if it leads to a check. Every page here follows the same four-part shape: what the term means in practice, how it appears in a transaction or a mint account, how to read it with free public data in about a minute, and — the part most glossaries skip — what that reading cannot prove.</p>
       <p>The last part is the reason the pages exist. A revoked mint authority does not make a token safe; a burned LP does not stop a slow rug; a low RugCheck score does not mean demand. Knowing which check answers which question is the whole skill, and it is what separates a term you have heard from a term you can use.</p>
       <div class="gl-groups">
-        <div class="gl-group"><b>Exit risk</b><span>Rug pull · LP burn · Honeypot · Freeze authority</span></div>
-        <div class="gl-group"><b>Supply control</b><span>Mint authority · Token-2022 · Permanent delegate · Market cap vs FDV</span></div>
-        <div class="gl-group"><b>Launch flow</b><span>Bundler · Sniper bot · Sybil cluster · Dev sell · Bonding curve</span></div>
-        <div class="gl-group"><b>Execution cost</b><span>Slippage · Liquidity depth · Priority fee · Jito tip · MEV sandwich</span></div>
-        <div class="gl-group"><b>Holder behaviour</b><span>Whale netflow · Copy trading</span></div>
+        <div class="gl-group"><b>Exit risk</b><span>Rug pull · LP burn · Honeypot · Freeze authority · CTO</span></div>
+        <div class="gl-group"><b>Supply control</b><span>Mint authority · Token-2022 · Transfer hook · Permanent delegate · FDV dilution</span></div>
+        <div class="gl-group"><b>Launch flow</b><span>Bundler · Insider wallet · Fresh wallet · King of the Hill · Bonding curve</span></div>
+        <div class="gl-group"><b>Execution cost</b><span>Slippage · Price impact · Compute units · Priority fee · Jito bundle · Limit vs market</span></div>
+        <div class="gl-group"><b>AMM and holder behaviour</b><span>Raydium CPMM · Meteora DLMM · Orca Whirlpool · Whale netflow · Wash trading</span></div>
       </div>
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
@@ -630,7 +631,7 @@ ${cards}
     </section>
 
     <section class="gl-az" aria-label="All glossary terms">
-      <h2>All 20 terms, A–Z</h2>
+      <h2>All ${N} terms, A–Z</h2>
       <div class="gl-chips">
 ${termChips(null)}
       </div>
@@ -734,7 +735,7 @@ function updateSitemap() {
 
 /* ---------------- index.html footer row ---------------- */
 function footerRow() {
-  const picks = ["rug-pull", "bundler", "mint-authority", "slippage", "token-2022", "honeypot"];
+  const picks = ["rug-pull", "bundler", "mint-authority", "slippage", "token-2022", "transfer-hook"];
   const chips = picks.map(s => {
     const t = TERMS.filter(x => x.slug === s)[0];
     return `      <a href="glossary/${t.slug}.html">${esc(t.short)}</a>`;
@@ -742,7 +743,7 @@ function footerRow() {
   return `    <div class="foot-scans" aria-label="Solana glossary">
       <span class="fb-label">Solana Glossary</span>
 ${chips}
-      <a class="all" href="glossary/">All 20 terms →</a>
+      <a class="all" href="glossary/">All ${N} terms →</a>
     </div>
 
 `;
@@ -750,7 +751,21 @@ ${chips}
 function updateIndexFooter() {
   const file = path.join(ROOT, "index.html");
   let html = fs.readFileSync(file, "utf8");
-  if (html.indexOf('aria-label="Solana glossary"') !== -1) { console.log("  = index.html already has the glossary footer row"); return; }
+  /* The row is regenerated whenever its chips or its "All N terms" count
+     change, so the home page follows the term list instead of freezing at
+     the count it was first written with. */
+  const open = '    <div class="foot-scans" aria-label="Solana glossary">';
+  const at = html.indexOf(open);
+  if (at !== -1) {
+    const close = html.indexOf("</div>", at);
+    if (close === -1) { bad("index.html glossary footer row is not closed"); return; }
+    const current = html.slice(at, close + 6);
+    const next = footerRow().replace(/\n\n$/, "");
+    if (current === next) { console.log("  = index.html glossary footer row is current"); return; }
+    html = html.slice(0, at) + next + html.slice(close + 6);
+    if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  ~ index.html glossary footer row"); }
+    return;
+  }
   /* sit it after the guides row and before the token-scan rows: the scan
      builder rewrites its own two rows from the "Popular Solana token scans"
      anchor downward, so anything above that anchor survives a scan rebuild. */

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meteora DLMM: Bins, Dynamic Fees and What It Costs You</title>
+<meta name="description" content="What a Meteora DLMM pool is, how price bins and dynamic fees change a trade, and how to read the active bin, fee and depth for free.">
+<meta name="keywords" content="meteora dlmm, what is dlmm, meteora dynamic fee, dlmm bins explained, meteora liquidity pool check, dlmm vs constant product">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary40a">
+<link rel="canonical" href="https://autocatsol.com/glossary/meteora-dlmm.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Meteora DLMM: Bins, Dynamic Fees and What It Costs You">
+<meta property="og:description" content="What a Meteora DLMM pool is, how price bins and dynamic fees change a trade, and how to read the active bin, fee and depth for free.">
+<meta property="og:url" content="https://autocatsol.com/glossary/meteora-dlmm.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Meteora DLMM: Bins, Dynamic Fees and What It Costs You">
+<meta name="twitter:description" content="What a Meteora DLMM pool is, how price bins and dynamic fees change a trade, and how to read the active bin, fee and depth for free.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/meteora-dlmm.html#term",
+      "name": "Meteora DLMM",
+      "description": "Meteora DLMM (Dynamic Liquidity Market Maker) is a Solana AMM that holds liquidity in discrete price bins and charges a base fee plus a variable fee that rises with recent volatility, instead of pricing along one continuous curve.",
+      "url": "https://autocatsol.com/glossary/meteora-dlmm.html",
+      "termCode": "meteora-dlmm",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/meteora-dlmm.html#webpage",
+      "url": "https://autocatsol.com/glossary/meteora-dlmm.html",
+      "name": "Meteora DLMM: Bins, Dynamic Fees and What It Costs You",
+      "description": "What a Meteora DLMM pool is, how price bins and dynamic fees change a trade, and how to read the active bin, fee and depth for free.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/meteora-dlmm.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/meteora-dlmm.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/meteora-dlmm.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/meteora-dlmm.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Meteora DLMM",
+          "item": "https://autocatsol.com/glossary/meteora-dlmm.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/meteora-dlmm.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does DLMM stand for in Meteora?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Dynamic Liquidity Market Maker. The dynamic part is the fee: a base fee plus a variable fee that rises with recent price volatility between bins and decays when the market is quiet. The market maker part is the bin structure, which holds liquidity at discrete prices rather than along a curve."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a DLMM pool better than a constant-product pool?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For a small trade against a populated active bin it can be, because the fill barely moves. For a large trade it depends entirely on what sits in the next bins, and a constant-product pool with real depth can be the safer shape. The pool type is not the answer; the ladder around your size is."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my DLMM fee different from the fee shown on the pool page?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the pool page usually quotes the base fee. The fee actually charged includes the variable component driven by the volatility accumulator, which changes with the market. Read the current fee on the pool account or in a tool that names the live number, not the creation-time setting."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can liquidity providers withdraw while I am trading?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Their positions are their own accounts and can be removed at any time the pool allows. That is why a ladder read is a snapshot: it tells you what your order would pay now, not what it would pay in the minute it takes you to sign."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/meteora-dlmm.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Meteora DLMM</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 22 · AMM mechanics</p>
+      <h1>Meteora DLMM</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Meteora's DLMM is a pool where liquidity is stacked in discrete price bins instead of spread along a curve, and the fee rises with volatility. For a trader it means one useful thing and one dangerous thing: inside a bin the price does not move as you buy, and between bins it can jump further than a constant-product pool would have.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">Meteora DLMM (Dynamic Liquidity Market Maker) is a Solana AMM that holds liquidity in discrete price bins and charges a base fee plus a variable fee that rises with recent volatility, instead of pricing along one continuous curve.</p>
+    </section>
+
+    <div class="toc">
+      <a href="orca-whirlpool.html">Orca Whirlpool</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="price-impact.html">Price Impact</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check which bin your order will cross</h2>
+      <ul>
+        <li><b>Bins are steps, not a curve.</b> Each bin holds liquidity for a narrow price range. Trades fill inside the active bin at one price, then move to the next.</li>
+        <li><b>Fees move.</b> A base fee plus a variable fee that climbs with volatility, so the same trade costs more in a fast market than a quiet one.</li>
+        <li><b>Thin bins are cliffs.</b> If the next bin is nearly empty, your order jumps the gap and pays the far side's price.</li>
+        <li><b>Liquidity can sit far from the price.</b> Providers choose ranges, so a pool can look large on paper and still be empty where you are trading.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a DLMM pool is, precisely</h2>
+      <p>A constant-product pool answers one question — how much does the price move when I buy — with a formula that spreads the move smoothly across the whole reserve. A DLMM answers it with a staircase. Liquidity is placed into bins, each bin representing a fixed, narrow price interval, and the pool's active bin is wherever the current price sits.</p>
+      <p>Inside the active bin, trades execute at one price until that bin's liquidity is used up. Then the price steps to the adjacent bin and continues. The result is a pool that behaves like an order book made of small, self-refilling levels, with no counterparty behind them — the liquidity is deposited by providers who chose the ranges they wanted to cover.</p>
+      <p>The second half of the design is the fee. A DLMM pool charges a base fee set when the pool is created, plus a variable fee driven by a volatility accumulator: when price moves quickly between bins, the variable component rises toward a maximum, and it decays back as the market quiets. The intention is to pay providers for the risk of being traded against during a spike.</p>
+      <div class="note"><p>Because both the bin layout and the fee are pool state, both are public. You do not have to trust a description of a DLMM pool — the active bin, the bin step, the base fee and the current variable fee are all readable before you trade.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How bins change what a trade costs</h2>
+      <p>On a curve, every trade moves the price a little, and the average fill is the area under the curve. On a staircase, a trade either fits inside the active bin or it does not. If it fits, you get almost exactly one price — which is why small trades on a well-populated DLMM pool can beat a constant-product pool on price impact. If it does not fit, you cross into the next bin, and the price you get is the weighted average across every bin your order touches.</p>
+      <p>The danger is the gap. Providers choose their bins, so a pool can have a dense active bin and almost nothing two steps away. A buy that empties the active bin then crosses a near-empty bin and lands in the next populated one at a much worse price. The screen still shows a healthy total liquidity number, because the total includes bins far from the current price.</p>
+      <p>Round trips pay the fee twice, and on a DLMM the second leg often happens while the variable fee is elevated — the same volatility that tempted you in raises the cost of getting out. That asymmetry is worth reading before a fast trade, not after.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a DLMM pool shows on chain</h2>
+      <ul>
+        <li><b>The active bin and bin step.</b> The active bin id tells you where the price is; the bin step, in basis points, tells you how far one step is.</li>
+        <li><b>The bin arrays.</b> Liquidity is stored in arrays of bins covering price ranges. Reading them tells you whether the bins around the price are full or hollow.</li>
+        <li><b>The fee parameters.</b> Base fee factor, max fee and the volatility settings are on the pool account, along with the fee the pool is charging right now.</li>
+        <li><b>The position accounts.</b> Providers' positions are separate accounts naming their bin ranges. Their size is how much is really parked near the price.</li>
+      </ul>
+      <p>AutoCat's terminal reads the bin arrays around the active bin and prints a depth ladder in bins rather than in a single reserve figure, which is closer to how the pool actually fills an order. The same numbers are on the pool account if you want to read them raw.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to read a DLMM pool before you trade it</h2>
+      <p>Take the mint, find its deepest pool, and open the pool account. Read the active bin and the bin step first: those two numbers tell you where the price is and how coarse the staircase is. A wide bin step means fewer, larger steps — cheaper to cross when full, more punishing when empty.</p>
+      <p>Then read the bins your order would touch. Compare your size with the liquidity in the active bin and the two beside it. If emptying the active bin leaves a hollow next door, size down or expect the jump. This is the check that a single total-liquidity number hides.</p>
+      <p>Finally read the fee the pool is charging now, not the base fee it was created with. In a quiet market the variable component is small; during a spike it can be several times larger, and it applies to both legs of a round trip.</p>
+      <p class="fine">Free sources: the pool account on any explorer for bins, bin step and fee parameters; DexScreener for the pool's price history and rough depth; AutoCat for the bin-level depth ladder and the current fee with its source named.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it usually means</th><th>How urgent</th></tr></thead>
+        <tbody>
+          <tr><td>Active bin nearly empty, next bins hollow</td><td>Your order jumps the gap</td><td>Highest — this is the DLMM-specific risk</td></tr>
+          <tr><td>Variable fee near its maximum</td><td>You are trading in a volatility spike and paying for it</td><td>High for round trips</td></tr>
+          <tr><td>Large total liquidity, all far from the price</td><td>The number is real, the depth where you trade is not</td><td>High — check bins, not totals</td></tr>
+          <tr><td>LP positions concentrated in one provider</td><td>One withdrawal can empty the range</td><td>Medium — read the position accounts</td></tr>
+          <tr><td>Bin step unusually wide for the pair</td><td>Coarse pricing; big steps between fills</td><td>Medium</td></tr>
+          <tr><td>Pool opened minutes ago with a single position</td><td>A launch; the staircase has one step</td><td>Medium — expect the jump</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">A DLMM pool's numbers describe a shape, not a safety level. Even a perfectly populated ladder only tells you what your order would pay right now, against the liquidity that has chosen to be there.</p>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check a Meteora DLMM pool in four steps</h2>
+      <p>Read the pool as a staircase: where the price is, what is on the next step, and what the fee is charging right now.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Find the pool and its active bin.</b> Paste the mint into a free terminal or open the token on DexScreener to find its DLMM pools, then open the deepest one's address in an explorer. Note the active bin id and the bin step: together they are the current price and the size of one step.</li>
+        <li id="step-2"><b>Read the liquidity in the bins around the price.</b> Use the terminal's bin ladder or read the bin arrays on the account. The question is not total liquidity but how many bins your order would cross and how full the first three are. A hollow bin next to the active one is the whole risk in one number.</li>
+        <li id="step-3"><b>Read the fee the pool is charging now.</b> Open the pool's fee parameters and compare the current fee with the base fee. A large gap means the volatility component is active, which is exactly when a round trip costs the most.</li>
+        <li id="step-4"><b>Size the order against the ladder.</b> Put your actual size through the terminal's price-impact view and compare the fill with the spot price. If the difference is larger than the slippage tolerance the pool and your wallet allow, the transaction will revert; if it is within tolerance, that is the price you are agreeing to.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Bin-level depth, active bin and live fee for any pool</span></div>
+        <div class="tool"><b><a href="/glossary/price-impact.html">Price impact</a></b><span>The difference between the quote and your fill</span></div>
+        <div class="tool"><b><a href="/glossary/liquidity-depth.html">Liquidity depth</a></b><span>Why a total figure can be misleading</span></div>
+        <div class="tool"><b><a href="/guides/pumpfun-graduation-migration-guide.html">pump.fun graduation guide</a></b><span>Where a graduated token's pool comes from</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Meteora DLMM: questions people ask</h2>
+      <div class="qa"><b>What does DLMM stand for in Meteora?</b><p>Dynamic Liquidity Market Maker. The dynamic part is the fee: a base fee plus a variable fee that rises with recent price volatility between bins and decays when the market is quiet. The market maker part is the bin structure, which holds liquidity at discrete prices rather than along a curve.</p></div>
+      <div class="qa"><b>Is a DLMM pool better than a constant-product pool?</b><p>For a small trade against a populated active bin it can be, because the fill barely moves. For a large trade it depends entirely on what sits in the next bins, and a constant-product pool with real depth can be the safer shape. The pool type is not the answer; the ladder around your size is.</p></div>
+      <div class="qa"><b>Why is my DLMM fee different from the fee shown on the pool page?</b><p>Because the pool page usually quotes the base fee. The fee actually charged includes the variable component driven by the volatility accumulator, which changes with the market. Read the current fee on the pool account or in a tool that names the live number, not the creation-time setting.</p></div>
+      <div class="qa"><b>Can liquidity providers withdraw while I am trading?</b><p>Yes. Their positions are their own accounts and can be removed at any time the pool allows. That is why a ladder read is a snapshot: it tells you what your order would pay now, not what it would pay in the minute it takes you to sign.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 40 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="orca-whirlpool.html"><b>Orca Whirlpool</b><span>If you only check one thing, check that the price is inside a funded range</span></a></li>
+          <li><a href="raydium-cpmm.html"><b>Raydium CPMM</b><span>If you only check one thing, check the pool your trade will land in</span></a></li>
+          <li><a href="price-impact.html"><b>Price Impact</b><span>If you only check one thing, check the impact of your size, not the price on the chart</span></a></li>
+          <li><a href="/glossary/"><b>All 40 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 40 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html" aria-current="page">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

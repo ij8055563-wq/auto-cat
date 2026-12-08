@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raydium CPMM Pools: What the Free Pool Data Shows</title>
+<meta name="description" content="What a Raydium CPMM pool is, how it differs from the older order-book AMM, and the pool fields that decide your fees, slippage and exit.">
+<meta name="keywords" content="raydium cpmm, raydium constant product pool, raydium cpmm vs amm, raydium pool fee, raydium liquidity pool check, what is cpmm solana">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary40a">
+<link rel="canonical" href="https://autocatsol.com/glossary/raydium-cpmm.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Raydium CPMM Pools: What the Free Pool Data Shows">
+<meta property="og:description" content="What a Raydium CPMM pool is, how it differs from the older order-book AMM, and the pool fields that decide your fees, slippage and exit.">
+<meta property="og:url" content="https://autocatsol.com/glossary/raydium-cpmm.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Raydium CPMM Pools: What the Free Pool Data Shows">
+<meta name="twitter:description" content="What a Raydium CPMM pool is, how it differs from the older order-book AMM, and the pool fields that decide your fees, slippage and exit.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/raydium-cpmm.html#term",
+      "name": "Raydium CPMM",
+      "description": "Raydium CPMM is Raydium's permissionless constant-product pool program: two tokens in one pool, priced by x·y=k, openable by anyone with no order book, as opposed to Raydium's older AMM that routed liquidity through an OpenBook market.",
+      "url": "https://autocatsol.com/glossary/raydium-cpmm.html",
+      "termCode": "raydium-cpmm",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/raydium-cpmm.html#webpage",
+      "url": "https://autocatsol.com/glossary/raydium-cpmm.html",
+      "name": "Raydium CPMM Pools: What the Free Pool Data Shows",
+      "description": "What a Raydium CPMM pool is, how it differs from the older order-book AMM, and the pool fields that decide your fees, slippage and exit.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/raydium-cpmm.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/raydium-cpmm.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/raydium-cpmm.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/raydium-cpmm.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Raydium CPMM",
+          "item": "https://autocatsol.com/glossary/raydium-cpmm.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/raydium-cpmm.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is a Raydium CPMM pool safer than the older Raydium AMM?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not inherently. The CPMM design removes one failure mode — an order book hollowing out under the AMM — and adds another kind of exposure: the pool is permissionless, so it can exist for a token with no history, no listing and one depositor. Safety comes from the pool's LP holder and depth, not from which Raydium program owns it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who can create a Raydium CPMM pool?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Anyone, with a wallet and the two tokens. There is no application, no review and no minimum beyond the rent and the initial deposit. That is the feature: a launch does not need a market maker or an exchange listing. It also means the existence of a pool proves nothing about the token inside it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my CPMM trade fill at a much worse price than the quote?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the quote was the spot price and your trade was large relative to the reserves. On a constant-product pool the fill price is the average along the curve your order walks, so a large order against a thin reserve pays far more than the ratio you saw on screen. Check the price impact for your size, not the headline price."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I know if a CPMM pool's liquidity is locked?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Read the LP mint and its holders. If the supply sits in a burn address, the pool can never be redeemed and the liquidity is permanent. If it sits in a wallet, it is not locked no matter what a website says — and if it sits in a lock contract you have never read, the lock is only as good as that contract and its owner."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/raydium-cpmm.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Raydium CPMM</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 21 · AMM mechanics</p>
+      <h1>Raydium CPMM</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A Raydium CPMM pool is an ordinary constant-product pool that anyone can open without an order book behind it. That one change — no market to create first — is why most new Solana tokens end up in a CPMM pool, and why the pool account, not the token page, is where you read what a trade will actually cost.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">Raydium CPMM is Raydium's permissionless constant-product pool program: two tokens in one pool, priced by x·y=k, openable by anyone with no order book, as opposed to Raydium's older AMM that routed liquidity through an OpenBook market.</p>
+    </section>
+
+    <div class="toc">
+      <a href="liquidity-depth.html">Liquidity Depth</a>
+      <a href="price-impact.html">Price Impact</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check the pool your trade will land in</h2>
+      <ul>
+        <li><b>CPMM means constant product.</b> Two reserves, one formula, no order book: the price moves with every trade, and the size of the move depends on how big your order is relative to the reserves.</li>
+        <li><b>Anyone can open one.</b> No listing, no approval, no market account. So a CPMM pool exists for tokens nobody vetted, and the pool's own numbers are the only vetting there is.</li>
+        <li><b>The pool account is public.</b> Its two reserves, its LP supply, its fee config and its LP holder are readable before you buy, for free, in about a minute.</li>
+        <li><b>A deep-looking pool can still be one wallet's.</b> Depth says how much you can trade; the LP holder says who can take that depth away.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a Raydium CPMM pool is, precisely</h2>
+      <p>A constant-product market maker holds two tokens and prices them with one rule: the product of the two reserves stays roughly constant, so buying one token pushes its price up while the other falls. There is no counterparty waiting on the other side of your trade. You are trading against the pool itself, and the pool's reserves move as a result.</p>
+      <p>Raydium's CPMM program is that model, opened to everyone. Before it existed, opening a Raydium pool meant creating an OpenBook market first — an order book with its own accounts, its own maker requirements and its own cost — and then pointing the AMM at it. A CPMM pool needs neither. You pick a token pair, set the opening price by depositing both tokens in the ratio you want, pay the rent for the pool's accounts, and the pool is live.</p>
+      <p>That convenience is the whole point and the whole risk. The absence of an approval step means a CPMM pool can exist for a token minted an hour ago by a wallet with no history. Nothing about the pool asserts that the token is good. The pool asserts two things only: what is in it, and what the formula will do to your order.</p>
+      <div class="note"><p>When someone says a token "has Raydium liquidity", ask which program owns the pool. Raydium runs more than one pool type, and the owner on the pool account is what tells you whether you are reading a CPMM pool, an older AMM pool, or something else entirely.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How a CPMM pool differs from the older Raydium AMM</h2>
+      <p>The older Raydium AMM kept a foot in both worlds: liquidity sat in an OpenBook order book as well as in the AMM curve, so a trade could fill against resting orders before it ever touched the curve. That design gave tighter fills on large pairs and a very different risk profile when the order book emptied — liquidity could vanish without the AMM's reserves changing at all.</p>
+      <p>A CPMM pool has no order book to empty. Its liquidity is exactly its reserves, and its price is exactly the ratio of them. That makes the pool honest and simple to read: reserves in, price out. It also makes it merciless about size, because the only thing standing between your order and a bad fill is the reserve depth printed on the account.</p>
+      <p>The practical difference for a trader is where the numbers come from. On an order-book-backed pool you have to check book depth, because a market can look deep on the AMM side and be hollow on the book. On a CPMM pool you check one thing: the reserves, and how your order compares to them.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the pool account tells you</h2>
+      <p>Every CPMM pool is an account with a small, readable state: which two mints it holds, the vault addresses that hold the actual tokens, the LP mint that represents ownership of the pool, the fee configuration, and the opening time. Open the pool in any explorer and the fields are there, unedited.</p>
+      <ul>
+        <li><b>The two reserves</b> are the entire price. Divide one by the other and you have the pool's spot price, before fees.</li>
+        <li><b>The LP mint's supply</b> is how the pool's ownership is divided. One LP token is a claim on a proportional slice of both reserves — not a fixed number of tokens.</li>
+        <li><b>Who holds the LP mint</b> is who can withdraw the pool. Burned means nobody can; a single wallet means that wallet can take the whole pool out in one transaction.</li>
+        <li><b>The fee config</b> is the take per trade, split between liquidity providers and the protocol. It is set when the pool is created and printed on the account, so there is no need to guess from a blog post.</li>
+      </ul>
+      <p>One more field matters on a new pool: when it was created, and by whom. A pool opened four minutes ago with one deposit and no trades since is a launch, not a market. That context is not in the account itself, but the account's first transactions are, and they are one click away.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to read a CPMM pool before you trade it</h2>
+      <p>Start with the quote, not the chart. Paste the mint into a free terminal and find the pool with the most liquidity for the pair you want — a token can have several pools, and the one your trade routes through is the only one that matters. Then read four numbers in this order: depth, fee, LP holder, and the price impact of your own size.</p>
+      <p>Depth is the reserve on the side you are selling into. If you are buying the token with SOL, your trade pushes against the SOL side, and the ratio of your SOL to that reserve is what sets the fill. A pool holding a few thousand dollars cannot absorb a five-figure order without moving the price by tens of percent, and that movement is not slippage in the tolerance sense — it is the price you actually get.</p>
+      <p>Fee is the smaller number and the easier one to read: it is taken on every leg, in and out, so a round trip pays it twice. On a pool with a low fee, the fee is rarely the reason a trade loses money; the depth is.</p>
+      <p class="fine">Free sources: the pool account on Solscan for reserves, LP mint and holder; DexScreener for a second opinion on depth and for the price history of that pool; AutoCat for the same pool with the price-impact ladder already computed for the size you type.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it usually means</th><th>How urgent</th></tr></thead>
+        <tbody>
+          <tr><td>LP supply held by one wallet</td><td>That wallet can withdraw the entire pool</td><td>Highest — check this before depth</td></tr>
+          <tr><td>Depth under a few thousand dollars</td><td>Your own order is the slippage</td><td>High at any size worth trading</td></tr>
+          <tr><td>Pool created minutes ago, one deposit, no trades</td><td>A launch, not yet a market</td><td>High — you are the first real buyer</td></tr>
+          <tr><td>Several pools for one token, one tiny and one deep</td><td>Routing matters; the tiny pool is bait for bad quotes</td><td>Medium — confirm which pool fills you</td></tr>
+          <tr><td>Fee config at the top of the range</td><td>Every round trip loses that much before price moves</td><td>Medium — matters for scalping, little for holding</td></tr>
+          <tr><td>Reserves one-sided after a large sell</td><td>The pool has been drained toward one side</td><td>Medium — price is now hypersensitive</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">A pool is not a verdict. A burned LP and deep reserves remove the two worst outcomes — a withdrawal and a fill you cannot stomach — and leave every ordinary risk in place, starting with the fact that nobody may want the token after you.</p>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check a Raydium CPMM pool in four steps</h2>
+      <p>All four steps use public data and cost nothing. Do them in order: a pool that fails step one does not need the rest.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Find the pool your trade would use.</b> Paste the mint into a free terminal or open the token on DexScreener and look at its pairs. Pick the pool with the most liquidity in the pair you want, then open that pool's address in an explorer so you are reading the account, not a summary of it.</li>
+        <li id="step-2"><b>Read the reserves and the spot price.</b> On the pool account, find the two vault balances. Divide them for the spot price and note the size of the reserve you would trade into. If that reserve is small relative to your order, the price impact is the answer, and no other check changes it.</li>
+        <li id="step-3"><b>Read the LP mint and who holds it.</b> Take the LP mint address from the pool account, open it, and look at its supply and its largest holders. Supply held by a burn address is gone forever; supply in one wallet is a withdrawal waiting for a reason.</li>
+        <li id="step-4"><b>Read the fee and your own price impact.</b> Read the fee config on the pool, then put your actual size into the terminal's price-impact ladder. Compare the result with the slippage tolerance your wallet will use. If the tolerance is tighter than the impact, your transaction will fail rather than fill, and you will pay the network fee to learn that.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Paste a mint and read its pool, depth and fee on one screen</span></div>
+        <div class="tool"><b><a href="/glossary/liquidity-depth.html">Liquidity depth</a></b><span>How much a pool can absorb before the price moves</span></div>
+        <div class="tool"><b><a href="/guides/calculate-amm-slippage-before-selling.html">AMM slippage guide</a></b><span>The constant-product formula with worked numbers</span></div>
+        <div class="tool"><b><a href="/compare/dexscreener-tools-alternative.html">DexScreener vs AutoCat</a></b><span>What each free view of a pool shows and hides</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Raydium CPMM: questions people ask</h2>
+      <div class="qa"><b>Is a Raydium CPMM pool safer than the older Raydium AMM?</b><p>Not inherently. The CPMM design removes one failure mode — an order book hollowing out under the AMM — and adds another kind of exposure: the pool is permissionless, so it can exist for a token with no history, no listing and one depositor. Safety comes from the pool's LP holder and depth, not from which Raydium program owns it.</p></div>
+      <div class="qa"><b>Who can create a Raydium CPMM pool?</b><p>Anyone, with a wallet and the two tokens. There is no application, no review and no minimum beyond the rent and the initial deposit. That is the feature: a launch does not need a market maker or an exchange listing. It also means the existence of a pool proves nothing about the token inside it.</p></div>
+      <div class="qa"><b>Why did my CPMM trade fill at a much worse price than the quote?</b><p>Because the quote was the spot price and your trade was large relative to the reserves. On a constant-product pool the fill price is the average along the curve your order walks, so a large order against a thin reserve pays far more than the ratio you saw on screen. Check the price impact for your size, not the headline price.</p></div>
+      <div class="qa"><b>How do I know if a CPMM pool's liquidity is locked?</b><p>Read the LP mint and its holders. If the supply sits in a burn address, the pool can never be redeemed and the liquidity is permanent. If it sits in a wallet, it is not locked no matter what a website says — and if it sits in a lock contract you have never read, the lock is only as good as that contract and its owner.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 40 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="liquidity-depth.html"><b>Liquidity Depth</b><span>If you only check one thing, check the pool against your size</span></a></li>
+          <li><a href="price-impact.html"><b>Price Impact</b><span>If you only check one thing, check the impact of your size, not the price on the chart</span></a></li>
+          <li><a href="slippage.html"><b>Slippage</b><span>If you only check one thing, check your size against the pool</span></a></li>
+          <li><a href="/glossary/"><b>All 40 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 40 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html" aria-current="page">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

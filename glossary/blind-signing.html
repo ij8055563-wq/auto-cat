@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind Signing on Solana: Signing What You Cannot Read</title>
+<meta name="description" content="What blind signing is on Solana, which instructions drain a wallet, why simulation is not enough, and the four checks before any signature.">
+<meta name="keywords" content="blind signing crypto, blind signing solana, malicious transaction signature, phantom approval scam, solana sign message drain, token delegate approval">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary40a">
+<link rel="canonical" href="https://autocatsol.com/glossary/blind-signing.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Blind Signing on Solana: Signing What You Cannot Read">
+<meta property="og:description" content="What blind signing is on Solana, which instructions drain a wallet, why simulation is not enough, and the four checks before any signature.">
+<meta property="og:url" content="https://autocatsol.com/glossary/blind-signing.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Blind Signing on Solana: Signing What You Cannot Read">
+<meta name="twitter:description" content="What blind signing is on Solana, which instructions drain a wallet, why simulation is not enough, and the four checks before any signature.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/blind-signing.html#term",
+      "name": "Blind Signing",
+      "description": "Blind signing is signing a transaction or off-chain message without understanding the instructions it contains, which on Solana can grant a delegate control of a token account, move tokens, or authorise a login that a phishing site then uses.",
+      "url": "https://autocatsol.com/glossary/blind-signing.html",
+      "termCode": "blind-signing",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/blind-signing.html#webpage",
+      "url": "https://autocatsol.com/glossary/blind-signing.html",
+      "name": "Blind Signing on Solana: Signing What You Cannot Read",
+      "description": "What blind signing is on Solana, which instructions drain a wallet, why simulation is not enough, and the four checks before any signature.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/blind-signing.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/blind-signing.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/blind-signing.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/blind-signing.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Blind Signing",
+          "item": "https://autocatsol.com/glossary/blind-signing.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/blind-signing.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does blind signing mean on a wallet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It means approving a transaction or message without being able to read what it does. Wallets show a summary and sometimes a simulation, but the signature itself authorises whatever instructions are in the transaction — including ones the summary folds away."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a wallet drain happen without an approval?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, through a transfer or a close-account instruction that you signed as part of a transaction you thought was something else. An approval is only the most common mechanism, not the only one. The signature is the single point where all of them are stopped."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is signing a message dangerous on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It can be. Signing text for a login is normal, but a hostile site can reuse that signature to authenticate as you wherever the same scheme is accepted. If a site asks you to sign a message and you cannot see why, decline; a real login usually offers a clear explanation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I revoke a delegate I approved?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use a token approval revoker that builds the instruction for you — the standard one is a revoke instruction on the token account. Check the account afterwards to confirm the delegate field is empty, and if a permanent delegate is attached to the mint itself, note that no revoke can remove it."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/blind-signing.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Blind Signing</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 36 · Wallet safety</p>
+      <h1>Blind signing</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Blind signing is approving a transaction or a message whose effect you cannot read. On Solana a signature is total: one approval can hand over a token account, close it, or set an authority, and no wallet can undo it afterwards. The signature is the only gate, and it is the part nobody reads.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">Blind signing is signing a transaction or off-chain message without understanding the instructions it contains, which on Solana can grant a delegate control of a token account, move tokens, or authorise a login that a phishing site then uses.</p>
+    </section>
+
+    <div class="toc">
+      <a href="address-poisoning.html">Address Poisoning</a>
+      <a href="fake-airdrop.html">Fake Airdrop</a>
+      <a href="permanent-delegate.html">Permanent Delegate</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check what the transaction does to your token accounts</h2>
+      <ul>
+        <li><b>A signature is total.</b> There is no chargeback and no support line. Whatever the instructions say is what happens.</li>
+        <li><b>The dangerous instructions are small.</b> Approve a delegate, set an authority, close an account: each is one instruction and each can cost everything in that account.</li>
+        <li><b>Simulation shows the result, not the intent.</b> A wallet's preview is a good check and a weak one at the same time, because a hostile site can make a harmless-looking result.</li>
+        <li><b>Messages are signatures too.</b> Signing text to "log in" can be the whole attack when the site uses it elsewhere.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What blind signing is, precisely</h2>
+      <p>Every state change on Solana happens because someone signed. A wallet is not a guardian standing between you and the chain; it is a signer that presents what it is about to sign and then signs whatever you approve. Blind signing means approving while that presentation is unread, unreadable or misleading.</p>
+      <p>The most common form is not exotic at all: a site asks you to sign a transaction with six instructions, the wallet shows a summary line, and you press approve because the site said it was a swap. Among those instructions might be one that delegates your token account to an address the site controls.</p>
+      <p>The second form is an off-chain message. Signing arbitrary text is used legitimately for logins, but the same signature can authenticate actions elsewhere if a hostile site obtains it. The wallet warning says the message is not a transaction; what it does not say is that the site may use it as one.</p>
+      <div class="note"><p>There is no free way to see intent. There is a free way to see effect: decode the instructions and simulate. That is what the four steps below do.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The instructions that matter on Solana</h2>
+      <ul>
+        <li><b>Approve.</b> Grants a delegate authority over a token account. A delegate can transfer or burn those tokens without your signature again.</li>
+        <li><b>SetAuthority.</b> Changes the owner or close authority of an account. A new owner needs no further permission from you.</li>
+        <li><b>CloseAccount.</b> Closes a token account and sends the lamports to whoever is named. On a full account it is a drain dressed as housekeeping.</li>
+        <li><b>TransferChecked and Transfer.</b> The plain transfer. On a hostile site it is rarely the only instruction in the transaction.</li>
+        <li><b>Off-chain message signatures.</b> No instructions at all, which is why they are the hardest to judge and the easiest to reuse.</li>
+      </ul>
+      <p>A hostile transaction usually combines a small legitimate-looking action with one of the first three. The swap you wanted happens, and something else happens with it. That is why reading one instruction and stopping is not reading.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why simulation helps and where it stops</h2>
+      <p>Modern Solana wallets simulate a transaction and show balance changes: what leaves your account and what arrives. That is a genuinely strong check, because it turns intent into arithmetic. If a swap preview shows your tokens leaving and nothing arriving, the effect is clear regardless of what the site called it.</p>
+      <p>The limit is that simulation shows the immediate result. An approve instruction changes no balances at the moment of signing; the drain happens later, when the delegate acts. A simulation of an approval looks like nothing at all, which is exactly why approvals are the preferred tool for drainers.</p>
+      <p>The second limit is the account set. A transaction can include accounts you did not expect, and a wallet shows them folded. On a transaction that matters, expand everything.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to avoid blind signing</h2>
+      <p>Before approving anything that touches a token account, read the instructions by name. If you see Approve, SetAuthority or CloseAccount and you did not intend it, reject — even if the site says it needs it for a quote. Quotes do not need approvals; the request for one is the signal.</p>
+      <p>Then read the simulation's balance changes and the full account list. If either surprises you, stop and open the site in a new tab to check its domain. A phishing site imitates a known interface and asks for exactly the approval that interface never needs.</p>
+      <p class="fine">Free sources: the wallet's own simulation preview; an explorer's instruction decoder for any transaction you already sent, which is how you learn what a normal one looks like; AutoCat's read-only token checker for confirming an approval or a delegate never existed on the account you care about.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it usually means</th><th>How urgent</th></tr></thead>
+        <tbody>
+          <tr><td>An approval request while you only wanted a quote</td><td>Nothing legitimate needs it</td><td>Highest — reject</td></tr>
+          <tr><td>A "login" that asks for a transaction, not a message</td><td>Login does not need a transaction</td><td>Highest</td></tr>
+          <tr><td>Simulation shows no balance change on a request to sign</td><td>Often an approval; the drain is later</td><td>High</td></tr>
+          <tr><td>Close or set-authority instruction you did not ask for</td><td>A drain dressed as housekeeping</td><td>High</td></tr>
+          <tr><td>Wallet shows a folded account list</td><td>You cannot see what the transaction touches</td><td>Medium — expand it</td></tr>
+          <tr><td>Site domain differs by a character from the real one</td><td>Phishing clone</td><td>High — close the tab</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Rejecting costs nothing and can be retried. Signing cannot be retried, reversed or appealed, which is the entire asymmetry.</p>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check a signature request in four steps</h2>
+      <p>Four readings before pressing approve, in the order that catches the dangerous instructions.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the instruction names.</b> Expand the transaction in your wallet and read each instruction: transfer, approve, set authority, close account, and which program each belongs to. If a name is unfamiliar, look it up before signing rather than after.</li>
+        <li id="step-2"><b>Check for Approve, SetAuthority, CloseAccount.</b> These three grant or remove control without moving a balance, which is why they are the drainer's tools. If one appears and you did not intend it, reject the transaction. A quote, a swap and a mint do not require them.</li>
+        <li id="step-3"><b>Read the simulation's balance changes.</b> Look at what leaves your wallet and what arrives. If your tokens leave with nothing in return, the transaction is a transfer however it was labelled. If nothing changes, ask why a signature is needed at all.</li>
+        <li id="step-4"><b>Compare the site and the request.</b> Check the domain against the real service, then check that what the site is asking for matches what its real interface asks for. A prompt that appears on a site you reached from a DM or an airdrop link is the classic case.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Confirm an approval or delegate on any token account</span></div>
+        <div class="tool"><b><a href="/glossary/permanent-delegate.html">Permanent delegate</a></b><span>What a delegate can do once approved</span></div>
+        <div class="tool"><b><a href="/glossary/address-poisoning.html">Address poisoning</a></b><span>The attack that needs no signature</span></div>
+        <div class="tool"><b><a href="/glossary/fake-airdrop.html">Fake airdrop</a></b><span>How the hostile site usually arrives</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Blind Signing: questions people ask</h2>
+      <div class="qa"><b>What does blind signing mean on a wallet?</b><p>It means approving a transaction or message without being able to read what it does. Wallets show a summary and sometimes a simulation, but the signature itself authorises whatever instructions are in the transaction — including ones the summary folds away.</p></div>
+      <div class="qa"><b>Can a wallet drain happen without an approval?</b><p>Yes, through a transfer or a close-account instruction that you signed as part of a transaction you thought was something else. An approval is only the most common mechanism, not the only one. The signature is the single point where all of them are stopped.</p></div>
+      <div class="qa"><b>Is signing a message dangerous on Solana?</b><p>It can be. Signing text for a login is normal, but a hostile site can reuse that signature to authenticate as you wherever the same scheme is accepted. If a site asks you to sign a message and you cannot see why, decline; a real login usually offers a clear explanation.</p></div>
+      <div class="qa"><b>How do I revoke a delegate I approved?</b><p>Use a token approval revoker that builds the instruction for you — the standard one is a revoke instruction on the token account. Check the account afterwards to confirm the delegate field is empty, and if a permanent delegate is attached to the mint itself, note that no revoke can remove it.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 40 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="address-poisoning.html"><b>Address Poisoning</b><span>If you only check one thing, check the full address, not its first four characters</span></a></li>
+          <li><a href="fake-airdrop.html"><b>Fake Airdrop</b><span>If you only check one thing, check what the claim site asks you to sign</span></a></li>
+          <li><a href="permanent-delegate.html"><b>Permanent Delegate</b><span>If you only check one thing, understand that this one cannot be turned off</span></a></li>
+          <li><a href="/glossary/"><b>All 40 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 40 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html" aria-current="page">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

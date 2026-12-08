@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token-2022 Transfer Hooks: What Runs on Every Transfer</title>
+<meta name="description" content="What a Token-2022 transfer hook is, how it can block a sale, where its authority sits, and how to read it on the mint before you buy.">
+<meta name="keywords" content="token 2022 transfer hook, transfer hook solana, transfer hook blocked, solana token cant sell, token extension hook check">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary40a">
+<link rel="canonical" href="https://autocatsol.com/glossary/transfer-hook.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Token-2022 Transfer Hooks: What Runs on Every Transfer">
+<meta property="og:description" content="What a Token-2022 transfer hook is, how it can block a sale, where its authority sits, and how to read it on the mint before you buy.">
+<meta property="og:url" content="https://autocatsol.com/glossary/transfer-hook.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Token-2022 Transfer Hooks: What Runs on Every Transfer">
+<meta name="twitter:description" content="What a Token-2022 transfer hook is, how it can block a sale, where its authority sits, and how to read it on the mint before you buy.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/transfer-hook.html#term",
+      "name": "Transfer Hook",
+      "description": "A transfer hook is a Token-2022 mint extension that names a program executed on every transfer of that mint, with an authority that can change the program, letting the issuer add rules that can reject a transfer.",
+      "url": "https://autocatsol.com/glossary/transfer-hook.html",
+      "termCode": "transfer-hook",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/transfer-hook.html#webpage",
+      "url": "https://autocatsol.com/glossary/transfer-hook.html",
+      "name": "Token-2022 Transfer Hooks: What Runs on Every Transfer",
+      "description": "What a Token-2022 transfer hook is, how it can block a sale, where its authority sits, and how to read it on the mint before you buy.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/transfer-hook.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/transfer-hook.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/transfer-hook.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/transfer-hook.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Transfer Hook",
+          "item": "https://autocatsol.com/glossary/transfer-hook.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/transfer-hook.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can a transfer hook stop me from selling?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The hook program runs on every transfer and can reject it. Whether it will depends on the program and on its rules, which is why an open hook authority with an unreadable program is treated as a sell risk rather than a technical detail."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is a transfer hook different from a freeze authority?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A freeze authority freezes an account, which blocks both sending and receiving and is visible as one switch. A transfer hook evaluates each transfer and can allow some and reject others, so it can be selective in ways a freeze cannot. The hook is also upgradeable through its authority, which freeze is not."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do all Token-2022 tokens have transfer hooks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Extensions are chosen per mint. Many Token-2022 mints have nothing more than metadata or a transfer fee, and no hook at all. The only way to know is to read the mint's extension list, which any explorer shows."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a token with a transfer hook a scam?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not necessarily. Hooks are used for legitimate compliance, allowlists and royalty enforcement. The question is whether you can see the rule and whether the authority holding it is a person you would trust with your exit. If you cannot read it, price the risk in rather than assume it away."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/transfer-hook.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Transfer Hook</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 30 · Token control</p>
+      <h1>Transfer hook</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A transfer hook is a Token-2022 extension that runs an external program every time the token moves. It exists for allowlists, royalties and compliance, and it can also refuse your transfer — which makes it the quietest way to build a token that only some people can sell.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">A transfer hook is a Token-2022 mint extension that names a program executed on every transfer of that mint, with an authority that can change the program, letting the issuer add rules that can reject a transfer.</p>
+    </section>
+
+    <div class="toc">
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent Delegate</a>
+      <a href="freeze-authority.html">Freeze Authority</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check whether the mint has a transfer hook at all</h2>
+      <ul>
+        <li><b>It runs on every transfer.</b> Not on mint, not on the pool, on the movement of the token between accounts — including your sell.</li>
+        <li><b>It can reject.</b> The hook program decides whether the transfer proceeds, so a hook that requires an allowlist is a hook that can block you.</li>
+        <li><b>There is an authority.</b> The hook's authority can point the mint at a different program, so the rules can change after you buy.</li>
+        <li><b>Legacy SPL tokens cannot have one.</b> This is a Token-2022 feature, so the first question is which program owns the mint.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a transfer hook is, precisely</h2>
+      <p>Token-2022 lets a mint attach extensions that change how the token behaves. Most are self-contained — a transfer fee, a permanent delegate, a freeze authority — but the transfer hook is different: it names an external program, and the token program calls that program on every transfer to ask whether the transfer may proceed.</p>
+      <p>The extension stores two things on the mint: the hook program's address and an authority. The authority matters more than it first appears. It can update the mint to point at a different program, which means the rules you read today are not necessarily the rules that will apply to your exit.</p>
+      <p>Hooks are not inherently hostile. Allowlists are a legitimate compliance tool, and royalty enforcement is a real use. But the mechanism is a gate: the hook decides, on every transfer, whether the sender may move the token. A hook that returns success for the team's wallets and failure for everyone else is a token that can be bought but not sold.</p>
+      <div class="note"><p>The hook also brings extra accounts into the transaction. Token-2022 resolves those through an extra-account metas list stored under a program-derived address for the mint, which is why hook transactions are larger and cost more CU.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How a hook shows up on chain</h2>
+      <ul>
+        <li><b>The extension list on the mint</b> names TransferHook, with the hook program id and the authority. If it is absent, there is no hook.</li>
+        <li><b>The extra-account metas account</b> at the derived address holds the additional accounts the hook needs. Its presence tells you the hook is wired, not merely declared.</li>
+        <li><b>The hook program itself</b> has its own owner and, often, an upgrade authority. A hook program someone can upgrade can change its rules without touching the mint.</li>
+        <li><b>Transfer transactions</b> from other holders show whether transfers succeed. A token whose recent sells are all failures is the pattern to look for.</li>
+      </ul>
+      <p>AutoCat's terminal reads the extension list and prints the hook program and its upgrade authority next to the mint, so the answer to "can this token block me" comes before the price chart does.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why a hook is worse than a freeze authority</h2>
+      <p>A freeze authority is visible in the same way, but it is a single switch with a well-understood meaning: an account can be frozen and then cannot send or receive. A hook can be conditional. It can allow the first ten sells and reject the eleventh. It can allow sells below a size and reject the exit that matters. It can allow anyone whose wallet appears on a list that the issuer maintains off chain.</p>
+      <p>That conditionality is why a hook is the harder risk to price. With a freeze authority you check one field. With a hook you have to read someone else's program, and even then the program can be upgraded or its list changed. What you are trusting is not a field but a developer and an authority.</p>
+      <p>The practical consequence: if you cannot read the hook program, treat an open hook authority as a sell risk. Not a certainty — many tokens with hooks trade normally — but a risk that belongs next to the price you are paying.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to check a mint for a transfer hook</h2>
+      <p>Open the mint on an explorer and look at the token program first. If it is the legacy SPL token program, stop: there are no extensions and no hook. If it is Token-2022, read the extensions list and look for TransferHook.</p>
+      <p>If the extension is there, note the hook program and its authority, then open the program. Is it upgradeable, and who holds the upgrade authority? Read what the program does on a transfer, and check whether its allowlist is on chain or off. Then read recent transfers of the same mint: successful sells by wallets that are not obviously the team are the only evidence that the gate opens.</p>
+      <p class="fine">Free sources: Solscan's token-2022 extension view for the mint; the program account for upgrade authority; the token's transfer history for recent successes and failures; AutoCat for the extension list with the hook and authority named in one screen.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it usually means</th><th>How urgent</th></tr></thead>
+        <tbody>
+          <tr><td>TransferHook on the mint with an open authority</td><td>The rules can change after you buy</td><td>Highest</td></tr>
+          <tr><td>Hook program is upgradeable by a single wallet</td><td>The gate can be rewritten at will</td><td>High</td></tr>
+          <tr><td>Recent transfers by non-team wallets fail</td><td>The gate is already closed to outsiders</td><td>High</td></tr>
+          <tr><td>Hook wired to an allowlist maintained off chain</td><td>You cannot see whether you are on it</td><td>High</td></tr>
+          <tr><td>Hook on a token promoted as a normal memecoin</td><td>The risk was not disclosed</td><td>Medium — read before buying</td></tr>
+          <tr><td>Hook and a transfer fee together</td><td>Two costs on every move, one of them optional</td><td>Medium</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">A hook does not make a token a scam and a hook-free token is not safe. It is one permission among several, and it is the one most often left out of a token's marketing.</p>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check a mint for a transfer hook in four steps</h2>
+      <p>Mint, extension, program, behaviour — in that order, all free.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Identify the token program.</b> Open the mint account and read its owner. The legacy SPL token program has no extensions, so there is nothing further to check. Token-2022 is where a hook can exist.</li>
+        <li id="step-2"><b>Read the extension list.</b> On the mint's Token-2022 view, list every extension. Note TransferHook specifically: its program id and its authority. Also note a transfer fee, a permanent delegate or a freeze authority while you are there, because they combine.</li>
+        <li id="step-3"><b>Open the hook program.</b> Read the program account's owner and upgrade authority, then the program's instructions if any explorer exposes them. An upgradeable program with one authority means the rules are a promise, not a constraint.</li>
+        <li id="step-4"><b>Read recent transfers.</b> Look at the token's recent transfer transactions from wallets that are not the deployer. Successful sells by ordinary holders are the only public evidence that the hook lets people out; a run of failures is the opposite evidence and much louder.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Extension list, hook authority and flags in one screen</span></div>
+        <div class="tool"><b><a href="/glossary/token-2022.html">Token-2022</a></b><span>The program that makes extensions possible</span></div>
+        <div class="tool"><b><a href="/glossary/freeze-authority.html">Freeze authority</a></b><span>The simpler sell-block next door to this one</span></div>
+        <div class="tool"><b><a href="/guides/token-2022-freeze-authority-risks.html">Token-2022 risks guide</a></b><span>The long version with a worked example</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Transfer Hook: questions people ask</h2>
+      <div class="qa"><b>Can a transfer hook stop me from selling?</b><p>Yes. The hook program runs on every transfer and can reject it. Whether it will depends on the program and on its rules, which is why an open hook authority with an unreadable program is treated as a sell risk rather than a technical detail.</p></div>
+      <div class="qa"><b>How is a transfer hook different from a freeze authority?</b><p>A freeze authority freezes an account, which blocks both sending and receiving and is visible as one switch. A transfer hook evaluates each transfer and can allow some and reject others, so it can be selective in ways a freeze cannot. The hook is also upgradeable through its authority, which freeze is not.</p></div>
+      <div class="qa"><b>Do all Token-2022 tokens have transfer hooks?</b><p>No. Extensions are chosen per mint. Many Token-2022 mints have nothing more than metadata or a transfer fee, and no hook at all. The only way to know is to read the mint's extension list, which any explorer shows.</p></div>
+      <div class="qa"><b>Is a token with a transfer hook a scam?</b><p>Not necessarily. Hooks are used for legitimate compliance, allowlists and royalty enforcement. The question is whether you can see the rule and whether the authority holding it is a person you would trust with your exit. If you cannot read it, price the risk in rather than assume it away.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 40 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="token-2022.html"><b>Token-2022</b><span>If you only check one thing, check the mint's program</span></a></li>
+          <li><a href="permanent-delegate.html"><b>Permanent Delegate</b><span>If you only check one thing, understand that this one cannot be turned off</span></a></li>
+          <li><a href="freeze-authority.html"><b>Freeze Authority</b><span>If you only check one thing, check that nobody can freeze you</span></a></li>
+          <li><a href="/glossary/"><b>All 40 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 40 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html" aria-current="page">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

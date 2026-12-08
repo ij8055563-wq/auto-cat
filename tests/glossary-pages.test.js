@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /glossary/ cluster (20 terms + hub) and the scan share row.
+   Tests for the /glossary/ cluster (40 terms + hub) and the scan share row.
 
    What the brief asks for:
-     1. /glossary/ hub + 20 term pages, each with a practical explanation,
+     1. /glossary/ hub + 40 term pages, each with a practical explanation,
         an on-chain check, AutoCat tool/guide/scan links, the four referral
         desks and the 176-tool terminal CTA, and DefinedTerm/DefinedTermSet
         structured data.
@@ -43,7 +43,8 @@ var REF = [
 ];
 
 /* ---------- the data ---------- */
-ok("the glossary data has exactly 20 terms", TERMS.length === 20, TERMS.length);
+ok("the glossary data has exactly 40 terms", TERMS.length === 40, TERMS.length);
+ok("the twenty new terms are all present", ["raydium-cpmm","meteora-dlmm","orca-whirlpool","pumpfun-king-of-the-hill","cto-community-takeover","insider-wallet","fresh-wallet","compute-units","jito-bundle","transfer-hook","metadata-update-authority","token-account-rent","price-impact","fdv-dilution","address-poisoning","blind-signing","fake-airdrop","associated-token-account","wash-trading","limit-order-vs-market"].every(function (s) { return TERMS.some(function (t) { return t.slug === s; }); }));
 ok("every slug is unique", new Set(TERMS.map(function (t) { return t.slug; })).size === TERMS.length);
 ok("every term is unique", new Set(TERMS.map(function (t) { return t.term; })).size === TERMS.length);
 ok("every term has a one-sentence definition", TERMS.every(function (t) { return t.definition.length >= 80; }));
@@ -153,7 +154,7 @@ TERMS.forEach(function (p) {
   ok(p.slug + " renders the check as a four-step list",
     count(html, '<li id="step-') === 4, count(html, '<li id="step-'));
   ok(p.slug + " shows the definition card", html.indexOf('class="gl-def"') !== -1);
-  ok(p.slug + " links the other 19 terms",
+  ok(p.slug + " links the other 39 terms",
     TERMS.filter(function (x) { return x.slug !== p.slug; })
       .every(function (x) { return html.indexOf('href="' + x.slug + '.html"') !== -1; }));
   ok(p.slug + " links its three related terms in the hero row",
@@ -169,15 +170,15 @@ var hubPath = path.join(G, "index.html");
 ok("glossary/index.html exists", fs.existsSync(hubPath));
 var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /glossary/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/glossary/">') !== -1);
-ok("hub lists all 20 terms", TERMS.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
+ok("hub lists all 40 terms", TERMS.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
 ok("hub JSON-LD has a DefinedTermSet", hub.indexOf('"DefinedTermSet"') !== -1);
-ok("hub JSON-LD has an ItemList of 20", hub.indexOf('"numberOfItems": 20') !== -1);
+ok("hub JSON-LD has an ItemList of 40", hub.indexOf('"numberOfItems": 40') !== -1);
 ok("hub JSON-LD is one parseable graph", (function () {
   try {
     var g = JSON.parse(attr(hub, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/))["@graph"];
     var set = g.filter(function (n) { return n["@type"] === "DefinedTermSet"; })[0];
-    return !!set && set.hasDefinedTerm.length === 20 && set.hasDefinedTerm.every(function (d) { return d.url && d.name; });
+    return !!set && set.hasDefinedTerm.length === 40 && set.hasDefinedTerm.every(function (d) { return d.url && d.name; });
   } catch (e) { return false; }
 })());
 ok("hub has the 176-tool button", hub.indexOf('href="https://autocatsol.com/"') !== -1);
@@ -210,7 +211,7 @@ ok("guides.html links the glossary hub", lib.indexOf('href="glossary/"') !== -1)
 ok("guides.html links six glossary terms", count(lib, 'href="glossary/') >= 6, count(lib, 'href="glossary/'));
 var guidesHub = fs.readFileSync(path.join(ROOT, "guides", "index.html"), "utf8");
 ok("the guides hub links the glossary hub", guidesHub.indexOf('href="/glossary/"') !== -1);
-ok("the guides hub links all 20 terms",
+ok("the guides hub links all 40 terms",
   TERMS.every(function (p) { return guidesHub.indexOf('href="/glossary/' + p.slug + '.html"') !== -1; }));
 ok("the guides pages carry a Glossary nav link",
   fs.readFileSync(path.join(ROOT, "guides", "how-to-spot-solana-bundler.html"), "utf8")
@@ -298,4 +299,4 @@ if (failures) {
   console.error("\n" + failures + " glossary/share check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll glossary and share checks passed (20 terms + hub, 71 scan share rows, sitemap, ai.html clean).");
+console.log("\nAll glossary and share checks passed (40 terms + hub, 71 scan share rows, sitemap, ai.html clean).");

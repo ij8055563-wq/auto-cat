@@ -2025,4 +2025,10 @@ const TERMS = [
 
 ];
 
-module.exports = { TERMS, TODAY, LAST_CHECKED };
+/* Batch 2 — terms 21 to 40 (AMM mechanics, wallet forensics and safety,
+   supply and execution cost). It lives in its own file so these first
+   twenty pages stay readable; everything downstream — the builder, the
+   guides hub, the scan sitemap and the tests — reads the merged list. */
+const { TERMS2 } = require("./glossary-pages.batch2.js");
+
+module.exports = { TERMS: TERMS.concat(TERMS2), TODAY, LAST_CHECKED };

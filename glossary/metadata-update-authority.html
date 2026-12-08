@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metadata Update Authority: The Right to Rename a Token</title>
+<meta name="description" content="What the metadata update authority can change on a Solana token, how a bait-and-switch works, and how to read isMutable for free.">
+<meta name="keywords" content="metadata update authority, solana token metadata mutable, metaplex update authority, token name changed scam, isMutable solana token">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary40a">
+<link rel="canonical" href="https://autocatsol.com/glossary/metadata-update-authority.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Metadata Update Authority: The Right to Rename a Token">
+<meta property="og:description" content="What the metadata update authority can change on a Solana token, how a bait-and-switch works, and how to read isMutable for free.">
+<meta property="og:url" content="https://autocatsol.com/glossary/metadata-update-authority.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Metadata Update Authority: The Right to Rename a Token">
+<meta name="twitter:description" content="What the metadata update authority can change on a Solana token, how a bait-and-switch works, and how to read isMutable for free.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/metadata-update-authority.html#term",
+      "name": "Metadata Update Authority",
+      "description": "The metadata update authority is the address allowed to modify a Solana token's on-chain metadata — name, symbol, image URI, socials, creators — and to set the metadata immutable, so an open authority can rebrand a token after purchase.",
+      "url": "https://autocatsol.com/glossary/metadata-update-authority.html",
+      "termCode": "metadata-update-authority",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/metadata-update-authority.html#webpage",
+      "url": "https://autocatsol.com/glossary/metadata-update-authority.html",
+      "name": "Metadata Update Authority: The Right to Rename a Token",
+      "description": "What the metadata update authority can change on a Solana token, how a bait-and-switch works, and how to read isMutable for free.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/metadata-update-authority.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/metadata-update-authority.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/metadata-update-authority.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/metadata-update-authority.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Metadata Update Authority",
+          "item": "https://autocatsol.com/glossary/metadata-update-authority.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/metadata-update-authority.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What can the metadata update authority change?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The name, the symbol, the URI that points at the logo and description, the attached social links, and the creator list, depending on the metadata program. It can also set the metadata immutable, which permanently ends its own power over that account."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can a token's name change after I buy it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the name is not part of the mint. It lives in a metadata account with an update authority and a mutable flag. If the authority is open, its holder can write a new name and image, and every wallet and chart will show the new one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does immutable metadata mean the token is safe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It means the metadata account cannot be renamed. The URI it points to can still resolve to different content if the host allows edits, the mint's authorities can still be open, and the pool can still be withdrawn. Immutability fixes one field."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the same ticker appear on several mints?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because tickers are not unique. Anyone can create a mint with any symbol and copy a logo URI. That is why the mint address — not the name, not the ticker, not the logo — is the identifier to check and to share."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/metadata-update-authority.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Metadata Update Authority</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 31 · Token control</p>
+      <h1>Metadata update authority</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The metadata update authority can change a token's name, symbol, logo and links after you buy it. It is the one permission that lets everything you verified about a token's identity be replaced with something else, and it is readable in a single field.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">The metadata update authority is the address allowed to modify a Solana token's on-chain metadata — name, symbol, image URI, socials, creators — and to set the metadata immutable, so an open authority can rebrand a token after purchase.</p>
+    </section>
+
+    <div class="toc">
+      <a href="token-2022.html">Token-2022</a>
+      <a href="rug-pull.html">Rug Pull</a>
+      <a href="fake-airdrop.html">Fake Airdrop</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check whether the metadata is mutable at all</h2>
+      <ul>
+        <li><b>Two fields decide it:</b> the update authority and the isMutable flag. Immutable metadata cannot be renamed by anyone, including the team.</li>
+        <li><b>A rename is a bait-and-switch.</b> You checked the token's name, logo and links; those can all be replaced with a different project's.</li>
+        <li><b>The authority can be transferred.</b> An update authority can hand the right to another wallet, so a revoked-looking setup can come back.</li>
+        <li><b>Token-2022 has its own metadata.</b> Newer mints can carry metadata in a mint extension with its own update authority — check both.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the metadata update authority is, precisely</h2>
+      <p>A Solana token mint holds supply and decimals. It does not hold a name. What you see in a wallet — the token's name, its ticker, its logo, the website and social links — lives in a separate metadata account, historically one created under the Metaplex token metadata program.</p>
+      <p>That account names an update authority and a mutable flag. With an open authority and mutable metadata, the holder of that address can rewrite the name, the symbol, the URI that points at the image and any of the attachment links. Then they can set the metadata immutable, or not.</p>
+      <p>Two consequences follow. The first is identity: everything you think you verified by looking at a token's name is a field someone can edit. The second is credit: a project can rename a dead token into the name of a live one, or into a name that looks like a legitimate project, and catch buyers who search by ticker.</p>
+      <div class="note"><p>Token-2022 mints can carry metadata in the mint's own metadata extension instead. That has a separate update authority field inside the mint. If you check only the Metaplex account you will miss it, and if you check only the mint you will miss the other.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How the bait-and-switch works</h2>
+      <p>The setup is cheap: launch a token with harmless metadata, build a small chart, then change the name and image to something people are already searching for. The old holders now own a token whose identity changed under them, and new buyers arrive believing they found the real thing.</p>
+      <p>A variant targets the token's own community: the metadata is changed to a new name and a new Telegram link, and the community is told the project rebranded. The supply, the pool and the holders are unchanged. Whoever holds the update authority has just performed a CTO without changing a single wallet.</p>
+      <p>The third variant is the retirement. A token becomes immutable and popular, and later the same operator launches a new mint with the old name and copies the logo URI. Checking the mint address, not the name, is the only defence — and it is the reason every check page here starts from the mint.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the field does not tell you</h2>
+      <p>An immutable metadata account does not make the token honest. The image URI can point to content that changes at the source, so an immutable token can still show a different picture tomorrow if the URI is hosted somewhere editable. The on-chain field fixes the string, not the file it names.</p>
+      <p>An open authority does not mean a rename is coming. Most live projects keep metadata mutable for a while to fix typos and links, and many never touch it. The permission is a risk, not a verdict — but it is a permission that changes what the name means.</p>
+      <p>Nor does the authority tell you who holds it. If the update authority is a wallet with no history, its identity is unknown; if it is a multisig, the risk is shared. Read the address, not the badge on a website.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to check metadata authority for free</h2>
+      <p>Open the mint on an explorer and find its metadata account. Read three fields: the update authority, whether the metadata is mutable, and the URI. Then open the URI and see what it points at — an immutable token pointing at a decentralised store is a different object from one pointing at a web host anyone can edit.</p>
+      <p>Check the authority's other tokens too. A wallet that is the update authority for a dozen mints launched in a week is an operator, not a project. That pattern is visible in its token accounts and is often more informative than the metadata of any single token.</p>
+      <p class="fine">Free sources: Solscan's token metadata view for the metaplex account; the metadata URI for the image and socials; the update authority's token list for the operator pattern; AutoCat for the metadata fields and the mint's Token-2022 extensions side by side.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it usually means</th><th>How urgent</th></tr></thead>
+        <tbody>
+          <tr><td>Metadata mutable, update authority is a fresh wallet</td><td>Identity can change and its holder is unknown</td><td>High</td></tr>
+          <tr><td>Name or symbol recently changed</td><td>A rebrand or a bait-and-switch; the two look alike</td><td>High — check the mint address</td></tr>
+          <tr><td>Metadata URI on an editable host</td><td>The image can change even after immutability</td><td>Medium</td></tr>
+          <tr><td>One wallet is update authority for many mints</td><td>An operator running a series of launches</td><td>Medium</td></tr>
+          <tr><td>Metadata says immutable but a Token-2022 extension has its own authority</td><td>Two metadata paths, one unchecked</td><td>Medium — read both</td></tr>
+          <tr><td>Name matches a well-known token, mint does not</td><td>A copy aimed at search traffic</td><td>Highest — the mint is the token</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Metadata is the label, not the product. Every check on this site starts from the mint address for exactly this reason.</p>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check a token's metadata authority in four steps</h2>
+      <p>Four fields, all free, in the order that catches a rename before it catches you.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Start from the mint, never the name.</b> Copy the mint address from a source you trust and open it directly. Names and tickers are metadata; the mint address is the only identifier that cannot be changed by an update authority.</li>
+        <li id="step-2"><b>Read the metadata account.</b> On an explorer, open the token's metadata: note the update authority, the isMutable flag and the URI. If isMutable is false, nobody can rename this account; if it is open, note who holds the authority.</li>
+        <li id="step-3"><b>Check for a second metadata path.</b> If the mint is Token-2022, open its extension list and look for a metadata extension with its own update authority. A mint can have both paths, and the unchecked one is the one that will be used.</li>
+        <li id="step-4"><b>Read the authority's footprint.</b> Open the update authority's wallet and list the mints it controls. Many mints launched close together by one wallet means an operator; a multisig with named signers is a different risk. Neither is a guarantee, but the pattern is checkable.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Mint, metadata fields and extensions on one screen</span></div>
+        <div class="tool"><b><a href="/glossary/token-2022.html">Token-2022</a></b><span>Where the second metadata authority lives</span></div>
+        <div class="tool"><b><a href="/glossary/fake-airdrop.html">Fake airdrop</a></b><span>The other identity trick buyers fall for</span></div>
+        <div class="tool"><b><a href="/glossary/rug-pull.html">Rug pull</a></b><span>The mechanics a rename is usually hiding</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Metadata Update Authority: questions people ask</h2>
+      <div class="qa"><b>What can the metadata update authority change?</b><p>The name, the symbol, the URI that points at the logo and description, the attached social links, and the creator list, depending on the metadata program. It can also set the metadata immutable, which permanently ends its own power over that account.</p></div>
+      <div class="qa"><b>How can a token's name change after I buy it?</b><p>Because the name is not part of the mint. It lives in a metadata account with an update authority and a mutable flag. If the authority is open, its holder can write a new name and image, and every wallet and chart will show the new one.</p></div>
+      <div class="qa"><b>Does immutable metadata mean the token is safe?</b><p>No. It means the metadata account cannot be renamed. The URI it points to can still resolve to different content if the host allows edits, the mint's authorities can still be open, and the pool can still be withdrawn. Immutability fixes one field.</p></div>
+      <div class="qa"><b>Why does the same ticker appear on several mints?</b><p>Because tickers are not unique. Anyone can create a mint with any symbol and copy a logo URI. That is why the mint address — not the name, not the ticker, not the logo — is the identifier to check and to share.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 40 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="token-2022.html"><b>Token-2022</b><span>If you only check one thing, check the mint's program</span></a></li>
+          <li><a href="rug-pull.html"><b>Rug Pull</b><span>If you only check one thing, check who can remove the pool</span></a></li>
+          <li><a href="fake-airdrop.html"><b>Fake Airdrop</b><span>If you only check one thing, check what the claim site asks you to sign</span></a></li>
+          <li><a href="/glossary/"><b>All 40 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 40 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html" aria-current="page">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

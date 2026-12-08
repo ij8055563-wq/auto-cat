@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wash Trading on Solana: How Fake Volume Is Manufactured</title>
+<meta name="description" content="How wash trading works on Solana DEX pools, the on-chain traces that expose it, and what fake volume does to a price you might trade.">
+<meta name="keywords" content="wash trading solana, fake volume dex, how to spot wash trading, solana volume manipulation, dexscreener volume fake, unique traders check">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary40a">
+<link rel="canonical" href="https://autocatsol.com/glossary/wash-trading.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Wash Trading on Solana: How Fake Volume Is Manufactured">
+<meta property="og:description" content="How wash trading works on Solana DEX pools, the on-chain traces that expose it, and what fake volume does to a price you might trade.">
+<meta property="og:url" content="https://autocatsol.com/glossary/wash-trading.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Wash Trading on Solana: How Fake Volume Is Manufactured">
+<meta name="twitter:description" content="How wash trading works on Solana DEX pools, the on-chain traces that expose it, and what fake volume does to a price you might trade.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/wash-trading.html#term",
+      "name": "Wash Trading",
+      "description": "Wash trading is trading in which the buyer and the seller are the same party, used on Solana DEX pools to inflate volume, trade count and the appearance of demand without any change in who owns the supply.",
+      "url": "https://autocatsol.com/glossary/wash-trading.html",
+      "termCode": "wash-trading",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/wash-trading.html#webpage",
+      "url": "https://autocatsol.com/glossary/wash-trading.html",
+      "name": "Wash Trading on Solana: How Fake Volume Is Manufactured",
+      "description": "How wash trading works on Solana DEX pools, the on-chain traces that expose it, and what fake volume does to a price you might trade.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/wash-trading.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/wash-trading.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/wash-trading.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/wash-trading.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Wash Trading",
+          "item": "https://autocatsol.com/glossary/wash-trading.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/wash-trading.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is wash trading illegal on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Manipulating a market is regulated in most jurisdictions when a financial instrument is involved, but memecoin pools sit in a grey area and enforcement against anonymous wallets is rare. For a trader the practical point is not legality but that the volume figure you are reading may describe nobody's demand."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does wash trading move the price?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not much on its own, because the trades cancel. It moves the ranking, and the ranking moves buyers. The damage is done when real buyers arrive believing the volume and become the liquidity that the operator sells into."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much does it cost to fake volume?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The pool fee on both legs of every round trip, plus network and priority fees per transaction. On a pool with a 1% fee, a hundred thousand dollars of wash volume costs about a thousand dollars in pool fees alone before network costs. That cost is why the technique appears on new launches with a budget, not everywhere."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a volume screen avoid wash trading?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only partly. Filters based on volume or trade count can be gamed by definition. Filters based on unique traders, holder growth and pool depth are harder to fake because they cost more to manufacture and leave a funding trace. Read those alongside volume, never volume alone."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/wash-trading.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Wash Trading</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 39 · Market forensics</p>
+      <h1>Wash trading</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Wash trading is buying and selling to yourself to create the appearance of a market. On Solana it costs real fees on every round trip, which is exactly why the trace is readable: false volume has to be paid for, and the wallets paying for it leave a pattern.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">Wash trading is trading in which the buyer and the seller are the same party, used on Solana DEX pools to inflate volume, trade count and the appearance of demand without any change in who owns the supply.</p>
+    </section>
+
+    <div class="toc">
+      <a href="liquidity-depth.html">Liquidity Depth</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="sybil-cluster.html">Sybil Cluster</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, count the unique wallets behind the volume</h2>
+      <ul>
+        <li><b>Volume is not demand.</b> Two wallets can trade the same tokens back and forth all day and every screen will report a busy market.</li>
+        <li><b>It costs money to fake.</b> Every round trip pays the pool fee and network fees, so sustained wash volume has a budget and a shape.</li>
+        <li><b>The wallets are traceable.</b> Self-trades come from a cluster funded together, and the funding is public.</li>
+        <li><b>What it does to you is narrower than it looks:</b> it changes your reason to buy, not the pool's depth or the token's supply.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What wash trading is, precisely</h2>
+      <p>A trade has two sides. In a wash trade, one party controls both: wallet A sells to wallet B, then wallet B sells back, and the pool records two trades and a volume figure while ownership barely moves. Repeat across a handful of wallets and a chart looks alive.</p>
+      <p>The purpose is attention. Volume and trade counts feed rankings on aggregators and screeners, and those rankings feed buyers. A token that appears to be trading heavily gets looked at; a token with honest thin volume does not. Wash trading buys that glance.</p>
+      <p>It also costs. Each round trip pays the pool fee on both legs plus network fees, and on a pool with a meaningful fee that adds up fast. That cost is the vulnerability of the technique: fake volume requires a budget, and a budget concentrated in a few wallets is visible.</p>
+      <div class="note"><p>Wash trading does not change the supply, the authorities or the liquidity. It changes the story the numbers tell about demand, and the story is what a buyer acts on.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How wash trading looks on chain</h2>
+      <ul>
+        <li><b>Repeated round trips between the same wallets.</b> Wallet A buys, wallet B sells, then the reverse — often within the same slot or a few seconds.</li>
+        <li><b>Volume far above unique traders.</b> A pool with thousands of trades and a dozen distinct wallets is not a busy market, it is a loop.</li>
+        <li><b>Identical sizes.</b> Round amounts that return to the starting balance are a script restoring its inventory.</li>
+        <li><b>Shared funding.</b> The wallets on both sides of the loop were funded from one source, often in one batch, often shortly before the volume began.</li>
+        <li><b>A fee bill with no holder growth.</b> The token pays fees and network costs every day while its holder count and depth stay flat.</li>
+      </ul>
+      <p>AutoCat's wallet-cluster view groups pool traders by shared funding and prints how much of the volume a single cluster accounts for. That percentage is the honest version of the volume number.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why the ranking effect matters more than the price effect</h2>
+      <p>Wash trading does not directly move the price far, because the trades cancel. Its effect is on the ranking and on the reader. A token that appears in a volume-sorted list gets buyers who never would have found it, and those buyers are the actual liquidity the operator wanted.</p>
+      <p>That is why the check belongs before the chart: if the volume is a loop, the buyers arriving from the ranking are the exit. The operator's cost per day is a marketing expense, and the return comes from a small number of real buyers who take the bait.</p>
+      <p>There is a second-order effect on honest measurement. Volume-based filters are how many traders screen out illiquid tokens. Once volume can be bought, that filter selects for tokens whose operators can afford to buy volume — which is a different set from the ones with real interest.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to check a pool for wash trading</h2>
+      <p>Take the pool's trade list and count distinct wallets over the last few hours, then compare that with the volume. Then look for pairs: two wallets trading back and forth, each returning to roughly the same balance. A handful of such pairs accounting for most of the volume is the finding.</p>
+      <p>Follow the wallets to their funding. If the traders on both sides of the loop were funded from one address, or from one batch transaction, the loop is operated by one party and the volume is theirs. That is the same funding trace used for launch bundles, applied to a pool instead of a curve.</p>
+      <p class="fine">Free sources: DexScreener's trade list for sizes and timing; Solscan for each wallet's funding and balance history; AutoCat for the cluster view of a pool's traders with the volume share per cluster computed from public trades.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it usually means</th><th>How urgent</th></tr></thead>
+        <tbody>
+          <tr><td>High volume, a dozen distinct wallets</td><td>A loop, not a market</td><td>Highest</td></tr>
+          <tr><td>Same two wallets on both sides of most trades</td><td>Self-trading with two accounts</td><td>Highest</td></tr>
+          <tr><td>Round-trip sizes that restore the starting balance</td><td>A script managing inventory</td><td>High</td></tr>
+          <tr><td>Traders funded in one batch</td><td>One operator running the volume</td><td>High</td></tr>
+          <tr><td>Volume rising while holders and depth stay flat</td><td>Attention bought, nothing built</td><td>High</td></tr>
+          <tr><td>Most volume inside a few seconds each day</td><td>A scheduled round of trades, not organic flow</td><td>Medium</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Fake volume is a claim about demand, and it is the one claim a buyer most wants to believe. Read the wallets, not the number.</p>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check a pool for wash trading in four steps</h2>
+      <p>Four readings that turn a volume number into a count of people.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Count distinct wallets behind the volume.</b> Open the pool's trade list over a recent window and count unique wallets against the number of trades. A high trade count with very few wallets is the signature of a loop rather than a market.</li>
+        <li id="step-2"><b>Look for pairs trading back and forth.</b> Sort the trades by wallet and look for two addresses alternating buy and sell with similar sizes. A pair that returns to its starting balances repeatedly is one party moving tokens between its own accounts.</li>
+        <li id="step-3"><b>Trace the funding of those wallets.</b> Open each of the busiest wallets and find its first SOL transfer. Shared funders, or one batch transaction, establish that both sides of the loop belong to the same operator.</li>
+        <li id="step-4"><b>Compare volume with holders and depth.</b> Check whether holder count and pool depth grew alongside the volume. A token whose volume rose while both stayed flat bought attention, not a market — and the buyers it attracts are the exit.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Pool traders clustered by funding, volume share summed</span></div>
+        <div class="tool"><b><a href="/glossary/sybil-cluster.html">Sybil cluster</a></b><span>The wallet pattern behind manufactured activity</span></div>
+        <div class="tool"><b><a href="/glossary/liquidity-depth.html">Liquidity depth</a></b><span>The number wash trading does not change</span></div>
+        <div class="tool"><b><a href="/guides/check-solana-wallet-sybil-cluster.html">Cluster check guide</a></b><span>How to trace one operator across many wallets</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Wash Trading: questions people ask</h2>
+      <div class="qa"><b>Is wash trading illegal on Solana?</b><p>Manipulating a market is regulated in most jurisdictions when a financial instrument is involved, but memecoin pools sit in a grey area and enforcement against anonymous wallets is rare. For a trader the practical point is not legality but that the volume figure you are reading may describe nobody's demand.</p></div>
+      <div class="qa"><b>Does wash trading move the price?</b><p>Not much on its own, because the trades cancel. It moves the ranking, and the ranking moves buyers. The damage is done when real buyers arrive believing the volume and become the liquidity that the operator sells into.</p></div>
+      <div class="qa"><b>How much does it cost to fake volume?</b><p>The pool fee on both legs of every round trip, plus network and priority fees per transaction. On a pool with a 1% fee, a hundred thousand dollars of wash volume costs about a thousand dollars in pool fees alone before network costs. That cost is why the technique appears on new launches with a budget, not everywhere.</p></div>
+      <div class="qa"><b>Can a volume screen avoid wash trading?</b><p>Only partly. Filters based on volume or trade count can be gamed by definition. Filters based on unique traders, holder growth and pool depth are harder to fake because they cost more to manufacture and leave a funding trace. Read those alongside volume, never volume alone.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 40 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="liquidity-depth.html"><b>Liquidity Depth</b><span>If you only check one thing, check the pool against your size</span></a></li>
+          <li><a href="bundler.html"><b>Bundler</b><span>If you only check one thing, check who paid each wallet's first fee</span></a></li>
+          <li><a href="sybil-cluster.html"><b>Sybil Cluster</b><span>If you only check one thing, follow the first SOL each wallet received</span></a></li>
+          <li><a href="/glossary/"><b>All 40 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 40 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html" aria-current="page">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

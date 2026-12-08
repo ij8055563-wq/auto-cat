@@ -597,7 +597,7 @@ ${cards}
       <p>Every method above leans on a term that is easier to misuse than to look up: a bundle, a revoked authority, a burned LP, a tolerance. The <a href="/glossary/">Solana glossary</a> gives each one its own page — what it means, how to check it on chain for free, and what the check cannot prove.</p>
       <div class="toc">
 ${TERMS.map(t => `        <a href="/glossary/${t.slug}.html">${esc(t.short)}</a>`).join("\n")}
-        <a href="/glossary/">All 20 terms</a>
+        <a href="/glossary/">All ${TERMS.length} terms</a>
       </div>
     </section>
 

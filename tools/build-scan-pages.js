@@ -35,6 +35,7 @@ const COMPARE = require("./compare-pages.data.js");
 const GUIDES_DATA = require("./guides-pages.data.js");
 const GLOSSARY_DATA = require("./glossary-pages.data.js");
 const ERRORS_DATA = require("./errors-pages.data.js");
+const BADGE_TODAY = "2026-12-08";
 const INTL_DATA = require("./guides-intl.data.js");
 
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
@@ -653,6 +654,9 @@ function sitemap() {
      URLs here too, so a scan rebuild never drops /errors/. */
   rows.push(["https://autocatsol.com/errors/", ERRORS_DATA.TODAY, "monthly", "0.9"]);
   ERRORS_DATA.ERRORS.forEach(g => rows.push(["https://autocatsol.com/errors/" + g.slug + ".html", ERRORS_DATA.TODAY, "monthly", "0.7"]));
+  /* the /badge/ generator is written by tools/build-badge-page.js; keep its
+     URL here too, so a scan rebuild never drops it. */
+  rows.push(["https://autocatsol.com/badge/", BADGE_TODAY, "monthly", "0.6"]);
   rows.push(["https://autocatsol.com/whitepaper.html", "2026-12-05", "weekly", "0.7"]);
   rows.push(["https://autocatsol.com/privacy.html", "2026-12-06", "yearly", "0.4"]);
   rows.push(["https://autocatsol.com/terms.html", "2026-12-06", "yearly", "0.4"]);

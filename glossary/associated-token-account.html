@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Associated Token Accounts: Where Your Solana Tokens Live</title>
+<meta name="description" content="What an associated token account is, how its address is derived, why every mint needs one, and what to check when a balance looks wrong.">
+<meta name="keywords" content="associated token account, ata solana, where are solana tokens stored, token account vs wallet, create ata rent, solana ata derivation">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary40a">
+<link rel="canonical" href="https://autocatsol.com/glossary/associated-token-account.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Associated Token Accounts: Where Your Solana Tokens Live">
+<meta property="og:description" content="What an associated token account is, how its address is derived, why every mint needs one, and what to check when a balance looks wrong.">
+<meta property="og:url" content="https://autocatsol.com/glossary/associated-token-account.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Associated Token Accounts: Where Your Solana Tokens Live">
+<meta name="twitter:description" content="What an associated token account is, how its address is derived, why every mint needs one, and what to check when a balance looks wrong.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/associated-token-account.html#term",
+      "name": "Associated Token Account",
+      "description": "An associated token account (ATA) is the standard token account for a given wallet and mint, derived deterministically from the owner, the token program and the mint, so every token a wallet holds lives in its own account at a predictable address.",
+      "url": "https://autocatsol.com/glossary/associated-token-account.html",
+      "termCode": "associated-token-account",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/associated-token-account.html#webpage",
+      "url": "https://autocatsol.com/glossary/associated-token-account.html",
+      "name": "Associated Token Accounts: Where Your Solana Tokens Live",
+      "description": "What an associated token account is, how its address is derived, why every mint needs one, and what to check when a balance looks wrong.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/associated-token-account.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/associated-token-account.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/associated-token-account.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/associated-token-account.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Associated Token Account",
+          "item": "https://autocatsol.com/glossary/associated-token-account.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/associated-token-account.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Where are my Solana tokens actually stored?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In token accounts, one per mint per wallet per token program. Your wallet holds the authority over those accounts and the SOL balance; it does not hold the tokens themselves. That is why a token can arrive without your approval and why closing an empty account is a separate action."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can someone send me a token without my permission?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The associated token account's address is derived from your wallet and the mint, so any sender can compute it, create it if needed and transfer into it. Receiving is never a permission you grant, which is why unsolicited tokens are possible at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a wallet show zero for a token I definitely have?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually because it is reading the wrong account — most often a legacy SPL token account when the mint belongs to Token-2022, or the reverse. Open the mint in an explorer, see which program owns it, then look at the corresponding token account for your wallet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need a new token account for every token?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, one per mint. That is why a wallet that has touched many memecoins holds many accounts, each with about 0.00204 SOL of rent. Empty ones can be closed to reclaim the deposit, which is worth doing occasionally on an active wallet."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/associated-token-account.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Associated Token Account</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 38 · On-chain data</p>
+      <h1>Associated token account</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Your Solana wallet does not hold tokens. It holds SOL, and for each token it holds a separate account at a deterministic address derived from your wallet and the mint. That account is the associated token account, and most confusing balances are really a question about which one you are looking at.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">An associated token account (ATA) is the standard token account for a given wallet and mint, derived deterministically from the owner, the token program and the mint, so every token a wallet holds lives in its own account at a predictable address.</p>
+    </section>
+
+    <div class="toc">
+      <a href="token-account-rent.html">Token Account Rent</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="freeze-authority.html">Freeze Authority</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check the token program before the address</h2>
+      <ul>
+        <li><b>Tokens live in accounts, not in the wallet.</b> One account per mint, per owner, per token program.</li>
+        <li><b>The address is derived, not assigned.</b> Anyone can compute it from your wallet and the mint, which is why exchanges and airdrops can send without asking.</li>
+        <li><b>Legacy and Token-2022 mints get different accounts.</b> The token program is part of the derivation, so the same mint under a different program is a different address.</li>
+        <li><b>Each account holds rent.</b> About 0.00204 SOL, refunded when the account is closed empty.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What an associated token account is, precisely</h2>
+      <p>Solana keeps state in accounts, and an account is owned by exactly one program. A wallet owns SOL directly. A token balance cannot live in that wallet account, because the wallet is owned by the system program and the token program cannot write to it. So tokens live in token accounts, and the wallet is the authority over them.</p>
+      <p>An associated token account is the standard way to place one. Its address is a program-derived address computed from three inputs: the owner's address, the token program and the mint. Because the derivation is deterministic, the address for any wallet and mint can be computed by anyone without asking, and that is the property that makes receiving tokens effortless.</p>
+      <p>This is why a token can appear in your wallet without your involvement. The sender derives your ATA, creates it if it does not exist (paying the rent), and transfers into it. No permission from you is needed, which is convenient and is also the mechanical basis of dust and fake-airdrop spam.</p>
+      <div class="note"><p>Token-2022 mints produce different ATAs from legacy mints, because the token program is part of the derivation. A wallet holding the same nominal token from both programs has two different accounts.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why the derivation matters in practice</h2>
+      <ul>
+        <li><b>Receiving needs no approval.</b> The address is computable, so a sender does not need your consent to put a token in front of you.</li>
+        <li><b>One account per mint.</b> A wallet with fifty tokens has fifty token accounts, each with its own rent deposit and its own balance field.</li>
+        <li><b>Closing frees the deposit.</b> Empty accounts can be closed, and the lamports return to the owner — which is why a tidy wallet has slightly more SOL than a cluttered one.</li>
+        <li><b>Wrong-program lookups.</b> A tool that derives a legacy ATA for a Token-2022 mint will show a balance of zero and conclude you hold nothing.</li>
+      </ul>
+      <p>The last point explains a common confusion: a wallet showing a token as missing while an explorer shows it present is often a tool reading the wrong account, not a lost balance. Balances cannot be lost by an address being wrong; the tokens are wherever the mint's accounts say.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What an ATA shows you about a token</h2>
+      <p>Because each account carries state, an ATA is a small record: its owner, its mint, its amount, its delegate and its state (initialised or frozen). Reading an account's fields is how you answer questions a token list cannot, such as whether a delegate has been approved on your balance or whether the account is frozen.</p>
+      <p>It also makes concentration checkable. The largest token accounts for a mint are the top holders, and each account names its owner. That is the basis of every holder-concentration and cluster check on this site: the supply is not hidden in a summary, it is distributed across accounts you can enumerate.</p>
+      <p>For Token-2022 accounts, the account itself can carry extensions too, which changes its size and, occasionally, its behaviour. A larger token account is the first hint that the mint is not a plain SPL token.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to check an ATA for free</h2>
+      <p>Open your wallet's token account list in an explorer rather than a token view. Each row is an account: its address, the mint, the amount, the rent balance and the delegate. Confirm the mint matches the token you think you are looking at, and note the token program it belongs to.</p>
+      <p>Then check the delegate field. An account with a delegate is an account someone else can move, and that approval persists until revoked. If you never approved one, revoke it and treat the approval as evidence that something you signed was not what it appeared to be.</p>
+      <p class="fine">Free sources: any explorer's token account view for the account fields; the ATA derivation is public and reproducible, so any tool that shows the derived address can be checked by hand; AutoCat for a wallet read that lists accounts with mint, amount, program and rent.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it usually means</th><th>How urgent</th></tr></thead>
+        <tbody>
+          <tr><td>A token balance with a delegate set</td><td>Someone else can move that balance</td><td>Highest — revoke if you did not approve it</td></tr>
+          <tr><td>A token account marked frozen</td><td>The mint's freeze authority acted on it</td><td>High — you cannot send</td></tr>
+          <tr><td>Balance present on an explorer, missing in a wallet</td><td>Wrong account or wrong token program being read</td><td>Medium — check the mint and program</td></tr>
+          <tr><td>Many empty accounts with rent</td><td>Locked deposits worth reclaiming</td><td>Low</td></tr>
+          <tr><td>Account size well above 165 bytes</td><td>Token-2022 extensions on the account</td><td>Medium — read them</td></tr>
+          <tr><td>An ATA that changes address after a mint upgrade</td><td>Different token program, different derivation</td><td>Informational</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">The ATA is plumbing: it tells you where a balance is and who can move it. It says nothing about whether the token is worth holding.</p>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check a token account in four steps</h2>
+      <p>Four fields on the account itself, which answer questions a token list cannot.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Open the token account, not the token list.</b> In an explorer, use the token account view for your wallet. You want the account address, its mint, its amount, its rent balance and its delegate field — the token list view hides most of these.</li>
+        <li id="step-2"><b>Confirm the mint and the token program.</b> Check that the account's mint is the token you meant and note which program owns the account. A Token-2022 mint's account is a different address from the legacy one, which is why a tool can report zero for a balance that exists.</li>
+        <li id="step-3"><b>Read the delegate and the state.</b> A delegate on the account means someone else can move the balance. A frozen state means the freeze authority has stopped transfers. Both are fields you can read before you need them, and both are worth knowing about before a trade rather than after.</li>
+        <li id="step-4"><b>Reclaim the rent on empty ones.</b> Accounts holding zero of their token but about 0.00204 SOL can be closed, returning the deposit. Do it after the balances are zero, and keep accounts you still expect to receive into.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Accounts with mint, program, rent and delegate</span></div>
+        <div class="tool"><b><a href="/glossary/token-account-rent.html">Token account rent</a></b><span>The deposit each account holds</span></div>
+        <div class="tool"><b><a href="/glossary/token-2022.html">Token-2022</a></b><span>Why some accounts differ by program</span></div>
+        <div class="tool"><b><a href="/glossary/freeze-authority.html">Freeze authority</a></b><span>What a frozen account state means</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Associated Token Account: questions people ask</h2>
+      <div class="qa"><b>Where are my Solana tokens actually stored?</b><p>In token accounts, one per mint per wallet per token program. Your wallet holds the authority over those accounts and the SOL balance; it does not hold the tokens themselves. That is why a token can arrive without your approval and why closing an empty account is a separate action.</p></div>
+      <div class="qa"><b>Can someone send me a token without my permission?</b><p>Yes. The associated token account's address is derived from your wallet and the mint, so any sender can compute it, create it if needed and transfer into it. Receiving is never a permission you grant, which is why unsolicited tokens are possible at all.</p></div>
+      <div class="qa"><b>Why does a wallet show zero for a token I definitely have?</b><p>Usually because it is reading the wrong account — most often a legacy SPL token account when the mint belongs to Token-2022, or the reverse. Open the mint in an explorer, see which program owns it, then look at the corresponding token account for your wallet.</p></div>
+      <div class="qa"><b>Do I need a new token account for every token?</b><p>Yes, one per mint. That is why a wallet that has touched many memecoins holds many accounts, each with about 0.00204 SOL of rent. Empty ones can be closed to reclaim the deposit, which is worth doing occasionally on an active wallet.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 40 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="token-account-rent.html"><b>Token Account Rent</b><span>If you only check one thing, check how many empty token accounts you are still paying for</span></a></li>
+          <li><a href="token-2022.html"><b>Token-2022</b><span>If you only check one thing, check the mint's program</span></a></li>
+          <li><a href="freeze-authority.html"><b>Freeze Authority</b><span>If you only check one thing, check that nobody can freeze you</span></a></li>
+          <li><a href="/glossary/"><b>All 40 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 40 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html" aria-current="page">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

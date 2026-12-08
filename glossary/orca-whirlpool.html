@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orca Whirlpools: Concentrated Liquidity and Your Fill</title>
+<meta name="description" content="What an Orca Whirlpool is, how concentrated ranges and tick spacing decide a fill, and the four free fields to read before you swap.">
+<meta name="keywords" content="orca whirlpool, what is a whirlpool orca, orca concentrated liquidity, orca pool fee tier, orca swap slippage, tick spacing solana">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary40a">
+<link rel="canonical" href="https://autocatsol.com/glossary/orca-whirlpool.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Orca Whirlpools: Concentrated Liquidity and Your Fill">
+<meta property="og:description" content="What an Orca Whirlpool is, how concentrated ranges and tick spacing decide a fill, and the four free fields to read before you swap.">
+<meta property="og:url" content="https://autocatsol.com/glossary/orca-whirlpool.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Orca Whirlpools: Concentrated Liquidity and Your Fill">
+<meta name="twitter:description" content="What an Orca Whirlpool is, how concentrated ranges and tick spacing decide a fill, and the four free fields to read before you swap.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/orca-whirlpool.html#term",
+      "name": "Orca Whirlpool",
+      "description": "An Orca Whirlpool is a Solana concentrated-liquidity AMM pool: providers choose price ranges inside a tick system, and each pool carries its own fee tier, so depth and cost depend on where the price sits relative to those ranges.",
+      "url": "https://autocatsol.com/glossary/orca-whirlpool.html",
+      "termCode": "orca-whirlpool",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/orca-whirlpool.html#webpage",
+      "url": "https://autocatsol.com/glossary/orca-whirlpool.html",
+      "name": "Orca Whirlpools: Concentrated Liquidity and Your Fill",
+      "description": "What an Orca Whirlpool is, how concentrated ranges and tick spacing decide a fill, and the four free fields to read before you swap.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/orca-whirlpool.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/orca-whirlpool.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/orca-whirlpool.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/orca-whirlpool.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Orca Whirlpool",
+          "item": "https://autocatsol.com/glossary/orca-whirlpool.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/orca-whirlpool.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between an Orca Whirlpool and a normal AMM pool?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A normal constant-product pool spreads its liquidity across every price. A Whirlpool only holds liquidity inside the ranges providers chose, which makes it deeper near the price and empty away from it. For a trader that means better fills while you stay inside a funded band, and a much worse fill when your order leaves it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Orca have several pools for the same pair?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because each pool is created with one fee tier and one tick spacing, and different providers want different settings. A stable pair suits a very low fee and a fine grid; a volatile memecoin may suit a higher fee. Several pools therefore coexist, and the one that fills your trade is decided by routing, not by which one looks best on a list."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does concentrated liquidity make a token safer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It changes how the price moves, not who controls the token. Mint and freeze authority, the LP holder, the deployer's remaining supply and the token program's extensions are all still the questions that decide whether you can sell. A Whirlpool with a tidy band can sit under a mint authority that can print supply tomorrow."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I know if the price is about to leave the funded range?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Read the current tick against the range boundaries in the position accounts or the tick arrays. If the price sits near an edge and your order is a meaningful share of the band's liquidity, you are the one who pushes it out. There is no free source that predicts this; there is only reading the band and sizing your order honestly."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/orca-whirlpool.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Orca Whirlpool</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 23 · AMM mechanics</p>
+      <h1>Orca Whirlpool</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">An Orca Whirlpool is a concentrated-liquidity pool: providers deposit into a price range they choose, so liquidity piles up where they expect trading and does not exist where they do not. That makes a Whirlpool the tightest place to trade and the emptiest, depending on which side of a range you land.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">An Orca Whirlpool is a Solana concentrated-liquidity AMM pool: providers choose price ranges inside a tick system, and each pool carries its own fee tier, so depth and cost depend on where the price sits relative to those ranges.</p>
+    </section>
+
+    <div class="toc">
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="liquidity-depth.html">Liquidity Depth</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check that the price is inside a funded range</h2>
+      <ul>
+        <li><b>Ranges, not a curve.</b> Liquidity exists only inside the intervals providers picked. Outside them the pool is empty.</li>
+        <li><b>Ticks set the resolution.</b> Tick spacing decides how finely a range can be placed, and therefore how smoothly price moves.</li>
+        <li><b>Fee tier is per pool.</b> The same pair can have several Whirlpools at different fees; the cheapest one may not be the one that fills you.</li>
+        <li><b>A range that ends is a cliff.</b> When price leaves the funded band, the next liquidity can be far away and your fill jumps to it.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a Whirlpool is, precisely</h2>
+      <p>Concentrated liquidity starts from a complaint about constant-product pools: most of the capital in them is parked at prices nobody trades at. A pool holding a token between two and three dollars keeps liquidity ready at one dollar and at five, and both are wasted. Concentrating lets a provider say "my capital only works between two and three", which raises the fee yield inside that band and removes liquidity everywhere else.</p>
+      <p>Orca implements this with ticks and tick spacing. A position is a pair of tick boundaries plus an amount, and the pool pays that position fees only while the price is inside its range. Tick spacing is the pool's grid size: a pool with a fine spacing lets positions hug the price closely, and a pool with a coarse spacing forces wider, chunkier bands.</p>
+      <p>The consequence for a trader is that a Whirlpool's price does not move like a curve. While you trade inside a funded band, the pool behaves like a curve with a large reserve. When your order exhausts that band, you cross into the next funded band or into nothing, and the price can move further in one transaction than a constant-product pool of the same total size would have.</p>
+      <div class="note"><p>A Whirlpool also carries a fee tier chosen at creation. The same pair often exists at several tiers, and a low-fee pool with no depth is worse than a higher-fee pool that fills you.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How concentrated ranges show up on chain</h2>
+      <ul>
+        <li><b>The pool account</b> holds the two mints, the current tick, tick spacing, fee tier and the vaults that hold the tokens.</li>
+        <li><b>Positions</b> are separate accounts, each naming a tick range and an amount. Some front ends represent them as transferable tokens, which is why a position can look like an NFT in a wallet.</li>
+        <li><b>The tick arrays</b> store the liquidity that begins or ends at each tick. Reading them around the current tick tells you how deep the band you are in really is.</li>
+        <li><b>The fee growth figures</b> are how the pool tracks what each position has earned; they tell you whether a range is being actively traded.</li>
+      </ul>
+      <p>For a trader, the useful pair of numbers is the distance from the current price to the end of the funded band, and the liquidity waiting on the other side of it. Orca's own UI shows a range chart for providers; a free terminal can show the same thing as a depth ladder for a buyer.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How a range squeeze costs you money</h2>
+      <p>Suppose a pool has a fat band of liquidity twenty basis points around the price and nothing beyond it. A small buy fills at almost no impact — better than a curve would give. A larger buy consumes the band, then walks into whatever is next, and the average fill can be several percent worse than the quote. The total liquidity number never changed between those two trades.</p>
+      <p>The other pattern is a moving hole. Providers withdraw or rebalance ranges as price approaches their boundary, so a band that was full an hour ago can be thin now. On a fast pair that means the depth you measured is stale by the time your transaction lands, which is a reason to keep a margin between your expected impact and your slippage tolerance.</p>
+      <p>Round trips make it worse. You buy through the band, the price ends above it, and your exit happens with the band now behind you. The fee is paid twice and the second leg is the one where the ranges have moved.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to read a Whirlpool before you swap</h2>
+      <p>Find every Whirlpool for the pair, not just the first one. Compare the fee tier and the liquidity inside the band around the current price, not the pool's total. A 0.30% pool with a funded band a hundred basis points wide usually beats a 0.01% pool with nothing near the price.</p>
+      <p>Then read the band's edges. If the price is close to one end of the funded range, you are one trade away from the cliff, and your own order may be the trade that finds it. That is checkable for free: the current tick, the tick spacing and the tick arrays are all in the account.</p>
+      <p class="fine">Free sources: the pool account on an explorer for current tick, spacing and fee tier; Orca's own pool page for a range chart; AutoCat for a ladder that prints the filled band and the gap after it, with the fee tier named.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it usually means</th><th>How urgent</th></tr></thead>
+        <tbody>
+          <tr><td>Price near the edge of the funded band</td><td>The next step is a cliff</td><td>Highest — size down or wait</td></tr>
+          <tr><td>Big total liquidity, thin band around the price</td><td>The number is real but not where you trade</td><td>High</td></tr>
+          <tr><td>Several pools for the pair at different fees</td><td>Routing decides your cost, not the headline tier</td><td>Medium</td></tr>
+          <tr><td>Positions clustered and one provider dominant</td><td>One withdrawal changes the fill</td><td>Medium</td></tr>
+          <tr><td>Coarse tick spacing on a low-price token</td><td>Chunky steps, larger jumps per trade</td><td>Low to medium</td></tr>
+          <tr><td>Fee tier chosen far below the pair's norm</td><td>Cheap fees, usually compensating for thin depth</td><td>Low — check the band first</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">A populated band is not a guarantee of a good fill either: it describes the liquidity present when you looked, and positions can leave before your transaction is confirmed.</p>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check an Orca Whirlpool in four steps</h2>
+      <p>Four readings, in order, from the pool account and the band around the current price.</p>
+      <ol class="steps">
+        <li id="step-1"><b>List the pair's Whirlpools and their fee tiers.</b> Open the token on DexScreener or a free terminal and note every Orca pool for the pair you want. Write down each pool's fee tier and address; a swap routes to one of them and the fee is part of the price.</li>
+        <li id="step-2"><b>Find the current tick and the tick spacing.</b> On the pool account, read the current tick and the tick spacing. The tick tells you where the price is on the grid; the spacing tells you how coarse the grid is and therefore how far a single band can extend.</li>
+        <li id="step-3"><b>Read the liquidity inside the band.</b> Read the tick arrays around the current tick, or use a terminal's ladder, and note how much liquidity sits between the price and the end of the funded range. Compare that with your order size: if your order is a large share of the band, expect the jump.</li>
+        <li id="step-4"><b>Confirm the impact and tolerance.</b> Run your size through a price-impact view and compare the fill with the spot price and with the slippage tolerance in your wallet. A tolerance below the impact produces a failed transaction and a fee; a tolerance far above it produces a fill you did not intend.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Pools, bands and price impact for any Solana mint</span></div>
+        <div class="tool"><b><a href="/glossary/raydium-cpmm.html">Raydium CPMM</a></b><span>The pool type most new tokens land in first</span></div>
+        <div class="tool"><b><a href="/glossary/meteora-dlmm.html">Meteora DLMM</a></b><span>The other concentrated design, read in bins</span></div>
+        <div class="tool"><b><a href="/guides/calculate-amm-slippage-before-selling.html">AMM slippage guide</a></b><span>Worked numbers for a fill through a range</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Orca Whirlpool: questions people ask</h2>
+      <div class="qa"><b>What is the difference between an Orca Whirlpool and a normal AMM pool?</b><p>A normal constant-product pool spreads its liquidity across every price. A Whirlpool only holds liquidity inside the ranges providers chose, which makes it deeper near the price and empty away from it. For a trader that means better fills while you stay inside a funded band, and a much worse fill when your order leaves it.</p></div>
+      <div class="qa"><b>Why does Orca have several pools for the same pair?</b><p>Because each pool is created with one fee tier and one tick spacing, and different providers want different settings. A stable pair suits a very low fee and a fine grid; a volatile memecoin may suit a higher fee. Several pools therefore coexist, and the one that fills your trade is decided by routing, not by which one looks best on a list.</p></div>
+      <div class="qa"><b>Does concentrated liquidity make a token safer?</b><p>No. It changes how the price moves, not who controls the token. Mint and freeze authority, the LP holder, the deployer's remaining supply and the token program's extensions are all still the questions that decide whether you can sell. A Whirlpool with a tidy band can sit under a mint authority that can print supply tomorrow.</p></div>
+      <div class="qa"><b>How do I know if the price is about to leave the funded range?</b><p>Read the current tick against the range boundaries in the position accounts or the tick arrays. If the price sits near an edge and your order is a meaningful share of the band's liquidity, you are the one who pushes it out. There is no free source that predicts this; there is only reading the band and sizing your order honestly.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 40 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="meteora-dlmm.html"><b>Meteora DLMM</b><span>If you only check one thing, check which bin your order will cross</span></a></li>
+          <li><a href="raydium-cpmm.html"><b>Raydium CPMM</b><span>If you only check one thing, check the pool your trade will land in</span></a></li>
+          <li><a href="liquidity-depth.html"><b>Liquidity Depth</b><span>If you only check one thing, check the pool against your size</span></a></li>
+          <li><a href="/glossary/"><b>All 40 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 40 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html" aria-current="page">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

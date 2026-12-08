@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compute Units on Solana: CU Limits, Priority Fees, Fails</title>
+<meta name="description" content="What compute units are on Solana, how the CU limit and price set your priority fee, and why a trade fails with a compute budget error.">
+<meta name="keywords" content="compute units solana, cu limit solana, compute budget exceeded, priority fee micro lamports, set compute unit price, solana transaction fee">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary40a">
+<link rel="canonical" href="https://autocatsol.com/glossary/compute-units.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Compute Units on Solana: CU Limits, Priority Fees, Fails">
+<meta property="og:description" content="What compute units are on Solana, how the CU limit and price set your priority fee, and why a trade fails with a compute budget error.">
+<meta property="og:url" content="https://autocatsol.com/glossary/compute-units.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Compute Units on Solana: CU Limits, Priority Fees, Fails">
+<meta name="twitter:description" content="What compute units are on Solana, how the CU limit and price set your priority fee, and why a trade fails with a compute budget error.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/compute-units.html#term",
+      "name": "Compute Units",
+      "description": "A compute unit (CU) is Solana's unit of execution work: each transaction sets a CU limit, each instruction consumes CU up to that limit, and the priority fee is the price in micro-lamports you pay per CU.",
+      "url": "https://autocatsol.com/glossary/compute-units.html",
+      "termCode": "compute-units",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/compute-units.html#webpage",
+      "url": "https://autocatsol.com/glossary/compute-units.html",
+      "name": "Compute Units on Solana: CU Limits, Priority Fees, Fails",
+      "description": "What compute units are on Solana, how the CU limit and price set your priority fee, and why a trade fails with a compute budget error.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/compute-units.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/compute-units.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/compute-units.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/compute-units.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Compute Units",
+          "item": "https://autocatsol.com/glossary/compute-units.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/compute-units.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a compute unit in simple terms?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A unit of work. Every instruction in a Solana transaction consumes some, the transaction declares how many it may use, and the fee you pay for block space is a price per unit. It is the metering behind both the limit and the fee."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my transaction fail with a compute budget error?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Either the declared limit was below what the instructions actually needed, or the transaction needed more than the per-transaction maximum allows. The first is fixed by a higher limit with a margin; the second only by building a smaller transaction, for example by splitting the work or choosing a simpler route."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a higher CU limit mean my transaction is faster?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The limit is a ceiling, not a speed. Inclusion is bought by the price per CU and by the tip if you use a bundle service. Raising only the limit raises the fee at a given price and changes nothing about when the transaction lands."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do failed transactions cost anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes: the base fee of 5,000 lamports per signature is charged when a transaction is included and fails, and priority fees are also charged for the compute actually consumed on failure in most cases. That is why repeated failures on a thin trade can cost more than the trade was worth."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/compute-units.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Compute Units</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 28 · Execution cost</p>
+      <h1>Compute units</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Compute units are how Solana measures work. Every instruction costs CU, every transaction declares a limit, and the price you set per CU is what a validator is paid to include it. Understanding that triple is the difference between a fee that buys inclusion and a fee that buys a failed transaction.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">A compute unit (CU) is Solana's unit of execution work: each transaction sets a CU limit, each instruction consumes CU up to that limit, and the priority fee is the price in micro-lamports you pay per CU.</p>
+    </section>
+
+    <div class="toc">
+      <a href="priority-fee.html">Priority Fee</a>
+      <a href="jito-bundle.html">Jito Bundle</a>
+      <a href="jito-tip.html">Jito Tip</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check that the limit is above what the transaction actually uses</h2>
+      <ul>
+        <li><b>CU is work, not money.</b> The fee is the CU limit multiplied by the price per CU, so an inflated limit raises the fee you pay even when the transaction uses less.</li>
+        <li><b>The limit must be enough.</b> If the program runs out of declared CU, the transaction fails — and you still pay the base fee.</li>
+        <li><b>Priority fee is a price, not a tip.</b> Micro-lamports per CU is a bid for block space; the same bid competes differently with a different limit.</li>
+        <li><b>Every swap is a guess at CU.</b> Wallets estimate; a busy route with more accounts and hops needs more, and the estimate can be low.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a compute unit is, precisely</h2>
+      <p>Solana's runtime meters execution in compute units so that validators can bound the work a block requires. Each instruction consumes CU as it runs — a token transfer costs a fixed amount, a swap through several pools costs more, a program that loops costs more still. The transaction carries a declared limit, and execution stops if the meter reaches it.</p>
+      <p>Every transaction has an upper bound on that limit, and a block has a larger shared budget. When demand exceeds the block's budget, validators choose which transactions to include, and the ordering signal is the priority fee: a price per CU, denominated in micro-lamports, that you attach to the transaction.</p>
+      <p>The arithmetic that surprises people: the priority fee is price multiplied by limit, not price multiplied by work actually done. Declaring a limit of 1.4 million CU at a price of 10,000 micro-lamports commits 14,000 lamports of priority fee if the transaction lands, whether it used all of that headroom or a tenth of it. Over-declaring is not free.</p>
+      <div class="note"><p>The base fee is separate: 5,000 lamports per signature, charged whether the transaction succeeds or fails. Compute budget failures therefore cost money, which is why the limit is worth reading rather than trusting.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why a transaction fails with a compute budget error</h2>
+      <p>The common failure is a limit set too low. Wallets simulate a transaction to estimate CU, and the estimate is usually close — but a swap route can change between the simulation and the send, adding a hop or an account and pushing usage past the declared limit. The program runs out, the transaction reverts, and nothing is executed.</p>
+      <p>The second failure is exceeding the per-transaction maximum. A badly composed transaction — many accounts, several instructions, a program doing more than it needs to — cannot fit, and raising the limit is not allowed beyond the cap. The fix is a different transaction, not a bigger number.</p>
+      <p>The third is subtler: a limit raised to make a trade land can make it expensive enough that the fee exceeds what the trade is worth. On a small trade the priority fee is a large percentage of the position, and a busy block can price it out entirely.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a compute budget looks like in a transaction</h2>
+      <ul>
+        <li><b>ComputeBudget instructions</b> sit at the front of the transaction: one sets the unit limit, another sets the unit price. Their presence is how you can tell a wallet or bot took fee control seriously.</li>
+        <li><b>The limit field</b> is the number the runtime enforces. Compare it with the CU the transaction actually consumed — explorers show both on a landed transaction.</li>
+        <li><b>The price field</b> is micro-lamports per CU. Multiply by the limit and divide by a million to get lamports of priority fee.</li>
+        <li><b>The signature count</b> is the base fee: 5,000 lamports each, so a multi-signer transaction costs more before any priority is added.</li>
+      </ul>
+      <p>Reading both fields on a few of your own transactions is the fastest way to learn the real cost of trading. Most people pay far more priority fee than they think, because their wallet left the limit at the default maximum.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to check and set CU before you trade</h2>
+      <p>Simulate first. A simulation returns the CU the transaction consumed on current state; add a margin of ten to thirty percent rather than setting the maximum, and set the limit to that. A tighter limit lowers the fee at the same price per CU and reduces the chance of overpaying for a trade that used half the headroom.</p>
+      <p>Then look at what the network is paying. Priority fees move with congestion; a quiet block needs almost nothing and a contested one needs a real bid. Paying yesterday's number into today's congestion is how a trade sits unconfirmed until its blockhash expires.</p>
+      <p class="fine">Free sources: any explorer for the CU limit, CU consumed and priority fee of a landed transaction; the terminal's own fee panel for the current range on Solana; AutoCat for a fee read that names its source and the slot it was taken from.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Red flags at a glance</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>What it usually means</th><th>How urgent</th></tr></thead>
+        <tbody>
+          <tr><td>Limit at the maximum with a low price per CU</td><td>The fee is bigger than it looks</td><td>High — multiply before you send</td></tr>
+          <tr><td>Repeated compute budget failures</td><td>The estimate is systematically low for the route</td><td>High — raise the limit with a margin</td></tr>
+          <tr><td>Priority fee several times yesterday's</td><td>Congestion; the trade may still not land</td><td>Medium</td></tr>
+          <tr><td>Near-zero priority fee in a busy block</td><td>Cheap and unconfirmed, then expired</td><td>Medium</td></tr>
+          <tr><td>Several extra instructions in one transaction</td><td>CU shared across them; room for the swap shrinks</td><td>Medium</td></tr>
+          <tr><td>Multi-signature transaction on a small trade</td><td>Base fee multiplied before priority is added</td><td>Low</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">CU settings are a cost decision, not a safety one. They decide whether the trade happens and what it costs, never whether the token is worth trading.</p>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Read a transaction's compute budget in four steps</h2>
+      <p>Four numbers on a landed transaction that explain the fee you actually paid.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Open a recent transaction of your own.</b> Take any swap you sent from your wallet and open it in an explorer. Find the compute budget instructions at the top of the instruction list; they name the limit and the price the wallet used.</li>
+        <li id="step-2"><b>Compare limit with consumed CU.</b> The transaction view shows CU consumed against the limit. A large gap means you paid priority fee on headroom you never used; a gap near zero means the next similar trade may fail.</li>
+        <li id="step-3"><b>Multiply out the priority fee.</b> Take the price in micro-lamports per CU, multiply by the limit, divide by one million. Add 5,000 lamports per signature for the base fee. That total is what the transaction cost before any trade fees.</li>
+        <li id="step-4"><b>Set the next trade with a margin.</b> Simulate the swap, take the CU it reports, add a margin and use that as the limit at the current network price. If it fails twice at the same margin, the route changed and the whole transaction needs rebuilding, not a larger limit.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Current Solana fee and CU range, with the slot named</span></div>
+        <div class="tool"><b><a href="/glossary/priority-fee.html">Priority fee</a></b><span>How the bid for block space is priced</span></div>
+        <div class="tool"><b><a href="/errors/compute-budget-exceeded.html">Compute budget exceeded</a></b><span>The error this page explains, in the error dictionary</span></div>
+        <div class="tool"><b><a href="/glossary/jito-bundle.html">Jito bundle</a></b><span>When the tip replaces the priority fee auction</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Compute Units: questions people ask</h2>
+      <div class="qa"><b>What is a compute unit in simple terms?</b><p>A unit of work. Every instruction in a Solana transaction consumes some, the transaction declares how many it may use, and the fee you pay for block space is a price per unit. It is the metering behind both the limit and the fee.</p></div>
+      <div class="qa"><b>Why did my transaction fail with a compute budget error?</b><p>Either the declared limit was below what the instructions actually needed, or the transaction needed more than the per-transaction maximum allows. The first is fixed by a higher limit with a margin; the second only by building a smaller transaction, for example by splitting the work or choosing a simpler route.</p></div>
+      <div class="qa"><b>Does a higher CU limit mean my transaction is faster?</b><p>No. The limit is a ceiling, not a speed. Inclusion is bought by the price per CU and by the tip if you use a bundle service. Raising only the limit raises the fee at a given price and changes nothing about when the transaction lands.</p></div>
+      <div class="qa"><b>Do failed transactions cost anything?</b><p>Yes: the base fee of 5,000 lamports per signature is charged when a transaction is included and fails, and priority fees are also charged for the compute actually consumed on failure in most cases. That is why repeated failures on a thin trade can cost more than the trade was worth.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 40 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="priority-fee.html"><b>Priority Fee</b><span>If you only check one thing, check whether your fee matches current demand</span></a></li>
+          <li><a href="jito-bundle.html"><b>Jito Bundle</b><span>If you only check one thing, check what the bundle is protecting you from</span></a></li>
+          <li><a href="jito-tip.html"><b>Jito Tip</b><span>If you only check one thing, check which market your transaction is in</span></a></li>
+          <li><a href="/glossary/"><b>All 40 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 40 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html" aria-current="page">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
