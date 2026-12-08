@@ -8,7 +8,9 @@
    led only to the terminal, the scans, the guides and the glossary, so
    the pages that actually hold readers — the 500-odd static reads — had
    no path to the newer free products: the week 50 report, the Telegram
-   bot, the CLI, the MCP server, the GitHub Action and the holder door.
+   bot, the CLI, the MCP server, the GitHub Action, the holder door and
+   the seventeen free browser tools under /dev/ (opened to the index on
+   2026-12-09, and otherwise reachable only from the home page).
 
    This module prints that path as one line, in the page's own language,
    so a reader who lands on any single guide can reach two or three more
@@ -24,16 +26,18 @@
    ===================================================================== */
 "use strict";
 
-/* The six doors the line opens. Order is deliberate: the measured report
+/* The seven doors the line opens. Order is deliberate: the measured report
    first (it is the newest and the most linkable), then the four free ways
-   to run the same check outside the browser, then the holder door. */
+   to run the same check outside the browser, then the holder door, and
+   last the /dev/ tools that need no token address at all. */
 const TARGETS = [
   ["/reports/2026-w50.html", "report"],
   ["/bot.html", "bot"],
   ["/cli.html", "cli"],
   ["/mcp.html", "mcp"],
   ["/action.html", "action"],
-  ["/holders/", "holders"]
+  ["/holders/", "holders"],
+  ["/dev/", "dev"]
 ];
 
 /* One label set per language the site publishes. The English pages and
@@ -46,7 +50,8 @@ const LABELS = {
     cli: "CLI",
     mcp: "MCP server",
     action: "GitHub Action",
-    holders: "holder tools"
+    holders: "holder tools",
+    dev: "17 Dev Tools"
   },
   ko: {
     lead: "AutoCat 무료 도구 더 보기:",
@@ -55,7 +60,8 @@ const LABELS = {
     cli: "CLI",
     mcp: "MCP 서버",
     action: "GitHub Action",
-    holders: "홀더 도구"
+    holders: "홀더 도구",
+    dev: "개발자 도구 17개"
   },
   ja: {
     lead: "AutoCat の無料ツール:",
@@ -64,7 +70,8 @@ const LABELS = {
     cli: "CLI",
     mcp: "MCP サーバー",
     action: "GitHub Action",
-    holders: "ホルダーツール"
+    holders: "ホルダーツール",
+    dev: "開発ツール 17種"
   },
   zh: {
     lead: "AutoCat 更多免费工具：",
@@ -73,7 +80,8 @@ const LABELS = {
     cli: "CLI",
     mcp: "MCP 服务器",
     action: "GitHub Action",
-    holders: "持有者工具"
+    holders: "持有者工具",
+    dev: "17 个开发工具"
   },
   fr: {
     lead: "Autres outils gratuits AutoCat :",
@@ -82,7 +90,8 @@ const LABELS = {
     cli: "CLI",
     mcp: "serveur MCP",
     action: "GitHub Action",
-    holders: "outils détenteurs"
+    holders: "outils détenteurs",
+    dev: "17 outils dev"
   },
   es: {
     lead: "Más herramientas gratis de AutoCat:",
@@ -91,7 +100,8 @@ const LABELS = {
     cli: "CLI",
     mcp: "servidor MCP",
     action: "GitHub Action",
-    holders: "herramientas de holders"
+    holders: "herramientas de holders",
+    dev: "17 herramientas dev"
   },
   de: {
     lead: "Mehr kostenlos von AutoCat:",
@@ -100,7 +110,8 @@ const LABELS = {
     cli: "CLI",
     mcp: "MCP-Server",
     action: "GitHub Action",
-    holders: "Holder-Tools"
+    holders: "Holder-Tools",
+    dev: "17 Dev-Tools"
   },
   pt: {
     lead: "Mais ferramentas grátis do AutoCat:",
@@ -109,7 +120,8 @@ const LABELS = {
     cli: "CLI",
     mcp: "servidor MCP",
     action: "GitHub Action",
-    holders: "ferramentas de holders"
+    holders: "ferramentas de holders",
+    dev: "17 ferramentas dev"
   },
   vi: {
     lead: "Thêm công cụ miễn phí của AutoCat:",
@@ -118,7 +130,8 @@ const LABELS = {
     cli: "CLI",
     mcp: "máy chủ MCP",
     action: "GitHub Action",
-    holders: "công cụ holder"
+    holders: "công cụ holder",
+    dev: "17 công cụ dev"
   },
   tr: {
     lead: "AutoCat'ten daha fazla ücretsiz araç:",
@@ -127,7 +140,8 @@ const LABELS = {
     cli: "CLI",
     mcp: "MCP sunucusu",
     action: "GitHub Action",
-    holders: "holder araçları"
+    holders: "holder araçları",
+    dev: "17 geliştirici aracı"
   },
   id: {
     lead: "Lebih banyak alat gratis dari AutoCat:",
@@ -136,7 +150,8 @@ const LABELS = {
     cli: "CLI",
     mcp: "server MCP",
     action: "GitHub Action",
-    holders: "alat holder"
+    holders: "alat holder",
+    dev: "17 alat dev"
   }
 };
 

@@ -970,10 +970,15 @@ ALL.forEach(t => {
   if (html.indexOf('class="ft-foot"') === -1) {
     html = html.replace(/(<span>© 2026 AutoCat · Solana · free public data<\/span>)/, function (m) { return m + "\n" + fastTradeFoot(); });
   }
-  /* the "more free from AutoCat" line, the ten hand-written pages included:
-     the same presence check, so a rebuild never prints it twice. */
+  /* the "more free from AutoCat" line, the ten hand-written pages included.
+     The line is refreshed in place when it is already there, so a door added
+     to tools/footer-more.js reaches the 289 scans on the next rebuild
+     instead of only the pages that carried no line yet; the presence check
+     still keeps a rebuild from printing it twice. */
   if (html.indexOf('class="ft-more"') === -1) {
     html = html.replace(/(<span>© 2026 AutoCat · Solana · free public data<\/span>)/, function (m) { return m + "\n" + ftMore(); });
+  } else {
+    html = html.replace(/[ \t]*<p class="ft-more">[\s\S]*?<\/p>/, function () { return ftMore(); });
   }
   /* the Bybit desk was added on top of the three-desk version (2026-12-07):
      refresh the two generated blocks in place so the pages that already

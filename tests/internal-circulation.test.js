@@ -9,14 +9,15 @@
         English guides and their hub, the 38 localized guides, the 60
         glossary terms and hub, the 50 error pages and hub, the 31
         comparisons and hub, the 289 token scans and hub) carries one
-        `ft-more` line in its footer, and that line links the six doors:
-        the week 50 report, the Telegram bot, the CLI, the MCP server,
-        the GitHub Action and the holder tools.
+        `ft-more` line in its footer, and that line links the seven
+        doors: the week 50 report, the Telegram bot, the CLI, the MCP
+        server, the GitHub Action, the holder tools and the seventeen
+        free browser tools under /dev/ (opened 2026-12-09).
      2. The hand-written pages that share the same footer (about,
         guides.html, privacy, terms, contact, bookmarklet, the badge
         generator, the JSON formatter) carry it too.
      3. The localized guides print the line in their own language.
-     4. The home page carries the same six links in its own footer row,
+     4. The home page carries the same seven links in its own footer row,
         so the terminal — the site's biggest door — is no longer a dead
         end for the newer free products.
      5. Each destination page links the other five from its footer, so a
@@ -58,12 +59,12 @@ function moreLine(html) {
   return m ? m[0] : "";
 }
 
-/* ---------- 1. the six doors ---------- */
-ok("six targets are declared", TARGETS.length === 6, TARGETS.length);
+/* ---------- 1. the seven doors ---------- */
+ok("seven targets are declared", TARGETS.length === 7, TARGETS.length);
 TARGETS.forEach(t => {
   ok("target file exists: " + t[0], fs.existsSync(path.join(ROOT, t[0].replace(/^\//, "").replace(/\/$/, "/index.html"))), t[0]);
 });
-ok("English labels cover all six targets",
+ok("English labels cover all seven targets",
   TARGETS.every(t => typeof LABELS.en[t[1]] === "string" && LABELS.en[t[1]].length > 2));
 
 /* ---------- 2. every generated family carries the line ---------- */
@@ -105,7 +106,7 @@ pages.forEach(p => {
 });
 ok("every page in the families has the ft-more line", missingLine.length === 0, missingLine.slice(0, 6));
 ok("the line sits inside the footer", outsideFooter.length === 0, outsideFooter.slice(0, 6));
-ok("the line links all six doors on every page", missingLink.length === 0, missingLink.slice(0, 6));
+ok("the line links all seven doors on every page", missingLink.length === 0, missingLink.slice(0, 6));
 ok("the localized guides print the line in their own language", englishOnIntl.length === 0, englishOnIntl.slice(0, 6));
 
 /* nothing prints it twice */
