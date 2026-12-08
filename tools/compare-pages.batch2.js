@@ -136,7 +136,7 @@ const PAGES2 = [
     tools: [
       ["Combined scan card", "Authorities, extensions, depth and impact for one mint.", "/#scanPanel"],
       ["Bundle X-ray", "Groups the early wallets and shows what the group still holds.", "/#scanPanel"],
-      ["Live token scans", "251 worked examples, so you can see what a bad report looks like.", "/scan/"],
+      ["Live token scans", "288 worked examples, so you can see what a bad report looks like.", "/scan/"],
       ["Rug check score glossary term", "What the number includes and what it cannot.", "/glossary/rug-check-score.html"],
     ],
     stepsHead: "Run the three checks in this order",

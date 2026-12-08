@@ -118,7 +118,7 @@ const GUIDES2 = [
       ["Mint and authority card", "The mint, its authorities, decimals and supply, printed for the address you paste.", "/#scanPanel"],
       ["Pool depth ladder", "The deepest pool's reserves and what a sell of your size would move.", "/#scanPanel"],
       ["RugCheck report", "Contract risk flags for the exact mint, including mutability.", "/#scanPanel"],
-      ["Live token scans", "The same read applied to 251 tokens, so you can compare what a real one looks like.", "/scan/"],
+      ["Live token scans", "The same read applied to 288 tokens, so you can compare what a real one looks like.", "/scan/"],
     ],
     faq: [
       ["Can two Solana tokens have the same name?", "Yes, and easily. Name, ticker and logo are metadata fields on a mint, and anyone can create a mint with any values. Only the address is unique, which is why the address is the identity and everything else is a label."],
