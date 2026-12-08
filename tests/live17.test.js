@@ -508,8 +508,8 @@ ok("the Live 17 section sits after Live 16 and before the arena",
 });
 check("the removed new-build bar stayed removed", html.split('id="updateBar"').length - 1, 0);
 ok("no upgrade polling came back", html.indexOf("checkBuild") === -1 && html.indexOf("update-bar") === -1);
-ok("the build stamp is live18a", html.indexOf('content="2026-12-08-live20a"') !== -1);
-ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-08-live20a";') !== -1);
+ok("the build stamp is live18a", html.indexOf('content="2026-12-08-live20b"') !== -1);
+ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-08-live20b";') !== -1);
 ok("the page now says 171 free tools", html.indexOf("176 free tools") !== -1 && html.indexOf("61 free tools") === -1);
 ok("the navigation count moved with it", html.indexOf("🤖 176 Tools") !== -1 && html.indexOf("🤖 61 Tools") === -1);
 ok("the roadmap counts the new desks", html.indexOf("152 free browser desks") !== -1 && html.indexOf("176 tools in all") !== -1);
@@ -517,7 +517,7 @@ ok("the tool lede names the new desks",
   html.indexOf("priority-fee ladder, the wallet-birth cluster detector, the perp funding gauge") !== -1);
 ok("the 24 + 52 arithmetic is stated", html.indexOf("24 commands") !== -1 && html.indexOf("152 more desks") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
-check("version.json names the Live 18 build", ver.build, "2026-12-08-live20a");
+check("version.json names the Live 18 build", ver.build, "2026-12-08-live20b");
 ok("the quick-jump row reaches the new desks", ["#priorityFeePanel", "#airdropClusterPanel", "#perpSentimentPanel",
   "#dexMigrationPanel", "#token2022Panel", "#socialVelocityPanel", "#diamondHandsPanel", "#dcaPlannerPanel",
   "#sectorBetaPanel", "#reportExportPanel"].every(function (h) {

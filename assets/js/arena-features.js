@@ -18,6 +18,8 @@
   var KEY = "autocat_arena_v1";
   var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
   var TICK_MS = 15000;
+  var MAX_TICKS = 40;            /* the mini chart keeps the last 40 ticks   */
+  var HIST_GAP_MS = 90000;       /* a longer silence breaks the line        */
   var ASSETS = [
     { k: "BTC", name: "Bitcoin", icon: "₿" },
     { k: "SOL", name: "Solana", icon: "◎" },
@@ -32,8 +34,9 @@
 
   function blank() {
     var pos = {};
-    ASSETS.forEach(function (a) { pos[a.k] = { q: 0, avg: 0 }; });
-    return { cash: START, pos: pos, prices: {}, sel: "BTC", amt: "100" };
+    var hist = {};
+    ASSETS.forEach(function (a) { pos[a.k] = { q: 0, avg: 0 }; hist[a.k] = []; });
+    return { cash: START, pos: pos, prices: {}, sel: "BTC", amt: "100", hist: hist };
   }
 
   function load() {
@@ -50,6 +53,16 @@
       ASSETS.forEach(function (a) {
         var p = st.pos && st.pos[a.k];
         if (p && isFinite(p.q)) base.pos[a.k] = { q: Number(p.q), avg: Number(p.avg) || 0 };
+      });
+      /* The chart's tick history rides along with the run, so a reload keeps
+         the line. A run left closed for more than a tick and a half starts a
+         fresh line instead of drawing a straight edge across the silence. */
+      ASSETS.forEach(function (a) {
+        var rows = st.hist && st.hist[a.k];
+        if (!Array.isArray(rows)) return;
+        var clean = chartSeries(rows, MAX_TICKS);
+        if (clean.length && Date.now() - clean[clean.length - 1].t > HIST_GAP_MS) clean = [];
+        base.hist[a.k] = clean.map(function (r) { return [r.t, r.p]; });
       });
       return base;
     } catch (e) {
@@ -154,11 +167,11 @@
     if (busy) return;
     busy = true;
     if (manual) $("arUpdated").textContent = "Refreshing prices…";
-    var got = 0, missed = 0;
+    var got = 0, missed = 0, fresh = {};
     async function one(key, fn) {
       try {
         var v = await fn();
-        if (v > 0) { st.prices[key] = v; got += 1; } else throw new Error("bad");
+        if (v > 0) { st.prices[key] = v; fresh[key] = v; got += 1; } else throw new Error("bad");
       } catch (e) {
         missed += 1;
       }
@@ -168,6 +181,7 @@
       one("SOL", function () { return spot("SOL-USD"); }),
       one("AUTOCAT", autocatPrice)
     ]);
+    pushTick(fresh);
     save();
     render();
     var clock = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -180,6 +194,318 @@
       node.textContent = "Prices " + clock + " · " + got + "/3 live" + (missed ? " · " + missed + " cached" : "") + " · refresh every 15s";
     }
     busy = false;
+  }
+
+  /* ----------------------------- chart ----------------------------- */
+  /* One 40-tick mini chart on a single canvas, no library: the price line,
+     the area under it, and the player's average entry as a dashed line.
+     It repaints only when a refresh, a trade, a pick or a resize changes
+     what it shows — there is no animation timer of its own. */
+
+  var CHART_FONT = 'ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace';
+  var chartCache = {};
+
+  function setText(node, value) {
+    if (!node || chartCache[node.id] === value) return;
+    chartCache[node.id] = value;
+    node.textContent = value;
+  }
+
+  function setClass(node, value) {
+    if (node && node.className !== value) node.className = value;
+  }
+
+  /* >>> paper-chart-core
+     Pure geometry for the mini chart. No DOM and no canvas, so the test
+     file cuts this block out and runs it with fixture ticks. */
+  function chartSeries(hist, maxTicks) {
+    var out = [];
+    var arr = Array.isArray(hist) ? hist : [];
+    for (var i = 0; i < arr.length; i += 1) {
+      var row = arr[i];
+      if (!row || row.length < 2) continue;
+      var t = Number(row[0]);
+      var p = Number(row[1]);
+      if (!isFinite(t) || !isFinite(p) || p <= 0) continue;
+      out.push({ t: t, p: p });
+    }
+    return out.slice(-(maxTicks || MAX_TICKS));
+  }
+
+  /* Index ranges of unbroken runs. A silence longer than gapMs starts a new
+     run, so the line never draws a straight edge over a missing tick. */
+  function chartSegments(points, gapMs) {
+    var out = [];
+    if (!points || !points.length) return out;
+    var start = 0;
+    for (var i = 1; i < points.length; i += 1) {
+      if (points[i].t - points[i - 1].t > gapMs) {
+        out.push([start, i - 1]);
+        start = i;
+      }
+    }
+    out.push([start, points.length - 1]);
+    return out;
+  }
+
+  /* The price domain always carries the average entry when a position is
+     open, so the dashed line is on screen instead of clipped above or below. */
+  function chartDomain(points, avg) {
+    var lo = Infinity;
+    var hi = -Infinity;
+    for (var i = 0; points && i < points.length; i += 1) {
+      if (points[i].p < lo) lo = points[i].p;
+      if (points[i].p > hi) hi = points[i].p;
+    }
+    if (avg > 0) {
+      if (avg < lo) lo = avg;
+      if (avg > hi) hi = avg;
+    }
+    if (!isFinite(lo) || !isFinite(hi)) return null;
+    if (hi === lo) {
+      var pad = hi * 0.005 || 1e-9;
+      lo -= pad;
+      hi += pad;
+    }
+    var room = (hi - lo) * 0.12;
+    return { lo: lo - room, hi: hi + room };
+  }
+
+  function chartPoint(i, n, p, box, dom) {
+    var innerW = Math.max(1, box.w - box.l - box.r);
+    var innerH = Math.max(1, box.h - box.t - box.b);
+    var x = n > 1 ? box.l + (innerW * i) / (n - 1) : box.l + innerW / 2;
+    var y = box.t + innerH * (1 - (p - dom.lo) / (dom.hi - dom.lo));
+    return { x: x, y: y };
+  }
+
+  /* The sentence a screen reader gets instead of the picture. */
+  function chartSummary(asset, points, avg, lastPrice) {
+    if (!points || !points.length) {
+      return asset + ": no price ticks yet — the line starts with the next 15 second refresh.";
+    }
+    var first = points[0].p;
+    var move = first > 0 ? ((lastPrice - first) / first) * 100 : 0;
+    var txt = asset + " price chart: " + points.length + " ticks, " +
+      (move >= 0 ? "up " : "down ") + Math.abs(move).toFixed(1) + "% over the window, last " +
+      (lastPrice > 0 ? "$" + lastPrice.toPrecision(4) : "unknown") + ".";
+    if (avg > 0 && lastPrice > 0) {
+      var vs = ((lastPrice - avg) / avg) * 100;
+      txt += " Your average entry is $" + avg.toPrecision(4) + ", " + (vs >= 0 ? "up " : "down ") + Math.abs(vs).toFixed(1) + "% from it.";
+    } else {
+      txt += " No open position, so there is no average entry line.";
+    }
+    return txt;
+  }
+  /* <<< paper-chart-core */
+
+  /* One sample per asset per successful refresh. A feed that did not answer
+     adds nothing, so the line never invents a price. */
+  function pushTick(fresh, at) {
+    var t = at || Date.now();
+    ASSETS.forEach(function (a) {
+      var v = Number(fresh && fresh[a.k]);
+      if (!(v > 0)) return;
+      if (!st.hist) st.hist = {};
+      var arr = Array.isArray(st.hist[a.k]) ? st.hist[a.k] : (st.hist[a.k] = []);
+      var prev = arr.length ? arr[arr.length - 1] : null;
+      /* a second refresh inside the same window must not double the tick */
+      if (prev && t - prev[0] < TICK_MS && Math.abs(prev[1] - v) <= v * 1e-9) return;
+      arr.push([t, v]);
+      if (arr.length > MAX_TICKS) arr.splice(0, arr.length - MAX_TICKS);
+    });
+  }
+
+  function paintChart() {
+    var cv = $("arChart");
+    if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext("2d");
+    if (!ctx) return;
+
+    var k = st.sel;
+    var pts = chartSeries(st.hist && st.hist[k], MAX_TICKS);
+    var pos = st.pos[k] || { q: 0, avg: 0 };
+    var avg = pos.q > 0 ? Number(pos.avg) || 0 : 0;
+    var lastP = pts.length ? pts[pts.length - 1].p : (Number(st.prices[k]) || 0);
+    var firstP = pts.length ? pts[0].p : 0;
+    var movePct = firstP > 0 ? ((lastP - firstP) / firstP) * 100 : 0;
+
+    /* ---- the words around the canvas ---- */
+    setText($("arChartSym"), k);
+    setText($("arChartWin"), pts.length > 1
+      ? "· " + pts.length + " ticks · " + Math.max(1, Math.round((pts[pts.length - 1].t - pts[0].t) / 60000)) + " min"
+      : "· collecting ticks");
+    setText($("arChartNow"), lastP > 0
+      ? price(lastP) + (pts.length > 1 ? " · " + (movePct >= 0 ? "+" : "−") + Math.abs(movePct).toFixed(1) + "%" : "")
+      : "—");
+    setClass($("arChartNow"), "ac-now" + (pts.length > 1 && movePct > 0.005 ? " up" : pts.length > 1 && movePct < -0.005 ? " down" : ""));
+    var entryTxt = $("arChartEntryTxt");
+    if (avg > 0) {
+      var vs = lastP > 0 ? ((lastP - avg) / avg) * 100 : 0;
+      setText(entryTxt, "Avg entry " + price(avg) + " · " + (vs >= 0 ? "+" : "−") + Math.abs(vs).toFixed(1) + "% vs now");
+      setClass($("arChartEntry"), "ac-legend " + (vs >= 0 ? "up" : "down"));
+    } else {
+      setText(entryTxt, "No position yet — buy " + k + " to plot your average entry line");
+      setClass($("arChartEntry"), "ac-legend");
+    }
+
+    /* ---- canvas size, once per real size change ---- */
+    var cssW = Math.round(cv.clientWidth || 0);
+    if (!cssW) return;
+    var cssH = Math.round(cv.clientHeight || 110);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var pixW = Math.round(cssW * dpr);
+    var pixH = Math.round(cssH * dpr);
+    if (cv.width !== pixW || cv.height !== pixH) {
+      cv.width = pixW;
+      cv.height = pixH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    /* the price tag on the right decides how much room the plot gives away */
+    ctx.font = "9.5px " + CHART_FONT;
+    var tag = lastP > 0 ? price(lastP) : "";
+    var tagW = tag ? ctx.measureText(tag).width : 0;
+    var box = {
+      w: cssW,
+      h: cssH,
+      l: 4,
+      r: Math.min(Math.max(Math.ceil(tagW) + 13, 40), Math.round(cssW * 0.42)),
+      t: 11,
+      b: 8
+    };
+    var innerW = Math.max(1, box.w - box.l - box.r);
+    var innerH = Math.max(1, box.h - box.t - box.b);
+
+    ctx.fillStyle = "rgba(255,255,255,.055)";
+    for (var g = 1; g <= 3; g += 1) {
+      ctx.fillRect(box.l, Math.round(box.t + (innerH * g) / 4), innerW, 1);
+    }
+
+    var dom = chartDomain(pts, avg);
+    if (!dom) {
+      ctx.fillStyle = "rgba(167,159,196,.6)";
+      ctx.font = "10px " + CHART_FONT;
+      ctx.textAlign = "center";
+      ctx.fillText("Waiting for the next 15s price tick…", box.l + innerW / 2, box.t + innerH / 2 + 3);
+      ctx.textAlign = "left";
+      if (!cv.getAttribute("aria-label") || cv.getAttribute("aria-label") !== chartSummary(k, pts, avg, lastP)) {
+        cv.setAttribute("aria-label", chartSummary(k, pts, avg, lastP));
+      }
+      return;
+    }
+
+    var up = pts.length < 2 || lastP >= firstP;
+    var line = up ? "#14F195" : "#ff7b7b";
+
+    var xy = [];
+    for (var i = 0; i < pts.length; i += 1) {
+      var point = chartPoint(i, pts.length, pts[i].p, box, dom);
+      point.t = pts[i].t;
+      xy.push(point);
+    }
+    var segs = chartSegments(pts, HIST_GAP_MS);
+    var floor = box.h - box.b;
+
+    /* ---- the area under the line ---- */
+    var grad = ctx.createLinearGradient(0, box.t, 0, floor);
+    grad.addColorStop(0, up ? "rgba(20,241,149,.26)" : "rgba(255,123,123,.24)");
+    grad.addColorStop(1, up ? "rgba(20,241,149,0)" : "rgba(255,123,123,0)");
+    ctx.fillStyle = grad;
+    for (var s = 0; s < segs.length; s += 1) {
+      var a = segs[s][0];
+      var b = segs[s][1];
+      if (a === b) continue;
+      ctx.beginPath();
+      ctx.moveTo(xy[a].x, floor);
+      ctx.lineTo(xy[a].x, xy[a].y);
+      for (var j = a + 1; j <= b; j += 1) {
+        var pv = xy[j - 1];
+        var cu = xy[j];
+        ctx.quadraticCurveTo(pv.x, pv.y, (pv.x + cu.x) / 2, (pv.y + cu.y) / 2);
+      }
+      ctx.lineTo(xy[b].x, xy[b].y);
+      ctx.lineTo(xy[b].x, floor);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    /* ---- the average entry line, dashed ---- */
+    var avgY = -1;
+    if (avg > 0) {
+      avgY = box.t + innerH * (1 - (avg - dom.lo) / (dom.hi - dom.lo));
+      var winning = lastP >= avg;
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = winning ? "rgba(20,241,149,.8)" : "rgba(255,123,123,.8)";
+      ctx.beginPath();
+      ctx.moveTo(box.l, avgY);
+      ctx.lineTo(box.w - box.r + 5, avgY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* ---- the neon price line, with a short glow ---- */
+    ctx.save();
+    ctx.lineWidth = 1.9;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.strokeStyle = line;
+    ctx.shadowColor = line;
+    ctx.shadowBlur = 7;
+    for (var s2 = 0; s2 < segs.length; s2 += 1) {
+      var a2 = segs[s2][0];
+      var b2 = segs[s2][1];
+      ctx.beginPath();
+      ctx.moveTo(xy[a2].x, xy[a2].y);
+      for (var j2 = a2 + 1; j2 <= b2; j2 += 1) {
+        var pv2 = xy[j2 - 1];
+        var cu2 = xy[j2];
+        ctx.quadraticCurveTo(pv2.x, pv2.y, (pv2.x + cu2.x) / 2, (pv2.y + cu2.y) / 2);
+      }
+      if (b2 > a2) ctx.lineTo(xy[b2].x, xy[b2].y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* a lone tick still shows as a dot */
+    for (var s3 = 0; s3 < segs.length; s3 += 1) {
+      if (segs[s3][0] !== segs[s3][1]) continue;
+      ctx.fillStyle = line;
+      ctx.beginPath();
+      ctx.arc(xy[segs[s3][0]].x, xy[segs[s3][0]].y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* ---- the head of the line: dot plus its price ---- */
+    var head = xy[xy.length - 1];
+    ctx.save();
+    ctx.fillStyle = line;
+    ctx.shadowColor = line;
+    ctx.shadowBlur = 9;
+    ctx.beginPath();
+    ctx.arc(head.x, head.y, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    if (tag) {
+      ctx.font = "9.5px " + CHART_FONT;
+      ctx.fillStyle = line;
+      ctx.textAlign = "left";
+      ctx.fillText(tag, box.w - box.r + 6, Math.min(Math.max(head.y + 3.2, box.t + 8), floor + 2));
+    }
+
+    /* the dashed line names itself when it is not on top of the price tag */
+    if (avgY >= 0 && (!tag || Math.abs(avgY - head.y) > 10)) {
+      ctx.font = "8.5px " + CHART_FONT;
+      ctx.fillStyle = lastP >= avg ? "rgba(20,241,149,.9)" : "rgba(255,123,123,.9)";
+      ctx.textAlign = "left";
+      ctx.fillText("AVG", box.w - box.r + 7, Math.min(Math.max(avgY + 3, box.t + 7), floor));
+    }
+
+    var summary = chartSummary(k, pts, avg, lastP);
+    if (cv.getAttribute("aria-label") !== summary) cv.setAttribute("aria-label", summary);
   }
 
   /* ----------------------------- render ---------------------------- */
@@ -258,6 +584,9 @@
 
     var text = "I turned " + money(START, 0) + " into " + money(t, 0) + " (" + (pct >= 0 ? "+" : "−") + Math.abs(pct).toFixed(1) + "%) in the AutoCat Paper Trading Arena " + r.emoji + " " + r.label + ". BTC / SOL / $AUTOCAT at live prices, zero risk. Try it free: https://autocatsol.com #AUTOCAT #Solana";
     $("arShare").setAttribute("href", "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text));
+
+    /* the mini chart reads exactly the state this render just wrote */
+    paintChart();
   }
 
   function flash(msg) {
@@ -343,10 +672,15 @@
   refresh(true);
   setInterval(function () { if (!document.hidden) refresh(); }, TICK_MS);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+  window.addEventListener("resize", paintChart, { passive: true });
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(paintChart).observe($("arChart")); } catch (e) { /* older browsers keep the resize listener */ }
+  }
 
   /* The Hall of Fame below reads the same numbers this arena already shows. */
   window.AutoCatArena = {
     start: START,
+    paint: paintChart,
     snapshot: function () {
       var t = total();
       var pctChange = ((t - START) / START) * 100;
