@@ -107,13 +107,17 @@ function page() {
 <meta property="og:title" content="${esc(TITLE)}">
 <meta property="og:description" content="${esc(DESC)}">
 <meta property="og:url" content="${URL_SELF}">
-<meta property="og:image" content="${SITE}/autocat_logo.png">
-<meta property="og:image:alt" content="AutoCat — free 176-tool Solana terminal">
+<meta property="og:image" content="${SITE}/og/bookmarklet-og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat bookmarklet — scan any Solana contract address in one tap">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${esc(TITLE)}">
 <meta name="twitter:description" content="${esc(DESC)}">
-<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<meta name="twitter:image" content="${SITE}/og/bookmarklet-og.png">
+<meta name="twitter:image:alt" content="AutoCat bookmarklet — scan any Solana contract address in one tap">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
