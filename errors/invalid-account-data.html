@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InvalidAccountData on Solana: The Account Is the Wrong Type</title>
 <meta name="description" content="What InvalidAccountData and &quot;failed to deserialize account&quot; mean on Solana, how to read the owner, the length and the discriminator, and the mismatch that fixes it.">
-<meta name="keywords" content="invalidaccountdata, solana failed to deserialize account, accountdidnotdeserialize 3007, account data too small, solana wrong account owner, anchor discriminator mismatch">
+<meta name="keywords" content="invalidaccountdata, solana failed to deserialize account, accountdidnotdeserialize 3003, account data too small, solana wrong account owner, anchor discriminator mismatch">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="2026-12-08-errors20a">
@@ -261,7 +261,7 @@
     <!-- ======================= IN PLAIN WORDS ======================= -->
     <section class="er-def" aria-label="In plain words">
       <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
-      <p class="er-def-b">InvalidAccountData is a Solana program error meaning the account passed to an instruction does not hold data the program can use: the length is too short, the bytes do not match the expected layout, or the account belongs to another program. Anchor apps report the same failure as AccountDidNotDeserialize (3007) or a discriminator mismatch (3008).</p>
+      <p class="er-def-b">InvalidAccountData is a Solana program error meaning the account passed to an instruction does not hold data the program can use: the length is too short, the bytes do not match the expected layout, or the account belongs to another program. Anchor apps report the same failure as AccountDidNotDeserialize (3003) or a discriminator mismatch (3002).</p>
     </section>
 
     <div class="toc">
@@ -279,7 +279,7 @@
       <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
       <h2>The bytes are the wrong shape — wrong owner, wrong size, or never initialised</h2>
       <ul>
-        <li><b>What you see:</b> <code>InvalidAccountData</code>, or a log line ending <code>failed to deserialize account</code>. Anchor apps print <code>AccountDidNotDeserialize</code> (3007) or <code>AccountDiscriminatorMismatch</code> (3008) for the same problem.</li>
+        <li><b>What you see:</b> <code>InvalidAccountData</code>, or a log line ending <code>failed to deserialize account</code>. Anchor apps print <code>AccountDidNotDeserialize</code> (3003) or <code>AccountDiscriminatorMismatch</code> (3002) for the same problem.</li>
         <li><b>Three checks settle it:</b> the account's owner must be the program that was meant to write it, its length must be at least the layout's size, and the first eight bytes must be the discriminator the program expects.</li>
         <li><b>All zeros is not a valid account:</b> an account that was funded but never initialised deserialises into nothing. That is AccountNotInitialized, not corruption.</li>
         <li><b>Most real causes are wiring:</b> a mint passed where a token account was expected, Token-2022 where SPL Token was assumed, or an account from devnet inside a mainnet transaction.</li>
@@ -296,7 +296,7 @@
           <tr><td>Owned by another program</td><td>Data written by someone else</td><td>InvalidAccountData or InvalidAccountOwner</td></tr>
           <tr><td>Right owner, data all zeros</td><td>Created but never initialised</td><td>UninitializedAccount / AccountNotInitialized</td></tr>
           <tr><td>Right owner, shorter than the layout</td><td>A truncated or old-version read</td><td>InvalidAccountData / AccountDataTooSmall</td></tr>
-          <tr><td>Right owner, wrong type, same size</td><td>A different struct read as this one</td><td>InvalidAccountData or Anchor 3008</td></tr>
+          <tr><td>Right owner, wrong type, same size</td><td>A different struct read as this one</td><td>InvalidAccountData or Anchor 3002</td></tr>
           <tr><td>A mint where a token account was expected</td><td>Mint layout read as a balance</td><td>InvalidAccountData</td></tr>
         </tbody>
       </table>

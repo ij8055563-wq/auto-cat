@@ -254,15 +254,15 @@ const ERRORS2 = [
     short: "InvalidAccountData",
     title: "InvalidAccountData on Solana: The Account Is the Wrong Type",
     desc: "What InvalidAccountData and \"failed to deserialize account\" mean on Solana, how to read the owner, the length and the discriminator, and the mismatch that fixes it.",
-    keywords: "invalidaccountdata, solana failed to deserialize account, accountdidnotdeserialize 3007, account data too small, solana wrong account owner, anchor discriminator mismatch",
+    keywords: "invalidaccountdata, solana failed to deserialize account, accountdidnotdeserialize 3003, account data too small, solana wrong account owner, anchor discriminator mismatch",
     eyebrow: "Error 13 · Account shape",
     h1: "InvalidAccountData — the account is not the shape the program expected",
     lede: "Every account on Solana is bytes plus an owner. A program reads those bytes through a layout it wrote down in advance: a discriminator, then fields in a fixed order. InvalidAccountData is that layout being violated — the account is the wrong kind, the wrong size, owned by the wrong program, or still all zeros. It is one of the few errors whose cause can be proven before you change a line, because the owner and the length of an account are public.",
-    definition: "InvalidAccountData is a Solana program error meaning the account passed to an instruction does not hold data the program can use: the length is too short, the bytes do not match the expected layout, or the account belongs to another program. Anchor apps report the same failure as AccountDidNotDeserialize (3007) or a discriminator mismatch (3008).",
+    definition: "InvalidAccountData is a Solana program error meaning the account passed to an instruction does not hold data the program can use: the length is too short, the bytes do not match the expected layout, or the account belongs to another program. Anchor apps report the same failure as AccountDidNotDeserialize (3003) or a discriminator mismatch (3002).",
     quick: {
       head: "The bytes are the wrong shape — wrong owner, wrong size, or never initialised",
       lines: [
-        "<b>What you see:</b> <code>InvalidAccountData</code>, or a log line ending <code>failed to deserialize account</code>. Anchor apps print <code>AccountDidNotDeserialize</code> (3007) or <code>AccountDiscriminatorMismatch</code> (3008) for the same problem.",
+        "<b>What you see:</b> <code>InvalidAccountData</code>, or a log line ending <code>failed to deserialize account</code>. Anchor apps print <code>AccountDidNotDeserialize</code> (3003) or <code>AccountDiscriminatorMismatch</code> (3002) for the same problem.",
         "<b>Three checks settle it:</b> the account's owner must be the program that was meant to write it, its length must be at least the layout's size, and the first eight bytes must be the discriminator the program expects.",
         "<b>All zeros is not a valid account:</b> an account that was funded but never initialised deserialises into nothing. That is AccountNotInitialized, not corruption.",
         "<b>Most real causes are wiring:</b> a mint passed where a token account was expected, Token-2022 where SPL Token was assumed, or an account from devnet inside a mainnet transaction."
@@ -280,7 +280,7 @@ const ERRORS2 = [
               ["Owned by another program", "Data written by someone else", "InvalidAccountData or InvalidAccountOwner"],
               ["Right owner, data all zeros", "Created but never initialised", "UninitializedAccount / AccountNotInitialized"],
               ["Right owner, shorter than the layout", "A truncated or old-version read", "InvalidAccountData / AccountDataTooSmall"],
-              ["Right owner, wrong type, same size", "A different struct read as this one", "InvalidAccountData or Anchor 3008"],
+              ["Right owner, wrong type, same size", "A different struct read as this one", "InvalidAccountData or Anchor 3002"],
               ["A mint where a token account was expected", "Mint layout read as a balance", "InvalidAccountData"]
             ]
           } }
@@ -911,7 +911,7 @@ const ERRORS2 = [
     quick: {
       head: "The account belongs to a different program than the one being called",
       lines: [
-        "<b>What you see:</b> <code>IncorrectProgramId</code> in the log, sometimes as <code>Program id mismatch</code> from a client library. Anchor apps often print <code>AccountOwnedByWrongProgram</code> (3007-series) instead.",
+        "<b>What you see:</b> <code>IncorrectProgramId</code> in the log, sometimes as <code>Program id mismatch</code> from a client library. Anchor apps often print <code>AccountOwnedByWrongProgram</code> (3007) instead.",
         "<b>The token case:</b> a mint owned by <code>TokenzQd…</code> (Token-2022) sent to the <code>Tokenkeg…</code> program. Both token programs have their own associated accounts, and neither sees the other's.",
         "<b>The fork case:</b> code deployed under a new program id still derives addresses under the id it was built with, so the accounts it expects are owned by the old deployment.",
         "<b>One read decides it:</b> the owner field of the account, next to the program id the instruction names."
