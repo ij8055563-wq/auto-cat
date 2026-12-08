@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slippage ve MEV: işlem imzalamadan önceki gerçek maliyet | AutoCat</title>
+<meta name="description" content="Fiyat etkisi formülü, havuz derinliğine göre gerçek bir örnek ve sandviç botlarının aldığı pay. Ücretsiz açık veriyle, imzalamadan önce hesaplama.">
+<meta name="keywords" content="solana slippage, fiyat etkisi hesaplama, mev solana, sandviç saldırısı, jito ipucu, öncelik ücreti, amm fiyat etkisi">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-guides-intl5">
+<link rel="canonical" href="https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html">
+  <link rel="alternate" hreflang="x-default" href="https://autocatsol.com/guides/">
+  <link rel="alternate" hreflang="es" href="https://autocatsol.com/es/guides/solana-slippage-mev-protection.html">
+  <link rel="alternate" hreflang="tr" href="https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Slippage ve MEV: işlem imzalamadan önceki gerçek maliyet">
+<meta property="og:description" content="Fiyat etkisi formülü, havuz derinliğine göre gerçek bir örnek ve sandviç botlarının aldığı pay. Ücretsiz açık veriyle, imzalamadan önce hesaplama.">
+<meta property="og:url" content="https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Slippage ve MEV: işlem imzalamadan önceki gerçek maliyet">
+<meta name="twitter:description" content="Fiyat etkisi formülü, havuz derinliğine göre gerçek bir örnek ve sandviç botlarının aldığı pay. Ücretsiz açık veriyle, imzalamadan önce hesaplama.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../favicon-192.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../legal.css">
+<link rel="stylesheet" href="../../scan/scan.css">
+<link rel="stylesheet" href="../../compare/compare.css">
+<link rel="stylesheet" href="../../guides/guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html#webpage",
+      "url": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html",
+      "name": "Slippage ve MEV: işlem imzalamadan önceki gerçek maliyet",
+      "description": "Fiyat etkisi formülü, havuz derinliğine göre gerçek bir örnek ve sandviç botlarının aldığı pay. Ücretsiz açık veriyle, imzalamadan önce hesaplama.",
+      "inLanguage": "tr",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Slippage ve MEV: imzalamadan önce ödediğiniz maliyet"
+      },
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      },
+      "significantLink": [
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Rehberler",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Slippage ve MEV: imzalamadan önce ödediğiniz maliyet",
+          "item": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html#howto",
+      "name": "İşlem maliyetini beş adımda hesaplamak",
+      "description": "Havuz derinliğinden toleransa, toleranstan sandviç payına; hepsi ücretsiz açık veriyle.",
+      "totalTime": "PT5M",
+      "inLanguage": "tr",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "Mint 주소"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Havuz rezervlerini okuyun",
+          "text": "İşlem yapacağınız havuzun iki taraftaki rezervini açık veriden okuyun. Fiyat etkisi bu iki sayıya bağlıdır.",
+          "url": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Emrin oranını hesaplayın",
+          "text": "Emir büyüklüğünü havuz derinliğine bölün. Oran yüzde biri geçiyorsa maliyet hızla büyümeye başlar.",
+          "url": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Fiyat etkisini yazın",
+          "text": "Yaklaşık formülle kaybı hesaplayın ve ortalama alış fiyatını not edin. Bu, kesin olarak bilinen tek kalemdir.",
+          "url": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Toleransı buna göre ayarlayın",
+          "text": "Toleransı fiyat etkisinin biraz üstünde tutun. Yüzde beş gibi alışkanlık değerleri, botlara gereksiz alan bırakır.",
+          "url": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "İpucu maliyetini ekleyin",
+          "text": "Öncelik ücreti veya Jito ipucunu emir büyüklüğüyle karşılaştırın. Küçük emirlerde ücret, kaybın kendisinden büyük olabilir.",
+          "url": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Slippage ile fiyat etkisi aynı şey mi?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Değil. Slippage, cüzdanda ayarladığınız sapma sınırıdır ve maliyeti doğrudan belirlemez. Fiyat etkisi, emrinizin havuzdaki payından doğan gerçek kaymadır ve havuz derinliğine göre hesaplanır. İkisini karıştırmak, maliyeti olduğundan küçük görmenin en yaygın yoludur."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Toleransı kaç yapmalıyım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Fiyat etkisi neyse onun biraz üstünde. Havuzun yüzde birini alıyorsanız yüzde 1,5 makul; yüzde onunu alıyorsanız tolerans değil, emri bölmek gerekir. Sabit yüzde beş ayarı, işlemin geçmesini sağlar ama botlara yüzde beşe kadar pay verir."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Sandviç saldırısından tamamen korunmak mümkün mü?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tamamen değil. Özel RPC veya Jito ipucu emri herkese açık sıradan çıkarır ve olasılığı ciddi biçimde düşürür, ama sıfırlamaz. Ölçülebilir olan kısım fiyat etkisidir; MEV tarafında en iyi yapabildiğiniz üst sınırı küçültmektir."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Küçük emirlerde öncelik ücreti mantıklı mı?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Emir büyüklüğüne bağlı. Yüzde birin altındaki emirlerde öncelik ücreti ve ipucu, fiyat etkisinden büyük bir kalem haline gelir; o zaman ücreti düşürmek daha çok kazandırır. Büyük emirlerde ise birkaç saniyelik gecikme, fiyat kayması olarak geri döner."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "inLanguage": "tr",
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "24 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token tarama</a>
+      <a href="/compare/">Karşılaştırma</a>
+      <a href="/guides/" aria-current="page">Rehberler</a>
+      <a href="/glossary/">Sözlük</a>
+      <a href="/privacy.html">Gizlilik</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Rehberler</a><span class="sep">/</span><span>Slippage ve MEV: imzalamadan önce ödediğiniz maliyet</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Rehber 04 · İşlem matematiği</p>
+      <h1>Slippage ve MEV: imzalamadan önce ödediğiniz maliyet</h1>
+      <p class="lg-meta">Yayın 2026-12-08 · AutoCat araştırma masası · yalnızca ücretsiz açık veri · cüzdansız, kayıtsız</p>
+      <p class="lg-lede">Bir emrin maliyeti, ekranda gördüğünüz fiyattan ibaret değil. Havuzun derinliği, tolerans ayarı ve sıraya giren botlar aynı işlemden farklı miktarda token almanıza yol açar. Bu rehber üçünü ayrı ayrı hesaplamayı ve hangi kısmının sizin kontrolünüzde olduğunu gösterir.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">3 maliyet kalemi</span>
+        <span class="cmp-badge free">176 araç · ücretsiz</span>
+        <span class="cmp-badge free">Açık veri</span>
+        <span class="cmp-badge free">Cüzdansız</span>
+      </div>
+    </div>
+
+    <aside class="tldr" aria-label="TL;DR">
+      <p class="tldr-k"><span class="dot" aria-hidden="true"></span>TL;DR</p>
+      <ul>
+        <li><b>Slippage toleransı</b> bir ayardır, maliyet değil. Gerçek maliyet havuzun derinliğinden gelen fiyat etkisidir.</li>
+        <li><b>Fiyat etkisi</b> havuz büyüklüğüne göre hesaplanır: aynı emir sığ havuzda yüzde birkaç, derin havuzda ondalık düzeyinde kaybeder.</li>
+        <li><b>MEV</b> araya giren botların payıdır. Toleransı daraltmak, özel RPC kullanmak ve emri bölmek bu payı küçültür — <a href="/#scanPanel">havuz verisini ücretsiz kontrol edin</a>.</li>
+      </ul>
+      <p class="tldr-cta">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=tr_guides_slippage_mev">Ücretsiz 176 araçlık terminali aç →</a>
+        <a class="btn" href="/#scanPanel">Canlı token taramaları →</a>
+      </p>
+    </aside>
+
+    <div class="toc" aria-label="Başka bir dilde oku">
+        <a href="https://autocatsol.com/es/guides/solana-slippage-mev-protection.html" hreflang="es" lang="es">Español</a>
+        <a href="https://autocatsol.com/tr/guides/solana-slippage-mev-protection.html" aria-current="page">Türkçe</a>
+        <a href="/guides/" hreflang="en" lang="en">English</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="Kısa yanıt">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>Kısa yanıt</p>
+      <h2>Tek bir şeye bakacaksanız, havuz derinliğine bakın</h2>
+      <ul>
+        <li><b>Slippage</b> iki farklı şey için kullanılıyor: kabul ettiğiniz sapma sınırı ve havuzdan kaynaklanan gerçek fiyat kayması. Karıştırıldığında hesap tutmuyor.</li>
+        <li><b>Fiyat etkisi</b> emrin havuzdaki payıyla büyür. Havuzun yüzde birini satıyorsanız kayıp, on binde birini satmaktan kat kat fazladır.</li>
+        <li><b>MEV ve sandviç</b> sizin emrinizin önüne ve arkasına işlem koyar. Kayıp, tolerans ayarınızın izin verdiği kadar büyür.</li>
+        <li><b>Ölçülebilir kısım</b> fiyat etkisidir; simülatörle önceden hesaplanır. MEV kısmı olasılıktır, ölçülmez — sadece küçültülür.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>İki farklı slippage</h2>
+      <p>Cüzdanlarda gördüğünüz slippage yüzdesi, işlemin başarısız olmadan kabul edeceği sapma sınırıdır. Yüzde 1 yazarsanız, fiyat binde birden fazla kayarsa işlem geri döner. Yani bu bir maliyet değil, bir güvenlik sınırıdır.</p>
+      <p>Gerçek maliyet iki kalemden gelir: emrinizin havuzdaki fiyatı ne kadar kaydırdığı (fiyat etkisi) ve sizinle aynı blokta işlem yapan botların araya girip pay alması (MEV). Birincisi matematik, ikincisi sıraya girme yarışıdır.</p>
+      <ul>
+        <li><b>Fiyat etkisi</b> — emrin büyüklüğü / havuz derinliği oranıyla büyür; sizin kontrolünüzde.</li>
+        <li><b>Tolerans</b> — kabul ettiğiniz en kötü fiyat; ayarlanabilir, maliyeti değiştirmez ama MEV payını belirler.</li>
+        <li><b>Öncelik ücreti ve Jito ipucu</b> — işlemin sıraya girmesi için ödenen tutar; hız ile maliyet arasında tercih.</li>
+      </ul>
+      <div class="note"><p>Toleransı yükseltmek işlemin geçme olasılığını artırır, çünkü botların payına daha fazla alan bırakır. Toleransı sıfıra indirmek ise işlemi sürekli geri döndürür. Doğru ayar, havuz derinliğine göre hesaplanır.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Fiyat etkisini formülle hesaplamak</h2>
+      <p>Sabit çarpım havuzunda (x·y=k) bir alım, fiyatı satın alınan miktarla doğru orantılı olmayan biçimde kaydırır. Pratikte kullanılan yaklaşık formül: fiyat etkisi ≈ emir büyüklüğü / (havuz derinliği + emir büyüklüğü). Havuzun yüzde birini alırsanız kayıp yaklaşık yüzde bir; yarısını alırsanız yaklaşık yüzde elli.</p>
+      <table>
+        <thead><tr><th>Emir / havuz derinliği</th><th>Yaklaşık fiyat etkisi</th><th>Ortalama alış fiyatı</th></tr></thead>
+        <tbody>
+          <tr><td>0,1%</td><td>≈ 0,1%</td><td>Neredeyse ekrandaki fiyat</td></tr>
+          <tr><td>1%</td><td>≈ 1%</td><td>Fiyatın ~%1 üstünde</td></tr>
+          <tr><td>5%</td><td>≈ 5,3%</td><td>Fiyatın ~%5 üstünde</td></tr>
+          <tr><td>20%</td><td>≈ 25%</td><td>Fiyatın ~%25 üstünde</td></tr>
+          <tr><td>50%</td><td>≈ 100%</td><td>Fiyatın iki katı</td></tr>
+        </tbody>
+      </table>
+      <p>Tablodaki asimetri önemli: satarken aynı oranlar aleyhinize çalışır. Havuzun yüzde yirmisini satmak, ekrandaki fiyatın yaklaşık yüzde yirmi altında ortalama almak demektir. Bu yüzden çıkış planı, girişten önce yapılmalı.</p>
+      <p>AutoCat'in etki simülatörü bu hesabı havuzun gerçek rezervleriyle yapar ve slippage ayarınızı da hesaba katar. Aynı sayıyı kendiniz de kontrol edebilirsiniz: rezervleri okuyup yukarıdaki oranı uygulamak yeterli.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>MEV ve sandviç: pay nereden çıkıyor</h2>
+      <p>Bir sandviç botu, sizin alım emrinizi görüp önünüze alım, arkasına satış koyar. Fiyatı sizin emrinizle yükseltir, size daha yüksek fiyattan aldırır, sonra satıp farkı alır. Sizin işleminiz geçer; sadece daha pahalıya alırsınız.</p>
+      <p>İki koşul gerekir: emrin görünür olması ve toleransınızın yeterince geniş olması. Açık mempool üzerinden giden işlem görünür; tolerans yüzde beşse bot yüzde beşe kadar pay alabilir. Tolerans yüzde 0,5 ise pay da o kadar küçülür.</p>
+      <ol>
+        <li>Toleransı havuz derinliğine göre hesaplayın, alışkanlıkla yüzde beş bırakmayın.</li>
+        <li>Emri tek parça yerine birkaç parçaya bölün; her parça ayrı bir sandviç hedefi olur ama toplam etki küçülür.</li>
+        <li>Özel RPC veya korumalı işlem hattı kullanın; emir herkese açık sıraya girmeden iletilir.</li>
+        <li>Jito ipucu ile işlemi doğrudan blok liderine iletin; ipucu maliyeti, sandviç kaybıyla karşılaştırılabilir.</li>
+        <li>Aynı emri iki farklı anda deneyip gerçekleşen ortalama fiyatı karşılaştırın.</li>
+      </ol>
+      <div class="warn"><p>Toleransı yüzde 20 yapıp işlemin geçmesini beklemek, botlara yüzde 20'ye kadar pay vermek demektir. İşlemin geçmesi, iyi bir fiyattan geçtiği anlamına gelmez.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Öncelik ücreti ve Jito ipucu: hız mı, maliyet mi</h2>
+      <p>Solana'da işlem ücreti iki parçadan oluşur: temel ücret ve öncelik ücreti. Öncelik ücreti, işlemin kuyrukta öne geçmesi için ödenir. Yüksek tutar, hızlı onay demek; aynı zamanda işlem başına sabit maliyet demek.</p>
+      <p>Jito, işlemleri blok liderine doğrudan ileten bir yol sunar ve bunun için ipucu ödenir. İpucu, sandviç riskini azaltır çünkü emir herkese açık sırada beklemez. Ancak bu bir garanti değil: yalnızca olasılığı düşürür.</p>
+      <table>
+        <thead><tr><th>Yol</th><th>Ödediğiniz</th><th>Azaltığı risk</th></tr></thead>
+        <tbody>
+          <tr><td>Normal işlem + düşük öncelik</td><td>Temel ücret</td><td>Hiçbiri; onay gecikebilir</td></tr>
+          <tr><td>Normal işlem + yüksek öncelik</td><td>Temel + yüksek öncelik</td><td>Onay gecikmesi</td></tr>
+          <tr><td>Jito ipucu</td><td>Temel + ipucu</td><td>Sandviç olasılığı</td></tr>
+          <tr><td>Özel RPC + Jito</td><td>Abonelik + ipucu</td><td>Görünürlük ve sandviç</td></tr>
+        </tbody>
+      </table>
+      <p>Küçük emirlerde yüksek öncelik ücreti, işlemin kendisinden pahalıya gelebilir. Emir büyüklüğünü ücretle karşılaştırmadan ayar yapmayın; yüzde birin altındaki emirlerde maliyet kalemi ücretin kendisi olur.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Hesaplayamadığınız kısım</h2>
+      <p>Fiyat etkisini önceden hesaplayabilirsiniz, çünkü havuzun rezervleri açık. MEV'i hesaplayamazsınız, çünkü rakip botların davranışı o blokta belirlenir. Yapabileceğiniz tek şey olasılığı ve üst sınırı küçültmek.</p>
+      <p>Bir de pool değişimi var: siz emri hazırlarken başka biri büyük bir satış yaparsa, rezervler değişir ve hesap eski sayılarla kalır. Bu yüzden simülasyonu işlemi imzalamadan hemen önce çalıştırmak gerekir.</p>
+      <div class="note"><p>Toplam maliyet = fiyat etkisi + öncelik ücreti ve ipucu + MEV payı. İlk ikisi kesin, üçüncüsü üst sınırı toleransınız olan bir aralık. Karar verirken üçünü ayrı ayrı yazın; tek bir yüzdeye indirmek hatayı gizler.</p></div>
+      <div class="warn"><p>Bu rehber yatırım tavsiyesi değildir. Ne almanız ne satmanız gerektiğini söylemez; yalnızca imzaladığınız işlemin maliyetini görünür hale getirir.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>İşlem maliyetini beş adımda hesaplamak</h2>
+      <p>Havuz derinliğinden toleransa, toleranstan sandviç payına; hepsi ücretsiz açık veriyle. Yaklaşık beş dakika, kurulacak bir şey yok.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Havuz rezervlerini okuyun.</b> İşlem yapacağınız havuzun iki taraftaki rezervini açık veriden okuyun. Fiyat etkisi bu iki sayıya bağlıdır.</li>
+        <li id="step-2"><b>Emrin oranını hesaplayın.</b> Emir büyüklüğünü havuz derinliğine bölün. Oran yüzde biri geçiyorsa maliyet hızla büyümeye başlar.</li>
+        <li id="step-3"><b>Fiyat etkisini yazın.</b> Yaklaşık formülle kaybı hesaplayın ve ortalama alış fiyatını not edin. Bu, kesin olarak bilinen tek kalemdir.</li>
+        <li id="step-4"><b>Toleransı buna göre ayarlayın.</b> Toleransı fiyat etkisinin biraz üstünde tutun. Yüzde beş gibi alışkanlık değerleri, botlara gereksiz alan bırakır.</li>
+        <li id="step-5"><b>İpucu maliyetini ekleyin.</b> Öncelik ücreti veya Jito ipucunu emir büyüklüğüyle karşılaştırın. Küçük emirlerde ücret, kaybın kendisinden büyük olabilir.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Dört ücretsiz ekran</h2>
+      <p>Aynı açık veri, cüzdansız ve kayıtsız; her sayının kaynağı yazılı.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#whale-cluster">Etki simülatörü</a></b><span>Emrin havuzdaki ortalama fiyatını ve toplam kaybı hesaplar.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Havuz tarayıcı</a></b><span>Pool rezervlerini ve derinliği gösterir; sığ havuzu kalın havuzdan ayırır.</span></div>
+        <div class="tool"><b><a href="/guides/solana-priority-fee-and-jito-tip.html">Öncelik ücreti rehberi</a></b><span>Aynı gün için önerilen ücret aralığını ve maliyet karşılığını gösterir.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Durum noktası (stop) hesaplayıcı</a></b><span>Çıkış fiyatını, vergi ve fiyat etkisi dahil net sonuçla birlikte hesaplar.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Ücretsiz 176 araçlık terminali aç →</a>
+        <a class="btn" href="/scan/">Canlı token taramaları →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">Telegram'da 24 komut ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="autocat · ücretsiz terminal · işlemden önce ne kontrol edilir">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · ücretsiz terminal · işlemden önce ne kontrol edilir</span></div>
+      <div class="rows">
+        <div class="row"><span>Cüzdan bağlantısı</span><b class="ok">istenmez</b></div>
+        <div class="row"><span>Hesap / kayıt</span><b class="ok">istenmez</b></div>
+        <div class="row"><span>Kontrat riski</span><b class="">RugCheck puanı + bayraklar</b></div>
+        <div class="row"><span>Bundle ve sniper cüzdanları</span><b class="">bundle röntgeni + para izi</b></div>
+        <div class="row"><span>Satış büyüklüğün için havuz derinliği</span><b class="">derinlik merdiveni + kayma</b></div>
+        <div class="row"><span>AutoCat içinde emir</span><b class="off">yok — sadece okuma</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="⚡ Hızlı işlem & snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Hızlı işlem & snipe</p>
+        <p class="ft-sub">Rehberi okudun, şimdi zaten kullandığın masada uygula.</p>
+        <span class="ft-tag">Referans bağlantısı</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — %10 komisyon indirimi">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>%10 komisyon indirimi</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Akıllı para ve grafik">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Akıllı para ve grafik</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — %5 komisyon indirimi">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>%5 komisyon indirimi</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 hoş geldin hediyesi">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 hoş geldin hediyesi</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referans bağlantıları · komisyonun değişmez, AutoCat'i ücretsiz tutar.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Slippage ve MEV: imzalamadan önce ödediğiniz maliyet: sık sorulan sorular</h2>
+      <div class="qa"><b>Slippage ile fiyat etkisi aynı şey mi?</b><p>Değil. Slippage, cüzdanda ayarladığınız sapma sınırıdır ve maliyeti doğrudan belirlemez. Fiyat etkisi, emrinizin havuzdaki payından doğan gerçek kaymadır ve havuz derinliğine göre hesaplanır. İkisini karıştırmak, maliyeti olduğundan küçük görmenin en yaygın yoludur.</p></div>
+      <div class="qa"><b>Toleransı kaç yapmalıyım?</b><p>Fiyat etkisi neyse onun biraz üstünde. Havuzun yüzde birini alıyorsanız yüzde 1,5 makul; yüzde onunu alıyorsanız tolerans değil, emri bölmek gerekir. Sabit yüzde beş ayarı, işlemin geçmesini sağlar ama botlara yüzde beşe kadar pay verir.</p></div>
+      <div class="qa"><b>Sandviç saldırısından tamamen korunmak mümkün mü?</b><p>Tamamen değil. Özel RPC veya Jito ipucu emri herkese açık sıradan çıkarır ve olasılığı ciddi biçimde düşürür, ama sıfırlamaz. Ölçülebilir olan kısım fiyat etkisidir; MEV tarafında en iyi yapabildiğiniz üst sınırı küçültmektir.</p></div>
+      <div class="qa"><b>Küçük emirlerde öncelik ücreti mantıklı mı?</b><p>Emir büyüklüğüne bağlı. Yüzde birin altındaki emirlerde öncelik ücreti ve ipucu, fiyat etkisinden büyük bir kalem haline gelir; o zaman ücreti düşürmek daha çok kazandırır. Büyük emirlerde ise birkaç saniyelik gecikme, fiyat kayması olarak geri döner.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Ücretsiz kontrolü çalıştır →</a>
+        <a class="btn" href="/guides/">Tüm İngilizce rehberleri gör →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="Sırada">
+      <h2>Sırada</h2>
+      <ul class="cmp-links">
+          <li><a href="/tr/guides/solana-rugpull-check.html"><b>Bu Solana memecoin'i rug pull mı? Nasıl kontrol edilir</b><span>Bir Solana memecoin'ini rug pull'dan ayıran yedi kontrol: mint ve dondurma yetkisi, LP yakımı veya kilidi, sahiplik dağılımı ve satışın çalışıp çalışmadığı.</span></a></li>
+          <li><a href="/tr/guides/solana-bundle-wallet-check.html"><b>Solana'da bundle cüzdanlar: nasıl bulunur</b><span>İlk slot alımları, ortak fon kaynağı, aynı tutarlar ve elde kalan pay: Solana'da bundle cüzdanları ücretsiz açık veriyle bulmanın dört sinyali.</span></a></li>
+          <li><a href="/tr/guides/solana-honeypot-check.html"><b>Bir Solana tokenının honeypot olup olmadığı nasıl anlaşılır</b><span>Honeypot alımı kabul eder, satışı engeller. Solana'da satışı kilitleyen dört mekanizma, ücretsiz kontroller ve bir satışın kanıtladığı tek test.</span></a></li>
+          <li><a href="/guides/"><b>İngilizce rehber dizini</b><span>Solana · 176 tools · free public data</span></a></li>
+      </ul>
+      <p class="fine"><a href="/guides/">AutoCat guides (English)</a> · <a href="/glossary/">Glossary</a> · <a href="/compare/">Tool comparisons</a> · <a href="/scan/">Token scans</a></p>
+    </section>
+
+    <p class="disclaimer-box"><b>Yatırım tavsiyesi değildir.</b> Bu rehber eğitim amaçlıdır ve yalnızca ücretsiz açık veriyi okur. Hiçbir şeyi almanızı, satmanızı veya tutmanızı önermez; zincir dışı anlaşmaları, gelecekteki kilit açımlarını ya da kimsenin niyetini göremez. Kripto varlıklar aşırı oynaktır ve koyduğunuz her şeyi kaybedebilirsiniz. Metindeki sayılar örnektir ve 2026-12-08 tarihinde kontrol edilmiştir; işlem yapmadan önce her havuzu ve her mint'i kendiniz doğrulayın.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="⚡ Hızlı işlem & snipe">
+      <span class="ft-foot-k">⚡ Hızlı işlem & snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — %10 komisyon indirimi">🛡️ Trojan Bot <em>%10 komisyon indirimi</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Akıllı para ve grafik">🧠 GMGN.AI <em>Akıllı para ve grafik</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — %5 komisyon indirimi">🪙 OKX Web3 <em>%5 komisyon indirimi</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 hoş geldin hediyesi">🏦 Bybit <em>$100 hoş geldin hediyesi</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token tarama</a>
+      <a href="/compare/">Karşılaştırma</a>
+      <a href="/guides/">Rehberler</a>
+      <a href="/glossary/">Sözlük</a>
+      <a href="/guides.html">Kütüphane</a>
+      <a href="/about.html">Hakkında</a>
+      <a href="/contact.html">İletişim</a>
+      <a href="/privacy.html">Gizlilik</a>
+      <a href="/terms.html">Koşullar</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

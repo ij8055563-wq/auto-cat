@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đốt hay khóa LP: kiểm tra thanh khoản Solana thế nào | AutoCat</title>
+<meta name="description" content="Đốt LP là vĩnh viễn, khóa LP chỉ là lời hứa có ngày hết hạn. Cách đọc nguồn cung LP, quyền mint của LP và ngày mở khóa bằng dữ liệu công khai miễn phí.">
+<meta name="keywords" content="đốt lp solana, khóa lp, kiểm tra thanh khoản solana, lp burn, lp lock, quyền mint lp, rug pull thanh khoản">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-guides-intl5">
+<link rel="canonical" href="https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html">
+  <link rel="alternate" hreflang="x-default" href="https://autocatsol.com/guides/">
+  <link rel="alternate" hreflang="ko-KR" href="https://autocatsol.com/ko/guides/solana-lp-burn-vs-lock-check.html">
+  <link rel="alternate" hreflang="vi" href="https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Đốt hay khóa LP: kiểm tra thanh khoản Solana thế nào">
+<meta property="og:description" content="Đốt LP là vĩnh viễn, khóa LP chỉ là lời hứa có ngày hết hạn. Cách đọc nguồn cung LP, quyền mint của LP và ngày mở khóa bằng dữ liệu công khai miễn phí.">
+<meta property="og:url" content="https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Đốt hay khóa LP: kiểm tra thanh khoản Solana thế nào">
+<meta name="twitter:description" content="Đốt LP là vĩnh viễn, khóa LP chỉ là lời hứa có ngày hết hạn. Cách đọc nguồn cung LP, quyền mint của LP và ngày mở khóa bằng dữ liệu công khai miễn phí.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../favicon-192.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../legal.css">
+<link rel="stylesheet" href="../../scan/scan.css">
+<link rel="stylesheet" href="../../compare/compare.css">
+<link rel="stylesheet" href="../../guides/guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#webpage",
+      "url": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html",
+      "name": "Đốt hay khóa LP: kiểm tra thanh khoản Solana thế nào",
+      "description": "Đốt LP là vĩnh viễn, khóa LP chỉ là lời hứa có ngày hết hạn. Cách đọc nguồn cung LP, quyền mint của LP và ngày mở khóa bằng dữ liệu công khai miễn phí.",
+      "inLanguage": "vi",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Đốt LP hay khóa LP: cách kiểm tra thanh khoản trên Solana"
+      },
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      },
+      "significantLink": [
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/ko/guides/solana-lp-burn-vs-lock-check.html"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Hướng dẫn",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Đốt LP hay khóa LP: cách kiểm tra thanh khoản trên Solana",
+          "item": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#howto",
+      "name": "Kiểm tra LP trong năm phút",
+      "description": "Từ pool đang giao dịch tới phần LP còn có thể rút, bằng dữ liệu công khai.",
+      "totalTime": "PT5M",
+      "inLanguage": "vi",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "Mint 주소"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Chọn đúng pool",
+          "text": "Mở token trên Explorer và lấy pool có khối lượng lớn nhất. Pool nhỏ thường được đốt LP để làm nhãn quảng cáo.",
+          "url": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Lấy địa chỉ mint LP",
+          "text": "Mỗi pool có mint LP riêng. Sao chép mint của pool vừa chọn, không phải mint của token.",
+          "url": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Đọc tổng nguồn cung LP",
+          "text": "Ghi lại tổng nguồn cung của mint LP. Đây là mẫu số cho mọi phép so sánh tiếp theo.",
+          "url": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "So với số dư ở địa chỉ đốt",
+          "text": "Số dư của mint LP tại địa chỉ đốt bằng đúng tổng nguồn cung nghĩa là đã đốt toàn bộ.",
+          "url": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Kiểm quyền mint của LP",
+          "text": "Nếu quyền mint còn mở, LP có thể được in thêm và phần đang đốt không còn ý nghĩa.",
+          "url": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#step-5"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Kiểm khóa nếu có",
+          "text": "Đọc ngày mở khóa và khả năng rút sớm, rồi đặt ngày đó vào kế hoạch giữ token của bạn.",
+          "url": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#step-6"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Đốt LP có nghĩa là token an toàn?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Không. Đốt LP chỉ đóng đường rút thanh khoản. Nếu quyền mint của token còn mở, đội dự án vẫn in thêm và bán vào pool; nếu ví lớn còn hàng, họ vẫn xả được. LP là một mục trong danh sách kiểm tra, và là mục dễ kiểm nhất."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Khóa LP khác đốt LP ở đâu?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Khóa là giao LP cho một chương trình giữ hộ, trả lại đúng ngày ghi trong tài khoản. Đốt là gửi tới địa chỉ không ai mở được. Khóa có ngày hết hạn, nên giá trị của nó nằm ở ngày đó và ở việc có rút sớm được hay không."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Làm sao biết LP đã đốt thật?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "So tổng nguồn cung của mint LP với số dư của chính mint đó tại địa chỉ đốt. Nếu hai số bằng nhau, toàn bộ LP đã bị đốt. Nếu số dư nhỏ hơn, phần chênh lệch vẫn nằm ở một ví hoặc một chương trình có thể rút."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Vì sao phải kiểm quyền mint của LP?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Vì LP cũng là một token có quyền mint. Nếu quyền đó còn mở, người giữ có thể đúc thêm LP và bán phần thanh khoản mới, làm loãng phần đang khóa hoặc đã đốt. Đây là chi tiết rất hay bị bỏ qua khi chỉ nhìn nhãn burn."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "inLanguage": "vi",
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "24 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Quét token</a>
+      <a href="/compare/">So sánh</a>
+      <a href="/guides/" aria-current="page">Hướng dẫn</a>
+      <a href="/glossary/">Thuật ngữ</a>
+      <a href="/privacy.html">Quyền riêng tư</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Hướng dẫn</a><span class="sep">/</span><span>Đốt LP hay khóa LP: cách kiểm tra thanh khoản trên Solana</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Hướng dẫn 03 · Kiểm tra thanh khoản</p>
+      <h1>Đốt LP hay khóa LP: cách kiểm tra thanh khoản trên Solana</h1>
+      <p class="lg-meta">Xuất bản 2026-12-08 · bàn nghiên cứu AutoCat · chỉ dùng dữ liệu công khai miễn phí · không ví, không đăng ký</p>
+      <p class="lg-lede">Rất nhiều người kiểm tra LP bằng cách nhìn một cái nhãn trên trang của dự án. Nhãn đó không nằm trên chuỗi. Bài này chỉ ra ba thứ thật sự nằm trên chuỗi — nguồn cung LP, địa chỉ đốt và ngày mở khóa — và cách đọc chúng trong vài phút, không cần ví và không cần trả phí.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">3 phép kiểm tra</span>
+        <span class="cmp-badge free">176 công cụ · miễn phí</span>
+        <span class="cmp-badge free">Dữ liệu công khai</span>
+        <span class="cmp-badge free">Không cần ví</span>
+      </div>
+    </div>
+
+    <aside class="tldr" aria-label="TL;DR">
+      <p class="tldr-k"><span class="dot" aria-hidden="true"></span>TL;DR</p>
+      <ul>
+        <li><b>Đốt LP</b> là gửi token LP tới địa chỉ không ai có chìa khóa: không thể lấy lại, kể cả người tạo pool.</li>
+        <li><b>Khóa LP</b> là giao LP cho một chương trình giữ hộ và trả lại đúng ngày. Giá trị của nó nằm ở ngày mở khóa, không phải ở chữ lock.</li>
+        <li><b>Kiểm tra bằng số</b>: so nguồn cung LP với số dư ở địa chỉ đốt, rồi đọc quyền mint của chính LP — hai bước này có trong <a href="/#scanPanel">bảng kiểm tra miễn phí của AutoCat</a>.</li>
+      </ul>
+      <p class="tldr-cta">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=vi_guides_lp_burn_lock">Mở terminal 176 công cụ miễn phí →</a>
+        <a class="btn" href="/#scanPanel">Quét token trực tiếp →</a>
+      </p>
+    </aside>
+
+    <div class="toc" aria-label="Đọc bằng ngôn ngữ khác">
+        <a href="https://autocatsol.com/ko/guides/solana-lp-burn-vs-lock-check.html" hreflang="ko-KR" lang="ko">한국어</a>
+        <a href="https://autocatsol.com/vi/guides/solana-lp-burn-vs-lock-check.html" aria-current="page">Tiếng Việt</a>
+        <a href="/guides/" hreflang="en" lang="en">English</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="Trả lời ngắn">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>Trả lời ngắn</p>
+      <h2>Nếu chỉ xem một thứ, hãy xem nguồn cung LP còn lại</h2>
+      <ul>
+        <li><b>Thanh khoản</b> là thứ giữ cho lệnh bán của bạn chạy được. Rút nó đi là cách rug pull nhanh nhất và rẻ nhất.</li>
+        <li><b>Đốt</b> là vĩnh viễn và chứng minh được bằng số dư ở địa chỉ đốt. <b>Khóa</b> chỉ chứng minh được tới ngày mở khóa.</li>
+        <li><b>Kiểm tra quyền mint của LP</b>: nếu còn mở, người tạo pool có thể đúc thêm LP và làm loãng phần đang khóa.</li>
+        <li><b>Và luôn kiểm tra pool đang giao dịch</b>, không phải pool nhỏ nhất — nhiều dự án đốt LP của pool phụ rồi quảng cáo bằng nhãn đó.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Đốt và khóa không phải một chuyện</h2>
+      <p>Trong một pool AMM, LP là chứng chỉ gửi tiền: ai giữ LP thì rút được phần thanh khoản tương ứng. Vì vậy câu hỏi an toàn không phải là dự án có bao nhiêu thanh khoản, mà là ai đang giữ LP và người đó có thể rút lúc nào.</p>
+      <p>Đốt là gửi LP tới một địa chỉ mà không ai có khóa riêng. Về mặt toán học, phần thanh khoản đó không thể rút được nữa. Khóa là giao LP cho một chương trình giữ hộ, kèm cam kết trả lại sau một khoảng thời gian. Hai thứ này khác nhau ở đúng một điểm: một cái không có ngày, một cái có ngày.</p>
+      <div class="note"><p>Một tấm ảnh chụp màn hình về số LP đã đốt không có giá trị gì. Nguồn cung LP và địa chỉ đốt là dữ liệu công khai, nên hãy đọc trực tiếp thay vì tin ảnh.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Kiểm tra đốt LP bằng số</h2>
+      <p>Bước một là tìm đúng địa chỉ LP của pool đang giao dịch. Trên Solana, mỗi pool có một mint LP riêng. Nếu token có ba pool, hãy lấy pool có khối lượng lớn nhất — đó là nơi lệnh của bạn sẽ khớp.</p>
+      <p>Bước hai là mở mint LP và xem tổng nguồn cung. Bước ba là mở địa chỉ chính thức của chương trình đốt (incinerator) và xem số dư của mint LP đó. Nếu số dư ở địa chỉ đốt bằng đúng tổng nguồn cung, toàn bộ LP đã bị đốt.</p>
+      <ol>
+        <li>Mở token trên Explorer, tìm pool có khối lượng lớn nhất.</li>
+        <li>Sao chép địa chỉ mint LP của pool đó, không phải địa chỉ mint token.</li>
+        <li>Đọc tổng nguồn cung của mint LP.</li>
+        <li>Mở địa chỉ đốt của chương trình và tìm số dư theo mint LP vừa lấy.</li>
+        <li>So hai con số. Chênh lệch còn lại chính là phần ai đó vẫn rút được.</li>
+      </ol>
+      <p>Con số thường bị bỏ qua là <b>quyền mint của LP</b>. Nếu nguồn cung LP đã về 0 nhưng quyền mint vẫn mở, người giữ quyền có thể đúc LP mới và bán phần thanh khoản mới đó. LP đốt mà quyền mint còn sống là kiểu pool được dựng để trông sạch.</p>
+      <div class="warn"><p>Nếu số dư tại địa chỉ đốt nhỏ hơn tổng nguồn cung, phần còn lại đang nằm ở một ví hoặc một chương trình khác. Đó chính là phần có thể rút, dù trang dự án nói gì.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Khóa LP: đọc ngày mở khóa, không đọc chữ lock</h2>
+      <p>Khi LP được khóa, chương trình giữ hộ nắm token và có một ngày mở khóa ghi trong tài khoản. Điều cần đọc là ngày đó và điều kiện rút sớm. Một khóa ba năm có nghĩa khác hoàn toàn với một khóa mười ngày, dù cả hai đều được gọi là lock.</p>
+      <table>
+        <thead><tr><th>Trạng thái LP</th><th>Ai rút được</th><th>Ý nghĩa với người mua</th></tr></thead>
+        <tbody>
+          <tr><td>Đốt toàn bộ</td><td>Không ai</td><td>Rủi ro rút thanh khoản đã đóng</td></tr>
+          <tr><td>Khóa tới ngày X</td><td>Chương trình, đúng ngày X</td><td>Rủi ro dời sang ngày X</td></tr>
+          <tr><td>Khóa nhưng rút sớm được</td><td>Người giữ khóa</td><td>Không khác gì nằm trong ví</td></tr>
+          <tr><td>Nằm trong ví đội dự án</td><td>Đội dự án, bất cứ lúc nào</td><td>Rủi ro cao nhất</td></tr>
+        </tbody>
+      </table>
+      <p>Cũng cần xem ai là người tạo khóa. Một chương trình khóa do chính đội dự án viết có thể có hàm rút sớm mà chỉ họ biết. Chương trình đã được kiểm toán và dùng chung cho nhiều dự án thì đáng tin hơn một hợp đồng riêng.</p>
+      <p>Với khóa có ngày, hãy ghi ngày đó vào kế hoạch của bạn. Nếu ngày mở khóa nằm trong thời gian bạn định giữ token, thì trên thực tế bạn đang mua một token có thời hạn.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Ba cái bẫy hay gặp</h2>
+      <p>Bẫy thứ nhất là nhiều pool. Dự án đốt LP của pool nhỏ, để pool chính vẫn do đội giữ, rồi quảng cáo bằng ảnh chụp của pool nhỏ. Kiểm tra theo khối lượng giao dịch là cách duy nhất để không bị dắt.</p>
+      <p>Bẫy thứ hai là thanh khoản ảo. Một pool có thể có TVL lớn nhờ giá token được đẩy lên, nhưng độ sâu thật rất mỏng: bán một lượng nhỏ đã làm giá sập. Đây là lý do phải chạy mô phỏng tác động bán, không chỉ nhìn TVL.</p>
+      <ul>
+        <li><b>Pool phụ được đốt</b> — nhãn đúng nhưng không liên quan tới nơi bạn giao dịch.</li>
+        <li><b>Quyền mint LP còn mở</b> — đốt hôm nay, in thêm LP ngày mai.</li>
+        <li><b>Khóa bằng hợp đồng riêng</b> — ngày mở khóa đẹp nhưng có hàm rút sớm.</li>
+        <li><b>TVL cao, độ sâu thấp</b> — con số trên trang không phải giá bạn nhận được.</li>
+      </ul>
+      <div class="note"><p>Mỗi bẫy trong bốn cái trên đều để lại dấu vết trên chuỗi. Không cái nào cần trả tiền để kiểm tra; tất cả đều cần đọc đúng địa chỉ và đúng con số.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Đốt LP chứng minh được gì và không chứng minh được gì</h2>
+      <p>Đốt LP đóng lại đúng một con đường: rút thanh khoản. Nó không ngăn được đội dự án đúc thêm token nếu quyền mint còn mở, không ngăn được ví lớn xả hàng, và không ngăn được giá giảm vì lý do bình thường.</p>
+      <p>Nó cũng không nói gì về hợp đồng ngoài chuỗi: chia token cho cố vấn, cam kết không bán trong ba tháng, kế hoạch lên sàn. Những thứ đó không nằm trên chuỗi và không có cách nào kiểm chứng bằng Explorer.</p>
+      <p>Điều nó cho bạn là một mức phơi nhiễm rõ ràng hơn: biết chắc rằng không ai rút được pool, bạn chỉ còn phải lo phần còn lại — nguồn cung, người giữ lớn và lối ra của chính mình.</p>
+      <div class="warn"><p>Bài này không khuyên mua hay bán. Nó chỉ nói rằng một nhãn LP không phải bằng chứng, còn nguồn cung và địa chỉ đốt thì có.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Kiểm tra LP trong năm phút</h2>
+      <p>Từ pool đang giao dịch tới phần LP còn có thể rút, bằng dữ liệu công khai. Khoảng năm phút, và không cần cài gì.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Chọn đúng pool.</b> Mở token trên Explorer và lấy pool có khối lượng lớn nhất. Pool nhỏ thường được đốt LP để làm nhãn quảng cáo.</li>
+        <li id="step-2"><b>Lấy địa chỉ mint LP.</b> Mỗi pool có mint LP riêng. Sao chép mint của pool vừa chọn, không phải mint của token.</li>
+        <li id="step-3"><b>Đọc tổng nguồn cung LP.</b> Ghi lại tổng nguồn cung của mint LP. Đây là mẫu số cho mọi phép so sánh tiếp theo.</li>
+        <li id="step-4"><b>So với số dư ở địa chỉ đốt.</b> Số dư của mint LP tại địa chỉ đốt bằng đúng tổng nguồn cung nghĩa là đã đốt toàn bộ.</li>
+        <li id="step-5"><b>Kiểm quyền mint của LP.</b> Nếu quyền mint còn mở, LP có thể được in thêm và phần đang đốt không còn ý nghĩa.</li>
+        <li id="step-6"><b>Kiểm khóa nếu có.</b> Đọc ngày mở khóa và khả năng rút sớm, rồi đặt ngày đó vào kế hoạch giữ token của bạn.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Bốn màn hình miễn phí để kiểm</h2>
+      <p>Cùng dữ liệu công khai, không ví, không đăng ký, mỗi con số đều ghi nguồn.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">Bảng RugCheck</a></b><span>Trạng thái LP, quyền mint và mức tập trung trên một màn hình.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Kiểm tra LP</a></b><span>So nguồn cung LP với địa chỉ đốt và chỉ ra phần còn có thể rút.</span></div>
+        <div class="tool"><b><a href="/#whale-cluster">Mô phỏng tác động bán</a></b><span>Cho biết giá nhận được thật sự khi bán đúng khối lượng bạn định dùng.</span></div>
+        <div class="tool"><b><a href="/#whale-cluster">Bản đồ cluster</a></b><span>Gộp các ví lớn theo nguồn tiền để biết ai đang nắm phần lớn nguồn cung.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Mở terminal 176 công cụ miễn phí →</a>
+        <a class="btn" href="/scan/">Quét token trực tiếp →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 lệnh trên Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="autocat · terminal miễn phí · những gì được kiểm tra trước khi vào lệnh">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · terminal miễn phí · những gì được kiểm tra trước khi vào lệnh</span></div>
+      <div class="rows">
+        <div class="row"><span>Kết nối ví</span><b class="ok">không yêu cầu</b></div>
+        <div class="row"><span>Tài khoản / đăng ký</span><b class="ok">không yêu cầu</b></div>
+        <div class="row"><span>Rủi ro hợp đồng</span><b class="">điểm RugCheck + cờ cảnh báo</b></div>
+        <div class="row"><span>Ví bundle và ví sniper</span><b class="">X-ray bundle + truy vết nguồn tiền</b></div>
+        <div class="row"><span>Độ sâu pool cho lệnh bán của bạn</span><b class="">thang độ sâu + trượt giá</b></div>
+        <div class="row"><span>Đặt lệnh trong AutoCat</span><b class="off">không — chỉ đọc</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="⚡ Giao dịch nhanh & snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Giao dịch nhanh & snipe</p>
+        <p class="ft-sub">Đọc xong hướng dẫn, thực hiện ngay trên sàn bạn vẫn dùng.</p>
+        <span class="ft-tag">Link giới thiệu</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — Giảm 10% phí">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>Giảm 10% phí</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Smart money &amp;amp; biểu đồ">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart money &amp;amp; biểu đồ</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — Giảm 5% phí">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>Giảm 5% phí</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 quà chào mừng">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 quà chào mừng</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Đây là link giới thiệu · phí của bạn không đổi, và chúng giúp AutoCat miễn phí.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Đốt LP hay khóa LP: cách kiểm tra thanh khoản trên Solana: câu hỏi thường gặp</h2>
+      <div class="qa"><b>Đốt LP có nghĩa là token an toàn?</b><p>Không. Đốt LP chỉ đóng đường rút thanh khoản. Nếu quyền mint của token còn mở, đội dự án vẫn in thêm và bán vào pool; nếu ví lớn còn hàng, họ vẫn xả được. LP là một mục trong danh sách kiểm tra, và là mục dễ kiểm nhất.</p></div>
+      <div class="qa"><b>Khóa LP khác đốt LP ở đâu?</b><p>Khóa là giao LP cho một chương trình giữ hộ, trả lại đúng ngày ghi trong tài khoản. Đốt là gửi tới địa chỉ không ai mở được. Khóa có ngày hết hạn, nên giá trị của nó nằm ở ngày đó và ở việc có rút sớm được hay không.</p></div>
+      <div class="qa"><b>Làm sao biết LP đã đốt thật?</b><p>So tổng nguồn cung của mint LP với số dư của chính mint đó tại địa chỉ đốt. Nếu hai số bằng nhau, toàn bộ LP đã bị đốt. Nếu số dư nhỏ hơn, phần chênh lệch vẫn nằm ở một ví hoặc một chương trình có thể rút.</p></div>
+      <div class="qa"><b>Vì sao phải kiểm quyền mint của LP?</b><p>Vì LP cũng là một token có quyền mint. Nếu quyền đó còn mở, người giữ có thể đúc thêm LP và bán phần thanh khoản mới, làm loãng phần đang khóa hoặc đã đốt. Đây là chi tiết rất hay bị bỏ qua khi chỉ nhìn nhãn burn.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Chạy kiểm tra miễn phí →</a>
+        <a class="btn" href="/guides/">Xem toàn bộ hướng dẫn tiếng Anh →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="Đọc tiếp">
+      <h2>Đọc tiếp</h2>
+      <ul class="cmp-links">
+          <li><a href="/vi/guides/solana-rugpull-check.html"><b>Memecoin Solana này có phải rug pull? Cách kiểm tra</b><span>Bảy bước kiểm tra để phân biệt một memecoin Solana với một vụ rug pull: quyền mint và đóng băng, LP đã đốt hay khóa, mức tập trung và có bán được không.</span></a></li>
+          <li><a href="/vi/guides/solana-bundle-wallet-check.html"><b>Ví bundle trên Solana: cách phát hiện</b><span>Slot đầu tiên, cùng nguồn tiền, số lượng giống nhau, phần còn giữ lại: bốn dấu hiệu nhận diện ví bundle trên Solana bằng dữ liệu công khai miễn phí.</span></a></li>
+          <li><a href="/guides/"><b>Mục lục hướng dẫn tiếng Anh</b><span>Solana · 176 tools · free public data</span></a></li>
+      </ul>
+      <p class="fine"><a href="/guides/">AutoCat guides (English)</a> · <a href="/glossary/">Glossary</a> · <a href="/compare/">Tool comparisons</a> · <a href="/scan/">Token scans</a></p>
+    </section>
+
+    <p class="disclaimer-box"><b>Đây không phải lời khuyên đầu tư.</b> Bài viết mang tính giáo dục và chỉ đọc dữ liệu công khai miễn phí. Nó không khuyên mua, bán hay nắm giữ bất cứ thứ gì, và không thể thấy các thỏa thuận ngoài chuỗi, lịch mở khóa sắp tới hay ý định của bất kỳ ai. Tài sản mã hóa biến động rất mạnh và bạn có thể mất toàn bộ số tiền đã bỏ vào. Các con số trong bài chỉ để minh họa và được kiểm tra ngày 2026-12-08; hãy tự xác minh từng pool và từng mint trước khi hành động.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="⚡ Giao dịch nhanh & snipe">
+      <span class="ft-foot-k">⚡ Giao dịch nhanh & snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — Giảm 10% phí">🛡️ Trojan Bot <em>Giảm 10% phí</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Smart money &amp;amp; biểu đồ">🧠 GMGN.AI <em>Smart money &amp;amp; biểu đồ</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — Giảm 5% phí">🪙 OKX Web3 <em>Giảm 5% phí</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 quà chào mừng">🏦 Bybit <em>$100 quà chào mừng</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Quét token</a>
+      <a href="/compare/">So sánh</a>
+      <a href="/guides/">Hướng dẫn</a>
+      <a href="/glossary/">Thuật ngữ</a>
+      <a href="/guides.html">Thư viện</a>
+      <a href="/about.html">Giới thiệu</a>
+      <a href="/contact.html">Liên hệ</a>
+      <a href="/privacy.html">Quyền riêng tư</a>
+      <a href="/terms.html">Điều khoản</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

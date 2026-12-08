@@ -2555,9 +2555,14 @@ UI.id = UI_ID;
    Japanese, Korean, Spanish, German and French. */
 const { GUIDES_INTL3 } = require("./guides-intl.batch3.js");
 
+/* Batch 4 brings the same five high-intent topics to the other five
+   markets — Portuguese, Vietnamese, Turkish, Indonesian and Chinese — so
+   both halves of the ten-language cluster carry them. */
+const { GUIDES_INTL4 } = require("./guides-intl.batch4.js");
+
 module.exports = {
   UI,
-  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3),
+  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4),
   TODAY,
   LAST_CHECKED,
   LANGS: ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"]

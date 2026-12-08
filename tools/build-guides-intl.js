@@ -57,12 +57,12 @@ const TOPIC_LANGS = {
   "solana-rugpull-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"],
   "solana-bundle-wallet-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"],
   "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr"],
-  /* batch 3 — one high-intent topic per market, no peers yet */
-  "token-2022-freeze-authority-risks": ["ja"],
-  "solana-lp-burn-vs-lock-check": ["ko"],
-  "solana-slippage-mev-protection": ["es"],
-  "read-solana-token-holder-distribution": ["de"],
-  "solana-sniper-bot-detection": ["fr"]
+  /* batch 3 — one high-intent topic per market */
+  "token-2022-freeze-authority-risks": ["ja", "pt"],
+  "solana-lp-burn-vs-lock-check": ["ko", "vi"],
+  "solana-slippage-mev-protection": ["es", "tr"],
+  "read-solana-token-holder-distribution": ["de", "id"],
+  "solana-sniper-bot-detection": ["fr", "zh"]
 };
 function langsFor(slug) {
   return LANGS.filter(l => (TOPIC_LANGS[slug] || []).indexOf(l) !== -1);
