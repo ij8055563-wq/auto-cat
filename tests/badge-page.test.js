@@ -11,7 +11,7 @@
      3. The shared design system, the four referral desks twice, the
         176-tool ($0) CTA, and SoftwareApplication + FAQPage JSON-LD.
      4. Links from index.html's footer and from guides.html.
-     5. sitemap.xml lists /badge/ and survives a scan rebuild (205 URLs).
+     5. sitemap.xml lists /badge/ and survives a scan rebuild (255 URLs).
    What must not regress: ai.html stays byte-identical, and no page states
    a holder count or a profit promise.
 
@@ -140,7 +140,9 @@ ok("badge never calls itself an audit it performed",
 /* ---------- the generator ---------- */
 var SCAN = require("../tools/scan-tokens.data.js");
 var SCAN2 = require("../tools/scan-tokens.batch2.js");
-var TOKENS = SCAN.ORIGINAL.concat(SCAN.ADDED, SCAN2.ADDED2);
+var SCAN3 = require("../tools/scan-tokens.batch3.js");
+var SCAN4 = require("../tools/scan-tokens.batch4.js");
+var TOKENS = SCAN.ORIGINAL.concat(SCAN.ADDED, SCAN2.ADDED2, SCAN3.ADDED3, SCAN4.ADDED4);
 
 ok("the generator offers a scan page for every scanned token",
   TOKENS.every(function (t) { return html.indexOf('<option value="' + t.slug + '">') !== -1; }), TOKENS.length);
@@ -242,7 +244,7 @@ ok("badge.css keeps the swatch grid and code blocks fluid",
 /* ---------- sitemap ---------- */
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok("sitemap lists /badge/", sm.indexOf("<loc>" + url + "</loc>") !== -1);
-ok("sitemap has 205 URLs", (sm.match(/<loc>/g) || []).length === 205, (sm.match(/<loc>/g) || []).length);
+ok("sitemap has 255 URLs", (sm.match(/<loc>/g) || []).length === 255, (sm.match(/<loc>/g) || []).length);
 ok("sitemap has one <url> per <loc>", (sm.match(/<url>/g) || []).length === (sm.match(/<loc>/g) || []).length);
 ok("sitemap is closed properly", sm.trim().endsWith("</urlset>"));
 ok("sitemap still lists the glossary, scans and guides",
@@ -280,4 +282,4 @@ if (failures) {
   console.error("\n" + failures + " badge check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll badge checks passed (generator, 3 SVGs, 205-URL sitemap, footer links, ai.html clean).");
+console.log("\nAll badge checks passed (generator, 3 SVGs, 255-URL sitemap, footer links, ai.html clean).");

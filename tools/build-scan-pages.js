@@ -17,7 +17,8 @@
    articles and meta tags are left exactly as they are.
 
    The token list and all editorial copy live in scan-tokens.data.js and
-   scan-tokens.batch2.js. Mints there were verified against DexScreener
+   scan-tokens.batch2.js through batch4.js. Every mint there was taken from
+   Jupiter's verified list and then verified against DexScreener
    /latest/dex/tokens/<mint> and RugCheck /v1/tokens/<mint>/report.
    ===================================================================== */
 "use strict";
@@ -32,6 +33,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { ORIGINAL, ADDED, CATS } = require("./scan-tokens.data.js");
 const { ADDED2 } = require("./scan-tokens.batch2.js");
 const { ADDED3 } = require("./scan-tokens.batch3.js");
+const { ADDED4 } = require("./scan-tokens.batch4.js");
 const COMPARE = require("./compare-pages.data.js");
 const GUIDES_DATA = require("./guides-pages.data.js");
 const GLOSSARY_DATA = require("./glossary-pages.data.js");
@@ -40,10 +42,10 @@ const BADGE_TODAY = "2026-12-08";
 const INTL_DATA = require("./guides-intl.data.js");
 
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
-const NEW = ADDED.concat(ADDED2, ADDED3);
+const NEW = ADDED.concat(ADDED2, ADDED3, ADDED4);
 const ALL = ORIGINAL.concat(NEW);
 const TODAY = "2026-12-08";
-const BUILD = "2026-12-08-scan101a";
+const BUILD = "2026-12-08-scan151a";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 let problems = 0;

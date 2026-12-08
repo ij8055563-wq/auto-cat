@@ -34,6 +34,16 @@ const OUT = path.join(ROOT, "errors");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { ERRORS, TODAY, LAST_CHECKED } = require("./errors-pages.data.js");
+/* The scan count in the "live token scans" cross-links is read from the scan
+   cluster, so a new /scan/ batch never leaves a stale number here. The data
+   file carries %SCANS% where the number goes. */
+const SCAN_DATA = require("./scan-tokens.data.js");
+const SCAN_DATA2 = require("./scan-tokens.batch2.js");
+const SCAN_DATA3 = require("./scan-tokens.batch3.js");
+const SCAN_DATA4 = require("./scan-tokens.batch4.js");
+const SCAN_COUNT = SCAN_DATA.ORIGINAL.length + SCAN_DATA.ADDED.length + SCAN_DATA2.ADDED2.length +
+  SCAN_DATA3.ADDED3.length + SCAN_DATA4.ADDED4.length;
+const fillScans = s => String(s).split("%SCANS%").join(String(SCAN_COUNT));
 
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-08-errors10a";
@@ -456,7 +466,7 @@ ${faqHtml}
 ${related}
           <li><a href="/errors/"><b>All 10 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
       </ul>
-      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 101 live tokens.</p>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to ${SCAN_COUNT} live tokens.</p>
     </section>
 
     <!-- ======================= ALL ERRORS ======================= -->
@@ -844,10 +854,10 @@ console.log("data ok: " + ERRORS.length + " errors");
 if (!CHECK_ONLY) {
   if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
   ERRORS.forEach(p => {
-    fs.writeFileSync(path.join(OUT, p.slug + ".html"), page(p));
+    fs.writeFileSync(path.join(OUT, p.slug + ".html"), fillScans(page(p)));
     console.log("  + errors/" + p.slug + ".html");
   });
-  fs.writeFileSync(path.join(OUT, "index.html"), hub());
+  fs.writeFileSync(path.join(OUT, "index.html"), fillScans(hub()));
   console.log("  + errors/index.html");
   fs.writeFileSync(path.join(OUT, "errors.css"), css());
   console.log("  + errors/errors.css");

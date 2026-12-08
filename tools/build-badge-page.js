@@ -41,7 +41,9 @@ const ALT = "Checked with AutoCat — free 176-tool Solana terminal";
 
 const SCAN = require("./scan-tokens.data.js");
 const SCAN2 = require("./scan-tokens.batch2.js");
-const TOKENS = SCAN.ORIGINAL.concat(SCAN.ADDED, SCAN2.ADDED2);
+const SCAN3 = require("./scan-tokens.batch3.js");
+const SCAN4 = require("./scan-tokens.batch4.js");
+const TOKENS = SCAN.ORIGINAL.concat(SCAN.ADDED, SCAN2.ADDED2, SCAN3.ADDED3, SCAN4.ADDED4);
 
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }

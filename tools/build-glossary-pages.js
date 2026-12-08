@@ -32,6 +32,16 @@ const OUT = path.join(ROOT, "glossary");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { TERMS, TODAY, LAST_CHECKED } = require("./glossary-pages.data.js");
+/* The scan count printed in the "live token scans" cross-links comes from
+   the scan cluster itself, so adding a batch of /scan/ pages never leaves
+   a stale number in the glossary copy. The data files carry %SCANS%. */
+const SCAN_DATA = require("./scan-tokens.data.js");
+const SCAN_DATA2 = require("./scan-tokens.batch2.js");
+const SCAN_DATA3 = require("./scan-tokens.batch3.js");
+const SCAN_DATA4 = require("./scan-tokens.batch4.js");
+const SCAN_COUNT = SCAN_DATA.ORIGINAL.length + SCAN_DATA.ADDED.length + SCAN_DATA2.ADDED2.length +
+  SCAN_DATA3.ADDED3.length + SCAN_DATA4.ADDED4.length;
+const fillScans = s => String(s).split("%SCANS%").join(String(SCAN_COUNT));
 
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-08-glossary40a";
@@ -440,7 +450,7 @@ ${faqHtml}
 ${related}
           <li><a href="/glossary/"><b>All ${N} terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
       </ul>
-      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 101 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to ${SCAN_COUNT} live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
     </section>
 
     <!-- ======================= ALL TERMS ======================= -->
@@ -783,10 +793,10 @@ if (!CHECK_ONLY) {
   if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
   TERMS.forEach(p => {
     const file = path.join(OUT, p.slug + ".html");
-    fs.writeFileSync(file, page(p));
+    fs.writeFileSync(file, fillScans(page(p)));
     console.log("  + glossary/" + p.slug + ".html");
   });
-  fs.writeFileSync(path.join(OUT, "index.html"), hub());
+  fs.writeFileSync(path.join(OUT, "index.html"), fillScans(hub()));
   console.log("  + glossary/index.html");
   fs.writeFileSync(path.join(OUT, "glossary.css"), css());
   console.log("  + glossary/glossary.css");

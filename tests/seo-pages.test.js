@@ -33,14 +33,15 @@ function ok(label, cond, extra) {
 }
 
 /* ---- the canonical list: slug -> symbol -> mint. The pages themselves are
-   generated from tools/scan-tokens.data.js, scan-tokens.batch2.js and
-   scan-tokens.batch3.js, where every mint was checked against DexScreener
-   and RugCheck on 2026-12-08. The test reads the same files, so the page set, the hub,
+   generated from tools/scan-tokens.data.js and scan-tokens.batch2.js
+   through batch4.js, where every mint was checked against DexScreener and
+   RugCheck on 2026-12-08. The test reads the same files, so the page set, the hub,
    the sitemap, the footer and the guides card cannot drift apart. ---- */
 var DATA = require("../tools/scan-tokens.data.js");
 var DATA2 = require("../tools/scan-tokens.batch2.js");
 var DATA3 = require("../tools/scan-tokens.batch3.js");
-var TOKENS = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2, DATA3.ADDED3).map(function (t) {
+var DATA4 = require("../tools/scan-tokens.batch4.js");
+var TOKENS = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2, DATA3.ADDED3, DATA4.ADDED4).map(function (t) {
   return [t.slug, t.sym, t.mint];
 });
 
