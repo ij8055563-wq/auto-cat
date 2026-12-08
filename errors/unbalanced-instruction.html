@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UnbalancedInstruction: lamports that appeared or vanished in one call</title>
+<meta name="description" content="Why Solana returns unbalanced instruction when a program moves lamports without a matching debit and credit — direct lamport edits, closed accounts, fee skims.">
+<meta name="keywords" content="unbalanced instruction solana, InstructionError UnbalancedInstruction, sum of account balances do not match, solana lamport balance error, program moved lamports, solana account balance mismatch">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors50a">
+<link rel="canonical" href="https://autocatsol.com/errors/unbalanced-instruction.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="UnbalancedInstruction: lamports that appeared or vanished in one call">
+<meta property="og:description" content="Why Solana returns unbalanced instruction when a program moves lamports without a matching debit and credit — direct lamport edits, closed accounts, fee skims.">
+<meta property="og:url" content="https://autocatsol.com/errors/unbalanced-instruction.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="UnbalancedInstruction: lamports that appeared or vanished in one call">
+<meta name="twitter:description" content="Why Solana returns unbalanced instruction when a program moves lamports without a matching debit and credit — direct lamport edits, closed accounts, fee skims.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/unbalanced-instruction.html#webpage",
+      "url": "https://autocatsol.com/errors/unbalanced-instruction.html",
+      "name": "UnbalancedInstruction: lamports that appeared or vanished in one call",
+      "description": "Why Solana returns unbalanced instruction when a program moves lamports without a matching debit and credit — direct lamport edits, closed accounts, fee skims.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "UNB — UnbalancedInstruction — the sum did not survive the instruction"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/unbalanced-instruction.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/unbalanced-instruction.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/unbalanced-instruction.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "UNB error",
+          "item": "https://autocatsol.com/errors/unbalanced-instruction.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/unbalanced-instruction.html#howto",
+      "name": "Clear UnbalancedInstruction in four steps",
+      "description": "Find the instruction that moves lamports and confirm every credit in it has a matching debit in the same instruction.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Locate the lamport move",
+          "text": "Read the failing instruction's accounts and its purpose. If it touches SOL at all, it is the candidate; instructions that only read token accounts are not.",
+          "url": "https://autocatsol.com/errors/unbalanced-instruction.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Replace direct edits with a transfer",
+          "text": "Use the System program's transfer instruction or a helper that performs the debit and the credit together, so the pair cannot drift apart.",
+          "url": "https://autocatsol.com/errors/unbalanced-instruction.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Make the pair atomic under failure",
+          "text": "If the debit can fail on a balance check, fail the whole instruction rather than continuing with the credit skipped. Return a custom error instead of a partial write.",
+          "url": "https://autocatsol.com/errors/unbalanced-instruction.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Fund what you grow",
+          "text": "For a realloc or a new account, move the rent delta in the same instruction, so the post-instruction sum covers the account's new size.",
+          "url": "https://autocatsol.com/errors/unbalanced-instruction.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/unbalanced-instruction.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does unbalanced instruction mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The runtime summed every writable account's lamports before and after an instruction and the two totals differed. A program credited or debited an account without the matching entry on the other side, which would create or destroy SOL, so the instruction is rejected and rolled back."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Did I lose SOL if I saw this error?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, apart from the network fee if the transaction reached a leader. The instruction is rejected before its state changes are committed, so the balances you held before it are the balances after it. A simulation shows the same error at no cost at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a token transfer hit this when I send it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the token's own program or the pool around it is doing lamport accounting the runtime rejects. The token account balance is not what this check looks at; it looks at SOL across the transaction. If a venue always fails this way for one mint, the mint or that pool's program is the problem rather than your wallet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it be caused by an overflow in the amount?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. An unchecked subtraction that wraps turns a small debit into a huge credit, so the total no longer matches. Checked arithmetic with a custom error turns that case into a clean program error instead of an imbalance, which is why audits look for unchecked lamport maths."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/unbalanced-instruction.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>UNB</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 34 · Lamports</p>
+      <h1>UnbalancedInstruction — the sum did not survive the instruction</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The runtime takes the total of every writable account's lamports before an instruction and again after it. Nothing in a transaction may create or destroy lamports, so the two totals must be identical. This error means they were not: a program dropped lamports into one account without taking them from another, or took them without a destination. It is a program bug rather than a user mistake, and it is a useful one — the runtime catches the accounting error before the state is committed, so the only thing that fails is the transaction itself.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">UNB</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">UnbalancedInstruction is a runtime InstructionError raised when the total lamports across a transaction's accounts differ before and after an instruction, meaning a program credited or debited an account without a matching entry on the other side.</p>
+    </section>
+
+    <div class="toc">
+      <a href="custom-program-error-0x1.html">Custom program error 0x1</a>
+      <a href="insufficient-lamports-for-rent.html">Insufficient lamports for rent</a>
+      <a href="program-failed-to-complete.html">Program failed to complete</a>
+      <a href="/errors/">All 50 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Lamports were credited without a matching debit, or the reverse — the program's accounting is wrong</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Error processing Instruction 0: unbalanced instruction</code>, or in a log the sentence <code>The sum of account balances before and after instruction do not match</code>.</li>
+        <li><b>It is the runtime's audit,</b> and it runs per instruction. A program that plays with lamports outside the System program's transfer is caught here rather than being allowed to mint value.</li>
+        <li><b>Both directions fail:</b> a credit with no debit and a debit with no credit produce the same message, so the sign of the difference is not in the error.</li>
+        <li><b>Nothing persists.</b> The instruction is rolled back; a landed transaction of this kind only costs the fee that carried it.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why the runtime checks a sum at all</h2>
+      <p>Lamports are the unit of SOL, and Solana has no inflation at the instruction level: a transaction cannot make new ones. The runtime enforces that invariant cheaply by summing every writable account's balance before an instruction executes and comparing it with the sum after. Any difference means the program moved value from nowhere or into nowhere.</p>
+      <p>This is not a substitute for access control, which is a separate check. A program that moves lamports from an account it should not touch can still pass the sum: the check only proves that the total is conserved, not that the right account paid.</p>
+      <ul>
+        <li><b>Debit and credit must be in the same instruction.</b> Splitting a move across two instructions makes each one unbalanced on its own.</li>
+        <li><b>Bank transfers use the System program,</b> which maintains the pair internally; a program that edits <code>lamports</code> directly takes on the obligation to keep the sum.</li>
+        <li><b>Fees are outside the check:</b> the network fee is taken from the fee payer before execution, not by the instruction being audited.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The causes in programs</h2>
+      <table>
+        <thead><tr><th>Cause</th><th>What it looks like in code</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>A direct lamport credit with no debit</td><td><code>to.lamports += amount</code> without <code>from.lamports -= amount</code>, or the debit fails a check the credit skipped.</td><td>Route the move through the System program's transfer, or perform both edits with checked arithmetic in one place.</td></tr>
+          <tr><td>Closing an account without emptying it</td><td>Closing sets the owner and zeroes data but leaves a balance, or the reverse: balance moved, data kept.</td><td>Use the program's close instruction or Anchor's close constraint, which handles the whole account.</td></tr>
+          <tr><td>A fee skim to an account that was not passed</td><td>The program wants to send a share to a treasury and treats a missing account as zero.</td><td>Require the destination account in the instruction and fail early if it is absent, rather than skipping the credit.</td></tr>
+          <tr><td>Arithmetic overflow on a large amount</td><td>An unchecked addition wraps, so the credit is smaller or larger than the debit.</td><td>Use checked_add and checked_sub and return a custom error instead of wrapping.</td></tr>
+          <tr><td>Rent handling on a realloc</td><td>Growing an account without funding the extra rent, so the balance no longer covers what it holds.</td><td>Transfer the rent delta in the same instruction or use a helper that does.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>A program that credits a token account's lamports directly, for example to pay rent on someone else's behalf, still has to debit itself in the same instruction. Goodwill does not bypass the sum.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading the failure from the log</h2>
+      <p>The message does not say which account or which direction, so the log and the program's own checks are what narrow it down.</p>
+      <ol>
+        <li>Note the instruction index: it tells you which of the program's entry points is responsible, which is usually enough to recognise the code path.</li>
+        <li>List the accounts that instruction was given and their flags. A credit to an account that was not marked writable is a common shape, because the runtime refuses the write and the program carries on.</li>
+        <li>Reproduce in a local validator with logging around the two balance reads. The difference is visible immediately when you print the total before and after.</li>
+        <li>Check whether the program relied on the System program's transfer and instead wrote lamports by hand. Migrating to the system transfer removes the whole class.</li>
+      </ol>
+      <p class="fine">This error is a feature: the alternative would be a chain where a buggy program could quietly create SOL, so the check fails closed.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What it means for a trader rather than a developer</h2>
+      <p>If a wallet or a swap venue shows this error, the pool's program is doing something the runtime rejects, and the transaction did not execute. Your balance is unchanged apart from the network fee if it landed.</p>
+      <ul>
+        <li><b>Retrying will not help</b> until the program is upgraded or the route changes, because the imbalance is deterministic.</li>
+        <li><b>A route through one pool failing while another works</b> points at that pool's program rather than the token.</li>
+        <li><b>A token whose transfers always fail this way</b> is one the venue cannot handle; check the mint's owner and extensions before trying again.</li>
+      </ul>
+      <div class="warn"><p>Do not accept an offer to 'white-list' a token or a wallet to get past a program error. Nothing in this error is about permission on your account; it is arithmetic inside somebody's program, and a request framed as an access fix is a common social-engineering shape.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It says the totals did not match, and nothing about intent, the amounts involved, or which side was short. It also cannot tell you whether the transaction would otherwise have been a good trade — only that its accounting did not close.</p>
+      <p class="fine">Because the check happens after the program returns, a program can still have spent compute and written other state inside the instruction before failing here; all of it is rolled back with the error.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Clear UnbalancedInstruction in four steps</h2>
+      <p>Find the instruction that moves lamports and confirm every credit in it has a matching debit in the same instruction.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Locate the lamport move.</b> Read the failing instruction's accounts and its purpose. If it touches SOL at all, it is the candidate; instructions that only read token accounts are not.</li>
+        <li id="step-2"><b>Replace direct edits with a transfer.</b> Use the System program's transfer instruction or a helper that performs the debit and the credit together, so the pair cannot drift apart.</li>
+        <li id="step-3"><b>Make the pair atomic under failure.</b> If the debit can fail on a balance check, fail the whole instruction rather than continuing with the credit skipped. Return a custom error instead of a partial write.</li>
+        <li id="step-4"><b>Fund what you grow.</b> For a realloc or a new account, move the rent delta in the same instruction, so the post-instruction sum covers the account's new size.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Lamport, rent and account balance defined, the three numbers this check compares.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Wallet X-ray</a></b><span>A wallet's recent transactions with values, useful for proving that a failed swap left the balance untouched.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Token owner program and extensions, so a failing transfer can be separated from a failing pool.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer explanation of how Solana hands out and takes back lamports inside a transaction.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>UNB: questions people ask</h2>
+      <div class="qa"><b>What does unbalanced instruction mean on Solana?</b><p>The runtime summed every writable account's lamports before and after an instruction and the two totals differed. A program credited or debited an account without the matching entry on the other side, which would create or destroy SOL, so the instruction is rejected and rolled back.</p></div>
+      <div class="qa"><b>Did I lose SOL if I saw this error?</b><p>No, apart from the network fee if the transaction reached a leader. The instruction is rejected before its state changes are committed, so the balances you held before it are the balances after it. A simulation shows the same error at no cost at all.</p></div>
+      <div class="qa"><b>Why does a token transfer hit this when I send it?</b><p>Because the token's own program or the pool around it is doing lamport accounting the runtime rejects. The token account balance is not what this check looks at; it looks at SOL across the transaction. If a venue always fails this way for one mint, the mint or that pool's program is the problem rather than your wallet.</p></div>
+      <div class="qa"><b>Can it be caused by an overflow in the amount?</b><p>Yes. An unchecked subtraction that wraps turns a small debit into a huge credit, so the total no longer matches. Checked arithmetic with a custom error turns that case into a clean program error instead of an imbalance, which is why audits look for unchecked lamport maths.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 50 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="custom-program-error-0x1.html"><b>0x1 · Custom program error 0x1</b><span>What &quot;Custom program error: 0x1&quot; means on Solana — too few lamports or too few tokens, which program returned it, and the exact arithmetic that fixes it.</span></a></li>
+          <li><a href="insufficient-lamports-for-rent.html"><b>Rent · Insufficient lamports for rent</b><span>Why Solana says &quot;insufficient funds for rent&quot;, what the rent-exempt minimum of a token account is, and the cheapest way to fix it or get it back.</span></a></li>
+          <li><a href="program-failed-to-complete.html"><b>PFC · Program failed to complete</b><span>Why a Solana program returns Program failed to complete — the compute limit, a panic in the program, or a runtime fault — and how unitsConsumed from a simulation names the fix.</span></a></li>
+          <li><a href="/errors/"><b>All 50 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 50 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html" aria-current="page"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

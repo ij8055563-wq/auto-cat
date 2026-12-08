@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotEnoughAccountKeys: the instruction asked for an account you did not send</title>
+<meta name="description" content="What NotEnoughAccountKeys means on Solana, why a CPI or an Anchor client hits it, and how to compare an instruction's account list with the program's IDL.">
+<meta name="keywords" content="not enough account keys solana, InstructionError NotEnoughAccountKeys, error processing instruction 0 not enough account keys, anchor missing account, cpi not enough account keys, solana account list error">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors50a">
+<link rel="canonical" href="https://autocatsol.com/errors/not-enough-account-keys.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="NotEnoughAccountKeys: the instruction asked for an account you did not send">
+<meta property="og:description" content="What NotEnoughAccountKeys means on Solana, why a CPI or an Anchor client hits it, and how to compare an instruction's account list with the program's IDL.">
+<meta property="og:url" content="https://autocatsol.com/errors/not-enough-account-keys.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="NotEnoughAccountKeys: the instruction asked for an account you did not send">
+<meta name="twitter:description" content="What NotEnoughAccountKeys means on Solana, why a CPI or an Anchor client hits it, and how to compare an instruction's account list with the program's IDL.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/not-enough-account-keys.html#webpage",
+      "url": "https://autocatsol.com/errors/not-enough-account-keys.html",
+      "name": "NotEnoughAccountKeys: the instruction asked for an account you did not send",
+      "description": "What NotEnoughAccountKeys means on Solana, why a CPI or an Anchor client hits it, and how to compare an instruction's account list with the program's IDL.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "NEAK — NotEnoughAccountKeys — the instruction read past the accounts it was given"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/not-enough-account-keys.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/not-enough-account-keys.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/not-enough-account-keys.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "NEAK error",
+          "item": "https://autocatsol.com/errors/not-enough-account-keys.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/not-enough-account-keys.html#howto",
+      "name": "Clear NotEnoughAccountKeys in four steps",
+      "description": "Compare the program's declared account order with the list you built, then fix the earliest position that is missing.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the failing instruction index",
+          "text": "The message names the position in the transaction. Everything before it executed in simulation, so the bug is in that instruction's account list and not in the earlier ones.",
+          "url": "https://autocatsol.com/errors/not-enough-account-keys.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "List the program's declared accounts",
+          "text": "Take the order from the IDL or source for that instruction, including entries marked optional; optional in the IDL still means a slot in the list when the program reads by index.",
+          "url": "https://autocatsol.com/errors/not-enough-account-keys.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Align your keys against that order",
+          "text": "Write both lists side by side and find the first gap. Fix the gap rather than appending keys at the end, because the remaining positions shift.",
+          "url": "https://autocatsol.com/errors/not-enough-account-keys.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Rebuild and simulate",
+          "text": "Rebuild the transaction with the complete list, run simulateTransaction, and confirm the failure moved or disappeared before sending anything.",
+          "url": "https://autocatsol.com/errors/not-enough-account-keys.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/not-enough-account-keys.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does not enough account keys mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It means the program requested an account at a position the instruction did not provide. Programs read accounts by index, so a list that is one entry short fails at the read. Nothing is wrong with the accounts present; the runtime simply refuses before the program body runs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my Anchor call fail with this instead of an Anchor error?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the runtime rejects the instruction before Anchor's handler runs, so the framework's own constraint checks never execute. An omitted required account in the accounts struct is the usual cause, and the compiler cannot catch it when the client passes accounts dynamically."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is anything charged when the account list is too short?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The runtime fails the instruction before execution and no state changes, so a simulated attempt is free and a landed transaction of this shape does not exist — the check happens on the message, not after a partial execution."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can an address lookup table cause it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, indirectly. Keys are loaded from the table into the message at send time, and a key the table cannot supply is absent from the account list. The reported error is a short list, which is why the lookup table's contents are worth checking alongside the client's account order."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/not-enough-account-keys.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>NEAK</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 33 · Accounts</p>
+      <h1>NotEnoughAccountKeys — the instruction read past the accounts it was given</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A program declares how many accounts each instruction takes. When it asks the runtime for account number four and the instruction only carried three, the runtime returns this error before the program body runs. Nothing is wrong with the accounts you did send; one is missing. The list is positional, so the practical work is comparing the program's declared order with the order your client built, and the usual culprits are an Anchor method that omitted an optional account, a client built from an older IDL, and a CPI that forwarded fewer accounts than the callee declares.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">NEAK</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">NotEnoughAccountKeys is a runtime InstructionError raised when a program requests an account index that the instruction does not provide, meaning the account list passed to it is shorter than the program's instruction requires.</p>
+    </section>
+
+    <div class="toc">
+      <a href="account-not-initialized.html">AccountNotInitialized (3012)</a>
+      <a href="address-lookup-table-not-found.html">Address lookup table not found</a>
+      <a href="invalid-instruction-data.html">InvalidInstructionData</a>
+      <a href="/errors/">All 50 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The account list is short — count it against the program's declared order</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Error processing Instruction 1: not enough account keys given to the instruction</code>. It is a runtime error, so the program's own code never ran.</li>
+        <li><b>Order, not identity:</b> the program reads accounts by position. A list of the right accounts in the wrong order can look correct and still fail on the first missing index.</li>
+        <li><b>Common in CPIs:</b> when program A calls program B, A must forward every account B declares — a wrapper that forwards three of four fails here, not in B's code.</li>
+        <li><b>Anchor's face of it:</b> an Anchor method called with <code>.accountsPartial({})</code> and one required account omitted usually surfaces as this runtime error rather than a constraint error.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why an account list can be short</h2>
+      <p>An instruction's accounts are a flat, ordered list of keys with flags. Programs index into it: the SPL Token transfer reads the source at index 0, the destination at 1 and the authority at 2. If the list holds two entries, the program's third read is out of range and the runtime returns this error instead of letting the program panic.</p>
+      <p>That indirection is deliberate. The runtime resolves keys to accounts once per transaction, and the list lets a program accept different account shapes without changing its interface. The cost is that a missing optional-looking account is indistinguishable from a missing required one: the runtime only knows the list is too short.</p>
+      <ul>
+        <li><b>Every instruction has a minimum,</b> and some have a maximum. The program's documentation or IDL states the order; the client is responsible for matching it.</li>
+        <li><b>Address lookup tables</b> compress keys, and an instruction cannot reference a key its transaction did not include — a lookup table that misses a key produces a short list at execution time.</li>
+        <li><b>CPIs inherit the caller's accounts.</b> A program cannot forward an account it was not given, so the outermost transaction must carry every account the deepest call needs.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The three places it appears</h2>
+      <table>
+        <thead><tr><th>Where</th><th>What it looks like</th><th>What to check</th></tr></thead>
+        <tbody>
+          <tr><td>An Anchor client</td><td>The method throws before any custom error, with the runtime message.</td><td>The IDL's accounts block for that instruction: every entry, in order, including the ones the program marks optional.</td></tr>
+          <tr><td>A hand-built transaction</td><td>Works in the program's own tests, fails from a script.</td><td>The order and count in the client against the program's declared list; a test that used a helper to build accounts hides this.</td></tr>
+          <tr><td>A CPI inside a program</td><td>A program that works alone fails when called by another program.</td><td>The wrapper's account struct: it must declare and forward every account the callee's instruction expects.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>Anchor's <code>3012 AccountNotInitialized</code> and this error are often confused. 3012 means the account exists in the list but is empty; this one means the position was never there.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Counting accounts against the program's contract</h2>
+      <p>There is no shortcut that beats counting, but there is a cheap way to make the count meaningful: ask what each position is for.</p>
+      <ol>
+        <li>Open the IDL or the program's source and write down the account names in declaration order for the failing instruction.</li>
+        <li>Write down the keys your client passed, in the same order, and align the two columns. The first position with no client key is the one the runtime complained about.</li>
+        <li>If the count matches but execution still fails, the order is wrong — a swapped pair produces a different error later, usually an owner or constraint failure, because the program reads the wrong account.</li>
+        <li>For a CPI, repeat the exercise inside the wrapper: the wrapper's own account struct must contain the union of everything the callee needs.</li>
+      </ol>
+      <p class="fine">A transaction that fails here cost nothing but the simulation; it is one of the few errors where a fast retry with the corrected list is entirely free.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When the account exists but is not in the list</h2>
+      <p>The list is built from the transaction's account keys, and those keys can come from an address lookup table. A key that is in the table's account but not loaded into the message is simply absent, and the failure is reported as a short list rather than as a lookup problem.</p>
+      <ul>
+        <li><b>Lookup tables are resolved at send time,</b> so a table that was extended after the transaction was built does not help it. Rebuild the message to pick up new entries.</li>
+        <li><b>Writable accounts cannot be loaded from a table</b> in some client versions. If the missing key also has to be writable, it must be a static key in the message.</li>
+        <li><b>Wallet-built transactions</b> can drop an account a dApp intended if the dApp passed it as a separate instruction's account and the wallet reconstructed the message; verify the built message, not the dApp's intent.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It proves only that a position was missing. It does not tell you whether the accounts you did pass were the right ones, whether the amounts were sensible, or whether the program would have accepted the call with a complete list.</p>
+      <div class="warn"><p>If a site asks you to add an account you do not recognise to fix a failing transaction, read what the account is first. An extra account that turns out to be an authority is a common way to hand over control while appearing to repair an error.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Clear NotEnoughAccountKeys in four steps</h2>
+      <p>Compare the program's declared account order with the list you built, then fix the earliest position that is missing.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the failing instruction index.</b> The message names the position in the transaction. Everything before it executed in simulation, so the bug is in that instruction's account list and not in the earlier ones.</li>
+        <li id="step-2"><b>List the program's declared accounts.</b> Take the order from the IDL or source for that instruction, including entries marked optional; optional in the IDL still means a slot in the list when the program reads by index.</li>
+        <li id="step-3"><b>Align your keys against that order.</b> Write both lists side by side and find the first gap. Fix the gap rather than appending keys at the end, because the remaining positions shift.</li>
+        <li id="step-4"><b>Rebuild and simulate.</b> Rebuild the transaction with the complete list, run simulateTransaction, and confirm the failure moved or disappeared before sending anything.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Instruction, account meta and address lookup table, the three pieces this error is about.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>The account-level checks worth running on a token before you spend a transaction on it.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Mints with their owner programs stated, so a token-account mismatch is visible before it becomes an account-count problem.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer method for reading what an instruction actually asks for.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>NEAK: questions people ask</h2>
+      <div class="qa"><b>What does not enough account keys mean on Solana?</b><p>It means the program requested an account at a position the instruction did not provide. Programs read accounts by index, so a list that is one entry short fails at the read. Nothing is wrong with the accounts present; the runtime simply refuses before the program body runs.</p></div>
+      <div class="qa"><b>Why does my Anchor call fail with this instead of an Anchor error?</b><p>Because the runtime rejects the instruction before Anchor's handler runs, so the framework's own constraint checks never execute. An omitted required account in the accounts struct is the usual cause, and the compiler cannot catch it when the client passes accounts dynamically.</p></div>
+      <div class="qa"><b>Is anything charged when the account list is too short?</b><p>No. The runtime fails the instruction before execution and no state changes, so a simulated attempt is free and a landed transaction of this shape does not exist — the check happens on the message, not after a partial execution.</p></div>
+      <div class="qa"><b>Can an address lookup table cause it?</b><p>Yes, indirectly. Keys are loaded from the table into the message at send time, and a key the table cannot supply is absent from the account list. The reported error is a short list, which is why the lookup table's contents are worth checking alongside the client's account order.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 50 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="account-not-initialized.html"><b>3012 · AccountNotInitialized (3012)</b><span>InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.</span></a></li>
+          <li><a href="address-lookup-table-not-found.html"><b>ALT · Address lookup table not found</b><span>Why a Solana v0 transaction fails with an address lookup table not found error, how to check a table's state and cluster, and when to rebuild without one.</span></a></li>
+          <li><a href="invalid-instruction-data.html"><b>IID · InvalidInstructionData</b><span>Why a Solana transaction fails with invalid instruction data — a stale IDL, a Token-2022 call sent to the old token program, a truncated payload — and how to read it.</span></a></li>
+          <li><a href="/errors/"><b>All 50 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 50 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html" aria-current="page"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

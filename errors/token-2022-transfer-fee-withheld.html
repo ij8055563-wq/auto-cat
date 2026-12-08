@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token-2022 transfer fee: the balance you receive is smaller</title>
+<meta name="description" content="Why a Token-2022 transfer delivers less than the amount sent, how the fee is withheld and harvested, and why pools and slippage maths break on fee-bearing mints.">
+<meta name="keywords" content="token-2022 transfer fee, transfer fee extension solana, token 2022 fee withheld, withdraw withheld authority, solana token transfer less than sent, token 2022 fee bps">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors50a">
+<link rel="canonical" href="https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Token-2022 transfer fee: the balance you receive is smaller">
+<meta property="og:description" content="Why a Token-2022 transfer delivers less than the amount sent, how the fee is withheld and harvested, and why pools and slippage maths break on fee-bearing mints.">
+<meta property="og:url" content="https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Token-2022 transfer fee: the balance you receive is smaller">
+<meta name="twitter:description" content="Why a Token-2022 transfer delivers less than the amount sent, how the fee is withheld and harvested, and why pools and slippage maths break on fee-bearing mints.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html#webpage",
+      "url": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html",
+      "name": "Token-2022 transfer fee: the balance you receive is smaller",
+      "description": "Why a Token-2022 transfer delivers less than the amount sent, how the fee is withheld and harvested, and why pools and slippage maths break on fee-bearing mints.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "T22F — The transfer fee extension — a transfer that quietly sends less"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "T22F error",
+          "item": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html#howto",
+      "name": "Handle a Token-2022 transfer fee in four steps",
+      "description": "Read the rate and cap on the mint, price the fee into the trade, and treat a rejected pool as a market you cannot use.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the fee configuration",
+          "text": "The rate in basis points and the maximum fee are stored on the mint. The smaller of the two applied to your size is what the transfer actually costs.",
+          "url": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Price it per hop",
+          "text": "A route with several transfers pays the fee several times. Add the total to the slippage setting or reduce the size so the expected output still clears the minimum.",
+          "url": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Check the withheld amount",
+          "text": "If the destination holds less than expected, read its withheld figure. The fee is payable to the withdraw authority rather than gone, and that difference explains the balance.",
+          "url": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Check who can change it",
+          "text": "A live fee authority can raise the rate within its configured bounds. On a token you intend to hold, that authority is part of the risk you are taking.",
+          "url": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why did I receive less than I sent on a Token-2022 transfer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the mint carries the transfer fee extension. The instruction moved the amount you named, and the token program withheld a fee from the destination side, so the receiving account holds the amount minus the fee until the withdraw authority collects it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where does the withheld fee go?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It stays inside the destination token account as a withheld amount until the mint's withdraw authority claims it with a dedicated instruction. It is not burned and not automatically returned, so a token account's spendable balance and its total can differ."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a swap of this token revert on slippage?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the quote was built without the fee, so the delivered amount is below the minimum out the transaction demands. Either leave room in the slippage setting for the fee or use a venue that prices fee-bearing mints into its route."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can the fee be changed after I buy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The mint's fee authority can change the rate within the limits the extension stores, and the change takes effect after a delay rather than immediately. Whether that authority still exists, and who holds it, is visible on the mint before you trade."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/token-2022-transfer-fee-withheld.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>T22F</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 38 · Token-2022</p>
+      <h1>The transfer fee extension — a transfer that quietly sends less</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A Token-2022 mint can charge a fee on every transfer, set in basis points with an absolute cap. The fee is not taken from the sender's instruction amount: the instruction says to move a certain number of tokens, and the destination receives that number minus the fee, with the difference held as a withheld amount on the receiving account until an authority collects it. That single behaviour explains a family of confusing failures — a swap that reverts on a slippage check, a balance that is smaller than the transfer said, a pool that refuses a mint outright.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">T22F</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">The Token-2022 transfer fee extension makes every transfer of a mint charge a fee in basis points, capped by a maximum, which is withheld inside the destination token account rather than delivered, so the received balance is smaller than the amount transferred.</p>
+    </section>
+
+    <div class="toc">
+      <a href="token-2022-non-transferable.html">NonTransferable</a>
+      <a href="token-2022-transfer-hook-failed.html">TransferHook</a>
+      <a href="token-mint-mismatch.html">MintMismatch</a>
+      <a href="/errors/">All 50 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The mint takes a cut of every transfer — the instruction amount and the received amount differ</h2>
+      <ul>
+        <li><b>What you see:</b> a transfer succeeds but the destination holds less than the amount; a swap reverts on slippage even though the price moved little.</li>
+        <li><b>Two numbers, not one:</b> the fee has a rate in basis points and an absolute maximum, so small transfers pay the rate and large ones pay the cap.</li>
+        <li><b>It is withheld, not burned:</b> the fee sits in the receiving account's withheld amount until the mint's withdraw authority claims it.</li>
+        <li><b>Check the extension first:</b> the fee is readable on the mint before you trade, and a pool that lists a fee-bearing mint usually prices it in.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How the fee is applied</h2>
+      <p>The extension stores a fee configuration on the mint: an older and a newer rate, each with a maximum, plus the authorities allowed to set them and to withdraw. When a transfer executes, the token program calculates the fee from the current rate, caps it at the maximum, credits the destination with the remainder and records the fee as withheld on that destination account.</p>
+      <p>Nothing about the sender's instruction changes: it still names an amount, and the sender's balance falls by that amount. The asymmetry appears only at the destination, which is why a wallet showing both sides can look wrong while every instruction succeeded.</p>
+      <ul>
+        <li><b>Rate and cap both apply.</b> A one percent rate with a cap of ten tokens means a thousand-token transfer pays ten rather than ten percent of the amount.</li>
+        <li><b>The withheld fee is not yours</b> once it is withheld; it belongs to the withdraw authority, which claims it with a dedicated instruction.</li>
+        <li><b>Rate changes need time:</b> the newer rate only takes effect after a delay, so a fee cannot be raised in the same slot as a sell.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The failures it produces</h2>
+      <table>
+        <thead><tr><th>Symptom</th><th>Why</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>A swap reverts on slippage</td><td>The route quoted without the fee, so the delivered amount misses the minimum out.</td><td>Leave room for the fee in the slippage setting, or route through a venue that accounts for it.</td></tr>
+          <tr><td>The received balance is short</td><td>The fee was withheld on the destination account.</td><td>Read the withheld amount on the token account; the difference is not lost, it is payable to the authority.</td></tr>
+          <tr><td>A pool rejects the mint</td><td>The pool's program does not support fee-bearing transfers, or refuses the mint at listing.</td><td>Treat it as no market rather than a bug on your side.</td></tr>
+          <tr><td>A program's transfer fails</td><td>The program asserts an exact received amount that the fee breaks.</td><td>Use a transfer-checked instruction with a minimum, or a program built for fee mints.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>A fee-bearing mint and a slippage error look identical in a wallet. The tell is that the failure happens on the transfer of the token rather than on the pool's price check, and the mint's extensions confirm it.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading the fee before you trade</h2>
+      <p>The configuration is part of the mint account, so the rate and the cap are one read away and need no wallet.</p>
+      <ol>
+        <li>Open the mint and look for the transfer fee configuration in the extensions list.</li>
+        <li>Read the current rate in basis points and the maximum fee; the effective cost of your size is the smaller of the two.</li>
+        <li>Check who can change the rate and who can withdraw: a live fee authority on a memecoin is a way to tax every sell.</li>
+        <li>Compare the fee with the trade's expected gain. A two percent fee on each side is four percent round trip before any price movement.</li>
+      </ol>
+      <p class="fine">Withheld fees are visible per token account, which is why a balance that looks short is often correct to the lamport once the withheld amount is added back.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When the fee is the whole business model</h2>
+      <p>A mint authority that keeps the fee authority can tax every transfer indefinitely, and the tax lands on whoever moves the token — usually the seller. That is a legitimate design for some tokens and a trap for a market where only one side moves.</p>
+      <div class="warn"><p>A rate that looks small per transfer compounds across a route with several hops, and each hop is a transfer. Check the hop count before assuming the fee is one payment.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It says what the transfer costs, not what the token is worth, and it is silent on the other extensions on the same mint — a hook, a freeze authority or a transfer restriction can each change the outcome independently.</p>
+      <p class="fine">A fee-bearing mint is not automatically a scam, and a fee-free one is not automatically safe; both statements are about a mechanism rather than about intent.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Handle a Token-2022 transfer fee in four steps</h2>
+      <p>Read the rate and cap on the mint, price the fee into the trade, and treat a rejected pool as a market you cannot use.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the fee configuration.</b> The rate in basis points and the maximum fee are stored on the mint. The smaller of the two applied to your size is what the transfer actually costs.</li>
+        <li id="step-2"><b>Price it per hop.</b> A route with several transfers pays the fee several times. Add the total to the slippage setting or reduce the size so the expected output still clears the minimum.</li>
+        <li id="step-3"><b>Check the withheld amount.</b> If the destination holds less than expected, read its withheld figure. The fee is payable to the withdraw authority rather than gone, and that difference explains the balance.</li>
+        <li id="step-4"><b>Check who can change it.</b> A live fee authority can raise the rate within its configured bounds. On a token you intend to hold, that authority is part of the risk you are taking.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Token-2022, extension and basis point, defined so a fee configuration reads as numbers rather than jargon.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Mint authorities and extensions in one read, including who can change fees and who can withdraw them.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Written reads of mints with supply and authority checks, useful before buying a fee-bearing token.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer guide to Token-2022 extensions and how each one changes a transfer.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>T22F: questions people ask</h2>
+      <div class="qa"><b>Why did I receive less than I sent on a Token-2022 transfer?</b><p>Because the mint carries the transfer fee extension. The instruction moved the amount you named, and the token program withheld a fee from the destination side, so the receiving account holds the amount minus the fee until the withdraw authority collects it.</p></div>
+      <div class="qa"><b>Where does the withheld fee go?</b><p>It stays inside the destination token account as a withheld amount until the mint's withdraw authority claims it with a dedicated instruction. It is not burned and not automatically returned, so a token account's spendable balance and its total can differ.</p></div>
+      <div class="qa"><b>Why does a swap of this token revert on slippage?</b><p>Because the quote was built without the fee, so the delivered amount is below the minimum out the transaction demands. Either leave room in the slippage setting for the fee or use a venue that prices fee-bearing mints into its route.</p></div>
+      <div class="qa"><b>Can the fee be changed after I buy?</b><p>The mint's fee authority can change the rate within the limits the extension stores, and the change takes effect after a delay rather than immediately. Whether that authority still exists, and who holds it, is visible on the mint before you trade.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 50 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="token-2022-non-transferable.html"><b>T22N · NonTransferable</b><span>What the Token-2022 non-transferable extension means, why a swap of such a mint reverts, and how to see the extension on a mint before you buy.</span></a></li>
+          <li><a href="token-2022-transfer-hook-failed.html"><b>T22H · TransferHook</b><span>Why a Token-2022 transfer fails in a hook program, how to read the hook's own error from the logs, and why some hooks are allowlists that block a wallet.</span></a></li>
+          <li><a href="token-mint-mismatch.html"><b>MINT · MintMismatch</b><span>What a mint mismatch error means on Solana — a token account paired with the wrong mint in a transfer, a pool or an associated account — and how to check it in one read.</span></a></li>
+          <li><a href="/errors/"><b>All 50 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 50 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html" aria-current="page"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

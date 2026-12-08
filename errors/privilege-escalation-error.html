@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrivilegeEscalation: an instruction tried to widen an account's rights</title>
+<meta name="description" content="Why Solana returns PrivilegeEscalation — a CPI asking for a signer or writable flag the caller did not have, a PDA signer without invoke_signed — and the fix.">
+<meta name="keywords" content="privilege escalation solana, InstructionError PrivilegeEscalation, instruction changed privileges, solana cpi signer privilege, readonly account writable error, invoke_signed pda signer error">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors50a">
+<link rel="canonical" href="https://autocatsol.com/errors/privilege-escalation-error.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="PrivilegeEscalation: an instruction tried to widen an account's rights">
+<meta property="og:description" content="Why Solana returns PrivilegeEscalation — a CPI asking for a signer or writable flag the caller did not have, a PDA signer without invoke_signed — and the fix.">
+<meta property="og:url" content="https://autocatsol.com/errors/privilege-escalation-error.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="PrivilegeEscalation: an instruction tried to widen an account's rights">
+<meta name="twitter:description" content="Why Solana returns PrivilegeEscalation — a CPI asking for a signer or writable flag the caller did not have, a PDA signer without invoke_signed — and the fix.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/privilege-escalation-error.html#webpage",
+      "url": "https://autocatsol.com/errors/privilege-escalation-error.html",
+      "name": "PrivilegeEscalation: an instruction tried to widen an account's rights",
+      "description": "Why Solana returns PrivilegeEscalation — a CPI asking for a signer or writable flag the caller did not have, a PDA signer without invoke_signed — and the fix.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "PRIV — PrivilegeEscalation — a call asked for more than the caller held"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/privilege-escalation-error.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/privilege-escalation-error.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/privilege-escalation-error.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "PRIV error",
+          "item": "https://autocatsol.com/errors/privilege-escalation-error.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/privilege-escalation-error.html#howto",
+      "name": "Clear PrivilegeEscalation in four steps",
+      "description": "Find the account whose flag changed, then fix it on the outer instruction or sign the PDA properly.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Find the caller",
+          "text": "The refused callee produces no logs, so the last program to log is the one that made the call. Its account list is where the widened flag is.",
+          "url": "https://autocatsol.com/errors/privilege-escalation-error.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Compare flags with the outer instruction",
+          "text": "The original instruction is the ceiling. An account marked read-only there cannot be passed writable in a CPI, and one that never signed cannot be made a signer.",
+          "url": "https://autocatsol.com/errors/privilege-escalation-error.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Widen the outer instruction",
+          "text": "If the account genuinely needs to be writable, mark it so when the transaction is built. This is a client change, and it is usually the entire fix.",
+          "url": "https://autocatsol.com/errors/privilege-escalation-error.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Sign PDAs with invoke_signed",
+          "text": "For a derived address, the program must sign with the seeds rather than declaring the account a signer. A client can never supply that signature.",
+          "url": "https://autocatsol.com/errors/privilege-escalation-error.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/privilege-escalation-error.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does PrivilegeEscalation mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A program invoked another and passed an account with a writable or signer privilege the caller did not hold. The runtime refuses to let a program gain rights by delegating, so the call fails before the callee executes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why can a CPI not mark an account writable?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the outer instruction is the ceiling. If a read-only account could become writable inside a CPI, the read-only marking would be meaningless and any program could escalate through another. The client has to mark it writable when it builds the transaction."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I fix it in an Anchor program?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Check the account struct: a field declared without mut cannot be written even if the callee wants it. Mark it mutable in the constraint and in the client's account list, and for a PDA use invoke_signed with the correct seeds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the failure cost anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only the network fee of a transaction that landed. The refusal happens before the callee runs, so no account was written. A simulation reproduces it without any cost, which is how it is usually caught in development."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/privilege-escalation-error.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>PRIV</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 50 · Privileges</p>
+      <h1>PrivilegeEscalation — a call asked for more than the caller held</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Every account in a transaction arrives with two flags: whether it is writable and whether it signed. A program cannot grant itself either one. When a program invokes another and passes an account as writable that the outer instruction had as read-only, or as a signer that never signed, the runtime refuses with this error. It is a boundary rather than a bug in most cases — the runtime is preventing a program from widening its own permissions through a callee — and it is usually a missing flag on the outer instruction or a PDA that should have been signed with invoke_signed.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">PRIV</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">PrivilegeEscalation is a runtime InstructionError raised when a program-to-program invocation passes an account with a writable or signer privilege the caller did not itself hold, refusing to let a program gain rights by delegating.</p>
+    </section>
+
+    <div class="toc">
+      <a href="missing-required-signature.html">MissingRequiredSignature</a>
+      <a href="anchor-constraint-mut-2000.html">AnchorError 2000 ConstraintMut</a>
+      <a href="account-owned-by-wrong-program.html">AccountOwnedByWrongProgram</a>
+      <a href="/errors/">All 50 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The callee was handed more authority than the caller had — narrow the call or widen the outer instruction</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Error processing Instruction 0: instruction changed privileges</code>, usually on a CPI inside a program rather than at the top level.</li>
+        <li><b>Two flags:</b> writable and signer. A CPI may only pass accounts with flags the outer instruction already carried; a read-only account cannot be made writable by the inner call.</li>
+        <li><b>PDAs are the classic case:</b> a program cannot make an account a signer unless it is a PDA it derives and signs with invoke_signed.</li>
+        <li><b>It fails before the callee runs,</b> so the callee's logs are missing and its logic is not the problem.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why privileges cannot be delegated upward</h2>
+      <p>Solana's account model is built on the idea that a program can only act with what the transaction granted. If a program could call another with a writable flag on an account it received as read-only, the read-only marking would mean nothing: any program could escalate through a willing callee. So the runtime compares the flags on every CPI against the flags the caller held, and refuses any widening.</p>
+      <p>Signer privilege works the same way. An account is a signer only if a signature for it is in the transaction, or if the program signs for a PDA it derives. A program cannot simply declare an account a signer in an invocation.</p>
+      <ul>
+        <li><b>Widening is refused;</b> narrowing is allowed. A CPI can pass a writable account as read-only, and a signer as a non-signer, without any error.</li>
+        <li><b>A PDA signs through the program,</b> not through the transaction: <code>invoke_signed</code> with the seeds is what grants it.</li>
+        <li><b>The outer instruction is the ceiling,</b> so a client that marks an account read-only caps every program in the chain that touches it.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The shapes that produce it</h2>
+      <table>
+        <thead><tr><th>Shape</th><th>What is happening</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>A CPI passes an account as writable that the caller received read-only</td><td>The program assumes it can write an account the transaction did not mark writable.</td><td>Mark the account writable in the outer instruction; a program cannot widen it from inside.</td></tr>
+          <tr><td>A CPI marks an account as a signer</td><td>A program passed a signer flag it never held, hoping the callee would accept it.</td><td>Use invoke_signed with the PDA's seeds, or have the client include the signature.</td></tr>
+          <tr><td>A PDA passed as a transaction signer</td><td>A client tried to make a derived address sign by naming it.</td><td>The program signs with invoke_signed; the client cannot, and should not try.</td></tr>
+          <tr><td>A fee payer marked read-only</td><td>The first account must be writable because it pays, and a hand-built message said otherwise.</td><td>Build the message so the fee payer is writable; the runtime will not fix the header for you.</td></tr>
+          <tr><td>An inner instruction that touches a new account</td><td>An account created inside a CPI has to exist in the outer account list with the right flags.</td><td>Include the account in the outer instruction, writable and with its owner, so the callee inherits the privilege.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>This error almost always appears in a program's own tests first, because a hand-written test that forgets a writable flag is exactly this condition.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading it from the log</h2>
+      <p>The refused invocation leaves no logs of its own, which narrows the search to the frame that made the call.</p>
+      <ol>
+        <li>Read the program invocations up to the failure; the last one to produce logs is the caller.</li>
+        <li>Compare its account list with the callee's expected flags: the disagreement is the account whose privilege changed.</li>
+        <li>Check the outer instruction's account metas for that same key, since the outer set is the ceiling.</li>
+        <li>If the account is a PDA, confirm whether the code uses invoke_signed and whether the seeds match the derived address.</li>
+      </ol>
+      <p class="fine">Adding a writable flag to the outer instruction is often the whole fix, and it costs nothing but a rebuilt transaction.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What it means when you see it in a wallet</h2>
+      <p>From outside, this is a venue's bug: its program built a CPI whose flags exceeded what the transaction granted. Nothing on your side was wrong, and nothing was executed.</p>
+      <ul>
+        <li><b>No amount of retrying helps</b> unless the program changes or the client marks the account writable on a rebuild.</li>
+        <li><b>A route that fails here on one mint</b> usually means the token's program expects a flag the venue does not set.</li>
+        <li><b>Nothing was signed away;</b> the error is the runtime refusing to let a program gain rights, which is the outcome you want.</li>
+      </ul>
+      <div class="warn"><p>A site that responds by asking for a fresh approval or a new signature to 'fix privileges' is asking you to grant something the previous transaction did not. Read the transaction rather than approving a second time.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It says a privilege was widened and nothing about what the callee would have done with it. It also cannot tell you whether the widening was a client omission or a program trying something it should not — both produce the same refusal.</p>
+      <p class="fine">This is one of the errors that is good news: the runtime's account model stopped a program from acquiring rights the transaction never granted.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Clear PrivilegeEscalation in four steps</h2>
+      <p>Find the account whose flag changed, then fix it on the outer instruction or sign the PDA properly.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Find the caller.</b> The refused callee produces no logs, so the last program to log is the one that made the call. Its account list is where the widened flag is.</li>
+        <li id="step-2"><b>Compare flags with the outer instruction.</b> The original instruction is the ceiling. An account marked read-only there cannot be passed writable in a CPI, and one that never signed cannot be made a signer.</li>
+        <li id="step-3"><b>Widen the outer instruction.</b> If the account genuinely needs to be writable, mark it so when the transaction is built. This is a client change, and it is usually the entire fix.</li>
+        <li id="step-4"><b>Sign PDAs with invoke_signed.</b> For a derived address, the program must sign with the seeds rather than declaring the account a signer. A client can never supply that signature.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Signer, writable account and program-derived address defined, the three parts of this check.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>What to read about a transaction before granting it write access to an account.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Wallet X-ray</a></b><span>Which accounts a wallet has signed for and how often, useful when a transaction asks for a privilege it did not have before.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer guide to account flags, CPI and how privileges flow through a call chain.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>PRIV: questions people ask</h2>
+      <div class="qa"><b>What does PrivilegeEscalation mean on Solana?</b><p>A program invoked another and passed an account with a writable or signer privilege the caller did not hold. The runtime refuses to let a program gain rights by delegating, so the call fails before the callee executes.</p></div>
+      <div class="qa"><b>Why can a CPI not mark an account writable?</b><p>Because the outer instruction is the ceiling. If a read-only account could become writable inside a CPI, the read-only marking would be meaningless and any program could escalate through another. The client has to mark it writable when it builds the transaction.</p></div>
+      <div class="qa"><b>How do I fix it in an Anchor program?</b><p>Check the account struct: a field declared without mut cannot be written even if the callee wants it. Mark it mutable in the constraint and in the client's account list, and for a PDA use invoke_signed with the correct seeds.</p></div>
+      <div class="qa"><b>Does the failure cost anything?</b><p>Only the network fee of a transaction that landed. The refusal happens before the callee runs, so no account was written. A simulation reproduces it without any cost, which is how it is usually caught in development.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 50 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="missing-required-signature.html"><b>MRS · MissingRequiredSignature</b><span>Why Solana returns missing required signature for an instruction — unsigned new accounts, half-signed multisigs, PDAs without invoke_signed — and the four-step fix.</span></a></li>
+          <li><a href="anchor-constraint-mut-2000.html"><b>2000 · AnchorError 2000 ConstraintMut</b><span>How to fix AnchorError 2000 ConstraintMut on Solana — where the writable flag is set, why a client's account meta is usually the cause, and the three checks that prove it.</span></a></li>
+          <li><a href="account-owned-by-wrong-program.html"><b>Owner · AccountOwnedByWrongProgram</b><span>Why Solana returns AccountOwnedByWrongProgram when a Token account meets a Token-2022 instruction (or the reverse), how to read a mint's owner, and what to do.</span></a></li>
+          <li><a href="/errors/"><b>All 50 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 50 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html" aria-current="page"><code>PRIV</code> PrivilegeEscalation</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

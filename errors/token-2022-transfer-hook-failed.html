@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token-2022 transfer hook failed: the program behind the token said no</title>
+<meta name="description" content="Why a Token-2022 transfer fails in a hook program, how to read the hook's own error from the logs, and why some hooks are allowlists that block a wallet.">
+<meta name="keywords" content="token-2022 transfer hook, transfer hook failed solana, TransferHook extension, token 2022 custom program error transfer, solana transfer hook allowlist, token extension hook program">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors50a">
+<link rel="canonical" href="https://autocatsol.com/errors/token-2022-transfer-hook-failed.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Token-2022 transfer hook failed: the program behind the token said no">
+<meta property="og:description" content="Why a Token-2022 transfer fails in a hook program, how to read the hook's own error from the logs, and why some hooks are allowlists that block a wallet.">
+<meta property="og:url" content="https://autocatsol.com/errors/token-2022-transfer-hook-failed.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Token-2022 transfer hook failed: the program behind the token said no">
+<meta name="twitter:description" content="Why a Token-2022 transfer fails in a hook program, how to read the hook's own error from the logs, and why some hooks are allowlists that block a wallet.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html#webpage",
+      "url": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html",
+      "name": "Token-2022 transfer hook failed: the program behind the token said no",
+      "description": "Why a Token-2022 transfer fails in a hook program, how to read the hook's own error from the logs, and why some hooks are allowlists that block a wallet.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "T22H — TransferHook — every transfer calls another program, and it refused"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "T22H error",
+          "item": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html#howto",
+      "name": "Diagnose a failed transfer hook in four steps",
+      "description": "Find the hook program in the logs, decide whether it refused you or the route, and stop retrying what cannot change.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Find the innermost program",
+          "text": "Expand the failed instruction in an explorer and read the nested invocations. The deepest program before the error is the hook, and its id identifies the rule that refused you.",
+          "url": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Separate wallet from route",
+          "text": "Send the token to a second wallet you control. A direct transfer that works means the hook allows you and the pool or program accounts are what it refuses.",
+          "url": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Add the hook's accounts",
+          "text": "If the failure is an account-count or data error rather than a refusal, the client did not pass the extra accounts the hook declares; rebuild the instruction with them.",
+          "url": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Raise the compute, or take a shorter route",
+          "text": "A hook that fails on a long route with a compute error passes on a direct transfer. Fewer hops, not more retries, is the fix.",
+          "url": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a transfer hook on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A Token-2022 extension that names a program, which the token program calls on every transfer of that mint. The hook can inspect accounts and return an error, and its error fails the transfer. Compliance lists, royalties and game rules are the usual reasons to attach one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the error come from a program I do not recognise?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the hook is that program. The token program invoked it, the hook refused, and the runtime reports the innermost error. The failed instruction's log shows the nesting, and the deepest invocation before the error is the hook's program id."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a hook block only some wallets?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. A hook is arbitrary code, so it can allow one wallet and refuse another, or allow a person and refuse a program-owned vault. An allowlist hook with no process to join is effectively a lock on the mint's market."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the transfer lost when the hook fails?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The failure happens before the transfer completes, so both balances stay as they were and the only cost is the network fee of a transaction that landed. A simulation shows the same refusal without any fee at all."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/token-2022-transfer-hook-failed.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>T22H</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 39 · Token-2022</p>
+      <h1>TransferHook — every transfer calls another program, and it refused</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The transfer hook extension attaches a program to a mint. From then on, the token program calls that program on every transfer, and if the hook fails the transfer fails with it. The error you see is therefore not the token program's: it is a custom error from somebody else's code, which is why it often looks unrelated to what you were doing. Hooks are used for compliance lists, royalties and game rules, and an allowlist hook will refuse a wallet it does not know — a refusal that is indistinguishable, from the outside, from a broken pool.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">T22H</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">A Token-2022 transfer hook is a program the mint attaches to itself so that every transfer invokes it; when that program returns an error or runs out of compute, the token program fails the transfer with the hook's error rather than with one of its own.</p>
+    </section>
+
+    <div class="toc">
+      <a href="token-2022-non-transferable.html">NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html">TransferFee</a>
+      <a href="program-failed-to-complete.html">Program failed to complete</a>
+      <a href="/errors/">All 50 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The mint's hook program ran and failed — read its logs, not the token program's</h2>
+      <ul>
+        <li><b>What you see:</b> a transfer or swap fails with a custom program error whose program id is neither the pool nor the token program, and the log shows an inner invocation of the hook.</li>
+        <li><b>The hook decides:</b> it can check an allowlist, a royalty payment, a game state or nothing at all. When it says no, the transfer cannot proceed.</li>
+        <li><b>Compute is tight:</b> the hook runs inside the same budget as the transfer, so a complex hook can fail with a compute error on a route that worked before.</li>
+        <li><b>It belongs to the mint:</b> every token account of that mint is subject to the same hook, including the pool's.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the runtime does with a hooked mint</h2>
+      <p>When a mint has the transfer hook extension, the token program's transfer instructions invoke the hook program with a fixed set of accounts: the source, the mint, the destination, the authority, and any extra accounts the hook declares. The hook executes, returns success or an error, and the token program either continues the transfer or fails it.</p>
+      <p>The nesting explains the shape of the failure. A transfer is now two program invocations deep, so its compute cost is higher and its error can come from a program the user has never heard of. The logs show the sequence: the token program, then the hook, then the error at the hook's frame.</p>
+      <ul>
+        <li><b>Extra accounts are required,</b> and a client that does not pass them fails before the hook runs, often with an account-count error.</li>
+        <li><b>Hooks can be conditional:</b> one that passes for an ordinary wallet can fail for a program-owned account, which is how a pool gets refused while a person succeeds.</li>
+        <li><b>An allowlist hook is a closed market:</b> if your wallet is not on it, no amount of retrying changes the answer.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading which program refused you</h2>
+      <p>The failed instruction's log stream names every program invoked. The hook is the innermost one before the error, and its id is the answer to who refused.</p>
+      <ol>
+        <li>Open the transaction in an explorer and expand the failed instruction; the inner instructions are nested under it.</li>
+        <li>Find the deepest invocation and note its program id — if it is not the token program and not the pool, it is the hook.</li>
+        <li>Look for a message beside the error: a well-built hook returns a readable custom error such as an authorisation or a limit.</li>
+        <li>Read the hook's own documentation or source for that program id; an allowlist or a royalty gate will state what it requires.</li>
+      </ol>
+      <p class="fine">A hook that fails with a compute error rather than a custom one usually means the route was too expensive for the budget, not that the transfer was forbidden.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why pools and wallets differ</h2>
+      <table>
+        <thead><tr><th>Who is transferring</th><th>Why the hook may say no</th><th>What it looks like</th></tr></thead>
+        <tbody>
+          <tr><td>Your wallet</td><td>Not on the hook's allowlist, or a required proof account is missing.</td><td>Every send fails, every receive into your account from elsewhere may also fail.</td></tr>
+          <tr><td>A pool</td><td>The pool's vault is a program-owned account the hook does not recognise.</td><td>The market cannot settle; buys and sells fail on the same mint.</td></tr>
+          <tr><td>A program's CPI</td><td>The hook needs accounts the calling program did not forward.</td><td>One route fails while a direct transfer works.</td></tr>
+          <tr><td>Anyone</td><td>The hook ran out of compute on a longer route.</td><td>Intermittent failures that depend on the route rather than the wallet.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>A hooked mint whose hook never passes for a pool is functionally untradeable, which is another way of saying the extension can be used as a lock — the same lock, with more moving parts, as non-transferable.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a holder can actually do</h2>
+      <p>The hook belongs to the mint, so a holder cannot disable it. What can be done is limited to finding out whether the refusal is about you or about the route.</p>
+      <ul>
+        <li><b>Try a direct transfer</b> to a second wallet you control. If that works, the hook allows you and the pool's accounts are the problem.</li>
+        <li><b>Try a different venue</b> with the same mint. A hook that fails for one pool's vault can pass for another's.</li>
+        <li><b>Ask the hook's operator</b> if there is one; an allowlist with a process is a legitimate feature, and an allowlist without one is a lock.</li>
+        <li><b>Do not sign anything offered as a way around it</b> — an extra account or a second transaction that unblocks a transfer is the standard shape of a drain.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It reports that a hook refused, not why in policy terms, and it is silent about every other extension on the mint. A hook that passes today can refuse tomorrow, because the hook's behaviour is somebody else's code and its allowlist is off-chain state.</p>
+      <div class="warn"><p>A mint whose transfers depend on a program that can be changed by one key is a mint whose market can be closed by one key. That is worth knowing before size rather than after.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Diagnose a failed transfer hook in four steps</h2>
+      <p>Find the hook program in the logs, decide whether it refused you or the route, and stop retrying what cannot change.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Find the innermost program.</b> Expand the failed instruction in an explorer and read the nested invocations. The deepest program before the error is the hook, and its id identifies the rule that refused you.</li>
+        <li id="step-2"><b>Separate wallet from route.</b> Send the token to a second wallet you control. A direct transfer that works means the hook allows you and the pool or program accounts are what it refuses.</li>
+        <li id="step-3"><b>Add the hook's accounts.</b> If the failure is an account-count or data error rather than a refusal, the client did not pass the extra accounts the hook declares; rebuild the instruction with them.</li>
+        <li id="step-4"><b>Raise the compute, or take a shorter route.</b> A hook that fails on a long route with a compute error passes on a direct transfer. Fewer hops, not more retries, is the fix.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Token-2022, extension and transfer defined, with how a nested invocation reads in a log.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Mint extensions and authorities, so a hook can be seen before a trade rather than after a failure.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Written reads of mints with their owner programs and checks stated.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer guide to the Token-2022 extensions and what each one means for a trader.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>T22H: questions people ask</h2>
+      <div class="qa"><b>What is a transfer hook on Solana?</b><p>A Token-2022 extension that names a program, which the token program calls on every transfer of that mint. The hook can inspect accounts and return an error, and its error fails the transfer. Compliance lists, royalties and game rules are the usual reasons to attach one.</p></div>
+      <div class="qa"><b>Why does the error come from a program I do not recognise?</b><p>Because the hook is that program. The token program invoked it, the hook refused, and the runtime reports the innermost error. The failed instruction's log shows the nesting, and the deepest invocation before the error is the hook's program id.</p></div>
+      <div class="qa"><b>Can a hook block only some wallets?</b><p>Yes. A hook is arbitrary code, so it can allow one wallet and refuse another, or allow a person and refuse a program-owned vault. An allowlist hook with no process to join is effectively a lock on the mint's market.</p></div>
+      <div class="qa"><b>Is the transfer lost when the hook fails?</b><p>No. The failure happens before the transfer completes, so both balances stay as they were and the only cost is the network fee of a transaction that landed. A simulation shows the same refusal without any fee at all.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 50 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="token-2022-non-transferable.html"><b>T22N · NonTransferable</b><span>What the Token-2022 non-transferable extension means, why a swap of such a mint reverts, and how to see the extension on a mint before you buy.</span></a></li>
+          <li><a href="token-2022-transfer-fee-withheld.html"><b>T22F · TransferFee</b><span>Why a Token-2022 transfer delivers less than the amount sent, how the fee is withheld and harvested, and why pools and slippage maths break on fee-bearing mints.</span></a></li>
+          <li><a href="program-failed-to-complete.html"><b>PFC · Program failed to complete</b><span>Why a Solana program returns Program failed to complete — the compute limit, a panic in the program, or a runtime fault — and how unitsConsumed from a simulation names the fix.</span></a></li>
+          <li><a href="/errors/"><b>All 50 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 50 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html" aria-current="page"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

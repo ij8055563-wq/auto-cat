@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mint mismatch: the token account is not the mint you asked about</title>
+<meta name="description" content="What a mint mismatch error means on Solana — a token account paired with the wrong mint in a transfer, a pool or an associated account — and how to check it in one read.">
+<meta name="keywords" content="mint mismatch solana, TokenError MintMismatch, error mint mismatch spl token, anchor constraint token mint 2014, associated token account wrong mint, solana token account mint mismatch">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors50a">
+<link rel="canonical" href="https://autocatsol.com/errors/token-mint-mismatch.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Mint mismatch: the token account is not the mint you asked about">
+<meta property="og:description" content="What a mint mismatch error means on Solana — a token account paired with the wrong mint in a transfer, a pool or an associated account — and how to check it in one read.">
+<meta property="og:url" content="https://autocatsol.com/errors/token-mint-mismatch.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Mint mismatch: the token account is not the mint you asked about">
+<meta name="twitter:description" content="What a mint mismatch error means on Solana — a token account paired with the wrong mint in a transfer, a pool or an associated account — and how to check it in one read.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/token-mint-mismatch.html#webpage",
+      "url": "https://autocatsol.com/errors/token-mint-mismatch.html",
+      "name": "Mint mismatch: the token account is not the mint you asked about",
+      "description": "What a mint mismatch error means on Solana — a token account paired with the wrong mint in a transfer, a pool or an associated account — and how to check it in one read.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "MINT — Mint mismatch — the account holds a different token than the instruction says"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/token-mint-mismatch.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/token-mint-mismatch.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/token-mint-mismatch.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "MINT error",
+          "item": "https://autocatsol.com/errors/token-mint-mismatch.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/token-mint-mismatch.html#howto",
+      "name": "Clear a mint mismatch in four steps",
+      "description": "Read the mint from the account, compare it with the mint the instruction names, and rebuild from the account rather than from configuration.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the token account's mint",
+          "text": "The mint field on the account is the identity of what it holds. Copy it before comparing anything, because the account is the source of truth.",
+          "url": "https://autocatsol.com/errors/token-mint-mismatch.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Compare with the instruction",
+          "text": "Put the account's mint beside the mint parameter in the instruction or the dApp's UI. A single differing character is a different token, not a formatting problem.",
+          "url": "https://autocatsol.com/errors/token-mint-mismatch.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Re-derive associated accounts",
+          "text": "If the account is an associated token account, derive it from the owner and the mint you mean to move; the derived address is the only one that can hold that mint.",
+          "url": "https://autocatsol.com/errors/token-mint-mismatch.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Rebuild rather than retry",
+          "text": "A transaction built for one mint cannot be corrected by retrying it. Rebuild with the right mint and simulate before sending.",
+          "url": "https://autocatsol.com/errors/token-mint-mismatch.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/token-mint-mismatch.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does mint mismatch mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The token account you passed belongs to a different mint than the one named in the instruction. The token program compares the account's mint field with the instruction's mint parameter and refuses the transfer, so no balance changes and nothing is lost."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does it happen with a copy of a token I already hold?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because two tokens can share a name, a symbol and a logo and still be different mints. Your wallet's account holds one address and the dApp is naming another, which is exactly the situation the check exists to stop."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is this different from an account owned by the wrong program?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ownership is about which program controls the account's data; the mint is about which token the account holds. A Token-2022 account passed to the old token program fails on ownership, while a correctly owned account holding a different mint fails here."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a failed transfer still cost a fee?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if the transaction landed. The check runs inside the token program before any balance changes, so the instruction is rejected and rolled back. A simulation reproduces it for free, which is the cheapest way to confirm you have the right mint."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/token-mint-mismatch.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>MINT</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 40 · Tokens</p>
+      <h1>Mint mismatch — the account holds a different token than the instruction says</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A token account stores the mint it belongs to, and every transfer names both an amount and a mint. This error is the token program comparing the two and finding they differ: the account you passed holds a different token than the mint parameter of the instruction. It is the most literal error in the dictionary, and it is almost always a wiring mistake — a USDC account used with a BONK mint, an associated account derived from the wrong mint, a pool whose vault belongs to another pair, or a client that filled the mint from a stale quote.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">MINT</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">MintMismatch is a token program error raised when the mint passed to an instruction does not match the mint recorded in the token account, so the transfer or approval would act on a different token than the one named.</p>
+    </section>
+
+    <div class="toc">
+      <a href="account-owned-by-wrong-program.html">AccountOwnedByWrongProgram</a>
+      <a href="incorrect-program-id.html">IncorrectProgramId</a>
+      <a href="token-account-not-found.html">TokenAccountNotFoundError</a>
+      <a href="/errors/">All 50 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The account's mint and the instruction's mint disagree — read the account before changing the call</h2>
+      <ul>
+        <li><b>What you see:</b> a transfer or an approval fails with a mint mismatch message from the token program, usually with no amount mentioned.</li>
+        <li><b>It guards the wrong-token case:</b> without the check, a transfer naming one mint could drain an account of another, which is why the token program refuses rather than guessing.</li>
+        <li><b>Associated accounts are derived from the mint,</b> so a wrong mint parameter addresses an account that may not exist or may hold something else.</li>
+        <li><b>Anchor says 2014</b> when a constraint compares a declared mint with the account's, which is the same disagreement with a different decorator.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the two mints come from</h2>
+      <p>A token account is a small data structure: an owner, a mint, an amount and a few flags. The mint field is fixed at creation and cannot be changed, which is what makes it a reliable identity for the token an account holds. An instruction that moves tokens names the mint as a separate parameter so the program can check that the account it is about to debit is the one the caller believes.</p>
+      <p>Two sources therefore have to agree: the mint field inside each token account, and the mint passed in the instruction. When they do not, the program refuses with this error and no balance changes. The check costs nothing and prevents a whole class of theft, which is why it appears in every transfer variant.</p>
+      <ul>
+        <li><b>Associated token accounts</b> have their address derived from the owner and the mint, so two different mints give two different accounts — one of which probably does not exist.</li>
+        <li><b>Pools hold vaults per mint,</b> and a route that mixes a vault from one pair into another produces this error inside the pool's program.</li>
+        <li><b>Token-2022 and Token accounts cannot be swapped:</b> the program ids differ, so the failure usually appears as an owner mismatch before it reaches this check.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The mistakes that produce it</h2>
+      <table>
+        <thead><tr><th>Mistake</th><th>How it happens</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>A copy-pasted mint from another token</td><td>A client built from a template keeps the sample mint in one place.</td><td>Read the mint from the token account rather than from configuration, or assert both are equal before sending.</td></tr>
+          <tr><td>An associated account derived from the wrong mint</td><td>The derivation is correct for the mint the code used, which is not the one in the instruction.</td><td>Derive from the account's own mint field; one read prevents the mismatch.</td></tr>
+          <tr><td>A stale quote or route</td><td>A swap was built for one pair and signed after the wallet changed token.</td><td>Rebuild the transaction when the selected token changes, instead of reusing the previous quote.</td></tr>
+          <tr><td>The wrong vault in a pool</td><td>A hand-built transaction passes the other side's vault.</td><td>Use the pool's own account list from its program, not a hand-assembled set.</td></tr>
+          <tr><td>Two tokens with the same symbol</td><td>The ticker and the mint are different things; only the mint identifies a token.</td><td>Search by mint address, never by symbol.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>A mint address is the only identity a token has. Two tokens can share a name, a symbol and even a logo, and only the address tells them apart.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Checking it in one read</h2>
+      <p>The token account's mint is public data, so the disagreement can be seen before a transaction is built.</p>
+      <ol>
+        <li>Open the token account in an explorer and read its mint field; compare it with the mint in the instruction or the dApp's UI.</li>
+        <li>For an associated account, derive the address from the owner and the mint you intend to move, and check that it is the account you passed.</li>
+        <li>For a swap, confirm the pool's vault mints match the pair; a route that names a token the pool does not hold cannot settle.</li>
+        <li>When a token has a symbol twin, confirm the address on the site you are trading from against the one in your wallet.</li>
+      </ol>
+      <p class="fine">Because the check is cheap and the account is public, there is no reason to learn this error a second time on the same token.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When it is not your mistake</h2>
+      <p>A dApp that fails this way for every user has a wiring bug: the mint in its instruction and the account it derives are from different sources, usually after a token selector was added to a template that assumed one token.</p>
+      <ul>
+        <li><b>One token failing on a dApp</b> and others working points at a per-token configuration error rather than the wallet.</li>
+        <li><b>A pool failing on one side of a pair</b> suggests its vault list is wrong or the mint was replaced by a fork, which is worth knowing before trading there.</li>
+        <li><b>Nothing was moved,</b> so the failure is safe; it is a wrong address rather than a wrong amount.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It proves only that two mints differ. It does not say which one is the token you wanted, and it says nothing about either token's authorities or supply — a correct mint can still be a bad one to hold.</p>
+      <div class="warn"><p>A token whose address differs from the one you verified, even by a character, is a different token. Drainer sites rely on exactly this: a link that swaps the mint in a transfer you were about to sign.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Clear a mint mismatch in four steps</h2>
+      <p>Read the mint from the account, compare it with the mint the instruction names, and rebuild from the account rather than from configuration.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the token account's mint.</b> The mint field on the account is the identity of what it holds. Copy it before comparing anything, because the account is the source of truth.</li>
+        <li id="step-2"><b>Compare with the instruction.</b> Put the account's mint beside the mint parameter in the instruction or the dApp's UI. A single differing character is a different token, not a formatting problem.</li>
+        <li id="step-3"><b>Re-derive associated accounts.</b> If the account is an associated token account, derive it from the owner and the mint you mean to move; the derived address is the only one that can hold that mint.</li>
+        <li id="step-4"><b>Rebuild rather than retry.</b> A transaction built for one mint cannot be corrected by retrying it. Rebuild with the right mint and simulate before sending.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Mint, token account and associated token account defined, with why the address rather than the symbol identifies a token.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Authorities and mint state for a given mint, so the token you verified is the token in the instruction.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Written reads of mints by address, which is the only search that returns one token rather than a name.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer guide to token accounts and the checks worth running before a transfer.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>MINT: questions people ask</h2>
+      <div class="qa"><b>What does mint mismatch mean on Solana?</b><p>The token account you passed belongs to a different mint than the one named in the instruction. The token program compares the account's mint field with the instruction's mint parameter and refuses the transfer, so no balance changes and nothing is lost.</p></div>
+      <div class="qa"><b>Why does it happen with a copy of a token I already hold?</b><p>Because two tokens can share a name, a symbol and a logo and still be different mints. Your wallet's account holds one address and the dApp is naming another, which is exactly the situation the check exists to stop.</p></div>
+      <div class="qa"><b>How is this different from an account owned by the wrong program?</b><p>Ownership is about which program controls the account's data; the mint is about which token the account holds. A Token-2022 account passed to the old token program fails on ownership, while a correctly owned account holding a different mint fails here.</p></div>
+      <div class="qa"><b>Does a failed transfer still cost a fee?</b><p>Only if the transaction landed. The check runs inside the token program before any balance changes, so the instruction is rejected and rolled back. A simulation reproduces it for free, which is the cheapest way to confirm you have the right mint.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 50 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="account-owned-by-wrong-program.html"><b>Owner · AccountOwnedByWrongProgram</b><span>Why Solana returns AccountOwnedByWrongProgram when a Token account meets a Token-2022 instruction (or the reverse), how to read a mint's owner, and what to do.</span></a></li>
+          <li><a href="incorrect-program-id.html"><b>IPI · IncorrectProgramId</b><span>What IncorrectProgramId means on Solana, why a Token-2022 mint breaks SPL Token code, and the one account read that names which program owns what.</span></a></li>
+          <li><a href="token-account-not-found.html"><b>TANF · TokenAccountNotFoundError</b><span>Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.</span></a></li>
+          <li><a href="/errors/"><b>All 50 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 50 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html" aria-current="page"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnchorError 2019 ConstraintSpace: the account is the wrong size</title>
+<meta name="description" content="What AnchorError 2019 ConstraintSpace means — a declared space that does not match the account, a struct that grew, a realloc that never ran — and how to size an account once.">
+<meta name="keywords" content="anchor 2019, ConstraintSpace anchor, AnchorError space constraint violated, anchor account space error, anchor account size mismatch, anchor realloc space, solana account space too small">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors50a">
+<link rel="canonical" href="https://autocatsol.com/errors/anchor-error-account-space-2019.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="AnchorError 2019 ConstraintSpace: the account is the wrong size">
+<meta property="og:description" content="What AnchorError 2019 ConstraintSpace means — a declared space that does not match the account, a struct that grew, a realloc that never ran — and how to size an account once.">
+<meta property="og:url" content="https://autocatsol.com/errors/anchor-error-account-space-2019.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="AnchorError 2019 ConstraintSpace: the account is the wrong size">
+<meta name="twitter:description" content="What AnchorError 2019 ConstraintSpace means — a declared space that does not match the account, a struct that grew, a realloc that never ran — and how to size an account once.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/anchor-error-account-space-2019.html#webpage",
+      "url": "https://autocatsol.com/errors/anchor-error-account-space-2019.html",
+      "name": "AnchorError 2019 ConstraintSpace: the account is the wrong size",
+      "description": "What AnchorError 2019 ConstraintSpace means — a declared space that does not match the account, a struct that grew, a realloc that never ran — and how to size an account once.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "2019 — AnchorError 2019 ConstraintSpace — the declaration and the bytes disagree"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/anchor-error-account-space-2019.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/anchor-error-account-space-2019.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/anchor-error-account-space-2019.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "2019 error",
+          "item": "https://autocatsol.com/errors/anchor-error-account-space-2019.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/anchor-error-account-space-2019.html#howto",
+      "name": "Clear ConstraintSpace in four steps",
+      "description": "Compare the declared space with the account's actual length, then fix the number or migrate the account.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Print both numbers",
+          "text": "Log the space the instruction requested and the length the account has. The difference is the whole diagnosis, and it is usually eight bytes or one field.",
+          "url": "https://autocatsol.com/errors/anchor-error-account-space-2019.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Compute from the type",
+          "text": "Serialize a default instance and add eight for the discriminator. Replace hand-counted literals with that value so the declaration and the layout cannot drift.",
+          "url": "https://autocatsol.com/errors/anchor-error-account-space-2019.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Reserve for dynamic fields",
+          "text": "Choose a maximum for strings and vectors, reserve it at creation and enforce it on every write, so the account never needs to grow.",
+          "url": "https://autocatsol.com/errors/anchor-error-account-space-2019.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Migrate existing accounts",
+          "text": "For accounts already on chain at the old size, add a realloc and re-serialise instruction, accept both sizes during the transition, and keep the address unchanged.",
+          "url": "https://autocatsol.com/errors/anchor-error-account-space-2019.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/anchor-error-account-space-2019.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is AnchorError 2019?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ConstraintSpace: an account's data length does not match the space an Anchor constraint declares. The framework compares the declaration with the account's actual size and rejects the instruction. It prints neither number, so the check is a quick print of both."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my account eight bytes short?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because every Anchor account begins with an eight-byte discriminator that identifies its type, and that space has to be reserved on top of the struct's serialized size. A size computed from the struct alone is short by exactly that tag."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I fix it by deleting and recreating the account?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if nothing references its address. If other accounts or clients treat it as a key, the address has to survive, which means reallocating and re-serialising in place rather than creating a new account."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does this error cost anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only the fee of a transaction that landed. The constraint runs before the instruction body, so no data was written. A simulation reproduces it for free, which is how most of these are found during development."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/anchor-error-account-space-2019.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>2019</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 48 · Anchor</p>
+      <h1>AnchorError 2019 ConstraintSpace — the declaration and the bytes disagree</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Anchor lets an instruction declare how many bytes an account should occupy. The runtime check behind this error compares that declaration with the account's actual length, and 2019 means they differ. In practice it is one of three things: a struct gained a field and the space constant was not updated, an initialisation computed its size without the eight-byte discriminator, or an account was expected to have been reallocated by an earlier instruction and was not.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">2019</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">AnchorError 2019 ConstraintSpace means an account's actual data length does not match the space an Anchor constraint declares for it, so the instruction is rejected before it can read or write the account.</p>
+    </section>
+
+    <div class="toc">
+      <a href="account-not-initialized.html">AccountNotInitialized (3012)</a>
+      <a href="invalid-account-data.html">InvalidAccountData</a>
+      <a href="account-already-in-use.html">Account already in use</a>
+      <a href="/errors/">All 50 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The declared size and the account's length differ — count the bytes, including the discriminator</h2>
+      <ul>
+        <li><b>What you see:</b> <code>AnchorError ... Error Code: ConstraintSpace. Error Number: 2019. Error Message: A space constraint was violated.</code></li>
+        <li><b>Eight bytes are easy to forget:</b> every Anchor account starts with an eight-byte discriminator, so a struct of 40 bytes needs 48 plus any length prefix.</li>
+        <li><b>It is a length check,</b> not a data check: the account's contents are not examined, only its size against the declaration.</li>
+        <li><b>Growing a struct breaks old accounts:</b> existing accounts keep their old length, so a new field needs a migration rather than a redeploy.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the constraint compares</h2>
+      <p>An Anchor account type has a known serialized size. The framework exposes that as a constant, and an instruction that creates an account asks the System program for exactly that many bytes. A constraint can also assert the size of an account that already exists, and that assertion is what fails here.</p>
+      <p>The comparison is between the declaration and the account's length field, so the error is precise in one sense — the numbers differ — and unhelpful in another, since it prints neither of them.</p>
+      <ul>
+        <li><b>Discriminator:</b> eight bytes at the front that identify the account type; they count toward the length and are not part of your struct.</li>
+        <li><b>Dynamic fields:</b> a <code>String</code> or <code>Vec</code> stores a four-byte length plus its bytes, so the size depends on the content, not just the type.</li>
+        <li><b>Realloc:</b> an account can be resized later, and the constraint after that resize passes while the same constraint before it fails.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The three ways it happens</h2>
+      <table>
+        <thead><tr><th>Cause</th><th>How it looks</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>A field was added without updating space</td><td>Creation fails for every new account after a deploy.</td><td>Recompute the space constant from the struct and add the discriminator; a helper that serialises a default instance gives the exact number.</td></tr>
+          <tr><td>The discriminator was left out</td><td>The account is eight bytes short and creation fails immediately.</td><td>Add eight to the computed size; the framework needs room for the type tag before your data.</td></tr>
+          <tr><td>An old account never migrated</td><td>Existing accounts work until a constraint checks their new expected size.</td><td>Add a migration that reallocs and re-serialises, or accept both sizes in the constraint during a transition.</td></tr>
+          <tr><td>A dynamic field exceeded the reserved space</td><td>Creation succeeds for small content and fails later, or a write is rejected.</td><td>Reserve a maximum rather than an exact size, and enforce the limit in the instruction that writes.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>This is the Anchor cousin of <code>AccountNotInitialized</code>: 3012 means the account has no data, 2019 means it has data of the wrong length.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Computing a size you can trust</h2>
+      <p>Guessing at a size is where this error comes from, and the framework already knows the answer if you ask it rather than counting fields in your head.</p>
+      <ol>
+        <li>Serialize a default instance and add eight bytes; that number is the account's minimum, and it is what the serialiser will actually write.</li>
+        <li>For a dynamic field, choose a maximum and reserve it, and write a check that refuses content beyond it — a reserved size is a promise the program has to keep.</li>
+        <li>Print both numbers when debugging: the space you requested and the length the account ended up with. The difference is usually exactly eight.</li>
+        <li>If the account already exists at the wrong size, plan a realloc-plus-migrate instruction rather than a redeploy that strands it.</li>
+      </ol>
+      <p class="fine">An account created at the wrong size is not recoverable by retrying: the bytes are already on chain and only a migration can change them.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why it shows up after an upgrade</h2>
+      <p>A program upgrade changes the code but not the accounts it already owns. Every account created before the upgrade keeps its length, so a constraint that expects the new size fails for the old ones while new accounts work — a split that looks like a bug in one cluster and not another.</p>
+      <ul>
+        <li><b>Version the account,</b> with a field that says which layout it holds, so one program can serve both during a migration.</li>
+        <li><b>Migrate in place:</b> a realloc plus a re-serialise keeps the address, which matters because other accounts may hold it as a key.</li>
+        <li><b>Do not relax the constraint permanently</b> to paper over the gap; accept both sizes explicitly and remove the exception when the migration is done.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It reports a size disagreement and nothing else: not whether the contents are valid, not which side is wrong, and not whether the account was ever initialised properly. A correct size with the wrong data fails somewhere else.</p>
+      <p class="fine">Renaming the constant and reusing it in both places is the durable fix; a literal number in two files is how this error comes back a year later.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Clear ConstraintSpace in four steps</h2>
+      <p>Compare the declared space with the account's actual length, then fix the number or migrate the account.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Print both numbers.</b> Log the space the instruction requested and the length the account has. The difference is the whole diagnosis, and it is usually eight bytes or one field.</li>
+        <li id="step-2"><b>Compute from the type.</b> Serialize a default instance and add eight for the discriminator. Replace hand-counted literals with that value so the declaration and the layout cannot drift.</li>
+        <li id="step-3"><b>Reserve for dynamic fields.</b> Choose a maximum for strings and vectors, reserve it at creation and enforce it on every write, so the account never needs to grow.</li>
+        <li id="step-4"><b>Migrate existing accounts.</b> For accounts already on chain at the old size, add a realloc and re-serialise instruction, accept both sizes during the transition, and keep the address unchanged.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Account, rent and discriminator defined, the three facts this constraint is about.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>The account-level checks worth running before a dApp transaction fails on a size you did not choose.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Mint authorities and extensions, so a program-side size error is not blamed on the token it touches.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer guide to Anchor account layouts and the constraints that check them.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>2019: questions people ask</h2>
+      <div class="qa"><b>What is AnchorError 2019?</b><p>ConstraintSpace: an account's data length does not match the space an Anchor constraint declares. The framework compares the declaration with the account's actual size and rejects the instruction. It prints neither number, so the check is a quick print of both.</p></div>
+      <div class="qa"><b>Why is my account eight bytes short?</b><p>Because every Anchor account begins with an eight-byte discriminator that identifies its type, and that space has to be reserved on top of the struct's serialized size. A size computed from the struct alone is short by exactly that tag.</p></div>
+      <div class="qa"><b>Can I fix it by deleting and recreating the account?</b><p>Only if nothing references its address. If other accounts or clients treat it as a key, the address has to survive, which means reallocating and re-serialising in place rather than creating a new account.</p></div>
+      <div class="qa"><b>Does this error cost anything?</b><p>Only the fee of a transaction that landed. The constraint runs before the instruction body, so no data was written. A simulation reproduces it for free, which is how most of these are found during development.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 50 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="account-not-initialized.html"><b>3012 · AccountNotInitialized (3012)</b><span>InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.</span></a></li>
+          <li><a href="invalid-account-data.html"><b>IAD · InvalidAccountData</b><span>What InvalidAccountData and &quot;failed to deserialize account&quot; mean on Solana, how to read the owner, the length and the discriminator, and the mismatch that fixes it.</span></a></li>
+          <li><a href="account-already-in-use.html"><b>0x0 · Account already in use</b><span>What 'account already in use' with Custom program error 0 means on Solana — why create-account collides, the keypair reuse behind it, and the idempotent fix.</span></a></li>
+          <li><a href="/errors/"><b>All 50 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 50 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html" aria-current="page"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MissingRequiredSignature: a signer the transaction never carried</title>
+<meta name="description" content="Why Solana returns missing required signature for an instruction — unsigned new accounts, half-signed multisigs, PDAs without invoke_signed — and the four-step fix.">
+<meta name="keywords" content="missing required signature solana, InstructionError MissingRequiredSignature, missing required signature for instruction, solana partial sign transaction, multisig missing signature, pda signer invoke_signed">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors50a">
+<link rel="canonical" href="https://autocatsol.com/errors/missing-required-signature.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="MissingRequiredSignature: a signer the transaction never carried">
+<meta property="og:description" content="Why Solana returns missing required signature for an instruction — unsigned new accounts, half-signed multisigs, PDAs without invoke_signed — and the four-step fix.">
+<meta property="og:url" content="https://autocatsol.com/errors/missing-required-signature.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="MissingRequiredSignature: a signer the transaction never carried">
+<meta name="twitter:description" content="Why Solana returns missing required signature for an instruction — unsigned new accounts, half-signed multisigs, PDAs without invoke_signed — and the four-step fix.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/missing-required-signature.html#webpage",
+      "url": "https://autocatsol.com/errors/missing-required-signature.html",
+      "name": "MissingRequiredSignature: a signer the transaction never carried",
+      "description": "Why Solana returns missing required signature for an instruction — unsigned new accounts, half-signed multisigs, PDAs without invoke_signed — and the four-step fix.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "MRS — MissingRequiredSignature — the account had to sign and did not"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/missing-required-signature.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/missing-required-signature.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/missing-required-signature.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "MRS error",
+          "item": "https://autocatsol.com/errors/missing-required-signature.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/missing-required-signature.html#howto",
+      "name": "Clear MissingRequiredSignature in four steps",
+      "description": "Read the required signer list from the message header, add the key that is absent, and keep the message stable while it is signed.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the signer count",
+          "text": "Deserialise the message and take numRequiredSignatures; the account keys before that index are the keys the runtime demands a signature from, fee payer first.",
+          "url": "https://autocatsol.com/errors/missing-required-signature.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Name the missing key",
+          "text": "Compare that list with the signatures collected. The account present in the header and absent from the signatures is the one to add, and its keypair is what the client is missing.",
+          "url": "https://autocatsol.com/errors/missing-required-signature.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Decide who signs a PDA",
+          "text": "If the missing signer is a program-derived address, no client can sign it: the program must sign with invoke_signed when it creates or transfers for that address.",
+          "url": "https://autocatsol.com/errors/missing-required-signature.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Keep the message intact between signers",
+          "text": "Partial-sign with requireAllSignatures false, do not rebuild the message between rounds, and finish before the blockhash expires or start again from a fresh one.",
+          "url": "https://autocatsol.com/errors/missing-required-signature.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/missing-required-signature.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why do I get missing required signature on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because an instruction marked an account as a signer and the transaction carries no signature from that account. The runtime validates the whole message before executing, so it stops immediately. The message header lists the required signers; comparing it with the signatures you collected names the missing key."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is this different from Signature verification failed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Signature verification failed means a signature exists for every required key but one does not match the message — usually because the message was altered or encoded differently after signing. Missing required signature means there was nothing to verify: the key never signed at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a program account sign a transaction?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not with a keypair. A program-derived address has no private key; the program signs on its behalf with invoke_signed inside its own execution. A client that tries to make a PDA a transaction signer will always hit this error, which is why atomic creation of PDA-owned accounts is done by the program."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a failed signature cost anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not when the failure is caught before sending: no transaction reached a leader, so nothing was charged. A transaction that landed but was rejected by this check is not possible, because the check happens before execution — the cost case is a stale blockhash after the signing round, not the missing signature itself."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/missing-required-signature.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>MRS</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 32 · Signatures</p>
+      <h1>MissingRequiredSignature — the account had to sign and did not</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">This is the runtime's own check, and it is precise: one of the accounts an instruction marked as a signer has no matching signature in the transaction. It is not a bad signature and not a changed message — those are different errors — it is a signature that was never asked for. In development it is nearly always a missing &lt;code&gt;isSigner&lt;/code&gt;, a second signer that was never added to the transaction, or a program-derived address used as a signer without &lt;code&gt;invoke_signed&lt;/code&gt;. In a wallet it is usually a multisig where one key was not connected.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">MRS</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">MissingRequiredSignature is a runtime InstructionError raised when an instruction's account list marks an account as a signer but the transaction carries no signature from that account, so the instruction cannot be executed.</p>
+    </section>
+
+    <div class="toc">
+      <a href="signature-verification-failed.html">Signature verification failed</a>
+      <a href="anchor-constraint-signer-2002.html">AnchorError 2002 ConstraintSigner</a>
+      <a href="wallet-sign-transaction-error.html">WalletSignTransactionError</a>
+      <a href="/errors/">All 50 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>One account was marked signer and never signed — find it, then decide who should have signed</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Transaction simulation failed: Error processing Instruction 0: missing required signature for instruction</code>. The instruction index is in the message; the account is not.</li>
+        <li><b>Not the same as a forged signature:</b> <code>Signature verification failed</code> means a signature exists and does not match the message. This error means the message asked for a signer and got none.</li>
+        <li><b>Not the same as Anchor 2002:</b> <code>ConstraintSigner</code> is a program-level check on an account you passed; this error is the runtime refusing to run the instruction at all.</li>
+        <li><b>Count the signers:</b> the message header says how many signatures it requires, and the transaction carries exactly that many. Comparing the header with the signer list names the missing key.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How the runtime decides an account must sign</h2>
+      <p>Every instruction lists its accounts with two flags: writable and signer. The runtime collects the union of all signer flags across the transaction, compares it with the signatures attached, and refuses the transaction if any required signature is absent. The check is per account rather than per instruction, so a key that signs once satisfies every instruction that marks it.</p>
+      <p>That design is why the error can appear in a transaction whose first instruction succeeded in simulation: the runtime validates the whole message before executing anything, so a missing signature is caught before instruction 0 runs — which is also why you never pay for this one when it is caught at signing time.</p>
+      <ul>
+        <li><b>The fee payer</b> always signs: it is the first signature and the only one the network charges.</li>
+        <li><b>New accounts</b> created in a transaction must sign for themselves, unless the program uses a PDA as the new address.</li>
+        <li><b>Authority accounts</b> — a token's mint authority, a nonce account's authority, an owner moving tokens — must sign where the program checks <code>is_signer</code>.</li>
+        <li><b>PDAs never sign.</b> A program signs for its own derived address with <code>invoke_signed</code>; a client cannot produce that signature.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The four situations behind it</h2>
+      <table>
+        <thead><tr><th>Situation</th><th>Where it happens</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>A new account is created but not signed</td><td>Client creating a token account or a program account for someone</td><td>Add the new keypair to the transaction's signers, or create the account with a PDA.</td></tr>
+          <tr><td>A multisig needs M of N and N was not reached</td><td>Squads, SPL Token multisigs, program upgrade authorities</td><td>Collect the remaining signature before sending; a partially signed transaction is not a transaction yet.</td></tr>
+          <tr><td>A PDA is used as a signer from the client</td><td>Program tests and CPI-heavy dApps</td><td>Use the program's own instruction, which signs with invoke_signed; the client can only pass the PDA as a non-signer account.</td></tr>
+          <tr><td>The IDL marks an account signer the client passes without signing</td><td>Anchor clients built by hand</td><td>Pass the keypair to the method or mark it correctly in the instruction's account meta.</td></tr>
+        </tbody>
+      </table>
+      <p>In an Anchor client the mistake is usually visible in the method call: <code>.accounts({ owner })</code> where the IDL declares <code>owner</code> as a signer, but no signer was attached to the provider. The error comes from the runtime rather than Anchor, because Anchor's own constraint check never runs — the instruction was never executed.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Finding which account is missing without a debugger</h2>
+      <p>The message does not name the account, but the transaction message does, and the arithmetic is simple.</p>
+      <ol>
+        <li>Deserialise the message and read the header: <code>numRequiredSignatures</code> is the count the runtime will enforce.</li>
+        <li>List the account keys at positions 0 to that count minus one. Those are the required signers, in order, with the fee payer first.</li>
+        <li>Compare that list against the signatures you actually gathered. The gap is the missing key, and it is usually the one whose keypair you left behind.</li>
+        <li>Ask why the flag is set: if the account is a PDA, the client should not be signing at all; if it is a new account, it must sign unless the program creates it with seeds.</li>
+      </ol>
+      <div class="note"><p>A transaction can be signed by more keys than it requires in some flows — that is legal and simply adds signatures. What is never legal is fewer.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Partially signed transactions and offline signers</h2>
+      <p>Solana supports signing in stages: <code>partialSign</code> adds one signature to an existing message, and the transaction can travel between machines until the signature count is met. This is how multisig web apps and hardware-wallet flows work, and it is also where this error most often appears in production.</p>
+      <ul>
+        <li><b>The message must not be rebuilt between rounds.</b> Any change to the blockhash, the instructions or the account order invalidates the signatures already collected.</li>
+        <li><b>Serialise with <code>requireAllSignatures: false</code></b> after a partial sign, or the serialiser will refuse the half-signed transaction before it reaches the next signer.</li>
+        <li><b>Watch the blockhash window.</b> A signature round that takes longer than about a minute produces a stale message, and the next signature applies to a transaction that can no longer land.</li>
+        <li><b>PDAs inside a multisig-controlled program</b> still do not sign: the program signs for them when it runs, on the final, fully-signed send.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It is a structural error: it proves only that the instruction's account flags did not match the signatures. It says nothing about whether the program would have accepted the call, whether the amounts are right or whether the token is worth buying.</p>
+      <div class="warn"><p>An unexpected request to add a signer is worth reading before you approve it. Drainer sites ask for a signature on a separate, innocuous-looking transaction to make the next one succeed; a wallet that reports a missing signature has stopped a chain of approvals that was not fully shown to you.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Clear MissingRequiredSignature in four steps</h2>
+      <p>Read the required signer list from the message header, add the key that is absent, and keep the message stable while it is signed.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the signer count.</b> Deserialise the message and take numRequiredSignatures; the account keys before that index are the keys the runtime demands a signature from, fee payer first.</li>
+        <li id="step-2"><b>Name the missing key.</b> Compare that list with the signatures collected. The account present in the header and absent from the signatures is the one to add, and its keypair is what the client is missing.</li>
+        <li id="step-3"><b>Decide who signs a PDA.</b> If the missing signer is a program-derived address, no client can sign it: the program must sign with invoke_signed when it creates or transfers for that address.</li>
+        <li id="step-4"><b>Keep the message intact between signers.</b> Partial-sign with requireAllSignatures false, do not rebuild the message between rounds, and finish before the blockhash expires or start again from a fresh one.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Signer, account meta and program-derived address defined, with the difference between a signature and a seed-derived approval.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>What to check on a token before you sign an approval a site hands you, so the signer you are about to add is one you understand.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Wallet X-ray</a></b><span>Which accounts a wallet has signed for and when, useful when a multisig round has gone missing a signature.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer walk through transaction messages, headers and the signing flow.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>MRS: questions people ask</h2>
+      <div class="qa"><b>Why do I get missing required signature on Solana?</b><p>Because an instruction marked an account as a signer and the transaction carries no signature from that account. The runtime validates the whole message before executing, so it stops immediately. The message header lists the required signers; comparing it with the signatures you collected names the missing key.</p></div>
+      <div class="qa"><b>How is this different from Signature verification failed?</b><p>Signature verification failed means a signature exists for every required key but one does not match the message — usually because the message was altered or encoded differently after signing. Missing required signature means there was nothing to verify: the key never signed at all.</p></div>
+      <div class="qa"><b>Can a program account sign a transaction?</b><p>Not with a keypair. A program-derived address has no private key; the program signs on its behalf with invoke_signed inside its own execution. A client that tries to make a PDA a transaction signer will always hit this error, which is why atomic creation of PDA-owned accounts is done by the program.</p></div>
+      <div class="qa"><b>Does a failed signature cost anything?</b><p>Not when the failure is caught before sending: no transaction reached a leader, so nothing was charged. A transaction that landed but was rejected by this check is not possible, because the check happens before execution — the cost case is a stale blockhash after the signing round, not the missing signature itself.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 50 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="signature-verification-failed.html"><b>SVF · Signature verification failed</b><span>What signature verification failed means on Solana, the five ways a signed message stops matching its signature, and how to tell it apart from a missing signature.</span></a></li>
+          <li><a href="anchor-constraint-signer-2002.html"><b>2002 · AnchorError 2002 ConstraintSigner</b><span>How to fix AnchorError 2002 ConstraintSigner on Solana — why a valid account fails the signer check, what a PDA needs instead, and how CPI signer privileges work.</span></a></li>
+          <li><a href="wallet-sign-transaction-error.html"><b>WS · WalletSignTransactionError</b><span>What WalletSignTransactionError means in Phantom, Solflare and Backpack — the 4001 rejection behind it, the wallet failures that look identical, and the fix for each.</span></a></li>
+          <li><a href="/errors/"><b>All 50 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 50 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html" aria-current="page"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

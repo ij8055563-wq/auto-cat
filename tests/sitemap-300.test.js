@@ -8,10 +8,10 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 388 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 408 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
-        /errors/ pages and five /compare/ pages — and the ten error pages
-        of the tenth wave).
+        /errors/ pages and five /compare/ pages — the ten error pages
+        of the tenth wave and the twenty error pages of the eleventh).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the only
         exception is ai.html, the ad landing page, which is deliberately
@@ -45,7 +45,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 388 URLs", locs.length === 388, locs.length);
+ok("sitemap has exactly 408 URLs", locs.length === 408, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -117,7 +117,7 @@ const count = prefix => locs.filter(l => l.indexOf(SITE + prefix) === 0).length;
 ok("the glossary cluster now holds 60 terms + hub", count("/glossary/") === 61, count("/glossary/"));
 ok("the guide cluster now holds 20 guides + hub", count("/guides/") === 21, count("/guides/"));
 ok("the comparison cluster now holds 25 pages + hub", count("/compare/") === 26, count("/compare/"));
-ok("the error cluster now holds 30 pages + hub", count("/errors/") === 31, count("/errors/"));
+ok("the error cluster now holds 50 pages + hub", count("/errors/") === 51, count("/errors/"));
 ok("the scan cluster still holds 201 tokens + hub", count("/scan/") === 202, count("/scan/"));
 ok("the localized guide cluster holds 38 pages", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length === 38,
   locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length);
@@ -146,6 +146,20 @@ const NEW_ERRORS_2 = ["wallet-sign-transaction-error", "send-transaction-error",
   "wallet-not-connected-error", "solana-rpc-504-gateway-timeout"];
 ok("the tenth wave adds exactly 10 URLs", NEW_ERRORS_2.length === 10, NEW_ERRORS_2.length);
 NEW_ERRORS_2.forEach(slug => {
+  ok("sitemap lists /errors/" + slug + ".html", locs.indexOf(SITE + "/errors/" + slug + ".html") !== -1);
+});
+
+/* ---------- the 20 new URLs of the eleventh wave ---------- */
+const NEW_ERRORS_3 = ["invalid-instruction-data", "missing-required-signature",
+  "not-enough-account-keys", "unbalanced-instruction", "account-borrow-failed",
+  "invalid-seeds", "token-2022-non-transferable", "token-2022-transfer-fee-withheld",
+  "token-2022-transfer-hook-failed", "token-mint-mismatch",
+  "pumpfun-transaction-failed", "jupiter-no-route-found",
+  "network-request-failed", "node-is-behind", "rpc-403-forbidden",
+  "transaction-expired-nonce", "wallet-not-ready-error",
+  "anchor-error-account-space-2019", "call-depth-exceeded", "privilege-escalation-error"];
+ok("the eleventh wave adds exactly 20 URLs", NEW_ERRORS_3.length === 20, NEW_ERRORS_3.length);
+NEW_ERRORS_3.forEach(slug => {
   ok("sitemap lists /errors/" + slug + ".html", locs.indexOf(SITE + "/errors/" + slug + ".html") !== -1);
 });
 
@@ -204,4 +218,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (388 unique URLs, 45 new in the eighth wave, 15 in the ninth and 10 in the tenth, ai.html clean).");
+console.log("\nAll site-map checks passed (408 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth and 20 in the eleventh, ai.html clean).");

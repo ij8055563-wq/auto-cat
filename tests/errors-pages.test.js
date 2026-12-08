@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /errors/ cluster — thirty Solana error pages plus a hub.
+   Tests for the /errors/ cluster — fifty Solana error pages plus a hub.
 
    What the brief asks of each page: the message explained in plain words,
    a cause table, the fix as a numbered HowTo, the four referral desks,
@@ -40,7 +40,7 @@ var REF = [
 ];
 
 /* ---------- the data ---------- */
-ok("the error data has exactly 30 entries", ERRORS.length === 30, ERRORS.length);
+ok("the error data has exactly 50 entries", ERRORS.length === 50, ERRORS.length);
 ok("every slug is unique", new Set(ERRORS.map(function (t) { return t.slug; })).size === ERRORS.length);
 ok("the first ten slugs are the ones the first brief named", [
   "custom-program-error-0x1", "slippage-tolerance-exceeded-6001", "blockhash-not-found-expired",
@@ -79,6 +79,26 @@ ok("the third wave repeats no slug, code label or title", (function () {
     "wallet-not-connected-error", "solana-rpc-504-gateway-timeout"];
   var seen = {};
   return third.every(function (s) {
+    var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
+    if (!e || seen[e.code] || seen[e.title]) return false;
+    seen[e.code] = 1; seen[e.title] = 1;
+    return true;
+  });
+})());
+
+var FOURTH = ["invalid-instruction-data", "missing-required-signature",
+  "not-enough-account-keys", "unbalanced-instruction", "account-borrow-failed",
+  "invalid-seeds", "token-2022-non-transferable", "token-2022-transfer-fee-withheld",
+  "token-2022-transfer-hook-failed", "token-mint-mismatch",
+  "pumpfun-transaction-failed", "jupiter-no-route-found",
+  "network-request-failed", "node-is-behind", "rpc-403-forbidden",
+  "transaction-expired-nonce", "wallet-not-ready-error",
+  "anchor-error-account-space-2019", "call-depth-exceeded", "privilege-escalation-error"];
+ok("the twenty final slugs are the fourth wave", FOURTH.length === 20 &&
+  FOURTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the fourth wave repeats no slug, code label or title", (function () {
+  var seen = {};
+  return FOURTH.every(function (s) {
     var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
     if (!e || seen[e.code] || seen[e.title]) return false;
     seen[e.code] = 1; seen[e.title] = 1;

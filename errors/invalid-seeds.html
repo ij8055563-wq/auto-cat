@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvalidSeeds on Solana: a PDA seed that cannot derive an address</title>
+<meta name="description" content="Why Solana returns invalid seeds or max seed length exceeded — a seed over 32 bytes, more than sixteen seeds, a base58 string used as bytes, the wrong program id.">
+<meta name="keywords" content="invalid seeds solana, InstructionError InvalidSeeds, max seed length exceeded, solana pda seeds too long, findProgramAddress error, create with seed invalid seeds, program derived address error">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors50a">
+<link rel="canonical" href="https://autocatsol.com/errors/invalid-seeds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="InvalidSeeds on Solana: a PDA seed that cannot derive an address">
+<meta property="og:description" content="Why Solana returns invalid seeds or max seed length exceeded — a seed over 32 bytes, more than sixteen seeds, a base58 string used as bytes, the wrong program id.">
+<meta property="og:url" content="https://autocatsol.com/errors/invalid-seeds.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="InvalidSeeds on Solana: a PDA seed that cannot derive an address">
+<meta name="twitter:description" content="Why Solana returns invalid seeds or max seed length exceeded — a seed over 32 bytes, more than sixteen seeds, a base58 string used as bytes, the wrong program id.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/invalid-seeds.html#webpage",
+      "url": "https://autocatsol.com/errors/invalid-seeds.html",
+      "name": "InvalidSeeds on Solana: a PDA seed that cannot derive an address",
+      "description": "Why Solana returns invalid seeds or max seed length exceeded — a seed over 32 bytes, more than sixteen seeds, a base58 string used as bytes, the wrong program id.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "ISD — InvalidSeeds — the seed list cannot produce a valid address"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/invalid-seeds.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/invalid-seeds.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/invalid-seeds.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ISD error",
+          "item": "https://autocatsol.com/errors/invalid-seeds.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/invalid-seeds.html#howto",
+      "name": "Clear InvalidSeeds in four steps",
+      "description": "Confirm the encoding of each seed, the count, the bump and the program id, in that order — each one is cheaper to rule out than the next.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Decode every seed to bytes",
+          "text": "Check that each seed arrives as a byte slice of 32 or fewer bytes. A base58 display string is 43 to 44 characters and fails the length rule before anything else is considered.",
+          "url": "https://autocatsol.com/errors/invalid-seeds.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Count the seeds",
+          "text": "Sixteen is the ceiling for the list. If the list grows with optional data, fold that data into one fixed-length seed or move it into the account.",
+          "url": "https://autocatsol.com/errors/invalid-seeds.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Use the stored canonical bump",
+          "text": "Derive once at creation and store the bump. A bump recomputed from an assumption or copied from another cluster can fail to reproduce the account.",
+          "url": "https://autocatsol.com/errors/invalid-seeds.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Derive against the deployed program id",
+          "text": "Print the derived address next to the account you pass. A localnet id left in a constant is the most common reason a derivation that works in tests fails on mainnet.",
+          "url": "https://autocatsol.com/errors/invalid-seeds.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/invalid-seeds.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does invalid seeds mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The inputs to a program-derived address could not be hashed into a valid one: a seed was longer than 32 bytes, the list was longer than sixteen, or the derivation did not produce an off-curve address. It is a rule violation in the inputs rather than a wrong account."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does max seed length exceeded appear instead?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is the same family with a narrower diagnosis: one seed exceeded 32 bytes, usually because a public key was passed as base58 text. The fix is the same — decode to bytes before using it as a seed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is this different from AnchorError 2006?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "2006 ConstraintSeeds compares an account you passed with the address the program derives and finds them different. InvalidSeeds is the runtime refusing the derivation itself. One is a mismatch of accounts, the other is a rejected computation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a failed derivation cost anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The runtime refuses the instruction before it executes, so no account was created or changed. If the transaction landed the network fee is charged, and the account at the derived address still does not exist, so a corrected attempt can create it later."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/invalid-seeds.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>ISD</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 36 · Seeds</p>
+      <h1>InvalidSeeds — the seed list cannot produce a valid address</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A program-derived address is a hash of seeds plus the program id, and the derivation has hard limits: no seed longer than 32 bytes, no more than sixteen seeds, and the result must not land on the ed25519 curve. When a client or program asks the runtime to create an account at such a derived address and the inputs break one of those rules, the answer is this error. The most common shape is not exotic at all: a 32-byte public key encoded as base58 is 44 characters, so passing the string instead of the bytes is already over the limit.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">ISD</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">InvalidSeeds is a runtime InstructionError raised when a program-derived address cannot be derived from the seeds supplied — a seed over 32 bytes, more than sixteen seeds, non-canonical inputs or a bump that does not produce an off-curve address.</p>
+    </section>
+
+    <div class="toc">
+      <a href="anchor-constraint-seeds-2006.html">AnchorError 2006 ConstraintSeeds</a>
+      <a href="account-not-initialized.html">AccountNotInitialized (3012)</a>
+      <a href="address-lookup-table-not-found.html">Address lookup table not found</a>
+      <a href="/errors/">All 50 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Seeds are bytes, each at most 32, and at most sixteen of them — check the encoding first</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Error processing Instruction 0: invalid seeds</code>, or the sibling <code>max seed length exceeded</code> when a single seed is too long.</li>
+        <li><b>Bytes, not strings:</b> a base58-encoded key is 32 bytes as bytes and 44 as text. Passing the text is the single most common cause.</li>
+        <li><b>Limits are per seed and per list:</b> 32 bytes per seed, sixteen seeds, and the derived address must be off the ed25519 curve.</li>
+        <li><b>The program id is part of the hash:</b> the same seeds under devnet and mainnet ids give different addresses, which looks like invalid seeds when the bump is hard-coded.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the derivation actually does</h2>
+      <p>A program-derived address is found by hashing the seeds, a bump byte and the program id, then checking whether the result is a valid ed25519 public key. If it is, the bump is decremented and the hash repeated from 255 downward until the result falls off the curve. The address that comes out has no private key, which is exactly why it is safe for a program to own accounts at it.</p>
+      <p>Every input to that hash is constrained. A seed is a byte slice of at most 32 bytes; a list is at most sixteen seeds; the program id is part of the input whether the caller thinks about it or not. Break a constraint and the derivation cannot run, which is this error.</p>
+      <ul>
+        <li><b>Bump 255 downward:</b> the canonical bump is the first that works. A bump value from elsewhere can still fail, which is why storing the bump is safer than recomputing it.</li>
+        <li><b>Off-curve is the point:</b> an address that is on the curve has a private key, and the runtime refuses to use it for a PDA because anyone could sign for it.</li>
+        <li><b>created_with_seed is a different path:</b> the System program can create an account at an address derived from a base key, a seed string and an owner, with its own rule that the seed is at most 32 bytes.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The four causes worth checking first</h2>
+      <table>
+        <thead><tr><th>Cause</th><th>Symptom</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>A base58 string passed where bytes are expected</td><td>Works in tests with short literals, fails with real keys.</td><td>Decode to bytes with the public key type before using it as a seed; never pass the display string.</td></tr>
+          <tr><td>More than sixteen seeds</td><td>Fails only when a list grows with an optional element.</td><td>Hash or concatenate into one seed of at most 32 bytes, or index the extra data inside the account instead.</td></tr>
+          <tr><td>A bump that does not derive the account</td><td>Fails on one cluster and not another, or after a redeploy.</td><td>Store the canonical bump at creation and pass it back unchanged rather than recomputing from memory.</td></tr>
+          <tr><td>The wrong program id</td><td>Fails for every user except the developer's local validator.</td><td>Derive with the deployed program id; an IDL or a constant that still holds the localnet id is the usual culprit.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>Anchor's 2006 ConstraintSeeds looks similar and is not this error: 2006 means the account you passed is not the address the seeds derive, while InvalidSeeds means the derivation itself was refused.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Making a derivation that cannot drift</h2>
+      <p>The derivation is deterministic, so a mismatch is always reproducible offline. Printing the derived address and comparing it with the account's key settles the question in one line.</p>
+      <ol>
+        <li>Derive the address with the exact seeds, in order, encoded identically to the program, plus the deployed program id.</li>
+        <li>Print the address next to the account you are passing and the bump you are using; the three together show which input changed.</li>
+        <li>If the program stores the bump, read it back from the account instead of recomputing; store it as a single byte at creation.</li>
+        <li>Keep long or unbounded data out of the seed list: derive from a fixed key plus an index, and store the rest in the account's data.</li>
+      </ol>
+      <p class="fine">A PDA that works on localnet and fails on mainnet is almost always the program id, because the derivation includes it and a workspace deploys under different ids per cluster.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What it means when you are not the developer</h2>
+      <p>From a wallet, this error means the dApp built a create or initialise instruction whose derivation the runtime refused. The transaction did not execute, and the fee was charged only if it landed.</p>
+      <ul>
+        <li><b>No retry will fix it:</b> the seeds are part of the message, so the same transaction fails identically.</li>
+        <li><b>A dApp that works for other users</b> and fails for you usually derives something from your wallet address; a length or encoding assumption breaks on your key.</li>
+        <li><b>Nothing was created:</b> the account at that address does not exist yet, which is why a later attempt can still succeed if the dApp is fixed.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It does not name the seed or the limit that was broken, so the inputs have to be checked by hand. It also says nothing about the account's purpose: a correct derivation can still initialise an account with the wrong owner, which fails later with a different error.</p>
+      <div class="warn"><p>Seeds are public by design — anyone who knows the program id and the seed list can derive the address. Do not put anything secret in a seed and expect it to stay unknown.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Clear InvalidSeeds in four steps</h2>
+      <p>Confirm the encoding of each seed, the count, the bump and the program id, in that order — each one is cheaper to rule out than the next.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Decode every seed to bytes.</b> Check that each seed arrives as a byte slice of 32 or fewer bytes. A base58 display string is 43 to 44 characters and fails the length rule before anything else is considered.</li>
+        <li id="step-2"><b>Count the seeds.</b> Sixteen is the ceiling for the list. If the list grows with optional data, fold that data into one fixed-length seed or move it into the account.</li>
+        <li id="step-3"><b>Use the stored canonical bump.</b> Derive once at creation and store the bump. A bump recomputed from an assumption or copied from another cluster can fail to reproduce the account.</li>
+        <li id="step-4"><b>Derive against the deployed program id.</b> Print the derived address next to the account you pass. A localnet id left in a constant is the most common reason a derivation that works in tests fails on mainnet.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Program-derived address, bump seed and program id, each defined with what a mismatch looks like on chain.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>The checks to run when a dApp's transaction fails before any token logic executes.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Authorities and mints, so a program-side failure is not blamed on the token it touches.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Real mints as worked examples, useful when the account a program derives depends on a mint's key.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>ISD: questions people ask</h2>
+      <div class="qa"><b>What does invalid seeds mean on Solana?</b><p>The inputs to a program-derived address could not be hashed into a valid one: a seed was longer than 32 bytes, the list was longer than sixteen, or the derivation did not produce an off-curve address. It is a rule violation in the inputs rather than a wrong account.</p></div>
+      <div class="qa"><b>Why does max seed length exceeded appear instead?</b><p>It is the same family with a narrower diagnosis: one seed exceeded 32 bytes, usually because a public key was passed as base58 text. The fix is the same — decode to bytes before using it as a seed.</p></div>
+      <div class="qa"><b>How is this different from AnchorError 2006?</b><p>2006 ConstraintSeeds compares an account you passed with the address the program derives and finds them different. InvalidSeeds is the runtime refusing the derivation itself. One is a mismatch of accounts, the other is a rejected computation.</p></div>
+      <div class="qa"><b>Does a failed derivation cost anything?</b><p>No. The runtime refuses the instruction before it executes, so no account was created or changed. If the transaction landed the network fee is charged, and the account at the derived address still does not exist, so a corrected attempt can create it later.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 50 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="anchor-constraint-seeds-2006.html"><b>2006 · AnchorError 2006 ConstraintSeeds</b><span>How to fix AnchorError 2006 ConstraintSeeds on Solana: which seed list diverged, why the bump matters, and the three checks that find the mismatch in a minute.</span></a></li>
+          <li><a href="account-not-initialized.html"><b>3012 · AccountNotInitialized (3012)</b><span>InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.</span></a></li>
+          <li><a href="address-lookup-table-not-found.html"><b>ALT · Address lookup table not found</b><span>Why a Solana v0 transaction fails with an address lookup table not found error, how to check a table's state and cluster, and when to rebuild without one.</span></a></li>
+          <li><a href="/errors/"><b>All 50 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 50 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html" aria-current="page"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

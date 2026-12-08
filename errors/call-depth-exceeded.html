@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exceeded maximum call depth: the CPI limit is four levels deep</title>
+<meta name="description" content="Why Solana returns exceeded maximum call depth — programmer-to-program calls nested past four levels, routers inside routers — and how to flatten a chain that is too deep.">
+<meta name="keywords" content="exceeded maximum call depth solana, InstructionError CallDepth, solana cpi depth limit, program to program invocation depth, solana invoke error depth, router inside router solana">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors50a">
+<link rel="canonical" href="https://autocatsol.com/errors/call-depth-exceeded.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Exceeded maximum call depth: the CPI limit is four levels deep">
+<meta property="og:description" content="Why Solana returns exceeded maximum call depth — programmer-to-program calls nested past four levels, routers inside routers — and how to flatten a chain that is too deep.">
+<meta property="og:url" content="https://autocatsol.com/errors/call-depth-exceeded.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Exceeded maximum call depth: the CPI limit is four levels deep">
+<meta name="twitter:description" content="Why Solana returns exceeded maximum call depth — programmer-to-program calls nested past four levels, routers inside routers — and how to flatten a chain that is too deep.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/call-depth-exceeded.html#webpage",
+      "url": "https://autocatsol.com/errors/call-depth-exceeded.html",
+      "name": "Exceeded maximum call depth: the CPI limit is four levels deep",
+      "description": "Why Solana returns exceeded maximum call depth — programmer-to-program calls nested past four levels, routers inside routers — and how to flatten a chain that is too deep.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "CPI — CallDepth — the fifth program in the chain was not allowed to run"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/call-depth-exceeded.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/call-depth-exceeded.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/call-depth-exceeded.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "CPI error",
+          "item": "https://autocatsol.com/errors/call-depth-exceeded.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/call-depth-exceeded.html#howto",
+      "name": "Clear a call depth failure in four steps",
+      "description": "Count the levels from the log, then remove one — usually a router or a hook rather than your own code.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Count the invocations",
+          "text": "Read the program ids in the failed transaction in order. The transaction's instruction is level one and every CPI adds one; the refused program sits after the fourth.",
+          "url": "https://autocatsol.com/errors/call-depth-exceeded.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Find the avoidable level",
+          "text": "A router inside a router, a helper program that could be inlined, or a token extension on the mint. One of them is usually removable without changing the trade's intent.",
+          "url": "https://autocatsol.com/errors/call-depth-exceeded.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Take a shorter route",
+          "text": "Use the pool directly rather than through a second router, or trade a mint without a hook. The same trade with one fewer hop fits within the limit.",
+          "url": "https://autocatsol.com/errors/call-depth-exceeded.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Split when atomicity is not required",
+          "text": "Two transactions, each inside the limit, are a legitimate answer when the operations do not have to succeed together.",
+          "url": "https://autocatsol.com/errors/call-depth-exceeded.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/call-depth-exceeded.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the maximum call depth on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Four levels of invocation, counting the transaction's own instruction as the first. A program that invokes another reaches level two, each further CPI adds one, and a fifth is refused with this error."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the same swap work for one token and fail for another?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the token's extensions add invocations. A Token-2022 transfer hook is a program call inside the transfer, so a route that fits for a plain token can exceed the limit for a hooked one without any change in the venue."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can the limit be raised?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, not per transaction or per program. It is part of the runtime's resource model. A design that needs more levels has to be restructured into fewer: fewer wrappers, direct pool calls, or a hook-free mint."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is anything charged when the depth is exceeded?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only the fee of a transaction that landed. The refused program never ran, so no state changed. A simulation shows the same error for free and is the cheapest way to confirm the depth before changing a route."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/call-depth-exceeded.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>CPI</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 49 · CPI</p>
+      <h1>CallDepth — the fifth program in the chain was not allowed to run</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Programs on Solana call each other, and the runtime caps how deep that nest can go: four levels of invocation, with the transaction's own instruction as the first. This error is the fifth level being refused, which makes it a structural limit rather than a permission — nothing is wrong with the program that asked, it simply asked from too far inside. It shows up in routers that call other routers, in token programs whose extensions call a hook that calls a pool, and in any design where each layer is a separate program for elegance rather than necessity.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">CPI</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">CallDepth is a runtime InstructionError raised when a program-to-program invocation would exceed the maximum nesting depth, so the call is refused before the target program executes.</p>
+    </section>
+
+    <div class="toc">
+      <a href="program-failed-to-complete.html">Program failed to complete</a>
+      <a href="compute-budget-exceeded.html">Compute budget exceeded</a>
+      <a href="privilege-escalation-error.html">PrivilegeEscalation</a>
+      <a href="/errors/">All 50 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Four levels is the ceiling — the chain has to be flattened, not retried</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Error processing Instruction 0: exceeded maximum call depth</code>, often on a route that works for one pair and fails for another.</li>
+        <li><b>Count the hops:</b> the transaction's instruction is level one, the program it calls is two, and each further CPI adds one. The fifth is refused.</li>
+        <li><b>Extensions count:</b> a Token-2022 transfer hook is a level of its own, so a pool that CPIs a hooked transfer can reach the cap sooner than its own code suggests.</li>
+        <li><b>Routers multiply it:</b> an aggregator calling an AMM that calls a helper that calls a token program is already four before anything unusual happens.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the depth counts</h2>
+      <p>When a transaction names a program, the runtime executes it at the first level. If that program invokes another, the second runs at level two, and so on. The limit exists because each level needs its own stack frame, compute accounting and account locks, and an unbounded nest would let one transaction consume the network's capacity for everyone.</p>
+      <p>The accounting is what makes the error surprising: a program that looks self-contained can be deeper than it seems because a library it calls invokes a helper program, and the token program's own extensions add invocations on the transfer path.</p>
+      <ul>
+        <li><b>Direct instructions are level one,</b> so the budget is three CPIs deep, not four.</li>
+        <li><b>A transfer hook is an invocation</b> from the token program, and a hook that calls anything else is a further level.</li>
+        <li><b>Depth is not compute:</b> a shallow chain can still run out of compute, and a deep one can fail here with compute to spare.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the chain gets too long</h2>
+      <table>
+        <thead><tr><th>Pattern</th><th>Depth</th><th>What to change</th></tr></thead>
+        <tbody>
+          <tr><td>A router that calls another router</td><td>Transaction, router A, router B, pool, token = five.</td><td>Call the pool directly from the first router, or use a venue that does not nest.</td></tr>
+          <tr><td>A pool with a helper program</td><td>Pool, helper, token, hook = five on a hooked mint.</td><td>Inline the helper's logic in the pool, or avoid the hooked mint on that venue.</td></tr>
+          <tr><td>A vault wrapper around a vault</td><td>Each wrapper is one level, and they never inline.</td><td>Flatten the wrapper into the program that owns the funds.</td></tr>
+          <tr><td>Recursive distribution</td><td>The program calls itself once per recipient.</td><td>Loop inside one invocation rather than recursing per item.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>The same route can pass for one token and fail for another, because the token program's extensions add invocations on the transfer path.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading the depth from a log</h2>
+      <p>The log stream shows each invocation in order, and the nesting is visible in the sequence of program ids.</p>
+      <ol>
+        <li>Open the failed transaction and read the program invocations in order; each new program id starts a level.</li>
+        <li>Find the id that appears after the fourth level, which is the program the runtime refused to run.</li>
+        <li>Look for a hook or a router in that position; those are the two shapes that consume a level without appearing in the interface.</li>
+        <li>Compare with the same route on a mint without extensions, which often works and confirms the depth rather than the logic as the cause.</li>
+      </ol>
+      <p class="fine">Because the error arrives before the refused program runs, its own logs are absent — which is itself a clue that the failure is depth and not its logic.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>If you cannot change the program</h2>
+      <ul>
+        <li><b>Take a shorter route:</b> a direct pool rather than a router, or a different aggregator whose path is one hop shorter.</li>
+        <li><b>Change the mint:</b> a hooked or fee-bearing mint adds levels; the same trade on a plain token often fits.</li>
+        <li><b>Split the transaction:</b> two transactions each within the limit, when the operations do not need to be atomic.</li>
+        <li><b>Ask the venue:</b> a pool that exceeds the limit for ordinary transfers is a venue bug, and reporting it is more useful than retrying.</li>
+      </ul>
+      <div class="warn"><p>Do not accept an offer to 'raise the limit' for a fee. The depth cap is part of the runtime and is not sold, and any service claiming to change it is describing something it cannot do.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It does not name the depth reached or the program that was refused, so the log has to be read rather than interpreted. It also says nothing about whether the trade would have been good, only that the call chain was too long.</p>
+      <p class="fine">A design that needs five levels is usually a design that can be three; the limit is a useful pressure toward simpler composition.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Clear a call depth failure in four steps</h2>
+      <p>Count the levels from the log, then remove one — usually a router or a hook rather than your own code.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Count the invocations.</b> Read the program ids in the failed transaction in order. The transaction's instruction is level one and every CPI adds one; the refused program sits after the fourth.</li>
+        <li id="step-2"><b>Find the avoidable level.</b> A router inside a router, a helper program that could be inlined, or a token extension on the mint. One of them is usually removable without changing the trade's intent.</li>
+        <li id="step-3"><b>Take a shorter route.</b> Use the pool directly rather than through a second router, or trade a mint without a hook. The same trade with one fewer hop fits within the limit.</li>
+        <li id="step-4"><b>Split when atomicity is not required.</b> Two transactions, each inside the limit, are a legitimate answer when the operations do not have to succeed together.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>CPI, invocation and program id defined, with how a nested call reads in a log.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Mint extensions, so a hook that adds a level to every transfer is visible before a route is chosen.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Written reads of mints with their extensions stated, useful when a route fails on one token and not another.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer guide to program composition and the runtime's limits.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>CPI: questions people ask</h2>
+      <div class="qa"><b>What is the maximum call depth on Solana?</b><p>Four levels of invocation, counting the transaction's own instruction as the first. A program that invokes another reaches level two, each further CPI adds one, and a fifth is refused with this error.</p></div>
+      <div class="qa"><b>Why does the same swap work for one token and fail for another?</b><p>Because the token's extensions add invocations. A Token-2022 transfer hook is a program call inside the transfer, so a route that fits for a plain token can exceed the limit for a hooked one without any change in the venue.</p></div>
+      <div class="qa"><b>Can the limit be raised?</b><p>No, not per transaction or per program. It is part of the runtime's resource model. A design that needs more levels has to be restructured into fewer: fewer wrappers, direct pool calls, or a hook-free mint.</p></div>
+      <div class="qa"><b>Is anything charged when the depth is exceeded?</b><p>Only the fee of a transaction that landed. The refused program never ran, so no state changed. A simulation shows the same error for free and is the cheapest way to confirm the depth before changing a route.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 50 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="program-failed-to-complete.html"><b>PFC · Program failed to complete</b><span>Why a Solana program returns Program failed to complete — the compute limit, a panic in the program, or a runtime fault — and how unitsConsumed from a simulation names the fix.</span></a></li>
+          <li><a href="compute-budget-exceeded.html"><b>CU · Compute budget exceeded</b><span>What &quot;Computational budget exceeded&quot; means, how the 200k per-instruction and 1.4M per-transaction CU limits work, and how to raise the limit without overpaying.</span></a></li>
+          <li><a href="privilege-escalation-error.html"><b>PRIV · PrivilegeEscalation</b><span>Why Solana returns PrivilegeEscalation — a CPI asking for a signer or writable flag the caller did not have, a PDA signer without invoke_signed — and the fix.</span></a></li>
+          <li><a href="/errors/"><b>All 50 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 50 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html" aria-current="page"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

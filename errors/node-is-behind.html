@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node is behind: when the RPC you trust is the stale one</title>
+<meta name="description" content="What a node-is-behind or node-is-unhealthy answer from a Solana RPC means, why it causes blockhash and balance errors, and how to check a slot against a second source.">
+<meta name="keywords" content="node is behind solana, solana rpc node is unhealthy, node is behind by slots, solana getHealth error, rpc behind by slots, solana stale rpc blockhash">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors50a">
+<link rel="canonical" href="https://autocatsol.com/errors/node-is-behind.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Node is behind: when the RPC you trust is the stale one">
+<meta property="og:description" content="What a node-is-behind or node-is-unhealthy answer from a Solana RPC means, why it causes blockhash and balance errors, and how to check a slot against a second source.">
+<meta property="og:url" content="https://autocatsol.com/errors/node-is-behind.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Node is behind: when the RPC you trust is the stale one">
+<meta name="twitter:description" content="What a node-is-behind or node-is-unhealthy answer from a Solana RPC means, why it causes blockhash and balance errors, and how to check a slot against a second source.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/node-is-behind.html#webpage",
+      "url": "https://autocatsol.com/errors/node-is-behind.html",
+      "name": "Node is behind: when the RPC you trust is the stale one",
+      "description": "What a node-is-behind or node-is-unhealthy answer from a Solana RPC means, why it causes blockhash and balance errors, and how to check a slot against a second source.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "BEHIND — Node is behind — the endpoint answered, and its answer was old"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/node-is-behind.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/node-is-behind.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/node-is-behind.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "BEHIND error",
+          "item": "https://autocatsol.com/errors/node-is-behind.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/node-is-behind.html#howto",
+      "name": "Handle a stale node in four steps",
+      "description": "Confirm the lag with two slots, then move the endpoint rather than adjusting anything about the transaction.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Ask the node how it feels",
+          "text": "Call getHealth against the endpoint. A slot-gap error is the node's own admission, and it settles whether the problem is here or on your side.",
+          "url": "https://autocatsol.com/errors/node-is-behind.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Compare slots across two providers",
+          "text": "Call getSlot on the suspect endpoint and on a second one. A gap of thousands of slots means the first is not usable for sends.",
+          "url": "https://autocatsol.com/errors/node-is-behind.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Move the endpoint",
+          "text": "Switch the wallet's or the app's RPC choice to a healthy provider, then rebuild the transaction so the blockhash comes from the node that will send it.",
+          "url": "https://autocatsol.com/errors/node-is-behind.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Retry only after the move",
+          "text": "Rebuilding against a stale endpoint reproduces the same blockhash and the same failure. The order is endpoint first, transaction second.",
+          "url": "https://autocatsol.com/errors/node-is-behind.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/node-is-behind.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does node is behind mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The RPC's highest processed slot lags the cluster's by more than the health threshold, so its answers are old. Nothing is wrong with your request; the node is catching up or overloaded, and the fix is a different endpoint."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do I get blockhash not found when the node is behind?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the blockhash came from a stale node and was already past its usable window when a current node received it. The transaction is correctly built and the hash is genuinely old, which is why rebuilding against a healthy endpoint is the fix."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a health error mean the endpoint is down?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, it means the endpoint is answering with old state. That is often worse, because requests succeed and the data is quietly out of date rather than failing. Check the slot rather than assuming an answer is current."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a paid endpoint always healthy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, but a dedicated one is less likely to fall behind during busy periods because it is not sharing capacity with every user of a free tier. Two providers rather than one is the reliable pattern, whatever the tier."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/node-is-behind.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>BEHIND</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 44 · Network</p>
+      <h1>Node is behind — the endpoint answered, and its answer was old</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Solana's health check has one job: compare the node's latest slot with the cluster's and report the difference. When the gap is large the node is unhealthy, and a client using it sees the consequences everywhere — a blockhash that expires before it can be used, a balance that is a minute out of date, a transaction built against a slot that has already passed. The error is honest about being the endpoint's problem, which makes it rare among RPC errors: there is nothing to fix in the transaction, only a node to replace.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">BEHIND</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">Node is behind is the response a Solana RPC gives getHealth when its latest processed slot lags the cluster beyond the allowed threshold, meaning it is answering from stale state and any data or blockhash it returns may be out of date.</p>
+    </section>
+
+    <div class="toc">
+      <a href="blockhash-not-found-expired.html">Blockhash not found / expired</a>
+      <a href="solana-rpc-504-gateway-timeout.html">RPC 504 Gateway Timeout</a>
+      <a href="rpc-403-forbidden.html">403 Forbidden</a>
+      <a href="/errors/">All 50 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The endpoint answered from old state — replace the endpoint, do not rebuild the transaction</h2>
+      <ul>
+        <li><b>What you see:</b> a JSON-RPC error such as <code>Node is behind by N slots</code>, or an unhealthy status from a health check, from a wallet or a script.</li>
+        <li><b>How it is measured:</b> the node's highest processed slot is compared with the cluster's; a gap beyond the threshold makes the node unhealthy.</li>
+        <li><b>What it causes downstream:</b> blockhashes that are already near expiry, balances that lag, and simulation results that disagree with what you see elsewhere.</li>
+        <li><b>One endpoint, one answer:</b> a load-balanced provider can route you to a lagging node and a healthy one in alternating requests, which looks like intermittent corruption.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the health check compares</h2>
+      <p>Solana produces a slot roughly every 400 milliseconds, and every node processes them at its own pace. A node that is catching up after an outage, or one that is overloaded, falls behind the cluster's head. The health check compares the node's highest slot with the cluster's and returns an error once the difference exceeds a threshold.</p>
+      <p>That threshold is a judgement about when stale data becomes misleading rather than a technical limit. A node a few slots behind is normal; one behind by thousands is serving state that is minutes old.</p>
+      <ul>
+        <li><b>Behind is not down.</b> The node answers every request; its answers are just old, which is worse in some ways because nothing fails loudly.</li>
+        <li><b>Load balancing hides it.</b> Two backend nodes behind one hostname, one healthy and one not, gives alternating correct and stale answers.</li>
+        <li><b>Recovery after an outage</b> is the usual cause: a provider that went down returns to service behind and catches up over tens of minutes.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The errors it produces elsewhere</h2>
+      <table>
+        <thead><tr><th>What you see</th><th>Why the lag causes it</th><th>What to check</th></tr></thead>
+        <tbody>
+          <tr><td>Blockhash not found</td><td>A blockhash fetched from a stale node is already past the usable window when the transaction is sent to a current one.</td><td>Fetch the blockhash from a node you have health-checked, or from the same endpoint that will send.</td></tr>
+          <tr><td>A balance that disagrees with an explorer</td><td>The node's account state is older than the head.</td><td>Compare the slot the answer came from; a stale node names an older slot.</td></tr>
+          <tr><td>A simulation that fails on accounts that exist</td><td>The node has not yet processed the slot that created them.</td><td>Simulate against a healthy endpoint, then send through the same one.</td></tr>
+          <tr><td>Intermittent successes</td><td>Requests alternate between a healthy and a lagging backend.</td><td>Pin a single endpoint, or move provider.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>This is why a blockhash error can be somebody else's fault: the transaction is correct and the hash was already old when it arrived.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Checking a node in one call</h2>
+      <p>The health check is a single request and needs no key on a public endpoint, which makes it the cheapest diagnostic in the set.</p>
+      <ol>
+        <li>Call getHealth on the endpoint and read whether it returns ok or an error naming a slot gap.</li>
+        <li>Call getSlot on the same endpoint and compare it with a second provider's; a difference of a few slots is normal and a difference of thousands is not.</li>
+        <li>If the endpoint is behind, stop using it for sends: a transaction built on stale state is a transaction that will fail for a reason that looks unrelated.</li>
+        <li>Record which endpoint produced which number when you report a problem to a provider; a slot comparison is the evidence they need.</li>
+      </ol>
+      <p class="fine">A wallet that lets you choose an endpoint is also a wallet that lets you escape a lagging one, and doing so takes fewer steps than rebuilding a transaction.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When a provider is the problem rather than a node</h2>
+      <p>Free public endpoints are shared by everyone using them, and a busy period can leave them behind more often than a paid tier. That is a capacity property rather than a fault, and it is worth knowing when a free endpoint works all morning and fails all evening.</p>
+      <ul>
+        <li><b>Rate limits and lag are different:</b> a 429 means too many requests, a health error means the node itself is behind. One is solved by slowing down, the other by moving.</li>
+        <li><b>A 504 is also different:</b> the edge waited on its own node. A health error is the node telling you the answer will be old before it gives it.</li>
+        <li><b>Two endpoints are a design requirement</b> for anything that runs unattended, because a single endpoint is a single point of stale truth.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It says the node is behind, not by how much time in human terms, and not which of the other results you received were stale. If a batch of reads straddled the moment the node caught up, some answers are older than others and only their slots say which.</p>
+      <div class="warn"><p>A balance read from a lagging node can show funds that have already moved. Before acting on a large balance change, confirm it on a second endpoint or an explorer rather than trusting one stale answer.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Handle a stale node in four steps</h2>
+      <p>Confirm the lag with two slots, then move the endpoint rather than adjusting anything about the transaction.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Ask the node how it feels.</b> Call getHealth against the endpoint. A slot-gap error is the node's own admission, and it settles whether the problem is here or on your side.</li>
+        <li id="step-2"><b>Compare slots across two providers.</b> Call getSlot on the suspect endpoint and on a second one. A gap of thousands of slots means the first is not usable for sends.</li>
+        <li id="step-3"><b>Move the endpoint.</b> Switch the wallet's or the app's RPC choice to a healthy provider, then rebuild the transaction so the blockhash comes from the node that will send it.</li>
+        <li id="step-4"><b>Retry only after the move.</b> Rebuilding against a stale endpoint reproduces the same blockhash and the same failure. The order is endpoint first, transaction second.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Slot, RPC endpoint and blockhash defined, the three numbers a health check is comparing.</span></div>
+        <div class="tool"><b><a href="https://t.me/autocat_sol_ai_bot">24 Telegram commands</a></b><span>Ask for one number at a time from chat, useful when a browser endpoint is the thing that is lagging.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Wallet X-ray</a></b><span>A wallet's recent transactions, so a balance that disagrees with an explorer can be checked against what actually landed.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer guide to RPC endpoints, slots and how state is read from a cluster that is always moving.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>BEHIND: questions people ask</h2>
+      <div class="qa"><b>What does node is behind mean on Solana?</b><p>The RPC's highest processed slot lags the cluster's by more than the health threshold, so its answers are old. Nothing is wrong with your request; the node is catching up or overloaded, and the fix is a different endpoint.</p></div>
+      <div class="qa"><b>Why do I get blockhash not found when the node is behind?</b><p>Because the blockhash came from a stale node and was already past its usable window when a current node received it. The transaction is correctly built and the hash is genuinely old, which is why rebuilding against a healthy endpoint is the fix.</p></div>
+      <div class="qa"><b>Does a health error mean the endpoint is down?</b><p>No, it means the endpoint is answering with old state. That is often worse, because requests succeed and the data is quietly out of date rather than failing. Check the slot rather than assuming an answer is current.</p></div>
+      <div class="qa"><b>Is a paid endpoint always healthy?</b><p>No, but a dedicated one is less likely to fall behind during busy periods because it is not sharing capacity with every user of a free tier. Two providers rather than one is the reliable pattern, whatever the tier.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 50 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="blockhash-not-found-expired.html"><b>Blockhash · Blockhash not found / expired</b><span>Why Solana returns &quot;Blockhash not found&quot; or &quot;Transaction expired&quot;, how long a blockhash lives, and how to resubmit so the transaction lands the first time.</span></a></li>
+          <li><a href="solana-rpc-504-gateway-timeout.html"><b>504 · RPC 504 Gateway Timeout</b><span>What a 504 Gateway Timeout from a Solana RPC means, why it is the provider's edge and not the chain, and how to find out whether your transaction landed anyway.</span></a></li>
+          <li><a href="rpc-403-forbidden.html"><b>403 · 403 Forbidden</b><span>Why a Solana RPC returns 403 Forbidden — a missing or revoked key, a wrong network path, a domain allowlist, a region block — and how to tell it from a 429.</span></a></li>
+          <li><a href="/errors/"><b>All 50 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 50 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html" aria-current="page"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
