@@ -28,6 +28,8 @@ const AUTOCAT = [
     titleOverride: "AUTOCAT Price, Rug Check & Live Whale Flow | AutoCat",
     h1Override: "AUTOCAT price, rug check &amp; live whale flow",
     verified: "9 December 2026",
+    ogImage: "/og/autocat-token-og.png",
+    ogAlt: "AUTOCAT — live token scan: price, pool depth, authorities and RugCheck's report",
     descOverride: "Live $AUTOCAT price, pool depth, authority status and RugCheck's report on the AutoCat mint — the site's own token, read with the same free scanners as any other.",
     blurb: "The site's own token: a pump.fun fair launch with revoked authorities and a locked pool, read here with the same free panel as every other mint.",
     lede: "AutoCat ($AUTOCAT) is the token this site is named after: launched on pump.fun on 30 November 2025 with no presale and no team allocation, and read on this page by exactly the same free panel, the same RugCheck report and the same terminal scan as every other token in the cluster. That is the point of the page — the site's own mint gets no softer treatment than the ones it warns you about.",

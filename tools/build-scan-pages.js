@@ -125,8 +125,20 @@ function keywordsFor(t) {
 }
 
 /* ---------------- the page head ---------------- */
+/* The cluster's share card is the 1080 logo, except for a token that brings
+   its own 1200×630 card (ogImage/ogAlt in its data entry) — the site's own
+   token, whose page is the one people paste into X and Telegram. */
+function shareCard(t) {
+  if (t.ogImage) {
+    return { image: "https://autocatsol.com" + t.ogImage, w: 1200, h: 630,
+             alt: t.ogAlt || ("AutoCat — " + t.sym + " live token scan") };
+  }
+  return { image: "https://autocatsol.com/autocat_logo.png", w: 1080, h: 1080,
+           alt: "AutoCat logo — free Solana token scanner" };
+}
 function head(t) {
   const url = "https://autocatsol.com/scan/" + t.slug + ".html";
+  const ogCard = shareCard(t);
   const title = titleFor(t);
   const desc = descFor(t);
   const keywords = keywordsFor(t);
@@ -195,10 +207,11 @@ function head(t) {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
-<meta property="og:image:width" content="1080">
-<meta property="og:image:height" content="1080">
-<meta property="og:image:alt" content="AutoCat logo — free Solana token scanner">
+<meta property="og:image" content="${ogCard.image}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="${ogCard.w}">
+<meta property="og:image:height" content="${ogCard.h}">
+<meta property="og:image:alt" content="${ogCard.alt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${title}">
