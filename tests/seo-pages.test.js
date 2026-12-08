@@ -42,7 +42,8 @@ var DATA2 = require("../tools/scan-tokens.batch2.js");
 var DATA3 = require("../tools/scan-tokens.batch3.js");
 var DATA4 = require("../tools/scan-tokens.batch4.js");
 var DATA5 = require("../tools/scan-tokens.batch5.js");
-var TOKENS = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2, DATA3.ADDED3, DATA4.ADDED4, DATA5.ADDED5).map(function (t) {
+var DATA6 = require("../tools/scan-tokens.waveA.js");
+var TOKENS = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2, DATA3.ADDED3, DATA4.ADDED4, DATA5.ADDED5, DATA6.ADDED6).map(function (t) {
   return [t.slug, t.sym, t.mint];
 });
 

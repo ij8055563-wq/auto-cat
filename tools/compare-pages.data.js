@@ -1,5 +1,5 @@
 /* =====================================================================
-   Editorial data for the /compare/ SEO cluster (twenty-five pages).
+   Editorial data for the /compare/ SEO cluster (thirty pages).
 
    Two groups, because the searches are different shapes:
 
@@ -1107,9 +1107,13 @@ const { PAGES2, SHORT2 } = require("./compare-pages.batch2.js");
    honeypot score, the paid analytics dataset and the Telegram sniper. */
 const { PAGES3, SHORT3 } = require("./compare-pages.batch3.js");
 
+/* Batch 4 — pages 26 to 30: the multi-chain chart, the free DEX terminal,
+   the wallet tracker, and two Telegram desks (Banana Gun, BONKbot). */
+const { PAGES4, SHORT4 } = require("./compare-pages.batch4.js");
+
 module.exports = {
-  PAGES: PAGES.concat(PAGES2, PAGES3),
-  SHORT: Object.assign({}, SHORT, SHORT2, SHORT3),
+  PAGES: PAGES.concat(PAGES2, PAGES3, PAGES4),
+  SHORT: Object.assign({}, SHORT, SHORT2, SHORT3, SHORT4),
   LAST_CHECKED,
   TODAY
 };

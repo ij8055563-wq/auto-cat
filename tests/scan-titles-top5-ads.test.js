@@ -43,7 +43,8 @@ var DATA2 = require("../tools/scan-tokens.batch2.js");
 var DATA3 = require("../tools/scan-tokens.batch3.js");
 var DATA4 = require("../tools/scan-tokens.batch4.js");
 var DATA5 = require("../tools/scan-tokens.batch5.js");
-var ALL = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2, DATA3.ADDED3, DATA4.ADDED4, DATA5.ADDED5);
+var DATA6 = require("../tools/scan-tokens.waveA.js");
+var ALL = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2, DATA3.ADDED3, DATA4.ADDED4, DATA5.ADDED5, DATA6.ADDED6);
 
 var bySlug = {};
 ALL.forEach(function (t) { bySlug[t.slug] = t; });
@@ -117,6 +118,55 @@ STABLE.forEach(function (slug) {
   }
 });
 
+/* Wave A added eight more dollar tokens (CASH, JupUSD, USX, hyUSD, eUSX,
+   PRIME, ONyc, jlUSDC). Their monitor lines name what each one is actually
+   read for — a permanent delegate, a reserve, a vault, a lend receipt — so
+   the shape check is looser than the eight original lines, but the same
+   rules hold: the override names its own symbol, no whale/sniper line, and
+   the generated head and h1 carry it. */
+var STABLE6 = ["cash", "jupusd", "usx", "hyusd", "eusx", "prime", "onyc", "jlusdc"];
+
+STABLE6.forEach(function (slug) {
+  var t = bySlug[slug];
+  ok(slug + " is a token in the data set", !!t);
+  if (!t) return;
+
+  ok(slug + " carries a title override", typeof t.titleOverride === "string" && t.titleOverride.length > 0);
+  ok(slug + " title override ends in the monitor line",
+    /Monitor \| AutoCat$/.test(String(t.titleOverride || "")), t.titleOverride);
+  ok(slug + " title override names its own symbol", String(t.titleOverride || "").indexOf(t.sym + " ") === 0, t.titleOverride);
+  ok(slug + " title override keeps no whale/sniper line", !/whale|sniper/i.test(String(t.titleOverride || "")));
+  ok(slug + " title stays 40-75 characters",
+    String(t.titleOverride || "").length >= 40 && String(t.titleOverride || "").length <= 75,
+    String(t.titleOverride || "").length);
+  ok(slug + " title is unique", !titles[t.titleOverride], t.titleOverride);
+  titles[t.titleOverride] = slug;
+
+  ok(slug + " h1 override is the lower-case monitor line",
+    new RegExp("^" + t.sym + " .*monitor$").test(String(t.h1Override || "")), t.h1Override);
+  ok(slug + " description override is 70-200 characters",
+    typeof t.descOverride === "string" && t.descOverride.length >= 70 && t.descOverride.length <= 200,
+    t.descOverride && t.descOverride.length);
+  ok(slug + " description override is unique", !descs[t.descOverride]);
+  descs[t.descOverride] = slug;
+  ok(slug + " description override names the dollar-token read",
+    /authority|freeze|liquidity|pool|reserve|vault|custody/i.test(String(t.descOverride || "")));
+  ok(slug + " carries an app-name override",
+    /^AutoCat /.test(String(t.appNameOverride || "")) && String(t.appNameOverride || "").indexOf("Whale Tracker") === -1,
+    t.appNameOverride);
+
+  var html6 = read("scan/" + slug + ".html");
+  var head6 = html6.slice(0, html6.indexOf("</head>") + 7);
+  ok(slug + " page <title> is the monitor line",
+    head6.indexOf("<title>" + t.titleOverride + "</title>") !== -1);
+  ok(slug + " page description is the override",
+    head6.indexOf('<meta name="description" content="' + t.descOverride + '">') !== -1);
+  ok(slug + " page h1 is the monitor line",
+    html6.indexOf("<h1>" + t.h1Override + "</h1>") !== -1);
+  ok(slug + " page no longer advertises a whale tracker in the head",
+    !/whale tracker/i.test(head6) && !/sniper analysis/i.test(head6));
+});
+
 /* a memecoin page keeps the old line — the override is per token */
 var bonk = read("scan/bonk.html");
 ok("BONK keeps the whale-tracker title",
@@ -124,9 +174,9 @@ ok("BONK keeps the whale-tracker title",
 ok("BONK keeps the whale-tracker h1",
   bonk.indexOf("<h1>BONK whale tracker, rug check &amp; sniper analysis</h1>") !== -1);
 
-ok("the token data rows count 201", ALL.length === 201, ALL.length);
-ok("only the eight stablecoins carry a title override",
-  ALL.filter(function (t) { return t.titleOverride; }).length === STABLE.length,
+ok("the token data rows count 251", ALL.length === 251, ALL.length);
+ok("only the sixteen dollar-token pages carry a title override",
+  ALL.filter(function (t) { return t.titleOverride; }).length === STABLE.length + STABLE6.length,
   ALL.filter(function (t) { return t.titleOverride; }).map(function (t) { return t.slug; }));
 
 /* the generator must still reproduce what is on disk */
@@ -195,7 +245,7 @@ POPULAR.forEach(function (p) {
   ok("home links scan/" + p[0] + ".html from the top-5 row",
     home.indexOf('<a href="scan/' + p[0] + '.html">' + p[1] + " ") !== -1);
 });
-ok("the home block links the full list", home.indexOf('<a class="all" href="scan/">All 201 scans →') !== -1);
+ok("the home block links the full list", home.indexOf('<a class="all" href="scan/">All 251 scans →') !== -1);
 ok("the home block sits inside the scanner card",
   home.indexOf('class="topscans"') > home.indexOf('id="scanPanel"') &&
   home.indexOf('class="topscans"') < home.indexOf('class="scan-out" id="scanOut"'));

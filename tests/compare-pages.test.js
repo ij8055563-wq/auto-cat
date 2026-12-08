@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /compare/ SEO cluster (twenty-five comparison pages + hub).
+   Tests for the /compare/ SEO cluster (thirty comparison pages + hub).
 
    What Google reads on each page: one canonical URL, a unique title and
    description, OpenGraph/Twitter cards, JSON-LD with a SoftwareApplication

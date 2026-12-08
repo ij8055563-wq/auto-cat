@@ -8,7 +8,7 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 408 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 463 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave and the twenty error pages of the eleventh).
@@ -45,7 +45,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 408 URLs", locs.length === 408, locs.length);
+ok("sitemap has exactly 463 URLs", locs.length === 463, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -116,9 +116,9 @@ NEW_INTL.forEach(pair => {
 const count = prefix => locs.filter(l => l.indexOf(SITE + prefix) === 0).length;
 ok("the glossary cluster now holds 60 terms + hub", count("/glossary/") === 61, count("/glossary/"));
 ok("the guide cluster now holds 20 guides + hub", count("/guides/") === 21, count("/guides/"));
-ok("the comparison cluster now holds 25 pages + hub", count("/compare/") === 26, count("/compare/"));
+ok("the comparison cluster now holds 30 pages + hub", count("/compare/") === 31, count("/compare/"));
 ok("the error cluster now holds 50 pages + hub", count("/errors/") === 51, count("/errors/"));
-ok("the scan cluster still holds 201 tokens + hub", count("/scan/") === 202, count("/scan/"));
+ok("the scan cluster now holds 251 tokens + hub", count("/scan/") === 252, count("/scan/"));
 ok("the localized guide cluster holds 38 pages", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length === 38,
   locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length);
 
@@ -218,4 +218,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (408 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth and 20 in the eleventh, ai.html clean).");
+console.log("\nAll site-map checks passed (463 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh and 55 in the twelfth, ai.html clean).");

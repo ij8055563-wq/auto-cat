@@ -42,6 +42,7 @@ const { ADDED2 } = require("./scan-tokens.batch2.js");
 const { ADDED3 } = require("./scan-tokens.batch3.js");
 const { ADDED4 } = require("./scan-tokens.batch4.js");
 const { ADDED5 } = require("./scan-tokens.batch5.js");
+const { ADDED6 } = require("./scan-tokens.waveA.js");
 const COMPARE = require("./compare-pages.data.js");
 const GUIDES_DATA = require("./guides-pages.data.js");
 const GLOSSARY_DATA = require("./glossary-pages.data.js");
@@ -51,10 +52,10 @@ const BOOKMARKLET_TODAY = "2026-12-08";
 const INTL_DATA = require("./guides-intl.data.js");
 
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
-const NEW = ADDED.concat(ADDED2, ADDED3, ADDED4, ADDED5);
+const NEW = ADDED.concat(ADDED2, ADDED3, ADDED4, ADDED5, ADDED6);
 const ALL = ORIGINAL.concat(NEW);
 const TODAY = "2026-12-08";
-const BUILD = "2026-12-08-scan201a";
+const BUILD = "2026-12-08-scan251a";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 let problems = 0;
