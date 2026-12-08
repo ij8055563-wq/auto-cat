@@ -56,6 +56,21 @@ const BADGE_TODAY = "2026-12-08";
 const BOOKMARKLET_TODAY = "2026-12-08";
 const INTL_DATA = require("./guides-intl.data.js");
 
+/* the /dev/ cluster: a hand-written hub and its free browser tools, with no
+   builder of their own. Their rows used to be pasted into sitemap.xml by hand,
+   so the first scan rebuild wrote a sitemap without them and the whole cluster
+   fell out of the index (521 -> 503 URLs). dev/ is read at build time instead:
+   every tool page that exists is listed, and a page added to the folder later
+   is picked up without touching this file. */
+const DEV = path.join(ROOT, "dev");
+/* one date for the cluster: bump it here when a /dev/ page changes (none of
+   them carries a date of its own that this builder could read). */
+const DEV_TODAY = "2026-12-09";
+const DEV_ORDER = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url", "password-generator",
+  "qr-generator", "timestamp-converter", "uuid-hash", "image-compressor", "word-counter", "diff-checker",
+  "utm-builder", "color-converter", "markdown-preview", "date-calculator", "unit-converter",
+  "percentage-calculator"];
+
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
 const NEW = ADDED.concat(ADDED2, ADDED3, ADDED4, ADDED5, ADDED6, WAVEA2, AUTOCAT);
 const ALL = ORIGINAL.concat(NEW);
@@ -797,6 +812,23 @@ ${fastTradeFoot()}
 }
 
 /* ---------------- sitemap ---------------- */
+/* The seventeen tools keep the order they were opened to the index in; a page
+   added to dev/ afterwards is appended after them, alphabetical, so the count
+   in the comment and the rows always match the folder. */
+function devBlock() {
+  if (!fs.existsSync(DEV)) return "";
+  const tools = fs.readdirSync(DEV).filter(f => f.endsWith(".html") && f !== "index.html");
+  const rank = f => {
+    const i = DEV_ORDER.indexOf(f.replace(/\.html$/, ""));
+    return i === -1 ? DEV_ORDER.length : i;
+  };
+  tools.sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
+  const row = (loc, freq, pri) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${DEV_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  const rows = [row("https://autocatsol.com/dev/", "weekly", "0.8")]
+    .concat(tools.map(f => row("https://autocatsol.com/dev/" + f, "monthly", "0.7")));
+  return `\n  <!-- /dev/ hub and its ${tools.length} free tools, opened to the index 2026-12-09 -->\n` + rows.join("\n");
+}
+
 function sitemap() {
   const rows = [];
   rows.push(["https://autocatsol.com/", TODAY, "daily", "1.0"]);
@@ -846,7 +878,7 @@ ${rows.map(r => `  <url>
     <lastmod>${r[1]}</lastmod>
     <changefreq>${r[2]}</changefreq>
     <priority>${r[3]}</priority>
-  </url>`).join("\n")}
+  </url>`).join("\n")}${devBlock()}
 </urlset>
 `;
 }

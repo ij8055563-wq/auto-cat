@@ -178,6 +178,38 @@ ok("the dev hub allows indexing",
   fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8")
     .indexOf('name="robots" content="index,follow') !== -1);
 
+/* ---------- /dev/ is read from the folder and survives a rebuild ---------- */
+/* These rows used to be pasted into sitemap.xml by hand, so the first rebuild
+   of the scan cluster wrote a sitemap without them (521 -> 503 URLs) and the
+   hub and its tools dropped out of the index. tools/build-scan-pages.js now
+   reads dev/ at build time; the two checks below hold that down: the sitemap
+   and the folder must list the same pages, and a real rebuild in a throwaway
+   copy must reproduce sitemap.xml byte for byte. */
+const devOnDisk = fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html"));
+const devLoc = f => SITE + "/dev/" + (f === "index.html" ? "" : f);
+const devMissing = devOnDisk.filter(f => locs.indexOf(devLoc(f)) === -1);
+ok("every page in dev/ is in the sitemap", devMissing.length === 0, devMissing);
+const devGhosts = locs.filter(l => l.indexOf(SITE + "/dev/") === 0)
+  .filter(l => devOnDisk.indexOf(fileFor(l).replace(/^dev\//, "")) === -1);
+ok("the sitemap lists no dev/ page the folder does not have", devGhosts.length === 0, devGhosts);
+
+const sandbox = fs.mkdtempSync(path.join(require("os").tmpdir(), "autocat-dev-rebuild-"));
+try {
+  fs.cpSync(path.join(ROOT, "tools"), path.join(sandbox, "tools"), { recursive: true });
+  fs.cpSync(path.join(ROOT, "dev"), path.join(sandbox, "dev"), { recursive: true });
+  fs.mkdirSync(path.join(sandbox, "scan"));
+  ["index.html", "guides.html", "sitemap.xml"].forEach(f =>
+    fs.copyFileSync(path.join(ROOT, f), path.join(sandbox, f)));
+  const r = cp.spawnSync(process.execPath, [path.join(sandbox, "tools", "build-scan-pages.js")],
+    { cwd: sandbox, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  const rebuilt = r.status === 0 ? fs.readFileSync(path.join(sandbox, "sitemap.xml"), "utf8") : null;
+  ok("a scan rebuild reproduces sitemap.xml byte for byte", rebuilt === xml,
+    r.status === 0 ? "rebuilt " + (rebuilt.match(/<loc>/g) || []).length + " URLs vs " + locs.length
+      : (r.stderr || "").trim().split("\n").slice(-3));
+} finally {
+  fs.rmSync(sandbox, { recursive: true, force: true });
+}
+
 /* ---------- the 15 new URLs of the ninth wave ---------- */
 const NEW_ERRORS = ["transaction-simulation-failed", "token-account-not-found", "invalid-account-data",
   "program-failed-to-complete", "no-record-of-prior-credit", "transaction-not-confirmed",
