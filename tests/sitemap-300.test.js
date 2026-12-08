@@ -8,9 +8,9 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 363 unique <loc> entries, one per <url>
-        (300 indexed pages plus the About and Contact trust pages of the
-        AdSense / directory review pass).
+     1. sitemap.xml holds exactly 378 unique <loc> entries, one per <url>
+        (363 from the earlier waves plus the fifteen of the ninth: ten
+        /errors/ pages and five /compare/ pages).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the only
         exception is ai.html, the ad landing page, which is deliberately
@@ -44,7 +44,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 363 URLs", locs.length === 363, locs.length);
+ok("sitemap has exactly 378 URLs", locs.length === 378, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -115,10 +115,27 @@ NEW_INTL.forEach(pair => {
 const count = prefix => locs.filter(l => l.indexOf(SITE + prefix) === 0).length;
 ok("the glossary cluster now holds 60 terms + hub", count("/glossary/") === 61, count("/glossary/"));
 ok("the guide cluster now holds 20 guides + hub", count("/guides/") === 21, count("/guides/"));
-ok("the comparison cluster now holds 20 pages + hub", count("/compare/") === 21, count("/compare/"));
+ok("the comparison cluster now holds 25 pages + hub", count("/compare/") === 26, count("/compare/"));
+ok("the error cluster now holds 20 pages + hub", count("/errors/") === 21, count("/errors/"));
 ok("the scan cluster still holds 201 tokens + hub", count("/scan/") === 202, count("/scan/"));
 ok("the localized guide cluster holds 38 pages", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length === 38,
   locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length);
+
+/* ---------- the 15 new URLs of the ninth wave ---------- */
+const NEW_ERRORS = ["transaction-simulation-failed", "token-account-not-found", "invalid-account-data",
+  "program-failed-to-complete", "no-record-of-prior-credit", "transaction-not-confirmed",
+  "signature-verification-failed", "address-lookup-table-not-found", "incorrect-program-id",
+  "anchor-constraint-seeds-2006"];
+const NEW_COMPARE_2 = ["autocat-vs-solscan", "autocat-vs-jupiter-terminal", "autocat-vs-solsniffer",
+  "autocat-vs-nansen", "autocat-vs-trojan"];
+ok("the ninth wave adds exactly 15 URLs", NEW_ERRORS.length + NEW_COMPARE_2.length === 15,
+  NEW_ERRORS.length + NEW_COMPARE_2.length);
+NEW_ERRORS.forEach(slug => {
+  ok("sitemap lists /errors/" + slug + ".html", locs.indexOf(SITE + "/errors/" + slug + ".html") !== -1);
+});
+NEW_COMPARE_2.forEach(slug => {
+  ok("sitemap lists /compare/" + slug + ".html", locs.indexOf(SITE + "/compare/" + slug + ".html") !== -1);
+});
 
 /* ---------- the new pages say they may be indexed ---------- */
 const newFiles = [].concat(
@@ -175,4 +192,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (363 unique URLs, 45 new in the eighth wave, ai.html clean).");
+console.log("\nAll site-map checks passed (378 unique URLs, 45 new in the eighth wave and 15 in the ninth, ai.html clean).");

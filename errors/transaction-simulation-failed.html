@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaction Simulation Failed on Solana: Read the Inner Error</title>
+<meta name="description" content="What &quot;Transaction simulation failed: Error processing Instruction&quot; means on Solana — which instruction failed, what the inner program error says, and why nothing was charged.">
+<meta name="keywords" content="transaction simulation failed, error processing instruction, solana simulation failed phantom, simulateTransaction solana, solana preflight failure, transaction simulation failed jupiter">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors20a">
+<link rel="canonical" href="https://autocatsol.com/errors/transaction-simulation-failed.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Transaction Simulation Failed on Solana: Read the Inner Error">
+<meta property="og:description" content="What &quot;Transaction simulation failed: Error processing Instruction&quot; means on Solana — which instruction failed, what the inner program error says, and why nothing was charged.">
+<meta property="og:url" content="https://autocatsol.com/errors/transaction-simulation-failed.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Transaction Simulation Failed on Solana: Read the Inner Error">
+<meta name="twitter:description" content="What &quot;Transaction simulation failed: Error processing Instruction&quot; means on Solana — which instruction failed, what the inner program error says, and why nothing was charged.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/transaction-simulation-failed.html#webpage",
+      "url": "https://autocatsol.com/errors/transaction-simulation-failed.html",
+      "name": "Transaction Simulation Failed on Solana: Read the Inner Error",
+      "description": "What \"Transaction simulation failed: Error processing Instruction\" means on Solana — which instruction failed, what the inner program error says, and why nothing was charged.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "SIM — Transaction simulation failed — your wallet stopped it before the chain saw it"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/transaction-simulation-failed.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/transaction-simulation-failed.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/transaction-simulation-failed.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SIM error",
+          "item": "https://autocatsol.com/errors/transaction-simulation-failed.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/transaction-simulation-failed.html#howto",
+      "name": "Get from \"simulation failed\" to the real error in four steps",
+      "description": "Read the line, then ask the node for the log. The wallet's summary is the table of contents; the simulation response is the chapter.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the instruction index and the program",
+          "text": "In the wallet's error, note the number after \"Instruction\" and open the transaction details if the wallet exposes the program id. Instruction 0 on a swap is usually the compute or the wrap, not the pool.",
+          "url": "https://autocatsol.com/errors/transaction-simulation-failed.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Re-simulate with logs and inner instructions",
+          "text": "Call simulateTransaction with sigVerify false, replaceRecentBlockhash true, innerInstructions true and commitment processed. Read err first, then the last few logs lines — the program that failed prints just above them.",
+          "url": "https://autocatsol.com/errors/transaction-simulation-failed.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Match the inner error to its page",
+          "text": "0x1, 6001, AccountNotInitialized, InvalidAccountData, IncorrectProgramId, ConstraintSeeds and Program failed to complete each have their own page in this dictionary. The program id tells you which of them applies.",
+          "url": "https://autocatsol.com/errors/transaction-simulation-failed.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Change one thing and simulate again",
+          "text": "Add lamports, lower the size, create the token account, switch to the matching token program or rebuild with a fresh blockhash. Re-simulate before signing; a second identical failure means the fix targeted the wrong instruction.",
+          "url": "https://autocatsol.com/errors/transaction-simulation-failed.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/transaction-simulation-failed.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does \"Transaction simulation failed\" mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your wallet ran the transaction against a node's current state before sending it, and the run returned an error. Nothing was sent, no fee was charged and no account changed. The rest of the line names the instruction that failed and the program error it returned, which is the part that tells you what to fix."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a failed simulation cost me anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Simulation executes on the RPC node and rolls back in the same slot: there is no signature, no fee and no history entry. You pay only when a transaction lands — including when it lands and fails, which is a different case from a simulation that never reached the cluster."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the transaction fail in simulation but work when I retry?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the simulation and the fill read different states. The quote was taken a slot earlier, another trade moved the pool, or the token account you needed was created in between. Retrying helps when the price moved back; it does not help when the shortfall is your balance or the account type."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a clean simulation proof the transaction is safe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Simulation proves the instructions execute against current state, nothing more. A malicious transfer, a drainer approval or a honeypot that only blocks sells will simulate without complaint. Read the program and the amount you are authorising before you sign."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/transaction-simulation-failed.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>SIM</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 11 · Wallet preflight</p>
+      <h1>Transaction simulation failed — your wallet stopped it before the chain saw it</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The sentence is a container, not a diagnosis. Phantom, Solflare and Backpack simulate every transaction against the current state before they ask you to sign, and when the simulation returns an error the wallet prints this line instead of sending anything. Behind it sits the real message: an instruction index and the program error that instruction produced. This page shows how to get to that inner error, which of the ten earlier pages it belongs to, and why a simulation that fails costs you nothing at all.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">SIM</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">Transaction simulation failed means the wallet ran the transaction against the current bank state with simulateTransaction and the run returned an error, so the wallet refused to send it. No fee is charged and no account changes; the error field of the simulation response carries the instruction index and the program error that must be read next.</p>
+    </section>
+
+    <div class="toc">
+      <a href="program-failed-to-complete.html">Program failed to complete</a>
+      <a href="token-account-not-found.html">TokenAccountNotFoundError</a>
+      <a href="custom-program-error-0x1.html">Custom program error 0x1</a>
+      <a href="/errors/">All 20 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The wallet replayed the transaction for free and it broke — the inner error is the real message</h2>
+      <ul>
+        <li><b>What you see:</b> "Transaction simulation failed: Error processing Instruction 0: custom program error: 0x1" — the number after "Instruction" is the position in the message, not the error code.</li>
+        <li><b>Nothing was sent:</b> simulation runs on an RPC node with no state change and no fee. The blockhash is still unused, so the same bytes can be sent once the cause is fixed.</li>
+        <li><b>The inner error decides the page:</b> 0x1 is an amount, 6001 a price, AccountNotInitialized a missing token account, InvalidAccountData the wrong account type.</li>
+        <li><b>Ask for the logs:</b> the wallet shows one line; <code>simulateTransaction</code> with <code>innerInstructions</code> and <code>logs</code> returns the whole trace, including which program said no.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the wallet actually ran</h2>
+      <p>A wallet does not hand your transaction to the cluster first. It builds the message, runs <code>simulateTransaction</code> on an RPC endpoint, reads <code>err</code> from the response, and only sends the bytes when that field is null. The simulation executes every instruction against the bank the node holds at that moment, in the same order, with the same accounts — so a failure here is a real failure, just an unpaid one.</p>
+      <p>That is why the message says "simulation failed" and not "transaction failed". There is no signature to look up, no explorer link to open and no fee line in your history. The transaction never existed on chain; it existed for a few milliseconds inside a node's runtime.</p>
+      <ul>
+        <li><b>No state change.</b> Transfers, swaps and account creations inside the simulation are rolled back in the same slot they were tried.</li>
+        <li><b>No fee.</b> The 5,000 lamports per signature are charged on a landed transaction, not on a simulation.</li>
+        <li><b>No expiry, yet.</b> The blockhash in the message is still unspent, which is why a corrected transaction can reuse it within its window.</li>
+        <li><b>One caveat:</b> some wallets simulate and send in the same call, so a failure that appears after you signed may already be the send path. Check the signature in the explorer before assuming nothing happened.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading the instruction index and the inner error</h2>
+      <p>The line after the colon has two parts. <code>Error processing Instruction 3</code> names the fourth instruction in the message, counting from zero — on a Jupiter route that is usually a swap step, on a mint it is usually the token program call. The rest of the line is that instruction's own error, and the instruction's program id decides what it means.</p>
+      <table>
+        <thead><tr><th>Inner error you see</th><th>What it means</th><th>Page to read</th></tr></thead>
+        <tbody>
+          <tr><td>custom program error: 0x1</td><td>An amount is short — lamports or tokens.</td><td>0x1</td></tr>
+          <tr><td>custom program error: 0x1771 / 6001</td><td>The pool could not fill inside your slippage.</td><td>Slippage 6001</td></tr>
+          <tr><td>AccountNotInitialized</td><td>The token account does not exist yet.</td><td>AccountNotInitialized</td></tr>
+          <tr><td>InvalidAccountData / failed to deserialize</td><td>The account is the wrong type or the wrong program's.</td><td>InvalidAccountData</td></tr>
+          <tr><td>Program failed to complete</td><td>The program ran out of compute or panicked.</td><td>Program failed to complete</td></tr>
+          <tr><td>IncorrectProgramId</td><td>Token vs Token-2022, or the wrong program was invoked.</td><td>IncorrectProgramId</td></tr>
+          <tr><td>AnchorError ... 2006 ConstraintSeeds</td><td>The PDA does not match the seeds the program derives.</td><td>ConstraintSeeds 2006</td></tr>
+        </tbody>
+      </table>
+      <p>If the line stops at "Error processing Instruction 0" with no inner error, the failure is at the message level: a missing signature, a fee payer with no lamports, a blockhash the node does not know. Those are the errors that never reach a program at all.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to get the full simulation log</h2>
+      <p>Every RPC endpoint exposes the same method the wallet used, and it returns far more than the wallet shows. Build the same transaction, then call <code>simulateTransaction</code> with the encoded message and three flags: <code>sigVerify: false</code> so an unsigned message still runs, <code>replaceRecentBlockhash: true</code> so an expired blockhash does not mask the real error, and <code>innerInstructions: true</code> with <code>commitment: "processed"</code>.</p>
+      <ul>
+        <li><b><code>err</code></b> — the same object the wallet printed, in structured form: instruction index plus the program error.</li>
+        <li><b><code>logs</code></b> — the program's own <code>msg!</code> lines. This is where a router says which pool it rejected and how far the price moved.</li>
+        <li><b><code>unitsConsumed</code></b> — the compute actually used, which is the number to set in <code>setComputeUnitLimit</code> with a margin.</li>
+        <li><b><code>accounts</code></b> — post-simulation account state for the addresses you asked about, which tells you whether the account you thought held the token really did.</li>
+        <li><b><code>innerInstructions</code></b> — the cross-program calls the outer instruction made. On aggregator routes the failing call is almost always in here, one level deeper than the index suggests.</li>
+      </ul>
+      <div class="note"><p>A simulation is a snapshot. Between the simulation and the send, another trader can move the pool, a blockhash can expire, and a token account you rely on can be closed. A transaction that simulates cleanly can still fail on landing, and one that fails in simulation can succeed a slot later for exactly the same reason.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The five causes behind most simulation failures</h2>
+      <ol>
+        <li><b>A balance that is one fee short.</b> The largest single cause: the amount plus 5,000 lamports per signature plus the rent for any account the transaction creates exceeds the payer's lamports. Read the 0x1 page for the arithmetic.</li>
+        <li><b>A price that moved inside the tolerance.</b> Quote and fill are computed a slot apart; a thin pool and a size that is large for it produce 6001 before anything is signed.</li>
+        <li><b>A token account that does not exist.</b> A wallet that has never held a mint has no associated token account, so a transfer into it needs a create instruction in the same transaction — and the rent for that account.</li>
+        <li><b>The wrong program for the mint.</b> A Token-2022 mint sent through a program that only speaks SPL Token fails at the first instruction that touches it, usually as IncorrectProgramId or InvalidAccountData.</li>
+        <li><b>A stale or wrong blockhash.</b> Building a transaction offline and sending it minutes later, or pointing a devnet-built message at mainnet, fails before any program runs.</li>
+      </ol>
+      <p>Three of those five are visible before a signature: the balance, the mint's owner program and the slippage setting. The other two need the simulation log, which is why the log — not the wallet's one-line summary — is the thing worth learning to read.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a simulation cannot tell you</h2>
+      <p>It cannot tell you whether the token is worth the trade. A rug with a live mint authority and one wallet holding most of the supply simulates perfectly: the swap is arithmetically valid, the pool is deep enough and the fee is covered. Simulation answers "would this transaction execute", never "should it".</p>
+      <p>It also cannot promise the next attempt lands. Simulations run at a commitment level that is usually newer than the state a leader will execute against, so the number of failures that survive a clean simulation is not zero — it is just smaller than the number that never get sent.</p>
+      <div class="warn"><p>A simulation that passes is not a safety check. Wallet drainers and malicious mints are built to simulate cleanly, because the theft happens in the instruction you approved. Read what the transaction asks for — the program, the amount, the authority — before you treat a green simulation as permission.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Get from &quot;simulation failed&quot; to the real error in four steps</h2>
+      <p>Read the line, then ask the node for the log. The wallet's summary is the table of contents; the simulation response is the chapter.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the instruction index and the program.</b> In the wallet's error, note the number after "Instruction" and open the transaction details if the wallet exposes the program id. Instruction 0 on a swap is usually the compute or the wrap, not the pool.</li>
+        <li id="step-2"><b>Re-simulate with logs and inner instructions.</b> Call simulateTransaction with sigVerify false, replaceRecentBlockhash true, innerInstructions true and commitment processed. Read err first, then the last few logs lines — the program that failed prints just above them.</li>
+        <li id="step-3"><b>Match the inner error to its page.</b> 0x1, 6001, AccountNotInitialized, InvalidAccountData, IncorrectProgramId, ConstraintSeeds and Program failed to complete each have their own page in this dictionary. The program id tells you which of them applies.</li>
+        <li id="step-4"><b>Change one thing and simulate again.</b> Add lamports, lower the size, create the token account, switch to the matching token program or rebuild with a fresh blockhash. Re-simulate before signing; a second identical failure means the fix targeted the wrong instruction.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>The checks a transaction passes before it is built: balance, authorities, pool depth and the exit, in the order a simulation fails them.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Mint owner program, decimals and authorities — the three facts that decide which token program and which rent apply.</span></div>
+        <div class="tool"><b><a href="/#whale-cluster">Pool-depth ladder</a></b><span>What your size does to the fill, so the transaction you build is one the pool can absorb rather than one 6001 rejects.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Worked reads on real mints, each naming the public feed behind every number.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>SIM: questions people ask</h2>
+      <div class="qa"><b>What does &quot;Transaction simulation failed&quot; mean on Solana?</b><p>Your wallet ran the transaction against a node's current state before sending it, and the run returned an error. Nothing was sent, no fee was charged and no account changed. The rest of the line names the instruction that failed and the program error it returned, which is the part that tells you what to fix.</p></div>
+      <div class="qa"><b>Does a failed simulation cost me anything?</b><p>No. Simulation executes on the RPC node and rolls back in the same slot: there is no signature, no fee and no history entry. You pay only when a transaction lands — including when it lands and fails, which is a different case from a simulation that never reached the cluster.</p></div>
+      <div class="qa"><b>Why does the transaction fail in simulation but work when I retry?</b><p>Because the simulation and the fill read different states. The quote was taken a slot earlier, another trade moved the pool, or the token account you needed was created in between. Retrying helps when the price moved back; it does not help when the shortfall is your balance or the account type.</p></div>
+      <div class="qa"><b>Is a clean simulation proof the transaction is safe?</b><p>No. Simulation proves the instructions execute against current state, nothing more. A malicious transfer, a drainer approval or a honeypot that only blocks sells will simulate without complaint. Read the program and the amount you are authorising before you sign.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 20 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="program-failed-to-complete.html"><b>PFC · Program failed to complete</b><span>Why a Solana program returns Program failed to complete — the compute limit, a panic in the program, or a runtime fault — and how unitsConsumed from a simulation names the fix.</span></a></li>
+          <li><a href="token-account-not-found.html"><b>TANF · TokenAccountNotFoundError</b><span>Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.</span></a></li>
+          <li><a href="custom-program-error-0x1.html"><b>0x1 · Custom program error 0x1</b><span>What &quot;Custom program error: 0x1&quot; means on Solana — too few lamports or too few tokens, which program returned it, and the exact arithmetic that fixes it.</span></a></li>
+          <li><a href="/errors/"><b>All 20 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 20 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html" aria-current="page"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

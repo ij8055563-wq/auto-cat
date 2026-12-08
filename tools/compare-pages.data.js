@@ -1,5 +1,5 @@
 /* =====================================================================
-   Editorial data for the /compare/ SEO cluster (fifteen pages).
+   Editorial data for the /compare/ SEO cluster (twenty-five pages).
 
    Two groups, because the searches are different shapes:
 
@@ -1103,9 +1103,13 @@ const SHORT = {
    tests all see one list. */
 const { PAGES2, SHORT2 } = require("./compare-pages.batch2.js");
 
+/* Batch 3 — pages 21 to 25: the explorer, the embedded swap widget, the
+   honeypot score, the paid analytics dataset and the Telegram sniper. */
+const { PAGES3, SHORT3 } = require("./compare-pages.batch3.js");
+
 module.exports = {
-  PAGES: PAGES.concat(PAGES2),
-  SHORT: Object.assign({}, SHORT, SHORT2),
+  PAGES: PAGES.concat(PAGES2, PAGES3),
+  SHORT: Object.assign({}, SHORT, SHORT2, SHORT3),
   LAST_CHECKED,
   TODAY
 };

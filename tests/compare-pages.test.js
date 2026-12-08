@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /compare/ SEO cluster (fifteen comparison pages + hub).
+   Tests for the /compare/ SEO cluster (twenty-five comparison pages + hub).
 
    What Google reads on each page: one canonical URL, a unique title and
    description, OpenGraph/Twitter cards, JSON-LD with a SoftwareApplication
@@ -131,16 +131,22 @@ var hubPath = path.join(CMP, "index.html");
 ok("compare/index.html exists", fs.existsSync(hubPath));
 var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /compare/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/compare/">') !== -1);
-ok("hub lists all fifteen pages", PAGES.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
+ok("hub lists every page", PAGES.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
+ok("hub keeps its hand-written three-line short answer", hub.indexOf('class="verdict"') !== -1 &&
+  count(hub.slice(hub.indexOf('class="verdict"'), hub.indexOf('</section>', hub.indexOf('class="verdict"'))), "<li>") === 3);
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
 ok("hub JSON-LD ItemList counts every page", hub.indexOf('"numberOfItems": ' + PAGES.length) !== -1, PAGES.length);
 ok("hub has the 176-tool button", hub.indexOf('href="https://autocatsol.com/"') !== -1);
 
-/* ---------- the brief's ten new pages ---------- */
+/* ---------- the brief's new pages ---------- */
 ["autocat-vs-rugcheck", "autocat-vs-birdeye-free", "autocat-vs-dexscreener", "autocat-vs-bubblemaps",
   "autocat-vs-photon", "autocat-vs-bullx", "autocat-vs-axiom", "trojan-vs-gmgn-vs-maestro",
   "okx-web3-vs-phantom-vs-solflare", "bybit-vs-okx-solana-fees"].forEach(function (slug) {
   ok("brief page " + slug + " is in the cluster", PAGES.some(function (p) { return p.slug === slug; }));
+});
+["autocat-vs-solscan", "autocat-vs-jupiter-terminal", "autocat-vs-solsniffer", "autocat-vs-nansen",
+  "autocat-vs-trojan"].forEach(function (slug) {
+  ok("second-wave page " + slug + " is in the cluster", PAGES.some(function (p) { return p.slug === slug; }));
 });
 PAGES.filter(function (p) { return p.cols; }).forEach(function (p) {
   var html = fs.readFileSync(path.join(CMP, p.slug + ".html"), "utf8");

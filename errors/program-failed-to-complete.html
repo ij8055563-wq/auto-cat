@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program Failed to Complete on Solana: Compute and Panics</title>
+<meta name="description" content="Why a Solana program returns Program failed to complete — the compute limit, a panic in the program, or a runtime fault — and how unitsConsumed from a simulation names the fix.">
+<meta name="keywords" content="program failed to complete, solana compute budget exceeded, exceeded maximum number of instructions, bpf program panicked, setcomputeunitlimit, solana program failed">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors20a">
+<link rel="canonical" href="https://autocatsol.com/errors/program-failed-to-complete.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Program Failed to Complete on Solana: Compute and Panics">
+<meta property="og:description" content="Why a Solana program returns Program failed to complete — the compute limit, a panic in the program, or a runtime fault — and how unitsConsumed from a simulation names the fix.">
+<meta property="og:url" content="https://autocatsol.com/errors/program-failed-to-complete.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Program Failed to Complete on Solana: Compute and Panics">
+<meta name="twitter:description" content="Why a Solana program returns Program failed to complete — the compute limit, a panic in the program, or a runtime fault — and how unitsConsumed from a simulation names the fix.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/program-failed-to-complete.html#webpage",
+      "url": "https://autocatsol.com/errors/program-failed-to-complete.html",
+      "name": "Program Failed to Complete on Solana: Compute and Panics",
+      "description": "Why a Solana program returns Program failed to complete — the compute limit, a panic in the program, or a runtime fault — and how unitsConsumed from a simulation names the fix.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "PFC — Program failed to complete — it ran out of room, not out of permission"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/program-failed-to-complete.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/program-failed-to-complete.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/program-failed-to-complete.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "PFC error",
+          "item": "https://autocatsol.com/errors/program-failed-to-complete.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/program-failed-to-complete.html#howto",
+      "name": "Fix Program failed to complete in four steps",
+      "description": "Measure first: the units a simulation reports decide whether the answer is a bigger limit or a different transaction.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Simulate and read the log tail",
+          "text": "Call simulateTransaction with logs, inner instructions and replaceRecentBlockhash true. The last few lines name the program that stopped and whether it printed a message of its own.",
+          "url": "https://autocatsol.com/errors/program-failed-to-complete.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Read unitsConsumed against the limit",
+          "text": "Near the limit means compute exhaustion; far below it means the program panicked. The distinction decides everything that follows.",
+          "url": "https://autocatsol.com/errors/program-failed-to-complete.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Set the limit to the measurement plus a margin",
+          "text": "Add a setComputeUnitLimit instruction as the first instruction, at the simulated usage plus ten to twenty percent, capped at 1,400,000 units per transaction.",
+          "url": "https://autocatsol.com/errors/program-failed-to-complete.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "If it still fails, read the program's message",
+          "text": "A panic message points at the input, not the budget: a price, a pool state, an account the program expected to be initialised. Fix that, then simulate once more before signing.",
+          "url": "https://autocatsol.com/errors/program-failed-to-complete.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/program-failed-to-complete.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does Program failed to complete mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An invoked program did not return: it exhausted its compute budget, panicked, or faulted in the runtime. The runtime reports the wrapper and the program's own logs above it say which. The transaction's state changes are rolled back and its fee is still charged, because the transaction did land."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many compute units can a Solana transaction use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A transaction may request up to 1,400,000 compute units, and the default when no limit instruction is present is 200,000 shared by every instruction. Raising the limit also raises the priority fee at a fixed price per unit, so the useful number is the one a simulation reports for your transaction plus a small margin."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does raising the compute limit always fix it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It fixes exhaustion, which is the common case for swaps and mints. It does nothing for a panic, where the program printed its own message and stopped on purpose, and nothing for a wrong account or a missing signature — those fail before compute is spent."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my transfer fail only for one token?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually a Token-2022 extension. A transfer hook invokes a second program on every transfer, a transfer fee takes an amount out in flight, and both add compute plus an account the caller must supply. The same wallet sending an SPL Token transfer does not pay that cost."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/program-failed-to-complete.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>PFC</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 14 · Program runtime</p>
+      <h1>Program failed to complete — it ran out of room, not out of permission</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">This is the runtime's wrapper for a program that started and never returned: it consumed its compute limit, panicked, or hit a fault the loader could not recover from. The wording suggests a crash, and half the time it is one — but on Solana the common case is arithmetic about budget, not a bug. The simulation reports the compute the program actually used, and that single number separates a limit that needs raising from a program that genuinely cannot finish.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">PFC</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">Program failed to complete is a Solana runtime error raised when an invoked program does not return normally: its compute units run out, it panics, or it faults. The transaction's other instructions are rolled back and the fee is still charged, and the program's own logs above the error say which of those happened.</p>
+    </section>
+
+    <div class="toc">
+      <a href="compute-budget-exceeded.html">Compute budget exceeded</a>
+      <a href="invalid-account-data.html">InvalidAccountData</a>
+      <a href="transaction-simulation-failed.html">Transaction simulation failed</a>
+      <a href="/errors/">All 20 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The program stopped mid-run — compute limit, panic, or a runtime fault</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Program failed to complete</code>, sometimes followed by <code>exceeded maximum number of instructions to execute</code> or <code>SBF program panicked</code>. It names the program, not the instruction.</li>
+        <li><b>Read unitsConsumed:</b> a simulation returns the compute the run used. Used near the limit means raise it; used far below the limit means the program panicked.</li>
+        <li><b>Raising the limit is the cheap fix:</b> <code>setComputeUnitLimit</code> accepts up to 1.4 million units per transaction, with the price paid in priority fee.</li>
+        <li><b>A panic is the program's own:</b> the log line above the error carries its message, and no limit makes an assertion true.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the runtime is reporting</h2>
+      <p>Solana programs run inside a deterministic virtual machine with a metered budget. Every instruction costs compute units: a simple transfer a few hundred, a token account creation a few thousand, a swap through two pools tens of thousands, a full aggregator route more. When the budget is exhausted the VM stops the program and the runtime reports that it failed to complete — the program did not return an error of its own, because it never got to return anything.</p>
+      <p>The same wrapper covers two other endings. A panic — an unwrap on None, an assertion, an out-of-bounds index — aborts the program and produces this error with the panic message in the log. And a runtime fault, such as an illegal memory access or a stack overflow from deep recursion, also ends here. The three look identical in the wallet and completely different in the logs, which is why the logs are the first place to look.</p>
+      <ul>
+        <li><b>The fee is still charged.</b> The transaction landed, so it paid 5,000 lamports per signature plus its priority fee, then rolled back its state changes.</li>
+        <li><b>Nothing partial survives.</b> Accounts written by instructions that succeeded before the failing one are reverted with it.</li>
+        <li><b>The inner instructions matter.</b> A router that fails here usually failed inside a pool program one level down; the log names that program id.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Telling a budget problem from a panic</h2>
+      <p>Simulate the transaction and read two fields: <code>unitsConsumed</code> and the tail of <code>logs</code>. If the last log line is the program's own message — <b>panicked at</b>, <b>assertion failed</b>, a custom string — the program decided to stop and the compute budget is irrelevant. If the logs simply end, with no message from the program, and <code>unitsConsumed</code> sits at or near the limit in force, the budget ran out.</p>
+      <table>
+        <thead><tr><th>Log tail</th><th>unitsConsumed</th><th>Diagnosis</th></tr></thead>
+        <tbody>
+          <tr><td>Ends with no program message</td><td>At or within a few percent of the limit</td><td>Compute exhausted — raise the limit</td></tr>
+          <tr><td>"panicked at ..." or "assertion failed"</td><td>Well below the limit</td><td>The program refused; read its message</td></tr>
+          <tr><td>"exceeded maximum number of instructions"</td><td>At the limit</td><td>Legacy wording for the same budget stop</td></tr>
+          <tr><td>"Program <id> consumed X of Y compute units"</td><td>X close to Y</td><td>The console line that confirms the arithmetic</td></tr>
+          <tr><td>Nothing from the program at all</td><td>Zero or near zero</td><td>The instruction never reached it — check the index and the account list</td></tr>
+        </tbody>
+      </table>
+      <p>The default limit is 200,000 units per transaction, shared by every instruction in it. A single swap can exceed that: the route, the token transfers, the account creations and the price checks all spend from the same purse, so adding one instruction can push a transaction that worked yesterday over the line.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Setting the limit from the measurement</h2>
+      <p>Do not guess a round number. Simulate the exact transaction with <code>replaceRecentBlockhash: true</code>, read <code>unitsConsumed</code>, and set <code>setComputeUnitLimit</code> to that value with a margin of roughly ten to twenty percent — enough for a slot of drift in pool state, not so much that you pay priority fee on compute you will never use.</p>
+      <ol>
+        <li>Build the transaction without a compute limit instruction and simulate it; the default 200,000 applies.</li>
+        <li>If it fails with this error, simulate again with the limit raised to the maximum the cluster accepts, 1,400,000 units, and read <code>unitsConsumed</code> from the now-complete run.</li>
+        <li>Set the limit to that number plus a margin, and put the instruction first in the message so it applies to everything after it.</li>
+        <li>Re-simulate with the final message and confirm the run completes and the units reported are the ones you budgeted.</li>
+      </ol>
+      <div class="note"><p>Priority fee is priced per compute unit, so a limit of 1.4 million costs more than a limit of 300,000 at the same micro-lamport price. Measuring the real usage is not tidiness; it is the difference between paying for what the transaction needs and paying for the ceiling.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When raising the limit will not help</h2>
+      <ul>
+        <li><b>A panic inside the program.</b> An assertion that fails on a price, a division by zero on an empty pool, an unwrap on a missing account. The message is in the log; the fix is in the program or in the input that made the assertion false.</li>
+        <li><b>An account list that exceeded the transaction limit.</b> A route with too many accounts fails earlier, usually as transaction too large rather than here, but a program that loops over accounts can exhaust its budget before it finishes the loop.</li>
+        <li><b>A Token-2022 extension the program does not implement.</b> A transfer hook that calls another program doubles the compute cost, sometimes past what the caller allowed for.</li>
+        <li><b>An old program compiled for a smaller budget.</b> Programs written before compute units were priced the way they are now can need a limit their authors never set.</li>
+      </ul>
+      <p>AutoCat's pre-trade gate cannot set a compute limit for a wallet, and it does not try: what it can do is tell you that the route you are about to take is a long one, with a pool that is thin and a token whose transfer carries an extra hook — the three features that most often turn into this error after the quote looked fine.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What it does not tell you</h2>
+      <p>It says nothing about whether the transaction was worth sending. A token with a live mint authority and a pool a thousand dollars deep completes perfectly once you raise the limit; the limit was never the risk. Read the contract and the depth, and treat this error as a cost of routing rather than a judgement on the trade.</p>
+      <div class="warn"><p>Repeating a transaction that failed here costs the fee every time. Two identical failures mean the measurement has to change before the next send, not the number of sends.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix Program failed to complete in four steps</h2>
+      <p>Measure first: the units a simulation reports decide whether the answer is a bigger limit or a different transaction.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Simulate and read the log tail.</b> Call simulateTransaction with logs, inner instructions and replaceRecentBlockhash true. The last few lines name the program that stopped and whether it printed a message of its own.</li>
+        <li id="step-2"><b>Read unitsConsumed against the limit.</b> Near the limit means compute exhaustion; far below it means the program panicked. The distinction decides everything that follows.</li>
+        <li id="step-3"><b>Set the limit to the measurement plus a margin.</b> Add a setComputeUnitLimit instruction as the first instruction, at the simulated usage plus ten to twenty percent, capped at 1,400,000 units per transaction.</li>
+        <li id="step-4"><b>If it still fails, read the program's message.</b> A panic message points at the input, not the budget: a price, a pool state, an account the program expected to be initialised. Fix that, then simulate once more before signing.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#whale-cluster">Pool-depth ladder</a></b><span>A route through a thin pool is a long route; this shows what your size does to the fill before you pay for the compute.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Token-2022 extensions, mint and freeze authority on one screen — the features that add compute to a transfer.</span></div>
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Compute units, priority fee, transfer hook and Token-2022, defined with what each one costs a transaction.</span></div>
+        <div class="tool"><b><a href="https://t.me/autocat_sol_ai_bot">24 Telegram commands</a></b><span>Ask the bot for a mint's authorities and structure while a transaction is failing, without loading the full terminal.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>PFC: questions people ask</h2>
+      <div class="qa"><b>What does Program failed to complete mean on Solana?</b><p>An invoked program did not return: it exhausted its compute budget, panicked, or faulted in the runtime. The runtime reports the wrapper and the program's own logs above it say which. The transaction's state changes are rolled back and its fee is still charged, because the transaction did land.</p></div>
+      <div class="qa"><b>How many compute units can a Solana transaction use?</b><p>A transaction may request up to 1,400,000 compute units, and the default when no limit instruction is present is 200,000 shared by every instruction. Raising the limit also raises the priority fee at a fixed price per unit, so the useful number is the one a simulation reports for your transaction plus a small margin.</p></div>
+      <div class="qa"><b>Does raising the compute limit always fix it?</b><p>No. It fixes exhaustion, which is the common case for swaps and mints. It does nothing for a panic, where the program printed its own message and stopped on purpose, and nothing for a wrong account or a missing signature — those fail before compute is spent.</p></div>
+      <div class="qa"><b>Why does my transfer fail only for one token?</b><p>Usually a Token-2022 extension. A transfer hook invokes a second program on every transfer, a transfer fee takes an amount out in flight, and both add compute plus an account the caller must supply. The same wallet sending an SPL Token transfer does not pay that cost.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 20 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="compute-budget-exceeded.html"><b>CU · Compute budget exceeded</b><span>What &quot;Computational budget exceeded&quot; means, how the 200k per-instruction and 1.4M per-transaction CU limits work, and how to raise the limit without overpaying.</span></a></li>
+          <li><a href="invalid-account-data.html"><b>IAD · InvalidAccountData</b><span>What InvalidAccountData and &quot;failed to deserialize account&quot; mean on Solana, how to read the owner, the length and the discriminator, and the mismatch that fixes it.</span></a></li>
+          <li><a href="transaction-simulation-failed.html"><b>SIM · Transaction simulation failed</b><span>What &quot;Transaction simulation failed: Error processing Instruction&quot; means on Solana — which instruction failed, what the inner program error says, and why nothing was charged.</span></a></li>
+          <li><a href="/errors/"><b>All 20 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 20 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html" aria-current="page"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

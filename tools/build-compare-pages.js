@@ -35,7 +35,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { PAGES, SHORT, LAST_CHECKED, TODAY } = require("./compare-pages.data.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-compare20a";
+const BUILD = "2026-12-08-compare25a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -449,8 +449,8 @@ ${footerNav()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/compare/";
-  const title = "Free Solana Tool Alternatives: 20 Comparisons, No Wallet | AutoCat";
-  const desc = "Twenty side-by-side comparisons — RugCheck, Birdeye, DexScreener, Bubblemaps, Raydium, Jupiter, Orca, bot, wallet and launchpad pages — against AutoCat's 176 free tools. No sign-up, no wallet connection.";
+  const title = "Free Solana Tool Alternatives: 25 Comparisons, No Wallet | AutoCat";
+  const desc = "Twenty-five side-by-side comparisons — RugCheck, Birdeye, DexScreener, Bubblemaps, Solscan, Jupiter Terminal, SolSniffer, Nansen, bot, wallet and launchpad pages — against AutoCat's 176 free tools. No sign-up, no wallet connection.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -498,7 +498,8 @@ function hub() {
      a research tool, or already choosing where to execute. */
   const studySlugs = ["rugcheck-vs-autocat", "autocat-vs-rugcheck", "birdeye-free-alternative", "autocat-vs-birdeye-free",
     "dexscreener-tools-alternative", "autocat-vs-dexscreener", "bubblemaps-alternative", "autocat-vs-bubblemaps",
-    "gmgn-vs-autocat", "autocat-vs-photon", "autocat-vs-bullx", "autocat-vs-axiom"];
+    "gmgn-vs-autocat", "autocat-vs-photon", "autocat-vs-bullx", "autocat-vs-axiom",
+    "autocat-vs-solscan", "autocat-vs-jupiter-terminal", "autocat-vs-solsniffer", "autocat-vs-nansen", "autocat-vs-trojan"];
   const deskSlugs = ["trojan-vs-gmgn-vs-maestro", "okx-web3-vs-phantom-vs-solflare", "bybit-vs-okx-solana-fees",
     "trojan-vs-photon-vs-bullx", "phantom-vs-solflare-vs-backpack"];
   const venueSlugs = ["raydium-vs-jupiter-vs-orca", "best-free-solana-rug-checker", "pumpfun-vs-moonshot"];
@@ -509,8 +510,7 @@ function hub() {
       <ul class="hub-grid">
 ${slugs.map(s => card(PAGES.filter(p => p.slug === s)[0])).join("\n")}
       </ul>
-    </section>`;
-  const groupsHtml = group("Comparing a research tool",
+    </section>`;  const groupsHtml = group("Comparing a research tool",
     "Each page takes one product a trader already uses, credits what it does well, and shows which free AutoCat tool picks up the questions it leaves open. The four pairs marked with a tool name on both sides are the same comparison asked from each direction, so whichever name you typed lands on a page written for you.",
     studySlugs) +
     group("Choosing between desks you trade on",
@@ -579,7 +579,7 @@ ${headerNav()}
       <p class="lg-eyebrow">Comparisons · Free alternatives</p>
       <h1>Free alternatives to the paid Solana tool stack</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · every AutoCat column is a free tool on this site · no wallet, no sign-up</p>
-      <p class="lg-lede">RugCheck, Birdeye, DexScreener, Bubblemaps, Raydium, Jupiter, Orca, three bots, three wallets and two launchpads — each does something well, and each stops somewhere. These twenty pages put the honest comparison in one place: what they are good at, what they do not cover, and which of AutoCat's 176 free tools picks up the rest — read-only, with nothing to connect.</p>
+      <p class="lg-lede">RugCheck, Birdeye, DexScreener, Bubblemaps, Solscan, Jupiter Terminal, SolSniffer, Nansen, Raydium, Orca, three bots, three wallets and two launchpads — each does something well, and each stops somewhere. These twenty-five pages put the honest comparison in one place: what they are good at, what they do not cover, and which of AutoCat's 176 free tools picks up the rest — read-only, with nothing to connect.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">176 tools · $0</span>
         <span class="cmp-badge free">No wallet</span>
@@ -587,6 +587,17 @@ ${headerNav()}
         <span class="cmp-badge">${PAGES.length} comparisons</span>
       </div>
     </div>
+
+    <!-- ======================= SHORT ANSWER (kept by hand, mirrored here) ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The paid tool you already know, the free page that covers the rest — in one line per product.</h2>
+      <ul>
+        <li><b>AutoCat is free and needs no account.</b> Paste a Solana contract or wallet address and get a 0–100 risk score, an S–F grade and one sentence from RugCheck, DexScreener and GeckoTerminal in about three seconds.</li>
+        <li><b>No wallet connection, no sign-up, no key.</b> Every read happens in your browser against free public APIs, so nothing you paste is stored on a server.</li>
+        <li><b>The sources stay the sources.</b> RugCheck, DexScreener, Bubblemaps, Birdeye, GMGN, Photon and BullX each do one thing well; these pages credit that and show which of AutoCat's 176 free tools answers the question they leave open.</li>
+      </ul>
+    </section>
 
 ${groupsHtml}
 
@@ -654,7 +665,7 @@ function updateIndexFooter() {
     if (re.test(html) && html.replace(re, block) === html) { console.log("  = index.html already has the compare footer row"); return; }
     const next = html.replace(re, block);
     if (next === html) { bad("index.html compare footer row could not be refreshed"); return; }
-    if (!CHECK_ONLY) { fs.writeFileSync(file, next); console.log("  ~ index.html compare footer row (15 chips)"); }
+    if (!CHECK_ONLY) { fs.writeFileSync(file, next); console.log("  ~ index.html compare footer row"); }
     return;
   }
   const anchor = '    <div class="foot-scans" aria-label="Popular Solana token scans">';

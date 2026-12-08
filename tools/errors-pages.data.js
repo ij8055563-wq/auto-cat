@@ -1,6 +1,10 @@
 /* =====================================================================
-   Data for the /errors/ cluster: the ten Solana error messages people
+   Data for the /errors/ cluster: the twenty Solana error messages people
    search for most, each with what it means, why it happens and the fix.
+   The first ten live in this file; the second ten (simulation, token
+   accounts, confirmation, signing, lookup tables, invalid data, program
+   runtime, unfunded accounts, program ids and Anchor seeds) live in
+   tools/errors-pages.batch2.js and are merged into the same export.
 
    Shape of one entry (the builder validates every field):
 
@@ -25,6 +29,8 @@
    prove. The builder is tools/build-errors-pages.js.
    ===================================================================== */
 "use strict";
+
+const { ERRORS2 } = require("./errors-pages.batch2.js");
 
 const TODAY = "2026-12-08";
 const LAST_CHECKED = "8 December 2026";
@@ -1125,4 +1131,4 @@ const ERRORS = [
   }
 ];
 
-module.exports = { ERRORS, TODAY, LAST_CHECKED };
+module.exports = { ERRORS: ERRORS.concat(ERRORS2), TODAY, LAST_CHECKED };

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TokenAccountNotFoundError on Solana: Create the Token Account</title>
+<meta name="description" content="Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.">
+<meta name="keywords" content="tokenaccountnotfounderror, solana token account not found, create associated token account, spl token getaccount error, solana ata not found, getorcreateassociatedtokenaccount">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors20a">
+<link rel="canonical" href="https://autocatsol.com/errors/token-account-not-found.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="TokenAccountNotFoundError on Solana: Create the Token Account">
+<meta property="og:description" content="Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.">
+<meta property="og:url" content="https://autocatsol.com/errors/token-account-not-found.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="TokenAccountNotFoundError on Solana: Create the Token Account">
+<meta name="twitter:description" content="Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/token-account-not-found.html#webpage",
+      "url": "https://autocatsol.com/errors/token-account-not-found.html",
+      "name": "TokenAccountNotFoundError on Solana: Create the Token Account",
+      "description": "Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "TANF — TokenAccountNotFoundError — the account has not been created yet"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/token-account-not-found.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/token-account-not-found.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/token-account-not-found.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "TANF error",
+          "item": "https://autocatsol.com/errors/token-account-not-found.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/token-account-not-found.html#howto",
+      "name": "Create the missing token account in four steps",
+      "description": "Confirm the mint's owner program, derive the address the same way, then create it once with the idempotent instruction.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the mint's owner program",
+          "text": "Call getAccountInfo on the mint and read its owner field: Tokenkeg… is SPL Token, TokenzQd… is Token-2022. The associated account must be derived under the same program id.",
+          "url": "https://autocatsol.com/errors/token-account-not-found.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Derive the associated address",
+          "text": "Use getAssociatedTokenAddress with the mint, the real owner and that program id, and allowOwnerOffCurve when the owner is a PDA. Compare it with the address in the error before going further.",
+          "url": "https://autocatsol.com/errors/token-account-not-found.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Check whether it exists already",
+          "text": "getAccount and getTokenAccountsByOwner answer this without throwing: an empty list means no account, a returned account means the balance is somewhere the code did not look.",
+          "url": "https://autocatsol.com/errors/token-account-not-found.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Create it idempotently and fund the rent",
+          "text": "Send createAssociatedTokenAccountIdempotent from a payer that holds at least 0.00203928 SOL more than the transfer, then re-read the account to confirm the owner and amount.",
+          "url": "https://autocatsol.com/errors/token-account-not-found.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/token-account-not-found.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is TokenAccountNotFoundError?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is the error the SPL Token JavaScript client throws when it asks the cluster for a token account at a derived address and finds nothing there. It usually comes from getAccount or from the middle of getOrCreateAssociatedTokenAccount, and it means the account has not been created yet rather than that a balance is missing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Did I lose my tokens if the account is not found?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A token account that does not exist could not be holding anything, so there is nothing to lose. The common confusion is a zero balance: that account exists and holds nothing, which is a different state and returns a different error — usually the token program's own insufficient funds code."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much SOL does it cost to create a token account?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "0.00203928 SOL for the standard 165-byte account, held as rent-exempt minimum and returned to you when the account is closed. Token-2022 accounts with extensions are larger and cost proportionally more, and the transaction that creates one also pays its own network fee."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a token account be recreated after it is closed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, at the same derived address, for the same rent. Closing only works on an account holding zero tokens, so a closed account proves the balance was already moved out. Use the idempotent create instruction so a retry after a race does not fail on an account that appeared in between."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/token-account-not-found.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>TANF</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 12 · Token accounts</p>
+      <h1>TokenAccountNotFoundError — the account has not been created yet</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">On Solana a balance is not a field on your wallet. It is an account of its own, owned by the token program, holding the mint and the amount. TokenAccountNotFoundError is what the SPL Token client says when that account does not exist for the address you asked about — which is normal for a wallet that has never held the mint, and misleading when it holds the tokens in a different account than the one the code looked up.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">TANF</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">TokenAccountNotFoundError is thrown by the @solana/spl-token client when getAccount or getAssociatedTokenAccount finds no account at the derived associated token address. It means the account was never created, not that the token was lost: creating it costs 0.00203928 SOL of rent for the 165-byte account.</p>
+    </section>
+
+    <div class="toc">
+      <a href="account-not-initialized.html">AccountNotInitialized (3012)</a>
+      <a href="insufficient-lamports-for-rent.html">Insufficient lamports for rent</a>
+      <a href="incorrect-program-id.html">IncorrectProgramId</a>
+      <a href="/errors/">All 20 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>There is no token account at that address yet — nothing was lost, nothing exists to hold</h2>
+      <ul>
+        <li><b>What you see:</b> <code>TokenAccountNotFoundError</code> from <code>getAccount</code>, <code>getOrCreateAssociatedTokenAccount</code> mid-path, or a wallet message that the account "could not be found".</li>
+        <li><b>Where the address comes from:</b> the associated token address is a PDA of the wallet, the token program and the mint — one deterministic address per wallet per mint.</li>
+        <li><b>The fix is one instruction:</b> create the account, funded with its rent-exempt minimum of 0.00203928 SOL, in the same transaction that uses it.</li>
+        <li><b>The trap:</b> a zero balance is not a missing account. The account can exist and hold nothing, and it can be closed and reclaimed, which looks identical to the code.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why a token balance lives in its own account</h2>
+      <p>The Solana account model has no place to store a token amount on a wallet. A wallet is a system account that holds lamports and can sign. To hold a token it needs a second account, owned by the token program, whose 165 bytes carry the mint address, the owner, the amount and a couple of flags. That account is what a balance actually is.</p>
+      <p>The associated token account (ATA) is a convention on top: the token program derives one address per wallet per mint from the owner, the token program id and the mint, so nobody has to remember which of several accounts to use. Libraries call it "associated" because the derivation is deterministic — the same three inputs always produce the same address.</p>
+      <ul>
+        <li><b>Created, empty</b> — the account exists with amount 0. A swap into it works; a transfer out of it fails on the token program's own insufficient-funds code, not on this error.</li>
+        <li><b>Never created</b> — the address is valid but no account exists there. This is the error on this page.</li>
+        <li><b>Closed</b> — someone reclaimed the rent, which deletes the account. If a balance was still in it, it could not have been closed, so this is safe to recreate.</li>
+        <li><b>A different account</b> — the wallet holds the token in a non-associated account made by an old tool. The ATA is empty or missing while the balance sits elsewhere.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The rent is the part people miss</h2>
+      <p>Creating the account is not free and not automatic: the new 165-byte account must be funded with its rent-exempt minimum, 0.00203928 SOL, which stays locked inside it until the account is closed. On a swap into a wallet that has never held the mint, the dApp or the router adds a create-account instruction and the rent comes out of your SOL — which is why the first buy of a new token can fail with 0x1 when the wallet looked funded.</p>
+      <table>
+        <thead><tr><th>Who pays</th><th>When</th><th>What it costs</th></tr></thead>
+        <tbody>
+          <tr><td>The sender, on a transfer</td><td>The recipient has no account and the transaction creates it</td><td>0.00203928 SOL of rent, locked in the new account</td></tr>
+          <tr><td>The router, on a swap</td><td>The output mint is new to your wallet</td><td>The same rent, plus the extra instruction and its compute</td></tr>
+          <tr><td>Nobody, on a read</td><td>A script only calls getAccount</td><td>Nothing — the call fails with this error instead</td></tr>
+          <tr><td>You, on a close</td><td>The account is empty and you reclaim it</td><td>You get the 0.00203928 SOL back; the account stops existing</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>A transaction that creates the account should use the idempotent variant of the instruction — <code>createAssociatedTokenAccountIdempotent</code>. Retried or raced transactions otherwise fail on the second create with "account already in use", which looks like a different bug on the same line of code.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Finding the address the code is actually reading</h2>
+      <p>The error names an address. Compare it before changing anything: most of these reports come from code that derived an address from a different owner than the one that holds the tokens — a program-derived address instead of a user, a curve address in a custody flow, or a token program id that is Token-2022 where the caller assumed SPL Token.</p>
+      <ul>
+        <li><b><code>getAssociatedTokenAddress(mint, owner, tokenProgram, allowOwnerOffCurve)</code></b> — the fourth argument matters. A PDA owner needs <code>allowOwnerOffCurve: true</code>, or the derivation throws instead of returning the address that exists.</li>
+        <li><b>Token-2022</b> — a mint owned by <code>TokenzQd…</code> has its own set of associated accounts under that program id. Deriving with the SPL Token id produces a valid address where nothing will ever exist.</li>
+        <li><b>Non-associated accounts</b> — <code>getTokenAccountsByOwner</code> returns every account for a mint, associated or not. If the balance lives in one of those, the fix is to use that address, not to create a new account.</li>
+      </ul>
+      <p>One explorer read answers it: open the mint, open the holders or the token accounts for the wallet, and see whether an account exists, what owns it and what it holds. The RPC call behind that view is <code>getTokenAccountsByOwner</code> with the mint filter, and it returns an empty list rather than an error — which is the cleaner signal for code that has to branch on existence.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Creating the account correctly</h2>
+      <ol>
+        <li>Derive the address with the mint's real owner program — <code>Tokenkeg…</code> or <code>TokenzQd…</code>, read from the mint account, never assumed.</li>
+        <li>Add the idempotent create instruction before the instruction that uses the account, funded by a payer that can cover 1,860,768 lamports plus the transfer.</li>
+        <li>Keep the same payer for create and use. A different fee payer mid-transaction is a different balance to check, and it is a common cause of a create that reverts.</li>
+        <li>Send once, then read the account back with <code>getAccount</code> to confirm the owner and the amount before the next step of whatever pipeline you are running.</li>
+      </ol>
+      <p>In a wallet, none of this is manual: Phantom and Solflare add the create instruction for you, and the only visible cost is a slightly larger fee. The error appears when a tool skips that instruction — an airdrop script, a claim page, a bot that assumed the account already existed because the recipient had traded the token before.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error does not mean</h2>
+      <p>It does not mean the tokens were stolen, that the mint is fake, or that the wallet is broken. A wallet that has never held a mint has no account for it, by design; the derived address is valid and empty. If a page tells you otherwise and offers to "recover" the balance for a fee, that is a scam script — there is nothing to recover until an account exists.</p>
+      <p>It also says nothing about the token's risk. A brand-new mint with a live mint authority produces exactly this error on the first buy. Check the contract before you fund the account, not after.</p>
+      <div class="warn"><p>Never paste a private key or seed phrase into a page that promises to create or fix a token account. Creating an account is a public instruction signed by your wallet — no website needs your secret to do it, and any that asks is taking the wallet rather than fixing the account.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Create the missing token account in four steps</h2>
+      <p>Confirm the mint's owner program, derive the address the same way, then create it once with the idempotent instruction.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the mint's owner program.</b> Call getAccountInfo on the mint and read its owner field: Tokenkeg… is SPL Token, TokenzQd… is Token-2022. The associated account must be derived under the same program id.</li>
+        <li id="step-2"><b>Derive the associated address.</b> Use getAssociatedTokenAddress with the mint, the real owner and that program id, and allowOwnerOffCurve when the owner is a PDA. Compare it with the address in the error before going further.</li>
+        <li id="step-3"><b>Check whether it exists already.</b> getAccount and getTokenAccountsByOwner answer this without throwing: an empty list means no account, a returned account means the balance is somewhere the code did not look.</li>
+        <li id="step-4"><b>Create it idempotently and fund the rent.</b> Send createAssociatedTokenAccountIdempotent from a payer that holds at least 0.00203928 SOL more than the transfer, then re-read the account to confirm the owner and amount.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Mint address, owner program, decimals and authorities on one screen — the three facts that decide which account to derive.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>Balance and account checks in the order a transaction needs them, including the rent a first buy will cost.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>One page per popular mint with its decimals and holder structure, so a new token account is not the first surprise.</span></div>
+        <div class="tool"><b><a href="https://t.me/autocat_sol_ai_bot">24 Telegram commands</a></b><span>Ask the bot for a mint's authorities and decimals from chat before a script creates an account for it.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>TANF: questions people ask</h2>
+      <div class="qa"><b>What is TokenAccountNotFoundError?</b><p>It is the error the SPL Token JavaScript client throws when it asks the cluster for a token account at a derived address and finds nothing there. It usually comes from getAccount or from the middle of getOrCreateAssociatedTokenAccount, and it means the account has not been created yet rather than that a balance is missing.</p></div>
+      <div class="qa"><b>Did I lose my tokens if the account is not found?</b><p>No. A token account that does not exist could not be holding anything, so there is nothing to lose. The common confusion is a zero balance: that account exists and holds nothing, which is a different state and returns a different error — usually the token program's own insufficient funds code.</p></div>
+      <div class="qa"><b>How much SOL does it cost to create a token account?</b><p>0.00203928 SOL for the standard 165-byte account, held as rent-exempt minimum and returned to you when the account is closed. Token-2022 accounts with extensions are larger and cost proportionally more, and the transaction that creates one also pays its own network fee.</p></div>
+      <div class="qa"><b>Can a token account be recreated after it is closed?</b><p>Yes, at the same derived address, for the same rent. Closing only works on an account holding zero tokens, so a closed account proves the balance was already moved out. Use the idempotent create instruction so a retry after a race does not fail on an account that appeared in between.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 20 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="account-not-initialized.html"><b>3012 · AccountNotInitialized (3012)</b><span>InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.</span></a></li>
+          <li><a href="insufficient-lamports-for-rent.html"><b>Rent · Insufficient lamports for rent</b><span>Why Solana says &quot;insufficient funds for rent&quot;, what the rent-exempt minimum of a token account is, and the cheapest way to fix it or get it back.</span></a></li>
+          <li><a href="incorrect-program-id.html"><b>IPI · IncorrectProgramId</b><span>What IncorrectProgramId means on Solana, why a Token-2022 mint breaks SPL Token code, and the one account read that names which program owns what.</span></a></li>
+          <li><a href="/errors/"><b>All 20 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 20 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html" aria-current="page"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signature Verification Failed on Solana: Why the Bytes Did Not Match</title>
+<meta name="description" content="What signature verification failed means on Solana, the five ways a signed message stops matching its signature, and how to tell it apart from a missing signature.">
+<meta name="keywords" content="signature verification failed, solana signature verification failed phantom, missing required signature solana, multisig partial sign, solana signed transaction rejected, transaction signature mismatch">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors20a">
+<link rel="canonical" href="https://autocatsol.com/errors/signature-verification-failed.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Signature Verification Failed on Solana: Why the Bytes Did Not Match">
+<meta property="og:description" content="What signature verification failed means on Solana, the five ways a signed message stops matching its signature, and how to tell it apart from a missing signature.">
+<meta property="og:url" content="https://autocatsol.com/errors/signature-verification-failed.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Signature Verification Failed on Solana: Why the Bytes Did Not Match">
+<meta name="twitter:description" content="What signature verification failed means on Solana, the five ways a signed message stops matching its signature, and how to tell it apart from a missing signature.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/signature-verification-failed.html#webpage",
+      "url": "https://autocatsol.com/errors/signature-verification-failed.html",
+      "name": "Signature Verification Failed on Solana: Why the Bytes Did Not Match",
+      "description": "What signature verification failed means on Solana, the five ways a signed message stops matching its signature, and how to tell it apart from a missing signature.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "SVF — Signature verification failed — the message changed after it was signed"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/signature-verification-failed.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/signature-verification-failed.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/signature-verification-failed.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SVF error",
+          "item": "https://autocatsol.com/errors/signature-verification-failed.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/signature-verification-failed.html#howto",
+      "name": "Fix a failed signature check in four steps",
+      "description": "Decide which side moved: decode the message, count the signers, then compare the key that signed with the key the message names.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Decode the message and count the signers",
+          "text": "The header's first byte is how many signatures are required. Compare it with the signatures attached. Fewer signatures than required is a collection problem, not a cryptographic one.",
+          "url": "https://autocatsol.com/errors/signature-verification-failed.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Confirm the message was not changed after signing",
+          "text": "Check whether the blockhash, the priority-fee instruction or an account creation differs from what you approved. If any of them changed, the fix is to sign the final message again.",
+          "url": "https://autocatsol.com/errors/signature-verification-failed.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Confirm the signing key",
+          "text": "Compare the signer's public key with the account at that position in the message. Hardware wallet account index and a stale keypair are the two usual mismatches.",
+          "url": "https://autocatsol.com/errors/signature-verification-failed.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Rebuild, sign once, send once",
+          "text": "Build the complete message with a fresh blockhash, sign it without further edits, and send it to the cluster it was built for. Do not reuse a signed transaction across clusters.",
+          "url": "https://autocatsol.com/errors/signature-verification-failed.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/signature-verification-failed.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does signature verification failed mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The runtime recomputed a signature over the message bytes and it did not match the public key in that position. It happens before any instruction runs, so nothing is executed or charged. The message was either changed after signing, signed by a different key than the account it names, or sent to a cluster that never saw the blockhash in it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Phantom say signature verification failed after I approved?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the site rebuilt the transaction between your approval and the send — adding a priority fee, a create-account step or a new blockhash. The signature covers the exact bytes, so a rebuild needs a second signature. Approving again usually fixes it, and a site that asks repeatedly for different bytes deserves a second look."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is signature verification failed the same as missing required signature?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Missing required signature means a required signer did not sign at all — common with multisig accounts and partial signing flows. Signature verification failed means a signature exists but does not match. Both are pre-execution failures, and both are diagnosed by counting signers and comparing keys."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a drainer produce a valid signature?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The signature is over the message, and a drainer's message is a legitimate transaction that transfers your assets. Nothing in the signature check judges intent: the only defence is reading the program being called and the authority being granted before you approve."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/signature-verification-failed.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>SVF</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 17 · Signing</p>
+      <h1>Signature verification failed — the message changed after it was signed</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A signature covers the exact bytes of a message, not the intent behind it. Change one byte after signing — a blockhash, a fee, an instruction — and the signature no longer verifies, even though every account and amount inside it looks right. This error is the runtime saying the maths did not match, and the useful work is finding which side moved: the message that changed, or the key that did not belong to the account it signed for.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">SVF</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">Signature verification failed means the runtime checked a signature against the message bytes and the public key, and the check did not hold. The message was modified after signing, was signed by a different key than the account it claims, or is missing a signature the message requires.</p>
+    </section>
+
+    <div class="toc">
+      <a href="address-lookup-table-not-found.html">Address lookup table not found</a>
+      <a href="transaction-not-confirmed.html">Transaction not confirmed</a>
+      <a href="incorrect-program-id.html">IncorrectProgramId</a>
+      <a href="/errors/">All 20 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>One of the two sides changed — the message after signing, or the key that signed it</h2>
+      <ul>
+        <li><b>What you see:</b> <code>signature verification failed</code> before any program runs, or a wallet refusing to send with the same wording. Nothing was executed and nothing was charged.</li>
+        <li><b>Message changed:</b> a new blockhash, an added priority-fee instruction, or a dApp that rebuilt the transaction after your approval invalidates the old signature.</li>
+        <li><b>Key mismatch:</b> the signature came from a different key than the message names — a hardware wallet account index, a re-generated keypair, or the wrong wallet connected.</li>
+        <li><b>Missing signature:</b> a multisig needs m of n and got fewer. That is a different message — <code>missing required signature</code> — but it is solved in the same place.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a Solana signature actually covers</h2>
+      <p>A transaction is a message plus signatures. The message is serialised bytes: a header, the list of account keys, a recent blockhash and the compiled instructions. Each required signature is computed over those bytes and nothing else. The runtime does not read your intent, the wallet's display, or the amount you thought you approved — it recomputes the signature over the bytes it received and compares.</p></p>
+      <p>That makes this error both strict and narrow. Strict, because a single changed byte anywhere in the message invalidates every signature in it. Narrow, because it happens before any instruction executes: no token moves, no account is created, and on a pre-submission check no fee is paid.</p>
+      <ul>
+        <li><b>The header</b> declares how many signatures are required and how many of the accounts are read-only.</li>
+        <li><b>The account keys</b> are an ordered list; reordering them changes the message and therefore the signature.</li>
+        <li><b>The blockhash</b> is inside the signed bytes, which is why refreshing it means signing again.</li>
+        <li><b>The instructions</b> are compiled in order with indexes into the account list, so one added instruction renumbers everything after it.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The five ways it happens</h2>
+      <ol>
+        <li><b>A dApp rebuilt the transaction after approval.</b> Many interfaces add a priority-fee instruction, a create-account step, or a fresh blockhash after the user has signed. The result is valid in every field and signed by nobody.</li>
+        <li><b>A partial signature was added to a different message.</b> With two signers, each must sign the same bytes. Signing a copy that differs by one instruction produces two signatures for two messages.</li>
+        <li><b>The signing key is not the account in the message.</b> A hardware wallet with several accounts per seed, a wallet where the wrong account is selected, or a script that loads the wrong key file.</li>
+        <li><b>A multisig is short of signatures.</b> A 2-of-3 account needs two; one signature is correctly formed and correctly useless. The runtime's wording for this is usually <code>missing required signature</code>.</li>
+        <li><b>The transaction was sent to another cluster.</b> Devnet and mainnet have different blockhashes and different accounts, so a signature over a devnet message verifies nowhere on mainnet.</li>
+      </ol>
+      <p>There is a sixth, less common path: a client that serialises a transaction, then re-serialises it with a different signature array order. The check is on the mapping between key and signature, not just on the set of signatures, so a reordered array fails even when every signature is present.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Telling it apart from a missing signature</h2>
+      <table>
+        <thead><tr><th>Message</th><th>What it means</th><th>Where to look</th></tr></thead>
+        <tbody>
+          <tr><td>signature verification failed</td><td>A signature does not match the message or the key</td><td>The bytes signed vs the bytes sent; the key vs the account</td></tr>
+          <tr><td>missing required signature</td><td>A required signer did not sign at all</td><td>The header's required count vs the number of signatures</td></tr>
+          <tr><td>Transaction signature verification failure</td><td>Same check, older client wording</td><td>The same two questions</td></tr>
+          <tr><td>Wallet refuses to sign</td><td>The wallet detected a mismatch first</td><td>Whether the dApp altered the message after approval</td></tr>
+          <tr><td>Unauthorized / not connected</td><td>No wallet session, not a signature problem</td><td>The connection, not the cryptography</td></tr>
+        </tbody>
+      </table>
+      <p>Both variants end the same way: count the required signers in the message header, compare with the signatures attached, then confirm each signature came from the key at the matching position. A quick decode of the message shows all three without a wallet.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The habit that prevents it</h2>
+      <ul>
+        <li><b>Sign last.</b> Build the complete message — compute limit, priority fee, every instruction — and sign once, immediately before sending.</li>
+        <li><b>Do not refresh a blockhash on a signed transaction.</b> Get a new blockhash and sign again; a refreshed hash under an old signature fails this check every time.</li>
+        <li><b>Read what you sign.</b> A dApp that shows one thing and signs another is a drainer pattern; the signature is over the bytes, so the bytes are what matter.</li>
+        <li><b>For multisig, collect on the same message.</b> Serialise once, hand the same base64 to each signer, and add signatures without re-encoding the message.</li>
+        <li><b>Confirm the cluster.</b> The same key on two clusters produces two valid signatures for two different messages, and only one of them is accepted where you are sending.</li>
+      </ul>
+      <p>AutoCat never asks for a signature, which is the cheapest protection available: a read of a token needs no wallet, so a page that wants one to show you a score is asking for something the score does not require.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What it does not tell you</h2>
+      <p>It says nothing about whether the transaction was safe to sign. A drainer can produce a perfectly valid signature over a message that transfers everything you hold, and it will verify. The check that matters happens before the signature, when you read which program is being called and what authority you are granting.</p>
+      <div class="warn"><p>A message that asks you to sign a transaction you cannot read, or to approve a token account with unlimited allowance for an unknown program, is the attack. This error never protects you from that — only refusing does.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix a failed signature check in four steps</h2>
+      <p>Decide which side moved: decode the message, count the signers, then compare the key that signed with the key the message names.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Decode the message and count the signers.</b> The header's first byte is how many signatures are required. Compare it with the signatures attached. Fewer signatures than required is a collection problem, not a cryptographic one.</li>
+        <li id="step-2"><b>Confirm the message was not changed after signing.</b> Check whether the blockhash, the priority-fee instruction or an account creation differs from what you approved. If any of them changed, the fix is to sign the final message again.</li>
+        <li id="step-3"><b>Confirm the signing key.</b> Compare the signer's public key with the account at that position in the message. Hardware wallet account index and a stale keypair are the two usual mismatches.</li>
+        <li id="step-4"><b>Rebuild, sign once, send once.</b> Build the complete message with a fresh blockhash, sign it without further edits, and send it to the cluster it was built for. Do not reuse a signed transaction across clusters.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>The read to do before you sign anything: which program, which authority, which amount — the three questions a signature cannot answer.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Mint and freeze authorities, so an approval request can be judged against the token it touches.</span></div>
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Signature, blockhash, multisig and partial signing, each defined with what a failed check means.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Mints with their authorities stated, so a signature request on an unknown token is not a blind approval.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>SVF: questions people ask</h2>
+      <div class="qa"><b>What does signature verification failed mean on Solana?</b><p>The runtime recomputed a signature over the message bytes and it did not match the public key in that position. It happens before any instruction runs, so nothing is executed or charged. The message was either changed after signing, signed by a different key than the account it names, or sent to a cluster that never saw the blockhash in it.</p></div>
+      <div class="qa"><b>Why does Phantom say signature verification failed after I approved?</b><p>Because the site rebuilt the transaction between your approval and the send — adding a priority fee, a create-account step or a new blockhash. The signature covers the exact bytes, so a rebuild needs a second signature. Approving again usually fixes it, and a site that asks repeatedly for different bytes deserves a second look.</p></div>
+      <div class="qa"><b>Is signature verification failed the same as missing required signature?</b><p>No. Missing required signature means a required signer did not sign at all — common with multisig accounts and partial signing flows. Signature verification failed means a signature exists but does not match. Both are pre-execution failures, and both are diagnosed by counting signers and comparing keys.</p></div>
+      <div class="qa"><b>Can a drainer produce a valid signature?</b><p>Yes. The signature is over the message, and a drainer's message is a legitimate transaction that transfers your assets. Nothing in the signature check judges intent: the only defence is reading the program being called and the authority being granted before you approve.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 20 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="address-lookup-table-not-found.html"><b>ALT · Address lookup table not found</b><span>Why a Solana v0 transaction fails with an address lookup table not found error, how to check a table's state and cluster, and when to rebuild without one.</span></a></li>
+          <li><a href="transaction-not-confirmed.html"><b>NCF · Transaction not confirmed</b><span>&quot;Transaction was not confirmed in 30.00 seconds&quot; and exceeded retries on Solana: how to check the signature, why it may still land, and when to rebuild with a fresh blockhash.</span></a></li>
+          <li><a href="incorrect-program-id.html"><b>IPI · IncorrectProgramId</b><span>What IncorrectProgramId means on Solana, why a Token-2022 mint breaks SPL Token code, and the one account read that names which program owns what.</span></a></li>
+          <li><a href="/errors/"><b>All 20 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 20 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html" aria-current="page"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

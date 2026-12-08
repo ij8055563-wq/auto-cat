@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&quot;Found No Record of a Prior Credit&quot;: Solana's Empty Wallet Error</title>
+<meta name="description" content="What &quot;Attempt to debit an account but found no record of a prior credit&quot; means on Solana, why a wallet that shows a balance still throws it, and the four checks that settle it.">
+<meta name="keywords" content="found no record of a prior credit, attempt to debit an account, solana empty wallet error, system program insufficient lamports, solana airdrop not received, devnet mainnet wrong cluster">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors20a">
+<link rel="canonical" href="https://autocatsol.com/errors/no-record-of-prior-credit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="&quot;Found No Record of a Prior Credit&quot;: Solana's Empty Wallet Error">
+<meta property="og:description" content="What &quot;Attempt to debit an account but found no record of a prior credit&quot; means on Solana, why a wallet that shows a balance still throws it, and the four checks that settle it.">
+<meta property="og:url" content="https://autocatsol.com/errors/no-record-of-prior-credit.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="&quot;Found No Record of a Prior Credit&quot;: Solana's Empty Wallet Error">
+<meta name="twitter:description" content="What &quot;Attempt to debit an account but found no record of a prior credit&quot; means on Solana, why a wallet that shows a balance still throws it, and the four checks that settle it.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/no-record-of-prior-credit.html#webpage",
+      "url": "https://autocatsol.com/errors/no-record-of-prior-credit.html",
+      "name": "\"Found No Record of a Prior Credit\": Solana's Empty Wallet Error",
+      "description": "What \"Attempt to debit an account but found no record of a prior credit\" means on Solana, why a wallet that shows a balance still throws it, and the four checks that settle it.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "NRC — No record of a prior credit — the account being debited was never funded"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/no-record-of-prior-credit.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/no-record-of-prior-credit.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/no-record-of-prior-credit.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "NRC error",
+          "item": "https://autocatsol.com/errors/no-record-of-prior-credit.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/no-record-of-prior-credit.html#howto",
+      "name": "Fix the empty-account error in four steps",
+      "description": "Identify the account the System Program tried to debit, confirm its balance on the right cluster, then fund the right key.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the instruction index",
+          "text": "The error points at an instruction, and on a normal transaction it is 0 — the fee payment. That account is the first signer of the message, which is the address to check.",
+          "url": "https://autocatsol.com/errors/no-record-of-prior-credit.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Check its balance on the cluster in use",
+          "text": "Call getBalance on that address against the RPC you are sending to, and write down the cluster. A devnet balance is invisible on mainnet, and that is the most common surprise.",
+          "url": "https://autocatsol.com/errors/no-record-of-prior-credit.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Confirm the key is the funded key",
+          "text": "Compare the public key that signed with the address you funded, character by character. Hardware wallet account index, a regenerated keypair and a lookalike address all present as an empty account.",
+          "url": "https://autocatsol.com/errors/no-record-of-prior-credit.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Fund it, keep a buffer, and send once",
+          "text": "Transfer SOL plus a margin for the fee and any rent the transaction creates — 0.01 SOL covers a normal transaction with room to retry poorly.",
+          "url": "https://autocatsol.com/errors/no-record-of-prior-credit.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/no-record-of-prior-credit.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does \"Attempt to debit an account but found no record of a prior credit\" mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The System Program was asked to take lamports from an account that has none on this cluster. It is the program's insufficient-lamports error, phrased for an account that was never funded at all. Nothing was transferred and nothing was created; the transaction stopped at its first debit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does this happen right after a devnet airdrop?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The faucet accepts the request and delivers it later, and it can drop it under rate limiting. A 200 response means the request was queued, not that lamports landed. Poll the airdrop signature until it is confirmed and call getBalance before building anything."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "My wallet shows SOL — why is the account empty?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the transaction signed with a different key than the one you funded. Hardware wallets expose multiple accounts per seed, scripts generate a new keypair on every run, and two base58 addresses can differ by one character and both exist. Check the balance of the exact address that signed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can this error happen with a funded wallet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, when the only balance is wrapped SOL held in a token account. wSOL is a token, not lamports, so the wallet can show a full balance and still have nothing to pay a fee with. Unwrap it, or keep a small lamport balance alongside it."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/no-record-of-prior-credit.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>NRC</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 15 · System Program</p>
+      <h1>No record of a prior credit — the account being debited was never funded</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">This sentence is the System Program being polite about an empty account. A debit would take the balance below zero, and the runtime adds that there is no record of the account ever having been credited — so the wallet you are sending from has never held lamports on this cluster, or the transaction is signed by a different key than the one holding them. It is the most common error of a first transaction and the least mysterious once you read which account it names.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">NRC</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">&quot;Attempt to debit an account but found no record of a prior credit&quot; is the System Program's insufficient-lamports error. It is returned when a transfer, account creation or fee payment would debit an account that has no lamports on this cluster; the account either was never funded or is not the account that was funded.</p>
+    </section>
+
+    <div class="toc">
+      <a href="custom-program-error-0x1.html">Custom program error 0x1</a>
+      <a href="insufficient-lamports-for-rent.html">Insufficient lamports for rent</a>
+      <a href="transaction-simulation-failed.html">Transaction simulation failed</a>
+      <a href="/errors/">All 20 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The payer or the source account has never been credited on the cluster you are sending to</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Attempt to debit an account but found no record of a prior credit</code> in the transaction log, usually at instruction 0 — the fee payment or the first transfer.</li>
+        <li><b>Usual cause:</b> a new wallet with no SOL, a devnet airdrop that never arrived, or a mainnet transaction signed by a key that was only ever funded on devnet.</li>
+        <li><b>Second cause:</b> the keypair is not the one you funded — a freshly generated key, a different account index on a hardware wallet, or a base58 typo that still parsed.</li>
+        <li><b>Check before you send:</b> the balance of the exact address that will sign, on the cluster in the RPC URL. A balance on one cluster says nothing about the other.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the sentence comes from</h2>
+      <p>The System Program handles lamports: transfers, account creation, assignment, nonces. Before it moves anything it compares the debit with the balance of the account named in the instruction. When the balance is short it returns an error, and the runtime prints the long sentence rather than a number because the System Program's codes predate the custom-error convention that later programs use.</p>
+      <p>Because it is instruction 0 in most transactions — the fee payment — the message often reads like a complaint about the transaction as a whole. It is not. It names one account, and the account is almost always the fee payer, which is the first signer in the message.</p>
+      <ul>
+        <li><b>A new wallet</b> that has never received SOL: nothing to debit, so any transaction fails before its own instructions run.</li>
+        <li><b>A wallet that is exactly empty</b> after a send-max: the last transaction took everything, the account may have been purged, and the next transfer starts from nothing.</li>
+        <li><b>A different keypair</b> than the one funded — a re-generated key, a wrong derivation path, or a copied address belonging to someone else.</li>
+        <li><b>The wrong cluster</b>: the address holds SOL on mainnet and nothing on devnet, or the reverse, and the RPC decides which world the balance lives in.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Devnet, mainnet and the airdrop that did not arrive</h2>
+      <p>Every developer meets this error within the first hour, usually after a <code>requestAirdrop</code> that answered 200. The devnet faucet accepts the request, queues it, and sometimes drops it — rate limited by IP or by the address. A 200 from the faucet means the request was accepted, not that lamports landed, and the client is then pointed at a wallet that is still empty.</p>
+      <ol>
+        <li>Call <code>getBalance</code> on the address before building a transaction, and log the cluster from the RPC URL next to the number.</li>
+        <li>After an airdrop, poll <code>getSignatureStatuses</code> for the airdrop signature until it is confirmed — a queued airdrop has a signature like any other transaction.</li>
+        <li>Wait out the faucet's rate limit rather than hammering it; repeated requests from one IP are the usual reason nothing arrives.</li>
+        <li>Confirm the CLI or client is on the cluster you think: a config file left pointing at mainnet explains a devnet wallet that suddenly has nothing.</li>
+      </ol>
+      <div class="note"><p>On a real network nobody can airdrop to you. A wallet with no SOL needs SOL sent from an exchange or another wallet before it can pay a fee, and no support channel can do it for free — an offer to do so is a scam.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When the wallet visibly has a balance</h2>
+      <p>This is the case that sends people to support forums. The wallet shows 2 SOL and the transaction insists the account has no credit. The gap is almost always identity: the app signed with a key that is not the one the wallet displays, or the address in the transaction is not the address you checked.</p>
+      <ul>
+        <li><b>Hardware wallets</b> expose several accounts per seed. The app may have taken account 0 while you funded account 1, and both look like the same wallet in two places.</li>
+        <li><b>Generated keypairs</b> in a script are new every time the script runs, unless the key is loaded from a file. The funded one sits unused while a fresh one signs.</li>
+        <li><b>Base58 lookalikes</b> are a real hazard: two addresses that differ in one character are both valid and both exist, and only one holds the balance.</li>
+        <li><b>Wrapped SOL</b> is not lamports. A wallet holding 2 SOL of wSOL in a token account has 0.002 lamports for a fee, which is why a swap can fail here while the balance looks full.</li>
+      </ul>
+      <p>One read settles it: open the explorer for the address that signed the failed transaction and look at the lamport balance there. If that page is empty, the question is not why the transaction failed but which key you funded.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The transfer that left nothing behind</h2>
+      <p>Send-max is the second common path. A wallet that sends its entire balance cannot pay the fee for the send, so wallets subtract it for you — and some tools subtract only the base fee, then add a priority fee on top, which puts the account a fraction of a lamport short. The transaction that fails charges the fee, the retry charges it again, and the balance that was supposed to be zero becomes a small negative-shaped problem.</p>
+      <p>The habit that avoids it: keep a buffer of at least 0.01 SOL in any wallet you sign from, and close empty token accounts to reclaim their rent-exempt deposit before the final sweep rather than after it. Each closed token account returns 0.00203928 SOL, which is often exactly the fee the last transaction needed.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error does not mean</h2>
+      <p>It does not mean the network is down, the wallet is banned, or the transaction was rejected for its contents. The instruction was never evaluated: the System Program stopped at the debit. Nothing was transferred, nothing was created, and only a landed attempt would cost a fee.</p>
+      <p>It also says nothing about the token you were about to buy. A rug and a blue chip produce the same sentence when the wallet is empty, which is why the check is on the account and not on the asset.</p>
+      <div class="warn"><p>Do not paste a private key into a page that offers to top up or unlock an account. Lamports move only when someone sends a transfer; there is no repair instruction and no authority that can create a balance.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix the empty-account error in four steps</h2>
+      <p>Identify the account the System Program tried to debit, confirm its balance on the right cluster, then fund the right key.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the instruction index.</b> The error points at an instruction, and on a normal transaction it is 0 — the fee payment. That account is the first signer of the message, which is the address to check.</li>
+        <li id="step-2"><b>Check its balance on the cluster in use.</b> Call getBalance on that address against the RPC you are sending to, and write down the cluster. A devnet balance is invisible on mainnet, and that is the most common surprise.</li>
+        <li id="step-3"><b>Confirm the key is the funded key.</b> Compare the public key that signed with the address you funded, character by character. Hardware wallet account index, a regenerated keypair and a lookalike address all present as an empty account.</li>
+        <li id="step-4"><b>Fund it, keep a buffer, and send once.</b> Transfer SOL plus a margin for the fee and any rent the transaction creates — 0.01 SOL covers a normal transaction with room to retry poorly.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>Balance, authorities and exit checks in the order a transaction needs them, so an empty account is caught before a signature.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Mint decimals and authorities beside the price, so the token side of a failed first buy is read before the wallet side is blamed.</span></div>
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Lamports, rent-exempt minimum and wrapped SOL, defined with the number each one adds to a transaction.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Real mints with their structure stated, useful when a swap fails and the question is whether the token or the wallet caused it.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>NRC: questions people ask</h2>
+      <div class="qa"><b>What does &quot;Attempt to debit an account but found no record of a prior credit&quot; mean?</b><p>The System Program was asked to take lamports from an account that has none on this cluster. It is the program's insufficient-lamports error, phrased for an account that was never funded at all. Nothing was transferred and nothing was created; the transaction stopped at its first debit.</p></div>
+      <div class="qa"><b>Why does this happen right after a devnet airdrop?</b><p>The faucet accepts the request and delivers it later, and it can drop it under rate limiting. A 200 response means the request was queued, not that lamports landed. Poll the airdrop signature until it is confirmed and call getBalance before building anything.</p></div>
+      <div class="qa"><b>My wallet shows SOL — why is the account empty?</b><p>Because the transaction signed with a different key than the one you funded. Hardware wallets expose multiple accounts per seed, scripts generate a new keypair on every run, and two base58 addresses can differ by one character and both exist. Check the balance of the exact address that signed.</p></div>
+      <div class="qa"><b>Can this error happen with a funded wallet?</b><p>Yes, when the only balance is wrapped SOL held in a token account. wSOL is a token, not lamports, so the wallet can show a full balance and still have nothing to pay a fee with. Unwrap it, or keep a small lamport balance alongside it.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 20 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="custom-program-error-0x1.html"><b>0x1 · Custom program error 0x1</b><span>What &quot;Custom program error: 0x1&quot; means on Solana — too few lamports or too few tokens, which program returned it, and the exact arithmetic that fixes it.</span></a></li>
+          <li><a href="insufficient-lamports-for-rent.html"><b>Rent · Insufficient lamports for rent</b><span>Why Solana says &quot;insufficient funds for rent&quot;, what the rent-exempt minimum of a token account is, and the cheapest way to fix it or get it back.</span></a></li>
+          <li><a href="transaction-simulation-failed.html"><b>SIM · Transaction simulation failed</b><span>What &quot;Transaction simulation failed: Error processing Instruction&quot; means on Solana — which instruction failed, what the inner program error says, and why nothing was charged.</span></a></li>
+          <li><a href="/errors/"><b>All 20 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 20 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html" aria-current="page"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /errors/ cluster — ten Solana error pages plus a hub.
+   Tests for the /errors/ cluster — twenty Solana error pages plus a hub.
 
    What the brief asks of each page: the message explained in plain words,
    a cause table, the fix as a numbered HowTo, the four referral desks,
@@ -40,13 +40,32 @@ var REF = [
 ];
 
 /* ---------- the data ---------- */
-ok("the error data has exactly 10 entries", ERRORS.length === 10, ERRORS.length);
+ok("the error data has exactly 20 entries", ERRORS.length === 20, ERRORS.length);
 ok("every slug is unique", new Set(ERRORS.map(function (t) { return t.slug; })).size === ERRORS.length);
-ok("the ten slugs are the ones the brief names", [
+ok("the first ten slugs are the ones the first brief named", [
   "custom-program-error-0x1", "slippage-tolerance-exceeded-6001", "blockhash-not-found-expired",
   "account-not-initialized", "account-owned-by-wrong-program", "compute-budget-exceeded",
   "insufficient-lamports-for-rent", "transaction-too-large", "account-frozen-error", "rpc-429-rate-limit"
 ].every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the ten new slugs are the second wave", [
+  "transaction-simulation-failed", "token-account-not-found", "invalid-account-data",
+  "program-failed-to-complete", "no-record-of-prior-credit", "transaction-not-confirmed",
+  "signature-verification-failed", "address-lookup-table-not-found", "incorrect-program-id",
+  "anchor-constraint-seeds-2006"
+].every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the second wave repeats no slug, code label or title", (function () {
+  var second = ["transaction-simulation-failed", "token-account-not-found", "invalid-account-data",
+    "program-failed-to-complete", "no-record-of-prior-credit", "transaction-not-confirmed",
+    "signature-verification-failed", "address-lookup-table-not-found", "incorrect-program-id",
+    "anchor-constraint-seeds-2006"];
+  var seen = {};
+  return second.every(function (s) {
+    var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
+    if (!e || seen[e.code] || seen[e.title]) return false;
+    seen[e.code] = 1; seen[e.title] = 1;
+    return true;
+  });
+})());
 ok("every entry has a one-sentence definition", ERRORS.every(function (t) { return t.definition.length >= 100; }));
 ok("every entry has at least five sections", ERRORS.every(function (t) { return t.sections.length >= 5; }));
 ok("every entry has four or more fix steps", ERRORS.every(function (t) { return t.fix.steps.length >= 4; }));
@@ -176,22 +195,26 @@ var hubPath = path.join(E, "index.html");
 ok("errors/index.html exists", fs.existsSync(hubPath));
 var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /errors/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/errors/">') !== -1);
-ok("hub lists all ten errors", ERRORS.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
+ok("hub lists every error", ERRORS.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
-ok("hub JSON-LD has an ItemList of 10", hub.indexOf('"numberOfItems": 10') !== -1);
+ok("hub JSON-LD has an ItemList of " + ERRORS.length, hub.indexOf('"numberOfItems": ' + ERRORS.length) !== -1);
 ok("hub JSON-LD is one parseable graph", (function () {
   try {
     var g = JSON.parse(attr(hub, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/))["@graph"];
     var list = g.filter(function (n) { return n["@type"] === "ItemList"; })[0];
     var faq = g.filter(function (n) { return n["@type"] === "FAQPage"; })[0];
-    return !!list && list.itemListElement.length === 10 && !!faq && faq.mainEntity.length === 4;
+    return !!list && list.itemListElement.length === ERRORS.length && !!faq && faq.mainEntity.length === 4;
   } catch (e) { return false; }
 })());
 ok("hub has the 176-tool button", hub.indexOf('href="https://autocatsol.com/"') !== -1);
 ok("hub links scans, guides, glossary and comparisons",
   hub.indexOf('href="/scan/"') !== -1 && hub.indexOf('href="/guides/"') !== -1 &&
   hub.indexOf('href="/glossary/"') !== -1 && hub.indexOf('href="/compare/"') !== -1);
-ok("hub groups the errors by subject", hub.indexOf('class="er-groups"') !== -1 && count(hub, 'class="er-group"') === 4);
+ok("hub groups the errors by subject", hub.indexOf('class="er-groups"') !== -1 && count(hub, 'class="er-group"') === 5);
+ok("every error appears in one of the hub's groups", (function () {
+  var groups = hub.slice(hub.indexOf('class="er-groups"'), hub.indexOf('</div>\n      <div class="cta-row"', hub.indexOf('class="er-groups"')));
+  return ERRORS.every(function (p) { return groups.indexOf(p.code) !== -1; });
+})());
 ok("hub shows its four FAQ entries", count(hub, 'class="qa"') === 4, count(hub, 'class="qa"'));
 ok("hub carries the four referral desks twice each", REF.every(function (r) {
   return count(hub, 'href="' + r[1] + '"') === 2;
@@ -246,4 +269,4 @@ if (failures) {
   console.error("\n" + failures + " error-dictionary check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll error-dictionary checks passed (10 errors + hub, sitemap, ai.html clean).");
+console.log("\nAll error-dictionary checks passed (" + ERRORS.length + " errors + hub, sitemap, ai.html clean).");

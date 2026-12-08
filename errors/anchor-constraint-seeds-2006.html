@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnchorError 2006 ConstraintSeeds: The PDA Does Not Match the Seeds</title>
+<meta name="description" content="How to fix AnchorError 2006 ConstraintSeeds on Solana: which seed list diverged, why the bump matters, and the three checks that find the mismatch in a minute.">
+<meta name="keywords" content="anchorerror 2006, constraintseeds, anchor error constraint seeds, anchor pda mismatch, findprogramaddress bump, anchor seeds constraint violated, solana anchor 2006">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors20a">
+<link rel="canonical" href="https://autocatsol.com/errors/anchor-constraint-seeds-2006.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="AnchorError 2006 ConstraintSeeds: The PDA Does Not Match the Seeds">
+<meta property="og:description" content="How to fix AnchorError 2006 ConstraintSeeds on Solana: which seed list diverged, why the bump matters, and the three checks that find the mismatch in a minute.">
+<meta property="og:url" content="https://autocatsol.com/errors/anchor-constraint-seeds-2006.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="AnchorError 2006 ConstraintSeeds: The PDA Does Not Match the Seeds">
+<meta name="twitter:description" content="How to fix AnchorError 2006 ConstraintSeeds on Solana: which seed list diverged, why the bump matters, and the three checks that find the mismatch in a minute.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html#webpage",
+      "url": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html",
+      "name": "AnchorError 2006 ConstraintSeeds: The PDA Does Not Match the Seeds",
+      "description": "How to fix AnchorError 2006 ConstraintSeeds on Solana: which seed list diverged, why the bump matters, and the three checks that find the mismatch in a minute.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "2006 — AnchorError 2006 ConstraintSeeds — the account is not the PDA the program derives"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "2006 error",
+          "item": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html#howto",
+      "name": "Fix AnchorError 2006 in four steps",
+      "description": "Derive the address the program expects, with the declared seeds and the deployed program id, and compare it with what the client passed.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the failing constraint",
+          "text": "The error names the account by its declaration, so open that #[account(...)] line and list the seeds in order with their types. This is the specification the client has to match.",
+          "url": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Rebuild the seed bytes exactly",
+          "text": "Strings as Buffer.from, public keys as toBuffer, numbers with the byte order the program used. A seed that is 32 bytes on one side and 44 on the other derives a different address.",
+          "url": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Derive with the deployed program id",
+          "text": "findProgramAddressSync with those seeds and the program id the program is actually deployed under. Compare the result with the account the client sends, in full.",
+          "url": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Use the canonical bump or store it correctly",
+          "text": "Prefer the bump Anchor derives. If a bump must be stored, store the one findProgramAddress returned and pass it back unchanged rather than recomputing it in the client.",
+          "url": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is AnchorError 2006 ConstraintSeeds?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Anchor's seeds constraint failing: the account passed to an instruction is not the program-derived address that the declared seeds, in their declared order and bump, produce under the program's id. The account can be a perfectly real account and still fail, because the constraint compares keys rather than data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I find the right PDA for an Anchor seed list?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Call findProgramAddressSync with the seeds in the exact order and encoding the declaration uses, plus the deployed program id. The first value it returns is the canonical bump; the address is the only key that satisfies the constraint, so comparing it with the client's address settles the question."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the same seed list give a different address in localnet and mainnet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the derivation includes the program id, and an Anchor workspace deploys under different ids per cluster unless the id is fixed in Anchor.toml. The same seeds plus a different program id produce a different PDA, which is why a local test that passes can fail against the deployed program."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a non-canonical bump ever pass ConstraintSeeds?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if the constraint explicitly checks a provided bump instead of the canonical one, and the provided value still derives the account. Anchor's plain bump uses the first valid bump, so a client that stored a bump from an older derivation can produce an address the constraint rejects even though it worked before."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/anchor-constraint-seeds-2006.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>2006</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 20 · Anchor programs</p>
+      <h1>AnchorError 2006 ConstraintSeeds — the account is not the PDA the program derives</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Anchor's seeds constraint is a one-line claim: this account is the program-derived address you get from these seeds, in this order, with this bump. Code 2006 is that claim being false. The account exists, is the right type and is passed in the right place — it simply is not the address the declared seeds produce, which makes this one of the few errors where the correct value can be computed and compared before a single line is changed.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">2006</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">AnchorError 2006 ConstraintSeeds means a #[account(seeds = [...], bump)] constraint failed on Solana: the account key passed to the instruction does not equal the program-derived address computed from the declared seeds, in order, with the declared or canonical bump, under the program's own id.</p>
+    </section>
+
+    <div class="toc">
+      <a href="incorrect-program-id.html">IncorrectProgramId</a>
+      <a href="invalid-account-data.html">InvalidAccountData</a>
+      <a href="account-owned-by-wrong-program.html">AccountOwnedByWrongProgram</a>
+      <a href="/errors/">All 20 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The account passed in is a valid account, just not the PDA those seeds produce</h2>
+      <ul>
+        <li><b>What you see:</b> <code>AnchorError caused by account: vault. Error Code: ConstraintSeeds. Error Number: 2006. Error Message: A seeds constraint was violated.</code></li>
+        <li><b>Compute the address:</b> <code>PublicKey.findProgramAddressSync(seeds, programId)</code> with the same seed list, in the same order, gives the only key that passes the constraint.</li>
+        <li><b>Bump matters:</b> a bump passed in as an argument can be non-canonical. <code>bump</code> alone means the first valid bump, and that is what the constraint checks.</li>
+        <li><b>Program id matters:</b> the derivation uses the program that declares the constraint, so a localnet deploy and a mainnet deploy produce different PDAs from identical seeds.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the constraint checks</h2>
+      <p>Anchor's <code>#[account(seeds = [...], bump)]</code> is an assertion evaluated when the instruction starts. It takes the seeds written in the declaration, adds a bump byte, hashes them with the program id, and compares the result with the public key of the account passed. If they differ, the instruction returns error 2006 and names the account by its declaration name.</p>
+      <p>Nothing about the account's data or its owner is being questioned here. A different, real, correctly-initialised account fails this check exactly like a forged one — which is why the fix is almost always on the client side, in how the address was derived.</p>
+      <ul>
+        <li><b>The seeds</b> — their order, their encoding, and which account or constant each comes from.</li>
+        <li><b>The bump</b> — canonical by default; an instruction-provided value is checked against the derivation, not trusted.</li>
+        <li><b>The program id</b> — the deploy-time id of the program that declares the constraint, not a constant in the client.</li>
+        <li><b>The seeds' accounts</b> — when a seed is another account's key, a different account with the same name gives a different PDA.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The three mismatches, in order of frequency</h2>
+      <ol>
+        <li><b>Seed order or value.</b> <code>[b"vault", user.key().as_ref(), mint.key().as_ref()]</code> and <code>[b"vault", mint, user]</code> are two different addresses. A client that builds the list in a different order derives a valid PDA that the program never accepts.</li>
+        <li><b>Seed encoding.</b> A string seed is bytes, not a number; <code>id.to_le_bytes()</code>, <code>id.to_be_bytes()</code> and <code>id.to_string().as_bytes()</code> are three addresses. Anchor's <code>pubkey::Pubkey</code> seeds are 32 raw bytes, and a base58 string as bytes is 44 of them.</li>
+        <li><b>Bump.</b> Passing a bump back from a previous derivation that was not the canonical one produces an address the constraint rejects. Use <code>bump</code> in the constraint and read <code>account.bump</code> if it must be stored.</li>
+      </ol>
+      <table>
+        <thead><tr><th>Symptom</th><th>Likely cause</th><th>Check</th></tr></thead>
+        <tbody>
+          <tr><td>Fails only for some users</td><td>A seed taken from a different account per user</td><td>Compare the seed account the client uses with the one the program reads</td></tr>
+          <tr><td>Fails on mainnet, works on localnet</td><td>Program id differs between deployments</td><td>Derive with the deployed id, not a local constant</td></tr>
+          <tr><td>Fails after a rename</td><td>A seed literal was edited in one place</td><td>Search the literal on both sides</td></tr>
+          <tr><td>Fails with a stored bump</td><td>The stored bump is not canonical</td><td>Re-derive with findProgramAddress and compare</td></tr>
+          <tr><td>Works in one instruction, fails in another</td><td>The two declarations have different seeds</td><td>Read both attribute lists side by side</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Computing the right address</h2>
+      <p>The address that satisfies the constraint is computable: <code>PublicKey.findProgramAddressSync([Buffer.from("vault"), user.toBuffer(), mint.toBuffer()], program.programId)</code>. Run it with the seeds in the declared order and the deployed program id, and compare the result with the address the client is passing. If they differ, the client is the bug.</p>
+      <ol>
+        <li>Read the declaration in the program source and write the seeds down in order, with each seed's type.</li>
+        <li>Recreate the byte array exactly: <code>Buffer.from</code> for strings, <code>toBuffer()</code> for public keys, explicit byte order for numbers.</li>
+        <li>Use the program id the program is actually deployed under — <code>anchor keys list</code> in an Anchor workspace prints it.</li>
+        <li>Compare the derived address with the passed one, character by character, before looking anywhere else in the transaction.</li>
+      </ol>
+      <div class="note"><p>A client that derives with a different program id produces a valid-looking PDA that no cluster will accept. This is the single most common cause of a test suite that passes locally and fails against a devnet deployment.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When the account is deliberately different</h2>
+      <p>Sometimes the program is right and the design was wrong: an instruction that must accept a treasury vault owned by a multisig, or an account created before a seed scheme changed. Anchor offers explicit escapes — <code>bump = provided_bump</code> with a manual check, <code>seeds::program = other_program</code>, or dropping the constraint and validating the account in the handler — and each one moves the check into code you now own.</p>
+      <p>Before using any of them, ask whether the constraint is the thing preventing an unauthorised account from being passed. A vault PDA is safe because only the program can sign for it; remove the seed check and the instruction will happily operate on an account an attacker chose.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error does not tell you</h2>
+      <p>It says nothing about the token, the pool or the trade. It is a builder's error, seen in development and in clients that hardcode addresses, and a program that returns it is working as designed — the fail-closed behaviour is the point. A user-facing dApp that shows it has a client bug, not a chain problem.</p>
+      <div class="warn"><p>A wallet prompt asking you to sign a transaction that returns 2006 is failing safely. Do not paste a private key into any 'PDA repair' tool: addresses cannot be repaired, and a program that needs your secret to try is taking the wallet.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix AnchorError 2006 in four steps</h2>
+      <p>Derive the address the program expects, with the declared seeds and the deployed program id, and compare it with what the client passed.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the failing constraint.</b> The error names the account by its declaration, so open that #[account(...)] line and list the seeds in order with their types. This is the specification the client has to match.</li>
+        <li id="step-2"><b>Rebuild the seed bytes exactly.</b> Strings as Buffer.from, public keys as toBuffer, numbers with the byte order the program used. A seed that is 32 bytes on one side and 44 on the other derives a different address.</li>
+        <li id="step-3"><b>Derive with the deployed program id.</b> findProgramAddressSync with those seeds and the program id the program is actually deployed under. Compare the result with the account the client sends, in full.</li>
+        <li id="step-4"><b>Use the canonical bump or store it correctly.</b> Prefer the bump Anchor derives. If a bump must be stored, store the one findProgramAddress returned and pass it back unchanged rather than recomputing it in the client.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Program-derived address, bump seed and program id, each defined with what a mismatch looks like on chain.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>For the user-facing side: the checks to run when a dApp transaction fails before any token logic executes.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Authorities and decimals, so a program-side failure is not blamed on the token it touches.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Real mints as worked examples, useful when the account a program derives depends on a mint's key.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>2006: questions people ask</h2>
+      <div class="qa"><b>What is AnchorError 2006 ConstraintSeeds?</b><p>Anchor's seeds constraint failing: the account passed to an instruction is not the program-derived address that the declared seeds, in their declared order and bump, produce under the program's id. The account can be a perfectly real account and still fail, because the constraint compares keys rather than data.</p></div>
+      <div class="qa"><b>How do I find the right PDA for an Anchor seed list?</b><p>Call findProgramAddressSync with the seeds in the exact order and encoding the declaration uses, plus the deployed program id. The first value it returns is the canonical bump; the address is the only key that satisfies the constraint, so comparing it with the client's address settles the question.</p></div>
+      <div class="qa"><b>Why does the same seed list give a different address in localnet and mainnet?</b><p>Because the derivation includes the program id, and an Anchor workspace deploys under different ids per cluster unless the id is fixed in Anchor.toml. The same seeds plus a different program id produce a different PDA, which is why a local test that passes can fail against the deployed program.</p></div>
+      <div class="qa"><b>Can a non-canonical bump ever pass ConstraintSeeds?</b><p>Only if the constraint explicitly checks a provided bump instead of the canonical one, and the provided value still derives the account. Anchor's plain bump uses the first valid bump, so a client that stored a bump from an older derivation can produce an address the constraint rejects even though it worked before.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/errors/">All 20 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="incorrect-program-id.html"><b>IPI · IncorrectProgramId</b><span>What IncorrectProgramId means on Solana, why a Token-2022 mint breaks SPL Token code, and the one account read that names which program owns what.</span></a></li>
+          <li><a href="invalid-account-data.html"><b>IAD · InvalidAccountData</b><span>What InvalidAccountData and &quot;failed to deserialize account&quot; mean on Solana, how to read the owner, the length and the discriminator, and the mismatch that fixes it.</span></a></li>
+          <li><a href="account-owned-by-wrong-program.html"><b>Owner · AccountOwnedByWrongProgram</b><span>Why Solana returns AccountOwnedByWrongProgram when a Token account meets a Token-2022 instruction (or the reverse), how to read a mint's owner, and what to do.</span></a></li>
+          <li><a href="/errors/"><b>All 20 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 20 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html" aria-current="page"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
