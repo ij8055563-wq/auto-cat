@@ -323,6 +323,10 @@ ok("the samples wrap instead of scrolling", /\.hc-samples\{[^}]*flex-wrap:wrap/.
 ok("nothing in the new blocks has a fixed px width",
   !/hc-chip\{[^}]*width:\d+px/.test(index) && !/q3-cell\{[^}]*width:\d+px/.test(index));
 ok("the image card's button sits in the wrapping share row", scanCss.indexOf(".scan-share .ss-row{display:flex;flex-wrap:wrap") !== -1);
+/* found at 375px on 2026-12-08: a 44-char mint inside a sentence pushed every
+   /scan/ page 39px sideways (scrollWidth 414 on a 375 phone) */
+ok("a long mint address cannot push a scan page sideways",
+  /\.article p,\.article li,[^{]*\{overflow-wrap:anywhere\}/.test(scanCss));
 
 if (failures) {
   console.log("\n" + failures + " check" + (failures === 1 ? "" : "s") + " failed.");
