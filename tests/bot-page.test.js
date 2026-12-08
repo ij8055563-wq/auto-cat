@@ -77,7 +77,7 @@ ok("the lowest-score-is-safest rule is stated", html.indexOf("Lower is safer") !
 
 /* ---- the install guide ---- */
 ok("three install steps", (html.match(/<li><b>/g) || []).length >= 3);
-ok("no admin rights needed is said plainly", html.indexOf("no admin rights required") !== -1);
+ok("no admin rights needed is said plainly", html.indexOf("no admin rights needed") !== -1);
 ok("removal is explained", html.indexOf("Removing it is the same two taps") !== -1);
 
 /* ---- the trust block ---- */
