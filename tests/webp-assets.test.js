@@ -64,7 +64,7 @@ const hero = (html.match(/<img class="hero-logo"[^>]*>/) || [""])[0];
 ok("the hero logo is found", hero.length > 0);
 ok("the hero logo is a 480px WebP", hero.indexOf('src="autocat_logo-480.webp"') !== -1, hero);
 ok("the hero logo offers 320/480/960 candidates", hero.indexOf('srcset="autocat_logo-320.webp 320w, autocat_logo-480.webp 480w, autocat_logo-960.webp 960w"') !== -1, hero);
-ok("the hero logo declares its display width", hero.indexOf('sizes="(max-width:620px) 72vw, 380px"') !== -1, hero);
+ok("the hero logo declares its display width", hero.indexOf('sizes="(max-width:620px) 52vw, (max-width:1050px) 300px, 380px"') !== -1, hero);
 ok("the hero logo carries width and height", hero.indexOf('width="480" height="480"') !== -1, hero);
 ok("the hero logo is the page's highest priority image", hero.indexOf('fetchpriority="high"') !== -1, hero);
 

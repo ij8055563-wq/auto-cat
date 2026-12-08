@@ -27,7 +27,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="shortcut icon" href="favicon-32.png">
-<link rel="preload" as="image" type="image/webp" imagesrcset="autocat_logo-320.webp 320w, autocat_logo-480.webp 480w, autocat_logo-960.webp 960w" imagesizes="(max-width:620px) 72vw, 380px" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" imagesrcset="autocat_logo-320.webp 320w, autocat_logo-480.webp 480w, autocat_logo-960.webp 960w" imagesizes="(max-width:620px) 52vw, (max-width:1050px) 300px, 380px" fetchpriority="high">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -301,7 +301,7 @@
   }
   @keyframes dashmove{to{stroke-dashoffset:-140}}
   .hero-logo{
-    position:relative;width:min(380px,80%);border-radius:50%;
+    position:relative;width:min(380px,80%);height:auto;border-radius:50%;
     filter:drop-shadow(0 24px 60px rgba(153,69,255,.55));
     animation:float 7s ease-in-out infinite;
   }
@@ -2800,7 +2800,7 @@
         <div class="halo"></div>
         <div class="ring"></div>
         <svg class="orbit" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="99"></circle></svg>
-        <img class="hero-logo" src="autocat_logo-480.webp" srcset="autocat_logo-320.webp 320w, autocat_logo-480.webp 480w, autocat_logo-960.webp 960w" sizes="(max-width:620px) 72vw, 380px" width="480" height="480" alt="" decoding="async" fetchpriority="high">
+        <img class="hero-logo" src="autocat_logo-480.webp" srcset="autocat_logo-320.webp 320w, autocat_logo-480.webp 480w, autocat_logo-960.webp 960w" sizes="(max-width:620px) 52vw, (max-width:1050px) 300px, 380px" width="480" height="480" alt="" decoding="async" fetchpriority="high">
       </div>
     </div>
 
@@ -17981,13 +17981,10 @@ window.AutoCatSurvive = (function () {
     var v = L[key];
     if (!v) return;
     var i = idxOf(lang);
-    if (el.__l8en === undefined) {
-      el.__l8en = mode === "label" ? { label: el.textContent.replace(/\s+/g, " ").trim() } : { html: el.innerHTML };
-    }
-    function restore() {
-      if (mode === "label") setLabel(el, el.__l8en.label);
-      else el.innerHTML = el.__l8en.html;
-    }
+    if (el.__l8en === undefined) el.__l8en = { html: el.innerHTML };
+    /* the English copy is restored from the element's own markup, so a caret or
+       an icon that rides beside the label comes back once, not twice */
+    function restore() { el.innerHTML = el.__l8en.html; }
     if (i < 0) { restore(); return; }
     var text = v[i];
     /* a key the loaded pack does not carry keeps its English copy */
