@@ -216,7 +216,8 @@ function head(t) {
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${desc}">
-<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<meta name="twitter:image" content="${ogCard.image}">
+<meta name="twitter:image:alt" content="${ogCard.alt}">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
