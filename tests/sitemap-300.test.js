@@ -81,7 +81,9 @@ const listed = new Set(locs.map(fileFor));
    bot.html (the Telegram-group landing, noindex,follow: it is a door into the
    bot, not a search result), mcp.html (the setup page for the Claude
    Desktop / Cursor / Windsurf server, noindex,follow: it is an install sheet,
-   not an article), and the three pages added with the weekly report: the
+   not an article), action.html (the GitHub Action landing, noindex,follow: a
+   door into the action the way bot.html is a door into the bot), and the
+   three pages added with the weekly report: the
    report itself, its methodology, the holder announcement and, from
    2026-12-09, the /reports/ hub that indexes every issue. None may ever
    be added to the sitemap, which stays at 503 URLs.
@@ -89,7 +91,7 @@ const listed = new Set(locs.map(fileFor));
    live under /dev/ while the AdSense review is open, so it carries
    noindex,follow and stays out of the 503. When the /dev/ hub ships, the page
    goes into the sitemap and comes off this list. */
-const NON_INDEXED = new Set(["ai.html", "embed.html", "bot.html", "mcp.html",
+const NON_INDEXED = new Set(["ai.html", "embed.html", "bot.html", "mcp.html", "action.html",
   "reports/2026-w50.html", "reports/methodology.html", "reports/index.html",
   "holders/index.html",
   "dev/json-formatter.html"]);
@@ -99,10 +101,13 @@ ok("ai.html is deliberately not in the sitemap", locs.some(l => /\/ai\.html$/.te
 ok("embed.html is deliberately not in the sitemap", locs.some(l => /\/embed\.html$/.test(l)) === false);
 ok("bot.html is deliberately not in the sitemap", locs.some(l => /\/bot\.html$/.test(l)) === false);
 ok("mcp.html is deliberately not in the sitemap", locs.some(l => /\/mcp\.html$/.test(l)) === false);
+ok("action.html is deliberately not in the sitemap", locs.some(l => /\/action\.html$/.test(l)) === false);
 ok("the bot page declares noindex,follow",
   /<meta name="robots" content="noindex,follow">/.test(fs.readFileSync(path.join(ROOT, "bot.html"), "utf8")));
 ok("the MCP page declares noindex,follow",
   /<meta name="robots" content="noindex,follow">/.test(fs.readFileSync(path.join(ROOT, "mcp.html"), "utf8")));
+ok("the action landing declares noindex,follow",
+  /<meta name="robots" content="noindex,follow">/.test(fs.readFileSync(path.join(ROOT, "action.html"), "utf8")));
 ok("the reports hub declares noindex,follow",
   /<meta name="robots" content="noindex,follow">/.test(fs.readFileSync(path.join(ROOT, "reports", "index.html"), "utf8")));
 ok("the widget page declares noindex",

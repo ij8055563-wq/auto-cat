@@ -64,8 +64,10 @@ jobs:
 
 The source is in [`action/`](action) with its own MIT LICENSE and its own tests; the tag is
 [`action-v1`](https://github.com/ij8055563-wq/auto-cat/releases/tag/action-v1) and `@main` always runs
-the latest commit. Inputs, outputs, the stablecoin allowlist and the diff fallbacks are in
-[`action/README.md`](action/README.md).
+the latest commit. The landing page — the ten-line workflow to copy, a real BONK summary, the
+`fail-on-mint-authority` gate and the stablecoin allowlist, each shown as it actually output — is
+[/action.html](https://autocatsol.com/action.html). Inputs, outputs, the stablecoin allowlist and the
+diff fallbacks are in [`action/README.md`](action/README.md).
 
 ## The 176 tools, by category
 
@@ -190,6 +192,7 @@ cli/                autocat-scan v1.0.0 — bin, lib, tests, its own MIT LICENSE
 mcp.html            the autocat-mcp install sheet (Claude Desktop · Cursor · Windsurf)
 mcp/                autocat-mcp v1.0.0 — stdio server, three tools, its own MIT LICENSE
 action/             autocat-scan-action v1.0.0 — the GitHub Action (node24), its own MIT LICENSE
+action.html         the GitHub Action landing (ten-line workflow, a real job summary, the gate)
 bookmarklet.html    the free 1-click check bookmarklet (one line of JS, no extension)
 bookmarklet.css     the styles that page adds
 whitepaper.html     the project whitepaper
@@ -221,11 +224,11 @@ The tools call public APIs from your browser, so they need an internet connectio
 The maths lives in marked blocks inside `index.html` and `assets/js/*.js`; the test suite cuts those blocks out and feeds them the shapes the real APIs return.
 
 ```bash
-node --test tests/*.test.js     # all 45 files; ~10 s, no network, no dependencies
+node --test tests/*.test.js     # all 47 files; ~10 s, no network, no dependencies
 node tests/arena-chart.test.js   # one file on its own
 ```
 
-**45 test files.** They cover the tool maths (`live11`–`live20`, `whale-cluster`), the paper-trading mini chart (`arena-chart`), and every page family: `/scan/`, `/glossary/`, `/errors/`, `/compare/`, `/guides/` and the 38 translated guides, the trust pages, `/bot.html`, `/mcp.html`, the sitemap's 503 URLs, the i18n split, the WebP assets, the OG cards and the FAQ helper.
+**47 test files.** They cover the tool maths (`live11`–`live20`, `whale-cluster`), the paper-trading mini chart (`arena-chart`), and every page family: `/scan/`, `/glossary/`, `/errors/`, `/compare/`, `/guides/` and the 38 translated guides, the trust pages, `/bot.html`, `/mcp.html`, the sitemap's 503 URLs and the one page kept out of them on purpose (`action.html`), the i18n split, the WebP assets, the OG cards and the FAQ helper.
 
 No dependencies — plain `node`.
 

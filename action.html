@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Action: a Solana Rug Check on Every Pull Request</title>
+<meta name="description" content="autocat-scan-action scans every Solana mint a pull request adds and writes price, liquidity, authorities and the RugCheck score into the job summary. Ten lines of YAML, no key, no wallet, zero dependencies.">
+<meta name="keywords" content="solana github action, solana token check ci, rug check github action, solana token scanner pull request, dexscreener action, rugcheck action, solana ci token safety, autocat-scan-action">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-09-action1">
+<link rel="canonical" href="https://autocatsol.com/action.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="GitHub Action: a Solana Rug Check on Every Pull Request">
+<meta property="og:description" content="Every mint a PR adds is scanned with DexScreener and RugCheck and reported in the job summary: price, liquidity, authorities, LP lock and the risk score. Ten lines of YAML, no key, no wallet.">
+<meta property="og:url" content="https://autocatsol.com/action.html">
+<meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat — a free Solana token check GitHub Action">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="GitHub Action: a Solana Rug Check on Every Pull Request">
+<meta name="twitter:description" content="autocat-scan-action: every Solana mint a PR adds, scanned and reported in the job summary. Ten lines of YAML, zero dependencies, no wallet, MIT.">
+<meta name="twitter:image" content="https://autocatsol.com/og/autocat-og.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="legal.css">
+<style>
+/* /action.html — one static page, no third-party asset, no ad, no tracker.
+   The reader's job is to paste ten lines of YAML into a repo and read one
+   table in a job summary, so the page is mostly code it can copy. */
+.wrap{max-width:980px}
+.hero{padding:34px 0 6px}
+.hero h1{max-width:820px}
+.hero .lg-lede{max-width:760px}
+h2[id]{scroll-margin-top:96px}
+@media (max-width:720px){h2[id]{scroll-margin-top:124px}}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0 10px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:999px;font-weight:800;font-size:16px;line-height:1.2;border:1px solid rgba(20,241,149,.55);background:linear-gradient(135deg,rgba(20,241,149,.24),rgba(153,69,255,.24));color:#F3F0FF}
+.btn:hover{text-decoration:none;border-color:rgba(20,241,149,.9);background:linear-gradient(135deg,rgba(20,241,149,.34),rgba(153,69,255,.32))}
+.btn.ghost{background:rgba(255,255,255,.04);border-color:var(--line-soft);font-size:14px;padding:13px 20px;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);border-color:rgba(255,255,255,.24)}
+.cta-note{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 8px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:26px 0 6px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:13px 14px}
+.chip b{display:block;font-size:14px;color:var(--text);margin-bottom:2px}
+.chip span{font-size:12.5px;color:var(--muted-2);line-height:1.45;display:block}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.chips{grid-template-columns:1fr}}
+/* copyable command blocks — the CLI page's pattern, one copy per block */
+.cmd{margin:14px 0 18px}
+.cmd-k{display:block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);margin:0 0 6px}
+.cmd-row{display:flex;gap:10px;align-items:flex-start}
+.cmd-row pre{flex:1 1 auto;min-width:0;margin:0;padding:13px 15px;border-radius:12px;border:1px solid var(--line-soft);background:#0B0916;
+  overflow:auto;font-family:var(--mono);font-size:12px;line-height:1.65;color:#DCD4F5;white-space:pre}
+.cmd-row pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.copy{flex:0 0 auto;font-family:var(--mono);font-size:11px;font-weight:800;padding:9px 12px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(153,69,255,.5);background:rgba(153,69,255,.16);color:#E8E6F0}
+.copy:hover,.copy:focus-visible{border-color:var(--green);color:#fff}
+/* a job-summary capture */
+.term{margin:16px 0 6px;padding:16px;border-radius:14px;border:1px solid var(--line-soft);background:#0B0916;overflow:auto}
+.term pre{margin:0;font-family:var(--mono);font-size:11.5px;line-height:1.7;color:#CFC9E6;white-space:pre;min-width:540px}
+.term .dim{color:#7C749B}
+.term .ok{color:#8DF7C0}
+.term .bad{color:#FF9C9C}
+.term .warnline{color:#F3D8BC}
+.cap{font-size:12px;color:var(--muted-2);font-family:var(--mono);margin:6px 0 0;line-height:1.6}
+@media (max-width:560px){.term{padding:12px}.term pre{font-size:10.5px;min-width:500px}.cmd-row{flex-wrap:wrap}.copy{width:100%;text-align:center}}
+/* two-up boxes */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:880px){.two{grid-template-columns:1fr !important}}
+.box{border:1px solid var(--line-soft);background:var(--panel);border-radius:var(--radius);padding:16px 18px}
+.box h3{margin:0 0 8px;font-size:15px}
+.box ul{margin:0;padding-left:18px;font-size:13.5px}
+.box li{margin:5px 0}
+/* steps */
+.steps{counter-reset:step;list-style:none;padding:0;margin:16px 0}
+.steps li{counter-increment:step;position:relative;padding:14px 16px 14px 62px;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;margin:0 0 10px;color:var(--muted)}
+.steps li::before{content:counter(step);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:15px;color:#06040F;background:linear-gradient(135deg,#14F195,#9945FF)}
+.steps li b{display:block;color:var(--text);font-size:14.5px;margin-bottom:2px}
+.steps code{white-space:nowrap}
+/* the site's other doors */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+@media (max-width:720px){.tools{grid-template-columns:1fr}}
+.tool{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px;color:var(--muted)}
+.tool:hover{text-decoration:none;border-color:rgba(20,241,149,.45);background:rgba(20,241,149,.05)}
+.tool b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
+.tool span{font-size:12.5px;color:var(--muted-2)}
+.disclaimer-box{border:1px solid var(--line-soft);background:rgba(255,255,255,.025);border-radius:14px;padding:14px 16px;color:var(--muted-2);font-size:12.5px;line-height:1.6}
+.powered{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;color:var(--muted-2);border-top:1px dashed var(--line-soft);padding-top:14px;margin-top:26px}
+</style>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/cli.html">CLI</a>
+      <a href="/embed.html">Embed</a>
+      <a href="/mcp.html">MCP</a>
+      <a href="/action.html" aria-current="page">GitHub Action</a>
+      <a href="/bot.html">Telegram bot</a>
+      <a href="/reports/2026-w50.html">Week 50 report</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section class="hero">
+      <p class="lg-eyebrow">Free · MIT · zero dependencies · no wallet · read-only</p>
+      <h1>Catch the rug in the pull request that adds it</h1>
+      <p class="lg-lede"><b>autocat-scan-action</b> is the same Solana read wired into CI. Every mint address a pull request or push brings in — in the diff, the PR title or body, a commit message — is scanned with DexScreener, RugCheck and the mint account itself, and the answer lands in the job summary as one table: price, liquidity, mint and freeze authority, LP locked, top holder and RugCheck's 0–100 score. Ten lines of YAML, nothing to install, no API key, no wallet.</p>
+
+      <div class="cta">
+        <a class="btn" href="#workflow">Copy the ten-line workflow ↓</a>
+        <a class="btn ghost" href="https://github.com/ij8055563-wq/auto-cat/releases/tag/action-v1">Release action-v1 →</a>
+      </div>
+      <p class="cta-note">Node 24 on the runner · one <code>uses:</code> line · read-only — it cannot sign, send or move anything</p>
+
+      <div class="chips">
+        <div class="chip"><b>$0 forever</b><span>No key, no token, no paid tier.</span></div>
+        <div class="chip"><b>No wallet</b><span>Never asks for a seed phrase or a signature.</span></div>
+        <div class="chip"><b>Zero dependencies</b><span>Node's own <code>fetch</code>, about 1 KB per scan.</span></div>
+        <div class="chip"><b>One table</b><span>The summary a reviewer reads in five seconds.</span></div>
+      </div>
+    </section>
+
+    <p class="toc">
+      <a href="#workflow">The workflow</a>
+      <a href="#run">A real run</a>
+      <a href="#gate">The gate</a>
+      <a href="#inputs">Inputs</a>
+      <a href="#outputs">Outputs</a>
+      <a href="#found">How the mint is found</a>
+      <a href="#verify">Check it works</a>
+      <a href="#limits">What it is not</a>
+      <a href="#doors">Other doors</a>
+    </p>
+
+    <h2 id="workflow">The whole workflow — ten lines</h2>
+    <p>Drop this in <code>.github/workflows/solana-check.yml</code>, open a PR that adds a token address, and the report appears under <b>Summary</b> on the run page. Every finding is also written as a <code>::warning::</code> annotation, so it shows up next to the changed files.</p>
+
+    <div class="cmd">
+      <span class="cmd-k">.github/workflows/solana-check.yml — ten lines</span>
+      <div class="cmd-row">
+        <pre><code>name: Solana token check
+on: pull_request
+permissions: { contents: read, pull-requests: read }
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ij8055563-wq/auto-cat/action@action-v1
+        with: { fail-on-mint-authority: "true" }</code></pre>
+        <button type="button" class="copy" data-copy aria-label="Copy the ten-line workflow">Copy</button>
+      </div>
+    </div>
+
+    <p><code>@action-v1</code> is a fixed tag, so a job keeps the code it was written against; <code>@main</code> always runs the latest commit of the action. <code>actions/checkout</code> is there so the action can read the diff — a <code>pull_request</code> from a fork needs <code>pull-requests: read</code> for the exact diff through the GitHub API, and without either it falls back to <code>git diff</code> in the workspace. Every input has a default, so the <code>with:</code> line is optional: leave it out and no token can fail the job.</p>
+
+    <div class="note">
+      <p><b>Why this belongs in CI at all.</b> A mint address in a config file or an airdrop list is a promise about money. A reviewer who cannot read a RugCheck report in thirty seconds will approve the PR anyway; the action puts the same report in the review, so the question “can this still mint?” gets answered before the merge instead of after the drain.</p>
+    </div>
+
+    <h2 id="run">What a run prints — a real BONK scan</h2>
+    <p>One token, scanned by autocat-scan-action 1.0.0 against the live APIs. This is the markdown that was written to the job summary, not a mock-up:</p>
+
+    <div class="term" role="figure" aria-label="Real job-summary output for BONK">
+<pre>## 🐙 Solana token scan — 1 token in 1.5s
+
+| Token | Price | Liquidity | Mint authority | Freeze authority | RugCheck risk |
+| --- | --- | --- | --- | --- | --- |
+| **Bonk**<br>`DezXAZ…pPB263` | $0.00000189<br><sub>-3.14% 24h</sub> | $656.9K | revoked ✓ | revoked ✓ | **7**/100 · LOW |
+
+✅ No active mint authority, no active freeze authority and no high-risk flag on the scanned tokens.
+
+&lt;details&gt;
+&lt;summary&gt;Per-token detail&lt;/summary&gt;
+
+#### Bonk — `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`
+
+- Market: $0.00000189 (-3.14% 24h) · market cap $166.6M · 24h volume $503.3K · liquidity $656.9K in 30 pairs (meteora, orca, raydium)
+- Safety: mint authority <span class="ok">**revoked**</span> · freeze authority <span class="ok">**revoked**</span> · LP locked 23.1% · top holder 10.40% · SPL Token · read from the mint account
+- Holders: 2,129,455
+- RugCheck flags: <span class="warnline">⚠ Mutable metadata</span>
+- Links: RugCheck · DexScreener · AutoCat report
+
+&lt;/details&gt;
+
+[output] scanned=1
+[output] mints=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
+[output] active-mint-authority=
+[output] high-risk=</pre>
+    </div>
+    <p class="cap">Captured 9 December 2026 at 06:24 KST · <code>node action/index.js DezXAZ…pPB263</code> against autocat-scan-action 1.0.0 · 1.5 s, four output lines. Prices move; the shape of the report does not.</p>
+
+    <p>Six columns, each answering a question a reviewer cannot answer from the diff:</p>
+    <table>
+      <thead><tr><th>Column</th><th>Where it is read</th><th>What it decides</th></tr></thead>
+      <tbody>
+        <tr><td><b>Mint authority</b></td><td>the mint account, on a public Solana RPC</td><td><b>ACTIVE</b> means the owner can print unlimited supply at any moment. This is the one line worth failing a build over.</td></tr>
+        <tr><td><b>Freeze authority</b></td><td>the mint account, same read</td><td>still active → the owner can freeze holder accounts, so nobody can sell.</td></tr>
+        <tr><td><b>Price, 24h change</b></td><td>DexScreener, deepest pool</td><td>whether the token has a market at all — a mint with no pair is not a token you can exit.</td></tr>
+        <tr><td><b>Liquidity</b></td><td>DexScreener, summed over every Solana pair</td><td>how much can actually leave before the pool moves; the pair names are printed under it.</td></tr>
+        <tr><td><b>RugCheck risk</b></td><td>RugCheck report</td><td>0–100 with its open flags below — concentration, LP lock, metadata, insider networks.</td></tr>
+        <tr><td><b>Top holder, LP lock, holders</b></td><td>RugCheck, pool-weighted</td><td>the detail block: who holds it, and whether the liquidity can be pulled tonight.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="gate">The gate: <code>fail-on-mint-authority</code>, and the stablecoin allowlist</h2>
+    <p>Three values, and the difference matters more than it looks:</p>
+    <table>
+      <thead><tr><th>Value</th><th>What it does</th><th>When to use it</th></tr></thead>
+      <tbody>
+        <tr><td><code>'false'</code> <span style="color:var(--muted-2)">(default)</span></td><td>Reports everything, never fails the job.</td><td>A repository that mentions tokens in passing — docs, a demo, a chart config.</td></tr>
+        <tr><td><code>'true'</code></td><td>Fails the job when a scanned mint still has an active mint authority.</td><td>Token lists, memecoin payoff configs, airdrop lists — anywhere a mint authority is never acceptable.</td></tr>
+        <tr><td><code>'strict'</code></td><td>Also fails when the authority could not be read at all.</td><td>When a missing answer is as bad as a bad answer.</td></tr>
+        <tr><td><code>allowlist</code></td><td>Mints that are scanned and reported but never fail the run.</td><td>USDC, USDT, wrapped SOL — tokens whose mint authority is the point.</td></tr>
+      </tbody>
+    </table>
+
+    <p><b>Stablecoins keep their mint authority on purpose.</b> USDC on Solana has an active mint and freeze authority — that is how Circle mints and redeems — and RugCheck still scores it <b>1/100 LOW</b>. So the gate fails on it by design. Here is the same USDC mint under <code>fail-on-mint-authority: "true"</code>, captured from a local run:</p>
+
+    <div class="term" role="figure" aria-label="A real USDC run that fails the gate">
+<pre>::warning title=Active mint authority::USDC (EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v) still has an active mint authority — more supply can be minted at will.
+## 🐙 Solana token scan — 1 token in 0.8s
+
+| Token | Price | Liquidity | Mint authority | Freeze authority | RugCheck risk |
+| --- | --- | --- | --- | --- | --- |
+| **USDC**<br>`EPjFWd…yTDt1v` | $1.00067<br><sub>+0.03% 24h</sub> | $4M | <span class="bad">**ACTIVE** ⚠</span> | <span class="bad">**ACTIVE** ⚠</span> | **1**/100 · LOW |
+
+<span class="bad">🔴 **Active mint authority** — **USDC** (`EPjFWd…yTDt1v`) can still mint more supply at any time.</span>
+<span class="warnline">🟠 **Active freeze authority** — **USDC** (`EPjFWd…yTDt1v`) can freeze holder accounts.</span>
+
+[output] active-mint-authority=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
+::error::Solana token check failed: USDC (EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v) — an active mint authority (fail-on-mint-authority: true).
+fail-on-mint-authority: true → failing the job          <span class="dim">exit code 1</span></pre>
+    </div>
+    <p class="cap">Captured 9 December 2026 at 06:24 KST · <code>INPUT_FAIL_ON_MINT_AUTHORITY=true node action/index.js EPjFWdd…yTDt1v</code> · exit code 1. Note the score: <b>1/100 LOW</b> and a red check at the same time — the gate reads the authority, not the score.</p>
+
+    <p>The fix is the allowlist, not a weaker gate. Add the stablecoins once and they are scanned and reported like everything else, but never fail the run:</p>
+
+    <div class="cmd">
+      <span class="cmd-k">the gate on, stablecoins allow-listed</span>
+      <div class="cmd-row">
+        <pre><code>with:
+  fail-on-mint-authority: "true"
+  allowlist: EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v, Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB</code></pre>
+        <button type="button" class="copy" data-copy aria-label="Copy the allowlist block">Copy</button>
+      </div>
+    </div>
+    <p>The same USDC mint with that line added: the table is unchanged, the summary says <code>_Allow-listed, never fails the run: EPjFWd…yTDt1v._</code>, and the step exits <b>0</b>.</p>
+
+    <h2 id="inputs">Inputs</h2>
+    <table>
+      <thead><tr><th>Input</th><th>Default</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>tokens</code></td><td><code>''</code></td><td>Mint addresses to scan, separated by commas, spaces or newlines. Empty means “scan what the change touched”. Tickers such as <code>BONK</code> are rejected — pass the mint.</td></tr>
+        <tr><td><code>fail-on-mint-authority</code></td><td><code>'false'</code></td><td><code>false</code> never fails · <code>true</code> fails on an active mint authority · <code>strict</code> also fails when it could not be read.</td></tr>
+        <tr><td><code>allowlist</code></td><td><code>''</code></td><td>Known and expected mints (USDC, USDT, wrapped SOL). Scanned and reported, never failing.</td></tr>
+        <tr><td><code>max-tokens</code></td><td><code>'5'</code></td><td>How many distinct mints to scan per run (1–25). The rest are counted as skipped, so a giant lockfile diff cannot hammer the free APIs.</td></tr>
+        <tr><td><code>diff</code></td><td><code>''</code></td><td>An extra diff to scan: a path to a <code>.diff</code>/<code>.patch</code> file, or the diff text itself. Only added lines are read.</td></tr>
+        <tr><td><code>scan-changes</code></td><td><code>'true'</code></td><td>Read the diff, the PR title and body, and the commit messages of the run that triggered the workflow. Set <code>"false"</code> for a fixed-list cron job.</td></tr>
+      </tbody>
+    </table>
+    <p class="cap">Base58 strings of 32–44 characters are the only thing considered; known Solana program addresses (system program, SPL Token, Token-2022, ATA, Metaplex, the loaders, sysvars) are filtered out before any API call.</p>
+
+    <h2 id="outputs">Outputs</h2>
+    <p>Four outputs, so the gate can live in your own step instead of this action's:</p>
+    <table>
+      <thead><tr><th>Output</th><th>Example</th><th>What it carries</th></tr></thead>
+      <tbody>
+        <tr><td><code>scanned</code></td><td><code>1</code></td><td>Addresses scanned, including the ones that turned out not to be a listed token.</td></tr>
+        <tr><td><code>mints</code></td><td><code>DezXAZ…pPB263</code></td><td>The mints that were scanned.</td></tr>
+        <tr><td><code>active-mint-authority</code></td><td><code>EPjFWd…yTDt1v</code></td><td>Mints whose mint authority is still active.</td></tr>
+        <tr><td><code>high-risk</code></td><td><code>…</code></td><td>Mints graded high risk — RugCheck score ≥ 70, or flagged rugged.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="cmd">
+      <span class="cmd-k">read an output in a later step</span>
+      <div class="cmd-row">
+        <pre><code>- id: scan
+  uses: ij8055563-wq/auto-cat/action@action-v1
+- if: steps.scan.outputs.active-mint-authority != ''
+  run: echo "::error::a token in this change still has a mint authority"</code></pre>
+        <button type="button" class="copy" data-copy aria-label="Copy the output example">Copy</button>
+      </div>
+    </div>
+
+    <p>A mint that is not a listed Solana token is reported as <i>not a listed token</i> instead of being silently dropped — a typo in a config file does not slip through, because the mint account itself says whether the address exists and whether it is an SPL mint.</p>
+
+    <h2 id="found">How the mint is found</h2>
+    <p>Three routes, tried in order, plus the two inputs that skip them:</p>
+    <ol>
+      <li><b>The GitHub API.</b> <code>GITHUB_TOKEN</code> → <code>GET /repos/{repo}/pulls/{n}</code> (or <code>/commits/{sha}</code>) with the <code>v3.diff</code> media type. The exact PR diff, on a shallow checkout and on fork PRs.</li>
+      <li><b><code>git diff</code>.</b> The merge base for a <code>pull_request</code> event, <code>before..after</code> for a push, then <code>HEAD^..HEAD</code> and <code>git show HEAD</code>.</li>
+      <li><b>The text that is already there.</b> The PR title and body and the commit messages of the run, even when no diff could be read — so a token pasted into a PR description is still scanned.</li>
+    </ol>
+    <p>Only added (<code>+</code>) lines are read, so a plain <code>git diff</code> from anywhere works. To scan a fixed list instead — a cron audit of the mints a product hard-codes — pass <code>tokens</code> and set <code>scan-changes: "false"</code>:</p>
+
+    <div class="cmd">
+      <span class="cmd-k">a weekly audit of two hard-coded mints</span>
+      <div class="cmd-row">
+        <pre><code>on: { schedule: [{ cron: "0 0 * * 1" }] }
+steps:
+  - uses: ij8055563-wq/auto-cat/action@action-v1
+    with:
+      tokens: DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263, EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
+      scan-changes: "false"</code></pre>
+        <button type="button" class="copy" data-copy aria-label="Copy the cron example">Copy</button>
+      </div>
+    </div>
+
+    <h2 id="verify">Check it works</h2>
+    <ol class="steps">
+      <li><b>Add the workflow.</b> Paste the ten lines above into <code>.github/workflows/solana-check.yml</code> and push. Nothing to install, no secret to create.</li>
+      <li><b>Open a PR that adds a mint.</b> Put the BONK address <code>DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263</code> on an added line. The run should end green with one row: mint authority <b>revoked</b>, freeze <b>revoked</b>, risk <b>7/100 LOW</b>.</li>
+      <li><b>Make it fail on purpose.</b> Add USDC's mint <code>EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v</code> with <code>fail-on-mint-authority: "true"</code> and no allowlist. A red check is the correct answer — then add the allowlist line and watch it go green.</li>
+    </ol>
+    <p>No PR at hand? The same report runs from any shell — the report goes to <code>$GITHUB_STEP_SUMMARY</code> when set and to stdout otherwise:</p>
+
+    <div class="cmd">
+      <span class="cmd-k">the action's own suite — 11 tests, 100 assertions, one live scan</span>
+      <div class="cmd-row">
+        <pre><code>git clone --depth 1 https://github.com/ij8055563-wq/auto-cat.git
+node auto-cat/action/index.js DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
+node auto-cat/action/test.js</code></pre>
+        <button type="button" class="copy" data-copy aria-label="Copy the local run commands">Copy</button>
+      </div>
+    </div>
+    <p class="cap">A scan is typically 0.4–2 s per token against the live APIs. With no arguments the action reads the <code>INPUT_*</code> variables exactly as the runner sets them; <code>INPUT_DIFF=changes.diff node index.js</code> checks a diff file.</p>
+
+    <h2 id="limits">What it is not</h2>
+    <div class="two">
+      <div class="box">
+        <h3>It cannot touch a wallet</h3>
+        <ul>
+          <li>No key, no seed phrase, no signature, no transaction.</li>
+          <li>It reads public data and public RPC; the only write is the job summary in your own run.</li>
+          <li>No account, no telemetry, nothing sent anywhere but the mint address.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>It cannot promise a token is safe</h3>
+        <ul>
+          <li>A green check means an authority is revoked and no flag fired — not that the token is honest.</li>
+          <li>The score is RugCheck's heuristic, not an audit; it cannot see off-chain promises or a future unlock.</li>
+          <li>Token addresses in a diff are not a due diligence; read them, then read the report.</li>
+        </ul>
+      </div>
+    </div>
+    <p>Feeds, for the record: DexScreener <code>latest/dex/tokens/{mint}</code>, RugCheck <code>v1/tokens/{mint}/report</code> and <code>getAccountInfo</code> on a public Solana RPC for the mint account. Authorities come from the chain itself, with RugCheck as the fallback when the public RPC rate-limits (override with <code>SOLANA_RPC_URL</code>). Three mints at a time, each with a timeout and one retry.</p>
+
+    <h2 id="doors">The same read in your browser, terminal, AI client and group</h2>
+    <p>The action is one door into the same free data, the one that runs where the code is reviewed. The others need no CI:</p>
+    <div class="tools">
+      <a class="tool" href="/ai.html"><b>🧰 AI terminal — 176 free tools</b><span>Scan, bundle X-ray, whale flow, exit depth, paper trading. No wallet, no sign-up.</span></a>
+      <a class="tool" href="/cli.html"><b>💻 autocat-scan CLI</b><span>The same report in your own terminal: <code>autocat-scan $MINT</code>, <code>--json</code>, exit codes. MIT, zero dependencies.</span></a>
+      <a class="tool" href="/mcp.html"><b>🧩 MCP server for Claude Desktop &amp; Cursor</b><span>One JSON block puts the scan inside the AI client you already use. Read-only, three tools.</span></a>
+      <a class="tool" href="/bot.html"><b>🤖 Telegram bot — 26 commands</b><span>A 3-second rug check in any group chat. Add @autocat_sol_ai_bot in 20 seconds.</span></a>
+      <a class="tool" href="/scan/"><b>🔍 289 token scan pages</b><span>Pre-built reports for the most-traded Solana tokens, each with its own risk card.</span></a>
+      <a class="tool" href="/errors/"><b>🩺 50 decoded Solana errors</b><span>The failure you just hit in CI, in plain language, with the fix.</span></a>
+    </div>
+
+    <div class="cta" style="margin-top:26px">
+      <a class="btn" href="#workflow">Copy the ten-line workflow ↑</a>
+      <a class="btn ghost" href="https://github.com/ij8055563-wq/auto-cat/tree/main/action">Read the source →</a>
+    </div>
+
+    <p class="powered"><span>🐱 Powered by <a href="/">autocatsol.com</a> — free public data, no wallet, no paywall.</span><span>·</span><span><a href="https://x.com/autocat_ai">@autocat_ai</a></span><span>·</span><span><a href="https://t.me/autocat_sol">t.me/autocat_sol</a></span></p>
+
+    <p class="disclaimer-box" style="margin-top:18px"><b>Not financial advice.</b> The action reads public on-chain data and prints it. It is not an audit, not a guarantee that any token is safe, and no scan can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/badge/">Free badge</a>
+      <a href="/bookmarklet.html">1-click check</a>
+      <a href="/cli.html">CLI</a>
+      <a href="/embed.html">Embed</a>
+      <a href="/mcp.html">MCP server</a>
+      <a href="/action.html">GitHub Action</a>
+      <a href="/bot.html">Telegram bot</a>
+      <a href="/dev/json-formatter.html">JSON Formatter</a>
+      <a href="/reports/2026-w50.html">Week 50 report</a>
+      <a href="/holders/">Holders</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/* One control on this page: copy the block beside it. No library, no network,
+   nothing stored — the same pattern as /cli.html. */
+(function () {
+  "use strict";
+  var buttons = document.querySelectorAll("[data-copy]");
+  if (!buttons.length) return;
+
+  function fallback(text) {
+    try {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      document.body.appendChild(area);
+      area.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(area);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  Array.prototype.forEach.call(buttons, function (btn) {
+    btn.addEventListener("click", function () {
+      var row = btn.parentNode;
+      var code = row && row.querySelector("code");
+      if (!code) return;
+      var text = code.textContent;
+      var label = btn.textContent;
+      function say(ok) {
+        btn.textContent = ok ? "Copied" : "Select it";
+        setTimeout(function () { btn.textContent = label; }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { say(true); }, function () { say(fallback(text)); });
+      } else { say(fallback(text)); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
