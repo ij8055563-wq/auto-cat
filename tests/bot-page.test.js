@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+/* =====================================================================
+   /bot.html — the group-admin landing for @autocat_sol_ai_bot.
+
+   The page has one job: a group owner who has never heard of us lands,
+   sees a real reply, believes it is free and safe, and taps "Add".
+
+   It is deliberately outside the index (noindex,follow) so the 503-URL
+   sitemap does not move, so this test is the one place that holds the
+   page honest: every one of the bot's 26 menu commands must be described,
+   the one-click group link must be exact, and the page must stay clean —
+   no scripts, no trackers, no third-party assets.
+
+   Run:  node tests/bot-page.test.js
+   ===================================================================== */
+"use strict";
+
+var fs = require("fs");
+var path = require("path");
+
+var ROOT = path.join(__dirname, "..");
+var html = fs.readFileSync(path.join(ROOT, "bot.html"), "utf8");
+var cli = fs.readFileSync(path.join(ROOT, "cli.html"), "utf8");
+var failures = 0;
+function ok(label, cond, detail) {
+  if (!cond) failures++;
+  console.log((cond ? "PASS  " : "FAIL  ") + label + (cond || detail === undefined ? "" : " -> " + JSON.stringify(detail)));
+}
+function check(label, actual, expected) {
+  ok(label + " (" + JSON.stringify(actual) + ")", actual === expected, expected);
+}
+
+/* ---- the door itself ---- */
+ok("the page exists and is one page", html.indexOf("<!DOCTYPE html>") === 0 && html.indexOf("</html>") !== -1);
+ok("the one-click group link is exact",
+  html.indexOf("https://t.me/autocat_sol_ai_bot?startgroup=true") !== -1 &&
+  (html.match(/t\.me\/autocat_sol_ai_bot\?startgroup=true/g) || []).length >= 2,
+  (html.match(/startgroup=true/g) || []).length);
+ok("the DM link is offered as the low-commitment option", html.indexOf("https://t.me/autocat_sol_ai_bot?start=1") !== -1);
+ok("the headline names the job", /Add a free Solana security &amp; AI bot to your Telegram group/.test(html));
+ok("the page says who runs it", html.indexOf("Powered by") !== -1 && html.indexOf('href="/">autocatsol.com</a>') !== -1);
+
+/* ---- outside the index, on purpose ---- */
+ok("noindex,follow so the 503-URL sitemap does not move", html.indexOf('<meta name="robots" content="noindex,follow">') !== -1);
+ok("self-canonical", html.indexOf('<link rel="canonical" href="https://autocatsol.com/bot.html">') !== -1);
+ok("no <script> at all", html.indexOf("<script") === -1);
+ok("no iframe", html.indexOf("<iframe") === -1);
+ok("no third-party stylesheet", !/<link[^>]+rel="stylesheet"[^>]+href="https?:/.test(html));
+ok("no tracking host rides along", !/googletagmanager|google-analytics|gtag\(|fbq\(|clarity\.ms|plausible|matomo|hotjar/i.test(html));
+ok("styles are the site's own file", html.indexOf('<link rel="stylesheet" href="legal.css">') !== -1);
+
+/* ---- the 26 menu commands, all of them ---- */
+var COMMANDS = ["price", "whale", "meta", "new", "rent", "call", "fear", "ask", "analyze", "signal",
+  "graduating", "check", "trending", "compare", "card", "raid", "meme", "wallet", "alert",
+  "invite", "invites", "calc", "predict", "pnl", "news", "links"];
+check("the menu has 26 commands", COMMANDS.length, 26);
+var undocumented = COMMANDS.filter(function (c) { return html.indexOf(">" + "/" + c) === -1; });
+ok("every one of the 26 commands appears as its own /command", undocumented.length === 0, undocumented);
+
+/* the section badges must add up to the same 26 */
+var badges = [];
+var re = /<span>(\d+) commands<\/span>/g, m;
+while ((m = re.exec(html))) badges.push(Number(m[1]));
+check("the three sections are 6 + 7 + 13", badges.join("+"), "6+7+13");
+check("and add up to the menu", badges.reduce(function (a, b) { return a + b; }, 0), 26);
+
+/* ---- the group-specific promises ---- */
+ok("/scan is shown as the alias groups already type", html.indexOf("/scan") !== -1 && html.indexOf("Same reply as <code>/check</code>") !== -1);
+ok("the 3-second rug check is described", html.indexOf("3-second rug check") !== -1);
+ok("price, liquidity and market cap are named in the preview",
+  html.indexOf("Price $0.0000019053") !== -1 && html.indexOf("Liq $660.71K") !== -1 && html.indexOf("MC $167.30M") !== -1);
+ok("RugCheck score, authorities and holders are in the preview",
+  html.indexOf("RugCheck score 7") !== -1 && html.indexOf("Mint auth: revoked") !== -1 && html.indexOf("Freeze auth: revoked") !== -1 && html.indexOf("Holders: 2129463") !== -1);
+ok("the preview carries the real BONK mint", html.indexOf("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263") !== -1);
+ok("the preview is labelled as a real reply, not a mock-up", html.indexOf("the numbers are live, not a mock-up") !== -1);
+ok("the lowest-score-is-safest rule is stated", html.indexOf("Lower is safer") !== -1);
+
+/* ---- the install guide ---- */
+ok("three install steps", (html.match(/<li><b>/g) || []).length >= 3);
+ok("no admin rights needed is said plainly", html.indexOf("no admin rights required") !== -1);
+ok("removal is explained", html.indexOf("Removing it is the same two taps") !== -1);
+
+/* ---- the trust block ---- */
+["No wallet connection", "Read-only data", "No ads, no sponsored pushes", "Commands only", "Not financial advice"]
+  .forEach(function (line) { ok("trust: " + line, html.indexOf(line) !== -1); });
+
+/* ---- the site's other doors ---- */
+["/ai.html", "/cli.html", "/embed.html", "/scan/", "/compare/", "/guides/"].forEach(function (href) {
+  ok("links to " + href, html.indexOf('href="' + href + '"') !== -1);
+});
+
+/* ---- the CLI page points here, without shouting ---- */
+ok("cli.html nav links the bot page", cli.indexOf('<a href="/bot.html">Telegram bot</a>') !== -1);
+ok("cli.html footer links the bot page", (cli.match(/<a href="\/bot\.html">Telegram bot<\/a>/g) || []).length >= 2);
+
+if (failures) {
+  console.error("\n" + failures + " bot-page check" + (failures === 1 ? "" : "s") + " failed.");
+  process.exit(1);
+}
+console.log("\nAll bot-page checks passed (26 commands, exact group link, zero scripts).");

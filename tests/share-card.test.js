@@ -38,6 +38,8 @@ var core = new Function("window", block[0] + "\nreturn window.AutoCatShareCore;"
 ok("the arena has a one-click card button", html.indexOf('id="arCard"') !== -1 && html.indexOf('data-png="arena"') !== -1);
 ok("the card button also opens X", html.indexOf('data-png="arena" data-share-x="1"') !== -1);
 ok("the scan result offers the same one-click card", (html.match(/data-png="scan" data-share-x="1"/g) || []).length === 1);
+ok("the scan card button is labelled Share Card", html.indexOf('data-i18n-key="card.shareX">Share Card<') !== -1);
+ok("one delegated listener builds every card", html.indexOf('closest("[data-png]")') !== -1 && html.indexOf("window.AutoCatCard.share(kind") !== -1);
 ok("AutoCatCard knows the arena kind",
   html.indexOf("function setArena") !== -1 && html.indexOf("function drawArena") !== -1 && html.indexOf('kind === "arena"') !== -1);
 ok("the page still keeps its 1200-wide card canvas", html.indexOf("var W = 1200;") !== -1 && html.indexOf("var H = 675;") !== -1);
@@ -70,7 +72,7 @@ check("each position carries its share", L.positions[0].weight, "48.6%");
 check("each position carries its value", L.positions[0].value, "$6,000.00");
 check("the latest scan rides along", L.scan.symbol + " " + L.scan.score + " " + L.scan.grade, "$BONK 82 A");
 check("the scan verdict is kept", L.scan.verdict, "BULLISH — liquidity is holding");
-check("the card date is today", L.date, new Date().toISOString().slice(0, 10));
+check("the card date is the reader's own day", L.date, core.today());
 
 /* ---- a losing, empty run ---- */
 var lost = core.arenaLayout({ equity: 9000, start: 10000, cash: 9000, positions: [] }, "en");
@@ -98,6 +100,19 @@ ok("the X text keeps the tags", text.indexOf("#AUTOCAT") !== -1 && text.indexOf(
 var scanText = core.scanText({ symbol: "BONK", score: 82, grade: "A", verdict: "BULLISH" });
 ok("the scan text reads the scan numbers", scanText.indexOf("82/100") !== -1 && scanText.indexOf("Grade A") !== -1, scanText);
 ok("the scan text links the site", scanText.indexOf("autocatsol.com") !== -1, scanText);
+var MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+var withMint = core.scanText({ symbol: "BONK", ca: MINT, score: 82, grade: "A", verdict: "BULLISH", price: 0.0000019032, liq: 660712, mc: 167300000 });
+ok("the scan text opens that exact mint", withMint.indexOf("https://autocatsol.com/?ca=" + MINT) !== -1, withMint);
+ok("the scan text carries both tags", withMint.indexOf("#Solana #SolanaAI") !== -1, withMint);
+ok("the scan text prints the price", withMint.indexOf("$0.000001903") !== -1, withMint);
+ok("the scan text prints liquidity and cap", withMint.indexOf("Liq $660.7K") !== -1 && withMint.indexOf("MC $167.30M") !== -1, withMint);
+check("a tiny price keeps its significant digits", core.priceText(0.0000019032), "$0.000001903");
+check("a cent price keeps its significant digits", core.priceText(0.01234), "$0.01234");
+check("a half dollar still reads as cents", core.priceText(0.5), "$0.50");
+check("a dollar price keeps cents", core.priceText(1.239), "$1.24");
+check("a missing price has an empty state", core.priceText(null), null);
+var badMint = core.scanText({ symbol: "X", ca: "not-a-mint", score: 1 });
+ok("an invalid mint falls back to the home page", badMint.indexOf("https://autocatsol.com\n") !== -1 || badMint.indexOf("autocatsol.com\n") !== -1, badMint);
 var arenaScanText = core.scanText(snap);
 ok("an arena snapshot is accepted as a scan source", arenaScanText.indexOf("$BONK") !== -1, arenaScanText);
 
@@ -160,7 +175,50 @@ if (cardBlock) {
   check("the card paints the rank", ctx.__drawn.some(function (s) { return s.indexOf("Alley Trader") !== -1; }), true);
   check("the card paints the latest scan", ctx.__drawn.some(function (s) { return s.indexOf("$BONK") !== -1; }), true);
   check("the card paints both positions", ctx.__drawn.indexOf("BTC") !== -1 && ctx.__drawn.indexOf("SOL") !== -1, true);
-  ok("the card paints a real amount of text", ctx.__drawn.length > 20, ctx.__drawn.length);
+  ok("the card paints an real amount of text", !!(ctx.__drawn.length > 20), ctx.__drawn.length);
+
+  /* ---- the scan card: 1200×630, price, mint, liquidity ---- */
+  card.setScan({
+    symbol: "BONK", ca: MINT, score: 74, grade: "A", gradeColor: "#14F195", verdict: "CAUTION",
+    safety: 88, liquidity: 96, momentum: 71, holders: 64,
+    liq: 660712, mc: 167300000, chg24: -1.58, holdersN: 2129463, price: 0.0000019032,
+    xray: { key: "CLEAN", why: ["no same-slot bundle"] }
+  });
+  var S = card.scanLayout(card.data("scan"));
+  check("the scan layout prints the price", S.price, "$0.000001903");
+  check("the scan layout opens that exact mint", S.link, "https://autocatsol.com/?ca=" + MINT);
+  check("the scan card carries the mint in full", S.mint, MINT);
+  check("the stats split over two lines", S.statLines.length, 2);
+  var scanCanvas = card.build("scan");
+  ok("drawScan returns a canvas", !!scanCanvas);
+  check("the scan card is 1200×630", scanCanvas.width + "x" + scanCanvas.height, "1200x630");
+  check("the arena card keeps its 1200×675", card.H, 675);
+  ok("the scan card paints the price", ctx.__drawn.some(function (s) { return s.indexOf("$0.000001903") !== -1; }));
+  ok("the scan card paints liquidity", ctx.__drawn.some(function (s) { return s.indexOf("Liq $660.7K") !== -1; }));
+  ok("the scan card paints the full mint", ctx.__drawn.some(function (s) { return s.indexOf(MINT) !== -1; }));
+  ok("the scan card paints the site", ctx.__drawn.indexOf("autocatsol.com") !== -1);
+  var scanPost = card.shareText("scan");
+  ok("the scan post links the mint", scanPost.indexOf("?ca=" + MINT) !== -1, scanPost);
+  ok("the scan post keeps the tags", scanPost.indexOf("#Solana #SolanaAI") !== -1, scanPost);
+  check("the scan file is named for the token", card.fileName("scan").indexOf("autocat-scan-BONK-") === 0, true);
+
+  /* ---- the button really produces a file (download path, no browser) ---- */
+  var handed = [];
+  var doc2 = {
+    createElement: function (tag) {
+      if (tag === "a") {
+        return { href: "", download: "", rel: "", clicked: 0, click: function () { this.clicked += 1; handed.push(this.download); } };
+      }
+      return { width: 0, height: 0, getContext: function () { return ctx; }, toDataURL: function () { return "data:image/png;base64,AAAA"; } };
+    },
+    body: { appendChild: function () {}, removeChild: function () {} }
+  };
+  var card2 = new Function("window", "document", cardBlock[0] + "\nreturn window.AutoCatCard;")(win, doc2);
+  card2.setScan({ symbol: "BONK", ca: MINT, score: 74, grade: "A", verdict: "CAUTION", price: 0.0000019032, liq: 660712, mc: 167300000 });
+  check("save() reports that it wired a download", card2.save("scan"), true);
+  check("the browser is handed one PNG download", handed.length, 1);
+  ok("the download is named for the token", String(handed[0]).indexOf("autocat-scan-BONK-") === 0, handed[0]);
+  ok("share() is exposed for the delegated button", typeof card2.share === "function" && typeof card2.shareText === "function");
 }
 
 if (failures) {

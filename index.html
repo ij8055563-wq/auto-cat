@@ -10055,6 +10055,9 @@ window.AutoCatCard = (function () {
 
   var W = 1200;
   var H = 675;
+  /* X draws a link card at 1200×630 (1.91:1), so the scan card people post is
+     laid out at exactly that size instead of being cropped from a 16:9 one. */
+  var HSCAN = 630;
   var FONT = '"Inter","Segoe UI",-apple-system,"Helvetica Neue","Liberation Sans",Arial,"Noto Sans",sans-serif';
   var MONO = '"JetBrains Mono","SFMono-Regular",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace';
   var scanData = null;
@@ -10098,6 +10101,13 @@ window.AutoCatCard = (function () {
     var s = String(ca || "");
     return s.length > 16 ? s.slice(0, 6) + "…" + s.slice(-4) : s;
   }
+  /* The reader's own calendar day: a 05:00 KST card must not say yesterday. */
+  function today() {
+    var d = new Date();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
 
   /* ---------------- pure copy ---------------- */
   function scanLayout(d) {
@@ -10112,11 +10122,15 @@ window.AutoCatCard = (function () {
       return { label: p.label, value: n === null ? "—" : String(Math.round(n)), pct: n === null ? 0 : Math.max(0, Math.min(100, n)) };
     });
     var xray = d.xray || null;
-    var stats = [];
-    if (num(d.liq) !== null) stats.push("Liq " + usd(d.liq));
-    if (num(d.mc) !== null) stats.push("MC " + usd(d.mc));
-    if (num(d.chg24) !== null) stats.push("24h " + pct(d.chg24));
-    if (num(d.holdersN) !== null) stats.push(Math.round(d.holdersN).toLocaleString("en-US") + " holders");
+    var core = window.AutoCatShareCore;
+    var price = core && core.priceText ? core.priceText(d.price) : null;
+    var statsA = [];
+    var statsB = [];
+    if (price) statsA.push("Price " + price);
+    if (num(d.liq) !== null) statsA.push("Liq " + usd(d.liq));
+    if (num(d.mc) !== null) statsA.push("MC " + usd(d.mc));
+    if (num(d.chg24) !== null) statsB.push("24h " + pct(d.chg24));
+    if (num(d.holdersN) !== null) statsB.push(Math.round(d.holdersN).toLocaleString("en-US") + " holders");
     return {
       tag: "AI SCANNER 2.0",
       symbol: "$" + String(d.symbol || "TOKEN"),
@@ -10126,9 +10140,14 @@ window.AutoCatCard = (function () {
       verdict: d.verdict || "NO CALL",
       parts: parts,
       xray: xray ? { key: String(xray.key || "UNKNOWN"), line: (xray.why || []).join(" · ") } : null,
-      stats: stats.join("   ·   "),
+      stats: statsA.concat(statsB).join("   ·   "),
+      statLines: [statsA.join("   ·   "), statsB.join("   ·   ")].filter(Boolean),
+      price: price || "—",
       ca: shortCa(d.ca),
-      date: new Date().toISOString().slice(0, 10)
+      mint: String(d.ca || ""),
+      link: core && core.scanLink ? core.scanLink(d.ca) : "https://autocatsol.com",
+      date: today(),
+      stamp: today() + " " + new Date().toTimeString().slice(0, 5)
     };
   }
 
@@ -10150,7 +10169,7 @@ window.AutoCatCard = (function () {
       winnerSymbol: winner === "a" ? "$" + String(a.symbol || "TOKEN") : winner === "b" ? "$" + String(b.symbol || "TOKEN") : null,
       line: line,
       reason: String(r.reason || ""),
-      date: new Date().toISOString().slice(0, 10)
+      date: today()
     };
   }
 
@@ -10252,30 +10271,31 @@ window.AutoCatCard = (function () {
     ctx.fill();
   }
 
-  function background(ctx) {
-    var g = ctx.createLinearGradient(0, 0, W, H);
+  function background(ctx, h) {
+    h = h || H;
+    var g = ctx.createLinearGradient(0, 0, W, h);
     g.addColorStop(0, "#08050f");
     g.addColorStop(0.55, "#0b0617");
     g.addColorStop(1, "#05070c");
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W, h);
     var glow = ctx.createRadialGradient(150, 80, 10, 150, 80, 640);
     glow.addColorStop(0, "rgba(153,69,255,.38)");
     glow.addColorStop(1, "rgba(153,69,255,0)");
     ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, H);
-    var glow2 = ctx.createRadialGradient(1100, H - 30, 10, 1100, H - 30, 580);
+    ctx.fillRect(0, 0, W, h);
+    var glow2 = ctx.createRadialGradient(1100, h - 30, 10, 1100, h - 30, 580);
     glow2.addColorStop(0, "rgba(20,241,149,.22)");
     glow2.addColorStop(1, "rgba(20,241,149,0)");
     ctx.fillStyle = glow2;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W, h);
     ctx.strokeStyle = "rgba(255,255,255,.045)";
     ctx.lineWidth = 1;
-    for (var x = 0; x <= W; x += 60) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
-    for (var y = 0; y <= H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
+    for (var x = 0; x <= W; x += 60) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke(); }
+    for (var y = 0; y <= h; y += 60) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
     ctx.strokeStyle = "rgba(255,255,255,.16)";
     ctx.lineWidth = 2;
-    roundRect(ctx, 12, 12, W - 24, H - 24, 28);
+    roundRect(ctx, 12, 12, W - 24, h - 24, 28);
     ctx.stroke();
   }
 
@@ -10289,47 +10309,54 @@ window.AutoCatCard = (function () {
     ctx.beginPath(); ctx.moveTo(48, 136); ctx.lineTo(W - 48, 136); ctx.stroke();
   }
 
-  function footer(ctx, date) {
+  function footer(ctx, date, h) {
+    h = h || H;
+    var line = h - 71;
+    var base = h - 39;
     ctx.strokeStyle = "rgba(255,255,255,.10)";
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(48, 604); ctx.lineTo(W - 48, 604); ctx.stroke();
-    txt(ctx, "autocatsol.com", 48, 636, 15, 800, "rgba(20,241,149,.95)");
-    txt(ctx, "free public data · not financial advice", 190, 636, 14, 500, "rgba(167,159,196,.85)");
-    txt(ctx, date, W - 48, 636, 14, 600, "rgba(167,159,196,.85)", "right", MONO);
+    ctx.beginPath(); ctx.moveTo(48, line); ctx.lineTo(W - 48, line); ctx.stroke();
+    txt(ctx, "autocatsol.com", 48, base, 15, 800, "rgba(20,241,149,.95)");
+    txt(ctx, "free public data · no wallet · not financial advice", 190, base, 14, 500, "rgba(167,159,196,.85)");
+    txt(ctx, date, W - 48, base, 14, 600, "rgba(167,159,196,.85)", "right", MONO);
   }
 
   function drawScan(ctx, d) {
     var L = scanLayout(d);
-    background(ctx);
+    background(ctx, HSCAN);
     header(ctx, L.tag);
 
     /* left: symbol, verdict, score, grade */
-    var symSize = fit(ctx, L.symbol, 520, 62, 800);
-    txt(ctx, L.symbol, 48, 214, symSize, 800, "#ffffff");
-    pill(ctx, L.verdict, 50, 232, 13, "#c9a8ff", "rgba(153,69,255,.14)", "rgba(153,69,255,.45)");
+    var symSize = fit(ctx, L.symbol, 520, 58, 800);
+    txt(ctx, L.symbol, 48, 196, symSize, 800, "#ffffff");
+    pill(ctx, L.verdict, 50, 214, 13, "#c9a8ff", "rgba(153,69,255,.14)", "rgba(153,69,255,.45)");
 
-    ctx.font = "800 150px " + FONT;
+    ctx.font = "800 136px " + FONT;
     var sw = ctx.measureText(L.score).width;
-    txt(ctx, L.score, 44, 430, 150, 800, L.gradeColor);
-    txt(ctx, "/100 AI", 44 + sw + 14, 424, 26, 700, "rgba(167,159,196,.9)", "left", MONO);
+    txt(ctx, L.score, 44, 368, 136, 800, L.gradeColor);
+    txt(ctx, "/100 AI", 44 + sw + 14, 362, 24, 700, "rgba(167,159,196,.9)", "left", MONO);
 
-    roundRect(ctx, 48, 440, 132, 78, 18);
+    roundRect(ctx, 48, 384, 132, 68, 18);
     ctx.fillStyle = "rgba(255,255,255,.05)";
     ctx.fill();
     ctx.strokeStyle = L.gradeColor + "88";
     ctx.lineWidth = 2;
     ctx.stroke();
-    txt(ctx, "GRADE", 114, 462, 10, 800, "rgba(167,159,196,.85)", "center");
-    txt(ctx, L.grade, 114, 504, 40, 800, L.gradeColor, "center");
+    txt(ctx, "GRADE", 114, 404, 10, 800, "rgba(167,159,196,.85)", "center");
+    txt(ctx, L.grade, 114, 442, 36, 800, L.gradeColor, "center");
 
-    txt(ctx, L.ca ? "CA " + L.ca : "", 48, 538, 12.5, 600, "rgba(167,159,196,.72)", "left", MONO);
-    txt(ctx, fitText(ctx, L.stats || "free public data", W - 96, 15, 600), 48, 574, 15, 600, "rgba(255,255,255,.86)");
+    /* the mint in full: the link under the picture carries the same address */
+    txt(ctx, L.mint ? "CA " + fitText(ctx, L.mint, 470, 12, 600, MONO) : "", 48, 482, 12, 600, "rgba(167,159,196,.72)", "left", MONO);
+    L.statLines.forEach(function (s, i) {
+      txt(ctx, fitText(ctx, s, 556, 15, 600), 48, 508 + i * 26, 15, 600, "rgba(255,255,255,.86)");
+    });
+    if (!L.statLines.length) txt(ctx, "free public data", 48, 508, 15, 600, "rgba(255,255,255,.86)");
 
     /* right: the four parts */
     var x = 620;
-    var y = 196;
+    var y = 186;
     L.parts.forEach(function (p, i) {
-      var top = y + i * 78;
+      var top = y + i * 68;
       txt(ctx, p.label, x, top, 12, 800, "rgba(167,159,196,.9)");
       txt(ctx, p.value, W - 52, top, 24, 700, "#ffffff", "right", MONO);
       roundRect(ctx, x, top + 12, W - 52 - x, 8, 4);
@@ -10347,20 +10374,20 @@ window.AutoCatCard = (function () {
 
     /* bundle X-ray strip */
     var bx = 620;
-    var by = 468;
-    roundRect(ctx, bx, by, W - 52 - bx, 96, 16);
+    var by = 440;
+    roundRect(ctx, bx, by, W - 52 - bx, 92, 16);
     ctx.fillStyle = "rgba(255,255,255,.035)";
     ctx.fill();
     ctx.strokeStyle = L.xray && L.xray.key === "BUNDLED" ? "rgba(255,95,87,.5)" : "rgba(255,255,255,.12)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    txt(ctx, "BUNDLE X-RAY", bx + 20, by + 30, 11, 800, "rgba(167,159,196,.9)");
+    txt(ctx, "BUNDLE X-RAY", bx + 20, by + 28, 11, 800, "rgba(167,159,196,.9)");
     var keyColor = !L.xray ? "rgba(167,159,196,.8)" : L.xray.key === "BUNDLED" ? "#ff6b63" : L.xray.key === "MODERATE" ? "#FFD66E" : "#14F195";
-    txt(ctx, L.xray ? L.xray.key : "NOT READ", bx + 20, by + 62, 26, 800, keyColor);
+    txt(ctx, L.xray ? L.xray.key : "NOT READ", bx + 20, by + 58, 24, 800, keyColor);
     var note = L.xray ? (L.xray.line || "no extra detail from the free feeds") : "the scanner had no RugCheck report for this token";
-    txt(ctx, fitText(ctx, note, W - 100 - bx, 13, 600), bx + 20, by + 88, 13, 600, "rgba(167,159,196,.85)");
+    txt(ctx, fitText(ctx, note, W - 100 - bx, 12.5, 600), bx + 20, by + 82, 12.5, 600, "rgba(167,159,196,.85)");
 
-    footer(ctx, L.date);
+    footer(ctx, L.stamp, HSCAN);
   }
 
   function drawBattle(ctx, r) {
@@ -10484,11 +10511,13 @@ window.AutoCatCard = (function () {
     footer(ctx, L.date);
   }
 
+  function heightOf(kind) { return kind === "battle" || kind === "arena" ? H : HSCAN; }
+
   function build(kind) {
     if (typeof document === "undefined") return null;
     var c = document.createElement("canvas");
     c.width = W;
-    c.height = H;
+    c.height = heightOf(kind);
     var ctx = c.getContext && c.getContext("2d");
     if (!ctx) return null;
     try {
@@ -10507,7 +10536,7 @@ window.AutoCatCard = (function () {
   }
 
   function fileName(kind) {
-    var d = new Date().toISOString().slice(0, 10);
+    var d = today();
     if (kind === "battle") {
       var L = battleLayout(battleData || {});
       return "autocat-battle-" + L.a.symbol.replace(/[^A-Za-z0-9]/g, "") + "-vs-" + L.b.symbol.replace(/[^A-Za-z0-9]/g, "") + "-" + d + ".png";
@@ -10517,10 +10546,8 @@ window.AutoCatCard = (function () {
     return "autocat-scan-" + S.symbol.replace(/[^A-Za-z0-9]/g, "") + "-" + d + ".png";
   }
 
-  function save(kind) {
-    var c = build(kind);
+  function download(c, name) {
     if (!c) return false;
-    var name = fileName(kind);
     function clickWith(href, revoke) {
       var a = document.createElement("a");
       a.href = href;
@@ -10544,12 +10571,114 @@ window.AutoCatCard = (function () {
     return true;
   }
 
+  function save(kind) {
+    var c = build(kind);
+    if (!c) return false;
+    return download(c, fileName(kind));
+  }
+
+  /* The words that go out with the picture: the same numbers the canvas just
+     painted, plus the mint link, so a repost leads straight back to the scan. */
+  function shareText(kind) {
+    var core = window.AutoCatShareCore;
+    if (kind === "arena" && arenaData && core) {
+      return core.arenaText(core.arenaLayout(arenaData, window.AutoCatI18n ? window.AutoCatI18n.lang : "en"));
+    }
+    if (kind === "scan" && core) {
+      var d = scanData || {};
+      return core.scanText({
+        symbol: d.symbol, ca: d.ca, score: d.score, grade: d.grade, verdict: d.verdict,
+        price: d.price, liq: d.liq, mc: d.mc
+      });
+    }
+    if (kind === "battle" && battleData) {
+      var L = battleLayout(battleData);
+      return "⚔️ $AUTOCAT AI battle: " + (L.winnerSymbol ? L.winnerSymbol + " wins " + L.line : "dead heat " + L.line) +
+        " on " + L.reason + " — free public data, no wallet: https://autocatsol.com #Solana #SolanaAI";
+    }
+    return "Free Solana token scan, no wallet: https://autocatsol.com #Solana #SolanaAI";
+  }
+
+  function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return false; });
+    } catch (e) { /* an old browser keeps the download only */ }
+    return Promise.resolve(false);
+  }
+
+  function blobOf(c) {
+    return new Promise(function (resolve) {
+      if (!c || !c.toBlob) return resolve(null);
+      try { c.toBlob(resolve, "image/png"); } catch (e) { resolve(null); }
+    });
+  }
+
+  /* One tap: the phone's own share sheet when it can take the picture, else a
+     PNG download with the post text copied, plus the X intent when asked. */
+  function share(kind, opts) {
+    opts = opts || {};
+    var c = build(kind);
+    if (!c) return Promise.resolve({ ok: false, mode: "none" });
+    var txt = shareText(kind);
+    var name = fileName(kind);
+    return blobOf(c).then(function (blob) {
+      if (blob && typeof File !== "undefined" && navigator.canShare && navigator.share) {
+        var file;
+        try { file = new File([blob], name, { type: "image/png" }); } catch (e) { file = null; }
+        if (file && navigator.canShare({ files: [file] })) {
+          return navigator.share({ files: [file], text: txt }).then(function () {
+            return { ok: true, mode: "shared" };
+          }).catch(function (err) {
+            if (err && err.name === "AbortError") return { ok: true, mode: "cancelled" };
+            return fallbackShare(kind, c, txt, opts);
+          });
+        }
+      }
+      return fallbackShare(kind, c, txt, opts);
+    });
+  }
+
+  function fallbackShare(kind, c, txt, opts) {
+    var saved = download(c, fileName(kind));
+    var done = function (copied) {
+      if (opts.openX) {
+        var intent = window.AutoCatShareCore && window.AutoCatShareCore.intent
+          ? window.AutoCatShareCore.intent(txt)
+          : "https://twitter.com/intent/tweet?text=" + encodeURIComponent(txt);
+        try { window.open(intent, "_blank", "noopener"); } catch (e) { /* popup blocked: the copy is still on the clipboard */ }
+      }
+      return { ok: saved, mode: saved ? "saved" : "none", copied: !!copied, x: !!opts.openX };
+    };
+    return copyText(txt).then(done, function () { return done(false); });
+  }
+
   return {
     setScan: setScan, setScanXray: setScanXray, setBattle: setBattle, setArena: setArena, has: has, data: data,
-    scanLayout: scanLayout, battleLayout: battleLayout, build: build, save: save,
-    fileName: fileName, W: W, H: H
+    scanLayout: scanLayout, battleLayout: battleLayout, build: build, save: save, share: share,
+    shareText: shareText, fileName: fileName, W: W, H: H, HSCAN: HSCAN, heightOf: heightOf
   };
 })();
+
+/* One delegated listener serves every card button on the page (scan result,
+   battle, paper arena): build the PNG, hand it to the share sheet when the
+   device has one, otherwise download it and copy the post text. */
+document.addEventListener("click", function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest("[data-png]") : null;
+  if (!btn || !window.AutoCatCard || !window.AutoCatCard.has(btn.getAttribute("data-png"))) return;
+  e.preventDefault();
+  var kind = btn.getAttribute("data-png");
+  btn.disabled = true;
+  var done = function () { btn.disabled = false; };
+  window.AutoCatCard.share(kind, { openX: btn.getAttribute("data-share-x") === "1" }).then(function (r) {
+    done();
+    if (r.mode !== "saved") return;
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = "Card saved to your downloads · the post text is copied";
+    t.classList.add("show");
+    setTimeout(function () { t.classList.remove("show"); }, 2800);
+  }, done);
+});
 </script>
 
 <script>
@@ -10753,10 +10882,11 @@ window.AutoCatGraduating = (function () {
   }
 
   function shareScanIntent(share) {
+    const link = "https://autocatsol.com/?ca=" + share.ca;
     const text =
       "🐱 $" + share.symbol + " — AI scan " + share.score + "/100 · Grade " + share.grade + " · " + share.verdict + "\n" +
-      "Safety " + share.safety + "/100 · Liq " + share.liq + " · 24h " + share.change + "\n\n" +
-      "$AUTOCAT AI Scanner (https://autocatsol.com/#live)";
+      "Safety " + share.safety + "/100 · Price " + share.price + " · Liq " + share.liq + " · 24h " + share.change + "\n\n" +
+      "Free check, no wallet: " + link + "\n#Solana #SolanaAI · @autocat_ai";
     return "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
   }
 
@@ -10881,8 +11011,9 @@ window.AutoCatGraduating = (function () {
       (rugged ? ' · <b style="color:#ff5f57">flagged as rugged</b>' : "");
 
     const share = shareScanIntent({
-      symbol: sym, score: scoreTxt, grade: ai.grade, verdict: ai.verdict,
+      symbol: sym, ca: ca, score: scoreTxt, grade: ai.grade, verdict: ai.verdict,
       safety: ai.parts.safety === null ? "n/a" : Math.round(ai.parts.safety),
+      price: window.AutoCatShareCore && window.AutoCatShareCore.priceText ? (window.AutoCatShareCore.priceText(priceUsd) || "—") : (priceUsd ? "$" + priceUsd.toPrecision(4) : "—"),
       liq: usd(liq), change: pct(chg24)
     });
 
@@ -10914,9 +11045,8 @@ window.AutoCatGraduating = (function () {
           rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join("") +
         '</div>' +
         '<div class="scan-cta">' +
-          '<a class="share-x" href="' + share + '" target="_blank" rel="noopener noreferrer">🐦 Share AI scan card on X</a>' +
-          '<button type="button" class="share-png" data-png="scan">📸 Save Result Card (PNG)</button>' +
-          '<button type="button" class="share-png" data-png="scan" data-share-x="1"><span aria-hidden="true">📸</span> <span data-i18n-key="card.shareX">Save card + open X</span></button>' +
+          '<button type="button" class="share-png" data-png="scan" data-share-x="1"><span aria-hidden="true">📸</span> <span data-i18n-key="card.shareX">Share Card</span></button>' +
+          '<a class="share-x" href="' + share + '" target="_blank" rel="noopener noreferrer">🐦 Share on X</a>' +
           '<a href="' + BOT_TEXT("/check " + ca) + '" target="_blank" rel="noopener noreferrer">🛡 Full /check</a>' +
           '<a href="' + BOT_TEXT("/analyze " + ca) + '" target="_blank" rel="noopener noreferrer">🧠 /analyze</a>' +
           '<a href="https://dexscreener.com/solana/' + ca + '" target="_blank" rel="noopener noreferrer">Chart</a>' +
@@ -10941,7 +11071,7 @@ window.AutoCatGraduating = (function () {
         symbol: sym, ca: ca, score: ai.score, grade: ai.grade, gradeColor: ai.gradeColor,
         verdict: ai.verdict, safety: ai.parts.safety, liquidity: ai.parts.liquidity,
         momentum: ai.parts.momentum, holders: ai.parts.holders,
-        liq: liq, mc: mc, chg24: chg24, holdersN: holders,
+        liq: liq, mc: mc, chg24: chg24, holdersN: holders, price: priceUsd,
         xray: (window.AutoCatXray && xray) ? window.AutoCatXray.grade(xray) : null
       });
     }
@@ -15752,7 +15882,44 @@ window.AutoCatShareCore = (function () {
     if (n >= 5) return { emoji: "🐈", label: "Alley Trader" };
     return { emoji: "🐱", label: "Stray Cat" };
   }
+  /* Meme tokens trade in the seventh decimal, so a fixed 2dp would print
+     $0.00. Keep the significant digits instead, trailing zeros trimmed. */
+  function priceText(v) {
+    var n = num(v);
+    if (n === null || n <= 0) return null;
+    var a = Math.abs(n);
+    if (a >= 1000) return "$" + Math.round(n).toLocaleString("en-US");
+    if (a >= 1) return "$" + n.toFixed(2);
+    var dec = Math.min(12, Math.max(2, Math.ceil(-Math.log10(a)) + 3));
+    var s = n.toFixed(dec).replace(/0+$/, "");
+    if (s.indexOf(".") === -1) s += ".00";
+    else if (s.length - s.indexOf(".") - 1 === 1) s += "0";
+    return "$" + s;
+  }
+  function compactUsd(v) {
+    var n = num(v);
+    if (n === null) return "—";
+    var a = Math.abs(n);
+    if (a >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+    if (a >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (a >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+    return "$" + n.toFixed(2);
+  }
+  /* The mint never leaves the post: ?ca= opens the scanner on that exact
+     contract, so the shared card and the link can never tell different stories. */
+  function scanLink(ca) {
+    var s = String(ca || "").trim();
+    return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s) ? "https://autocatsol.com/?ca=" + s : "https://autocatsol.com";
+  }
   function copyFor(lang) { return COPY[lang] || COPY.en; }
+  /* The reader's own calendar day, not UTC: a 05:00 KST card must not say
+     yesterday. The canvas card and the arena receipt share this one stamp. */
+  function today() {
+    var d = new Date();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
 
   /* One pure layout: the canvas and the X text read the same object. */
   function arenaLayout(d, lang) {
@@ -15797,7 +15964,7 @@ window.AutoCatShareCore = (function () {
       cash: money(d.cash),
       scan: scan,
       labels: c,
-      date: new Date().toISOString().slice(0, 10)
+      date: today()
     };
   }
 
@@ -15811,8 +15978,14 @@ window.AutoCatShareCore = (function () {
     var s = d.symbol ? d : (d.scan || {});
     if (!s || !s.symbol) return "AI scan + $10K paper trading, free and no wallet: https://autocatsol.com #AUTOCAT #Solana";
     var score = num(s.score);
-    return "🐱 $" + String(s.symbol).replace(/^\$/, "") + " — AI scan " + (score === null ? "—" : Math.round(score)) + "/100 · Grade " + (s.grade || "—") + " · " + (s.verdict || "NO CALL") + "\n\n" +
-      "$AUTOCAT AI Scanner · free public data · not financial advice (https://autocatsol.com)";
+    var stats = [];
+    var p = priceText(s.price !== undefined ? s.price : d.price);
+    if (p) stats.push("Price " + p);
+    if (num(s.liq) !== null || num(d.liq) !== null) stats.push("Liq " + compactUsd(num(s.liq) !== null ? s.liq : d.liq));
+    if (num(s.mc) !== null || num(d.mc) !== null) stats.push("MC " + compactUsd(num(s.mc) !== null ? s.mc : d.mc));
+    return "🐱 $" + String(s.symbol).replace(/^\$/, "") + " — AI scan " + (score === null ? "—" : Math.round(score)) + "/100 · Grade " + (s.grade || "—") + " · " + (s.verdict || "NO CALL") + "\n" +
+      (stats.length ? stats.join(" · ") + "\n" : "") +
+      "\nFree check, no wallet: " + scanLink(s.ca || d.ca) + "\n#Solana #SolanaAI · @autocat_ai";
   }
 
   function intent(text) {
@@ -15821,7 +15994,8 @@ window.AutoCatShareCore = (function () {
 
   return {
     COPY: COPY, arenaLayout: arenaLayout, arenaText: arenaText, scanText: scanText,
-    intent: intent, rankOf: rankOf, money: money, pctText: pctText
+    intent: intent, rankOf: rankOf, money: money, pctText: pctText, today: today,
+    priceText: priceText, compactUsd: compactUsd, scanLink: scanLink
   };
 })();
 /* <<< share-card-core */
