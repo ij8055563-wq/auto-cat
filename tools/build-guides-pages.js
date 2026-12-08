@@ -110,7 +110,7 @@ function fastTrade() {
       <div class="ft-grid">
 ${ftButtons("        ")}
       </div>
-      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
     </section>`;
 }
 function fastTradeFoot() {

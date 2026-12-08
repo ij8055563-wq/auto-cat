@@ -92,6 +92,8 @@ The whole page — navigation, panels and generated copy — ships in **English,
 
 ```
 index.html          the whole terminal (one page, no build step)
+bookmarklet.html    the free 1-click check bookmarklet (one line of JS, no extension)
+bookmarklet.css     the styles that page adds
 whitepaper.html     the project whitepaper
 guides.html         four research guides
 privacy.html        privacy policy
@@ -117,6 +119,7 @@ The tools call public APIs from your browser, so they need an internet connectio
 The maths lives in marked blocks inside `index.html`; the test suite cuts those blocks out and feeds them the shapes the real APIs return.
 
 ```bash
+node tests/bookmarklet-page.test.js   # the 1-click bookmarklet: one line of JS run against seven page shapes
 node tests/live17.test.js        # priority fee, clusters, funding, pool split, Token-2022, velocity, hands, DCA, beta, report
 node tests/live16.test.js        # narrative heatmap, deployer history, LP lock, walls, exit planner
 node tests/live15.test.js        # funding tracer, accumulation, organic split, rule builder, duel

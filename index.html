@@ -3426,6 +3426,15 @@
   .ft-bybit:hover,.ft-bybit:focus-visible{border-color:rgba(247,166,0,.6);box-shadow:0 0 26px -10px rgba(247,166,0,.95)}
   .ft-bybit .ft-txt em{color:#FFD79A}
   .ft-note{margin:0;font-size:10.5px;line-height:1.4;color:var(--muted-2)}
+  /* Part 6: which desk fits which situation, so the four buttons read as
+     advice rather than a list. Kept as text; the buttons stay the only links. */
+  .ft-pick{display:grid;gap:4px;padding:9px 11px;border-radius:12px;border:1px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.02)}
+  .ft-pick p{margin:0;font-size:11.5px;line-height:1.5;color:var(--muted-2)}
+  .ft-pick b{color:var(--text);font-weight:800}
+  .ft-pick-wide{margin:14px 0 0;max-width:900px}
+  .ft-pick-wide p{font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .ft-pick-wide a{color:#8DF7C0;font-weight:800}
+  .ft-pick-wide a:hover{color:#fff}
   .ft-sec{padding-top:8px}
   @media (max-width:820px){.ft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:700px){.ft-grid{grid-template-columns:1fr}.ft-btn{padding:10px 11px}.ft-sub{width:100%}.ft-tag{margin-left:0}}
@@ -4087,6 +4096,11 @@
               <p class="ft-sub" data-i18n-key="ft.scanLead">Scanned it? Trade it on the desk you already use.</p>
               <span class="ft-tag" data-i18n-key="ft.tag">Referral</span>
             </div>
+            <div class="ft-pick">
+              <p><b data-i18n-key="ft.pickK">Which desk, when</b></p>
+              <p data-i18n-key="ft.pickA">Clean check and you want in fast → Trojan Bot (Telegram) or GMGN.AI (chart and smart money first).</p>
+              <p data-i18n-key="ft.pickB">Comparing what the trade costs → Bybit (spot and perps in one account) or OKX Web3 (on-chain wallet).</p>
+            </div>
             <div class="ft-grid">
               <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer">
                 <span class="ft-ico" aria-hidden="true">🛡️</span>
@@ -4109,7 +4123,7 @@
                 <span class="ft-arw" aria-hidden="true">↗</span>
               </a>
             </div>
-            <p class="ft-note" data-i18n-key="ft.note">Referral links · your fee is unchanged, and they keep the cat running.</p>
+            <p class="ft-note" data-i18n-key="ft.note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
           </div>
         </div>
 
@@ -4696,6 +4710,13 @@
           <p class="scan-msg" id="whMsg" aria-live="polite">RugCheck holders + DexScreener reserves · constant-product math.</p>
           <div id="whOut" aria-live="polite"></div>
         </div>
+      </div>
+
+      <!-- CONTEXT PICK (playbook Part 6): the exit math says how big the order can be,
+           the slippage curve says how many slices it needs — this line says where the
+           slices actually go, and which of the four desks fits each case. -->
+      <div class="ft-pick ft-pick-wide">
+        <p><b>The size is the problem — so is the venue.</b> A 10 SOL sell that takes 4% of the pool will not fill the same way on a Telegram bot and on a spot order book. When the simulator says the order needs slicing: execute in Telegram with <a href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">Trojan</a> or check who is already in the pool with <a href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">GMGN</a>; if the plan is spot or perps instead of an on-chain swap, compare the cost on <a href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">Bybit</a> or <a href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">OKX Web3</a>. Referral links: AutoCat earns a commission if you sign up, and your fee is unchanged.</p>
       </div>
     </div>
   </section>
@@ -6647,7 +6668,7 @@
             <span class="ft-arw" aria-hidden="true">↗</span>
           </a>
         </div>
-        <p class="ft-note" data-i18n-key="ft.note">Referral links · your fee is unchanged, and they keep the cat running.</p>
+        <p class="ft-note" data-i18n-key="ft.note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
       </div>
     </div>
   </section>
@@ -6821,6 +6842,14 @@
       <a href="compare/phantom-vs-solflare-vs-backpack.html">Phantom·Solflare·Backpack</a>
       <a href="compare/pumpfun-vs-moonshot.html">Pump.fun·Moonshot</a>
       <a class="all" href="compare/">All comparisons →</a>
+    </div>
+
+    <div class="foot-scans" aria-label="1-click token check">
+      <span class="fb-label">1-Click Check</span>
+      <a href="bookmarklet.html">Bookmarklet: one click from any chart</a>
+      <a href="bookmarklet.html#install">Install steps</a>
+      <a href="bookmarklet.html#code">Read the code</a>
+      <a class="all" href="bookmarklet.html">Add the button →</a>
     </div>
 
     <div class="foot-scans" aria-label="Free AutoCat badge">
@@ -15586,7 +15615,9 @@ window.AutoCatSurvive = (function () {
   (function () {
     var params;
     try { params = new URLSearchParams(window.location.search || ""); } catch (e) { return; }
-    var ca = (params.get("ca") || "").trim();
+    /* ?ca= is the original deep link; ?mint= is the same thing so the free
+       bookmarklet can name the parameter after what it found on the page. */
+    var ca = (params.get("ca") || params.get("mint") || "").trim();
     var battle = (params.get("battle") || "").trim();
     if (!ca && !battle) return;
     var BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -15803,7 +15834,10 @@ window.AutoCatSurvive = (function () {
     "ft.gmgnTag": ["스마트머니 · 차트", "スマートマネー＆チャート", "聪明钱与图表", "Smart money y gráfico", "Smart money & biểu đồ", "Smart money & chart"],
     "ft.okxTag": ["수수료 5% 할인", "手数料5%オフ", "手续费立减5%", "5% menos de comisión", "Giảm 5% phí", "Diskon biaya 5%"],
     "ft.bybitTag": ["$100 웰컴 기프트", "$100 ウェルカムギフト", "$100 新手礼包", "Regalo $100 bienvenida", "Quà chào mừng $100", "Hadiah $100"],
-    "ft.note": ["레퍼럴 링크입니다 · 수수료는 그대로이고 고양이 운영에 보태집니다.", "紹介リンクです · 手数料は変わらず、猫の運営に役立ちます。", "推荐链接 · 你的手续费不变，只是帮猫继续运转。", "Enlaces de referido: tu comisión no cambia y ayudan a que el gato siga vivo.", "Link tiếp thị: phí của bạn không đổi, chỉ giúp chú mèo chạy tiếp.", "Tautan referral: biayamu tidak berubah, hanya membantu kucing tetap jalan."],
+    "ft.pickK": ["어느 데스크, 언제", "どのデスクを、いつ", "哪个终端，什么时候", "Qué escritorio y cuándo", "Bàn nào, khi nào", "Meja mana, kapan"],
+    "ft.pickA": ["검사를 통과했고 바로 들어가고 싶다 → 텔레그램 Trojan, 차트·스마트머니를 먼저 보려면 GMGN", "検査を通ってすぐ入りたい → TelegramのTrojan、チャートとスマートマネーを先に見るならGMGN", "检查通过、想马上进场 → Telegram 的 Trojan；先看图表和聪明钱就用 GMGN", "Chequeo limpio y quieres entrar rápido → Trojan en Telegram; si quieres gráfico y smart money primero, GMGN", "Đã quét sạch và muốn vào nhanh → Trojan trên Telegram; muốn xem biểu đồ và smart money trước thì GMGN", "Scan bersih dan mau masuk → Trojan di Telegram; mau lihat grafik dan smart money dulu, pakai GMGN"],
+    "ft.pickB": ["거래 비용을 비교할 때 → 한 계좌에서 현물·선물이면 Bybit, 내 지갑으로 온체인 스왑이면 OKX Web3", "取引コストを比べるなら → 1つの口座で現物・先物ならBybit、自分のウォレットでオンチェーンスワップならOKX Web3", "比较交易成本 → 一个账户做现货和合约用 Bybit，用自己的钱包链上兑换用 OKX Web3", "Comparar lo que cuesta operar → Bybit para spot y perpetuos en una cuenta, OKX Web3 para un swap on-chain desde tu wallet", "So sánh chi phí giao dịch → Bybit cho spot và perp trong một tài khoản, OKX Web3 cho hoán đổi on-chain từ ví của bạn", "Membandingkan biaya transaksi → Bybit untuk spot dan perp dalam satu akun, OKX Web3 untuk swap on-chain dari walletmu"],
+    "ft.note": ["레퍼럴 링크입니다 · 이 링크로 가입하면 AutoCat이 수수료를 받고, 내가 내는 수수료는 그대로입니다.", "紹介リンクです · このリンクから登録するとAutoCatに手数料が入り、あなたの手数料は変わりません。", "推荐链接 · 通过这些链接注册，AutoCat 会获得佣金，你的手续费不变。", "Enlaces de referido: AutoCat recibe una comisión si te registras por ellos y tu comisión no cambia.", "Link tiếp thị: AutoCat nhận hoa hồng nếu bạn đăng ký qua đó, phí của bạn không đổi.", "Tautan referral: AutoCat mendapat komisi bila kamu mendaftar lewat tautan itu, biayamu tidak berubah."],
     "act.copy": ["복사", "コピー", "复制", "Copiar", "Sao chép", "Salin"],
     "act.follow": ["고양이 팔로우", "猫をフォロー", "关注这只猫", "Seguir al gato", "Theo dõi mèo", "Ikuti kucing"],
     "tools.eb": ["AutoCat AI · 무료 툴 176개", "AutoCat AI · 無料ツール176", "AutoCat AI · 176个免费工具", "AutoCat AI · 176 herramientas gratis", "AutoCat AI · 176 công cụ miễn phí", "AutoCat AI · 176 alat gratis"],

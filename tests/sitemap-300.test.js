@@ -8,7 +8,7 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 302 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 303 unique <loc> entries, one per <url>
         (300 indexed pages plus the About and Contact trust pages of the
         AdSense / directory review pass).
      2. Every entry resolves to a file that exists in the repository, and
@@ -44,7 +44,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 302 URLs", locs.length === 302, locs.length);
+ok("sitemap has exactly 303 URLs", locs.length === 303, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -175,4 +175,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (302 unique URLs, 45 new in this wave, 45 files on disk, ai.html clean).");
+console.log("\nAll site-map checks passed (303 unique URLs, 45 new in this wave, 45 files on disk, ai.html clean).");

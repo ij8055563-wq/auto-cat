@@ -143,6 +143,29 @@ var bybitCards = pages.filter(function (file) { return count(fs.readFileSync(fil
 ok("all " + pages.length + " scan pages carry exactly one Bybit card", bybitCards.length === pages.length, pages.length - bybitCards.length);
 
 /* ------------------------------------------------------------------ */
+/* 3b. playbook Part 6: a desk is recommended by situation, not listed  */
+/* ------------------------------------------------------------------ */
+var scanBar = html.slice(html.indexOf('id="ftScan"'), html.indexOf('id="ftScan"') + 6000);
+ok("the scan bar says which desk fits which situation", scanBar.indexOf('class="ft-pick"') !== -1 &&
+  scanBar.indexOf("Trojan Bot") !== -1 && scanBar.indexOf("Bybit") !== -1);
+ok("the pick line sits above the four buttons", scanBar.indexOf('class="ft-pick"') < scanBar.indexOf('class="ft-grid"'));
+ok("the pick line carries its translation keys",
+  scanBar.indexOf('data-i18n-key="ft.pickK"') !== -1 && scanBar.indexOf('data-i18n-key="ft.pickA"') !== -1 &&
+  scanBar.indexOf('data-i18n-key="ft.pickB"') !== -1);
+["ft.pickK", "ft.pickA", "ft.pickB"].forEach(function (k) {
+  ok("L." + k + " exists with six translations", !!L[k] && L[k].length === 6, L[k] ? L[k].length : null);
+});
+ok("the referral note states the commission, not just the tag",
+  html.indexOf("Referral links · AutoCat earns a commission if you sign up") !== -1);
+ok("the exit math is followed by a venue pick, not a bare list",
+  /id="whOut"[\s\S]{0,1400}class="ft-pick ft-pick-wide"/.test(html));
+ok("that pick states the commission plainly", /Referral links: AutoCat earns a commission/.test(html));
+ok("every scan page carries the situation line",
+  fs.readdirSync(SCAN).filter(function (f) { return /\.html$/.test(f); }).every(function (f) {
+    return fs.readFileSync(path.join(SCAN, f), "utf8").indexOf('class="ft-pick"') !== -1;
+  }), fs.readdirSync(SCAN).filter(function (f) { return /\.html$/.test(f); }).length + " pages");
+
+/* ------------------------------------------------------------------ */
 /* 4. ai.html — the page Meta reviews                                  */
 /* ------------------------------------------------------------------ */
 var ai = fs.readFileSync(path.join(ROOT, "ai.html"), "utf8");

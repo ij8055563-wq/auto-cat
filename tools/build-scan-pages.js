@@ -46,6 +46,7 @@ const GUIDES_DATA = require("./guides-pages.data.js");
 const GLOSSARY_DATA = require("./glossary-pages.data.js");
 const ERRORS_DATA = require("./errors-pages.data.js");
 const BADGE_TODAY = "2026-12-08";
+const BOOKMARKLET_TODAY = "2026-12-08";
 const INTL_DATA = require("./guides-intl.data.js");
 
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
@@ -284,11 +285,21 @@ function fastTrade() {
         <p class="ft-sub">Read the scan, then trade it on the desk you already use.</p>
         <span class="ft-tag">Referral</span>
       </div>
+${ftPick()}
       <div class="ft-grid">
 ${ftButtons("        ")}
       </div>
-      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
     </section>`;
+}
+/* Playbook Part 6 #576–600: four buttons in a row are a list, not a
+   recommendation. One line above them says which desk fits which situation,
+   so the bar reads as advice and the fee tags underneath stay honest. */
+function ftPick() {
+  return `      <div class="ft-pick">
+        <p><b>Clean scan, want in fast:</b> Trojan Bot for a Telegram entry, GMGN.AI when you want the chart and the smart-money read before you size in.</p>
+        <p><b>Comparing what the trade costs:</b> Bybit for spot and perpetuals in one account, OKX Web3 for an on-chain swap from a wallet you hold.</p>
+      </div>`;
 }
 function fastTradeFoot() {
   return `    <div class="ft-foot" aria-label="Fast trade and snipe">
@@ -789,7 +800,15 @@ function sitemap() {
   /* the /badge/ generator is written by tools/build-badge-page.js; keep its
      URL here too, so a scan rebuild never drops it. */
   rows.push(["https://autocatsol.com/badge/", BADGE_TODAY, "monthly", "0.6"]);
+  /* the 1-click bookmarklet page is written by tools/build-bookmarklet-page.js;
+     keep its URL here too, so a scan rebuild never drops it. */
+  rows.push(["https://autocatsol.com/bookmarklet.html", BOOKMARKLET_TODAY, "monthly", "0.6"]);
   rows.push(["https://autocatsol.com/whitepaper.html", "2026-12-05", "weekly", "0.7"]);
+  /* the two trust pages have no builder of their own (they are hand-written),
+     so their rows live here as well: a scan rebuild used to drop /about.html
+     and /contact.html from the sitemap. */
+  rows.push(["https://autocatsol.com/about.html", "2026-12-08", "monthly", "0.5"]);
+  rows.push(["https://autocatsol.com/contact.html", "2026-12-08", "monthly", "0.4"]);
   rows.push(["https://autocatsol.com/privacy.html", "2026-12-06", "yearly", "0.4"]);
   rows.push(["https://autocatsol.com/terms.html", "2026-12-06", "yearly", "0.4"]);
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -926,6 +945,17 @@ ALL.forEach(t => {
   /* the Bybit desk was added on top of the three-desk version (2026-12-07):
      refresh the two generated blocks in place so the pages that already
      carry the old bar pick the fourth button up. */
+  /* the situation line was added above the four buttons (2026-12-08): refresh
+     the generated card on pages that carry the bar without it, or with the
+     line still sitting under the grid. */
+  if (html.indexOf('class="fasttrade"') !== -1) {
+    var ftSec = (html.match(/[ \t]*<section class="fasttrade"[\s\S]*?<\/section>/) || [""])[0];
+    var hasPick = ftSec.indexOf('class="ft-pick"') !== -1;
+    var pickFirst = hasPick && ftSec.indexOf('class="ft-pick"') < ftSec.indexOf('class="ft-grid"');
+    if (!pickFirst) {
+      html = html.replace(/[ \t]*<section class="fasttrade"[\s\S]*?<\/section>/, function () { return fastTrade().replace(/^[^\n]*\n/, ""); });
+    }
+  }
   if (html.indexOf("ft-bybit") === -1) {
     if (html.indexOf('class="fasttrade"') !== -1) {
       html = html.replace(/[ \t]*<section class="fasttrade"[\s\S]*?<\/section>/, function () { return fastTrade().replace(/^[^\n]*\n/, ""); });
