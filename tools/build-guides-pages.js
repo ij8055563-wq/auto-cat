@@ -454,8 +454,8 @@ function intlCards() {
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/guides/";
-  const title = "Free Solana Guides: 20 Checks Before You Buy | AutoCat";
-  const desc = "Twenty free, in-depth Solana guides — bundles, honeypots, fake contract addresses, approvals, holder distribution, slippage math, pump.fun migration, fees and unprotected exits.";
+  const title = "Free Solana Guides: 20 Checks Before You Buy, No Wallet | AutoCat";
+  const desc = "Twenty free, in-depth Solana guides — bundles, honeypots, fake contract addresses, approvals, holder distribution, slippage math, pump.fun migration, fees and unprotected exits. No sign-up, no wallet connection.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [

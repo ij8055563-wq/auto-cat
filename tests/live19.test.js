@@ -340,10 +340,17 @@ check("version.json names the Live 19 build", ver.build, "2026-12-08-live20a");
    its own button said 176, so both now read 176 and the two share-card
    descriptions name the 176-tool terminal. No coin words, no layout change;
    the hash below moved with it.
+   2026-12-08 AI-search pass (playbook #201–225): the title and description
+   now name the 176-tool suite as well as the 61 tools ("No Wallet" stays out
+   of this page on purpose — it is the one word the ad review bans), and the
+   click tag now matches the root and its deep links only, so a future link
+   to /ai.html cannot be counted as a hand-off. Still no coin words, still
+   the same two counters; the hash below moved with it, and the first screen
+   at 375px is measured in tests/ai-conversion.test.js.
    Nothing else may move. */
 var crypto = require("crypto");
 var aiHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "..", "ai.html"))).digest("hex");
-check("ai.html is byte-for-byte unchanged", aiHash, "d9ddc2dae952fefa97b7522f7c7bd3097ebd36445a2811cc97b7ae04ca80ddd9");
+check("ai.html is byte-for-byte unchanged", aiHash, "7be8ad02783de024fdb2877c8a2a4020330efd52ae90b1feeed52cf965c7eb08");
 
 /* ---------------- seven-language copy ---------------- */
 function readDict(name) {
