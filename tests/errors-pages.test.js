@@ -155,8 +155,8 @@ ERRORS.forEach(function (p) {
     ok(p.slug + " opens " + r[0] + " safely",
       html.indexOf('href="' + r[1] + '" target="_blank" rel="noopener noreferrer"') !== -1);
   });
-  ok(p.slug + " has the 176-tool ($0) terminal CTA",
-    html.indexOf('href="https://autocatsol.com/"') !== -1 && /176-tool terminal \(\$0\)/.test(html));
+  ok(p.slug + " has the tagged 176-tool ($0) terminal CTA",
+    html.indexOf('href="https://autocatsol.com/?utm_source=errors"') !== -1 && /176-tool terminal \(\$0\)/.test(html));
   ok(p.slug + " has one referral card and one footer row",
     count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
   ok(p.slug + " links the free terminal, scans, guides, glossary and comparisons",
@@ -206,7 +206,7 @@ ok("hub JSON-LD is one parseable graph", (function () {
     return !!list && list.itemListElement.length === ERRORS.length && !!faq && faq.mainEntity.length === 4;
   } catch (e) { return false; }
 })());
-ok("hub has the 176-tool button", hub.indexOf('href="https://autocatsol.com/"') !== -1);
+ok("hub has the tagged 176-tool button", hub.indexOf('href="https://autocatsol.com/?utm_source=errors"') !== -1);
 ok("hub links scans, guides, glossary and comparisons",
   hub.indexOf('href="/scan/"') !== -1 && hub.indexOf('href="/guides/"') !== -1 &&
   hub.indexOf('href="/glossary/"') !== -1 && hub.indexOf('href="/compare/"') !== -1);

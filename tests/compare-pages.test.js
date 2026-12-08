@@ -105,7 +105,7 @@ PAGES.forEach(function (p) {
       count(html, 'href="' + r[1] + '"'));
     ok(p.slug + " opens " + r[0] + " safely", html.indexOf('href="' + r[1] + '" target="_blank" rel="noopener noreferrer"') !== -1);
   });
-  ok(p.slug + " has the 171-tool terminal button", html.indexOf('href="https://autocatsol.com/"') !== -1 && /176-tool terminal/.test(html));
+  ok(p.slug + " has the tagged 176-tool terminal button", html.indexOf('href="https://autocatsol.com/?utm_source=compare"') !== -1 && /176-tool terminal/.test(html));
   ok(p.slug + " has exactly one ft card and one footer row",
     count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
   ok(p.slug + " shows the $0 badge", /176 tools · \$0/.test(html));
@@ -136,7 +136,7 @@ ok("hub keeps its hand-written three-line short answer", hub.indexOf('class="ver
   count(hub.slice(hub.indexOf('class="verdict"'), hub.indexOf('</section>', hub.indexOf('class="verdict"'))), "<li>") === 3);
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
 ok("hub JSON-LD ItemList counts every page", hub.indexOf('"numberOfItems": ' + PAGES.length) !== -1, PAGES.length);
-ok("hub has the 176-tool button", hub.indexOf('href="https://autocatsol.com/"') !== -1);
+ok("hub has the tagged 176-tool button", hub.indexOf('href="https://autocatsol.com/?utm_source=compare"') !== -1);
 
 /* ---------- the brief's new pages ---------- */
 ["autocat-vs-rugcheck", "autocat-vs-birdeye-free", "autocat-vs-dexscreener", "autocat-vs-bubblemaps",
