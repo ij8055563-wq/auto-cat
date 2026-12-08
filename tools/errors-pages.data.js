@@ -372,7 +372,7 @@ const ERRORS = [
       ["Live token scans", "Signature-level detail and pool state on %SCANS% tokens, to see what a landed transaction looks like.", "/scan/"],
       ["Pre-trade 8-point gate", "Builds the habit of checking the transaction's inputs before it is signed, which is when expiry starts.", "/#scanPanel"],
       ["RugCheck panel", "Authorities and LP state, so a failed attempt is not followed by a worse decision.", "/#scanPanel"],
-      ["24 Telegram commands", "Check a mint or a pool from the chat you are already in, without opening a wallet.", "https://t.me/autocat_sol_ai_bot"]
+      ["26 Telegram commands", "Check a mint or a pool from the chat you are already in, without opening a wallet.", "https://t.me/autocat_sol_ai_bot"]
     ],
     faq: [
       ["How long is a Solana blockhash valid?", "About 150 blocks. With slots targeted at 400ms that is roughly 60 seconds, and it drifts with network conditions. The exact field to watch is lastValidBlockHeight: when the chain's block height passes it, the transaction can no longer land."],
@@ -803,7 +803,7 @@ const ERRORS = [
       ["RugCheck panel", "Mint type and extensions, which decide how large the account this transaction creates will be.", "/#scanPanel"],
       ["8-point pre-trade gate", "Account creation, authorities and size checks in the order a transaction needs them.", "/#scanPanel"],
       ["Live token scans", "%SCANS% tokens whose accounts you can look up, to see the sizes and floors in practice.", "/scan/"],
-      ["24 Telegram commands", "Check a mint's program and extensions from chat before a transaction creates an account for it.", "https://t.me/autocat_sol_ai_bot"]
+      ["26 Telegram commands", "Check a mint's program and extensions from chat before a transaction creates an account for it.", "https://t.me/autocat_sol_ai_bot"]
     ],
     faq: [
       ["What does insufficient lamports for rent mean?", "The transaction would leave an account below Solana's rent-exempt minimum, the deposit every account must hold. It is rejected during simulation, before anything executes. For a token account the minimum is 0.00203928 SOL."],
@@ -1126,7 +1126,7 @@ const ERRORS = [
     tools: [
       ["Live token scans", "Static pages that read free public data once per view — the shape that avoids a 429 by design.", "/scan/"],
       ["RugCheck panel", "Authorities, decimals and LP state in one read, instead of several calls per token.", "/#scanPanel"],
-      ["24 Telegram commands", "Ask for one number at a time from chat, which is cheaper than a dashboard poll.", "https://t.me/autocat_sol_ai_bot"],
+      ["26 Telegram commands", "Ask for one number at a time from chat, which is cheaper than a dashboard poll.", "https://t.me/autocat_sol_ai_bot"],
       ["Glossary", "The terms behind the calls — slot, epoch, account — so the request you send is the one you need.", "/glossary/"]
     ],
     faq: [

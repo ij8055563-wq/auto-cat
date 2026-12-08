@@ -10,7 +10,7 @@
      4 breakout  24h range, distance to high, volume multiple, coil
      5 zone      support/resistance, ATR, 40/35/25 ladder, stop zone
 
-   Also: the 176-tool count (24 commands + 52 classic desks + 100 new),
+   Also: the 176-tool count (24 command cards + 52 classic desks + 100 new),
    the seven-item Signals menu, the FAQ item in the More menu, the seven
    languages, the unread-not-green rule, the untouched ai.html and the
    helper's wrapped question chips.
@@ -200,7 +200,7 @@ ok("the whitepaper line reads 176", ddMore.indexOf("the 176-tool spec") !== -1);
 /* ---------------- 8 · counts, stamps, untouched pages ---------------- */
 ok("the page says 176 free tools", html.indexOf("176 free tools") !== -1 && html.indexOf("171 free tools") === -1);
 ok("the navigation says 176 Tools", html.indexOf("🤖 176 Tools") !== -1);
-ok("the split is 24 commands + 152 desks", html.indexOf("24 commands") !== -1 && html.indexOf("152 browser desks") !== -1);
+ok("the split is 26 bot commands + 152 desks", html.indexOf("26 commands") !== -1 && html.indexOf("152 browser desks") !== -1);
 ok("the roadmap counts 176 tools in all", html.indexOf("176 tools in all") !== -1);
 ok("the build stamp is live20a", html.indexOf('content="2026-12-08-live20b"') !== -1 && html.indexOf('var BUILD = "2026-12-08-live20b";') !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(ROOT, "version.json"), "utf8"));
@@ -210,7 +210,7 @@ ok("ai.html is untouched by Live 20", fs.readFileSync(path.join(ROOT, "ai.html")
 var classic = html.slice(html.indexOf("var CLASSIC = ["), html.indexOf("var CMDS = []"));
 var classicCount = (classic.match(/^\s*\["/gm) || []).length;
 check("52 classic desks are indexed", classicCount, 52);
-ok("the index arithmetic is 24 + 52 + 100", 24 + classicCount + 100 === 176);
+ok("the index arithmetic is 24 command cards + 52 + 100", 24 + classicCount + 100 === 176);
 
 /* ---------------- 9 · seven languages ---------------- */
 function entryBlock(key) {

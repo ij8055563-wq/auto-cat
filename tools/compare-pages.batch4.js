@@ -276,7 +276,7 @@ const PAGES4 = [
       ["Bundle X-ray", "Whether the first buyers arrived as one group, and how much supply that group still holds."],
       ["Depth ladder", "What the pool returns for a sell of your size, so a snipe is sized against the exit rather than the chart."],
       ["Wallet funding tracer", "Where the deployer's SOL came from and which early wallets it funded — the pattern behind most first-minute dumps."],
-      ["24 Telegram commands", "The same reads as chat commands, so the check happens in the app where the buy happens."]
+      ["26 Telegram commands", "The same reads as chat commands, so the check happens in the app where the buy happens."]
     ],
     stepsHead: "Check, then snipe — in that order",
     steps: [

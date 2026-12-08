@@ -236,7 +236,7 @@ const ERRORS2 = [
       ["RugCheck panel", "Mint address, owner program, decimals and authorities on one screen — the three facts that decide which account to derive.", "/#scanPanel"],
       ["Pre-trade 8-point gate", "Balance and account checks in the order a transaction needs them, including the rent a first buy will cost.", "/#scanPanel"],
       ["Live token scans", "One page per popular mint with its decimals and holder structure, so a new token account is not the first surprise.", "/scan/"],
-      ["24 Telegram commands", "Ask the bot for a mint's authorities and decimals from chat before a script creates an account for it.", "https://t.me/autocat_sol_ai_bot"]
+      ["26 Telegram commands", "Ask the bot for a mint's authorities and decimals from chat before a script creates an account for it.", "https://t.me/autocat_sol_ai_bot"]
     ],
     faq: [
       ["What is TokenAccountNotFoundError?", "It is the error the SPL Token JavaScript client throws when it asks the cluster for a token account at a derived address and finds nothing there. It usually comes from getAccount or from the middle of getOrCreateAssociatedTokenAccount, and it means the account has not been created yet rather than that a balance is missing."],
@@ -455,7 +455,7 @@ const ERRORS2 = [
       ["Pool-depth ladder", "A route through a thin pool is a long route; this shows what your size does to the fill before you pay for the compute.", "/#whale-cluster"],
       ["RugCheck panel", "Token-2022 extensions, mint and freeze authority on one screen — the features that add compute to a transfer.", "/#scanPanel"],
       ["Glossary", "Compute units, priority fee, transfer hook and Token-2022, defined with what each one costs a transaction.", "/glossary/"],
-      ["24 Telegram commands", "Ask the bot for a mint's authorities and structure while a transaction is failing, without loading the full terminal.", "https://t.me/autocat_sol_ai_bot"]
+      ["26 Telegram commands", "Ask the bot for a mint's authorities and structure while a transaction is failing, without loading the full terminal.", "https://t.me/autocat_sol_ai_bot"]
     ],
     faq: [
       ["What does Program failed to complete mean on Solana?", "An invoked program did not return: it exhausted its compute budget, panicked, or faulted in the runtime. The runtime reports the wrapper and the program's own logs above it say which. The transaction's state changes are rolled back and its fee is still charged, because the transaction did land."],
@@ -666,7 +666,7 @@ const ERRORS2 = [
       ["Pool-depth ladder", "How far a second fill would slip, which is the number that decides whether waiting is cheaper than retrying.", "/#whale-cluster"],
       ["Pre-trade 8-point gate", "The checks to run once the transaction does land, so a confirmed swap is followed by a real read of what you now hold.", "/#scanPanel"],
       ["Glossary", "Blockhash, last valid block height, priority fee and commitment level, each defined in a paragraph.", "/glossary/"],
-      ["24 Telegram commands", "Ask the bot for a mint's depth and authorities while a wallet is stuck on a spinner.", "https://t.me/autocat_sol_ai_bot"]
+      ["26 Telegram commands", "Ask the bot for a mint's depth and authorities while a wallet is stuck on a spinner.", "https://t.me/autocat_sol_ai_bot"]
     ],
     faq: [
       ["Did my Solana transaction fail if it was not confirmed in 30 seconds?", "Not necessarily. That message is a client-side timeout: the wallet stopped polling while the transaction could still be valid. It can land after the wallet gives up, and it can be included with an error. Only the signature status, or the blockhash expiring, decides the outcome."],

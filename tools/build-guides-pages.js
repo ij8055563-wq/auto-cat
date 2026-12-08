@@ -190,7 +190,7 @@ function ldFor(p) {
           "Whale cluster map and sell-impact simulator",
           "Pool-depth ladder and slippage simulator",
           "Net-ROI calculator and 8-point pre-trade gate",
-          "24 Telegram commands and a $10,000 paper arena"
+          "26 Telegram commands and a $10,000 paper arena"
         ],
         publisher: { "@id": SITE + "/#org" }
       },
@@ -397,7 +397,7 @@ ${tools}
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
         <a class="btn" href="/scan/">Live token scans →</a>
-        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
       </div>
     </section>
 

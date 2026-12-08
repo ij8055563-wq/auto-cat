@@ -29,7 +29,7 @@ const UI_ID = {
   fiveMin: "Sekitar lima menit, tanpa perlu memasang apa pun.",
   ctaPrimary: "Buka terminal 176 alat gratis →",
   ctaScans: "Pemindaian token langsung →",
-  ctaTg: "24 perintah di Telegram ↗",
+  ctaTg: "26 perintah di Telegram ↗",
   faqTitle: (t) => `${t}: pertanyaan yang sering muncul`,
   ctaRun: "Jalankan pemeriksaan gratis →",
   ctaAll: "Lihat semua panduan bahasa Inggris →",

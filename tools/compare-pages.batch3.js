@@ -311,7 +311,7 @@ const PAGES3 = [
       ["RugCheck panel", "Mint authority, freeze authority and LP state as three lines, with the score and a sentence saying why."],
       ["Bundle X-ray", "Whether the first buyers arrived together — the single fact that most often explains a launch that dumps a minute after it pumps."],
       ["Depth ladder", "What the pool holds, and what a sell of your size returns; a snipe into a shallow pool is a position you cannot leave."],
-      ["24 Telegram commands", "The same reads as chat commands, so the check happens in the app where the buy happens."],
+      ["26 Telegram commands", "The same reads as chat commands, so the check happens in the app where the buy happens."],
       ["Fast Trade & Snipe desks", "If the check passes and you want a bot, the four desks on this page are the ones we can describe without inventing a number."]
     ],
     stepsHead: "Ten seconds between the paste and the buy",

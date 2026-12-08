@@ -139,7 +139,7 @@ ok("README links the bookmarklet", readme.indexOf("https://autocatsol.com/bookma
 ok("README links the Chrome extension release",
   readme.indexOf("https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0") !== -1);
 ok("README carries the category table", /\| Category \| What it answers \| Representative tools \|/.test(readme));
-ok("README states the 176 breakdown", /176 = 24 Telegram commands \+ 52 classic browser desks \+ 100 Live 19 suite tools/.test(readme));
+ok("README states the 176 breakdown", /176 = 24 Telegram command cards \+ 52 classic browser desks \+ 100 Live 19 suite tools/.test(readme));
 ok("README badges cover the four entry points",
   ["live-176", "1%E2%80%91second", "bookmarklet", "chrome%20extension"].every(function (k) { return readme.indexOf(k) !== -1; }));
 

@@ -412,7 +412,7 @@ ${tokenOptions}
       <div class="cta-row">
         <a class="btn primary" href="${SITE}/">Open the free 176-tool terminal ($0) →</a>
         <a class="btn" href="/glossary/">What the checks mean →</a>
-        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
       </div>
     </section>
 

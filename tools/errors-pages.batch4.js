@@ -1404,7 +1404,7 @@ const ERRORS4 = [
     tools: [
       ["Glossary", "RPC endpoint, slot and blockhash defined, so a transport failure is not confused with a chain failure.", "/glossary/"],
       ["Live token scans", "Static pages that read free public data once per view — the shape that works when a live socket does not.", "/scan/"],
-      ["24 Telegram commands", "One answer per request through chat, a useful fallback when the browser cannot reach an endpoint.", "https://t.me/autocat_sol_ai_bot"],
+      ["26 Telegram commands", "One answer per request through chat, a useful fallback when the browser cannot reach an endpoint.", "https://t.me/autocat_sol_ai_bot"],
       ["Guides", "The longer guide to RPC endpoints, rate limits and what each transport error means.", "/guides/"]
     ],
     faq: [
@@ -1509,7 +1509,7 @@ const ERRORS4 = [
     },
     tools: [
       ["Glossary", "Slot, RPC endpoint and blockhash defined, the three numbers a health check is comparing.", "/glossary/"],
-      ["24 Telegram commands", "Ask for one number at a time from chat, useful when a browser endpoint is the thing that is lagging.", "https://t.me/autocat_sol_ai_bot"],
+      ["26 Telegram commands", "Ask for one number at a time from chat, useful when a browser endpoint is the thing that is lagging.", "https://t.me/autocat_sol_ai_bot"],
       ["Wallet X-ray", "A wallet's recent transactions, so a balance that disagrees with an explorer can be checked against what actually landed.", "/#scanPanel"],
       ["Guides", "The longer guide to RPC endpoints, slots and how state is read from a cluster that is always moving.", "/guides/"]
     ],
@@ -1620,7 +1620,7 @@ const ERRORS4 = [
     tools: [
       ["Glossary", "RPC endpoint and API key defined, with what each layer in front of a node does.", "/glossary/"],
       ["Live token scans", "Static pages that read free public data once per view, the pattern that needs no key and no origin allowlist.", "/scan/"],
-      ["24 Telegram commands", "A chat interface that asks a provider once per request, useful when a browser key is the problem.", "https://t.me/autocat_sol_ai_bot"],
+      ["26 Telegram commands", "A chat interface that asks a provider once per request, useful when a browser key is the problem.", "https://t.me/autocat_sol_ai_bot"],
       ["Guides", "The longer guide to endpoints, keys and the HTTP errors an RPC returns.", "/guides/"]
     ],
     faq: [

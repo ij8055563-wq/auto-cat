@@ -150,7 +150,7 @@ const PAGES = [
       ["Whale clusters and exit impact", "Holder concentration, wallet clusters and a sell-impact simulator for the top wallets — the question behind the liquidity number."],
       ["Pool-depth ladder and slippage", "Shows how much the pool absorbs at each price level and what a given order size costs, before the trade instead of after."],
       ["Net-ROI calculator and 8-point gate", "Fees, priority costs and slippage in one number, then eight pre-trade checks that must pass before the desk calls a setup clean."],
-      ["24 Telegram commands and a paper arena", "The same reads in the @autocat_sol_ai_bot, plus a $10,000 paper arena to test a routine without risking a cent."]
+      ["26 Telegram commands and a paper arena", "The same reads in the @autocat_sol_ai_bot, plus a $10,000 paper arena to test a routine without risking a cent."]
     ],
     stepsHead: "How to use it instead of a paid plan",
     steps: [

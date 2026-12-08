@@ -22,7 +22,7 @@ The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one com
 
 | Way in | What it is | Open it |
 | --- | --- | --- |
-| **▶ Live 176-tool terminal** | The whole toolkit on one static page: 152 browser desks plus 24 Telegram commands. Paste a CA or a wallet and the read is drawn in front of you. | [autocatsol.com](https://autocatsol.com/) |
+| **▶ Live 176-tool terminal** | The whole toolkit on one static page: 152 browser desks plus the bot's 26 Telegram commands. Paste a CA or a wallet and the read is drawn in front of you. | [autocatsol.com](https://autocatsol.com/) |
 | **⚡ 1-second demo** | `/ai.html` — a short, policy-clean tour of the 61 AI research and data-analytics tools. One input, one press, the answer, then the full terminal is one click away. | [autocatsol.com/ai.html](https://autocatsol.com/ai.html) |
 | **🔖 1-click bookmarklet** | A one-line JavaScript bookmarklet: drag it to your bookmarks bar, press it on any token page (DexScreener, pump.fun, Solscan…) and the free scan opens with that address filled in. No extension, no install. | [autocatsol.com/bookmarklet.html](https://autocatsol.com/bookmarklet.html) |
 | **🧩 Chrome extension v1.0** | **AutoCat Quick Scan** — 46 KB, Manifest V3, **`activeTab` as the only permission**, zero network calls, zero storage, zero wallet access. Detects the token address in the tab you are on and opens the scan. | [Release ext-v1.0](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0) |
@@ -30,7 +30,7 @@ The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one com
 
 ## The 176 tools, by category
 
-**176 = 24 Telegram commands + 52 classic browser desks + 100 Live 19 suite tools.** The categories below are the navigation the site uses, so the table doubles as a map of the page.
+**176 = 24 Telegram command cards + 52 classic browser desks + 100 Live 19 suite tools.** The bot's menu lists 26 commands: the two extra, `/invite` and `/invites`, are invite mechanics rather than desks. The categories below are the navigation the site uses, so the table doubles as a map of the page.
 
 | Category | What it answers | Representative tools |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one com
 | 💧 **Liquidity & execution math** | What does my own order do to the pool, and what will the exit cost? | Exit liquidity ($100 / $500 / $2,000 sell), slippage & price-impact simulator, whale exit & break-even simulator, MEV / sandwich scanner, multi-DEX liquidity & arbitrage radar, five-token risk matrix, priority fee & congestion, volatility-aware DCA planner, take-profit ladder |
 | 🎮 **Simulators & research** | How would this have gone, and where is the receipt? | $10K paper-trading arena, 1:1 token battle, strategy backtester & TP/SL lab, AI trade journal, one-click research report (.md / .json), fear & greed, upside simulator |
 | 🧪 **Live 19 lab (100 tools)** | Ten searchable suites of ten, one CA lighting all of them. | 🔬 Token forensics · 💧 Liquidity & pool depth · 📈 Momentum & volume · 🐋 Whale & wallet behaviour · 🛡️ Security & contract guard · 🧮 Trading & execution math · 🎯 Valuation & mcap targets · ⚡ Solana network & microstructure · 🧯 Portfolio & risk control · 📤 Export, alerts & benchmarks |
-| 🤖 **Telegram bot (24 commands)** | The same reads in chat, no browser. | `/check`, `/analyze`, `/signal`, `/whale`, `/meta`, `/graduating`, `/wallet`, `/rent`, `/trending`, `/call`, `/ask`, `/links` |
+| 🤖 **Telegram bot (26 commands)** | The same reads in chat, no browser. | `/check`, `/analyze`, `/signal`, `/whale`, `/meta`, `/graduating`, `/wallet`, `/rent`, `/trending`, `/call`, `/ask`, `/links` |
 
 ## The static site behind the terminal — 501 pages
 
