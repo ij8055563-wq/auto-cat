@@ -13,9 +13,11 @@
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave and the twenty error pages of the eleventh).
      2. Every entry resolves to a file that exists in the repository, and
-        every indexable HTML page on disk is in the sitemap — the only
-        exception is ai.html, the ad landing page, which is deliberately
-        out of the index and must stay byte-identical to its commit.
+        every indexable HTML page on disk is in the sitemap — the two
+        exceptions are ai.html, the ad landing page, which is deliberately
+        out of the index and must stay byte-identical to its commit, and
+        embed.html, the free iframe widget, which is noindex by design and
+        carries no content of its own beyond the widget.
      3. The forty-five URLs added in the eighth wave are all present, in
         the four groups the brief named: 20 glossary, 10 guides,
         5 comparisons, 10 localized guides.
@@ -73,9 +75,17 @@ const htmlFiles = [];
   });
 })(ROOT);
 const listed = new Set(locs.map(fileFor));
-const notListed = htmlFiles.filter(f => !listed.has(f) && f !== "ai.html");
-ok("every HTML page except ai.html is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
+/* Two pages are deliberately outside the index and so outside the sitemap:
+   ai.html (the ad landing, pinned byte-for-byte below) and embed.html (the
+   free iframe widget, noindex on purpose — a widget host is not a page).
+   Neither may ever be added to the sitemap, which stays at 503 URLs. */
+const NON_INDEXED = new Set(["ai.html", "embed.html"]);
+const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
+ok("every HTML page except ai.html and embed.html is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
 ok("ai.html is deliberately not in the sitemap", locs.some(l => /\/ai\.html$/.test(l)) === false);
+ok("embed.html is deliberately not in the sitemap", locs.some(l => /\/embed\.html$/.test(l)) === false);
+ok("the widget page declares noindex",
+  /<meta name="robots" content="noindex/.test(fs.readFileSync(path.join(ROOT, "embed.html"), "utf8")));
 
 /* ---------- the 45 new URLs of the eighth wave ---------- */
 const NEW_GLOSSARY = ["total-value-locked", "impermanent-loss", "concentrated-liquidity", "liquidity-pool",
