@@ -49,10 +49,10 @@ The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one com
 
 | Family | Pages | What it is |
 | --- | --- | --- |
-| `/scan/` | 288 + hub | One page per token with the reads for that mint, plus the searchable scan index |
+| `/scan/` | 289 + hub | One page per token with the reads for that mint, plus the searchable scan index |
 | `/glossary/` | 60 + hub | Solana term by term, from bonding curve to Token-2022 |
 | `/errors/` | 50 + hub | Explorer, wallet, RPC and Anchor error messages in plain language |
-| `/compare/` | 30 + hub | Head-to-head tool comparisons |
+| `/compare/` | 31 + hub | Head-to-head tool comparisons |
 | `/guides/` | 20 + hub | Long-form research guides |
 | `/ko/ /ja/ /zh/ /es/ /fr/ /de/ /pt/ /tr/ /vi/ /id/guides/` | 38 | the same guides translated — four pages in eight languages, three in Vietnamese and Indonesian |
 | Top level | 9 | the terminal, about, contact, bookmarklet, `/cli.html`, the guides hub, privacy, terms and the whitepaper |
