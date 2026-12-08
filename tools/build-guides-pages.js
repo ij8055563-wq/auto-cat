@@ -31,6 +31,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { GUIDES, TODAY, LAST_CHECKED } = require("./guides-pages.data.js");
 const { TERMS } = require("./glossary-pages.data.js");
 const { GUIDES_INTL, LANGS } = require("./guides-intl.data.js");
+const { ftMore } = require("./footer-more.js");
 
 /* the token pages people look up most (playbook #176-200): the guide and
    comparison clusters point back at them, so the /scan/ cluster is part of
@@ -280,6 +281,7 @@ function footerNav() {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>

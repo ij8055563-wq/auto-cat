@@ -42,6 +42,7 @@ const { ADDED2 } = require("./scan-tokens.batch2.js");
 const { ADDED3 } = require("./scan-tokens.batch3.js");
 const { ADDED4 } = require("./scan-tokens.batch4.js");
 const { ADDED5 } = require("./scan-tokens.batch5.js");
+const { ftMore } = require("./footer-more.js");
 const { ADDED6 } = require("./scan-tokens.waveA.js");
 const { WAVEA2 } = require("./scan-tokens.waveA2.js");
 /* the site's own token — the page /scan/autocat.html was linked before it
@@ -587,6 +588,7 @@ ${related(t)}
 <footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>
@@ -773,6 +775,7 @@ ${fastTrade()}
 <footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>
@@ -966,6 +969,11 @@ ALL.forEach(t => {
   }
   if (html.indexOf('class="ft-foot"') === -1) {
     html = html.replace(/(<span>© 2026 AutoCat · Solana · free public data<\/span>)/, function (m) { return m + "\n" + fastTradeFoot(); });
+  }
+  /* the "more free from AutoCat" line, the ten hand-written pages included:
+     the same presence check, so a rebuild never prints it twice. */
+  if (html.indexOf('class="ft-more"') === -1) {
+    html = html.replace(/(<span>© 2026 AutoCat · Solana · free public data<\/span>)/, function (m) { return m + "\n" + ftMore(); });
   }
   /* the Bybit desk was added on top of the three-desk version (2026-12-07):
      refresh the two generated blocks in place so the pages that already

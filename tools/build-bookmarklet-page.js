@@ -27,6 +27,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { ftMore } = require("./footer-more.js");
 
 const ROOT = path.join(__dirname, "..");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
@@ -309,6 +310,7 @@ ${faqHtml}
 <footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftMore()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>
       <a href="/scan/">Token scans</a>

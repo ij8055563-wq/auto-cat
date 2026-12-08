@@ -32,6 +32,7 @@ const OUT = path.join(ROOT, "glossary");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { TERMS, TODAY, LAST_CHECKED } = require("./glossary-pages.data.js");
+const { ftMore } = require("./footer-more.js");
 /* The scan count printed in the "live token scans" cross-links comes from
    the scan cluster itself, so adding a batch of /scan/ pages never leaves
    a stale number in the glossary copy. The data files carry %SCANS%. */
@@ -303,6 +304,7 @@ function footerNav() {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>

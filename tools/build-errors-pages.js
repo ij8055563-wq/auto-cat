@@ -34,6 +34,7 @@ const OUT = path.join(ROOT, "errors");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { ERRORS, TODAY, LAST_CHECKED } = require("./errors-pages.data.js");
+const { ftMore } = require("./footer-more.js");
 /* The scan count in the "live token scans" cross-links is read from the scan
    cluster, so a new /scan/ batch never leaves a stale number here. The data
    file carries %SCANS% where the number goes. */
@@ -297,6 +298,7 @@ function footerNav() {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>

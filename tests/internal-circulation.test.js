@@ -1,0 +1,171 @@
+#!/usr/bin/env node
+/* =====================================================================
+   The internal circulation check — every read leads to two or three
+   more.
+
+   What this test pins:
+
+     1. Every page the builders write into a content family (the 20
+        English guides and their hub, the 38 localized guides, the 60
+        glossary terms and hub, the 50 error pages and hub, the 31
+        comparisons and hub, the 289 token scans and hub) carries one
+        `ft-more` line in its footer, and that line links the six doors:
+        the week 50 report, the Telegram bot, the CLI, the MCP server,
+        the GitHub Action and the holder tools.
+     2. The hand-written pages that share the same footer (about,
+        guides.html, privacy, terms, contact, bookmarklet, the badge
+        generator, the JSON formatter) carry it too.
+     3. The localized guides print the line in their own language.
+     4. The home page carries the same six links in its own footer row,
+        so the terminal — the site's biggest door — is no longer a dead
+        end for the newer free products.
+     5. Each destination page links the other five from its footer, so a
+        reader who lands on the report or the bot can keep moving.
+     6. The line is links only: no script, no image, no referral chip,
+        no target="_blank", and it fits on one line.
+     7. ai.html is still byte-identical to its commit and sitemap.xml
+        still holds 503 URLs — this work adds links, not pages.
+     8. Every builder behind the families still reproduces its pages
+        with `--check`, so the line cannot silently drift back out.
+
+   Run:  node tests/internal-circulation.test.js
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const cp = require("child_process");
+
+const ROOT = path.join(__dirname, "..");
+const { TARGETS, LABELS } = require("../tools/footer-more.js");
+const AI_HASH = "b38f14d2a5bfb43764f9d20ddfce992efbcf43836bd8a763e3d7518ffa011678";
+
+let failures = 0;
+function ok(label, cond, extra) {
+  if (cond) console.log("PASS  " + label);
+  else { failures++; console.log("FAIL  " + label + (extra === undefined ? "" : " -> " + JSON.stringify(extra).slice(0, 300))); }
+}
+function read(f) { return fs.readFileSync(path.join(ROOT, f), "utf8"); }
+function footerOf(html) {
+  const i = html.indexOf('<footer class="lg-foot">');
+  if (i === -1) return "";
+  const j = html.indexOf("</footer>", i);
+  return j === -1 ? "" : html.slice(i, j);
+}
+function moreLine(html) {
+  const m = html.match(/<p class="ft-more">[\s\S]*?<\/p>/);
+  return m ? m[0] : "";
+}
+
+/* ---------- 1. the six doors ---------- */
+ok("six targets are declared", TARGETS.length === 6, TARGETS.length);
+TARGETS.forEach(t => {
+  ok("target file exists: " + t[0], fs.existsSync(path.join(ROOT, t[0].replace(/^\//, "").replace(/\/$/, "/index.html"))), t[0]);
+});
+ok("English labels cover all six targets",
+  TARGETS.every(t => typeof LABELS.en[t[1]] === "string" && LABELS.en[t[1]].length > 2));
+
+/* ---------- 2. every generated family carries the line ---------- */
+const LANGS = ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"];
+const FAMILIES = {
+  guides: { dir: "guides", label: "en" },
+  glossary: { dir: "glossary", label: "en" },
+  errors: { dir: "errors", label: "en" },
+  compare: { dir: "compare", label: "en" },
+  scan: { dir: "scan", label: "en" }
+};
+const pages = [];
+Object.keys(FAMILIES).forEach(k => {
+  const dir = path.join(ROOT, FAMILIES[k].dir);
+  fs.readdirSync(dir).filter(f => f.endsWith(".html")).forEach(f => {
+    pages.push({ file: FAMILIES[k].dir + "/" + f, label: FAMILIES[k].label, family: k });
+  });
+});
+LANGS.forEach(lang => {
+  const dir = path.join(ROOT, lang, "guides");
+  if (!fs.existsSync(dir)) return;
+  fs.readdirSync(dir).filter(f => f.endsWith(".html")).forEach(f => {
+    pages.push({ file: lang + "/guides/" + f, label: lang, family: "intl" });
+  });
+});
+ok("the families hold more than 450 pages", pages.length > 450, pages.length);
+ok("all ten languages are covered", LANGS.every(l => pages.some(p => p.label === l)),
+  LANGS.filter(l => !pages.some(p => p.label === l)));
+
+const missingLine = [], missingLink = [], englishOnIntl = [], outsideFooter = [];
+pages.forEach(p => {
+  const html = read(p.file);
+  const foot = footerOf(html);
+  const line = moreLine(html);
+  if (!line) { missingLine.push(p.file); return; }
+  if (foot.indexOf(line) === -1) outsideFooter.push(p.file);
+  TARGETS.forEach(t => { if (line.indexOf('href="' + t[0] + '"') === -1) missingLink.push(p.file + " " + t[0]); });
+  if (p.label !== "en" && line.indexOf(LABELS[p.label].lead) === -1) englishOnIntl.push(p.file);
+});
+ok("every page in the families has the ft-more line", missingLine.length === 0, missingLine.slice(0, 6));
+ok("the line sits inside the footer", outsideFooter.length === 0, outsideFooter.slice(0, 6));
+ok("the line links all six doors on every page", missingLink.length === 0, missingLink.slice(0, 6));
+ok("the localized guides print the line in their own language", englishOnIntl.length === 0, englishOnIntl.slice(0, 6));
+
+/* nothing prints it twice */
+const doubled = pages.filter(p => (read(p.file).match(/class="ft-more"/g) || []).length !== 1).map(p => p.file);
+ok("exactly one line per page", doubled.length === 0, doubled.slice(0, 6));
+
+/* ---------- 3. the hand-written pages that share the footer ---------- */
+const HAND = ["about.html", "guides.html", "privacy.html", "terms.html", "contact.html",
+  "bookmarklet.html", "badge/index.html", "dev/json-formatter.html"];
+const handMissing = HAND.filter(f => {
+  const html = read(f);
+  const line = moreLine(html);
+  return !line || footerOf(html).indexOf(line) === -1 ||
+    TARGETS.some(t => line.indexOf('href="' + t[0] + '"') === -1);
+});
+ok("the hand-written footer pages carry the line", handMissing.length === 0, handMissing);
+
+/* ---------- 4. the home page row ---------- */
+const home = read("index.html");
+const homeRow = (home.match(/<div class="foot-scans" aria-label="Free tools beyond the terminal">[\s\S]*?<\/div>/) || [""])[0];
+ok("index.html has the free-tools footer row", homeRow.length > 0);
+TARGETS.forEach(t => {
+  const rel = t[0].replace(/^\//, "");
+  ok("index.html row links " + rel, homeRow.indexOf('href="' + rel + '"') !== -1);
+});
+ok("index.html loads no new script for the row", homeRow.indexOf("<script") === -1);
+
+/* ---------- 5. the destinations link each other ---------- */
+const DEST = ["bot.html", "cli.html", "mcp.html", "action.html", "holders/index.html",
+  "reports/2026-w50.html", "reports/index.html"];
+DEST.forEach(f => {
+  const foot = footerOf(read(f));
+  const gone = TARGETS.filter(t => foot.indexOf('href="' + t[0] + '"') === -1).map(t => t[0]);
+  ok(f + " footer reaches the other doors", gone.length === 0, gone);
+});
+
+/* ---------- 6. the line is links only, and one line ---------- */
+const sample = moreLine(read("guides/how-to-spot-solana-bundler.html"));
+ok("the line is a single <p>", /^<p class="ft-more">[\s\S]*<\/p>$/.test(sample), sample.slice(0, 80));
+ok("the line carries no script or image", !/<script|<img/i.test(sample));
+ok("the line opens no new tab", sample.indexOf('target="_blank"') === -1);
+ok("the line carries no referral link", !/t\.me\/|gmgn\.ai|okx\.com|bybit\.com/.test(sample));
+ok("the line fits on one line", sample.length < 700, sample.length);
+ok("legal.css styles the line", read("legal.css").indexOf("footer.lg-foot .ft-more{") !== -1);
+
+/* ---------- 7. no page was added, ai.html untouched ---------- */
+const sm = read("sitemap.xml");
+ok("sitemap.xml still holds 503 URLs", (sm.match(/<loc>/g) || []).length === 503, (sm.match(/<loc>/g) || []).length);
+ok("ai.html is byte-identical to its commit",
+  crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
+
+/* ---------- 8. the builders still reproduce ---------- */
+["build-guides-pages.js", "build-guides-intl.js", "build-glossary-pages.js", "build-errors-pages.js",
+  "build-compare-pages.js", "build-scan-pages.js", "build-badge-page.js", "build-bookmarklet-page.js"].forEach(b => {
+  const r = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", b), "--check"], { cwd: ROOT, encoding: "utf8" });
+  const bad = (r.stdout || "").split("\n").filter(l => /FAIL/.test(l)).slice(0, 3);
+  ok("tools/" + b + " --check passes", r.status === 0, bad);
+});
+
+console.log(failures === 0
+  ? "\nAll internal-circulation checks passed (" + pages.length + " family pages + " + HAND.length + " hand-written)."
+  : "\n" + failures + " check(s) failed.");
+process.exit(failures === 0 ? 0 : 1);

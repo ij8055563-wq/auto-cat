@@ -43,6 +43,7 @@ const SCAN = require("./scan-tokens.data.js");
 const SCAN2 = require("./scan-tokens.batch2.js");
 const SCAN3 = require("./scan-tokens.batch3.js");
 const SCAN4 = require("./scan-tokens.batch4.js");
+const { ftMore } = require("./footer-more.js");
 const TOKENS = SCAN.ORIGINAL.concat(SCAN.ADDED, SCAN2.ADDED2, SCAN3.ADDED3, SCAN4.ADDED4);
 
 let problems = 0;
@@ -279,6 +280,7 @@ function footerNav() {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>

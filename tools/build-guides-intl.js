@@ -31,6 +31,7 @@ const ROOT = path.join(__dirname, "..");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { UI, GUIDES_INTL, TODAY, LANGS } = require("./guides-intl.data.js");
+const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-08-guides-intl5";
@@ -335,6 +336,7 @@ function footerNav(lang) {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftMore(lang)}
 ${fastTradeFoot(lang)}
     <nav aria-label="Footer">
 ${ui.foot.map((n, i) => `      <a href="${href[i]}">${esc(n)}</a>`).join("\n")}

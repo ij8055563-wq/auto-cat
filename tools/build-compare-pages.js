@@ -33,6 +33,7 @@ const OUT = path.join(ROOT, "compare");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { PAGES, SHORT, LAST_CHECKED, TODAY } = require("./compare-pages.data.js");
+const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-08-compare25a";
@@ -271,6 +272,7 @@ function footerNav() {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>
