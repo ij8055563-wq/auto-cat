@@ -77,18 +77,23 @@ const htmlFiles = [];
 const listed = new Set(locs.map(fileFor));
 /* Three pages are deliberately outside the index and so outside the sitemap:
    ai.html (the ad landing, pinned byte-for-byte below), embed.html (the free
-   iframe widget, noindex on purpose — a widget host is not a page) and
+   iframe widget, noindex on purpose — a widget host is not a page),
    bot.html (the Telegram-group landing, noindex,follow: it is a door into the
-   bot, not a search result). None may ever be added to the sitemap, which
-   stays at 503 URLs. */
-const NON_INDEXED = new Set(["ai.html", "embed.html", "bot.html"]);
+   bot, not a search result) and mcp.html (the setup page for the Claude
+   Desktop / Cursor / Windsurf server, noindex,follow: it is an install sheet,
+   not an article). None may ever be added to the sitemap, which stays at 503
+   URLs. */
+const NON_INDEXED = new Set(["ai.html", "embed.html", "bot.html", "mcp.html"]);
 const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
-ok("every HTML page except ai.html, embed.html and bot.html is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
+ok("every HTML page except ai.html, embed.html, bot.html and mcp.html is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
 ok("ai.html is deliberately not in the sitemap", locs.some(l => /\/ai\.html$/.test(l)) === false);
 ok("embed.html is deliberately not in the sitemap", locs.some(l => /\/embed\.html$/.test(l)) === false);
 ok("bot.html is deliberately not in the sitemap", locs.some(l => /\/bot\.html$/.test(l)) === false);
+ok("mcp.html is deliberately not in the sitemap", locs.some(l => /\/mcp\.html$/.test(l)) === false);
 ok("the bot page declares noindex,follow",
   /<meta name="robots" content="noindex,follow">/.test(fs.readFileSync(path.join(ROOT, "bot.html"), "utf8")));
+ok("the MCP page declares noindex,follow",
+  /<meta name="robots" content="noindex,follow">/.test(fs.readFileSync(path.join(ROOT, "mcp.html"), "utf8")));
 ok("the widget page declares noindex",
   /<meta name="robots" content="noindex/.test(fs.readFileSync(path.join(ROOT, "embed.html"), "utf8")));
 

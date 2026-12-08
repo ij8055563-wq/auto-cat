@@ -4,7 +4,7 @@
 
 No paywall. No sign-up. No wallet connection. Every number comes from free public APIs and is read client-side.
 
-The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one command, zero dependencies — and behind the page sits a static site of **503 indexed pages**.
+The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one command, zero dependencies — inside an AI client through **`autocat-mcp`**, a free read-only MCP server for Claude Desktop, Cursor and Windsurf — and behind the page sits a static site of **503 indexed pages**.
 
 **[▶ Open the live 176-tool terminal → autocatsol.com](https://autocatsol.com/)**
 
@@ -27,6 +27,16 @@ The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one com
 | **🔖 1-click bookmarklet** | A one-line JavaScript bookmarklet: drag it to your bookmarks bar, press it on any token page (DexScreener, pump.fun, Solscan…) and the free scan opens with that address filled in. No extension, no install. | [autocatsol.com/bookmarklet.html](https://autocatsol.com/bookmarklet.html) |
 | **🧩 Chrome extension v1.0** | **AutoCat Quick Scan** — 46 KB, Manifest V3, **`activeTab` as the only permission**, zero network calls, zero storage, zero wallet access. Detects the token address in the tab you are on and opens the scan. | [Release ext-v1.0](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0) |
 | **⌨️ `autocat-scan` CLI v1.0.0** | The terminal way in: `npx https://github.com/ij8055563-wq/auto-cat/releases/download/cli-v1.0/autocat-scan-1.0.0.tgz $MINT` runs it off the 14 KB release tarball with nothing left installed, `npm i -g` the same tarball makes it a command, and `npx github:ij8055563-wq/auto-cat $MINT` always runs main. Price, market cap, 24h volume, liquidity, holders, mint & freeze authority, LP locked, top holder and RugCheck's 0–100 risk score in one screen; `--json` for pipelines and exit codes for scripts. Zero dependencies — Node 18.17+ and nothing else. | [autocatsol.com/cli.html](https://autocatsol.com/cli.html) · [`cli/`](cli) |
+
+## MCP server — ask Claude Desktop, Cursor or Windsurf about a Solana token
+
+**`autocat-mcp`** is a free, read-only Solana MCP server: add one block to the client's config and the AI reads the chain itself instead of guessing. Three tools — `scan_solana_token` (price, market cap, FDV, liquidity, volume, holders, mint & freeze authority, LP locked, top holder, RugCheck score with every open flag), `get_autocat_tools_info` (the 176-tool suite, the ten Live 19 suites, the CLI, the widget and the badge) and `check_solana_error_hint` (50 decoded Solana errors, each with the fix). Zero dependencies, no API key, no sign-up, no wallet, MIT — every tool is annotated `readOnlyHint: true`, so it cannot sign, send or move anything. Setup for all five client paths, a real BONK reply and the raw JSON-RPC shape are on [/mcp.html](https://autocatsol.com/mcp.html); the server itself is in [`mcp/`](mcp).
+
+Install line — the `mcp-v1.0` release tarball, no clone and no `npm install` (`autocat-mcp` is not on the npm registry yet):
+
+```json
+{ "mcpServers": { "autocat": { "command": "npx", "args": ["-y", "https://github.com/ij8055563-wq/auto-cat/releases/download/mcp-v1.0/autocat-mcp-1.0.0.tgz"] } } }
+```
 
 ## The 176 tools, by category
 
@@ -148,6 +158,8 @@ assets/img/         the home art, served as WebP
 ai.html             the 1-second demo / AI research entry
 cli.html            the autocat-scan CLI page
 cli/                autocat-scan v1.0.0 — bin, lib, tests, its own MIT LICENSE
+mcp.html            the autocat-mcp install sheet (Claude Desktop · Cursor · Windsurf)
+mcp/                autocat-mcp v1.0.0 — stdio server, three tools, its own MIT LICENSE
 bookmarklet.html    the free 1-click check bookmarklet (one line of JS, no extension)
 bookmarklet.css     the styles that page adds
 whitepaper.html     the project whitepaper
@@ -179,11 +191,11 @@ The tools call public APIs from your browser, so they need an internet connectio
 The maths lives in marked blocks inside `index.html` and `assets/js/*.js`; the test suite cuts those blocks out and feeds them the shapes the real APIs return.
 
 ```bash
-node --test tests/*.test.js     # all 42 files; ~9 s, no network, no dependencies
+node --test tests/*.test.js     # all 45 files; ~10 s, no network, no dependencies
 node tests/arena-chart.test.js   # one file on its own
 ```
 
-**42 test files.** They cover the tool maths (`live11`–`live20`, `whale-cluster`), the paper-trading mini chart (`arena-chart`), and every page family: `/scan/`, `/glossary/`, `/errors/`, `/compare/`, `/guides/` and the 38 translated guides, the trust pages, the sitemap's 503 URLs, the i18n split, the WebP assets, the OG cards and the FAQ helper.
+**45 test files.** They cover the tool maths (`live11`–`live20`, `whale-cluster`), the paper-trading mini chart (`arena-chart`), and every page family: `/scan/`, `/glossary/`, `/errors/`, `/compare/`, `/guides/` and the 38 translated guides, the trust pages, `/bot.html`, `/mcp.html`, the sitemap's 503 URLs, the i18n split, the WebP assets, the OG cards and the FAQ helper.
 
 No dependencies — plain `node`.
 

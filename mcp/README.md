@@ -83,9 +83,10 @@ Release-tarball form of the same line, which is how the `autocat-scan` CLI ships
 { "mcpServers": { "autocat": { "command": "npx", "args": ["-y", "https://github.com/ij8055563-wq/auto-cat/releases/download/mcp-v1.0/autocat-mcp-1.0.0.tgz"] } } }
 ```
 
-> Status: `autocat-mcp` is **not on the npm registry yet** (`npx autocat-mcp` answers 404), and the
-> `mcp-v1.0` release tarball has to be uploaded first. Until one of those exists, use the local
-> checkout line above, or run `npm pack` and point `args` at the `.tgz` you get.
+> Status: `autocat-mcp` is **not on the npm registry yet** (`npx autocat-mcp` answers 404), so the
+> `autocat-mcp` name in the line above will not resolve. The `mcp-v1.0` release tarball is live and
+> tested, so the release-tarball line below is the one to copy; the local checkout line above works
+> as soon as you have cloned the repository.
 
 ### Cursor
 

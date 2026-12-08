@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+/* =====================================================================
+   /mcp.html — the install sheet for autocat-mcp, the free Solana MCP
+   server behind Claude Desktop, Cursor and Windsurf.
+
+   The page has one job: somebody who wants an AI client to read Solana
+   lands, copies one JSON block, restarts the client, and asks a token
+   question. Everything it promises has to be true of the server that
+   actually ships in mcp/, so this test holds three things together:
+
+     1. The three tool names and the one real BONK reply are the ones in
+        mcp/lib/tools.js and mcp/test/evidence — not invented numbers.
+     2. Both config blocks are exact: the release tarball URL that works
+        today, and the local node entry point, with the five client paths.
+     3. The page stays clean and outside the index (noindex,follow, no
+        scripts, no trackers, no third-party assets) so the 503-URL
+        sitemap and ai.html do not move — and the bot and CLI pages now
+        point here from their nav and footer.
+
+   Run:  node tests/mcp-page.test.js
+   ===================================================================== */
+"use strict";
+
+var fs = require("fs");
+var path = require("path");
+
+var ROOT = path.join(__dirname, "..");
+var html = fs.readFileSync(path.join(ROOT, "mcp.html"), "utf8");
+var bot = fs.readFileSync(path.join(ROOT, "bot.html"), "utf8");
+var cli = fs.readFileSync(path.join(ROOT, "cli.html"), "utf8");
+var failures = 0;
+function ok(label, cond, detail) {
+  if (!cond) failures++;
+  console.log((cond ? "PASS  " : "FAIL  ") + label + (cond || detail === undefined ? "" : " -> " + JSON.stringify(detail)));
+}
+function check(label, actual, expected) {
+  ok(label + " (" + JSON.stringify(actual) + ")", actual === expected, expected);
+}
+function count(hay, needle) {
+  return hay.split(needle).length - 1;
+}
+
+/* ---- the page itself ---- */
+ok("the page exists and is one page", html.indexOf("<!DOCTYPE html>") === 0 && html.indexOf("</html>") !== -1);
+ok("the title names the three clients",
+  html.indexOf("<title>Free Solana MCP Server for Claude Desktop, Cursor &amp; Windsurf</title>") !== -1);
+ok("the headline names the job",
+  html.indexOf("<h1>Free Solana MCP server for Claude Desktop, Cursor and Windsurf</h1>") !== -1);
+ok("the hero says it is free, MIT and wallet-free",
+  html.indexOf("Free · MIT · zero dependencies · no wallet") !== -1);
+
+/* ---- outside the index, on purpose ---- */
+ok("noindex,follow so the 503-URL sitemap does not move",
+  html.indexOf('<meta name="robots" content="noindex,follow">') !== -1);
+ok("self-canonical",
+  html.indexOf('<link rel="canonical" href="https://autocatsol.com/mcp.html">') !== -1);
+ok("no <script> at all", html.indexOf("<script") === -1);
+ok("no iframe", html.indexOf("<iframe") === -1);
+ok("no third-party stylesheet", !/<link[^>]+rel="stylesheet"[^>]+href="https?:/.test(html));
+ok("no tracking host rides along", !/googletagmanager|google-analytics|gtag\(|fbq\(|clarity\.ms|plausible|matomo|hotjar/i.test(html));
+ok("styles are the site's own file", html.indexOf('<link rel="stylesheet" href="legal.css">') !== -1);
+ok("the nav marks this page current", html.indexOf('<a href="/mcp.html" aria-current="page">MCP</a>') !== -1);
+
+/* ---- the three tools, by the names the server registers ---- */
+["scan_solana_token", "get_autocat_tools_info", "check_solana_error_hint"].forEach(function (name) {
+  ok("the page names " + name, html.indexOf("<code>" + name + "</code>") !== -1);
+});
+var guide = fs.readFileSync(path.join(ROOT, "mcp", "lib", "tools.js"), "utf8");
+["scan_solana_token", "get_autocat_tools_info", "check_solana_error_hint"].forEach(function (name) {
+  ok(name + " is registered in mcp/lib/tools.js", guide.indexOf("name: '" + name + "'") !== -1);
+});
+check("the server registers exactly three tools", (guide.match(/name: '[a-z_]+',\n/g) || []).length, 3);
+
+/* ---- one real reply, with the numbers the server printed ---- */
+ok("the real BONK mint is on the page", html.indexOf("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263") !== -1);
+ok("price and market cap are the live read",
+  html.indexOf("$0.0000019") !== -1 && html.indexOf("$167.27M") !== -1);
+ok("liquidity, volume and holders are the live read",
+  html.indexOf("$661.7K") !== -1 && html.indexOf("$514.0K") !== -1 && html.indexOf("2,129,457") !== -1);
+ok("the RugCheck score and its one open flag are shown",
+  html.indexOf("7/100") !== -1 && html.indexOf("Mutable metadata") !== -1);
+ok("the contract safety lines are shown",
+  html.indexOf("mint authority") !== -1 && html.indexOf("23.0%") !== -1 && html.indexOf("10.40%") !== -1);
+ok("the capture is dated and timed, not passed off as evergreen",
+  html.indexOf("Captured 9 December 2026 at 05:20 KST") !== -1 && html.indexOf("1,546 ms") !== -1);
+ok("the reply shape is explained: text plus structuredContent",
+  html.indexOf("structuredContent") !== -1 && html.indexOf("content[0].text") !== -1);
+
+/* ---- config block ① : the release tarball, which resolves today ---- */
+var TGZ = "https://github.com/ij8055563-wq/auto-cat/releases/download/mcp-v1.0/autocat-mcp-1.0.0.tgz";
+ok("the release tarball URL is exact", html.indexOf(TGZ) !== -1);
+check("the tarball URL is offered once as the copy-paste argument", count(html, '"' + TGZ + '"'), 1);
+ok("the npx form carries -y", html.indexOf('<span class="s">"-y"</span>') !== -1);
+ok("the page says the npm name is not published yet, rather than pretending",
+  html.indexOf("is not on the npm registry yet") !== -1 && html.indexOf("404") !== -1);
+
+/* ---- config block ② : the local checkout ---- */
+ok("the local form launches node on mcp/index.js",
+  html.indexOf('<span class="k">"command"</span>: <span class="s">"node"</span>') !== -1 &&
+  html.indexOf("/absolute/path/to/auto-cat/mcp/index.js") !== -1);
+ok("the server really is at mcp/index.js", fs.existsSync(path.join(ROOT, "mcp", "index.js")));
+check("both config blocks use the mcpServers shape", count(html, '"mcpServers"'), 2);
+
+/* ---- where each client keeps the file ---- */
+[["Claude Desktop macOS", "~/Library/Application Support/Claude/claude_desktop_config.json"],
+ ["Claude Desktop Windows", "%APPDATA%\\Claude\\claude_desktop_config.json"],
+ ["Claude Desktop Linux", "~/.config/Claude/claude_desktop_config.json"],
+ ["Cursor", "~/.cursor/mcp.json"],
+ ["Windsurf", "~/.codeium/windsurf/mcp_config.json"]
+].forEach(function (pair) { ok(pair[0] + " path: " + pair[1], html.indexOf(pair[1]) !== -1); });
+
+/* ---- trust lines a reader needs before pasting ---- */
+["No wallet", "Zero dependencies", "Read-only", "Not financial advice",
+ "It cannot touch a wallet", "It cannot promise a token is safe"].forEach(function (line) {
+  ok("says: " + line, html.indexOf(line) !== -1);
+});
+ok("the feeds are named", html.indexOf("DexScreener") !== -1 && html.indexOf("RugCheck") !== -1 && html.indexOf("Jupiter") !== -1);
+
+/* ---- the site's other doors ---- */
+["/ai.html", "/cli.html", "/bot.html", "/embed.html", "/errors/", "/scan/"].forEach(function (href) {
+  ok("links to " + href, html.indexOf('href="' + href + '"') !== -1);
+});
+
+/* ---- bot.html and cli.html point here, nav and footer ---- */
+ok("bot.html nav links the MCP page", bot.indexOf('<a href="/mcp.html">MCP</a>') !== -1);
+ok("bot.html footer links the MCP page", bot.indexOf('<a href="/mcp.html">MCP server</a>') !== -1);
+ok("cli.html nav links the MCP page", cli.indexOf('<a href="/mcp.html">MCP</a>') !== -1);
+ok("cli.html footer links the MCP page", cli.indexOf('<a href="/mcp.html">MCP server</a>') !== -1);
+
+/* ---- the sitemap stays where it was ---- */
+var xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+check("the sitemap still holds 503 URLs", (xml.match(/<loc>/g) || []).length, 503);
+ok("mcp.html is not in the sitemap", xml.indexOf("/mcp.html<") === -1);
+
+if (failures) {
+  console.error("\n" + failures + " MCP-page check" + (failures === 1 ? "" : "s") + " failed.");
+  process.exit(1);
+}
+console.log("\nAll MCP-page checks passed (three tools, two exact configs, five client paths, zero scripts).");
