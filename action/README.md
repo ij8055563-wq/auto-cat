@@ -157,7 +157,7 @@ Zero dependencies — Node's built-in `fetch` only, about 1 KB of runtime code p
 2. For each mint, call three free endpoints in parallel (three mints at a time):
    `api.dexscreener.com/latest/dex/tokens/{mint}`, `api.rugcheck.xyz/v1/tokens/{mint}/report`, and
    `getAccountInfo` on a Solana RPC for the mint account itself.
-3. The authorities come from the mint account — a 376-byte read of the chain, not a third party's
+3. The authorities come from the mint account — an 82-byte read of the chain, not a third party's
    cache; RugCheck is the fallback if the public RPC is rate-limited (override the endpoint with the
    `SOLANA_RPC_URL` environment variable). Market numbers come from DexScreener, risk, LP and holder
    numbers from RugCheck, merged with the same rules as the [`autocat-scan` CLI](https://github.com/ij8055563-wq/auto-cat/tree/main/cli): the deepest
