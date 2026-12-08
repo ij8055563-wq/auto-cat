@@ -4,13 +4,39 @@
 
 No paywall. No sign-up. No wallet connection. Every number comes from free public APIs and is read client-side.
 
-**[▶ Open the live terminal → autocatsol.com](https://autocatsol.com/)**
+**[▶ Open the live 176-tool terminal → autocatsol.com](https://autocatsol.com/)**
 
-[![Live](https://img.shields.io/badge/live-autocatsol.com-14F195?style=flat-square)](https://autocatsol.com/)
+[![Live](https://img.shields.io/badge/live-176%20tools%20%C2%B7%20autocatsol.com-14F195?style=flat-square)](https://autocatsol.com/)
+[![1-second demo](https://img.shields.io/badge/demo-1%E2%80%91second%20AI%20scan-5AC8FA?style=flat-square)](https://autocatsol.com/ai.html)
+[![Bookmarklet](https://img.shields.io/badge/install-1%E2%80%91click%20bookmarklet-FFD66E?style=flat-square)](https://autocatsol.com/bookmarklet.html)
+[![Chrome extension](https://img.shields.io/badge/chrome%20extension-v1.0%20%C2%B7%20activeTab%20only-4285F4?style=flat-square)](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0)
 [![Chain](https://img.shields.io/badge/chain-Solana-9945FF?style=flat-square)](https://solscan.io/token/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump)
-[![Tools](https://img.shields.io/badge/tools-176%2B%20free-5AC8FA?style=flat-square)](https://autocatsol.com/#tools)
 [![Languages](https://img.shields.io/badge/languages-7-FFD66E?style=flat-square)](https://autocatsol.com/)
-[![License](https://img.shields.io/badge/data-public%20APIs-7C749B?style=flat-square)](https://autocatsol.com/privacy.html)
+[![Privacy](https://img.shields.io/badge/privacy-no%20account%20%C2%B7%20no%20wallet%20connect-7C749B?style=flat-square)](https://autocatsol.com/privacy.html)
+
+## Four ways in — every one free, none needs a wallet
+
+| Way in | What it is | Open it |
+| --- | --- | --- |
+| **▶ Live 176-tool terminal** | The whole toolkit on one static page: 152 browser desks plus 24 Telegram commands. Paste a CA or a wallet and the read is drawn in front of you. | [autocatsol.com](https://autocatsol.com/) |
+| **⚡ 1-second demo** | `/ai.html` — a short, policy-clean tour of the 61 AI research and data-analytics tools. One input, one press, the answer, then the full terminal is one click away. | [autocatsol.com/ai.html](https://autocatsol.com/ai.html) |
+| **🔖 1-click bookmarklet** | A one-line JavaScript bookmarklet: drag it to your bookmarks bar, press it on any token page (DexScreener, pump.fun, Solscan…) and the free scan opens with that address filled in. No extension, no install. | [autocatsol.com/bookmarklet.html](https://autocatsol.com/bookmarklet.html) |
+| **🧩 Chrome extension v1.0** | **AutoCat Quick Scan** — 46 KB, Manifest V3, **`activeTab` as the only permission**, zero network calls, zero storage, zero wallet access. Detects the token address in the tab you are on and opens the scan. | [Release ext-v1.0](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0) |
+
+## The 176 tools, by category
+
+**176 = 24 Telegram commands + 52 classic browser desks + 100 Live 19 suite tools.** The categories below are the navigation the site uses, so the table doubles as a map of the page.
+
+| Category | What it answers | Representative tools |
+| --- | --- | --- |
+| 🔍 **On-chain contract & scan** | Can this mint take my money, and what does the contract itself allow? | AI Scanner 2.0 (0–100 score, S–F grade, one sentence), Bundle X-Ray, dev history & rug radar, Token Authority & LP Lock deep audit, Token-2022 extension audit, dilution & FDV unlock radar, wash-trade detector |
+| 🐋 **Whale & wallet behaviour** | Who is holding, who funded them, and are they buying or leaving? | Whale & smart-money flow ($500+ prints), holder cluster bubble map, wallet win-rate & dump-habit X-ray, wallet funding tracer, wallet link tracer, copy-trader finder, sybil & airdrop clusters, smart-money timeline, diamond-vs-paper-hands index |
+| ⚔️ **Radars & launches** | What just opened, what is about to graduate, what is moving now? | New pool sniper, graduating race, hot pool radar & theme heatmap, early sniper & dev exit tracker, whale & price alert radar (30-second checks), large-sell radar, post-graduation gems |
+| 📊 **Signals (Live 20)** | What is the tape saying across timeframes, and where is the risk line? | Smart Money Entry, Multi-Timeframe Momentum, Liquidity & Rug Warning (seven checks), Breakout & Volume Spike, Take-Profit / Risk Zone |
+| 💧 **Liquidity & execution math** | What does my own order do to the pool, and what will the exit cost? | Exit liquidity ($100 / $500 / $2,000 sell), slippage & price-impact simulator, whale exit & break-even simulator, MEV / sandwich scanner, multi-DEX liquidity & arbitrage radar, five-token risk matrix, priority fee & congestion, volatility-aware DCA planner, take-profit ladder |
+| 🎮 **Simulators & research** | How would this have gone, and where is the receipt? | $10K paper-trading arena, 1:1 token battle, strategy backtester & TP/SL lab, AI trade journal, one-click research report (.md / .json), fear & greed, upside simulator |
+| 🧪 **Live 19 lab (100 tools)** | Ten searchable suites of ten, one CA lighting all of them. | 🔬 Token forensics · 💧 Liquidity & pool depth · 📈 Momentum & volume · 🐋 Whale & wallet behaviour · 🛡️ Security & contract guard · 🧮 Trading & execution math · 🎯 Valuation & mcap targets · ⚡ Solana network & microstructure · 🧯 Portfolio & risk control · 📤 Export, alerts & benchmarks |
+| 🤖 **Telegram bot (24 commands)** | The same reads in chat, no browser. | `/check`, `/analyze`, `/signal`, `/whale`, `/meta`, `/graduating`, `/wallet`, `/rent`, `/trending`, `/call`, `/ask`, `/links` |
 
 ---
 
@@ -86,6 +112,9 @@ The whole page — navigation, panels and generated copy — ships in **English,
 - **Telegram bot:** https://t.me/autocat_sol_ai_bot
 - **Community:** https://t.me/autocat_sol · https://x.com/autocat_ai
 - **Guides:** [AI & On-Chain Research Guides](https://autocatsol.com/guides.html) — whale flow, a 12-point rug checklist, bundle/sniper detection, paper-trading risk
+- **1-second demo:** https://autocatsol.com/ai.html
+- **1-click bookmarklet:** https://autocatsol.com/bookmarklet.html
+- **Chrome extension v1.0 (AutoCat Quick Scan):** https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0 — `activeTab` only, no network calls, no storage
 - **Legal:** [Privacy Policy](https://autocatsol.com/privacy.html) · [Terms of Service](https://autocatsol.com/terms.html)
 
 ## Repo layout
@@ -96,7 +125,7 @@ bookmarklet.html    the free 1-click check bookmarklet (one line of JS, no exten
 bookmarklet.css     the styles that page adds
 whitepaper.html     the project whitepaper
 guides.html         four research guides
-privacy.html        privacy policy
+privacy.html        privacy policy — the site, the bot and the Chrome extension
 terms.html          terms of service
 legal.css           shared style for the static pages
 version.json        the build stamp the page self-checks against
