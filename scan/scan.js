@@ -21,6 +21,14 @@
   /* set by initShare on a token page: paintMarket calls it so the share text
      can carry the live price without the share code knowing about the panel */
   var onMarket = null;
+  /* Every number the panels last painted, kept for the PNG card. The card is
+     built from this same object, so the picture can never disagree with the
+     table above it. A feed that did not answer stays null and prints "—". */
+  var lastRead = {
+    symbol: null, px: null, chg24: null, vol24: null, liq: null, cap: null,
+    buys: null, sells: null, risk: null, mintAuth: null, freezeAuth: null,
+    holders: null, rugged: null
+  };
 
   /* ---------------- formatting ---------------- */
   function num(n) {
@@ -164,6 +172,14 @@
       : "—");
     if (!busy) setText("[data-updated]", "updated " + new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }));
     if (onMarket) onMarket({ px: px, chg: num(chg.h24) });
+    lastRead.symbol = (pair.baseToken && pair.baseToken.symbol) || lastRead.symbol;
+    lastRead.px = px;
+    lastRead.chg24 = num(chg.h24);
+    lastRead.vol24 = num(vol.h24);
+    lastRead.liq = liq;
+    lastRead.cap = cap;
+    lastRead.buys = tx.buys != null ? num(tx.buys) : null;
+    lastRead.sells = tx.sells != null ? num(tx.sells) : null;
     return { px: px, chg: num(chg.h24), liq: liq, cap: cap };
   }
 
@@ -212,6 +228,11 @@
     setText("[data-rugged]", rep.rugged === true ? "yes" : "no");
     if (rep.rugged === true) setClass("[data-rugged]", "lv bad");
     else setClass("[data-rugged]", "lv ok");
+    lastRead.risk = score;
+    lastRead.holders = num(rep.totalHolders);
+    lastRead.rugged = rep.rugged === true;
+    lastRead.mintAuth = rep.mintAuthority == null ? "revoked" : "open";
+    lastRead.freezeAuth = rep.freezeAuthority == null ? "revoked" : "open";
   }
 
   function authority(sel, v) {
@@ -224,6 +245,157 @@
       node.textContent = "open";
       node.className = "lv bad";
       node.title = String(v);
+    }
+  }
+
+  /* ---------------- one-click PNG result card -------------
+     The same receipt, as a 1200×630 picture a reader can save and post. Built
+     in the tab from `lastRead` (the numbers the panels above already printed),
+     drawn on a canvas and never sent anywhere: no upload, no third party, no
+     cost. `cardLayout` is pure text, so the tests can read the card without a
+     browser; `cardDraw` only paints what layout handed it. */
+  /* >>> scan-card-core */
+  function cardLayout(d, url) {
+    d = d || {};
+    var score = num(d.risk);
+    var word = score === null ? "not read" :
+      score < 20 ? "Low" : score < 40 ? "Moderate" : score < 60 ? "Elevated" : "High";
+    return {
+      sym: String(d.symbol || "TOKEN").toUpperCase(),
+      price: price(d.px),
+      chg: pct(d.chg24),
+      dir: num(d.chg24) > 0 ? "up" : num(d.chg24) < 0 ? "down" : "flat",
+      stats: [
+        { k: "VOLUME 24H", v: usd(d.vol24) },
+        { k: "LIQUIDITY", v: usd(d.liq) },
+        { k: "MARKET CAP", v: usd(d.cap) },
+        { k: "24H BUYS / SELLS", v: d.buys == null || d.sells == null ? "—" : int(d.buys) + " / " + int(d.sells) }
+      ],
+      risk: {
+        label: word + (score === null ? "" : " " + Math.round(score) + "/100"),
+        kind: score === null ? "wait" : score < 20 ? "ok" : score < 40 ? "warn" : "bad"
+      },
+      auth: "mint " + (d.mintAuth || "n/a") + " · freeze " + (d.freezeAuth || "n/a") +
+        (d.rugged ? " · flagged rugged" : ""),
+      holders: d.holders == null ? "holders —" : "holders " + int(d.holders),
+      url: String(url || "https://autocatsol.com/scan/").replace(/^https?:\/\//, "").replace(/\/$/, ""),
+      date: new Date().toISOString().slice(0, 10),
+      tag: "SCAN CARD · FREE PUBLIC DATA"
+    };
+  }
+
+  function cardFileName(L) {
+    return "autocat-scan-" + String((L && L.sym) || "token").toLowerCase().replace(/[^a-z0-9]+/g, "-") +
+      "-" + ((L && L.date) || new Date().toISOString().slice(0, 10)) + ".png";
+  }
+
+  function cardDraw(ctx, L, W, H) {
+    W = W || 1200; H = H || 630;
+    var SANS = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+    var MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace";
+    function rr(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function text(s, x, y, size, weight, color, align, font) {
+      ctx.font = weight + " " + size + "px " + (font || SANS);
+      ctx.fillStyle = color;
+      ctx.textAlign = align || "left";
+      ctx.fillText(String(s), x, y);
+    }
+    ctx.textBaseline = "alphabetic";
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#0B0618"); g.addColorStop(0.55, "#0A0716"); g.addColorStop(1, "#071018");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(W * 0.86, 0, 0, W * 0.86, 0, W * 0.62);
+    glow.addColorStop(0, "rgba(153,69,255,.32)"); glow.addColorStop(1, "rgba(153,69,255,0)");
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    var glow2 = ctx.createRadialGradient(W * 0.08, H, 0, W * 0.08, H, W * 0.5);
+    glow2.addColorStop(0, "rgba(20,241,149,.22)"); glow2.addColorStop(1, "rgba(20,241,149,0)");
+    ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(255,255,255,.10)"; ctx.lineWidth = 2;
+    rr(1, 1, W - 2, H - 2, 28); ctx.stroke();
+
+    /* head */
+    text("AutoCat", 56, 74, 30, 800, "#ffffff");
+    text("$AUTOCAT · autocatsol.com", 56 + 128, 74, 17, 700, "#8B84A6", "left", MONO);
+    text(L.tag, W - 56, 70, 14, 800, "#6FE7FF", "right", MONO);
+    text(L.date, W - 56, 92, 13, 700, "#6E688A", "right", MONO);
+
+    /* symbol + price */
+    text("$" + L.sym, 56, 190, 54, 800, "#ffffff");
+    text(L.price, 56, 300, 76, 800, "#ffffff", "left", MONO);
+    var chgColor = L.dir === "up" ? "#14F195" : L.dir === "down" ? "#FF6B63" : "#A7A0BC";
+    text(L.chg + " 24h", 60, 340, 24, 700, chgColor, "left", MONO);
+
+    /* four stat cells */
+    L.stats.forEach(function (s, i) {
+      var x = 56 + i * 208;
+      rr(x, 380, 192, 96, 16);
+      ctx.fillStyle = "rgba(255,255,255,.04)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.10)"; ctx.lineWidth = 1.5; ctx.stroke();
+      text(s.k, x + 16, 412, 12, 800, "#7E7799", "left", MONO);
+      text(s.v, x + 16, 452, 25, 800, "#ffffff", "left", MONO);
+    });
+
+    /* risk strip */
+    rr(56, 500, W - 112, 74, 18);
+    ctx.fillStyle = "rgba(255,255,255,.03)"; ctx.fill();
+    ctx.strokeStyle = L.risk.kind === "bad" ? "rgba(255,95,87,.55)" :
+      L.risk.kind === "warn" ? "rgba(255,214,110,.5)" :
+      L.risk.kind === "ok" ? "rgba(20,241,149,.5)" : "rgba(255,255,255,.14)";
+    ctx.lineWidth = 2; ctx.stroke();
+    text("RUGCHECK RISK", 80, 528, 12, 800, "#7E7799", "left", MONO);
+    text(L.risk.label, 80, 558, 26, 800,
+      L.risk.kind === "bad" ? "#FF8B85" : L.risk.kind === "warn" ? "#FFD66E" :
+      L.risk.kind === "ok" ? "#14F195" : "#A7A0BC");
+    text(L.auth, W - 80, 528, 14, 700, "#B9B2CE", "right", MONO);
+    text(L.holders, W - 80, 556, 14, 700, "#8B84A6", "right", MONO);
+
+    /* footer — the honest line, always */
+    text(L.url, 56, H - 34, 15, 700, "#7E7799", "left", MONO);
+    text("read-only · not financial advice", W - 56, H - 34, 14, 700, "#6E688A", "right", MONO);
+  }
+  /* <<< scan-card-core */
+
+  /* Draw the card into a real canvas and hand the PNG to the browser's own
+     downloader. Returns false when this browser has no canvas at all, so the
+     share row can say so instead of doing nothing. */
+  function saveCard(url, done) {
+    var canvas;
+    try {
+      canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 630;
+    } catch (e) { done(false, null); return; }
+    var ctx = canvas.getContext ? canvas.getContext("2d") : null;
+    if (!ctx) { done(false, null); return; }
+    var L = cardLayout(lastRead, url);
+    cardDraw(ctx, L, 1200, 630);
+    function handOff(href) {
+      var a = document.createElement("a");
+      a.href = href;
+      a.download = cardFileName(L);
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      done(true, cardFileName(L));
+    }
+    if (canvas.toBlob) {
+      canvas.toBlob(function (blob) {
+        if (!blob) { handOff(canvas.toDataURL("image/png")); return; }
+        var href = URL.createObjectURL(blob);
+        handOff(href);
+        setTimeout(function () { URL.revokeObjectURL(href); }, 4000);
+      }, "image/png");
+    } else {
+      handOff(canvas.toDataURL("image/png"));
     }
   }
 
@@ -272,8 +444,7 @@
     var x = el("[data-share-x]");
     var copy = el("[data-copy-link]");
     var note = el("[data-copy-note]");
-    if (!x && !copy) return;
-    var baseNote = note ? note.textContent : "";
+    if (!x && !copy) return;    var baseNote = note ? note.textContent : "";
     var timer = null;
 
     function paint(live) {
@@ -299,6 +470,28 @@
         else say("Copy is blocked in this browser; the link is in the address bar.", "err");
       });
     });
+
+    /* 📸 the result card — added here, once, so all 151 token pages get the
+       button from this one script and the page HTML stays byte-identical to
+       what tools/build-scan-pages.js writes. It saves a PNG in the tab; the
+       picture is the same receipt, so nothing can disagree with the table. */
+    if (copy && copy.parentNode && document.createElement) {
+      var png = document.createElement("button");
+      png.type = "button";
+      png.className = "ss-btn ss-png";
+      png.setAttribute("data-scan-card", "");
+      png.textContent = "📸 Save Result Card (PNG)";
+      copy.parentNode.insertBefore(png, copy.nextSibling);
+      png.addEventListener("click", function () {
+        if (png.disabled) return;
+        png.disabled = true;
+        saveCard(canonicalUrl(), function (ok, name) {
+          png.disabled = false;
+          if (ok) say("Saved " + name + " — attach it to the post you are already writing.", "ok");
+          else say("This browser cannot draw the card; the share text still works.", "err");
+        });
+      });
+    }
 
     paint(null);
     onMarket = paint;
@@ -411,6 +604,11 @@
   function boot() {
     if (document.body.hasAttribute("data-hub")) bootHub();
     else bootToken();
+  }
+  /* exposed for the test suite (and for anyone curious): the card the button
+     builds is exactly `layout` fed to `draw`, both pure. */
+  if (typeof window !== "undefined") {
+    window.AutoCatScanCard = { layout: cardLayout, draw: cardDraw, fileName: cardFileName };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

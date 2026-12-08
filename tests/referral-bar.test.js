@@ -165,7 +165,7 @@ ok("ai.html has no referral link", REF.every(function (r) { return ai.indexOf(r[
 ok("ai.html has no ad unit or ad script",
   ai.indexOf("a-ads.com") === -1 && ai.indexOf("adsbygoogle") === -1 && ai.indexOf("googletagmanager") === -1);
 ok("ai.html hero hands off to the full terminal",
-  /hero-cta[\s\S]{0,400}class="btn btn-primary btn-hub" href="https:\/\/autocatsol\.com\/">Open Full 171-Tool Terminal/.test(ai));
+  /hero-cta[\s\S]{0,400}class="btn btn-primary btn-hub" href="https:\/\/autocatsol\.com\/">Open Full 176-Tool Terminal/.test(ai));
 ok("ai.html bottom CTA hands off to the full terminal",
   count(ai, 'class="btn btn-primary btn-hub" href="https://autocatsol.com/"') === 2,
   count(ai, 'class="btn btn-primary btn-hub" href="https://autocatsol.com/"'));

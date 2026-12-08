@@ -329,10 +329,16 @@ check("version.json names the Live 19 build", ver.build, "2026-12-08-live20a");
    the load tags itself `type=ai_view` on that same hit and a click on the
    main-site button sends `type=ai_cta` and adds `?from=ai` to the link, no
    new endpoint, no coin words, pinned by tests/ai-cta-tracking.test.js).
+   2026-12-08 conversion pass (user request): the hand-off moved above the
+   paragraph and now says 176 tools, three ad-safe quick doors were added, a
+   520px nav rule keeps the hand-off from being cut on a phone, and the
+   ?from=ai tag is written before a #fragment instead of after it. Still no
+   coin words, still no popup, still the same two counters — the hash below
+   was updated with that change.
    Nothing else may move. */
 var crypto = require("crypto");
 var aiHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "..", "ai.html"))).digest("hex");
-check("ai.html is byte-for-byte unchanged", aiHash, "52cad8237f6152a53365e388133110a8e3c42403b7fe87a1fce4a835732645a9");
+check("ai.html is byte-for-byte unchanged", aiHash, "b59f9442e107f19816d88d6f8b0ae3f1f30a9aae50e4ba772e63d2a6a9b969f3");
 
 /* ---------------- seven-language copy ---------------- */
 function readDict(name) {
