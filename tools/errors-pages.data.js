@@ -1,10 +1,13 @@
 /* =====================================================================
-   Data for the /errors/ cluster: the twenty Solana error messages people
+   Data for the /errors/ cluster: the thirty Solana error messages people
    search for most, each with what it means, why it happens and the fix.
    The first ten live in this file; the second ten (simulation, token
    accounts, confirmation, signing, lookup tables, invalid data, program
    runtime, unfunded accounts, program ids and Anchor seeds) live in
-   tools/errors-pages.batch2.js and are merged into the same export.
+   tools/errors-pages.batch2.js, and the third ten (wallet signing and
+   sending, fees, created accounts, RPC timeouts, Anchor mut/signer/
+   discriminator codes and Jito bundles) in tools/errors-pages.batch3.js.
+   All three are merged into the same export.
 
    Shape of one entry (the builder validates every field):
 
@@ -31,6 +34,7 @@
 "use strict";
 
 const { ERRORS2 } = require("./errors-pages.batch2.js");
+const { ERRORS3 } = require("./errors-pages.batch3.js");
 
 const TODAY = "2026-12-08";
 const LAST_CHECKED = "8 December 2026";
@@ -1131,4 +1135,4 @@ const ERRORS = [
   }
 ];
 
-module.exports = { ERRORS: ERRORS.concat(ERRORS2), TODAY, LAST_CHECKED };
+module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3), TODAY, LAST_CHECKED };

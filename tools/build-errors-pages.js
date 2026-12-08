@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /errors/ cluster — the twenty Solana error messages people
+   Builds the /errors/ cluster — the thirty Solana error messages people
    search for most, plus a hub.
 
      node tools/build-errors-pages.js            # write pages, hub, sitemap, footer rows
@@ -47,7 +47,7 @@ const SCAN_COUNT = SCAN_DATA.ORIGINAL.length + SCAN_DATA.ADDED.length + SCAN_DAT
 const fillScans = s => String(s).split("%SCANS%").join(String(SCAN_COUNT));
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-errors20a";
+const BUILD = "2026-12-08-errors30a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -493,17 +493,17 @@ ${footerNav()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/errors/";
-  const title = "Solana Errors Explained: 20 Messages and Their Fixes";
-  const desc = "Twenty Solana error messages decoded — custom program error 0x1, slippage 6001, expired blockhash, TokenAccountNotFoundError, InvalidAccountData, a failed simulation — each with the cause and the fix.";
+  const title = "Solana Errors Explained: 30 Messages and Their Fixes";
+  const desc = "Thirty Solana errors decoded: 0x1, slippage 6001, an expired blockhash, WalletSignTransactionError, a fee shortfall, AnchorError 2000/2002, a Jito bundle that never landed — cause and fix for each.";
   const GROUPS = [
-    ["Amounts and fees", ["custom-program-error-0x1", "no-record-of-prior-credit", "insufficient-lamports-for-rent", "compute-budget-exceeded", "program-failed-to-complete"]],
-    ["Accounts and tokens", ["account-not-initialized", "token-account-not-found", "account-owned-by-wrong-program", "account-frozen-error", "invalid-account-data", "incorrect-program-id"]],
-    ["Execution and simulation", ["transaction-simulation-failed", "slippage-tolerance-exceeded-6001", "transaction-too-large", "transaction-not-confirmed"]],
-    ["Network and RPC", ["blockhash-not-found-expired", "rpc-429-rate-limit", "address-lookup-table-not-found"]],
-    ["Signing and program constraints", ["signature-verification-failed", "anchor-constraint-seeds-2006"]]
+    ["Amounts and fees", ["custom-program-error-0x1", "insufficient-funds-for-fee", "no-record-of-prior-credit", "insufficient-lamports-for-rent", "compute-budget-exceeded", "program-failed-to-complete"]],
+    ["Accounts and tokens", ["account-not-initialized", "token-account-not-found", "account-owned-by-wrong-program", "account-frozen-error", "invalid-account-data", "incorrect-program-id", "account-already-in-use", "anchor-account-discriminator-mismatch-3002"]],
+    ["Execution and simulation", ["transaction-simulation-failed", "slippage-tolerance-exceeded-6001", "transaction-too-large", "transaction-not-confirmed", "jito-bundle-not-landed"]],
+    ["Network and RPC", ["blockhash-not-found-expired", "rpc-429-rate-limit", "solana-rpc-504-gateway-timeout", "address-lookup-table-not-found"]],
+    ["Signing and program constraints", ["signature-verification-failed", "wallet-sign-transaction-error", "wallet-not-connected-error", "send-transaction-error", "anchor-constraint-seeds-2006", "anchor-constraint-mut-2000", "anchor-constraint-signer-2002"]]
   ];
   const HUB_FAQ = [
-    ["Where do I find the program id in a Solana error?", "In Phantom open the transaction details and follow the explorer link; on Solscan the instruction that failed is expanded and its program id is shown next to the error. The program id decides which of the twenty pages here applies, because the same code number means different things in different programs."],
+    ["Where do I find the program id in a Solana error?", "In Phantom open the transaction details and follow the explorer link; on Solscan the instruction that failed is expanded and its program id is shown next to the error. The program id decides which of the thirty pages here applies, because the same code number means different things in different programs."],
     ["Does a failed Solana transaction cost anything?", "The network fee — 5,000 lamports per signature plus whatever priority fee the transaction set. State changes are rolled back, so nothing is transferred or swapped. An expired transaction that never reached a leader is the exception: it was never processed, so it is not charged."],
     ["Can I fix these errors without connecting a wallet?", "Yes. Every page here explains the error and the on-chain check without a wallet: read the mint, the token account, the pool and the transaction in an explorer, or use AutoCat's free panels. A wallet is only needed when you send the corrected transaction."],
     ["Which error should I read first?", "Start with the message text: 0x1 is an amount problem, 6001 (or 0x1771) is a price problem, \"Transaction simulation failed\" is the wallet's preflight refusing to send, \"TokenAccountNotFoundError\" is a missing token account, and 429 is a rate limit from the RPC rather than from the chain. Each page starts with the one-sentence version before the detail."]
@@ -626,12 +626,12 @@ ${headerNav()}
       <a href="/">AutoCat</a><span class="sep">/</span><span>Errors</span>
     </nav>
     <div class="cmp-hero g-hero er-hero">
-      <p class="lg-eyebrow">Error codes · 20 messages · free public data</p>
+      <p class="lg-eyebrow">Error codes · ${ERRORS.length} messages · free public data</p>
       <h1>The message is the diagnosis</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · AutoCat research desk · every explanation runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Most Solana failures are five or six conditions wearing a hundred different sentences. This dictionary takes the twenty messages people search for most — from 0x1 and slippage 6001 to a failed simulation, a missing token account and an Anchor seed mismatch — says what each one actually checks, and gives the fix in the order the runtime checks it, plus the part a fix cannot tell you: whether the token is worth the trade at all.</p>
+      <p class="lg-lede">Most Solana failures are five or six conditions wearing a hundred different sentences. This dictionary takes the thirty messages people search for most — from 0x1 and slippage 6001 to a failed simulation, a missing token account, an Anchor seed or discriminator mismatch, a wallet that would not sign, a fee the payer could not cover and a Jito bundle that never landed — says what each one actually checks, and gives the fix in the order the runtime checks it, plus the part a fix cannot tell you: whether the token is worth the trade at all.</p>
       <div class="cmp-badges">
-        <span class="cmp-badge free">20 errors</span>
+        <span class="cmp-badge free">${ERRORS.length} errors</span>
         <span class="cmp-badge free">176 tools · $0</span>
         <span class="cmp-badge free">No wallet</span>
         <span class="cmp-badge free">No sign-up</span>
@@ -667,7 +667,7 @@ ${faqHtml}
     </section>
 
     <section class="er-az" aria-label="All Solana errors">
-      <h2>All 20 errors, A–Z</h2>
+      <h2>All ${ERRORS.length} errors, A–Z</h2>
       <div class="er-chips">
 ${errChips(null)}
       </div>
@@ -712,7 +712,7 @@ function css() {
 .er-chips code{font-family:var(--mono);font-weight:800;letter-spacing:0}
 .er-hero .cmp-badge:first-child{color:#06040F;background:var(--green,#14F195);border-color:transparent}
 
-/* the chip wall: all twenty messages on every page */
+/* the chip wall: every message on every page */
 .er-az{border-top:1px solid var(--line-soft);margin-top:34px;padding-top:22px}
 .er-az h2{margin-top:0;font-size:19px}
 .er-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
@@ -821,7 +821,7 @@ function guidesCard() {
   return `    <!-- errors-card:start -->
     <section class="card" aria-label="Solana error codes">
       <h3>When the transaction fails, the message is a diagnosis</h3>
-      <p>Twenty Solana errors decoded in the order the runtime checks them: too few lamports or tokens (0x1), an account that was never funded, slippage beyond tolerance (6001 / 0x1771), a failed simulation, an expired blockhash, an uninitialised or missing token account, Token vs Token-2022, a compute limit, rent, the 1232-byte packet limit, a frozen account, a signature that does not match, a missing address lookup table, an Anchor seed mismatch, and RPC 429. Each page gives the fix and what the fix cannot prove.</p>
+      <p>Thirty Solana errors decoded in the order the runtime checks them: too few lamports or tokens (0x1), a transaction the fee payer cannot fund, an address that already exists, an account that was never funded, slippage beyond tolerance (6001 / 0x1771), a failed simulation, a rejected or failed wallet signature, a send the RPC refused, an expired blockhash, an uninitialised or missing token account, Token vs Token-2022, a compute limit, rent, the 1232-byte packet limit, a frozen account, a signature that does not match, a missing address lookup table, an Anchor seed, mut, signer or discriminator mismatch, a Jito bundle that never landed, RPC 429 and RPC 504. Each page gives the fix and what the fix cannot prove.</p>
       <div class="toc">
 ${chips}
         <a href="errors/">All ${ERRORS.length} errors</a>

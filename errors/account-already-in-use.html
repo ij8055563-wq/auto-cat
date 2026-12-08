@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account Already in Use (Custom 0) on Solana: Create a Fresh Keypair</title>
+<meta name="description" content="What 'account already in use' with Custom program error 0 means on Solana — why create-account collides, the keypair reuse behind it, and the idempotent fix.">
+<meta name="keywords" content="account already in use solana, custom program error 0, system program 0x0, spl token create account error, solana create account failed, accountalreadyinuse, anchor init fails already in use">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors30a">
+<link rel="canonical" href="https://autocatsol.com/errors/account-already-in-use.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Account Already in Use (Custom 0) on Solana: Create a Fresh Keypair">
+<meta property="og:description" content="What 'account already in use' with Custom program error 0 means on Solana — why create-account collides, the keypair reuse behind it, and the idempotent fix.">
+<meta property="og:url" content="https://autocatsol.com/errors/account-already-in-use.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Account Already in Use (Custom 0) on Solana: Create a Fresh Keypair">
+<meta name="twitter:description" content="What 'account already in use' with Custom program error 0 means on Solana — why create-account collides, the keypair reuse behind it, and the idempotent fix.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/account-already-in-use.html#webpage",
+      "url": "https://autocatsol.com/errors/account-already-in-use.html",
+      "name": "Account Already in Use (Custom 0) on Solana: Create a Fresh Keypair",
+      "description": "What 'account already in use' with Custom program error 0 means on Solana — why create-account collides, the keypair reuse behind it, and the idempotent fix.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "0x0 — Account already in use — the address you are creating already exists"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/account-already-in-use.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/account-already-in-use.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/account-already-in-use.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "0x0 error",
+          "item": "https://autocatsol.com/errors/account-already-in-use.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/account-already-in-use.html#howto",
+      "name": "Fix 'account already in use' in four steps",
+      "description": "Find out whether the account already existed or your own first attempt created it, then make creation conditional.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Look the address up",
+          "text": "Fetch the account in an explorer or with getAccountInfo. Lamports, owner and data say whether it is a wallet, a token account or one of your program's accounts, and its history names the transaction that created it.",
+          "url": "https://autocatsol.com/errors/account-already-in-use.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Check the first signature",
+          "text": "If a previous attempt timed out or was retried, look up its signature before rebuilding. A landed first attempt explains this error completely and needs no code change.",
+          "url": "https://autocatsol.com/errors/account-already-in-use.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Create a fresh keypair per attempt",
+          "text": "Scripts and tests should generate the account key at runtime rather than loading a constant. A constant key works once and then collides on every later run.",
+          "url": "https://autocatsol.com/errors/account-already-in-use.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Use an idempotent create",
+          "text": "Get-or-create helpers read first and create only if needed; in Anchor, reserve init for accounts that must be new and use init_if_needed only where re-initialising is safe.",
+          "url": "https://autocatsol.com/errors/account-already-in-use.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/account-already-in-use.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does 'account already in use' with custom error 0 mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is the System Program's code 0: a create-account instruction was given an address that already holds lamports. Account creation needs an address that does not exist yet, so the runtime refuses before allocating space or assigning an owner. Nothing was changed and the fee is the only cost."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my script work once and then fail every time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because it loads the same keypair on every run. The first run created the account, so every later run tries to create an address that exists. Generate a new keypair per run, or look the account up and reuse it when it is already there."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this the same as a token account that already exists?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Closely related but not identical. A create for an existing token account fails the same way, while using an existing token account with the wrong mint or the wrong owner fails later with a message about the account's state. The address lookup tells you which one you have."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I create a PDA with a create-account instruction?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, not from a client. A PDA has no private key, so only the program that derives it can create it, by invoking the System Program with invoke_signed and the right seeds. A client-side create for a PDA fails on the signature requirement rather than on the address already existing."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/account-already-in-use.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>0x0</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 28 · Account creation</p>
+      <h1>Account already in use — the address you are creating already exists</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The System Program returns this with custom error 0 when a create instruction names an address that already holds lamports. Nothing is corrupt and nothing is stuck: the account's existence is simply the one condition a create instruction cannot satisfy. The interesting part is why the same address was chosen twice, and in practice there are only three answers — a reused keypair, a derived address that was never meant to be created, or a retry that created the account on the first attempt.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">0x0</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">Account already in use is System Program custom error 0 on Solana, returned when a create-account instruction targets an address that already has lamports, because account creation requires an address that does not yet exist on chain.</p>
+    </section>
+
+    <div class="toc">
+      <a href="custom-program-error-0x1.html">Custom program error 0x1</a>
+      <a href="account-not-initialized.html">AccountNotInitialized (3012)</a>
+      <a href="token-account-not-found.html">TokenAccountNotFoundError</a>
+      <a href="/errors/">All 30 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>A create instruction needs an empty address — this one is already funded</h2>
+      <ul>
+        <li><b>What you see:</b> <code>custom program error: 0x0</code> with the log line <code>account already in use</code>, usually from the System Program within a create-account or init instruction.</li>
+        <li><b>It happens before your program's logic:</b> the account exists, so the create instruction cannot run; in an Anchor init flow the whole transaction fails at that instruction.</li>
+        <li><b>The usual cause is a reused keypair:</b> a hardcoded key in a script, a cached account in a test, or a retry that did not notice the first attempt succeeded.</li>
+        <li><b>Not the same as 'already initialised':</b> a token account that exists with the wrong owner or the wrong mint fails differently, later, with a message about the account's state.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the create instruction actually requires</h2>
+      <p>Creating an account on Solana means allocating space, assigning an owner and funding the rent-exempt minimum, all in one instruction. The runtime allows that only for an address that does not exist — its balance must be zero and it must have no data. An address with lamports is already a real account, so the create is refused with custom error 0 before anything else is considered.</p>
+      <p>This is a property of the System Program, not of your program. Any instruction that eventually calls <code>create_account</code> — including Anchor's <code>init</code>, the SPL token program's <code>create_account</code> helper, and every 'create associated token account' helper — will fail this way if the target already exists.</p>
+      <ul>
+        <li><b>The address is not the account you meant.</b> A typo or a derivation mistake can point at an address that happens to exist, which is rare but happens with vanity addresses.</li>
+        <li><b>The address is the account you meant, and it exists.</b> That is the common case, and it means the earlier attempt landed.</li>
+        <li><b>The address cannot be created at all.</b> Program-derived addresses are not keypairs; creating one requires the program to sign for it, and an attempt to create a PDA from a client fails differently but for the same reason.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The three ways the same address is chosen twice</h2>
+      <ol>
+        <li><b>A hardcoded keypair in a script.</b> A bot or a test that loads <code>Keypair.fromSecretKey</code> from a constant will succeed once and then fail on every run. The first run created the account; the second run is creating it again.</li>
+        <li><b>A retry that did not check.</b> A send that timed out, a client that resends the same signed transaction, or a user who pressed the button twice: the first transaction landed and the second, correctly built, hits an account that now exists.</li>
+        <li><b>An associated token account created twice.</b> Two instructions in one transaction that both create the same token account, or a create that was not wrapped in an idempotent helper, produces this error inside an otherwise valid transaction.</li>
+      </ol>
+      <table>
+        <thead><tr><th>Where it appears</th><th>Why</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>A script or bot, every run after the first</td><td>The keypair is constant</td><td>Generate a keypair per run, or reuse the existing account</td></tr>
+          <tr><td>A test suite, on the second test</td><td>Shared fixture state</td><td>Create once and pass the account, or use a fresh key per test</td></tr>
+          <tr><td>A token account create</td><td>The ATA already exists</td><td>Use getOrCreateAssociatedTokenAccount or the idempotent instruction</td></tr>
+          <tr><td>An Anchor init instruction</td><td>The account was initialised earlier</td><td>Guard with an exists check, or use init_if_needed only where re-init is safe</td></tr>
+          <tr><td>A wallet transaction that failed once</td><td>The first attempt actually landed</td><td>Look the signature up before rebuilding</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Proving whether the account already existed</h2>
+      <p>Before changing code, look the address up. If it exists, its lamports, owner and data tell you what created it and when, and the transaction that created it is one click away in an explorer. That distinguishes 'my retry created it' from 'something else owns this address'.</p>
+      <ul>
+        <li><b>Owner is the System Program and data is empty:</b> a funded address that was never assigned, often a wallet. It cannot be created, but it can be used as the payer or as a destination.</li>
+        <li><b>Owner is the token program:</b> the create succeeded earlier and the account is a token account, so the fix is to use it rather than create it.</li>
+        <li><b>Owner is your program:</b> the account was initialised by your own init path, and a second init is a logic question, not a creation question.</li>
+        <li><b>No account at all, but the create still fails:</b> check the address is one the signer can create — a PDA needs the program to sign.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Making creation idempotent</h2>
+      <p>The durable fix is to stop treating create as an action and start treating it as a goal: ensure the account exists. Both the client and the program can express that.</p>
+      <ol>
+        <li>On the client, use the helper built for it — <code>getOrCreateAssociatedTokenAccount</code> reads first and creates only if needed.</li>
+        <li>For your own accounts, derive the address, fetch it, and skip the create instruction when the account already exists.</li>
+        <li>In Anchor, use <code>init</code> for accounts that must be new, and <code>init_if_needed</code> only where re-initialising is genuinely safe, with the feature flag enabled deliberately.</li>
+        <li>In a program that creates by CPI, check existence with the account's lamports before the call rather than catching the error afterwards.</li>
+      </ol>
+      <div class="warn"><p>init_if_needed is not a fix for a race. Two transactions in the same slot can both see an empty account; the second fails the create, which is the correct outcome. Design the instruction so a failure is harmless and the retry succeeds.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When the address is a PDA</h2>
+      <p>A program-derived address has no private key, so a client cannot create it — only the program can, and only with <code>invoke_signed</code> and the seeds that derive it. A client that builds a create-account instruction for a PDA usually fails with a signature error rather than this one, but a program that tries to create a PDA it already initialised returns custom 0, and the answer is the same: check first.</p>
+      <p>For PDAs the existence check is also cheap and unambiguous: fetch the account, compare its owner with your program, and read the discriminator if it is an Anchor account. That tells you whether to init, to migrate or to leave it alone.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error does not tell you</h2>
+      <p>It says nothing about the token or the trade. It is a creation collision, and a transaction that returns it has changed nothing: no lamports moved beyond the fee, and the account that caused it is exactly as it was.</p>
+      <div class="warn"><p>A tool that offers to 'free' an in-use address is offering to close or transfer an account. Closing an account returns its rent to its owner and can destroy data; no error message justifies doing that without knowing which account it is.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix 'account already in use' in four steps</h2>
+      <p>Find out whether the account already existed or your own first attempt created it, then make creation conditional.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Look the address up.</b> Fetch the account in an explorer or with getAccountInfo. Lamports, owner and data say whether it is a wallet, a token account or one of your program's accounts, and its history names the transaction that created it.</li>
+        <li id="step-2"><b>Check the first signature.</b> If a previous attempt timed out or was retried, look up its signature before rebuilding. A landed first attempt explains this error completely and needs no code change.</li>
+        <li id="step-3"><b>Create a fresh keypair per attempt.</b> Scripts and tests should generate the account key at runtime rather than loading a constant. A constant key works once and then collides on every later run.</li>
+        <li id="step-4"><b>Use an idempotent create.</b> Get-or-create helpers read first and create only if needed; in Anchor, reserve init for accounts that must be new and use init_if_needed only where re-initialising is safe.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Account, rent-exempt minimum and PDA defined, with what creation actually writes on chain.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Token account facts — owner, mint, decimals — so an existing account is identified before it is recreated.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Wallet X-ray</a></b><span>Recent transactions from a wallet, the fastest way to see that an earlier create attempt already landed.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Real accounts as worked examples of what exists, who owns it and what a second create would collide with.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>0x0: questions people ask</h2>
+      <div class="qa"><b>What does 'account already in use' with custom error 0 mean?</b><p>It is the System Program's code 0: a create-account instruction was given an address that already holds lamports. Account creation needs an address that does not exist yet, so the runtime refuses before allocating space or assigning an owner. Nothing was changed and the fee is the only cost.</p></div>
+      <div class="qa"><b>Why does my script work once and then fail every time?</b><p>Because it loads the same keypair on every run. The first run created the account, so every later run tries to create an address that exists. Generate a new keypair per run, or look the account up and reuse it when it is already there.</p></div>
+      <div class="qa"><b>Is this the same as a token account that already exists?</b><p>Closely related but not identical. A create for an existing token account fails the same way, while using an existing token account with the wrong mint or the wrong owner fails later with a message about the account's state. The address lookup tells you which one you have.</p></div>
+      <div class="qa"><b>Can I create a PDA with a create-account instruction?</b><p>No, not from a client. A PDA has no private key, so only the program that derives it can create it, by invoking the System Program with invoke_signed and the right seeds. A client-side create for a PDA fails on the signature requirement rather than on the address already existing.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 30 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="custom-program-error-0x1.html"><b>0x1 · Custom program error 0x1</b><span>What &quot;Custom program error: 0x1&quot; means on Solana — too few lamports or too few tokens, which program returned it, and the exact arithmetic that fixes it.</span></a></li>
+          <li><a href="account-not-initialized.html"><b>3012 · AccountNotInitialized (3012)</b><span>InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.</span></a></li>
+          <li><a href="token-account-not-found.html"><b>TANF · TokenAccountNotFoundError</b><span>Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.</span></a></li>
+          <li><a href="/errors/"><b>All 30 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 30 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html" aria-current="page"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

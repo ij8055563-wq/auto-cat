@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insufficient Funds for Fee on Solana: The Payer Is Short of SOL</title>
+<meta name="description" content="Why Solana returns 'insufficient funds for fee' — how the fee is calculated, why the fee payer is usually a fresh keypair, and the exact balance that fixes it.">
+<meta name="keywords" content="insufficient funds for fee solana, solana fee payer error, transaction fee solana insufficient, insufficientfundsforfee, solana not enough sol for fee, phantom insufficient funds for fee">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors30a">
+<link rel="canonical" href="https://autocatsol.com/errors/insufficient-funds-for-fee.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Insufficient Funds for Fee on Solana: The Payer Is Short of SOL">
+<meta property="og:description" content="Why Solana returns 'insufficient funds for fee' — how the fee is calculated, why the fee payer is usually a fresh keypair, and the exact balance that fixes it.">
+<meta property="og:url" content="https://autocatsol.com/errors/insufficient-funds-for-fee.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Insufficient Funds for Fee on Solana: The Payer Is Short of SOL">
+<meta name="twitter:description" content="Why Solana returns 'insufficient funds for fee' — how the fee is calculated, why the fee payer is usually a fresh keypair, and the exact balance that fixes it.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/insufficient-funds-for-fee.html#webpage",
+      "url": "https://autocatsol.com/errors/insufficient-funds-for-fee.html",
+      "name": "Insufficient Funds for Fee on Solana: The Payer Is Short of SOL",
+      "description": "Why Solana returns 'insufficient funds for fee' — how the fee is calculated, why the fee payer is usually a fresh keypair, and the exact balance that fixes it.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "FEE — Insufficient funds for fee — the payer cannot cover its own transaction"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/insufficient-funds-for-fee.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/insufficient-funds-for-fee.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/insufficient-funds-for-fee.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "FEE error",
+          "item": "https://autocatsol.com/errors/insufficient-funds-for-fee.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/insufficient-funds-for-fee.html#howto",
+      "name": "Fix 'insufficient funds for fee' in four steps",
+      "description": "Identify the fee payer, compute what it owes, and fund that exact account on the right cluster.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Identify the fee payer",
+          "text": "The payer is the first signer in the message. In a wallet-built transaction that is the connected wallet; in a script it is whatever keypair was passed as payer, which is often a fresh account with a zero balance.",
+          "url": "https://autocatsol.com/errors/insufficient-funds-for-fee.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Compute the fee it needs",
+          "text": "5,000 lamports per required signature plus the priority fee, which is the compute unit price in micro-lamports times the compute unit limit divided by one million. Add any rent the transaction's create instructions will need.",
+          "url": "https://autocatsol.com/errors/insufficient-funds-for-fee.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Fund that account on the right cluster",
+          "text": "Send SOL to the payer on the cluster the transaction targets. Devnet has free airdrops; mainnet needs a real transfer, and a bot's payer wants a floor for a burst of retries.",
+          "url": "https://autocatsol.com/errors/insufficient-funds-for-fee.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Re-run and read the next message",
+          "text": "With the fee covered the instructions execute, so a different error now means real progress. A rent error means the create instruction needs more, and a program error means the amount being traded does not fit.",
+          "url": "https://autocatsol.com/errors/insufficient-funds-for-fee.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/insufficient-funds-for-fee.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does 'insufficient funds for fee' mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It means the transaction's fee payer does not hold enough lamports for the base fee plus the priority fee, so the runtime refused the transaction before executing any instruction. It is a check on one account, the first signer, not on the wallet that would receive or swap the tokens."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much SOL does a Solana transaction need for fees?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "At minimum 5,000 lamports per required signature, which is 0.000005 SOL for a normal one-signer transaction, plus whatever priority fee the message sets. A typical priority fee adds a few hundred to a few thousand lamports, and a congested market can push it far higher."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a wallet with a balance still fail the fee check?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the balance shown is usually in dollars or in a token, and the fee is paid in SOL. A wallet that swapped all its SOL into a token holds plenty of value and zero lamports, and a fresh payer keypair in a script starts at zero by definition."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is rent part of the transaction fee?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Rent is charged by the instruction that creates an account, to keep that account rent-exempt, and it is paid to the account itself rather than to a validator. A transaction can cover its fee and still fail because a create instruction inside it could not fund the rent-exempt minimum."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/insufficient-funds-for-fee.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>FEE</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 27 · Fees</p>
+      <h1>Insufficient funds for fee — the payer cannot cover its own transaction</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">This error is about the account that pays, not the account that trades. Solana charges the fee before it runs anything, from a single designated fee payer, and that account has to hold the base fee plus whatever priority fee the message set. When it does not, the node refuses the transaction without simulating it. The amount is small and the arithmetic is exact, which makes this one of the few Solana errors with a one-line fix — once you know which account is actually paying.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">FEE</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">Insufficient funds for fee means the transaction's designated fee payer does not hold enough lamports to cover the base fee of 5,000 lamports per signature plus the priority fee set by the message, so the runtime rejects the transaction before executing any instruction.</p>
+    </section>
+
+    <div class="toc">
+      <a href="custom-program-error-0x1.html">Custom program error 0x1</a>
+      <a href="insufficient-lamports-for-rent.html">Insufficient lamports for rent</a>
+      <a href="no-record-of-prior-credit.html">No record of a prior credit</a>
+      <a href="/errors/">All 30 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>One account pays every fee, and it is often not the account you are looking at</h2>
+      <ul>
+        <li><b>What you see:</b> <code>insufficient funds for fee</code>, in a wallet, a simulation result or a SendTransactionError's logs. No instruction ran and nothing changed.</li>
+        <li><b>The arithmetic:</b> 5,000 lamports per required signature, plus the priority fee — compute unit price in micro-lamports times the compute unit limit, divided by one million.</li>
+        <li><b>The payer is the first signer</b> in the message, not necessarily the wallet that will receive the tokens. A fresh keypair used as payer starts at zero and fails immediately.</li>
+        <li><b>Check the unit:</b> one SOL is a billion lamports. A balance shown as 0.0009 SOL is 900,000 lamports — enough for a plain transfer, not for a heavy priority fee.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How the fee is built</h2>
+      <p>Solana's fee has two parts. The base fee is a flat 5,000 lamports for every signature the message requires — a transaction with two signers pays 10,000. The priority fee is optional and computed from the message: the compute unit price in micro-lamports multiplied by the compute unit limit, divided by one million. A limit of 200,000 units at a price of 10,000 micro-lamports is 2,000 lamports on top of the base.</p>
+      <p>Both parts are debited from one account, the fee payer, at the start of processing. The runtime checks the balance first; if it cannot cover the whole fee, the transaction ends with this error and no instruction is attempted. That is why a transaction whose swap would have failed for another reason still reports the fee error: nothing got far enough to fail differently.</p>
+      <table>
+        <thead><tr><th>Part</th><th>How it is set</th><th>Typical size</th></tr></thead>
+        <tbody>
+          <tr><td>Base fee</td><td>5,000 lamports per required signature, by the protocol</td><td>5,000 for one signer, 10,000 for two</td></tr>
+          <tr><td>Priority fee</td><td>Compute unit price times compute unit limit, divided by one million</td><td>A few hundred to a few thousand lamports in normal conditions</td></tr>
+          <tr><td>Rent for new accounts</td><td>Charged by the instruction that creates the account, not by the fee</td><td>About 0.00204 SOL per token account</td></tr>
+          <tr><td>Tip</td><td>A separate transfer instruction, not part of the fee</td><td>Whatever the tip instruction says</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>Rent and tips are not fees. A transaction can have enough for its fee and still fail because the create instruction inside it could not fund rent — that is a different error, with a different fix.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why the payer is usually the surprise</h2>
+      <p>The fee payer is the first account in the message, and in most wallet-built transactions it is the wallet you connected. Code that builds transactions on a server, in a bot or in a test often sets the payer explicitly, and that is where the empty balance hides.</p>
+      <ol>
+        <li><b>A freshly generated keypair.</b> A new account starts at zero lamports, so a payer created in the same script needs funding before it can pay — and funding it is a transaction that needs its own payer.</li>
+        <li><b>A token account used as payer.</b> An associated token account holds the token, not SOL. Its lamport balance is the rent-exempt minimum and cannot pay a fee.</li>
+        <li><b>A wallet that spent its SOL but kept its tokens.</b> Swapping every lamport into a token leaves nothing for fees; the wallet shows a balance in dollars, which hides the empty SOL line.</li>
+        <li><b>A payer with a huge priority fee.</b> A bot that sets a high compute unit price to land quickly can exceed the balance it was funded with, especially after a few hundred retries.</li>
+      </ol>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Telling it apart from the other balance errors</h2>
+      <p>Four messages look alike and mean different things. The distinction matters because the fix is different in each case.</p>
+      <ul>
+        <li><b>insufficient funds for fee</b> — the payer cannot cover the fee itself. No instruction ran.</li>
+        <li><b>Custom program error 0x1</b> — an instruction ran and an amount was short: lamports for a transfer, tokens for a transfer. The program made the decision.</li>
+        <li><b>Insufficient funds for rent</b> — an account the transaction creates cannot be funded to the rent-exempt minimum.</li>
+        <li><b>No record of prior credit</b> — the runtime found no record that the account was ever funded, which usually means the address was never created on this cluster.</li>
+      </ul>
+      <p>A transaction can hit more than one of these on different attempts, which is why logging the exact message instead of a generic 'not enough SOL' saves a round of guessing.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Working out the balance you need</h2>
+      <p>Take the number of required signatures, multiply by 5,000, add the priority fee the message sets, then add the lamports any create instruction will need for rent. That total is what the payer must hold at the moment the transaction starts — not a minute earlier, because another transaction may have spent it.</p>
+      <ol>
+        <li>Read the message's required signatures from the header: one for a normal wallet transaction.</li>
+        <li>Read the compute unit price and limit from the compute budget instructions and multiply.</li>
+        <li>Add the rent-exempt minimum for every account the transaction creates, plus the amount of any SOL transfer.</li>
+        <li>Compare with the payer's lamport balance, not with a fiat value shown in a wallet.</li>
+      </ol>
+      <p class="fine">A wallet that shows a dollar balance and a token balance may be showing zero SOL. The lamport line is the only one that answers this question.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The fix, and the trap after it</h2>
+      <p>Fund the payer. For a wallet user that means sending SOL to the wallet on the right cluster; for a bot it means topping up the payer account and keeping a floor that covers a burst of retries; for a test it means airdropping on devnet, which is free.</p>
+      <div class="warn"><p>After funding, the same transaction may fail differently — often on rent for an account it creates, or on the amount the swap needed. That is progress: the fee check passed and the instructions now run. Read the new message rather than assuming the funding did not work.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error does not tell you</h2>
+      <p>It says nothing about the trade. A funded payer and a clean fee tell you the transaction can start, not that the swap is fair, that the mint is safe or that the price is what the UI showed. Those are separate reads, and none of them happen automatically.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix 'insufficient funds for fee' in four steps</h2>
+      <p>Identify the fee payer, compute what it owes, and fund that exact account on the right cluster.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Identify the fee payer.</b> The payer is the first signer in the message. In a wallet-built transaction that is the connected wallet; in a script it is whatever keypair was passed as payer, which is often a fresh account with a zero balance.</li>
+        <li id="step-2"><b>Compute the fee it needs.</b> 5,000 lamports per required signature plus the priority fee, which is the compute unit price in micro-lamports times the compute unit limit divided by one million. Add any rent the transaction's create instructions will need.</li>
+        <li id="step-3"><b>Fund that account on the right cluster.</b> Send SOL to the payer on the cluster the transaction targets. Devnet has free airdrops; mainnet needs a real transfer, and a bot's payer wants a floor for a burst of retries.</li>
+        <li id="step-4"><b>Re-run and read the next message.</b> With the fee covered the instructions execute, so a different error now means real progress. A rent error means the create instruction needs more, and a program error means the amount being traded does not fit.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Lamport, priority fee and rent-exempt minimum defined, with the arithmetic each one uses.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Priority fee panel</a></b><span>What the network is charging for compute right now, which is the variable half of the fee.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Wallet X-ray</a></b><span>Read a wallet's lamport balance and recent sends, the two facts that explain a payer that keeps coming up short.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer piece on priority fees and landing, with the fee formula worked through.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>FEE: questions people ask</h2>
+      <div class="qa"><b>What does 'insufficient funds for fee' mean on Solana?</b><p>It means the transaction's fee payer does not hold enough lamports for the base fee plus the priority fee, so the runtime refused the transaction before executing any instruction. It is a check on one account, the first signer, not on the wallet that would receive or swap the tokens.</p></div>
+      <div class="qa"><b>How much SOL does a Solana transaction need for fees?</b><p>At minimum 5,000 lamports per required signature, which is 0.000005 SOL for a normal one-signer transaction, plus whatever priority fee the message sets. A typical priority fee adds a few hundred to a few thousand lamports, and a congested market can push it far higher.</p></div>
+      <div class="qa"><b>Why does a wallet with a balance still fail the fee check?</b><p>Because the balance shown is usually in dollars or in a token, and the fee is paid in SOL. A wallet that swapped all its SOL into a token holds plenty of value and zero lamports, and a fresh payer keypair in a script starts at zero by definition.</p></div>
+      <div class="qa"><b>Is rent part of the transaction fee?</b><p>No. Rent is charged by the instruction that creates an account, to keep that account rent-exempt, and it is paid to the account itself rather than to a validator. A transaction can cover its fee and still fail because a create instruction inside it could not fund the rent-exempt minimum.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 30 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="custom-program-error-0x1.html"><b>0x1 · Custom program error 0x1</b><span>What &quot;Custom program error: 0x1&quot; means on Solana — too few lamports or too few tokens, which program returned it, and the exact arithmetic that fixes it.</span></a></li>
+          <li><a href="insufficient-lamports-for-rent.html"><b>Rent · Insufficient lamports for rent</b><span>Why Solana says &quot;insufficient funds for rent&quot;, what the rent-exempt minimum of a token account is, and the cheapest way to fix it or get it back.</span></a></li>
+          <li><a href="no-record-of-prior-credit.html"><b>NRC · No record of a prior credit</b><span>What &quot;Attempt to debit an account but found no record of a prior credit&quot; means on Solana, why a wallet that shows a balance still throws it, and the four checks that settle it.</span></a></li>
+          <li><a href="/errors/"><b>All 30 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 30 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html" aria-current="page"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

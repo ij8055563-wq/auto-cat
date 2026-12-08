@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnchorError 2000 ConstraintMut: The Account Was Not Writable</title>
+<meta name="description" content="How to fix AnchorError 2000 ConstraintMut on Solana — where the writable flag is set, why a client's account meta is usually the cause, and the three checks that prove it.">
+<meta name="keywords" content="anchorerror 2000, constraintmut, anchor error constraint mut, solana account not writable, anchor mut constraint, read only account solana, anchor 2000 fix">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors30a">
+<link rel="canonical" href="https://autocatsol.com/errors/anchor-constraint-mut-2000.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="AnchorError 2000 ConstraintMut: The Account Was Not Writable">
+<meta property="og:description" content="How to fix AnchorError 2000 ConstraintMut on Solana — where the writable flag is set, why a client's account meta is usually the cause, and the three checks that prove it.">
+<meta property="og:url" content="https://autocatsol.com/errors/anchor-constraint-mut-2000.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="AnchorError 2000 ConstraintMut: The Account Was Not Writable">
+<meta name="twitter:description" content="How to fix AnchorError 2000 ConstraintMut on Solana — where the writable flag is set, why a client's account meta is usually the cause, and the three checks that prove it.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html#webpage",
+      "url": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html",
+      "name": "AnchorError 2000 ConstraintMut: The Account Was Not Writable",
+      "description": "How to fix AnchorError 2000 ConstraintMut on Solana — where the writable flag is set, why a client's account meta is usually the cause, and the three checks that prove it.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "2000 — AnchorError 2000 ConstraintMut — the instruction tried to write a read-only account"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "2000 error",
+          "item": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html#howto",
+      "name": "Fix AnchorError 2000 in four steps",
+      "description": "Find the account the program wanted to write, prove its flag in the compiled message, and set it where the instruction is built.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the account name in the error",
+          "text": "The message names the declaration, such as vault or position. Open that #[account(...)] line in the program and confirm it carries mut, which is the permission the message has to grant.",
+          "url": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Decode the message and read the flag",
+          "text": "Serialize before signing and check the failing key's index against the read-only boundary in the message header. If it sits inside the read-only range, the client built the wrong meta.",
+          "url": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Set isWritable where the instruction is built",
+          "text": "In a raw instruction, add isWritable: true to that account's meta. With the Anchor client, regenerate from the deployed IDL so the generated accounts object carries the mutability.",
+          "url": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Repair duplicates and CPIs",
+          "text": "If the key appears more than once, keep one writable entry rather than a read-only one. If the failure comes from a cross-program call, set the flag in the calling program's meta for that account.",
+          "url": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does AnchorError 2000 ConstraintMut mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It means a #[account(mut)] constraint failed: the account was passed to the instruction without the writable flag in the transaction message, so the runtime would refuse any change to its lamports or data and Anchor's generated check rejects the instruction before the handler runs. The account itself is usually real and correct."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I make an account writable in a Solana transaction?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Set isWritable: true on that account's meta when the instruction is built, or mark it mutable in the program's IDL so the Anchor client does the same. With a raw TransactionInstruction, keys default to read-only and non-signer, so every account the program writes needs the flag set explicitly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did 2000 start after a program upgrade?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the client's IDL is older than the deployed program. If the program added mut to an account, the generated client still marks it read-only, and the message it builds no longer matches what the program checks. Regenerate the client from the deployed IDL and the mismatch disappears."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a read-only account still be read by the program?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Read-only is a statement about writing for this message: the program can read lamports, owner, data and the key itself. It cannot debit lamports, change data, close the account or write a discriminator, and any instruction that needs to do so fails with this error."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/anchor-constraint-mut-2000.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>2000</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 23 · Anchor programs</p>
+      <h1>AnchorError 2000 ConstraintMut — the instruction tried to write a read-only account</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Anchor's mut constraint is a claim about the message, not about the program: this account is passed as writable, so the runtime will let the instruction change its lamports or its data. Code 2000 is that claim being false. The program logic may be perfect and the account perfectly real; what failed is the account meta the transaction carried, which is why the fix is almost always in the client that built the message rather than in the handler that received it.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">2000</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">AnchorError 2000 ConstraintMut means an Anchor #[account(mut)] constraint failed: the account was passed to the instruction without the writable flag, so the runtime would reject any change to its lamports or data and the generated constraint check refuses the instruction first.</p>
+    </section>
+
+    <div class="toc">
+      <a href="anchor-constraint-signer-2002.html">AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html">AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="account-owned-by-wrong-program.html">AccountOwnedByWrongProgram</a>
+      <a href="/errors/">All 30 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The account arrived read-only, so the program refused before changing anything</h2>
+      <ul>
+        <li><b>What you see:</b> <code>AnchorError caused by account: vault. Error Code: ConstraintMut. Error Number: 2000. Error Message: A mut constraint was violated.</code></li>
+        <li><b>Where the flag lives:</b> in the transaction message's account metas, not in the account data. A client that lists an account once as read-only makes the whole instruction read-only for that key.</li>
+        <li><b>The usual cause:</b> a hand-built <code>AccountMeta</code> without <code>isWritable: true</code>, or an Anchor client built from an older IDL where the field was not marked mutable.</li>
+        <li><b>Not a token problem:</b> the mint, the balance and the owner are all still true. Only the permission to write is missing, and nothing was changed.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What mut actually checks</h2>
+      <p>Every account in a Solana message carries two flags: whether it must sign, and whether it may be written. The runtime builds one list of accounts per transaction, and an instruction can only write an account that appears in that list as writable. Anchor's <code>#[account(mut)]</code> becomes a check at the start of the handler: is this key flagged writable in the message the runtime passed in?</p>
+      <p>That check runs before any business logic. A program that would have returned a clean error about an amount instead returns 2000, because the runtime would never have allowed the write that follows. The error is a permission error at the message level, dressed in the program's own vocabulary.</p>
+      <ul>
+        <li><b>It is per message, not per instruction.</b> If the same key appears in two instructions, the message-level flag is what counts, and clients that merge duplicates inconsistently produce exactly this error.</li>
+        <li><b>It says nothing about ownership.</b> A writable account can still be owned by another program; that failure is a different error, and it comes later.</li>
+        <li><b>It does not mean the account is read-only on chain.</b> Every account is writable by its owner. The flag describes this message and this instruction only.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The three ways the flag goes missing</h2>
+      <ol>
+        <li><b>A hand-built account meta.</b> Code that constructs <code>new TransactionInstruction({ keys: [...] })</code> defaults every key to read-only and non-signer. An account the program will write needs <code>{ pubkey, isSigner: false, isWritable: true }</code>, and forgetting one field is the most common cause of 2000 in a dApp.</li>
+        <li><b>An Anchor client built from a stale IDL.</b> The generated client marks accounts writable from the IDL's <code>isMut</code>. If the program added a <code>mut</code> after the IDL in the client was generated, the client builds a read-only account while the program expects otherwise — the code was right when it was generated.</li>
+        <li><b>A duplicate key resolved the wrong way.</b> When the same account appears in several instructions, a client that deduplicates accounts by key can keep the read-only entry and drop the writable one. The message then contains one entry, flagged read-only, and every instruction that writes it fails.</li>
+      </ol>
+      <table>
+        <thead><tr><th>Symptom</th><th>Likely cause</th><th>Check</th></tr></thead>
+        <tbody>
+          <tr><td>Fails on the first instruction, always</td><td>Account meta built by hand without isWritable</td><td>Log the compiled message and read the flags per key</td></tr>
+          <tr><td>Worked before an upgrade</td><td>IDL in the client is older than the program</td><td>Regenerate the client from the deployed IDL</td></tr>
+          <tr><td>Fails only for some accounts</td><td>A conditional branch adds a write path</td><td>Compare the account list of a passing and a failing call</td></tr>
+          <tr><td>Fails in a bundle or a route</td><td>Two instructions disagree about the same key</td><td>Count the occurrences of that key in the message</td></tr>
+          <tr><td>Passes in tests, fails in the app</td><td>Tests use the Anchor client, the app builds metas</td><td>Build the same instruction both ways and compare</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading the message to prove it</h2>
+      <p>The compiled message is the only authority. Serialize the transaction before signing and decode it: <code>Message.from(buffer)</code> gives <code>accountKeys</code> and, more importantly, the header plus the ordered key list where the first <code>numReadonlySignedAccounts</code> and <code>numReadonlyUnsignedAccounts</code> decide which keys are read-only.</p>
+      <p>A quicker check is to search the account keys for the failing key's index and compare that index with the boundary the header sets. If the index falls in the read-only range, the client is the bug; if it falls outside, the program is asking for a write on an account that should be read-only, and the handler's attribute list is the thing to read.</p>
+      <div class="note"><p>Simulation shows the same thing without a wallet: <code>simulateTransaction</code> returns the error and the logs, and the logs name the account by declaration. Run it once with the meta fixed and once without, and the two log lines differ only in the code that failed.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Fixing it on the client</h2>
+      <p>The fix is one flag per account, but where to put it depends on how the instruction is built.</p>
+      <ul>
+        <li><b>With the Anchor client:</b> regenerate from the deployed IDL. The <code>accounts</code> object then carries the mutability, and hand-writing metas is no longer needed.</li>
+        <li><b>With a raw TransactionInstruction:</b> set <code>isWritable: true</code> on every account the program writes — the vault, the position, the token account being debited, and any account created in the same instruction.</li>
+        <li><b>With a CPI:</b> the caller's meta decides. A program that passes an account to a CPI as read-only gets 2000 from the callee even though the caller's own constraint said mut.</li>
+        <li><b>With a lookup table:</b> the table supplies addresses, not flags. A writable account loaded through a lookup table still needs its writable flag in the instruction's account list.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When the program is the one that is wrong</h2>
+      <p>Sometimes the handler writes an account it never declared mutable. That happens most often when a field is added to a struct and the attribute list is not updated, or when an instruction writes a fee vault through a helper that takes a read-only reference. The result is a program that compiles, deploys and fails on the one path that writes.</p>
+      <p>The honest fix there is to add <code>mut</code> to the declaration — and to check whether the new write is something the program should be allowed to do at all. A vault that becomes writable for convenience is a vault that an attacker can now reach through any instruction that passes it.</p>
+      <div class="warn"><p>Do not 'fix' 2000 by marking every account writable in the client. The runtime charges for writable accounts, the message grows, and a program that receives write access it did not ask for can change state a reviewer never expected.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error does not tell you</h2>
+      <p>It carries nothing about the token, the price or the balance. It is a builder's error, seen in development and in clients that outgrew their IDL, and a program that returns it is behaving exactly as its constraints intend — failing before a write instead of half way through one.</p>
+      <p>For a user, the practical reading is that nothing happened: no lamports moved, no account changed. The transaction either never reached a leader or was rolled back in full, so the only cost is the fee on a landed attempt.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix AnchorError 2000 in four steps</h2>
+      <p>Find the account the program wanted to write, prove its flag in the compiled message, and set it where the instruction is built.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the account name in the error.</b> The message names the declaration, such as vault or position. Open that #[account(...)] line in the program and confirm it carries mut, which is the permission the message has to grant.</li>
+        <li id="step-2"><b>Decode the message and read the flag.</b> Serialize before signing and check the failing key's index against the read-only boundary in the message header. If it sits inside the read-only range, the client built the wrong meta.</li>
+        <li id="step-3"><b>Set isWritable where the instruction is built.</b> In a raw instruction, add isWritable: true to that account's meta. With the Anchor client, regenerate from the deployed IDL so the generated accounts object carries the mutability.</li>
+        <li id="step-4"><b>Repair duplicates and CPIs.</b> If the key appears more than once, keep one writable entry rather than a read-only one. If the failure comes from a cross-program call, set the flag in the calling program's meta for that account.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Account meta, writable flag and the message header, defined with what each one changes about an instruction.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>For the user-facing side of a dApp failure: what to check before assuming the token is at fault.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">RugCheck panel</a></b><span>Ownership and authorities, so a message-level permission error is not mistaken for a token problem.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer methods behind account layouts and instruction building, with worked examples.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>2000: questions people ask</h2>
+      <div class="qa"><b>What does AnchorError 2000 ConstraintMut mean?</b><p>It means a #[account(mut)] constraint failed: the account was passed to the instruction without the writable flag in the transaction message, so the runtime would refuse any change to its lamports or data and Anchor's generated check rejects the instruction before the handler runs. The account itself is usually real and correct.</p></div>
+      <div class="qa"><b>How do I make an account writable in a Solana transaction?</b><p>Set isWritable: true on that account's meta when the instruction is built, or mark it mutable in the program's IDL so the Anchor client does the same. With a raw TransactionInstruction, keys default to read-only and non-signer, so every account the program writes needs the flag set explicitly.</p></div>
+      <div class="qa"><b>Why did 2000 start after a program upgrade?</b><p>Because the client's IDL is older than the deployed program. If the program added mut to an account, the generated client still marks it read-only, and the message it builds no longer matches what the program checks. Regenerate the client from the deployed IDL and the mismatch disappears.</p></div>
+      <div class="qa"><b>Can a read-only account still be read by the program?</b><p>Yes. Read-only is a statement about writing for this message: the program can read lamports, owner, data and the key itself. It cannot debit lamports, change data, close the account or write a discriminator, and any instruction that needs to do so fails with this error.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 30 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="anchor-constraint-signer-2002.html"><b>2002 · AnchorError 2002 ConstraintSigner</b><span>How to fix AnchorError 2002 ConstraintSigner on Solana — why a valid account fails the signer check, what a PDA needs instead, and how CPI signer privileges work.</span></a></li>
+          <li><a href="anchor-account-discriminator-mismatch-3002.html"><b>3002 · AnchorError 3002 DiscriminatorMismatch</b><span>How to fix AnchorError 3002 AccountDiscriminatorMismatch on Solana — what the first eight bytes of an account prove, and the four ways the wrong account arrives.</span></a></li>
+          <li><a href="account-owned-by-wrong-program.html"><b>Owner · AccountOwnedByWrongProgram</b><span>Why Solana returns AccountOwnedByWrongProgram when a Token account meets a Token-2022 instruction (or the reverse), how to read a mint's owner, and what to do.</span></a></li>
+          <li><a href="/errors/"><b>All 30 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 30 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html" aria-current="page"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

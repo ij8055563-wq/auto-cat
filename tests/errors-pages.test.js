@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /errors/ cluster — twenty Solana error pages plus a hub.
+   Tests for the /errors/ cluster — thirty Solana error pages plus a hub.
 
    What the brief asks of each page: the message explained in plain words,
    a cause table, the fix as a numbered HowTo, the four referral desks,
@@ -40,7 +40,7 @@ var REF = [
 ];
 
 /* ---------- the data ---------- */
-ok("the error data has exactly 20 entries", ERRORS.length === 20, ERRORS.length);
+ok("the error data has exactly 30 entries", ERRORS.length === 30, ERRORS.length);
 ok("every slug is unique", new Set(ERRORS.map(function (t) { return t.slug; })).size === ERRORS.length);
 ok("the first ten slugs are the ones the first brief named", [
   "custom-program-error-0x1", "slippage-tolerance-exceeded-6001", "blockhash-not-found-expired",
@@ -60,6 +60,25 @@ ok("the second wave repeats no slug, code label or title", (function () {
     "anchor-constraint-seeds-2006"];
   var seen = {};
   return second.every(function (s) {
+    var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
+    if (!e || seen[e.code] || seen[e.title]) return false;
+    seen[e.code] = 1; seen[e.title] = 1;
+    return true;
+  });
+})());
+ok("the twenty new slugs are the third wave", [
+  "wallet-sign-transaction-error", "send-transaction-error", "anchor-constraint-mut-2000",
+  "anchor-constraint-signer-2002", "anchor-account-discriminator-mismatch-3002",
+  "jito-bundle-not-landed", "insufficient-funds-for-fee", "account-already-in-use",
+  "wallet-not-connected-error", "solana-rpc-504-gateway-timeout"
+].every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the third wave repeats no slug, code label or title", (function () {
+  var third = ["wallet-sign-transaction-error", "send-transaction-error", "anchor-constraint-mut-2000",
+    "anchor-constraint-signer-2002", "anchor-account-discriminator-mismatch-3002",
+    "jito-bundle-not-landed", "insufficient-funds-for-fee", "account-already-in-use",
+    "wallet-not-connected-error", "solana-rpc-504-gateway-timeout"];
+  var seen = {};
+  return third.every(function (s) {
     var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
     if (!e || seen[e.code] || seen[e.title]) return false;
     seen[e.code] = 1; seen[e.title] = 1;

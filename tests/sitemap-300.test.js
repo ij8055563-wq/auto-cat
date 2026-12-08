@@ -8,9 +8,10 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 378 unique <loc> entries, one per <url>
-        (363 from the earlier waves plus the fifteen of the ninth: ten
-        /errors/ pages and five /compare/ pages).
+     1. sitemap.xml holds exactly 388 unique <loc> entries, one per <url>
+        (363 from the earlier waves plus the fifteen of the ninth — ten
+        /errors/ pages and five /compare/ pages — and the ten error pages
+        of the tenth wave).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the only
         exception is ai.html, the ad landing page, which is deliberately
@@ -44,7 +45,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 378 URLs", locs.length === 378, locs.length);
+ok("sitemap has exactly 388 URLs", locs.length === 388, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -116,7 +117,7 @@ const count = prefix => locs.filter(l => l.indexOf(SITE + prefix) === 0).length;
 ok("the glossary cluster now holds 60 terms + hub", count("/glossary/") === 61, count("/glossary/"));
 ok("the guide cluster now holds 20 guides + hub", count("/guides/") === 21, count("/guides/"));
 ok("the comparison cluster now holds 25 pages + hub", count("/compare/") === 26, count("/compare/"));
-ok("the error cluster now holds 20 pages + hub", count("/errors/") === 21, count("/errors/"));
+ok("the error cluster now holds 30 pages + hub", count("/errors/") === 31, count("/errors/"));
 ok("the scan cluster still holds 201 tokens + hub", count("/scan/") === 202, count("/scan/"));
 ok("the localized guide cluster holds 38 pages", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length === 38,
   locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length);
@@ -135,6 +136,17 @@ NEW_ERRORS.forEach(slug => {
 });
 NEW_COMPARE_2.forEach(slug => {
   ok("sitemap lists /compare/" + slug + ".html", locs.indexOf(SITE + "/compare/" + slug + ".html") !== -1);
+});
+
+/* ---------- the 10 new URLs of the tenth wave ---------- */
+const NEW_ERRORS_2 = ["wallet-sign-transaction-error", "send-transaction-error",
+  "anchor-constraint-mut-2000", "anchor-constraint-signer-2002",
+  "anchor-account-discriminator-mismatch-3002", "jito-bundle-not-landed",
+  "insufficient-funds-for-fee", "account-already-in-use",
+  "wallet-not-connected-error", "solana-rpc-504-gateway-timeout"];
+ok("the tenth wave adds exactly 10 URLs", NEW_ERRORS_2.length === 10, NEW_ERRORS_2.length);
+NEW_ERRORS_2.forEach(slug => {
+  ok("sitemap lists /errors/" + slug + ".html", locs.indexOf(SITE + "/errors/" + slug + ".html") !== -1);
 });
 
 /* ---------- the new pages say they may be indexed ---------- */
@@ -192,4 +204,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (378 unique URLs, 45 new in the eighth wave and 15 in the ninth, ai.html clean).");
+console.log("\nAll site-map checks passed (388 unique URLs, 45 new in the eighth wave, 15 in the ninth and 10 in the tenth, ai.html clean).");

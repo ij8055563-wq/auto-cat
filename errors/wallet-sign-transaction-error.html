@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WalletSignTransactionError on Phantom: Rejected or Signing Failed</title>
+<meta name="description" content="What WalletSignTransactionError means in Phantom, Solflare and Backpack — the 4001 rejection behind it, the wallet failures that look identical, and the fix for each.">
+<meta name="keywords" content="walletsigntransactionerror, phantom user rejected the request, wallet sign transaction error solana, error 4001 phantom, solflare signing failed, backpack wallet error, solana wallet rejected transaction">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-errors30a">
+<link rel="canonical" href="https://autocatsol.com/errors/wallet-sign-transaction-error.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="WalletSignTransactionError on Phantom: Rejected or Signing Failed">
+<meta property="og:description" content="What WalletSignTransactionError means in Phantom, Solflare and Backpack — the 4001 rejection behind it, the wallet failures that look identical, and the fix for each.">
+<meta property="og:url" content="https://autocatsol.com/errors/wallet-sign-transaction-error.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="WalletSignTransactionError on Phantom: Rejected or Signing Failed">
+<meta name="twitter:description" content="What WalletSignTransactionError means in Phantom, Solflare and Backpack — the 4001 rejection behind it, the wallet failures that look identical, and the fix for each.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/wallet-sign-transaction-error.html#webpage",
+      "url": "https://autocatsol.com/errors/wallet-sign-transaction-error.html",
+      "name": "WalletSignTransactionError on Phantom: Rejected or Signing Failed",
+      "description": "What WalletSignTransactionError means in Phantom, Solflare and Backpack — the 4001 rejection behind it, the wallet failures that look identical, and the fix for each.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "WS — WalletSignTransactionError — the signature never reached the chain"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/wallet-sign-transaction-error.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/wallet-sign-transaction-error.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/wallet-sign-transaction-error.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "WS error",
+          "item": "https://autocatsol.com/errors/wallet-sign-transaction-error.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/wallet-sign-transaction-error.html#howto",
+      "name": "Clear WalletSignTransactionError in four steps",
+      "description": "Find the inner code, fix the condition it names, then rebuild the message instead of re-sending it.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the inner code",
+          "text": "Open the browser console and expand the error object: wallet-adapter keeps the wallet's own rejection at err.error, so 4001, 4100 and -32603 are visible there even when the app prints only the wrapper name.",
+          "url": "https://autocatsol.com/errors/wallet-sign-transaction-error.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Match the network and approve the site",
+          "text": "Check the wallet's network selector against the app's cluster, then look for the site in the wallet's trusted or connected apps. A revoked site returns 4100 before any signing is attempted.",
+          "url": "https://autocatsol.com/errors/wallet-sign-transaction-error.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Rebuild the message with a fresh blockhash",
+          "text": "If the approval took more than about a minute, the blockhash is stale. Fetch a new one, rebuild with current state, and ask for a signature rather than pushing the old bytes again.",
+          "url": "https://autocatsol.com/errors/wallet-sign-transaction-error.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Clear a wallet-side failure",
+          "text": "For -32603 or a bare 'failed to sign', unlock the extension, reconnect any hardware wallet, close duplicate wallet extensions and reload the tab. If it fails on every site, reinstall the wallet from a backed-up seed phrase.",
+          "url": "https://autocatsol.com/errors/wallet-sign-transaction-error.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/wallet-sign-transaction-error.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does Phantom show WalletSignTransactionError?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because signTransaction ended without producing a signature. Phantom rejects with an object carrying a code and a message, and the dApp's wallet adapter wraps that object in this name. The wrapper is not a diagnosis; the code inside it — 4001, 4100, -32603 — is what says whether the request was declined, the site unapproved or the wallet itself unable to sign."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is anything charged when signing fails?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A signature is created before a transaction is sent, so a failure at signing leaves no transaction to land and no fee to charge. The blockhash stays unused until it expires, which is why a corrected transaction built from the same state can still be signed and sent within its window."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is error code 4001 in Phantom?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The code Phantom and the other Solana providers use for 'the user rejected the request': the approval sheet was cancelled, closed or timed out. It is a decision rather than a fault, so a retry with the same prompt usually succeeds and the same prompt on every visit usually means the sheet is unclear."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a dApp sign a transaction without my approval?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The key stays inside the wallet and every signature comes from an approval inside it. A site that appears to have signed for you either asked earlier and stored the result, or is showing a transaction it never sent. That is also why a signing prompt you did not expect is worth reading rather than approving."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/wallet-sign-transaction-error.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>WS</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 21 · Wallet signing</p>
+      <h1>WalletSignTransactionError — the signature never reached the chain</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The wallet received the transaction, decoded it, and then either you declined it or its own signing step broke. Either way no signature exists, so nothing was sent, nothing was charged, and the blockhash inside the message is still unspent. The only useful question is which half of the error you are reading: your own rejection, which one tap undoes, or a wallet-side failure — an expired session, the wrong network, a locked device — which will repeat on every attempt until the cause is removed. This page separates the two and gives each one a fix.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">WS</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">WalletSignTransactionError is the error Phantom and the Solana wallet adapter throw when signTransaction ends without a signature: either the user rejected the request (code 4001) or the wallet itself could not sign, and in both cases no signed transaction is returned to the dApp.</p>
+    </section>
+
+    <div class="toc">
+      <a href="send-transaction-error.html">SendTransactionError</a>
+      <a href="signature-verification-failed.html">Signature verification failed</a>
+      <a href="wallet-not-connected-error.html">WalletNotConnectedError</a>
+      <a href="/errors/">All 30 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>No signature was made, so no transaction exists — read the inner code before retrying</h2>
+      <ul>
+        <li><b>What you see:</b> a dApp or console line such as <code>WalletSignTransactionError: User rejected the request.</code> Phantom's provider rejects with <code>{ code: 4001, message: 'User rejected the request.' }</code> and the adapter wraps that object in this name.</li>
+        <li><b>4001 is a rejection,</b> 4100 is a site that was never approved, and -32603 or a bare 'failed to sign' is the wallet's own failure. The same wrapper carries all three.</li>
+        <li><b>Nothing was sent:</b> signing comes before sending. No fee, no state change, and the bytes can be signed again — but a message built more than a minute ago has an expired blockhash.</li>
+        <li><b>Read the inner error:</b> wallet-adapter keeps the wallet's object at <code>err.error</code>, so the code the wallet sent is one property away even when your app prints only the wrapper name.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the wallet does between your click and the signature</h2>
+      <p>A dApp hands the wallet a serialized message and a short description of what it does. The wallet decodes every instruction, simulates them against a node, runs its own risk checks, shows an approval sheet, and only then signs with the key it holds. A failure at any of those steps ends the call with this error, and the last step — the actual signature — is the only one that produces something the network can accept.</p>
+      <p>Because the key never leaves the wallet, the dApp receives exactly two possible outcomes: a signed transaction, or a rejection. There is no partial signature and no 'unsigned success'. That is why the error is usually the end of the story for one attempt and the start of the next, not a state you have to repair on chain.</p>
+      <ul>
+        <li><b>Decode:</b> a message the wallet cannot parse (wrong version, unknown instruction encoding) is refused before any approval sheet appears.</li>
+        <li><b>Simulate:</b> Phantom and Solflare run the transaction against a live node first. If that simulation fails, the wallet stops with the inner program error instead of the approval screen.</li>
+        <li><b>Approve:</b> the sheet was closed, cancelled, or timed out — the 4001 path.</li>
+        <li><b>Sign:</b> an unlocked software wallet signs in milliseconds; a hardware wallet, a passkey or a locked extension can fail here with a device or internal error.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The codes behind one message</h2>
+      <p>The wrapper name is the same in every case, so the code inside is what tells you whether a person or a machine said no. These are the values that appear most often across the four wallets people use on Solana.</p>
+      <table>
+        <thead><tr><th>Inner code or message</th><th>Who sends it</th><th>What it means</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>4001 · User rejected the request</td><td>Phantom, Solflare, Backpack, Glow</td><td>The approval sheet was dismissed, cancelled or left to time out.</td><td>Nothing is broken. Press the action again and approve.</td></tr>
+          <tr><td>4100 · Unauthorized</td><td>Phantom</td><td>The site is not approved in this session: connect was skipped, or the app was removed from trusted apps.</td><td>Call connect() and approve the site before signing.</td></tr>
+          <tr><td>-32603 · Internal error</td><td>Wallet internals</td><td>The key could not be used: locked extension, disconnected device, wrong passcode, or an update mid-session.</td><td>Unlock, reconnect the device, reload the tab.</td></tr>
+          <tr><td>Blockhash not found, at signing time</td><td>Wallet preflight</td><td>The message is older than the roughly 60-second blockhash window.</td><td>Rebuild from fresh state and ask for a new signature.</td></tr>
+          <tr><td>Unexpected error / Something went wrong</td><td>Extension or its RPC</td><td>The wallet's own simulation could not reach a node, or the extension crashed.</td><td>Switch the wallet's RPC endpoint, retry, reload.</td></tr>
+        </tbody>
+      </table>
+      <p>'User rejected the request' arrives with a code of 4001 in Phantom, Solflare and Backpack alike because the number comes from the convention the providers agreed on, not from the chain. A rejection therefore looks identical in a log whether a person pressed cancel or a script auto-dismissed the sheet — the difference is only visible to whoever was looking at the screen.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Telling a rejection from a wallet failure</h2>
+      <p>Three checks settle it in order, and each one is cheaper than the next.</p>
+      <ol>
+        <li><b>Read the code.</b> 4001 or 'rejected' is a person. Anything else is the wallet. If your code catches the wrapper without logging <code>err.error</code>, change it once — the inner object is dropped by every generic catch block.</li>
+        <li><b>Notice whether the sheet appeared.</b> A failure before the approval screen (simulation error, 4100) never asked the user anything, so 'I did not click anything' is consistent with both and rules nothing out.</li>
+        <li><b>Check whether it repeats.</b> A rejection happens once and succeeds on the second attempt. A wallet failure repeats on every attempt, often on every site, and survives a reload only until the underlying condition returns.</li>
+      </ol>
+      <div class="note"><p>A dApp that shows 'transaction failed' for 4001 is mislabelling a decision as a fault. The honest message is that the request was cancelled and nothing was sent — which is also the line that stops a user from approving the next prompt blindly to 'make the error go away'.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why the same message keeps coming back on one site</h2>
+      <p>When one site fails and every other site works, the wallet is usually fine and the session is not.</p>
+      <ul>
+        <li><b>Session lost on reload.</b> The wallet remembers an approval per site and per tab in some browsers. After a refresh the adapter may hold a public key while the site is no longer authorised, so signing returns 4100 rather than 4001.</li>
+        <li><b>The wrong network.</b> A wallet set to devnet and a dApp built for mainnet produce a message the wallet will simulate against a cluster where the accounts do not exist — the failure appears at signing time, not at connect time.</li>
+        <li><b>Two extensions, one window.</b> Phantom, Backpack and Solflare all inject a provider. An app that grabs the first one on the page can end up asking a wallet the user is not looking at, and the sheet appears in a different extension.</li>
+        <li><b>An in-app browser.</b> Links opened inside X, Telegram or Discord run in a webview with no extension; the wallet deeplink comes back to the app without the approval, which surfaces as a rejection.</li>
+        <li><b>A hardware wallet asleep.</b> Ledger-style devices need the Solana app open and the device unlocked at the moment of signing, not at the moment of connecting.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Rebuilding the transaction after a rejection</h2>
+      <p>The signed bytes are only valid inside a blockhash window of about a minute, and a rejected attempt usually burns part of it. Re-sending the same bytes after the user has thought about it is the most common self-inflicted 'blockhash not found' in Solana dApps.</p>
+      <ol>
+        <li>Fetch a fresh blockhash and rebuild the message with current pool state — a quote that is two minutes old is a different trade.</li>
+        <li>Recalculate the priority fee, because the fee that was enough before the user's pause may not be now.</li>
+        <li>Ask for the signature once, with a plain description of what the transaction does; a prompt that repeats after a refusal trains people to approve without reading.</li>
+        <li>If the first attempt did reach a node (a rare double-send), check the signature in an explorer before building a second transaction — two swaps are not the same as one.</li>
+      </ol>
+      <p class="fine">A rejection costs nothing on chain. The only real cost is the minute of attention, which is why the correct fix is often a clearer prompt rather than a code change.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error does not tell you</h2>
+      <p>It says nothing about the token, the pool or the price. A signature request can be perfectly formed, simulate cleanly and still be a bad trade, and the wallet's simulation only proves the instructions will not revert — not that the swap is fair, that the mint is safe, or that the recipient is who the site claims.</p>
+      <div class="warn"><p>Treat a signing request you did not expect as an attack, not an error. Sites that ask you to 'verify' or 'validate' a wallet by signing, or that hand you a transaction with an instruction you cannot read, are the standard drainer pattern; a wallet that refuses them is doing its job. Never enter a seed phrase to fix a signing error — no legitimate repair needs it.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Clear WalletSignTransactionError in four steps</h2>
+      <p>Find the inner code, fix the condition it names, then rebuild the message instead of re-sending it.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the inner code.</b> Open the browser console and expand the error object: wallet-adapter keeps the wallet's own rejection at err.error, so 4001, 4100 and -32603 are visible there even when the app prints only the wrapper name.</li>
+        <li id="step-2"><b>Match the network and approve the site.</b> Check the wallet's network selector against the app's cluster, then look for the site in the wallet's trusted or connected apps. A revoked site returns 4100 before any signing is attempted.</li>
+        <li id="step-3"><b>Rebuild the message with a fresh blockhash.</b> If the approval took more than about a minute, the blockhash is stale. Fetch a new one, rebuild with current state, and ask for a signature rather than pushing the old bytes again.</li>
+        <li id="step-4"><b>Clear a wallet-side failure.</b> For -32603 or a bare 'failed to sign', unlock the extension, reconnect any hardware wallet, close duplicate wallet extensions and reload the tab. If it fails on every site, reinstall the wallet from a backed-up seed phrase.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Blockhash, transaction message and signature defined, including the one-minute window that makes an old message fail.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Pre-trade 8-point gate</a></b><span>The checks to run on a token before you sign anything a site hands you, so an approval request can be judged by what it touches.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Wallet X-ray</a></b><span>What a wallet has signed and sent, useful when an attempt left no trace in the explorer and you need to prove nothing was sent.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>Written reads of mints that most often appear behind a signature request someone stopped to question.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>WS: questions people ask</h2>
+      <div class="qa"><b>Why does Phantom show WalletSignTransactionError?</b><p>Because signTransaction ended without producing a signature. Phantom rejects with an object carrying a code and a message, and the dApp's wallet adapter wraps that object in this name. The wrapper is not a diagnosis; the code inside it — 4001, 4100, -32603 — is what says whether the request was declined, the site unapproved or the wallet itself unable to sign.</p></div>
+      <div class="qa"><b>Is anything charged when signing fails?</b><p>No. A signature is created before a transaction is sent, so a failure at signing leaves no transaction to land and no fee to charge. The blockhash stays unused until it expires, which is why a corrected transaction built from the same state can still be signed and sent within its window.</p></div>
+      <div class="qa"><b>What is error code 4001 in Phantom?</b><p>The code Phantom and the other Solana providers use for 'the user rejected the request': the approval sheet was cancelled, closed or timed out. It is a decision rather than a fault, so a retry with the same prompt usually succeeds and the same prompt on every visit usually means the sheet is unclear.</p></div>
+      <div class="qa"><b>Can a dApp sign a transaction without my approval?</b><p>No. The key stays inside the wallet and every signature comes from an approval inside it. A site that appears to have signed for you either asked earlier and stored the result, or is showing a transaction it never sent. That is also why a signing prompt you did not expect is worth reading rather than approving.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 30 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="send-transaction-error.html"><b>STE · SendTransactionError</b><span>What SendTransactionError means in @solana/web3.js — the preflight logs it carries, the six inner failures behind it, and how to read them without an explorer.</span></a></li>
+          <li><a href="signature-verification-failed.html"><b>SVF · Signature verification failed</b><span>What signature verification failed means on Solana, the five ways a signed message stops matching its signature, and how to tell it apart from a missing signature.</span></a></li>
+          <li><a href="wallet-not-connected-error.html"><b>WNC · WalletNotConnectedError</b><span>Why WalletNotConnectedError appears in a Solana dApp — the difference between an adapter and a connected account, and the four states that look connected but are not.</span></a></li>
+          <li><a href="/errors/"><b>All 30 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 201 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 30 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html" aria-current="page"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 8 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
