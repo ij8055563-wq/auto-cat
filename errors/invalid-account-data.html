@@ -118,7 +118,7 @@
           "@type": "HowToStep",
           "position": 2,
           "name": "Compare the length with the layout",
-          "text": "A token account and a mint are both 165 bytes; an Anchor account is 8 plus its fields. A zero-length or short account has never been written, which is an initialisation problem rather than a type problem.",
+          "text": "A token account is 165 bytes and a mint 82; an Anchor account is 8 plus its fields. A zero-length or short account has never been written, which is an initialisation problem rather than a type problem.",
           "url": "https://autocatsol.com/errors/invalid-account-data.html#step-2"
         },
         {
@@ -307,7 +307,7 @@
       <p>One RPC call answers all three if you ask for the right fields. <code>getAccountInfo</code> returns the owner, the lamports, the data length and the base64 data; <code>getAccountInfo</code> with <code>jsonParsed</code> goes further for the standards it knows, decoding a mint or a token account into named fields. If the owner is not the program in the error, you have the answer already and no amount of retrying will change it.</p>
       <ul>
         <li><b>Owner</b> — <code>Tokenkeg…</code> for SPL Token accounts, <code>TokenzQd…</code> for Token-2022, the program id itself for a program-owned account, <code>1111…1111</code> for a bare system account.</li>
-        <li><b>Length</b> — 165 bytes for a token account or a mint, 8 plus the fields for an Anchor account, 0 for an account that was funded and never written.</li>
+        <li><b>Length</b> — 165 bytes for a token account, 82 for a mint, 8 plus the fields for an Anchor account, 0 for an account that was funded and never written.</li>
         <li><b>First bytes</b> — for Anchor, compare the 8-byte discriminator with the one the program derives from the account name; a mismatch means a different account type, not a corrupted one.</li>
         <li><b>Cluster</b> — the same key can be a valid account on devnet and nothing on mainnet. A wrong endpoint produces exactly these errors.</li>
       </ul>
@@ -315,8 +315,8 @@
     </section>
 
     <section class="cmp-section">
-      <h2>Why 165 bytes makes this confusing</h2>
-      <p>A mint and a token account are the same length. Both are 165 bytes, both are owned by the token program, and neither has a type byte at the front — the token program distinguishes them by asking which instruction it is in. Pass a mint where a token account was expected and the runtime is perfectly happy; the program then reads what it thinks is the amount at an offset that in a mint holds the supply, and the numbers it gets are plausible enough to pass the first check and fail the second, with this error as the only trace.</p>
+      <h2>Why a mint and a token account get mixed up</h2>
+      <p>Both are owned by the token program and neither has a type byte at the front, so nothing inside the account says which one it is: the program decides from the instruction it is in. The length is the one difference it can check, and it is not the same — a mint is 82 bytes, a token account 165. Pass a mint where a token account was expected and the account is 83 bytes short of the layout, so a program that compares lengths fails at once with this error instead of a wrong number. A program that skips the check reads whatever sits at those offsets — part of an authority key where it expects the balance — and reports the same error at the first field it validates. Either way the trace looks like corruption when it is only wiring.</p>
       <p>Token-2022 makes it worse in a useful way: those accounts carry extensions after the base layout, so the length is longer and the offsets shift. A program compiled against the base layout reads the right fields but a shorter account, and a program that requires a fixed length rejects the extension it did not know about. Both end here, and both are fixed by reading the account's owner and length before guessing.</p>
       <ul>
         <li><b>Check what the instruction names:</b> a <code>transfer</code> takes token accounts, a <code>mintTo</code> takes a mint and a token account, a swap takes pool accounts and both sides' token accounts.</li>
@@ -329,7 +329,7 @@
       <h2>The five mismatches behind it</h2>
       <ol>
         <li><b>Token vs Token-2022.</b> The mint is owned by TokenzQd and the instruction goes to the SPL Token program, or the reverse. Every account derived under one program id is invisible to the other.</li>
-        <li><b>Mint passed as token account.</b> Both are 165 bytes, so the runtime accepts them and the layout fails later — usually on the first field the program reads, with this error and no further explanation.</li>
+        <li><b>Mint passed as token account.</b> The mint is 82 bytes and the token-account layout is 165, but both are owned by the token program, so nothing turns the account away at the transaction boundary; the mismatch surfaces inside the program, usually at the first field it reads.</li>
         <li><b>Uninitialised account.</b> The account exists with rent in it but nobody wrote the discriminator. The program reads zeros. The correct handling is to initialise it, which is a different instruction, not a different account.</li>
         <li><b>A stale layout.</b> The program was upgraded with a new struct and the account was written under the old one. A version byte and a migration instruction are the fix; re-sending the transaction is not.</li>
         <li><b>An account from another program id.</b> Forked code deployed under a new program id still derives PDAs under the id it was compiled with, so the accounts it expects are owned by the old program.</li>
@@ -349,7 +349,7 @@
       <p>Read the owner, the length and the discriminator before changing code — one of the three will not match the program that raised the error.</p>
       <ol class="steps">
         <li id="step-1"><b>Read the account's owner.</b> Call getAccountInfo on the address in the error and compare the owner field with the program id that failed. Tokenkeg, TokenzQd, the program itself or the system program — anything unexpected is the bug.</li>
-        <li id="step-2"><b>Compare the length with the layout.</b> A token account and a mint are both 165 bytes; an Anchor account is 8 plus its fields. A zero-length or short account has never been written, which is an initialisation problem rather than a type problem.</li>
+        <li id="step-2"><b>Compare the length with the layout.</b> A token account is 165 bytes and a mint 82; an Anchor account is 8 plus its fields. A zero-length or short account has never been written, which is an initialisation problem rather than a type problem.</li>
         <li id="step-3"><b>Check the discriminator for Anchor programs.</b> Decode the first eight bytes and compare them with the discriminator of the account type the instruction declares. A mismatch means the wrong account type was passed, even when the owner and length agree.</li>
         <li id="step-4"><b>Fix the wiring, then simulate once.</b> Pass the account the program actually wrote, use the mint's real owner program, or initialise the account first. Simulate with logs so the next failure, if any, names a different instruction.</li>
       </ol>
