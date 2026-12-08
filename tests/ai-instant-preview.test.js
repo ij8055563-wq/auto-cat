@@ -92,6 +92,13 @@ ok("valid JSON scores low and says how many keys", goodJson.score < 20 && /key/.
 var badJson = read('{"a":1,}');
 ok("broken JSON is caught, not guessed at", badJson.score >= 60 && /not valid json/i.test(badJson.sentence), [badJson.score, badJson.sentence]);
 
+/* a bracketed log line starts like a JSON array; it must be read as a log */
+var bracketed = read("[ERROR] checkout-api retry=3 status=504");
+ok("a bracketed log line is read as a log, not as broken JSON",
+  bracketed.kind === "log" && bracketed.score > 20, [bracketed.kind, bracketed.score]);
+var brokenArray = read('["a",]');
+ok("a broken JSON array still reports the parse error", brokenArray.kind === "json" && brokenArray.score >= 60, brokenArray.kind);
+
 var failing = read(api.samples.log);
 ok("the log sample is read as a log line", failing.kind === "log");
 ok("a 5xx with retries scores over 20", failing.score > 20, failing.score);

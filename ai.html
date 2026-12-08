@@ -2036,7 +2036,16 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
       };
     }
     if (/^[a-z]+:\/\//i.test(text)) return readLink(text);
-    if (/^[[{]/.test(text)) return readJSON(text);
+    if (/^\{/.test(text)) return readJSON(text);
+    if (/^\[/.test(text)) {
+      /* a bracketed log line ("[ERROR] …") starts like a JSON array, so a
+         parse that fails falls through to the log read when the opening
+         bracket reads as a level tag; anything else keeps the JSON error */
+      try { JSON.parse(text); return readJSON(text); } catch (e) {
+        if (/^\[[A-Za-z0-9 :._-]{1,40}\]/.test(text)) return readLog(text);
+        return readJSON(text);
+      }
+    }
     return readLog(text);
   }
 
