@@ -392,7 +392,7 @@ ${tokenOptions}
         </div>
       </div>
       <p class="bw-status" id="bw-status" role="status" aria-live="polite"></p>
-      <p class="fine">The image is a static SVG served from autocatsol.com, 268×44 pixels, about 2 KB. Nothing loads from a third party, nothing tracks the page that carries it, and no JavaScript is needed for the badge to render.</p>
+      <p class="fine">The image is a static SVG served from autocatsol.com, 268×44 pixels, about 2 KB. It is a plain image request: no script, no cookie, no third party, and no JavaScript needed for the badge to render. The only thing the request reveals is that a page displayed the badge.</p>
     </section>
 
     <!-- ======================= THREE WAYS ======================= -->
