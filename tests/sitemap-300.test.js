@@ -8,11 +8,11 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 527 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 530 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave, the twenty error pages of the eleventh and the
-        twenty-four /dev/ urls of the thirteenth: the hub and its twenty-three
+        twenty-four /dev/ urls of the thirteenth: the hub and its twenty-six
         free tools).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the two
@@ -49,7 +49,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 527 URLs", locs.length === 527, locs.length);
+ok("sitemap has exactly 530 URLs", locs.length === 530, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -88,8 +88,8 @@ const listed = new Set(locs.map(fileFor));
    three pages added with the weekly report: the
    report itself, its methodology, the holder announcement and, from
    2026-12-09, the /reports/ hub that indexes every issue. None may ever
-   be added to the sitemap, which stays at 527 URLs.
-   The /dev/ hub and its twenty-three tools were opened to the index on
+   be added to the sitemap, which stays at 530 URLs.
+   The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
    its URL from sitemap.xml. */
@@ -159,22 +159,23 @@ ok("the scan cluster now holds 289 tokens + hub", count("/scan/") === 290, count
 ok("the localized guide cluster holds 38 pages", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length === 38,
   locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length);
 
-/* ---------- the 24 /dev/ URLs of the thirteenth wave ---------- */
+/* ---------- the 27 /dev/ URLs of the thirteenth wave ---------- */
 const DEV_TOOLS = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url", "password-generator",
   "qr-generator", "timestamp-converter", "uuid-hash", "image-compressor", "word-counter", "diff-checker",
   "utm-builder", "color-converter", "markdown-preview", "date-calculator", "unit-converter",
   "percentage-calculator", "cron-parser", "csv-json-converter", "sql-formatter", "loan-calculator",
-  "timezone-converter", "bmi-calorie-calculator"];
-ok("the /dev/ cluster adds exactly 24 URLs (hub + 23 tools)", DEV_TOOLS.length + 1 === 24, DEV_TOOLS.length + 1);
+  "timezone-converter", "bmi-calorie-calculator", "pomodoro-timer", "compound-interest-calculator",
+  "tip-split-calculator"];
+ok("the /dev/ cluster adds exactly 27 URLs (hub + 26 tools)", DEV_TOOLS.length + 1 === 27, DEV_TOOLS.length + 1);
 ok("sitemap lists the /dev/ hub", locs.indexOf(SITE + "/dev/") !== -1);
 DEV_TOOLS.forEach(slug => {
   ok("sitemap lists /dev/" + slug + ".html", locs.indexOf(SITE + "/dev/" + slug + ".html") !== -1);
 });
-ok("the dev cluster holds 23 tools + hub", count("/dev/") === 24, count("/dev/"));
+ok("the dev cluster holds 26 tools + hub", count("/dev/") === 27, count("/dev/"));
 const devNoIndex = DEV_TOOLS.filter(f =>
   fs.readFileSync(path.join(ROOT, "dev", f + ".html"), "utf8")
     .indexOf('name="robots" content="index,follow') === -1);
-ok("all twenty-three dev tool pages allow indexing", devNoIndex.length === 0, devNoIndex);
+ok("all twenty-six dev tool pages allow indexing", devNoIndex.length === 0, devNoIndex);
 ok("the dev hub allows indexing",
   fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8")
     .indexOf('name="robots" content="index,follow') !== -1);
@@ -307,4 +308,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (527 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, ai.html clean, bot.html outside the index on purpose).");
+console.log("\nAll site-map checks passed (530 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, ai.html clean, bot.html outside the index on purpose).");

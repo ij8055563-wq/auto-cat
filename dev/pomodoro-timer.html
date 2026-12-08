@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro Timer — 25 Minute Focus Clock &amp; Task List | AutoCat</title>
+<meta name="description" content="A free 25/5/15 minute pomodoro timer with start, pause and reset, a task checklist, a beep you can mute, and a count of the focus blocks you finish today.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/pomodoro-timer.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Pomodoro Timer — 25 Minute Focus Clock &amp; Task List">
+<meta property="og:description" content="A 25 minute focus clock with 5 and 15 minute breaks, a task checklist, a beep you can mute and a count of today's finished blocks. No account, no sign-up.">
+<meta property="og:url" content="https://autocatsol.com/dev/pomodoro-timer.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — Pomodoro Timer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Pomodoro Timer — 25 Minute Focus Clock &amp; Task List">
+<meta name="twitter:description" content="Twenty-five minutes of work, five minutes off, a long break every fourth block. A quiet timer that keeps today's count.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Pomodoro Timer","url":"https://autocatsol.com/dev/pomodoro-timer.html","applicationCategory":"ProductivityApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"A focus timer with 25 minute work blocks, 5 minute short breaks and a 15 minute long break every fourth block, plus a task checklist and a count of the blocks finished today.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["25, 5 and 15 minute blocks, adjustable","Start, pause, reset and skip","Task checklist that survives a reload","Beep generated in the browser, with a mute toggle","Count of focus blocks and minutes completed today","Nothing uploaded, no account, no tracking"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is the pomodoro technique?","acceptedAnswer":{"@type":"Answer","text":"Work in a fixed block of about 25 minutes on one task, stop when the timer rings even if the task is unfinished, take a five minute break, and start the next block. After four blocks take a longer break of fifteen to thirty minutes. The technique was written up by Francesco Cirillo in the late 1980s, who used a tomato-shaped kitchen timer, and the point of the fixed block is that the decision to stop is made by the clock rather than by your mood."}},
+{"@type":"Question","name":"Why 25 minutes, and can I change it?","acceptedAnswer":{"@type":"Answer","text":"Twenty-five minutes is long enough to get into a task and short enough that starting does not feel like a commitment. It is a default, not a rule: this timer accepts any focus length from 1 to 180 minutes, and short and long breaks are adjustable in the same way. Fifty minutes of work with a ten minute break suits writing and programming for many people; fifteen minutes suits days when concentration is short."}},
+{"@type":"Question","name":"Why does nothing happen when the timer reaches zero?","acceptedAnswer":{"@type":"Answer","text":"The page needs one click from you before any sound is allowed. Browsers block audio until a page has been interacted with, so press Start once; after that the beep plays at the end of every block. If the tab is in the background some browsers slow down timers, so the clock is computed from real elapsed time rather than counted down, and it will still be correct when you come back."}},
+{"@type":"Question","name":"Is my task list or my count uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The list and today's count are kept in the browser's local storage on your own device and never leave the page: there is no account, no server call and no analytics. Clearing the site data removes them, and a private window forgets them when it closes. If the browser blocks storage the timer still works and simply keeps the count for as long as the tab is open."}},
+{"@type":"Question","name":"Should I stop when the block ends if I am in the middle of something?","acceptedAnswer":{"@type":"Answer","text":"Yes, and that is the part people skip. Stopping while the task is unfinished is what makes the block a measuring device rather than a cage: you learn how much fits in twenty-five minutes and you keep a note of where you stopped. If you push through every ring, the breaks disappear first and the count means nothing."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Pomodoro Timer","item":"https://autocatsol.com/dev/pomodoro-timer.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:5px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+
+/* =====================================================================
+   Calculator components (date calculator, unit converter, percentage)
+   Same palette as above; only the shapes a calculator needs.
+   ===================================================================== */
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025)}
+.mode{flex:1 1 150px;min-width:0;font-family:var(--font);font-size:13px;font-weight:700;color:var(--muted);background:transparent;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;line-height:1.25;text-align:center}
+.mode:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.mode.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a)}
+.mode:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 4px}
+.irow{display:flex;gap:8px;align-items:stretch;min-width:0}
+.irow>input,.irow>select{flex:1 1 auto;min-width:0}
+.cgrid .irow>input{flex:1 1 0;min-width:0}
+.cgrid .irow>select{flex:0 0 auto;min-width:132px;max-width:62%}
+.irow>.btn{flex:0 0 auto}
+.field input[type="date"],.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="date"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:13.5px;min-height:38px}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer;opacity:.75}
+.verdict{font-size:15px;color:var(--text);margin:16px 0 14px;line-height:1.55}
+.verdict.big{font-family:var(--mono);font-size:clamp(18px,2.6vw,23px);font-weight:800;letter-spacing:-.01em;color:#9dfbd0;margin:18px 0 14px;overflow-wrap:anywhere}
+.stat.big{grid-column:span 2}
+.stat.big .n{font-size:28px}
+.statgrid.two{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.statgrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.statgrid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid .field>label,.cgrid .field>span{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0 0;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right;overflow-wrap:anywhere}
+.kv.stack{grid-template-columns:1fr;gap:0}
+.kv.stack dt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin-top:10px}
+.kv.stack dd{text-align:left;font-size:13.5px;margin-top:1px}
+.side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 0}
+.side-by-side>.wide{grid-column:span 2}
+.card{border:1px solid var(--line-soft);border-radius:15px;background:rgba(255,255,255,.03);padding:14px 16px;min-width:0}
+.card h3{margin:0 0 4px;font-size:15px;color:var(--text)}
+.card .sub{display:block;font-size:12.5px;color:var(--muted-2);margin:0 0 12px;line-height:1.5}
+.card .cgrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.card .result{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:15px;line-height:1.5;color:var(--muted)}
+.card .result b{display:block;font-size:22px;color:#9dfbd0;letter-spacing:-.01em;margin-top:2px;overflow-wrap:anywhere}
+.card .result .eq{font-size:12px;color:var(--muted-2);display:block;margin-bottom:2px;letter-spacing:.04em}
+.ucols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.utable{margin:14px 0 0}
+.utable table{margin:0;font-size:13.5px}
+.utable tbody tr{cursor:pointer}
+.utable tbody tr:hover td{background:rgba(20,241,149,.05)}
+.utable td.val{font-family:var(--mono);color:var(--text);text-align:right;white-space:nowrap}
+.utable td.unit{color:var(--muted);white-space:nowrap}
+.utable td.unit small{display:inline;font-size:11px;color:var(--muted-2);letter-spacing:.04em;margin-left:8px}
+.utable tr.base td.val{color:#9dfbd0;font-weight:800}
+.tabsline{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tab{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tab:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.tab.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.tab:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+@media (max-width:760px){
+  .side-by-side{grid-template-columns:1fr}
+  .side-by-side>.wide{grid-column:span 1}
+}
+@media (max-width:560px){
+  .stat.big{grid-column:span 2}
+  .stat.big .n{font-size:23px}
+  .mode{flex:1 1 100%;padding:8px}
+  .verdict{font-size:14px}
+  .verdict.big{font-size:17px}
+  .irow>.btn{padding:8px 10px;font-size:12px}
+  .card{padding:12px 13px}
+  .card .result b{font-size:19px}
+}
+
+/* =====================================================================
+   Pack 7 components — loan amortisation, world clock, BMI & calories.
+   Same palette and radii as everything above.
+   ===================================================================== */
+.tablewrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.tablewrap table{margin:0;min-width:520px}
+.tablewrap th{position:sticky;top:0;background:#0b0718;z-index:1}
+.sched{max-height:430px;overflow:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.sched table{margin:0;min-width:600px}
+.sched th{position:sticky;top:0;background:#0b0718;z-index:2}
+.sched td.num,.sched th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.sched tr.year td{background:rgba(153,69,255,.09);color:var(--text);font-weight:700;border-top:1px solid var(--line)}
+.sched tr.payoff td{color:#9dfbd0}
+.split-bar{display:flex;height:11px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);margin:4px 0 8px}
+.split-bar span{display:block;height:100%;min-width:2px}
+.split-bar .sp-p{background:linear-gradient(90deg,#14F195,#0fd18a)}
+.split-bar .sp-i{background:linear-gradient(90deg,#9945FF,#7a2fd6)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted-2);font-family:var(--mono)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.legend .lp{background:#14F195}
+.legend .li{background:#9945FF}
+.tzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;margin:14px 0 4px}
+.tzcard{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:10px 12px;min-width:0}
+.tzcard.home{border-color:rgba(20,241,149,.42);background:rgba(20,241,149,.06)}
+.tzcard .tz-city{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.tzcard .tz-city b{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tzcard .tz-abbr{font-family:var(--mono);font-size:10.5px;color:var(--purple-soft);white-space:nowrap}
+.tzcard .tz-time{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1.25;margin-top:2px}
+.tzcard .tz-date{display:block;font-size:11.5px;color:var(--muted-2);margin-top:1px}
+.daytag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:1px}
+.daytag.next{color:#9dfbd0;background:rgba(20,241,149,.14);border:1px solid rgba(20,241,149,.3)}
+.daytag.prev{color:#ffc98a;background:rgba(255,162,77,.12);border:1px solid rgba(255,162,77,.3)}
+.daytag.same{color:var(--muted-2);background:rgba(255,255,255,.05);border:1px solid var(--line-soft)}
+.worktag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:1px 6px;border:1px solid var(--line-soft);color:var(--muted-2)}
+.worktag.on{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.1)}
+.worktag.off{color:#ffc98a;border-color:rgba(255,162,77,.32);background:rgba(255,162,77,.08)}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin:6px 0 0}
+.hours button{appearance:none;border:1px solid transparent;border-radius:4px;height:22px;padding:0;cursor:pointer;background:rgba(255,255,255,.06)}
+.hours button.h-work{background:rgba(20,241,149,.42);border-color:rgba(20,241,149,.55)}
+.hours button.h-edge{background:rgba(255,162,77,.34);border-color:rgba(255,162,77,.45)}
+.hours button.h-night{background:rgba(255,255,255,.055)}
+.hours button.on{outline:2px solid #F3F0FF;outline-offset:1px}
+.hours button:focus-visible{outline:2px solid rgba(20,241,149,.8);outline-offset:1px}
+.hours-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-top:6px}
+.hours-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.hours-legend .hw{background:rgba(20,241,149,.5)}
+.hours-legend .he{background:rgba(255,162,77,.45)}
+.hours-legend .hn{background:rgba(255,255,255,.1)}
+.cityrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025);padding:9px 12px;margin:0 0 8px}
+.cityrow .pick{min-width:0;display:flex;flex-direction:column;gap:4px}
+.cityrow .cityout{min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.cityrow .cityout .t{font-family:var(--mono);font-size:17px;font-weight:800;color:var(--text);white-space:nowrap;line-height:1.2}
+.cityrow .cityout .d{font-size:11.5px;color:var(--muted-2);white-space:nowrap}
+.cityrow .strip{grid-column:1 / -1;margin-top:2px}
+@media (max-width:560px){
+  .cityrow{grid-template-columns:minmax(0,1fr);gap:6px}
+  .cityrow .cityout{align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:4px 8px}
+  .tzcard .tz-time{font-size:19px}
+}
+.gauge{position:relative;height:14px;border-radius:999px;margin:20px 0 6px;
+  background:linear-gradient(90deg,#4fb3ff 0%,#4fb3ff 14%,#14F195 14%,#14F195 40%,#ffc24d 40%,#ffc24d 60%,#ff6b6b 60%,#ff6b6b 100%)}
+.gauge .mark{position:absolute;top:-6px;width:3px;height:26px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(6,4,15,.8);transform:translateX(-1.5px)}
+.gauge-labels{position:relative;height:14px;font-family:var(--mono);font-size:10.5px;color:var(--muted-2);margin-bottom:10px}
+.gauge-labels span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.gauge-labels span:first-child{transform:none}
+.gauge-labels span:last-child{transform:translateX(-100%)}
+.kcal-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:2px 0 4px}
+.kcal-main .n{font-family:var(--mono);font-size:clamp(26px,4vw,34px);font-weight:800;color:#9dfbd0;letter-spacing:-.02em}
+.kcal-main .u{font-family:var(--mono);font-size:12px;color:var(--muted-2);letter-spacing:.06em;text-transform:uppercase}
+.kcal-table td.num,.kcal-table th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.kcal-table tr.hi td{background:rgba(20,241,149,.07);color:var(--text)}
+.kcal-table tr.hi td b{color:#9dfbd0}
+.formula{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:8px 0 0;overflow-wrap:anywhere}
+.sched tr.work td{background:rgba(20,241,149,.05)}
+.cityrow .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin:0 0 2px}
+.cityrow .pick select{width:100%}
+.strip .hours{margin-top:2px}
+.meet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
+.meet-time{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:700}
+.meet-head .linkish{margin-left:12px}
+@media (max-width:560px){
+  .tzgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tzcard{padding:8px 10px}
+  .tzcard .tz-time{font-size:17px}
+  .tzcard .tz-abbr{font-size:9.5px}
+  .tzcard .tz-date{font-size:10.5px}
+  .tzcard .tz-city b{font-size:12px}
+}
+
+/* =====================================================================
+   Pack 8 components — pomodoro clock, growth chart, bill split.
+   Same palette, radii and type scale as everything above.
+   ===================================================================== */
+
+/* ---- pomodoro ------------------------------------------------------- */
+.pomolayout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:14px;align-items:start}
+.clockbox{border:1px solid var(--line-soft);border-radius:16px;background:#07040f;padding:16px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.clockring{position:relative;width:min(258px,70vw);aspect-ratio:1/1;display:grid;place-items:center}
+.clockring svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.clockring .ring-bg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:6}
+.clockring .ring-fg{fill:none;stroke:#14F195;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.clockbox.phase-short .ring-fg{stroke:#7BD3FF}
+.clockbox.phase-long .ring-fg{stroke:#C9A8FF}
+.clockbox .modes{width:100%;margin:0 0 2px;align-self:stretch}
+.clockbox .modes .mode{flex:1 1 auto;padding:8px 6px;font-size:12.5px}
+.clockbox.phase-focus .clockface{color:var(--text)}
+.clockbox.phase-short .clockface,.clockbox.phase-long .clockface{color:#DCD4F5}
+.ringface{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:0 10px}
+.ringface .plabel{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2)}
+.clockface{font-family:var(--mono);font-size:clamp(42px,10.5vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.ringface .round{font-family:var(--mono);font-size:11px;color:var(--muted-2);letter-spacing:.04em}
+.transport{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.dots{display:flex;gap:7px;align-items:center}
+.dots i{width:9px;height:9px;border-radius:50%;border:1px solid var(--line-soft);background:rgba(255,255,255,.06);display:block}
+.dots i.on{background:#14F195;border-color:#14F195;box-shadow:0 0 0 3px rgba(20,241,149,.14)}
+.dots i.now{border-color:rgba(20,241,149,.8)}
+.daycount{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.daycount b{color:var(--text);font-size:14px}
+.daycount .sep{opacity:.45}
+.pomoside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pomoside .card{padding:13px 14px}
+.tasklist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;scrollbar-width:thin}
+.tasklist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:9px;border:1px solid var(--line-soft);border-radius:11px;background:rgba(255,255,255,.03);padding:8px 10px}
+.tasklist li.done{opacity:.6}
+.tasklist li.done .ttext{text-decoration:line-through;color:var(--muted-2)}
+.tasklist input[type="checkbox"]{flex:0 0 auto;width:17px;height:17px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.ttext{font-size:13.5px;color:var(--text);overflow-wrap:anywhere;word-break:break-word;cursor:pointer;line-height:1.45;text-align:left;background:none;border:0;padding:0;font-family:var(--font);width:100%}
+.ttext:hover{color:#fff}
+.tdel{background:none;border:0;color:var(--muted-2);cursor:pointer;font-size:16px;line-height:1;padding:1px 3px;border-radius:6px}
+.tdel:hover{color:#ff9e9e;background:rgba(255,90,90,.1)}
+.addtask{display:flex;gap:8px;margin-top:10px}
+.addtask input{flex:1 1 auto;min-width:0}
+.empty{font-size:13px;color:var(--muted-2);margin:10px 0 0;font-family:var(--mono)}
+.setgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 0}
+.setgrid .field>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.soundline{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:12px}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.switch input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.22);background:#0d0a1a;position:relative;cursor:pointer;margin:0;flex:0 0 auto}
+.switch input:checked{background:#14F195;border-color:#14F195}
+.switch input:checked::after{content:'';position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid #04120c;border-top:0;border-left:0;transform:rotate(42deg)}
+.switch input:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.pomoflash{border-color:rgba(20,241,149,.55)!important;background:rgba(20,241,149,.07)!important}
+.pomoflash .clockface{color:#9dfbd0}
+@media (max-width:820px){.pomolayout{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .clockbox{padding:12px 8px}
+  .clockring{width:min(224px,64vw)}
+  .clockface{font-size:clamp(38px,12vw,50px)}
+  .setgrid{grid-template-columns:1fr 1fr;gap:8px}
+  .tasklist{max-height:260px}
+}
+
+/* ---- growth chart --------------------------------------------------- */
+.chartbox{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;padding:10px 10px 6px;margin:14px 0 6px;overflow:hidden}
+.chartbox svg{display:block;width:100%;height:auto;max-height:330px}
+.chart-axis{font-family:var(--mono);font-size:10px;fill:#7C749B}
+.chart-bar-c{fill:#14F195}
+.chart-bar-i{fill:#9945FF;opacity:.92}
+.chart-grid{stroke:rgba(255,255,255,.08);stroke-width:1}
+.chart-total{stroke:rgba(255,255,255,.22);stroke-width:1;stroke-dasharray:3 3}
+.chart-note{font-family:var(--mono);font-size:11px;color:var(--muted-2);margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.chart-note i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.chart-note .nc{background:#14F195}
+.chart-note .ni{background:#9945FF}
+.keyline{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 0}
+
+/* ---- bill split ----------------------------------------------------- */
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.preset{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.preset:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.preset.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.preset:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.paytable th.num,.paytable td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.paytable tr.total td{border-top:1px solid var(--line);color:var(--text);font-weight:800;background:rgba(153,69,255,.07)}
+.paytable tr.total td.num{color:#9dfbd0}
+.paytable tr.total td:first-child{font-family:var(--font);font-weight:800}
+.paytable td.mono{font-family:var(--mono)}
+.bigpay{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin:2px 0 2px}
+.bigpay .n{font-family:var(--mono);font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.02em;color:#9dfbd0;line-height:1.1;overflow-wrap:anywhere}
+.bigpay .u{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2)}
+.bigpay .note{font-size:12.5px;color:var(--muted-2);font-family:var(--mono)}
+.roundline{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.roundline b{color:var(--text)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.step{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:10px;padding:6px 11px;cursor:pointer;min-width:52px}
+.step:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.step.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.split-bar .sp-bill{background:linear-gradient(90deg,#14F195,#0fd18a)}
+.split-bar .sp-tax{background:#ffc24d}
+.split-bar .sp-tip{background:linear-gradient(90deg,#9945FF,#7a2fd6)}
+.legend .lb{background:#14F195}
+.legend .lt{background:#ffc24d}
+.legend .lp2{background:#9945FF}
+.kvline{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:12px 0 0;font-size:13.5px}
+.kvline dt{color:var(--muted)}
+.kvline dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right}
+.kvline dt.big,.kvline dd.big{color:#9dfbd0;font-weight:800;border-top:1px solid var(--line-soft);padding-top:8px;margin-top:4px}
+
+/* Six-number row (compound interest): keep money on one line. */
+.statgrid.six{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.statgrid.six .stat .n{font-size:clamp(15px,1.6vw,19px);white-space:nowrap;overflow-wrap:normal;letter-spacing:-.01em}
+.statgrid.six .stat.big .n{font-size:clamp(20px,3vw,26px)}
+@media (max-width:380px){
+  .statgrid.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .statgrid.six .stat .n{font-size:14px}
+}
+
+/* Tip split: four stats on one row, and a table that fits its card. */
+.statgrid.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.statgrid.five .stat .n{font-size:clamp(16px,1.9vw,21px)}
+.statgrid.five .stat.big .n{font-size:clamp(22px,3.2vw,28px)}
+@media (max-width:760px){
+  .statgrid.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .statgrid.five .stat.big{grid-column:span 2}
+}
+.side-by-side>.card{display:flex;flex-direction:column}
+.side-by-side>.card>.soundline{margin-top:auto}
+.card .sched table{min-width:0;font-size:12.5px}
+.card .sched th,.card .sched td{padding:7px 6px}
+.card .sched th{font-size:9.5px;letter-spacing:.06em}
+
+.paytable td:first-child,.paytable th:first-child{white-space:nowrap}
+@media (max-width:760px){
+  .statgrid.five .stat.span2{grid-column:span 2}
+}
+@media (max-width:560px){
+  .daycount .sep{display:none}
+  .daycount{gap:4px 12px}
+}
+
+@media (max-width:560px){
+  .sched.fit table{min-width:0;font-size:12px}
+  .sched.fit th,.sched.fit td{padding:7px 5px}
+  .sched.fit td:first-child,.sched.fit th:first-child{white-space:nowrap}
+  .sched.fit th:nth-child(5),.sched.fit td:nth-child(5),
+  .sched.fit th:nth-child(6),.sched.fit td:nth-child(6){display:none}
+  .chartbox{padding:8px 6px 4px}
+}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/pomodoro-timer.html" aria-current="page">Pomodoro</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Pomodoro Timer</p>
+  <p class="lg-eyebrow">Free focus tool · no signup</p>
+  <h1>Pomodoro Timer</h1>
+  <p class="lg-lede">Twenty-five minutes on one task, five minutes off, and a longer break every fourth block. Start it, pause it, reset it, and keep the tasks you mean to finish in the same window. The beep is generated in the browser, so nothing is downloaded and the page works offline.</p>
+
+  <div class="chips">
+    <div class="chip"><b>25 / 5 / 15</b>Adjustable to any length</div>
+    <div class="chip"><b>One button</b>Start, pause, reset, skip</div>
+    <div class="chip"><b>Task list</b>Survives a reload</div>
+    <div class="chip"><b>Today only</b>Counts the blocks you finish</div>
+  </div>
+
+  <section class="tool" aria-label="Pomodoro timer">
+    <div class="pomolayout">
+      <div class="clockbox phase-focus" id="clockbox">
+        <div class="modes" role="group" aria-label="Choose a phase">
+          <button type="button" class="mode on" id="phaseFocus" aria-pressed="true">Focus</button>
+          <button type="button" class="mode" id="phaseShort" aria-pressed="false">Short break</button>
+          <button type="button" class="mode" id="phaseLong" aria-pressed="false">Long break</button>
+        </div>
+
+        <div class="clockring">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <circle class="ring-bg" cx="60" cy="60" r="54"></circle>
+            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="54"></circle>
+          </svg>
+          <div class="ringface">
+            <span class="plabel" id="phaseLabel">Focus</span>
+            <span class="clockface" id="clock">25:00</span>
+            <span class="round" id="roundLabel">Round 1 of 4 · 25 min focus</span>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button type="button" class="btn primary" id="btnStart">Start</button>
+          <button type="button" class="btn" id="btnPause" disabled>Pause</button>
+          <button type="button" class="btn" id="btnReset">Reset</button>
+          <button type="button" class="btn" id="btnSkip">Skip</button>
+          <button type="button" class="btn tiny" id="btnSound" aria-pressed="true">Sound on</button>
+        </div>
+
+        <div class="dots" id="dots" aria-label="Progress in this cycle"></div>
+
+        <div class="daycount">
+          <span><b id="todayCount">0</b> blocks done today</span>
+          <span class="sep">·</span>
+          <span><b id="todayMinutes">0 min</b> in focus</span>
+        </div>
+      </div>
+
+      <div class="pomoside">
+        <div class="card">
+          <h3>Today's tasks</h3>
+          <span class="sub" id="taskCount">No tasks yet</span>
+          <div class="addtask">
+            <input type="text" id="taskInput" placeholder="What is this block for?" autocomplete="off" spellcheck="false" maxlength="140" aria-label="New task">
+            <button type="button" class="btn" id="btnAddTask">Add</button>
+          </div>
+          <p class="empty" id="taskEmpty">One task per block. Anything you finish stays ticked until you clear it.</p>
+          <ul class="tasklist" id="taskList"></ul>
+          <div class="soundline">
+            <button type="button" class="linkish" id="btnClearDone" disabled>Clear finished</button>
+            <button type="button" class="linkish" id="btnClearDay">Reset today's count</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Block lengths</h3>
+          <span class="sub">Applied to the next block, so a running timer is not cut short.</span>
+          <div class="setgrid">
+            <div class="field">
+              <label for="setFocus">Focus (min)</label>
+              <input type="number" id="setFocus" min="1" max="180" step="1" value="25" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="setShort">Short break</label>
+              <input type="number" id="setShort" min="1" max="180" step="1" value="5" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="setLong">Long break</label>
+              <input type="number" id="setLong" min="1" max="180" step="1" value="15" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="setInterval">Long break every</label>
+              <input type="number" id="setInterval" min="1" max="12" step="1" value="4" inputmode="numeric">
+            </div>
+          </div>
+          <div class="soundline">
+            <label class="switch"><input type="checkbox" id="setAuto"> Start each block automatically</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill idle" id="pomoStatus"><span id="pomoStatusText">Ready</span></span>
+      <span class="mini" id="pomoNote">Start a 25 minute block, then take 5. Four blocks earn a 15 minute break.</span>
+    </div>
+  </section>
+
+  <div class="note">
+    <p><b>Skip</b> moves to the next phase without adding the block to today's count — for when a block is interrupted and you would rather start the break than claim the time. <b>Reset</b> restarts the current block at its full length, and the three buttons above the clock jump straight to a phase of your choice.</p>
+  </div>
+
+  <h2 id="how">How to use the pomodoro timer</h2>
+  <ol>
+    <li><b>Write down the one thing the next block is for.</b> Type it in the task field and press Add or Enter. A block with a named task is a block you can judge at the end; a block named “work” is not. Keep the list short — three to six items is what a day of blocks actually holds.</li>
+    <li><b>Press Start.</b> The ring fills as the twenty-five minutes are used up, the digits count down, and the button turns into Pause. The first click also unlocks audio for the page, because browsers refuse to make a sound until you have touched the page.</li>
+    <li><b>Work on that one task until it rings.</b> If you finish early, stop and take the break anyway: you have learned something about how long the task takes. If you are mid-sentence, note where you stopped and stop. The ring is the decision, not your mood.</li>
+    <li><b>Take the five minute break away from the screen.</b> The timer switches to the short break and beeps again when it ends. Four focus blocks in a row earn the fifteen minute long break, which is the one that actually restores attention.</li>
+    <li><b>Tick the task off, or leave it for the next block.</b> Today's count at the bottom of the clock says how many blocks you finished and how many minutes that came to. Reset today's count if you want a clean sheet; the tasks stay.</li>
+  </ol>
+
+  <h2 id="why">Why a fixed block works better than “until it is done”</h2>
+  <p>Most people do not have a motivation problem, they have a starting problem. “Finish the report” is a task with no edge and no moment when you are allowed to stop, so the mind treats it as a thing to circle. A twenty-five minute block replaces that with a small, closed unit: one task, one clock, and a defined end. Starting becomes cheap because the commitment is short, and stopping becomes legitimate because the clock said so.</p>
+  <p>The count at the bottom is the other half of the method. It turns an abstract day into a number — eight blocks, or three — and a number can be compared from one day to the next. That is also why the page counts minutes of focus separately from blocks: fifty minute blocks and twenty-five minute blocks produce the same count at very different amounts of work.</p>
+  <p>Twenty-five and five are defaults from the original write-up by Francesco Cirillo in the late 1980s, who timed himself with a tomato-shaped kitchen timer — pomodoro is Italian for tomato — and then standardised the cycle. The numbers are not magic. What matters is that the block is short enough to start, long enough to do something, and that the break is taken.</p>
+
+  <h2 id="lengths">Choosing your own lengths</h2>
+  <p>The four fields under “Block lengths” accept any focus length from 1 to 180 minutes, any break length in the same range, and a long break after anywhere from one to twelve blocks. Three settings cover most working days:</p>
+  <table>
+    <thead><tr><th>Setting</th><th>Focus / break</th><th>Long break</th><th>Suits</th></tr></thead>
+    <tbody>
+      <tr><td><b>Classic</b></td><td>25 / 5</td><td>15 every 4</td><td>Email, admin, study reading, chores — anything with frequent interruptions.</td></tr>
+      <tr><td><b>Deep</b></td><td>50 / 10</td><td>30 every 3</td><td>Writing, code, design, maths: work that costs ten minutes to get back into.</td></tr>
+      <tr><td><b>Low day</b></td><td>15 / 5</td><td>15 every 4</td><td>Bad sleep, low energy, or a first day back. Fifteen is a real block you will actually start.</td></tr>
+    </tbody>
+  </table>
+  <p>A block is only worth lengthening when the task is the kind that punishes interruption. If your work involves answering messages, a fifty minute block is not fifty minutes of work — it is fifty minutes of trying not to answer messages. Use the shorter length and turn the notifications off instead.</p>
+
+  <h2 id="sound">The beep, and what the page does not do</h2>
+  <p>When a block ends the page plays a short three-note tone, and a two-note tone when a break ends, using the Web Audio API. Nothing is downloaded: the tone is synthesised from an oscillator while it plays, so the page has no audio file, no font and no script from anywhere else. Press “Sound on” in the controls to mute it; the timer keeps running and the ring still shows where you are. The browser only allows sound after a click on the page, so press Start once in a session and leave the tab alone afterwards.</p>
+  <p>A background tab is slowed down by most browsers — sometimes to a tick a second, sometimes far less. The countdown is therefore computed from the real elapsed time on each tick rather than by subtracting a second per tick, so a timer left in a background tab still ends at the right moment and shows the correct time when you return. Nothing is lost if the machine sleeps; the block simply finishes late and the next one starts when the page wakes.</p>
+
+  <h2 id="privacy">The list stays on your device</h2>
+  <p>Tasks and today's count are written to the browser's local storage on your own machine. There is no account, no upload and no analytics, and the page makes no request after it loads. A private window keeps them only until it closes, and clearing the site data removes them; if the browser blocks storage entirely the timer still runs and holds the list in memory for as long as the tab is open. A task list like this is a small thing to lose, but it is a list of what you were working on, and it is not sent anywhere.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>What is the pomodoro technique?</summary>
+    <p>Work in a fixed block of about 25 minutes on one task, stop when the timer rings even if the task is unfinished, take a five minute break, and start the next block. After four blocks take a longer break of fifteen to thirty minutes. The technique was written up by Francesco Cirillo in the late 1980s, who used a tomato-shaped kitchen timer, and the point of the fixed block is that the decision to stop is made by the clock rather than by your mood.</p>
+  </details>
+  <details>
+    <summary>Why 25 minutes, and can I change it?</summary>
+    <p>Twenty-five minutes is long enough to get into a task and short enough that starting does not feel like a commitment. It is a default, not a rule: this timer accepts any focus length from 1 to 180 minutes, and short and long breaks are adjustable in the same way. Fifty minutes of work with a ten minute break suits writing and programming for many people; fifteen minutes suits days when concentration is short.</p>
+  </details>
+  <details>
+    <summary>Why does nothing happen when the timer reaches zero?</summary>
+    <p>The page needs one click from you before any sound is allowed. Browsers block audio until a page has been interacted with, so press Start once; after that the beep plays at the end of every block. If the tab is in the background some browsers slow down timers, so the clock is computed from real elapsed time rather than counted down, and it will still be correct when you come back.</p>
+  </details>
+  <details>
+    <summary>Is my task list or my count uploaded anywhere?</summary>
+    <p>No. The list and today's count are kept in the browser's local storage on your own device and never leave the page: there is no account, no server call and no analytics. Clearing the site data removes them, and a private window forgets them when it closes. If the browser blocks storage the timer still works and simply keeps the count for as long as the tab is open.</p>
+  </details>
+  <details>
+    <summary>Should I stop when the block ends if I am in the middle of something?</summary>
+    <p>Yes, and that is the part people skip. Stopping while the task is unfinished is what makes the block a measuring device rather than a cage: you learn how much fits in twenty-five minutes and you keep a note of where you stopped. If you push through every ring, the breaks disappear first and the count means nothing.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/compound-interest-calculator.html"><b>Compound Interest Calculator</b><span>What a lump sum and monthly deposits become, year by year.</span></a>
+    <a class="tool-link" href="/dev/tip-split-calculator.html"><b>Tip &amp; Bill Split Calculator</b><span>Tip, tax and a share per person that rounds to a whole note.</span></a>
+    <a class="tool-link" href="/dev/"><b>All Tools</b><span>Every converter and calculator on the site, in one list.</span></a>
+    <a class="tool-link" href="/ai.html"><b>Free tools</b><span>The full index of what runs on this site without an account.</span></a>
+  </div>
+  <p class="next">Also in this pack: compound interest calculator · tip and bill split calculator.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * Pomodoro timer engine — the clock arithmetic behind the page.
+ *
+ * No DOM, no setInterval, no Date.now() of its own: every function takes the
+ * current time as an argument, so the whole state machine can be driven and
+ * checked from Node with fixed timestamps. The page's interval calls tick().
+ *
+ * A session is a cycle of focus blocks separated by short breaks, with a long
+ * break after every `interval` focus blocks (four by default). The engine keeps
+ * the remaining time as a number of milliseconds and, while the timer runs, as
+ * "remaining at start minus elapsed", so a throttled tab can never drift.
+ */
+(function (root) {
+  'use strict';
+
+  var MINUTE = 60000;
+  var PHASES = ['focus', 'short', 'long'];
+  var DEFAULTS = { focus: 25, short: 5, long: 15, interval: 4, autoStart: false, sound: true };
+  var LIMITS = { minutes: [1, 180], interval: [1, 12], tasks: 60, taskChars: 140 };
+  var STORE_KEY = 'autocat.pomodoro.v1';
+
+  /* ---- numbers and text --------------------------------------------- */
+
+  /* A number typed by a person: "25", " 5 ", "12.5". */
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (typeof v !== 'string') return null;
+    var s = v.trim().replace(/\s/g, '');
+    if (!s) return null;
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  function clamp(n, lo, hi) {
+    return n < lo ? lo : (n > hi ? hi : n);
+  }
+
+  function minutes(v, fallback) {
+    var n = num(v);
+    if (n === null) return fallback;
+    return clamp(Math.round(n * 100) / 100, LIMITS.minutes[0], LIMITS.minutes[1]);
+  }
+
+  function whole(v, lo, hi, fallback) {
+    var n = num(v);
+    if (n === null) return fallback;
+    return clamp(Math.round(n), lo, hi);
+  }
+
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* 1 500 000 ms -> "25:00"; 61 000 -> "01:01"; 5 400 000 -> "90:00". */
+  function formatClock(ms) {
+    var total = Math.max(0, Math.ceil((typeof ms === 'number' && isFinite(ms) ? ms : 0) / 1000));
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return two(m) + ':' + two(s);
+  }
+
+  /* Focused milliseconds -> "1 h 15 m" / "45 min" / "0 min". */
+  function formatSpan(ms) {
+    var mins = Math.max(0, Math.round((ms || 0) / MINUTE));
+    var h = Math.floor(mins / 60);
+    var m = mins % 60;
+    if (!h) return m + ' min';
+    return m ? h + ' h ' + m + ' m' : h + ' h';
+  }
+
+  /* ---- configuration ------------------------------------------------- */
+
+  function normalizeConfig(cfg) {
+    var c = cfg || {};
+    return {
+      focus: minutes(c.focus, DEFAULTS.focus),
+      short: minutes(c.short, DEFAULTS.short),
+      long: minutes(c.long, DEFAULTS.long),
+      interval: whole(c.interval, LIMITS.interval[0], LIMITS.interval[1], DEFAULTS.interval),
+      autoStart: c.autoStart === undefined ? DEFAULTS.autoStart : !!c.autoStart,
+      sound: c.sound === undefined ? DEFAULTS.sound : !!c.sound
+    };
+  }
+
+  function durationOf(state, phase) {
+    var p = phase || state.phase;
+    return Math.round(state.cfg[p] * MINUTE);
+  }
+
+  function createState(cfg) {
+    var c = normalizeConfig(cfg);
+    return {
+      cfg: c,
+      phase: 'focus',
+      round: 1,
+      remaining: Math.round(c.focus * MINUTE),
+      running: false,
+      startStamp: null,
+      remainingAtStart: null,
+      completed: 0,
+      focusedMs: 0,
+      lastComplete: null
+    };
+  }
+
+  /* Applying settings keeps the clock honest: an idle button that has not been
+     started yet snaps to the new length, a running one keeps counting and picks
+     the new length up at the next phase. */
+  function setConfig(state, patch) {
+    var oldFull = !state.running && Math.abs(state.remaining - durationOf(state)) < 1;
+    var merged = {};
+    var k;
+    for (k in state.cfg) { if (Object.prototype.hasOwnProperty.call(state.cfg, k)) merged[k] = state.cfg[k]; }
+    for (k in patch) { if (Object.prototype.hasOwnProperty.call(patch, k)) merged[k] = patch[k]; }
+    state.cfg = normalizeConfig(merged);
+    if (oldFull) state.remaining = durationOf(state);
+    if (state.round > state.cfg.interval) state.round = state.cfg.interval;
+    return state;
+  }
+
+  /* ---- clock --------------------------------------------------------- */
+
+  function remainingMs(state, now) {
+    if (!state.running) return Math.max(0, state.remaining);
+    var t = typeof now === 'number' && isFinite(now) ? now : 0;
+    return Math.max(0, state.remainingAtStart - (t - state.startStamp));
+  }
+
+  function progress(state, now) {
+    var total = durationOf(state);
+    if (!total) return 0;
+    return clamp(1 - remainingMs(state, now) / total, 0, 1);
+  }
+
+  function start(state, now) {
+    if (state.running) return state;
+    var t = typeof now === 'number' && isFinite(now) ? now : 0;
+    if (state.remaining <= 0) state.remaining = durationOf(state);
+    state.remainingAtStart = state.remaining;
+    state.startStamp = t;
+    state.running = true;
+    return state;
+  }
+
+  function pause(state, now) {
+    if (!state.running) return state;
+    state.remaining = remainingMs(state, now);
+    state.running = false;
+    state.startStamp = null;
+    state.remainingAtStart = null;
+    return state;
+  }
+
+  function toggle(state, now) {
+    return state.running ? pause(state, now) : start(state, now);
+  }
+
+  /* Restart the current phase at its full length. */
+  function reset(state) {
+    state.remaining = durationOf(state);
+    state.running = false;
+    state.startStamp = null;
+    state.remainingAtStart = null;
+    return state;
+  }
+
+  /* Back to the first focus block of a fresh cycle; today's count stays. */
+  function resetAll(state) {
+    state.phase = 'focus';
+    state.round = 1;
+    return reset(state);
+  }
+
+  /* Jump to a phase by hand (the three phase buttons above the clock). */
+  function selectPhase(state, phase) {
+    if (PHASES.indexOf(phase) === -1) return state;
+    state.phase = phase;
+    return reset(state);
+  }
+
+  function nextPhase(state) {
+    if (state.phase !== 'focus') return 'focus';
+    return state.round % state.cfg.interval === 0 ? 'long' : 'short';
+  }
+
+  function afterBreak(state) {
+    state.round = (state.round % state.cfg.interval) + 1;
+  }
+
+  /* Finish the current phase and move on. A finished focus block is credited
+     to today; a break is not. Returns a description the page can show. */
+  function complete(state, now) {
+    var finished = state.phase;
+    var info = {
+      phase: finished,
+      next: nextPhase(state),
+      at: now,
+      counted: false,
+      minutes: 0,
+      completed: state.completed,
+      skipped: false
+    };
+    if (finished === 'focus') {
+      info.counted = true;
+      info.minutes = state.cfg.focus;
+      state.completed += 1;
+      state.focusedMs += durationOf(state, 'focus');
+      info.completed = state.completed;
+    } else {
+      afterBreak(state);
+    }
+    state.phase = info.next;
+    state.remaining = durationOf(state, info.next);
+    state.startStamp = null;
+    state.remainingAtStart = null;
+    state.running = false;
+    state.lastComplete = info;
+    if (state.cfg.autoStart) start(state, now);
+    return info;
+  }
+
+  /* Move on without credit: a skipped focus block does not grow today's count. */
+  function skip(state, now) {
+    var info = {
+      phase: state.phase,
+      next: nextPhase(state),
+      at: now,
+      counted: false,
+      minutes: 0,
+      completed: state.completed,
+      skipped: true
+    };
+    if (state.phase !== 'focus') afterBreak(state);
+    state.phase = info.next;
+    state.remaining = durationOf(state, info.next);
+    state.startStamp = null;
+    state.remainingAtStart = null;
+    state.running = false;
+    state.lastComplete = info;
+    if (state.cfg.autoStart) start(state, now);
+    return info;
+  }
+
+  /* Called by the page's interval. Returns the completion info, or null when
+     the phase is still running. */
+  function tick(state, now) {
+    if (!state.running) return null;
+    if (remainingMs(state, now) > 0) return null;
+    return complete(state, now);
+  }
+
+  /* ---- the day's record --------------------------------------------- */
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  /* Local calendar day, e.g. "2026-12-09". */
+  function todayKey(when) {
+    var d;
+    if (when instanceof Date) d = when;
+    else d = new Date(typeof when === 'number' ? when : Date.now());
+    if (!isFinite(d.getTime())) d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function sanitizeTasks(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    for (var i = 0; i < list.length && out.length < LIMITS.tasks; i++) {
+      var t = list[i];
+      if (!t || typeof t !== 'object') continue;
+      var text = typeof t.text === 'string' ? t.text.replace(/\s+/g, ' ').trim() : '';
+      if (!text) continue;
+      if (text.length > LIMITS.taskChars) text = text.slice(0, LIMITS.taskChars);
+      out.push({
+        id: typeof t.id === 'string' && t.id ? t.id.slice(0, 40) : 't' + (out.length + 1),
+        text: text,
+        done: !!t.done
+      });
+    }
+    return out;
+  }
+
+  /* storage is any object with getItem/setItem — the page passes localStorage,
+     the tests pass a plain map, and a browser that blocks storage gets a map. */
+  function readDay(store, now) {
+    var key = todayKey(now);
+    var raw = null;
+    try { raw = store && store.getItem ? store.getItem(STORE_KEY) : null; } catch (e) { raw = null; }
+    var data = null;
+    if (raw) { try { data = JSON.parse(raw); } catch (e) { data = null; } }
+    if (!data || typeof data !== 'object' || data.date !== key) {
+      return { date: key, completed: 0, focusedMs: 0, tasks: [] };
+    }
+    return {
+      date: key,
+      completed: whole(data.completed, 0, 500, 0),
+      focusedMs: typeof data.focusedMs === 'number' && isFinite(data.focusedMs) ? Math.max(0, Math.min(500 * 60 * MINUTE, data.focusedMs)) : 0,
+      tasks: sanitizeTasks(data.tasks)
+    };
+  }
+
+  function writeDay(store, day) {
+    if (!day || !store || !store.setItem) return false;
+    try {
+      store.setItem(STORE_KEY, JSON.stringify({
+        date: day.date,
+        completed: day.completed,
+        focusedMs: day.focusedMs,
+        tasks: sanitizeTasks(day.tasks)
+      }));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function memoryStore() {
+    var map = {};
+    return {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : null; },
+      setItem: function (k, v) { map[k] = String(v); },
+      removeItem: function (k) { delete map[k]; }
+    };
+  }
+
+  /* localStorage where it works, an in-memory map where it throws (private
+     mode, a locked-down file:// tab). The page never breaks either way. */
+  function pickStore(win) {
+    try {
+      var s = win && win.localStorage;
+      if (!s) return memoryStore();
+      var probe = STORE_KEY + '.probe';
+      s.setItem(probe, '1');
+      s.removeItem(probe);
+      return s;
+    } catch (e) {
+      return memoryStore();
+    }
+  }
+
+  /* ---- tasks --------------------------------------------------------- */
+
+  function addTask(list, text, id) {
+    var s = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '';
+    if (!s || !Array.isArray(list) || list.length >= LIMITS.tasks) return null;
+    if (s.length > LIMITS.taskChars) s = s.slice(0, LIMITS.taskChars);
+    var task = { id: id || 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: s, done: false };
+    list.push(task);
+    return task;
+  }
+
+  function toggleTask(list, id) {
+    for (var i = 0; list && i < list.length; i++) {
+      if (list[i].id === id) { list[i].done = !list[i].done; return list[i]; }
+    }
+    return null;
+  }
+
+  function removeTask(list, id) {
+    if (!Array.isArray(list)) return false;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) { list.splice(i, 1); return true; }
+    }
+    return false;
+  }
+
+  function clearDone(list) {
+    if (!Array.isArray(list)) return 0;
+    var before = list.length;
+    for (var i = list.length - 1; i >= 0; i--) { if (list[i].done) list.splice(i, 1); }
+    return before - list.length;
+  }
+
+  function taskSummary(list) {
+    var open = 0, done = 0;
+    for (var i = 0; Array.isArray(list) && i < list.length; i++) {
+      if (list[i].done) done++; else open++;
+    }
+    return { open: open, done: done, total: open + done };
+  }
+
+  var api = {
+    MINUTE: MINUTE,
+    PHASES: PHASES,
+    DEFAULTS: DEFAULTS,
+    LIMITS: LIMITS,
+    STORE_KEY: STORE_KEY,
+    num: num,
+    minutes: minutes,
+    normalizeConfig: normalizeConfig,
+    durationOf: durationOf,
+    createState: createState,
+    setConfig: setConfig,
+    remainingMs: remainingMs,
+    progress: progress,
+    start: start,
+    pause: pause,
+    toggle: toggle,
+    reset: reset,
+    resetAll: resetAll,
+    selectPhase: selectPhase,
+    nextPhase: nextPhase,
+    complete: complete,
+    skip: skip,
+    tick: tick,
+    formatClock: formatClock,
+    formatSpan: formatSpan,
+    todayKey: todayKey,
+    sanitizeTasks: sanitizeTasks,
+    readDay: readDay,
+    writeDay: writeDay,
+    memoryStore: memoryStore,
+    pickStore: pickStore,
+    addTask: addTask,
+    toggleTask: toggleTask,
+    removeTask: removeTask,
+    clearDone: clearDone,
+    taskSummary: taskSummary
+  };
+
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.PomodoroEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/*!
+ * Pomodoro timer UI.
+ *
+ * One interval (four times a second) reads the clock from engine.js and paints
+ * the ring, the digits and the day's count. The beep is synthesised with the
+ * Web Audio API on the spot — no audio file is loaded, no sound is ever
+ * fetched. Tasks and today's count live in localStorage when the browser allows
+ * it, and in memory when it does not.
+ */
+(function (win) {
+  'use strict';
+
+  win.initPomodoro = function (doc, window_) {
+    var W = window_ || win;
+    var E = W.PomodoroEngine || win.PomodoroEngine;
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      clockbox: $('clockbox'),
+      clock: $('clock'),
+      phaseLabel: $('phaseLabel'),
+      roundLabel: $('roundLabel'),
+      ringFg: $('ringFg'),
+      phaseFocus: $('phaseFocus'),
+      phaseShort: $('phaseShort'),
+      phaseLong: $('phaseLong'),
+      btnStart: $('btnStart'),
+      btnPause: $('btnPause'),
+      btnReset: $('btnReset'),
+      btnSkip: $('btnSkip'),
+      btnSound: $('btnSound'),
+      btnClearDay: $('btnClearDay'),
+      dots: $('dots'),
+      todayCount: $('todayCount'),
+      todayMinutes: $('todayMinutes'),
+      pomoStatus: $('pomoStatus'),
+      pomoStatusText: $('pomoStatusText'),
+      pomoNote: $('pomoNote'),
+      setFocus: $('setFocus'),
+      setShort: $('setShort'),
+      setLong: $('setLong'),
+      setInterval: $('setInterval'),
+      setAuto: $('setAuto'),
+      taskInput: $('taskInput'),
+      btnAddTask: $('btnAddTask'),
+      taskList: $('taskList'),
+      taskEmpty: $('taskEmpty'),
+      taskCount: $('taskCount'),
+      btnClearDone: $('btnClearDone')
+    };
+
+    var store = E.pickStore(W);
+    var state = E.createState({});
+    var day = E.readDay(store, Date.now());
+    state.completed = day.completed;
+    state.focusedMs = day.focusedMs;
+    var tasks = day.tasks;
+    var timer = null;
+    var flashTimer = null;
+
+    var RING_R = 54;
+    var RING_C = 2 * Math.PI * RING_R;
+
+    /* ---- sound --------------------------------------------------------- */
+
+    var audio = null;
+    var beeps = 0;
+
+    function audioContext() {
+      if (audio) return audio;
+      var AC = W.AudioContext || W.webkitAudioContext;
+      if (!AC) return null;
+      try { audio = new AC(); } catch (e) { audio = null; }
+      return audio;
+    }
+
+    function tone(ctx, freq, at, dur, level) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime ? osc.frequency.setValueAtTime(freq, at) : (osc.frequency.value = freq);
+      gain.gain.setValueAtTime(0, at);
+      gain.gain.linearRampToValueAtTime(level, at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(at);
+      osc.stop(at + dur + 0.03);
+    }
+
+    /* Focus finished: three rising notes. Break finished: two, lower. */
+    function beep(kind) {
+      if (!state.cfg.sound) return false;
+      var ctx = audioContext();
+      if (!ctx) return false;
+      try {
+        if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+        var t0 = (ctx.currentTime || 0) + 0.03;
+        if (kind === 'focus') {
+          tone(ctx, 660, t0, 0.18, 0.18);
+          tone(ctx, 880, t0 + 0.22, 0.18, 0.2);
+          tone(ctx, 1180, t0 + 0.44, 0.34, 0.22);
+        } else {
+          tone(ctx, 520, t0, 0.2, 0.16);
+          tone(ctx, 392, t0 + 0.26, 0.4, 0.18);
+        }
+        beeps += 1;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /* ---- painting ------------------------------------------------------ */
+
+    function setText(node, text) { if (node) node.textContent = text; }
+
+    function setStatus(kind, text) {
+      if (el.pomoStatus) el.pomoStatus.className = 'pill ' + kind;
+      setText(el.pomoStatusText, text);
+    }
+
+    function phaseName(p) {
+      return p === 'focus' ? 'Focus' : (p === 'short' ? 'Short break' : 'Long break');
+    }
+
+    function paintDots() {
+      if (!el.dots) return;
+      var n = state.cfg.interval;
+      if (el.dots.childNodes.length !== n) {
+        el.dots.innerHTML = '';
+        for (var i = 0; i < n; i++) el.dots.appendChild(doc.createElement('i'));
+      }
+      var elapsedInCycle = state.phase === 'focus' ? (state.round - 1) : state.round;
+      for (var j = 0; j < n; j++) {
+        var node = el.dots.childNodes[j];
+        var on = j < elapsedInCycle;
+        node.className = on ? 'on' : (j === elapsedInCycle && state.phase === 'focus' ? 'now' : '');
+      }
+    }
+
+    function paintTime(now) {
+      var rem = E.remainingMs(state, now);
+      setText(el.clock, E.formatClock(rem));
+      setText(el.phaseLabel, phaseName(state.phase));
+      setText(el.roundLabel, 'Round ' + state.round + ' of ' + state.cfg.interval + ' · ' + state.cfg.focus + ' min focus');
+      if (el.clockbox) {
+        el.clockbox.className = 'clockbox phase-' + state.phase + (flashTimer ? ' pomoflash' : '');
+      }
+      if (el.ringFg) {
+        var p = E.progress(state, now);
+        el.ringFg.setAttribute('stroke-dasharray', RING_C.toFixed(2));
+        el.ringFg.setAttribute('stroke-dashoffset', (RING_C * (1 - p)).toFixed(2));
+      }
+      if (el.btnStart) el.btnStart.disabled = state.running;
+      if (el.btnPause) el.btnPause.disabled = !state.running;
+      ['focus', 'short', 'long'].forEach(function (p) {
+        var node = p === 'focus' ? el.phaseFocus : (p === 'short' ? el.phaseShort : el.phaseLong);
+        if (!node) return;
+        node.classList.toggle('on', state.phase === p);
+        node.setAttribute('aria-pressed', state.phase === p ? 'true' : 'false');
+      });
+      var prefix = state.running ? E.formatClock(rem) + ' · ' + phaseName(state.phase) + ' — ' : '';
+      doc.title = prefix + 'Pomodoro Timer — Focus, Breaks & Task List | AutoCat';
+    }
+
+    function paintDay() {
+      setText(el.todayCount, String(state.completed));
+      setText(el.todayMinutes, E.formatSpan(state.focusedMs));
+      var sum = E.taskSummary(tasks);
+      setText(el.taskCount, sum.total ? sum.open + ' open · ' + sum.done + ' done' : 'No tasks yet');
+      if (el.btnClearDone) el.btnClearDone.disabled = sum.done === 0;
+    }
+
+    function paintTasks() {
+      if (!el.taskList) return;
+      el.taskList.innerHTML = '';
+      for (var i = 0; i < tasks.length; i++) {
+        var t = tasks[i];
+        var li = doc.createElement('li');
+        if (t.done) li.className = 'done';
+        li.setAttribute('data-id', t.id);
+
+        var box = doc.createElement('input');
+        box.type = 'checkbox';
+        box.checked = !!t.done;
+        box.setAttribute('aria-label', 'Mark "' + t.text + '" as done');
+        box.addEventListener('change', function (id) {
+          return function () { toggle(id); };
+        }(t.id));
+
+        var label = doc.createElement('button');
+        label.type = 'button';
+        label.className = 'ttext';
+        label.textContent = t.text;
+        label.addEventListener('click', function (id) {
+          return function () { toggle(id); };
+        }(t.id));
+
+        var del = doc.createElement('button');
+        del.type = 'button';
+        del.className = 'tdel';
+        del.textContent = '×';
+        del.setAttribute('aria-label', 'Delete "' + t.text + '"');
+        del.addEventListener('click', function (id) {
+          return function () { remove(id); };
+        }(t.id));
+
+        li.appendChild(box);
+        li.appendChild(label);
+        li.appendChild(del);
+        el.taskList.appendChild(li);
+      }
+      if (el.taskEmpty) el.taskEmpty.hidden = tasks.length > 0;
+    }
+
+    function save() {
+      day = { date: E.todayKey(Date.now()), completed: state.completed, focusedMs: state.focusedMs, tasks: tasks };
+      E.writeDay(store, day);
+    }
+
+    function render(now) {
+      paintTime(now);
+      paintDots();
+      paintDay();
+    }
+
+    /* The page's clock is the browser's, plus a skew that only the test hook
+       below ever changes. Everything — the interval, start, pause, the ring —
+       reads time through here, so the state machine and the screen never
+       disagree about what time it is. */
+    var skew = 0;
+
+    function now() {
+      var base = (W.performance && typeof W.performance.now === 'function') ? W.performance.now() : Date.now();
+      return base + skew;
+    }
+
+    /* ---- actions ------------------------------------------------------- */
+
+    function startTimer() {
+      E.start(state, now());
+      audioContext(); /* created inside a click, the way browsers require */
+      if (el.pomoStatus) setStatus('ok', 'Running · ' + phaseName(state.phase));
+      render(now());
+    }
+
+    function pauseTimer() {
+      E.pause(state, now());
+      setStatus('warn', 'Paused');
+      render(now());
+    }
+
+    function resetTimer() {
+      E.reset(state);
+      setStatus('idle', 'Ready');
+      render(now());
+    }
+
+    function choosePhase(phase) {
+      E.selectPhase(state, phase);
+      setStatus('idle', phaseName(phase) + ' · ready');
+      render(now());
+    }
+
+    function flash() {
+      if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
+      if (el.clockbox) el.clockbox.className = 'clockbox phase-' + state.phase + ' pomoflash';
+      flashTimer = setTimeout(function () {
+        flashTimer = null;
+        render(now());
+      }, 2400);
+    }
+
+    function afterComplete(info) {
+      beep(info.phase === 'focus' ? 'focus' : 'break');
+      flash();
+      if (info.counted) {
+        setStatus('ok', 'Focus finished · ' + E.formatSpan(state.focusedMs) + ' today');
+        setText(el.pomoNote, 'Nice — ' + info.minutes + ' minutes banked. Next: ' + phaseName(info.next).toLowerCase() + ' for ' +
+          (info.next === 'focus' ? state.cfg.focus : state.cfg[info.next]) + ' min.');
+      } else {
+        setStatus('ok', 'Break over · back to focus');
+        setText(el.pomoNote, 'Break finished. ' + state.cfg.focus + ' minutes of focus is next.');
+      }
+      save();
+    }
+
+    function onTick(at) {
+      var t = typeof at === 'number' && isFinite(at) ? at : now();
+      var info = E.tick(state, t);
+      if (info) afterComplete(info);
+      render(t);
+      return info;
+    }
+
+    function toggle(id) {
+      var t = E.toggleTask(tasks, id);
+      if (!t) return;
+      save();
+      paintTasks();
+      paintDay();
+    }
+
+    function remove(id) {
+      if (!E.removeTask(tasks, id)) return;
+      save();
+      paintTasks();
+      paintDay();
+    }
+
+    function addFromInput() {
+      if (!el.taskInput) return;
+      var t = E.addTask(tasks, el.taskInput.value);
+      if (!t) { el.taskInput.focus(); return; }
+      el.taskInput.value = '';
+      save();
+      paintTasks();
+      paintDay();
+      el.taskInput.focus();
+    }
+
+    function applyConfig() {
+      var patch = {};
+      [['focus', el.setFocus], ['short', el.setShort], ['long', el.setLong], ['interval', el.setInterval]].forEach(function (pair) {
+        var v = pair[1] ? E.num(pair[1].value) : null;
+        if (v !== null) patch[pair[0]] = v;
+      });
+      E.setConfig(state, patch);
+      if (el.setFocus) el.setFocus.value = String(state.cfg.focus);
+      if (el.setShort) el.setShort.value = String(state.cfg.short);
+      if (el.setLong) el.setLong.value = String(state.cfg.long);
+      if (el.setInterval) el.setInterval.value = String(state.cfg.interval);
+      if (!state.running) setStatus('idle', 'Ready · ' + state.cfg.focus + ' min focus');
+      render(now());
+    }
+
+    function on(node, event, handler) {
+      if (node) node.addEventListener(event, handler);
+    }
+
+    /* ---- wiring -------------------------------------------------------- */
+
+    on(el.btnStart, 'click', startTimer);
+    on(el.btnPause, 'click', pauseTimer);
+    on(el.btnReset, 'click', resetTimer);
+    on(el.btnSkip, 'click', function () {
+      var info = E.skip(state, now());
+      beep('break');
+      setStatus('warn', 'Skipped to ' + phaseName(info.next).toLowerCase());
+      render(now());
+    });
+    on(el.phaseFocus, 'click', function () { choosePhase('focus'); });
+    on(el.phaseShort, 'click', function () { choosePhase('short'); });
+    on(el.phaseLong, 'click', function () { choosePhase('long'); });
+
+    on(el.btnSound, 'click', function () {
+      E.setConfig(state, { sound: !state.cfg.sound });
+      if (!state.cfg.sound) {
+        el.btnSound.textContent = 'Sound off';
+        el.btnSound.setAttribute('aria-pressed', 'false');
+      } else {
+        el.btnSound.textContent = 'Sound on';
+        el.btnSound.setAttribute('aria-pressed', 'true');
+        beep('focus');
+      }
+      setText(el.pomoNote, state.cfg.sound ? 'The timer beeps when a block ends. Nothing is downloaded — the tone is generated in your browser.' : 'Muted. The page is silent until you turn the sound back on.');
+    });
+
+    [el.setFocus, el.setShort, el.setLong, el.setInterval].forEach(function (node) {
+      on(node, 'change', applyConfig);
+      on(node, 'blur', applyConfig);
+    });
+
+    on(el.setAuto, 'change', function () {
+      E.setConfig(state, { autoStart: !!(el.setAuto && el.setAuto.checked) });
+      render(now());
+    });
+
+    on(el.btnAddTask, 'click', addFromInput);
+    on(el.taskInput, 'keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.keyCode === 13) {
+        ev.preventDefault();
+        addFromInput();
+      }
+    });
+    on(el.btnClearDone, 'click', function () {
+      if (!E.clearDone(tasks)) return;
+      save();
+      paintTasks();
+      paintDay();
+    });
+    on(el.btnClearDay, 'click', function () {
+      state.completed = 0;
+      state.focusedMs = 0;
+      state.round = 1;
+      save();
+      render(now());
+      setStatus('idle', 'Today reset · 0 sessions');
+    });
+
+    doc.addEventListener('keydown', function (ev) {
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (ev.code === 'Space' || ev.key === ' ') {
+        ev.preventDefault();
+        if (state.running) pauseTimer(); else startTimer();
+      }
+    });
+
+    doc.addEventListener('visibilitychange', function () {
+      if (!doc.hidden) render(now());
+    });
+
+    /* ---- boot ---------------------------------------------------------- */
+
+    if (el.setFocus) el.setFocus.value = String(state.cfg.focus);
+    if (el.setShort) el.setShort.value = String(state.cfg.short);
+    if (el.setLong) el.setLong.value = String(state.cfg.long);
+    if (el.setInterval) el.setInterval.value = String(state.cfg.interval);
+    if (el.setAuto) el.setAuto.checked = !!state.cfg.autoStart;
+    if (el.btnSound) {
+      el.btnSound.textContent = state.cfg.sound ? 'Sound on' : 'Sound off';
+      el.btnSound.setAttribute('aria-pressed', state.cfg.sound ? 'true' : 'false');
+    }
+
+    paintTasks();
+    render(now());
+    setStatus('idle', 'Ready · ' + state.cfg.focus + ' min focus');
+    setText(el.pomoNote, state.completed
+      ? 'Picking up where you left off: ' + state.completed + ' focus ' + (state.completed === 1 ? 'block' : 'blocks') + ' today.'
+      : 'Start a 25 minute block, then take 5. Four blocks earn a 15 minute break.');
+
+    timer = setInterval(onTick, 250);
+
+    return {
+      engine: E,
+      state: state,
+      tasks: tasks,
+      render: function () { render(now()); },
+      tick: onTick,
+      /* Test hook: run the interval as if this many milliseconds had passed.
+         The page itself never calls it — the interval calls tick() with the
+         real clock. */
+      advance: function (ms) {
+        skew += (typeof ms === 'number' ? ms : 0);
+        return onTick();
+      },
+      now: now,
+      start: startTimer,
+      pause: pauseTimer,
+      reset: resetTimer,
+      beeps: function () { return beeps; },
+      day: function () { return day; },
+      stop: function () { if (timer) clearInterval(timer); }
+    };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initPomodoro !== 'function') return;
+    window.pomodoro = window.initPomodoro(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
