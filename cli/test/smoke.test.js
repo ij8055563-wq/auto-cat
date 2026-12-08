@@ -1,5 +1,5 @@
 // Offline unit tests for the merge/render logic — no network needed.
-// Run with: node --test test/
+// Run with: node --test test/smoke.test.js
 
 import test from 'node:test';
 import assert from 'node:assert/strict';

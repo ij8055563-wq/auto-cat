@@ -4,7 +4,7 @@
 
 No paywall. No sign-up. No wallet connection. Every number comes from free public APIs and is read client-side.
 
-The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one command, zero dependencies — and behind the page sits a static site of **501 indexed pages**.
+The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one command, zero dependencies — and behind the page sits a static site of **503 indexed pages**.
 
 **[▶ Open the live 176-tool terminal → autocatsol.com](https://autocatsol.com/)**
 
@@ -26,7 +26,7 @@ The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one com
 | **⚡ 1-second demo** | `/ai.html` — a short, policy-clean tour of the 61 AI research and data-analytics tools. One input, one press, the answer, then the full terminal is one click away. | [autocatsol.com/ai.html](https://autocatsol.com/ai.html) |
 | **🔖 1-click bookmarklet** | A one-line JavaScript bookmarklet: drag it to your bookmarks bar, press it on any token page (DexScreener, pump.fun, Solscan…) and the free scan opens with that address filled in. No extension, no install. | [autocatsol.com/bookmarklet.html](https://autocatsol.com/bookmarklet.html) |
 | **🧩 Chrome extension v1.0** | **AutoCat Quick Scan** — 46 KB, Manifest V3, **`activeTab` as the only permission**, zero network calls, zero storage, zero wallet access. Detects the token address in the tab you are on and opens the scan. | [Release ext-v1.0](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0) |
-| **⌨️ `autocat-scan` CLI v1.0.0** | The terminal way in: install the release tarball (`npm i -g`) or run `node cli/bin/autocat-scan.js $MINT`. Price, market cap, 24h volume, liquidity, holders, mint & freeze authority, LP locked, top holder and RugCheck's 0–100 risk score in one screen; `--json` for pipelines and exit codes for scripts. Zero dependencies — Node 18.17+ and nothing else. | [autocatsol.com/cli.html](https://autocatsol.com/cli.html) · [`cli/`](cli) |
+| **⌨️ `autocat-scan` CLI v1.0.0** | The terminal way in: `npx https://github.com/ij8055563-wq/auto-cat/releases/download/cli-v1.0/autocat-scan-1.0.0.tgz $MINT` runs it off the 14 KB release tarball with nothing left installed, `npm i -g` the same tarball makes it a command, and `npx github:ij8055563-wq/auto-cat $MINT` always runs main. Price, market cap, 24h volume, liquidity, holders, mint & freeze authority, LP locked, top holder and RugCheck's 0–100 risk score in one screen; `--json` for pipelines and exit codes for scripts. Zero dependencies — Node 18.17+ and nothing else. | [autocatsol.com/cli.html](https://autocatsol.com/cli.html) · [`cli/`](cli) |
 
 ## The 176 tools, by category
 
@@ -43,9 +43,9 @@ The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one com
 | 🧪 **Live 19 lab (100 tools)** | Ten searchable suites of ten, one CA lighting all of them. | 🔬 Token forensics · 💧 Liquidity & pool depth · 📈 Momentum & volume · 🐋 Whale & wallet behaviour · 🛡️ Security & contract guard · 🧮 Trading & execution math · 🎯 Valuation & mcap targets · ⚡ Solana network & microstructure · 🧯 Portfolio & risk control · 📤 Export, alerts & benchmarks |
 | 🤖 **Telegram bot (26 commands)** | The same reads in chat, no browser. | `/check`, `/analyze`, `/signal`, `/whale`, `/meta`, `/graduating`, `/wallet`, `/rent`, `/trending`, `/call`, `/ask`, `/links` |
 
-## The static site behind the terminal — 501 pages
+## The static site behind the terminal — 503 pages
 
-`sitemap.xml` lists **501 pages**, all static, no build step:
+`sitemap.xml` lists **503 pages**, all static, no build step:
 
 | Family | Pages | What it is |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one com
 
 ## What it does
 
-AutoCat is a static site — the terminal page, 501 indexed pages around it, a Telegram bot and the `autocat-scan` CLI — that turns public Solana data into a readable receipt for any token or wallet. You paste a contract address or a wallet address; the page fetches the public report, the market tape and the on-chain history, and draws it.
+AutoCat is a static site — the terminal page, 503 indexed pages around it, a Telegram bot and the `autocat-scan` CLI — that turns public Solana data into a readable receipt for any token or wallet. You paste a contract address or a wallet address; the page fetches the public report, the market tape and the on-chain history, and draws it.
 
 | Tool | What you get |
 | --- | --- |
@@ -179,11 +179,11 @@ The tools call public APIs from your browser, so they need an internet connectio
 The maths lives in marked blocks inside `index.html` and `assets/js/*.js`; the test suite cuts those blocks out and feeds them the shapes the real APIs return.
 
 ```bash
-node --test tests/               # all 42 files; ~11 s, no network, no dependencies
+node --test tests/*.test.js     # all 42 files; ~9 s, no network, no dependencies
 node tests/arena-chart.test.js   # one file on its own
 ```
 
-**42 test files.** They cover the tool maths (`live11`–`live20`, `whale-cluster`), the paper-trading mini chart (`arena-chart`), and every page family: `/scan/`, `/glossary/`, `/errors/`, `/compare/`, `/guides/` and the 38 translated guides, the trust pages, the sitemap's 501 URLs, the i18n split, the WebP assets, the OG cards and the FAQ helper.
+**42 test files.** They cover the tool maths (`live11`–`live20`, `whale-cluster`), the paper-trading mini chart (`arena-chart`), and every page family: `/scan/`, `/glossary/`, `/errors/`, `/compare/`, `/guides/` and the 38 translated guides, the trust pages, the sitemap's 503 URLs, the i18n split, the WebP assets, the OG cards and the FAQ helper.
 
 No dependencies — plain `node`.
 

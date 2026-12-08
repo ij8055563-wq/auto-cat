@@ -42,7 +42,7 @@ score — in one command, with no API key, no signup and no dependencies.
 Node 18.17+ only. No install, no API key, no dependencies — pick whichever line you like:
 
 ```bash
-# 1. one-off run straight from the release tarball
+# 1. one-off run straight from the release tarball — 14 KB, nothing left installed
 npx https://github.com/ij8055563-wq/auto-cat/releases/download/cli-v1.0/autocat-scan-1.0.0.tgz BONK
 
 # 2. install the `autocat-scan` command globally
@@ -50,16 +50,26 @@ npm i -g https://github.com/ij8055563-wq/auto-cat/releases/download/cli-v1.0/aut
 autocat-scan SOL
 
 # 3. straight from the AutoCat repo (this folder is cli/)
-git clone https://github.com/ij8055563-wq/auto-cat.git
+git clone --depth 1 https://github.com/ij8055563-wq/auto-cat.git
 node auto-cat/cli/bin/autocat-scan.js $WIF
 
 # 4. or link the checkout as a command
 cd auto-cat/cli && npm link && autocat-scan DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
+
+# 5. always the latest main, no tag — npm fetches the site repo first, so it starts slowest
+npx github:ij8055563-wq/auto-cat BONK
 ```
+
+Measured on 9 December 2026 (Node 22.14.0, npm 10.9.2, Linux): line 1 took 11 s on its first run —
+a 14 KB download plus a 1.58 s BONK scan — and 4.3 s on the next one; line 2 installs in 3 s;
+line 5 took 100 s the first time, because npm clones the whole site repository (54 MB of checkout,
+84 MB with history) before anything runs, and 30 s after that while it re-checks the branch. The
+scan itself is the same on every line: 0.6–1.6 s against the live APIs.
 
 `autocat-scan` lives in the AutoCat site repository under
 [`cli/`](https://github.com/ij8055563-wq/auto-cat/tree/main/cli) and is released as
-[`cli-v1.0`](https://github.com/ij8055563-wq/auto-cat/releases/tag/cli-v1.0).
+[`cli-v1.0`](https://github.com/ij8055563-wq/auto-cat/releases/tag/cli-v1.0). It is **not on the npm
+registry**: `npx autocat-scan` answers 404, so run one of the five lines above.
 
 ## What you get
 
@@ -123,12 +133,13 @@ Per-token scan pages live at [autocatsol.com/scan](https://autocatsol.com/scan/)
 
 ```bash
 cd cli
-node --test test/
+node --test test/smoke.test.js
 ```
 
-The suite runs offline against fixtures (no network) and covers the merge rules, the
-liquidity-weighted LP calculation, authority states, the Jupiter fallback and plain-text
-rendering.
+Five tests, 18 assertions, about 100 ms. The suite runs offline against fixtures (no network) and
+covers the merge rules, the liquidity-weighted LP calculation, authority states, the Jupiter
+fallback and plain-text rendering. Pass the file rather than the folder — `node --test test/`
+works on Node 20 but fails on Node 22.
 
 ## Disclaimer
 
