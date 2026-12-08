@@ -3435,6 +3435,16 @@
   .ft-pick-wide p{font-size:12.5px;line-height:1.6;color:var(--muted)}
   .ft-pick-wide a{color:#8DF7C0;font-weight:800}
   .ft-pick-wide a:hover{color:#fff}
+  /* the result-matched referral line: one sentence, the desk it names is the
+     button that gets the brighter border. Nothing moves, nothing reorders. */
+  .ft-ctx[hidden],.ft-pick[hidden]{display:none}
+  .ft-ctx{margin:0;padding:9px 11px;border-radius:12px;font-size:12.5px;line-height:1.5;color:var(--text);
+    border:1px solid rgba(20,241,149,.30);background:linear-gradient(180deg,rgba(20,241,149,.10),rgba(20,241,149,.03))}
+  .ft-ctx[data-state="risky"]{border-color:rgba(255,166,77,.42);background:linear-gradient(180deg,rgba(255,166,77,.12),rgba(255,166,77,.03))}
+  .ft-ctx b{color:#fff}
+  .ft-btn[data-fit="1"]{border-color:rgba(20,241,149,.55);background:linear-gradient(180deg,rgba(20,241,149,.14),rgba(153,69,255,.06));box-shadow:0 0 26px -12px rgba(20,241,149,.9)}
+  .ft-btn[data-fit="1"] .ft-arw{color:#8DF7C0;opacity:1}
+  @media (max-width:700px){.ft-ctx{font-size:12px;padding:8px 10px}}
   .ft-sec{padding-top:8px}
   @media (max-width:820px){.ft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:700px){.ft-grid{grid-template-columns:1fr}.ft-btn{padding:10px 11px}.ft-sub{width:100%}.ft-tag{margin-left:0}}
@@ -4096,6 +4106,11 @@
               <p class="ft-sub" data-i18n-key="ft.scanLead">Scanned it? Trade it on the desk you already use.</p>
               <span class="ft-tag" data-i18n-key="ft.tag">Referral</span>
             </div>
+            <!-- One line that answers "which desk fits THIS result": written by
+                 AutoCatRefCtx from the score, the authorities and the risk flags
+                 of the scan above. Hidden until a scan lands, so it never shows a
+                 recommendation that was not earned. -->
+            <p class="ft-ctx" id="ftCtx" role="status" aria-live="polite" hidden></p>
             <div class="ft-pick">
               <p><b data-i18n-key="ft.pickK">Which desk, when</b></p>
               <p data-i18n-key="ft.pickA">Clean check and you want in fast → Trojan Bot (Telegram) or GMGN.AI (chart and smart money first).</p>
@@ -11226,6 +11241,15 @@ window.AutoCatRace = (function () {
       });
     }
     scanOut.setAttribute("data-scan-ca", ca);
+    /* The ⚡ bar under the card now answers THIS receipt: a clean score points
+       at the fast desk, a risky one points at the chart, a mixed one asks the
+       reader to compare cost first. Links and tags are untouched. */
+    try {
+      if (window.AutoCatRefCtx) window.AutoCatRefCtx.set({
+        score: ai.score, flags: risks, rugged: rugged,
+        mintAuthority: mintAuth, freezeAuthority: freezeAuth
+      });
+    } catch (e) { /* the bar keeps its neutral line */ }
     runChainAudit();
   }
 
@@ -11567,10 +11591,12 @@ window.AutoCatRace = (function () {
     if (!BASE58.test(ca)) {
       setMsg("That is not a Solana contract address — 32 to 44 base58 characters. Leave it blank to scan $AUTOCAT.", true);
       scanOut.innerHTML = "";
+      if (window.AutoCatRefCtx) window.AutoCatRefCtx.clear();
       return;
     }
     setMsg("Scanning on-chain data + live markets…", false);
     scanOut.innerHTML = "";
+    if (window.AutoCatRefCtx) window.AutoCatRefCtx.clear();
     const t0 = performance.now();
     const jobs = await Promise.allSettled([
       fetch("https://api.rugcheck.xyz/v1/tokens/" + ca + "/report", { headers: { accept: "application/json" } })
@@ -16353,6 +16379,9 @@ window.AutoCatSurvive = (function () {
 
   /* ---------- runtime copy: [en, ko, ja, zh, es, vi, id] ---------- */
   var D = {
+    "ft.ctxClean": ["Clean read — {score}/100. If you are going in, Trojan Bot is the quickest route and 10% cheaper on fees; set your exit before you buy.", "깨끗한 판독 — {score}/100. 들어간다면 Trojan이 가장 빠른 경로이고 수수료가 10% 싸집니다. 사기 전에 출구부터 정하세요.", "きれいな判定 — {score}/100。入るならTrojanが最短で手数料も10%安い。買う前に出口を決めてください。", "检查干净 — {score}/100。要进场的话 Trojan 最快，手续费还低 10%；买之前先定好出场。", "Lectura limpia — {score}/100. Si entras, Trojan es la vía más rápida y un 10% más barata en comisiones; fija tu salida antes de comprar.", "Đọc sạch — {score}/100. Nếu vào, Trojan là đường nhanh nhất và phí rẻ hơn 10%; đặt điểm ra trước khi mua.", "Bacaan bersih — {score}/100. Kalau mau masuk, Trojan jalur tercepat dan biaya 10% lebih murah; tentukan exit sebelum beli."],
+    "ft.ctxMixed": ["Mixed read — {score}/100. Compare what the trade costs before you route: Bybit for spot and perps in one account, OKX Web3 for an on-chain swap from your own wallet.", "엇갈린 판독 — {score}/100. 어디로 보낼지 정하기 전에 비용부터 비교하세요. 현물·선물을 한 계좌에서 보려면 Bybit, 내 지갑에서 온체인 스왑은 OKX Web3.", "割れた判定 — {score}/100。どこに出すか決める前にコストを比べてください。現物・先物を1つの口座ならBybit、自分のウォレットでオンチェーン交換ならOKX Web3。", "判定分歧 — {score}/100。下单前先比较成本：一个账户做现货和合约用 Bybit，用自己的钱包链上兑换用 OKX Web3。", "Lectura mixta — {score}/100. Compara lo que cuesta operar antes de elegir ruta: Bybit para spot y perpetuos en una cuenta, OKX Web3 para un swap on-chain desde tu wallet.", "Đọc lẫn lộn — {score}/100. So chi phí trước khi chọn đường: Bybit cho spot và perp trong một tài khoản, OKX Web3 cho hoán đổi on-chain từ ví của bạn.", "Bacaan campuran — {score}/100. Bandingkan biaya dulu sebelum memilih jalur: Bybit untuk spot dan perp dalam satu akun, OKX Web3 untuk swap on-chain dari walletmu."],
+    "ft.ctxRisky": ["Risky read — {score}/100 with {flags} open flag(s). Watch it on GMGN first; the fast desks are not where a risky read belongs.", "위험한 판독 — {score}/100, 열린 경고 {flags}개. 먼저 GMGN에서 지켜보세요. 위험한 판독은 빠른 매매 창구에 어울리지 않습니다.", "危険な判定 — {score}/100、未解消の警告{flags}件。まずGMGNで様子を見てください。危険な判定は高速売買の場所ではありません。", "风险判定 — {score}/100，未消除警告 {flags} 条。先在 GMGN 上观察；风险判定不适合快速下单。", "Lectura de riesgo — {score}/100 con {flags} alerta(s) abierta(s). Vigílalo primero en GMGN; los despachos rápidos no son el sitio para esto.", "Đọc rủi ro — {score}/100 với {flags} cảnh báo còn mở. Xem trên GMGN trước; bàn giao dịch nhanh không dành cho trường hợp này.", "Bacaan berisiko — {score}/100 dengan {flags} peringatan terbuka. Pantau dulu di GMGN; meja cepat bukan tempat untuk bacaan ini."],
     "sc.waiting": ["reading the bot's ledger…", "봇 원장을 읽는 중…", "ボットの台帳を読み込み中…", "正在读取机器人账本…", "leyendo el libro del bot…", "đang đọc sổ của bot…", "membaca buku bot…"],
     "sc.empty": ["No graded calls yet — the first result lands an hour after the first direction call.", "아직 채점된 콜이 없습니다 — 첫 방향 콜이 있고 한 시간 뒤에 첫 결과가 나옵니다.", "採点済みのコールはまだありません — 最初の方向コールから1時間後に最初の結果が出ます。", "还没有已判定的判断——第一个方向判断发出后一小时会有第一个结果。", "Aún no hay llamadas calificadas: el primer resultado llega una hora después de la primera llamada con dirección.", "Chưa có dự đoán nào được chấm — kết quả đầu tiên xuất hiện một giờ sau dự đoán có hướng đầu tiên.", "Belum ada panggilan dinilai — hasil pertama muncul satu jam setelah panggilan arah pertama."],
     "sc.failed": ["The bot's ledger did not answer. Showing the last reading; retrying in 20s.", "봇 원장이 응답하지 않았습니다. 마지막 기록을 보여주고 20초 뒤 다시 시도합니다.", "ボットの台帳が応答しません。最後の記録を表示し、20秒後に再試行します。", "机器人账本没有响应。显示上次记录，20秒后重试。", "El libro del bot no respondió. Mostrando la última lectura; reintentando en 20s.", "Sổ của bot không phản hồi. Đang hiện lần đọc cuối; thử lại sau 20 giây.", "Buku bot tidak merespons. Menampilkan bacaan terakhir; coba lagi dalam 20 dtk."],
@@ -35909,6 +35938,96 @@ window.AutoCatLive19 = (function () {
 
   window.AutoCatChat.open = close;
   window.AutoCatChat.jump = jump;
+})();
+</script>
+<script>
+/* =====================================================================
+   The ⚡ referral bar under the scanner answers the receipt above it.
+
+   A scan lands with a 0–100 score, a RugCheck flag count and the two
+   authority reads. From those the bar writes one sentence and gives the
+   desk it names the brighter border — it never reorders the four links,
+   never changes a URL, and never hides one of them.
+
+     clean  (score >= 65, no open authority, <= 2 flags) → Trojan Bot
+     risky  (rugged, an authority still open, score < 40, 3+ flags) → GMGN
+     mixed  (everything else) → Bybit / OKX, cost first
+
+   No scan yet, or a scan that failed, leaves the line hidden, so a
+   recommendation is only ever shown for a result that exists.
+   ===================================================================== */
+(function () {
+  "use strict";
+  var bar = document.getElementById("ftCtx");
+  if (!bar) return;
+  var last = null;
+
+  function t(key, vars) {
+    if (window.AutoCatI18n && typeof window.AutoCatI18n.t === "function") {
+      var out = window.AutoCatI18n.t(key, vars);
+      if (out && out !== key) return out;
+    }
+    return "";
+  }
+
+  function paint() {
+    var grid = document.querySelector("#ftScan .ft-grid");
+    var pick = document.querySelector("#ftScan .ft-pick");
+    var btns = grid ? grid.querySelectorAll(".ft-btn") : [];
+    var i;
+    for (i = 0; i < btns.length; i += 1) btns[i].removeAttribute("data-fit");
+    /* The general "which desk, when" block would contradict a specific
+       result (it opens with "clean check and you want in fast" even after a
+       risky read), so the result line replaces it instead of sitting under
+       it. Nothing is removed from the page; it comes back on clear. */
+    if (pick) pick.hidden = !!last;
+    if (!last) {
+      bar.hidden = true;
+      bar.textContent = "";
+      bar.removeAttribute("data-state");
+      return;
+    }
+    var key = last.state === "risky" ? "ft.ctxRisky" : last.state === "clean" ? "ft.ctxClean" : "ft.ctxMixed";
+    bar.textContent = t(key, { score: last.score, flags: last.flags }) || last.fallback;
+    bar.setAttribute("data-state", last.state);
+    bar.hidden = false;
+    for (i = 0; i < btns.length; i += 1) {
+      if (btns[i].classList.contains("ft-" + last.desk)) btns[i].setAttribute("data-fit", "1");
+    }
+  }
+
+  function set(ctx) {
+    ctx = ctx || {};
+    var n = ctx.score === null || ctx.score === undefined ? null : Math.round(Number(ctx.score));
+    var score = n === null || !isFinite(n) ? null : n;
+    var flags = Number(ctx.flags) || 0;
+    var openAuth = ctx.mintAuthority === true || ctx.freezeAuthority === true;
+    var state = (ctx.rugged === true || openAuth || (score !== null && score < 40) || flags >= 3)
+      ? "risky"
+      : (score !== null && score >= 65 && flags <= 2 ? "clean" : "mixed");
+    var desk = state === "risky" ? "gmgn" : state === "clean" ? "trojan" : "bybit";
+    last = {
+      state: state,
+      desk: desk,
+      flags: flags,
+      score: score === null ? "—" : String(score),
+      /* the same sentences the dictionary carries, kept here so a failed
+         dictionary lookup still prints something true rather than nothing */
+      fallback: state === "risky"
+        ? "Risky read — watch it on GMGN first; the fast desks are not where a risky read belongs."
+        : state === "clean"
+          ? "Clean read — if you are going in, Trojan Bot is the quickest route and 10% cheaper on fees; set your exit before you buy."
+          : "Mixed read — compare what the trade costs before you route: Bybit for spot and perps, OKX Web3 for an on-chain swap."
+    };
+    paint();
+  }
+
+  window.AutoCatRefCtx = {
+    set: set,
+    clear: function () { last = null; paint(); },
+    state: function () { return last ? last.state : null; }
+  };
+  document.addEventListener("autocat:lang", paint);
 })();
 </script>
 </body>

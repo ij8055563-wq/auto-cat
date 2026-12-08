@@ -2551,9 +2551,13 @@ const GUIDES_INTL = [
 const { UI_ID, GUIDES_INTL2 } = require("./guides-intl.batch2.js");
 UI.id = UI_ID;
 
+/* Batch 3 adds a fifth topic per market — one high-intent guide each in
+   Japanese, Korean, Spanish, German and French. */
+const { GUIDES_INTL3 } = require("./guides-intl.batch3.js");
+
 module.exports = {
   UI,
-  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2),
+  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3),
   TODAY,
   LAST_CHECKED,
   LANGS: ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"]

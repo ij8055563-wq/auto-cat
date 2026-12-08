@@ -453,7 +453,7 @@ ${footerNav()}
 /* ---------------- localized guide cards (hub) ---------------- */
 const INTL_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia" };
 const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id" };
-const INTL_TOPIC = { "solana-rugpull-check": "rug check", "solana-bundle-wallet-check": "bundle check", "solana-honeypot-check": "honeypot check" };
+const INTL_TOPIC = { "solana-rugpull-check": "rug check", "solana-bundle-wallet-check": "bundle check", "solana-honeypot-check": "honeypot check", "token-2022-freeze-authority-risks": "Token-2022 authority", "solana-lp-burn-vs-lock-check": "LP burn vs lock", "solana-slippage-mev-protection": "slippage & MEV", "read-solana-token-holder-distribution": "holder distribution", "solana-sniper-bot-detection": "sniper bots" };
 function intlCards() {
   return GUIDES_INTL.map(g => `        <li><a class="hub-card" href="/${g.lang}/guides/${g.slug}.html" hreflang="${INTL_HREF[g.lang]}" lang="${g.lang === "zh" ? "zh-Hans" : g.lang}">
           <span class="hk">${INTL_LABEL[g.lang]} · ${esc(INTL_TOPIC[g.slug] || "guide")}</span>
@@ -587,6 +587,16 @@ ${headerNav()}
       </div>
     </div>
 
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Every method here is a check you can run free, before you press buy.</h2>
+      <ul>
+        <li><b>Twenty guides, one question each:</b> is this launch bundled, is this the real contract address, can it be sold, what approvals am I carrying, who holds the supply, what will my exit cost, what happens at a pump.fun migration, what fee lands the transaction.</li>
+        <li><b>No wallet, no sign-up, no paid data.</b> Every step uses free public sources — RugCheck, DexScreener, GeckoTerminal, a public Solana RPC — and the matching AutoCat tool does the read in one paste.</li>
+        <li><b>Written to be checked, not believed.</b> Each guide says what the number means, where it can be wrong, and which of the 176 free tools prints it.</li>
+      </ul>
+    </section>
+
     <section class="cmp-section">
       <h2>Pick the guide you came for</h2>
       <ul class="hub-grid">
@@ -617,7 +627,7 @@ ${TERMS.map(t => `        <a href="/glossary/${t.slug}.html">${esc(t.short)}</a>
     <!-- ======================= LOCALIZED GUIDES ======================= -->
     <section class="cmp-section" aria-label="Guides in other languages">
       <h2>The same checks in 한국어, 日本語, 中文, Français, Español, Deutsch, Português, Tiếng Việt, Türkçe and Bahasa Indonesia</h2>
-      <p>These checks are also written in ten other languages, because the questions they answer are asked in every market: is this token a rug, are these wallets one hand, and can this token be sold at all. Each localized page is a full guide rather than a summary, carries the same free-tool links and its own <code>hreflang</code> set for the languages that actually have that topic, so a search in Korean, Japanese, Chinese, French, Spanish, German, Portuguese, Vietnamese, Turkish or Indonesian lands on a page written in that language rather than on a translated widget.</p>
+      <p>These checks are also written in ten other languages, because the questions they answer are asked in every market: is this token a rug, are these wallets one hand, and can this token be sold at all. Five of the pages go deeper on one topic per market — Token-2022 authorities in Japanese, LP burned or locked in Korean, slippage and MEV in Spanish, the holder distribution in German and sniper bots at launch in French. Each localized page is a full guide rather than a summary, carries the same free-tool links and its own <code>hreflang</code> set for the languages that actually have that topic, so a search in Korean, Japanese, Chinese, French, Spanish, German, Portuguese, Vietnamese, Turkish or Indonesian lands on a page written in that language rather than on a translated widget.</p>
       <ul class="hub-grid">
 ${intlCards()}
       </ul>
@@ -663,6 +673,20 @@ function css() {
 .steps li[id]{
   scroll-margin-top:80px;
 }
+
+/* the TL;DR box under a localized hero: three sentences an answer engine
+   can quote, then the two calls to action (the tagged terminal, the
+   scanner). Kept narrow so it stays three lines of reading on a phone. */
+.tldr{margin:22px 0 0;padding:16px 18px;border:1px solid rgba(20,241,149,.28);border-radius:18px;
+  background:radial-gradient(120% 160% at 0% 0%,rgba(20,241,149,.10),transparent 62%),rgba(10,7,22,.55)}
+.tldr-k{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#8DF7C0}
+.tldr-k .dot{width:7px;height:7px;border-radius:50%;background:#14F195;box-shadow:0 0 10px rgba(20,241,149,.8)}
+.tldr ul{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.tldr li{font-size:14px;line-height:1.6;color:var(--text)}
+.tldr li b{color:#fff}
+.tldr-cta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.tldr-cta .btn{font-size:12px;padding:9px 14px}
+@media (max-width:560px){.tldr{padding:14px 14px}.tldr li{font-size:13.5px}}
 
 /* the popular-scan row closes the related section: a label, one line of
    context, then the same chip row the guide hero uses */

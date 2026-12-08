@@ -166,6 +166,107 @@ ok("every scan page carries the situation line",
   }), fs.readdirSync(SCAN).filter(function (f) { return /\.html$/.test(f); }).length + " pages");
 
 /* ------------------------------------------------------------------ */
+/* 3c. playbook Part D 181–190: the line under the result names a desk */
+/* ------------------------------------------------------------------ */
+var scanHead = html.slice(html.indexOf('id="ftScan"'), html.indexOf('id="ftScan"') + 900);
+ok("the scan bar carries a result line", scanHead.indexOf('<p class="ft-ctx" id="ftCtx"') !== -1);
+ok("the result line starts hidden", /<p class="ft-ctx" id="ftCtx"[^>]*hidden/.test(scanHead));
+ok("the result line is announced, not just painted",
+  /<p class="ft-ctx" id="ftCtx"[^>]*role="status"[^>]*aria-live="polite"/.test(scanHead));
+ok("the result line sits above the four buttons",
+  html.indexOf('id="ftCtx"') < html.indexOf('class="ft-btn ft-trojan"'));
+ok("the matched desk gets a brighter border style",
+  html.indexOf('.ft-btn[data-fit="1"]{border-color:rgba(20,241,149,.55)') !== -1);
+ok("the risky state gets its own tint", html.indexOf('.ft-ctx[data-state="risky"]') !== -1);
+ok("the result line has a phone rule", /\.ft-ctx\{font-size:12px;padding:8px 10px\}/.test(html));
+
+/* every state sentence exists in seven languages (D carries English first) */
+var DICT = readDict("D");
+ok("the dynamic dictionary parses", !!DICT);
+["ft.ctxClean", "ft.ctxMixed", "ft.ctxRisky"].forEach(function (k) {
+  ok("D." + k + " exists with seven languages", !!DICT[k] && DICT[k].length === 7, DICT[k] ? DICT[k].length : null);
+  ok("D." + k + " has no empty language", !!DICT[k] && DICT[k].every(function (v) { return String(v).trim().length > 0; }));
+});
+ok("the risky line takes the flag count", DICT["ft.ctxRisky"][0].indexOf("{flags}") !== -1);
+ok("the clean line takes the score", DICT["ft.ctxClean"][0].indexOf("{score}") !== -1);
+ok("no state sentence promises a gain", ["ft.ctxClean", "ft.ctxMixed", "ft.ctxRisky"].every(function (k) {
+  return !/[가-힣]{0,6}\s*보장|guaranteed|profit|수익\s*보장|必ず\u0026|garantizado/i.test(DICT[k].join(" "));
+}));
+
+/* behaviour: the state is chosen from the scan, and the desk follows it */
+function makeEl(cls) {
+  var parts = String(cls || "").split(/\s+/);
+  return {
+    className: cls || "",
+    textContent: "",
+    hidden: false,
+    attrs: {},
+    classList: { contains: function (c) { return parts.indexOf(c) !== -1; } },
+    setAttribute: function (k, v) { this.attrs[k] = String(v); },
+    removeAttribute: function (k) { delete this.attrs[k]; },
+    getAttribute: function (k) { return this.attrs[k] === undefined ? null : this.attrs[k]; },
+    reset: function () { this.hidden = true; this.textContent = ""; delete this.attrs["data-state"]; }
+  };
+}
+var barEl = makeEl("ft-ctx");
+var pickEl = makeEl("ft-pick");
+var desks = [makeEl("ft-btn ft-trojan"), makeEl("ft-btn ft-gmgn"), makeEl("ft-btn ft-okx"), makeEl("ft-btn ft-bybit")];
+var fakeDoc = {
+  getElementById: function (id) { return id === "ftCtx" ? barEl : null; },
+  querySelector: function (sel) {
+    if (sel === "#ftScan .ft-grid") return { querySelectorAll: function () { return desks; } };
+    if (sel === "#ftScan .ft-pick") return pickEl;
+    return null;
+  },
+  addEventListener: function () { /* the language hook is exercised by the real page */ }
+};
+var modSrc = null;
+var modAt = html.indexOf("window.AutoCatRefCtx = {");
+if (modAt !== -1) {
+  var open = html.lastIndexOf("<script>", modAt);
+  var close = html.indexOf("</script>", modAt);
+  if (open !== -1 && close !== -1) modSrc = html.slice(open + 8, close);
+}
+ok("the referral-context module ships in index.html", !!modSrc && modSrc.indexOf("function set(ctx)") !== -1);
+if (modSrc) {
+  barEl.reset();
+  desks.forEach(function (d) { d.reset(); });
+  var fakeWin = {};
+  try { new Function("window", "document", modSrc)(fakeWin, fakeDoc); } catch (e) { ok("the module runs", false, e.message); }
+  ok("the module runs", !!fakeWin.AutoCatRefCtx);
+  var ctx = fakeWin.AutoCatRefCtx;
+  if (ctx) {
+    ok("nothing is shown before a scan", barEl.hidden === true);
+    barEl.reset(); desks.forEach(function (d) { d.reset(); });
+    ctx.set({ score: 88, flags: 0, rugged: false, mintAuthority: false, freezeAuthority: false });
+    ok("a clean score reads as clean", ctx.state() === "clean", ctx.state());
+    ok("the general pick block steps aside for the result line", pickEl.hidden === true);
+    ok("a clean score names Trojan", barEl.textContent.indexOf("Trojan") !== -1 && barEl.getAttribute("data-state") === "clean");
+    ok("only Trojan carries the highlight", desks[0].getAttribute("data-fit") === "1" &&
+      desks[1].getAttribute("data-fit") === null && desks[3].getAttribute("data-fit") === null);
+
+    barEl.reset(); desks.forEach(function (d) { d.reset(); });
+    ctx.set({ score: 21, flags: 4, rugged: false, mintAuthority: false, freezeAuthority: false });
+    ok("a low score reads as risky", ctx.state() === "risky", ctx.state());
+    ok("a risky read names GMGN", barEl.textContent.indexOf("GMGN") !== -1);
+    ok("the risky highlight moves to GMGN", desks[1].getAttribute("data-fit") === "1" && desks[0].getAttribute("data-fit") === null);
+
+    barEl.reset(); desks.forEach(function (d) { d.reset(); });
+    ctx.set({ score: 74, flags: 1, rugged: false, mintAuthority: true, freezeAuthority: false });
+    ok("an open mint authority alone reads as risky", ctx.state() === "risky", ctx.state());
+
+    barEl.reset(); desks.forEach(function (d) { d.reset(); });
+    ctx.set({ score: 52, flags: 1, rugged: false, mintAuthority: false, freezeAuthority: false });
+    ok("a middling score reads as mixed", ctx.state() === "mixed", ctx.state());
+    ok("a mixed read asks cost first", barEl.textContent.indexOf("Bybit") !== -1 && desks[3].getAttribute("data-fit") === "1");
+
+    ctx.clear();
+    ok("clearing the scan hides the line again", barEl.hidden === true && desks[3].getAttribute("data-fit") === null);
+    ok("clearing the scan brings the general pick block back", pickEl.hidden === false);
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* 4. ai.html — the page Meta reviews                                  */
 /* ------------------------------------------------------------------ */
 var ai = fs.readFileSync(path.join(ROOT, "ai.html"), "utf8");

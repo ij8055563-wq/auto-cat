@@ -168,6 +168,8 @@ node tests/hot-movers.test.js
 node tests/share-card.test.js
 node tests/visitor-format.test.js
 node tests/meme-time.test.js
+node tests/guides-intl.test.js   # 33 localized guides in ten languages: hreflang, JSON-LD, TL;DR box, tagged terminal CTA
+node tests/referral-bar.test.js  # the four referral desks, the result-matched line under the scanner (clean / mixed / risky), ai.html clean
 ```
 
 No dependencies — plain `node`.

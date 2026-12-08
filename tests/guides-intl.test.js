@@ -172,8 +172,8 @@ GUIDES_INTL.forEach(g => {
 
 /* ---------- coverage: every declared page exists, and the switcher agrees ---------- */
 const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
-ok("twenty-eight localized pages in total", GUIDES_INTL.length === 28, GUIDES_INTL.length);
-ok("three topics across ten languages", slugs.length === 3 && LANGS.length === 10, slugs.length + "/" + LANGS.length);
+ok("thirty-three localized pages in total", GUIDES_INTL.length === 33, GUIDES_INTL.length);
+ok("eight topics across ten languages", slugs.length === 8 && LANGS.length === 10, slugs.length + "/" + LANGS.length);
 ok("Indonesian carries both base topics", ["solana-rugpull-check", "solana-bundle-wallet-check"].every(slug =>
   GUIDES_INTL.some(g => g.lang === "id" && g.slug === slug)));
 ok("the honeypot topic is in the eight declared languages",
@@ -188,6 +188,29 @@ GUIDES_INTL.forEach(g => {
   const file = path.join(ROOT, g.lang, "guides", g.slug + ".html");
   ok(g.lang + "/" + g.slug + " hreflang targets exist on disk",
     fs.existsSync(file));
+});
+
+/* ---------- batch 3: one high-intent topic per market ---------- */
+const BATCH3 = GUIDES_INTL.filter(g => !!g.utm);
+ok("five tagged batch-3 pages", BATCH3.length === 5, BATCH3.length);
+ok("one batch-3 page per market", ["ja", "ko", "es", "de", "fr"].every(l => BATCH3.filter(g => g.lang === l).length === 1),
+  BATCH3.map(g => g.lang));
+ok("batch-3 topics are new to their language", BATCH3.every(g =>
+  GUIDES_INTL.filter(x => x.lang === g.lang && x.slug === g.slug).length === 1));
+BATCH3.forEach(g => {
+  const rel = g.lang + "/guides/" + g.slug + ".html";
+  const html = fs.readFileSync(path.join(ROOT, g.lang, "guides", g.slug + ".html"), "utf8");
+  /* the three-line answer sits above the language switcher, ahead of the body */
+  const tldr = html.indexOf('<aside class="tldr"');
+  ok(rel + " carries a TL;DR box under the hero", tldr !== -1 && tldr < html.indexOf('<section class="cmp-section">'));
+  ok(rel + " TL;DR is exactly three lines", count(html.slice(tldr, html.indexOf("</aside>", tldr)), "<li>") === 3);
+  ok(rel + " TL;DR links the tagged terminal", html.indexOf('href="' + SITE + '/?utm_source=' + g.utm + '"') !== -1);
+  ok(rel + " TL;DR links the scanner", html.indexOf('href="/#scanPanel"') !== -1);
+  ok(rel + " utm tag is unique", GUIDES_INTL.filter(x => x.utm === g.utm).length === 1);
+  ok(rel + " keeps the plain terminal CTA in the tools section", html.indexOf('class="btn primary" href="' + SITE + '/"') !== -1);
+  ok(rel + " links its own language's other guides",
+    GUIDES_INTL.filter(x => x.lang === g.lang && x.slug !== g.slug).some(x =>
+      html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '.html"') !== -1));
 });
 
 /* ---------- sitemap ---------- */

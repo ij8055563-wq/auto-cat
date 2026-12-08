@@ -33,7 +33,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { UI, GUIDES_INTL, TODAY, LANGS } = require("./guides-intl.data.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-guides-intl4";
+const BUILD = "2026-12-08-guides-intl5";
 const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id" };
 const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia" };
 
@@ -56,7 +56,13 @@ function pagePath(lang, slug) { return path.join(ROOT, lang, "guides", slug + ".
 const TOPIC_LANGS = {
   "solana-rugpull-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"],
   "solana-bundle-wallet-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"],
-  "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr"]
+  "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr"],
+  /* batch 3 — one high-intent topic per market, no peers yet */
+  "token-2022-freeze-authority-risks": ["ja"],
+  "solana-lp-burn-vs-lock-check": ["ko"],
+  "solana-slippage-mev-protection": ["es"],
+  "read-solana-token-holder-distribution": ["de"],
+  "solana-sniper-bot-detection": ["fr"]
 };
 function langsFor(slug) {
   return LANGS.filter(l => (TOPIC_LANGS[slug] || []).indexOf(l) !== -1);
@@ -88,6 +94,8 @@ GUIDES_INTL.forEach(g => {
   if (!g.howto || !g.howto.steps || g.howto.steps.length < 4) bad(key + ": needs four HowTo steps");
   if (!g.tools || g.tools.length !== 4) bad(key + ": needs four tool cards");
   if (!g.quick || !g.quick.lines || g.quick.lines.length !== 4) bad(key + ": quick card needs four lines");
+  if (g.tldr && (!Array.isArray(g.tldr) || g.tldr.length !== 3)) bad(key + ": tldr needs three lines");
+  if (g.utm && !/^[a-z0-9_]+$/.test(g.utm)) bad(key + ": utm is not a plain tag");
   if (!g.badges || g.badges.length !== 4) bad(key + ": needs four badges");
   const blob = JSON.stringify(g);
   BANNED.forEach(b => { if (b[0].test(blob)) bad(key + ": " + b[1]); });
@@ -360,6 +368,25 @@ function page(g) {
   const ui = UI[g.lang];
   const url = urlFor(g.lang, g.slug);
   const others = GUIDES_INTL.filter(x => x.lang === g.lang && x.slug !== g.slug);
+  /* One tagged entry point per page, so the guide that earned the visit is
+     the one a dashboard credits it to. Pages without a tag keep the plain
+     terminal URL. */
+  const siteCta = SITE + "/" + (g.utm ? "?utm_source=" + g.utm : "");
+
+  /* The three-line answer an AI engine can lift whole, with the two CTAs the
+     brief asks for: the terminal (tagged) and the scanner itself. */
+  const tldr = g.tldr ? `    <aside class="tldr" aria-label="TL;DR">
+      <p class="tldr-k"><span class="dot" aria-hidden="true"></span>TL;DR</p>
+      <ul>
+${g.tldr.map(v => `        <li>${v}</li>`).join("\n")}
+      </ul>
+      <p class="tldr-cta">
+        <a class="btn primary" href="${siteCta}">${esc(ui.ctaPrimary)}</a>
+        <a class="btn" href="/#scanPanel">${esc(ui.ctaScans)}</a>
+      </p>
+    </aside>
+
+` : "";
 
   const sections = g.sections.map(s => `    <section class="cmp-section">
       <h2>${s.h2}</h2>
@@ -403,7 +430,7 @@ ${g.badges.map(b => `        <span class="cmp-badge free">${esc(b)}</span>`).joi
       </div>
     </div>
 
-    <div class="toc" aria-label="${esc(ui.langHead)}">
+${tldr}    <div class="toc" aria-label="${esc(ui.langHead)}">
 ${langRow}
     </div>
 

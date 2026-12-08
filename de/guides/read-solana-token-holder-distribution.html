@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token-Halterverteilung lesen: erst den Pool abziehen | AutoCat</title>
+<meta name="description" content="Warum die Halterzahl in beide Richtungen täuscht, welche Konten nicht als Verkäufer zählen und wie aus einer Halterliste in vier Schritten ein Exit-Szenario wird. Kostenlos, ohne Wallet.">
+<meta name="keywords" content="Token Halterverteilung, Solana Holder Konzentration, Top 10 Wallet, Bundle erkennen, Float berechnen, Wallet Finanzierung">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-guides-intl5">
+<link rel="canonical" href="https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html">
+  <link rel="alternate" hreflang="x-default" href="https://autocatsol.com/guides/">
+  <link rel="alternate" hreflang="de" href="https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Token-Halterverteilung lesen: erst den Pool abziehen">
+<meta property="og:description" content="Warum die Halterzahl in beide Richtungen täuscht, welche Konten nicht als Verkäufer zählen und wie aus einer Halterliste in vier Schritten ein Exit-Szenario wird. Kostenlos, ohne Wallet.">
+<meta property="og:url" content="https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Token-Halterverteilung lesen: erst den Pool abziehen">
+<meta name="twitter:description" content="Warum die Halterzahl in beide Richtungen täuscht, welche Konten nicht als Verkäufer zählen und wie aus einer Halterliste in vier Schritten ein Exit-Szenario wird. Kostenlos, ohne Wallet.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../favicon-192.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../legal.css">
+<link rel="stylesheet" href="../../scan/scan.css">
+<link rel="stylesheet" href="../../compare/compare.css">
+<link rel="stylesheet" href="../../guides/guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#webpage",
+      "url": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html",
+      "name": "Token-Halterverteilung lesen: erst den Pool abziehen",
+      "description": "Warum die Halterzahl in beide Richtungen täuscht, welche Konten nicht als Verkäufer zählen und wie aus einer Halterliste in vier Schritten ein Exit-Szenario wird. Kostenlos, ohne Wallet.",
+      "inLanguage": "de",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Die Halterverteilung eines Solana-Tokens richtig lesen"
+      },
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      },
+      "significantLink": []
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Die Halterverteilung eines Solana-Tokens richtig lesen",
+          "item": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#howto",
+      "name": "Halterverteilung in 5 Minuten in ein Exit-Szenario übersetzen",
+      "description": "Pool und Vaults markieren, Top-5 bereinigen, frühe Wallets lesen, größten Verkauf gegen die Pooltiefe stellen.",
+      "totalTime": "PT5M",
+      "inLanguage": "de",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "Mint 주소"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Pool und Vaults identifizieren",
+          "text": "Öffne die Halterliste und markiere das Tokenkonto des Pools, Börsen-Vaults, Lock-Programme und Burn-Adressen. Diese Konten sind keine freien Verkäufer.",
+          "url": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Bereinigte Top-5 berechnen",
+          "text": "Entferne Pool und Burns und berechne den Anteil der fünf größten verbleibenden Wallets. Das ist die vergleichbare Konzentrationszahl.",
+          "url": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Frühe Wallets prüfen",
+          "text": "Lies bei den Launch-Wallets den ersten Gebührenzahler und die Kaufgröße. Gleicher Finanzierer und gleiche Beträge heißt: eine Hand, nicht zwanzig Menschen.",
+          "url": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Größten freien Verkauf gegen den Pool stellen",
+          "text": "Rechne den größten freien Bestand in Dollar um und vergleiche ihn mit der Reserve des Pools. Ein großer Anteil bedeutet: ein Wallet kann den Preis bewegen.",
+          "url": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Verkaufshistorie des größten Wallets lesen",
+          "text": "Hat dieses Wallet schon verkauft, und in welchen Stücken? Ein Wallet, das in Raten verkauft, ist ein laufender Exit; eines, das nie verkauft hat, ein wartender.",
+          "url": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#step-5"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Positionsgröße daraus ableiten",
+          "text": "Schreibe auf, wie viel Verkaufsdruck über dir liegt und wie viel der Pool aufnehmen kann. Die Differenz ist der Grund, kleiner zu kaufen.",
+          "url": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#step-6"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Wie viele Halter sollte ein Token haben?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Die Zahl allein sagt wenig, weil sie sich in beide Richtungen täuschen lässt. Ein Token mit 400 Wallets kann von zwanzig davon kontrolliert werden, und ein Token mit 80 Wallets kann einen breit gestreuten Float haben. Aussagekräftiger ist der Anteil der fünf größten freien Wallets nach Abzug von Pool, Börsen-Vaults und Locks."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Warum zählt der Pool nicht als Halter?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Weil sein Bestand Liquidität ist und nur über Trades verkauft wird, nicht durch eine Entscheidung. Würde man ihn mitzählen, sähe jedes Token mit tiefem Pool extrem konzentriert aus. Dasselbe gilt für Burn-Adressen und Lock-Programme: Sie sind keine Verkäufer, die morgen auf den Markt drücken."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wie erkenne ich, ob viele Wallets eine Person sind?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Drei Merkmale: Käufe im selben Slot, Finanzierung aus derselben Adresse und fast identische Beträge. Der erste Gebührenzahler jedes Wallets führt auf den Finanzierer zurück. Wenn zwei dieser drei Signale zusammenkommen, ist die Gruppe mit hoher Wahrscheinlichkeit eine Hand und ihr gemeinsamer Anteil die relevante Zahl."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Ist eine breite Verteilung ein gutes Zeichen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nicht für sich allein. Eine breite Verteilung ohne Nachfrage und mit lebender Mint-Autorität ist ein sauber gestreuter Token auf dem Weg nach unten. Die Verteilung zeigt, wer verkaufen könnte, nicht ob jemand kaufen will. Prüfe sie zusammen mit Pooltiefe, Autoritäten und Handelsvolumen."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "inLanguage": "de",
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "24 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token-Scans</a>
+      <a href="/compare/">Vergleich</a>
+      <a href="/guides/" aria-current="page">Guides</a>
+      <a href="/glossary/">Glossar</a>
+      <a href="/privacy.html">Datenschutz</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Die Halterverteilung eines Solana-Tokens richtig lesen</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Leitfaden 03 · Halteranalyse</p>
+      <h1>Die Halterverteilung eines Solana-Tokens richtig lesen</h1>
+      <p class="lg-meta">Veröffentlicht am 2026-12-08 · AutoCat Research-Desk · nur kostenlose öffentliche Daten · ohne Wallet, ohne Anmeldung</p>
+      <p class="lg-lede">Eine Halterliste beantwortet eine Frage, die niemand gestellt hat: wie viele Adressen es gibt. Die Frage, die zählt, lautet: Wer kann verkaufen, wie viel, und wie viel kann der Pool aufnehmen? Dieser Leitfaden zeigt, welche Konten man abzieht, wie man aus der Liste eine Verkaufsgröße macht und warum eine hohe Halterzahl das billigste Signal ist, das sich fälschen lässt.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">4 Schritte</span>
+        <span class="cmp-badge free">176 Tools · kostenlos</span>
+        <span class="cmp-badge free">Öffentliche Daten</span>
+        <span class="cmp-badge free">Keine Wallet</span>
+      </div>
+    </div>
+
+    <aside class="tldr" aria-label="TL;DR">
+      <p class="tldr-k"><span class="dot" aria-hidden="true"></span>TL;DR</p>
+      <ul>
+        <li>Der Pool ist kein Halter. Sein Bestand ist Liquidität und wird nur über Trades verkauft; Börsen-Vaults sind Sammelkonten und Lock-Programme geben Tokens erst zum Termin frei.</li>
+        <li>Die aussagekräftige Zahl ist der <b>Top-5-Anteil des freien Floats</b> nach Abzug von Pool, Börsen-Vaults, Locks und Burn-Adressen — nicht die Halterzahl.</li>
+        <li>Viele Wallets können eine Hand sein. Gleicher Slot, gleicher Finanzierer, fast identische Beträge: dann zählt die Summe der Gruppe, nicht der größte Einzelhalter.</li>
+      </ul>
+      <p class="tldr-cta">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=de_guides_holder_distribution">Kostenloses Terminal mit 176 Tools öffnen →</a>
+        <a class="btn" href="/#scanPanel">Live-Token-Scans →</a>
+      </p>
+    </aside>
+
+    <div class="toc" aria-label="In einer anderen Sprache lesen">
+        <a href="https://autocatsol.com/de/guides/read-solana-token-holder-distribution.html" aria-current="page">Deutsch</a>
+        <a href="/guides/" hreflang="en" lang="en">English</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="Die kurze Antwort">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>Die kurze Antwort</p>
+      <h2>Wenn du nur eine Sache prüfst: ziehe den Pool ab, bevor du die Liste liest</h2>
+      <ul>
+        <li><b>Der Pool ist kein Halter.</b> Sein Bestand ist Liquidität und wird nur durch Trades verkauft, nicht durch eine Entscheidung.</li>
+        <li><b>Börsen-Vaults</b> sind gepoolte Kundengelder: echter Verkaufsdruck, aber keine einzelne Position.</li>
+        <li><b>Viele Wallets können eine Hand sein.</b> Lies die Finanzierungsspur, nicht die Adresszahl.</li>
+        <li><b>Mach aus der Verteilung eine Verkaufsgröße</b> und vergleiche sie mit der Pooltiefe. Das ist der ganze Sinn der Übung.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Warum die Halterzahl in beide Richtungen täuscht</h2>
+      <p>Ein neuer Token mit mäßigem Pool zeigt oft zwei oder drei dominante Konten: den Pool und einen Börsen-Vault. Der Rest verteilt sich auf kleine Käufer. Wer Adressen zählt, sieht wenige Halter und schließt auf Konzentration — dabei ist der Float breit gestreut und die zwei großen Konten können nicht in einer Entscheidung verkauft werden.</p>
+      <p>Ein gebündelter Launch zeigt das Gegenteil: Hunderte Wallets, kein großer Halter, und eine Gruppe, die die Versorgung über zwanzig Adressen kontrolliert, die im selben Slot gekauft haben. Die Zahl sieht gesund aus, die Kontrolle ist total.</p>
+      <p>Die Zahl beantwortet, wie viele Adressen existieren. Die Fragen, die zählen, sind: Wer kann verkaufen, wie viel, und wie viel kann der Pool aufnehmen?</p>
+      <div class="note"><p>Halterzahlen lassen sich für ein paar Transaktionsgebühren beliebig erzeugen. Sie sind das billigste Signal im Markt und deshalb das unzuverlässigste.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Die Ausnahmen — und warum jede einzelne zählt</h2>
+      <p>Bevor du eine Konzentration berechnest, müssen bestimmte Konten aus der Liste. Sie sind keine freien Verkäufer, und wenn man sie mitzählt, wird das Ergebnis in beide Richtungen falsch.</p>
+      <table>
+        <thead><tr><th>Konto</th><th>Mitzählen?</th><th>Warum</th></tr></thead>
+        <tbody>
+          <tr><td>AMM-Pool-Tokenkonto</td><td>Nein</td><td>Liquidität, wird nur über die Kurve des Pools verkauft</td></tr>
+          <tr><td>Börsen-Depot-Vault</td><td>Separat notieren</td><td>Kundengelder, jederzeit verkaufbar, aber nicht von einer Person</td></tr>
+          <tr><td>Lock- oder Vesting-Programm</td><td>Mit Datum notieren</td><td>Wird zum Freigabetermin verkaufbar</td></tr>
+          <tr><td>Burn-Adresse</td><td>Nein</td><td>Kein Schlüssel existiert, Versorgung ist entnommen</td></tr>
+          <tr><td>Alle anderen</td><td>Ja</td><td>Diese Wallets entscheiden über deinen Exit</td></tr>
+        </tbody>
+      </table>
+      <p>Ein Token, dessen Pool 40% der Versorgung hält, wirkt in der Rohliste extrem konzentriert — und kann einen Float haben, der über Hunderte Wallets verteilt ist. Ein Token, dessen größtes Wallet ein Börsen-Vault ist, sieht aus wie ein Wal und ist in Wahrheit eine Warteschlange von Auszahlungen.</p>
+      <p>Die Ausnahmen sind kein Schönrechnen. Sie sind der Unterschied zwischen einer Zahl, die etwas bedeutet, und einer, die nur groß aussieht.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Aus der Liste wird eine Exit-Schätzung</h2>
+      <p>Vier Rechnungen, alle aus öffentlichen Daten, ergeben zusammen eine brauchbare Antwort auf die Frage: Wenn ich hier kaufe, wer steht dann auf der anderen Seite meines Exits?</p>
+      <ol>
+        <li><b>Top-5-Anteil des Floats.</b> Nach den Ausnahmen: Anteil der fünf größten verbleibenden Wallets. Das ist die Kennzahl, die man zwischen Tokens vergleichen kann.</li>
+        <li><b>Größtes freies Wallet × Preis.</b> Das ist ein potenzieller Verkauf in Dollar.</li>
+        <li><b>Vergleich mit der Pool-Reserve.</b> Ist dieser Verkauf ein großer Teil des Pools, kann ein Wallet den Preis materiell bewegen.</li>
+        <li><b>Zweites und drittes Wallet wiederholen.</b> Drei Wallets mit je 5% der Versorgung sind drei Exits, die hinter deinem warten.</li>
+      </ol>
+      <p>Eine nützliche Zusammenfassung sind zwei Zahlen: Wie viele Wallets könnten einen Betrag verkaufen, der einem Zehntel des Pools entspricht — und sehen sie aus wie eine Hand? Beide Zahlen kommen aus öffentlichen Daten und beide sind in einer Minute zu haben.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Das Bundle hinter der Liste erkennen</h2>
+      <p>Eine Gruppe von Wallets, die im selben Slot gekauft hat, aus derselben Adresse finanziert wurde und fast identische Beträge hält, ist eine Position. Die Halterliste zeigt sie als viele Halter, die Cluster-Ansicht als eine Gruppe mit gemeinsamem Anteil.</p>
+      <ul>
+        <li><b>Käufe im selben Slot</b> — ein Dutzend Käufe im Launch-Slot, alle über der Mindestgröße.</li>
+        <li><b>Gemeinsamer Finanzierer</b> — der erste Gebührenzahler jedes Wallets führt auf eine Adresse zurück.</li>
+        <li><b>Gleiche Beutel</b> — Beträge innerhalb eines Prozents, Minuten auseinander gekauft.</li>
+        <li><b>Interne Transfers</b> — Tokens wandern nach dem Launch zwischen den Wallets: die Gruppe richtet sich neu aus.</li>
+      </ul>
+      <p>Der gemeinsame Anteil ist die Zahl, die zählt, und er ist fast immer deutlich größer als der größte Einzelhalter. Bei einem gebündelten Launch hält die Gruppe oft ein Drittel des Floats über Wallets, die einzeln klein aussehen.</p>
+      <p>AutoCat zieht den Pool in der Halteransicht ab und zeigt die Insider-Netzwerke mit ihrem verbleibenden Anteil auf derselben Karte — die schnellste Version dieser Prüfung.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Was die Verteilung nicht sagt</h2>
+      <p>Sie sagt nicht, wann jemand verkauft. Ein konzentrierter Float kann monatelang liegen, ein verteilter kann auf einmal in Panik geraten. Konzentration ist Potenzial, nicht Absicht.</p>
+      <p>Sie sagt nicht, ob der Token gut ist. Eine breite Verteilung mit gebranntem LP und ohne Nachfrage ist ein gut gestreuter Token auf dem Weg nach unten.</p>
+      <p>Sie sagt auch nichts über die Autoritäten. Ein Token mit verteilten Haltern und lebender Mint-Autorität kann seine Versorgung verdoppeln, ohne dass sich an der Verteilung etwas ändert.</p>
+      <div class="warn"><p>Diese Analyse ist keine Anlageberatung. Sie macht aus einer Liste eine Zahl, und aus dieser Zahl eine Entscheidung über die Positionsgröße — nicht über die Richtung des Preises.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Halterverteilung in 5 Minuten in ein Exit-Szenario übersetzen</h2>
+      <p>Pool und Vaults markieren, Top-5 bereinigen, frühe Wallets lesen, größten Verkauf gegen die Pooltiefe stellen. Etwa fünf Minuten, und nichts zu installieren.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Pool und Vaults identifizieren.</b> Öffne die Halterliste und markiere das Tokenkonto des Pools, Börsen-Vaults, Lock-Programme und Burn-Adressen. Diese Konten sind keine freien Verkäufer.</li>
+        <li id="step-2"><b>Bereinigte Top-5 berechnen.</b> Entferne Pool und Burns und berechne den Anteil der fünf größten verbleibenden Wallets. Das ist die vergleichbare Konzentrationszahl.</li>
+        <li id="step-3"><b>Frühe Wallets prüfen.</b> Lies bei den Launch-Wallets den ersten Gebührenzahler und die Kaufgröße. Gleicher Finanzierer und gleiche Beträge heißt: eine Hand, nicht zwanzig Menschen.</li>
+        <li id="step-4"><b>Größten freien Verkauf gegen den Pool stellen.</b> Rechne den größten freien Bestand in Dollar um und vergleiche ihn mit der Reserve des Pools. Ein großer Anteil bedeutet: ein Wallet kann den Preis bewegen.</li>
+        <li id="step-5"><b>Verkaufshistorie des größten Wallets lesen.</b> Hat dieses Wallet schon verkauft, und in welchen Stücken? Ein Wallet, das in Raten verkauft, ist ein laufender Exit; eines, das nie verkauft hat, ein wartender.</li>
+        <li id="step-6"><b>Positionsgröße daraus ableiten.</b> Schreibe auf, wie viel Verkaufsdruck über dir liegt und wie viel der Pool aufnehmen kann. Die Differenz ist der Grund, kleiner zu kaufen.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Vier kostenlose Ansichten für dieselbe Prüfung</h2>
+      <p>Ohne Wallet und ohne Anmeldung, mit denselben öffentlichen Daten, die auch die großen Terminals lesen.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">RugCheck-Panel</a></b><span>Halter, LP-Status und Autoritäten in einer Karte, mit Pool bereits abgezogen.</span></div>
+        <div class="tool"><b><a href="/#bubblePanel">Bundle-X-Ray</a></b><span>Gruppiert frühe Käufer nach Slot und Finanzierer und rechnet den Restbestand aus.</span></div>
+        <div class="tool"><b><a href="/#whale-cluster">Cluster-Karte</a></b><span>Zeigt Transfers und gemeinsame Finanzierer zwischen den Top-Wallets als Netz.</span></div>
+        <div class="tool"><b><a href="/#whaleExitAlertPanel">Verkaufs-Radar</a></b><span>Meldet, wenn eines der markierten Wallets zu verkaufen beginnt.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Kostenloses Terminal mit 176 Tools öffnen →</a>
+        <a class="btn" href="/scan/">Live-Token-Scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 Telegram-Befehle ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="autocat · kostenloses Terminal · was vor einem Trade geprüft wird">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · kostenloses Terminal · was vor einem Trade geprüft wird</span></div>
+      <div class="rows">
+        <div class="row"><span>Wallet-Verbindung</span><b class="ok">wird nicht verlangt</b></div>
+        <div class="row"><span>Konto / Anmeldung</span><b class="ok">wird nicht verlangt</b></div>
+        <div class="row"><span>Contract-Risiko</span><b class="">RugCheck-Score + Flags</b></div>
+        <div class="row"><span>Bundle- und Sniper-Wallets</span><b class="">Bundle-Röntgen + Geldfluss</b></div>
+        <div class="row"><span>Pool-Tiefe für deine Verkaufsgröße</span><b class="">Tiefen-Leiter + Slippage</b></div>
+        <div class="row"><span>Ausführung in AutoCat</span><b class="off">keine — nur Lesen</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="⚡ Schneller Handel & Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Schneller Handel & Snipe</p>
+        <p class="ft-sub">Guide lesen, dann auf dem Desk ausführen, den du schon nutzt.</p>
+        <span class="ft-tag">Referral-Link</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — 10 % weniger Gebühr">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10 % weniger Gebühr</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Smart Money &amp;amp; Chart">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp;amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — 5 % weniger Gebühr">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5 % weniger Gebühr</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — 100 $ Willkommensbonus">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>100 $ Willkommensbonus</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral-Links · deine Gebühr bleibt gleich, und sie halten AutoCat kostenlos.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Die Halterverteilung eines Solana-Tokens richtig lesen: häufige Fragen</h2>
+      <div class="qa"><b>Wie viele Halter sollte ein Token haben?</b><p>Die Zahl allein sagt wenig, weil sie sich in beide Richtungen täuschen lässt. Ein Token mit 400 Wallets kann von zwanzig davon kontrolliert werden, und ein Token mit 80 Wallets kann einen breit gestreuten Float haben. Aussagekräftiger ist der Anteil der fünf größten freien Wallets nach Abzug von Pool, Börsen-Vaults und Locks.</p></div>
+      <div class="qa"><b>Warum zählt der Pool nicht als Halter?</b><p>Weil sein Bestand Liquidität ist und nur über Trades verkauft wird, nicht durch eine Entscheidung. Würde man ihn mitzählen, sähe jedes Token mit tiefem Pool extrem konzentriert aus. Dasselbe gilt für Burn-Adressen und Lock-Programme: Sie sind keine Verkäufer, die morgen auf den Markt drücken.</p></div>
+      <div class="qa"><b>Wie erkenne ich, ob viele Wallets eine Person sind?</b><p>Drei Merkmale: Käufe im selben Slot, Finanzierung aus derselben Adresse und fast identische Beträge. Der erste Gebührenzahler jedes Wallets führt auf den Finanzierer zurück. Wenn zwei dieser drei Signale zusammenkommen, ist die Gruppe mit hoher Wahrscheinlichkeit eine Hand und ihr gemeinsamer Anteil die relevante Zahl.</p></div>
+      <div class="qa"><b>Ist eine breite Verteilung ein gutes Zeichen?</b><p>Nicht für sich allein. Eine breite Verteilung ohne Nachfrage und mit lebender Mint-Autorität ist ein sauber gestreuter Token auf dem Weg nach unten. Die Verteilung zeigt, wer verkaufen könnte, nicht ob jemand kaufen will. Prüfe sie zusammen mit Pooltiefe, Autoritäten und Handelsvolumen.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Kostenlose Prüfung starten →</a>
+        <a class="btn" href="/guides/">Alle englischen Guides ansehen →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="Weiterlesen">
+      <h2>Weiterlesen</h2>
+      <ul class="cmp-links">
+          <li><a href="/de/guides/solana-rugpull-check.html"><b>Ist diese Solana-Memecoin ein Rug Pull?</b><span>Die sieben Prüfungen, die eine Solana-Memecoin von einem Rug Pull trennen: Mint- und Freeze-Authority, verbrannte oder gesperrte LP, Wallet-Verteilung und ob der Verkauf geht.</span></a></li>
+          <li><a href="/de/guides/solana-bundle-wallet-check.html"><b>Bundle-Wallets in einem Solana-Launch erkennen</b><span>Wie du Bundle-Wallets eines Solana-Launches mit öffentlichen Daten findest: gleicher Slot, gleicher Gebührenzahler, gleiche Beträge und der Anteil, der noch nicht verkauft ist.</span></a></li>
+          <li><a href="/de/guides/solana-honeypot-check.html"><b>Wie man prüft, ob ein Solana-Token ein Honeypot ist</b><span>Ein Honeypot nimmt den Kauf an und blockiert den Verkauf. Die vier Solana-Mechanismen, die einen Ausstieg verhindern, die kostenlosen Prüfungen und der eine Verkaufstest.</span></a></li>
+          <li><a href="/guides/"><b>Der englische Guide-Hub</b><span>Solana · 176 tools · free public data</span></a></li>
+      </ul>
+      <p class="fine"><a href="/guides/">AutoCat guides (English)</a> · <a href="/glossary/">Glossary</a> · <a href="/compare/">Tool comparisons</a> · <a href="/scan/">Token scans</a></p>
+    </section>
+
+    <p class="disclaimer-box"><b>Keine Anlageberatung.</b> Dieser Guide ist Bildung und liest ausschließlich kostenlose öffentliche Daten. Er empfiehlt weder Kauf noch Verkauf noch Halten und kann Absprachen außerhalb der Chain, künftige Unlocks oder die Absicht irgendjemandes nicht sehen. Krypto-Assets sind extrem volatil, und du kannst alles verlieren, was du einsetzt. Die Zahlen sind Beispiele und wurden am 2026-12-08 geprüft; prüfe jeden Pool und jeden Mint selbst, bevor du handelst.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="⚡ Schneller Handel & Snipe">
+      <span class="ft-foot-k">⚡ Schneller Handel & Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — 10 % weniger Gebühr">🛡️ Trojan Bot <em>10 % weniger Gebühr</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Smart Money &amp;amp; Chart">🧠 GMGN.AI <em>Smart Money &amp;amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — 5 % weniger Gebühr">🪙 OKX Web3 <em>5 % weniger Gebühr</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — 100 $ Willkommensbonus">🏦 Bybit <em>100 $ Willkommensbonus</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token-Scans</a>
+      <a href="/compare/">Vergleich</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossar</a>
+      <a href="/guides.html">Bibliothek</a>
+      <a href="/about.html">Über uns</a>
+      <a href="/contact.html">Kontakt</a>
+      <a href="/privacy.html">Datenschutz</a>
+      <a href="/terms.html">AGB</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

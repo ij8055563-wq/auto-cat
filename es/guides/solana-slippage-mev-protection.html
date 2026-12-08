@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slippage y MEV en Solana: cuánto cuesta tu orden | AutoCat</title>
+<meta name="description" content="La fórmula del impacto de precio, un ejemplo con números reales de un pool de Solana y cómo el MEV y los bots sándwich se llevan una parte del trade. Todo con datos públicos.">
+<meta name="keywords" content="slippage Solana, impacto de precio, tolerancia de slippage, MEV Solana, bot sándwich, Jito tip, comisión prioridad Solana">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-guides-intl5">
+<link rel="canonical" href="https://autocatsol.com/es/guides/solana-slippage-mev-protection.html">
+  <link rel="alternate" hreflang="x-default" href="https://autocatsol.com/guides/">
+  <link rel="alternate" hreflang="es" href="https://autocatsol.com/es/guides/solana-slippage-mev-protection.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Slippage y MEV en Solana: cuánto cuesta tu orden">
+<meta property="og:description" content="La fórmula del impacto de precio, un ejemplo con números reales de un pool de Solana y cómo el MEV y los bots sándwich se llevan una parte del trade. Todo con datos públicos.">
+<meta property="og:url" content="https://autocatsol.com/es/guides/solana-slippage-mev-protection.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Slippage y MEV en Solana: cuánto cuesta tu orden">
+<meta name="twitter:description" content="La fórmula del impacto de precio, un ejemplo con números reales de un pool de Solana y cómo el MEV y los bots sándwich se llevan una parte del trade. Todo con datos públicos.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../favicon-192.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../legal.css">
+<link rel="stylesheet" href="../../scan/scan.css">
+<link rel="stylesheet" href="../../compare/compare.css">
+<link rel="stylesheet" href="../../guides/guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#webpage",
+      "url": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html",
+      "name": "Slippage y MEV en Solana: cuánto cuesta tu orden",
+      "description": "La fórmula del impacto de precio, un ejemplo con números reales de un pool de Solana y cómo el MEV y los bots sándwich se llevan una parte del trade. Todo con datos públicos.",
+      "inLanguage": "es",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Slippage y MEV en Solana: lo que cuesta tu orden antes de firmar"
+      },
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      },
+      "significantLink": []
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guías",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Slippage y MEV en Solana: lo que cuesta tu orden antes de firmar",
+          "item": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#howto",
+      "name": "Calcular el coste de una orden en Solana en 5 minutos",
+      "description": "Profundidad del pool, tamaño de la orden, impacto y tolerancia, en ese orden, antes de firmar.",
+      "totalTime": "PT5M",
+      "inLanguage": "es",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "Mint 주소"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Encuentra el pool que realmente opera",
+          "text": "No el primero de la lista: el que tiene el volumen. Un token puede tener tres pools y tú estar mirando el más pequeño.",
+          "url": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Lee la reserva del lado que entregas",
+          "text": "Si compras con SOL, la reserva de SOL del pool es la que importa. No el valor total en dólares del pool.",
+          "url": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Aplica la fórmula con tu tamaño",
+          "text": "Impacto ≈ tamaño ÷ (tamaño + mitad de la reserva). Hazlo con el tamaño que piensas poner, no con el que te gustaría poner.",
+          "url": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Decide el tamaño por el impacto aceptable",
+          "text": "Si tu límite es 2%, la tabla te da el tamaño máximo para ese pool. Si tu idea necesita más, divide la orden o cambia de token.",
+          "url": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Ajusta la tolerancia al pool",
+          "text": "Una tolerancia más alta que el impacto esperado evita reversiones; una más baja que la volatilidad del momento garantiza fallos. Elige con la profundidad delante.",
+          "url": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#step-5"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Compara el precio medio real después",
+          "text": "Anota el precio medio que conseguiste frente al cotizado. Esa diferencia, repetida, es tu coste real de operar en ese pool.",
+          "url": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#step-6"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Qué diferencia hay entre slippage e impacto de precio?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "El impacto es cuánto mueve tu orden el precio del pool: es mecánico y depende del tamaño frente a la profundidad. El slippage es la diferencia final entre el precio esperado y el precio medio conseguido, e incluye el impacto más las comisiones y lo que se lleven los bots de MEV. La tolerancia de slippage es solo el límite que aceptas antes de que la orden se revierta."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué tolerancia de slippage debo poner en Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Depende de la profundidad del pool y de la volatilidad del momento, no de una cifra fija. En un pool profundo, un 0,5% o 1% suele bastar. En un pool de $40.000, un 1% provoca reversiones constantes y hay que bajar el tamaño antes que subir la tolerancia. Una tolerancia alta no reduce el coste: solo decide si lo pagas."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo me protejo de un sándwich?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Con tamaño pequeño y órdenes divididas, porque un sándwich necesita que tu orden sea grande frente al pool para ser rentable. Después, con rutas que ordenan las transacciones de forma privada y con propinas ajustadas: si la propina supera el impacto que evitas, no estás ganando. La tolerancia baja ayuda, pero a costa de reversiones."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿El MEV se lleva mi dinero aunque no haga nada malo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No es un robo, es una operación legal que se cobra del impacto que tu orden iba a generar. Si tu orden mueve mucho el precio de un pool poco profundo, alguien va a cobrar una parte de ese movimiento. La forma de que no te afecte es que tu orden sea pequeña frente al pool, o entrar por una ruta que no exponga la orden antes de ejecutarse."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/es/guides/solana-slippage-mev-protection.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "inLanguage": "es",
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "24 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Escaneos</a>
+      <a href="/compare/">Comparativas</a>
+      <a href="/guides/" aria-current="page">Guías</a>
+      <a href="/glossary/">Glosario</a>
+      <a href="/privacy.html">Privacidad</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guías</a><span class="sep">/</span><span>Slippage y MEV en Solana: lo que cuesta tu orden antes de firmar</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guía 03 · Matemática de ejecución</p>
+      <h1>Slippage y MEV en Solana: lo que cuesta tu orden antes de firmar</h1>
+      <p class="lg-meta">Publicado el 2026-12-08 · mesa de investigación de AutoCat · solo datos públicos y gratuitos · sin cartera y sin registro</p>
+      <p class="lg-lede">Casi todo el mundo mira el slippage en la pantalla de confirmación, cuando el número ya es el resultado. El impacto de precio es aritmética y se puede calcular antes de comprar: profundidad del pool dentro, tamaño dentro, coste fuera. Esta guía da la fórmula, un ejemplo trabajado y la tabla que conviene tener al lado del gráfico.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Fórmula y ejemplo</span>
+        <span class="cmp-badge free">176 herramientas · gratis</span>
+        <span class="cmp-badge free">Datos públicos</span>
+        <span class="cmp-badge free">Sin billetera</span>
+      </div>
+    </div>
+
+    <aside class="tldr" aria-label="TL;DR">
+      <p class="tldr-k"><span class="dot" aria-hidden="true"></span>TL;DR</p>
+      <ul>
+        <li>El impacto de precio se aproxima como <b>tamaño ÷ (tamaño + mitad del pool)</b>. Es una propiedad del pool, no del exchange: cuanto menos profundo, más caro cada dólar.</li>
+        <li>La <b>tolerancia de slippage</b> no reduce el coste, solo decide si la orden se ejecuta o se revierte. Ponerla muy alta protege de las reversiones y regala valor al que te cruza.</li>
+        <li>El <b>MEV</b> (sándwich y front-running) no aparece en la cotización: se lleva una parte del precio entre tu firma y tu confirmación. Menos tolerancia, rutas privadas y órdenes más pequeñas son la defensa real.</li>
+      </ul>
+      <p class="tldr-cta">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=es_guides_slippage_mev">Abrir el terminal gratuito de 176 herramientas →</a>
+        <a class="btn" href="/#scanPanel">Escaneos de tokens en vivo →</a>
+      </p>
+    </aside>
+
+    <div class="toc" aria-label="Leer en otro idioma">
+        <a href="https://autocatsol.com/es/guides/solana-slippage-mev-protection.html" aria-current="page">Español</a>
+        <a href="/guides/" hreflang="en" lang="en">English</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="La respuesta corta">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>La respuesta corta</p>
+      <h2>Si solo miras una cosa, mira la profundidad del pool</h2>
+      <ul>
+        <li><b>Impacto</b> es la diferencia entre el precio cotizado y el precio medio que consigue tu orden. Lo causa el pool, no el sitio donde operas.</li>
+        <li><b>La fórmula</b>: impacto ≈ tamaño ÷ (tamaño + mitad de la reserva del pool). Con $5.000 sobre un pool de $100.000 son unos 9%, no 0,5%.</li>
+        <li><b>La tolerancia</b> es un límite de aceptación, no un descuento. Si la pones alta, aceptas pagar hasta ese impacto; si la pones baja, la orden falla y vuelves a pagar comisión.</li>
+        <li><b>El MEV</b> es otra capa: bots que se colocan delante y detrás de tu orden. No se ve en el recibo, se ve en el precio medio que obtienes frente al que pediste.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Impacto de precio y tolerancia no son lo mismo</h2>
+      <p>El impacto de precio es cuánto mueve tu propia orden el precio del pool. Es mecánico: el AMM sube el precio a medida que compras y lo baja a medida que vendes, siguiendo una curva. No depende de tu configuración y no se puede negociar.</p>
+      <p>La tolerancia de slippage es el límite que aceptas: si el precio medio final se aleja más de ese porcentaje de la cotización, la transacción se revierte. Es una decisión, no un coste. Pero tiene un precio escondido: cada reversión cuesta la comisión de red y, si usas una ruta con propina, también la propina.</p>
+      <p>Por eso hay dos errores simétricos. Tolerancia demasiado baja: la orden falla en el momento de más volatilidad, que es justo cuando querías entrar. Tolerancia demasiado alta: la orden se ejecuta a cualquier precio y el bot que te cruza se queda la diferencia.</p>
+      <div class="note"><p>La pregunta útil no es “¿qué tolerancia pongo?” sino “¿cuál es el impacto de mi tamaño en este pool?”. Si la respuesta es 9%, la tolerancia solo decide si pagas ese 9% o pierdes la comisión.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>La fórmula, y un ejemplo trabajado</h2>
+      <p>Para un AMM de producto constante, el impacto se aproxima bien con una división: impacto ≈ tamaño ÷ (tamaño + mitad de la reserva del lado que entregas). La reserva que importa es la del token que pones, no el valor total del pool.</p>
+      <table>
+        <thead><tr><th>Tamaño de la orden</th><th>Pool de $100.000</th><th>Pool de $500.000</th><th>Pool de $2.000.000</th></tr></thead>
+        <tbody>
+          <tr><td>$1.000</td><td>≈ 2,0%</td><td>≈ 0,4%</td><td>≈ 0,1%</td></tr>
+          <tr><td>$5.000</td><td>≈ 9,1%</td><td>≈ 2,0%</td><td>≈ 0,5%</td></tr>
+          <tr><td>$20.000</td><td>≈ 28,6%</td><td>≈ 7,4%</td><td>≈ 2,0%</td></tr>
+          <tr><td>$50.000</td><td>≈ 50,0%</td><td>≈ 16,7%</td><td>≈ 4,8%</td></tr>
+        </tbody>
+      </table>
+      <p>El ejemplo que más duele es la venta. Comprar $5.000 en un pool de $100.000 cuesta cerca del 9% de impacto, pero vender esos $5.000 en el mismo pool cuesta otro 9% sobre un precio ya más bajo. Ida y vuelta se come cerca del 18% antes de que el precio se mueva a tu favor.</p>
+      <p>Lee la tabla al revés y se vuelve una herramienta de tamaño de posición: si sabes cuánto impacto estás dispuesto a pagar, la tabla te dice cuánto puedes mover. Un 2% de impacto en un pool de $100.000 son unos $1.000, no $5.000.</p>
+      <p class="fine">Los números son aproximaciones de la fórmula de producto constante. Los pools reales tienen comisiones, concentración de liquidez y, en algunos casos, curvas distintas; el orden de magnitud se mantiene.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>MEV: lo que pasa entre tu firma y tu confirmación</h2>
+      <p>Tu transacción no va directa al pool. Va a una cola, un validador la ordena y alguien la ejecuta. En ese hueco hay bots que leen las transacciones pendientes y reaccionan: compran antes que tú y venden después, o venden antes y recompran más abajo. Eso es el MEV, y el sándwich es su forma más conocida.</p>
+      <p>El sándwich necesita tres cosas: una orden grande y visible, un pool poco profundo y margen suficiente para que el bot gane más de lo que paga en comisiones. En un pool de $2 millones con una orden de $500, el bot no tiene nada que ganar. En un pool de $40.000 con una orden de $8.000, sí.</p>
+      <ul>
+        <li><b>Front-running</b> — el bot compra justo antes que tú, tu orden empuja el precio y él vende en la subida. Tu precio medio empeora.</li>
+        <li><b>Back-running</b> — el bot actúa después de tu orden, aprovechando el desequilibrio que dejas en el pool.</li>
+        <li><b>Sándwich</b> — las dos cosas a la vez, con tu orden en medio. No es un robo: es una operación legal que se cobra del impacto que tú ibas a generar de todos modos.</li>
+      </ul>
+      <p>Solana añadió dos mecanismos que cambian el juego: las comisiones de prioridad y los bundles de Jito. La comisión de prioridad paga por entrar antes en la cola del líder; la propina de Jito paga por entrar en un bundle atómico y privado, ordenado por un motor de bloques.</p>
+      <div class="warn"><p>Una propina de Jito no protege por sí sola de un sándwich: protege de que tu transacción se pierda y de que un tercero la reordene sin tu permiso. Los bots también usan Jito.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Cómo se defiende uno, en orden de efecto</h2>
+      <ol>
+        <li>Reduce el tamaño. Es la única palanca que ataca el impacto y el MEV a la vez, porque un pedido pequeño no le paga el sándwich a nadie.</li>
+        <li>Divide la orden. Tres compras de $1.500 en un pool de $100.000 cuestan mucho menos que una de $4.500, aunque pagues tres comisiones.</li>
+        <li>Mira la profundidad antes del gráfico. Si el pool tiene $30.000 y quieres poner $10.000, el problema no es la tendencia.</li>
+        <li>Ajusta la tolerancia al pool, no a la emoción. Un 1% en un pool profundo es razonable; un 1% en un pool de $40.000 garantiza reversiones.</li>
+        <li>Usa una ruta con protección de MEV cuando el tamaño lo justifique, y comprueba la propina: si la propina es mayor que el impacto que evitas, no estás ganando nada.</li>
+        <li>Registra el precio medio real de tus últimas órdenes. Es el único número que dice si tu configuración está funcionando.</li>
+      </ol>
+      <p>AutoCat calcula el impacto con la profundidad real del pool en la <a href="/#slippagePanel">calculadora de slippage</a> y muestra el estado de MEV y prioridad en el <a href="/#mevPanel">panel de MEV</a>, antes de que firmes nada.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Lo que estos números no te dicen</h2>
+      <p>No te dicen si el token va a subir. El impacto es el coste de entrar y salir, no una previsión. Un trade con 0,2% de impacto en un token que cae un 40% sigue siendo una pérdida del 40%.</p>
+      <p>No te dicen si el pool es honesto. Un pool puede tener mucha liquidez y un LP que se retira mañana; la profundidad de hoy no es una promesa para mañana.</p>
+      <p>Y no cubren todos los costes. Falta la comisión del pool, la comisión de red, la propina y, si el token es Token-2022, la comisión de transferencia que puede llevar incorporada.</p>
+      <div class="warn"><p>Esta guía es educativa y no es asesoramiento financiero. Todos los números son ejemplos para mostrar la mecánica; comprueba siempre el pool y el mint de tu operación concreta.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Calcular el coste de una orden en Solana en 5 minutos</h2>
+      <p>Profundidad del pool, tamaño de la orden, impacto y tolerancia, en ese orden, antes de firmar. Unos cinco minutos, y nada que instalar.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Encuentra el pool que realmente opera.</b> No el primero de la lista: el que tiene el volumen. Un token puede tener tres pools y tú estar mirando el más pequeño.</li>
+        <li id="step-2"><b>Lee la reserva del lado que entregas.</b> Si compras con SOL, la reserva de SOL del pool es la que importa. No el valor total en dólares del pool.</li>
+        <li id="step-3"><b>Aplica la fórmula con tu tamaño.</b> Impacto ≈ tamaño ÷ (tamaño + mitad de la reserva). Hazlo con el tamaño que piensas poner, no con el que te gustaría poner.</li>
+        <li id="step-4"><b>Decide el tamaño por el impacto aceptable.</b> Si tu límite es 2%, la tabla te da el tamaño máximo para ese pool. Si tu idea necesita más, divide la orden o cambia de token.</li>
+        <li id="step-5"><b>Ajusta la tolerancia al pool.</b> Una tolerancia más alta que el impacto esperado evita reversiones; una más baja que la volatilidad del momento garantiza fallos. Elige con la profundidad delante.</li>
+        <li id="step-6"><b>Compara el precio medio real después.</b> Anota el precio medio que conseguiste frente al cotizado. Esa diferencia, repetida, es tu coste real de operar en ese pool.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Cuatro pantallas gratuitas para hacer la cuenta</h2>
+      <p>Sin billetera y sin registro, con la profundidad real del pool que estás mirando.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#slippagePanel">Calculadora de slippage</a></b><span>Impacto y precio medio para tu tamaño, sobre la profundidad real del pool.</span></div>
+        <div class="tool"><b><a href="/#mevPanel">Panel de MEV y prioridad</a></b><span>Comisiones de prioridad, propinas de Jito y señales de sándwich en el pool.</span></div>
+        <div class="tool"><b><a href="/#poolHealthPanel">Escalera de profundidad</a></b><span>Cuánto mueve cada tamaño de orden en el pool, en una tabla.</span></div>
+        <div class="tool"><b><a href="/#whale-cluster">Simulador de impacto de venta</a></b><span>Lo que cuesta salir con tu posición, no solo entrar.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Abrir el terminal gratuito de 176 herramientas →</a>
+        <a class="btn" href="/scan/">Escaneos de tokens en vivo →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 comandos en Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="autocat · terminal gratuita · qué se comprueba antes de operar">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · terminal gratuita · qué se comprueba antes de operar</span></div>
+      <div class="rows">
+        <div class="row"><span>Conexión de cartera</span><b class="ok">no se pide</b></div>
+        <div class="row"><span>Cuenta / registro</span><b class="ok">no se pide</b></div>
+        <div class="row"><span>Riesgo del contrato</span><b class="">puntuación RugCheck + alertas</b></div>
+        <div class="row"><span>Carteras bundle y sniper</span><b class="">radiografía de bundle + rastro de fondos</b></div>
+        <div class="row"><span>Profundidad del pool para tu venta</span><b class="">escalera de profundidad + slippage</b></div>
+        <div class="row"><span>Ejecución dentro de AutoCat</span><b class="off">ninguna — solo lectura</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="⚡ Trading rápido y snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Trading rápido y snipe</p>
+        <p class="ft-sub">Lee la guía y ejecuta en el panel que ya usas.</p>
+        <span class="ft-tag">Enlace de referido</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — 10% menos de comisión">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% menos de comisión</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Smart money y gráficos">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart money y gráficos</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — 5% menos de comisión">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% menos de comisión</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 de bienvenida">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 de bienvenida</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Enlaces de referido · tu comisión no cambia y ayudan a mantener AutoCat gratis.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Slippage y MEV en Solana: lo que cuesta tu orden antes de firmar: preguntas frecuentes</h2>
+      <div class="qa"><b>¿Qué diferencia hay entre slippage e impacto de precio?</b><p>El impacto es cuánto mueve tu orden el precio del pool: es mecánico y depende del tamaño frente a la profundidad. El slippage es la diferencia final entre el precio esperado y el precio medio conseguido, e incluye el impacto más las comisiones y lo que se lleven los bots de MEV. La tolerancia de slippage es solo el límite que aceptas antes de que la orden se revierta.</p></div>
+      <div class="qa"><b>¿Qué tolerancia de slippage debo poner en Solana?</b><p>Depende de la profundidad del pool y de la volatilidad del momento, no de una cifra fija. En un pool profundo, un 0,5% o 1% suele bastar. En un pool de $40.000, un 1% provoca reversiones constantes y hay que bajar el tamaño antes que subir la tolerancia. Una tolerancia alta no reduce el coste: solo decide si lo pagas.</p></div>
+      <div class="qa"><b>¿Cómo me protejo de un sándwich?</b><p>Con tamaño pequeño y órdenes divididas, porque un sándwich necesita que tu orden sea grande frente al pool para ser rentable. Después, con rutas que ordenan las transacciones de forma privada y con propinas ajustadas: si la propina supera el impacto que evitas, no estás ganando. La tolerancia baja ayuda, pero a costa de reversiones.</p></div>
+      <div class="qa"><b>¿El MEV se lleva mi dinero aunque no haga nada malo?</b><p>No es un robo, es una operación legal que se cobra del impacto que tu orden iba a generar. Si tu orden mueve mucho el precio de un pool poco profundo, alguien va a cobrar una parte de ese movimiento. La forma de que no te afecte es que tu orden sea pequeña frente al pool, o entrar por una ruta que no exponga la orden antes de ejecutarse.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Ejecutar la comprobación gratuita →</a>
+        <a class="btn" href="/guides/">Ver todas las guías en inglés →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="Sigue leyendo">
+      <h2>Sigue leyendo</h2>
+      <ul class="cmp-links">
+          <li><a href="/es/guides/solana-rugpull-check.html"><b>Cómo saber si una memecoin de Solana es un rug pull</b><span>Las siete comprobaciones que separan una memecoin de Solana de un rug pull: autoridades de mint y freeze, LP quemada o bloqueada, reparto de carteras y si se puede vender.</span></a></li>
+          <li><a href="/es/guides/solana-bundle-wallet-check.html"><b>Carteras bundle: cómo se detectan en un lanzamiento</b><span>Cómo encontrar las carteras bundle de un lanzamiento en Solana con datos públicos: el mismo slot, el mismo pagador de comisiones, cantidades parecidas y la parte sin vender.</span></a></li>
+          <li><a href="/es/guides/solana-honeypot-check.html"><b>Cómo comprobar si un token de Solana es un honeypot</b><span>Un honeypot acepta la compra y bloquea la venta. Los cuatro mecanismos de Solana que la bloquean, las comprobaciones gratis y la única prueba que demuestra una salida.</span></a></li>
+          <li><a href="/guides/"><b>El índice de guías en inglés</b><span>Solana · 176 tools · free public data</span></a></li>
+      </ul>
+      <p class="fine"><a href="/guides/">AutoCat guides (English)</a> · <a href="/glossary/">Glossary</a> · <a href="/compare/">Tool comparisons</a> · <a href="/scan/">Token scans</a></p>
+    </section>
+
+    <p class="disclaimer-box"><b>No es asesoramiento financiero.</b> Esta guía es educativa y solo lee datos públicos y gratuitos. No recomienda comprar, vender ni mantener nada, y no puede ver acuerdos fuera de la cadena, desbloqueos futuros ni la intención de nadie. Los criptoactivos son muy volátiles y puedes perder todo lo que pongas. Las cifras son ejemplos y se revisaron el 2026-12-08; comprueba tú mismo cada pool y cada mint antes de actuar.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="⚡ Trading rápido y snipe">
+      <span class="ft-foot-k">⚡ Trading rápido y snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — 10% menos de comisión">🛡️ Trojan Bot <em>10% menos de comisión</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Smart money y gráficos">🧠 GMGN.AI <em>Smart money y gráficos</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — 5% menos de comisión">🪙 OKX Web3 <em>5% menos de comisión</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 de bienvenida">🏦 Bybit <em>$100 de bienvenida</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Escaneos</a>
+      <a href="/compare/">Comparativas</a>
+      <a href="/guides/">Guías</a>
+      <a href="/glossary/">Glosario</a>
+      <a href="/guides.html">Biblioteca</a>
+      <a href="/about.html">Acerca de</a>
+      <a href="/contact.html">Contacto</a>
+      <a href="/privacy.html">Privacidad</a>
+      <a href="/terms.html">Términos</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
