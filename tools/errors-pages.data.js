@@ -652,7 +652,7 @@ const ERRORS = [
       {
         h2: "What the fee actually charges",
         blocks: [
-          { p: "The priority fee is <code>compute unit limit × compute unit price</code>, in micro-lamports. A limit of 200,000 at 10,000 micro-lamports per CU is 2,000,000,000 micro-lamports — 0.002 SOL. The same price at a 1,400,000 limit is 0.014 SOL. Both may land; only one is priced for the transaction it carries." },
+          { p: "The priority fee is <code>compute unit limit × compute unit price</code>, in micro-lamports, and a lamport is a million micro-lamports. A limit of 200,000 at 10,000 micro-lamports per CU is 2,000,000,000 micro-lamports — 2,000 lamports, or 0.000002 SOL. The same price at a 1,400,000 limit is 14,000 lamports, seven times as much. Both may land; only one is priced for the transaction it carries." },
           { p: "This is also why a failed compute-budget transaction still costs: the fee is charged on the limit set, whether or not the instruction completes. A loop that retries with a huge limit pays the huge fee each time." }
         ]
       },
@@ -756,7 +756,7 @@ const ERRORS = [
       {
         h2: "Reclaiming the rent you already paid",
         blocks: [
-          { p: "Every empty token account in a wallet holds about 0.00204 SOL. A wallet that has traded a hundred memecoins can have several hundred such accounts, which is several SOL of refundable deposit sitting idle — and it is also the balance that makes a \"max\" transfer fail the rent check." },
+          { p: "Every empty token account in a wallet holds about 0.00204 SOL. A wallet that has traded a hundred memecoins can hold a few hundred of them, several tenths of a SOL of refundable deposit sitting idle — and it is also the reason a \"max\" transfer fails the rent check." },
           { ul: [
             "<b>Close empty accounts</b> with the token program's close instruction; most wallets do this in one step for all empty accounts.",
             "<b>Never close an account with a balance</b> — the tokens in it are burned by the close. Some tools warn, some do not.",
