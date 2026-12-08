@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Approval on Solana: What a Delegate Can Do to Your Wallet</title>
+<meta name="description" content="An approval lets a program or wallet move your tokens. How SPL delegates work, how to read them on chain, and how to revoke one in Phantom or Solflare.">
+<meta name="keywords" content="token approval, revoke approval solana, spl token delegate, phantom revoke, solflare revoke, token approval scam, approve token">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary60a">
+<link rel="canonical" href="https://autocatsol.com/glossary/token-approval.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Token Approval on Solana: What a Delegate Can Do to Your Wallet">
+<meta property="og:description" content="An approval lets a program or wallet move your tokens. How SPL delegates work, how to read them on chain, and how to revoke one in Phantom or Solflare.">
+<meta property="og:url" content="https://autocatsol.com/glossary/token-approval.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Token Approval on Solana: What a Delegate Can Do to Your Wallet">
+<meta name="twitter:description" content="An approval lets a program or wallet move your tokens. How SPL delegates work, how to read them on chain, and how to revoke one in Phantom or Solflare.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/token-approval.html#term",
+      "name": "Token Approval",
+      "description": "A token approval is a permission recorded in a token account that allows another address, called a delegate, to transfer or burn up to a set amount of that token without further signatures from the owner.",
+      "url": "https://autocatsol.com/glossary/token-approval.html",
+      "termCode": "token-approval",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/token-approval.html#webpage",
+      "url": "https://autocatsol.com/glossary/token-approval.html",
+      "name": "Token Approval on Solana: What a Delegate Can Do to Your Wallet",
+      "description": "An approval lets a program or wallet move your tokens. How SPL delegates work, how to read them on chain, and how to revoke one in Phantom or Solflare.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/token-approval.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/token-approval.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/token-approval.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/token-approval.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Token Approval",
+          "item": "https://autocatsol.com/glossary/token-approval.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/token-approval.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I revoke a token approval on Phantom?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Phantom, go to the wallet's settings or the token's detail view, and find the approvals or connected apps section; Phantom lists open approvals with a revoke action. Confirm the transaction, then reopen the token account on an explorer to check the delegate field is empty."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does disconnecting a wallet remove approvals?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Disconnecting ends the site's ability to ask for signatures; it does not touch permissions already recorded on chain. The delegate stays in the token account until a Revoke instruction clears it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can an approval drain my whole wallet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An approval is per token account, so it can drain that token up to the delegated amount. It cannot move SOL or other tokens from other accounts. The wallet-wide loss usually comes from a different signature — a transfer, a close-account or a change of owner — which is why reading what you sign matters even more than the approval list."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my token show a delegate I never set?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Some tools set an approval as part of a swap or a deposit without making it obvious, and some discard the fact in their interface. Open the token account on an explorer and look at when the approval was made; the transaction that set it will name the program."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/glossary/token-approval.html#howto",
+      "name": "Check and clear your approvals",
+      "description": "Four steps, about a minute per token, all free.",
+      "totalTime": "PT2M",
+      "inLanguage": "en",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "List your token accounts",
+          "text": "Open your wallet address on an explorer and switch from balances to token accounts. Each row is one account with its own delegate field.",
+          "url": "https://autocatsol.com/glossary/token-approval.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Read each delegate",
+          "text": "Open an account and find the delegate. Null means nothing is approved; an address means someone can move that token up to the delegated amount.",
+          "url": "https://autocatsol.com/glossary/token-approval.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Judge the delegate",
+          "text": "A known program vault used by a tool you still use is normal. A wallet with no history, or a program you stopped using, is a reason to revoke now.",
+          "url": "https://autocatsol.com/glossary/token-approval.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Revoke and confirm",
+          "text": "Send Revoke for the account, or use the wallet's revoke screen, then reopen the token account and confirm the delegate is null.",
+          "url": "https://autocatsol.com/glossary/token-approval.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/token-approval.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Token Approval</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 48 · Wallet hygiene</p>
+      <h1>Token approval</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">An approval is a standing permission: someone else may move your tokens, up to an amount, until you take it back. On Solana it lives in the token account as a delegate field, which makes it readable and revocable — and makes a forgotten one a permanent invitation.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">A token approval is a permission recorded in a token account that allows another address, called a delegate, to transfer or burn up to a set amount of that token without further signatures from the owner.</p>
+    </section>
+
+    <div class="toc">
+      <a href="freeze-authority.html">Freeze Authority</a>
+      <a href="permanent-delegate.html">Permanent Delegate</a>
+      <a href="blind-signing.html">Blind Signing</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, look for a delegate you did not set</h2>
+      <ul>
+        <li><b>The permission lives in your token account</b>, in the delegate and delegated-amount fields, which are public and readable.</li>
+        <li><b>One delegate at a time per token account</b>, unlike EVM chains where each contract holds its own allowance.</li>
+        <li><b>Unlimited approvals are usually convenience</b> for a trading bot or a lending market, and a liability the moment that program is compromised.</li>
+        <li><b>Revoking is one transaction</b> that clears the field, and it costs a network fee rather than gas to a contract.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What an approval is on Solana</h2>
+      <p>The SPL token program has an Approve instruction: the owner of a token account names a delegate and an amount. From then on the delegate can transfer up to that amount out of the account without the owner's signature. A Revoke instruction clears both fields.</p>
+      <p>Because the permission sits in the token account rather than in a contract's internal ledger, there is exactly one delegate per token account. A second approval replaces the first, which is why a wallet can look clean while one forgotten delegate still holds a large allowance on a token you stopped trading weeks ago.</p>
+      <div class="note"><p>Setting the delegate to the owner's own address is how many tools "revoke" a delegate without a separate instruction; either way the effect is that no third party can move the tokens.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How an approval turns into a loss</h2>
+      <p>The ordinary case is benign: a trading bot or a lending market asks for an approval so it can move your tokens when you ask it to. The dangerous case is the same request from a site that will not be the one moving them — a drainer asks for an approval, waits, and then transfers the balance to itself at a moment of its choosing.</p>
+      <ul>
+        <li><b>Approvals survive the site.</b> Deleting a tab, disconnecting the wallet or clearing cookies does not touch the on-chain permission.</li>
+        <li><b>Approvals are silent.</b> Nothing in your wallet shows a delegate in the main balance view; it lives in the token account's detail.</li>
+        <li><b>Approvals can be for one token or for a set amount</b>, and a delegated amount above your balance is effectively unlimited.</li>
+      </ul>
+      <p>There is a second, less-discussed permission in the same family: the account owner or close authority. A token account can be closed by its owner, and closing returns the rent to the owner — but it also removes the account. A signature that grants anything of that kind deserves the same suspicion as an approval.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading a delegate on chain</h2>
+      <ol>
+        <li><b>Open your wallet's address on an explorer</b> and list its token accounts, not just its balances.</li>
+        <li><b>Open the token account</b> for the token you care about and read the delegate field. A blank or null delegate means nothing is approved.</li>
+        <li><b>Read the delegated amount</b> next to it. An amount near the token's total supply means the delegate can empty the account.</li>
+        <li><b>Identify the delegate address</b>: a known program's vault is normal; a plain wallet with no history is not.</li>
+      </ol>
+      <p class="fine">Wallets that offer a revoke screen read the same fields and send the Revoke instruction for you. Phantom and Solflare both show a list of open approvals under their wallet settings; the transaction is signed like any other.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to keep approvals from accumulating</h2>
+      <p>Treat approvals as part of position management. When you close a position or stop using a tool, revoke the approval in the same session. A quarterly sweep of open approvals costs a few fees and removes a class of loss that no price check can catch.</p>
+      <p>When a site asks for an amount, prefer the exact amount over the unlimited option when the interface allows it, and prefer a fresh wallet for anything you do not trust. The wallet you use for experiments should hold nothing you would miss.</p>
+      <div class="warn"><p>Never approve a token you have not chosen to hold. A drainer's favourite approval is on a token with a large balance and a familiar name; the approval itself does not ask your permission to be useful later.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a revoke cannot undo</h2>
+      <p>It cannot recover what a delegate already moved. Revoking stops the next transfer, not the last one, and a drained account is drained whether or not the approval is cleared afterwards.</p>
+      <p>It also cannot fix a mint-level permission. If the token has a freeze authority, someone can still freeze your account; if it has a permanent delegate, that delegate can move tokens regardless of your token-account approvals. Those are properties of the mint, not of your account.</p>
+      <p class="fine">The clean reading is: approvals are yours to control, mint permissions are the issuer's. Check both, and do not confuse a clean approval list with a safe token.</p>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check and clear your approvals</h2>
+      <p>Four steps, about a minute per token, all free.</p>
+      <ol class="steps">
+        <li id="step-1"><b>List your token accounts.</b> Open your wallet address on an explorer and switch from balances to token accounts. Each row is one account with its own delegate field.</li>
+        <li id="step-2"><b>Read each delegate.</b> Open an account and find the delegate. Null means nothing is approved; an address means someone can move that token up to the delegated amount.</li>
+        <li id="step-3"><b>Judge the delegate.</b> A known program vault used by a tool you still use is normal. A wallet with no history, or a program you stopped using, is a reason to revoke now.</li>
+        <li id="step-4"><b>Revoke and confirm.</b> Send Revoke for the account, or use the wallet's revoke screen, then reopen the token account and confirm the delegate is null.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Authorities and permissions printed with the token</span></div>
+        <div class="tool"><b><a href="/glossary/freeze-authority.html">Freeze authority</a></b><span>The mint-level permission a revoke cannot clear</span></div>
+        <div class="tool"><b><a href="/glossary/permanent-delegate.html">Permanent delegate</a></b><span>A delegate that cannot be revoked at all</span></div>
+        <div class="tool"><b><a href="/glossary/blind-signing.html">Blind signing</a></b><span>The signature that hands over more than an approval</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Token Approval: questions people ask</h2>
+      <div class="qa"><b>How do I revoke a token approval on Phantom?</b><p>Open Phantom, go to the wallet's settings or the token's detail view, and find the approvals or connected apps section; Phantom lists open approvals with a revoke action. Confirm the transaction, then reopen the token account on an explorer to check the delegate field is empty.</p></div>
+      <div class="qa"><b>Does disconnecting a wallet remove approvals?</b><p>No. Disconnecting ends the site's ability to ask for signatures; it does not touch permissions already recorded on chain. The delegate stays in the token account until a Revoke instruction clears it.</p></div>
+      <div class="qa"><b>Can an approval drain my whole wallet?</b><p>An approval is per token account, so it can drain that token up to the delegated amount. It cannot move SOL or other tokens from other accounts. The wallet-wide loss usually comes from a different signature — a transfer, a close-account or a change of owner — which is why reading what you sign matters even more than the approval list.</p></div>
+      <div class="qa"><b>Why does my token show a delegate I never set?</b><p>Some tools set an approval as part of a swap or a deposit without making it obvious, and some discard the fact in their interface. Open the token account on an explorer and look at when the approval was made; the transaction that set it will name the program.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 60 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="freeze-authority.html"><b>Freeze Authority</b><span>If you only check one thing, check that nobody can freeze you</span></a></li>
+          <li><a href="permanent-delegate.html"><b>Permanent Delegate</b><span>If you only check one thing, understand that this one cannot be turned off</span></a></li>
+          <li><a href="blind-signing.html"><b>Blind Signing</b><span>If you only check one thing, check what the transaction does to your token accounts</span></a></li>
+          <li><a href="/glossary/"><b>All 60 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 151 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 60 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      <a href="total-value-locked.html">TVL</a>
+      <a href="impermanent-loss.html">Impermanent loss</a>
+      <a href="concentrated-liquidity.html">Concentrated liquidity</a>
+      <a href="liquidity-pool.html">Liquidity pool</a>
+      <a href="cross-chain-bridge.html">Cross-chain bridge</a>
+      <a href="airdrop-farming.html">Airdrop farming</a>
+      <a href="rug-check-score.html">Rug check score</a>
+      <a href="token-approval.html" aria-current="page">Token approval</a>
+      <a href="authority-renounced.html">Renounced authority</a>
+      <a href="raydium-migration.html">Raydium migration</a>
+      <a href="dollar-cost-averaging.html">Dollar-cost averaging</a>
+      <a href="dex-aggregator.html">DEX aggregator</a>
+      <a href="address-lookup-table.html">Address lookup table</a>
+      <a href="token-decimals.html">Token decimals</a>
+      <a href="token-burn.html">Token burn</a>
+      <a href="holder-concentration.html">Holder concentration</a>
+      <a href="stop-loss.html">Stop loss</a>
+      <a href="order-book-dex.html">Order-book DEX</a>
+      <a href="vanity-address.html">Vanity address</a>
+      <a href="program-derived-address.html">Program-derived address</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

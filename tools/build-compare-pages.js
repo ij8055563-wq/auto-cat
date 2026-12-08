@@ -6,7 +6,7 @@
      node tools/build-compare-pages.js --check    # validate only, no writes
 
    What it writes:
-     compare/<slug>.html     fifteen comparison pages (data: tools/compare-pages.data.js)
+     compare/<slug>.html     twenty comparison pages (data: tools/compare-pages.data.js)
      compare/index.html      the comparison hub
      sitemap.xml             ensures one <url> per page + the hub (idempotent)
      index.html              a "Compare free alternatives" footer row (idempotent, refreshed in place)
@@ -35,7 +35,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { PAGES, SHORT, LAST_CHECKED, TODAY } = require("./compare-pages.data.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-compare15a";
+const BUILD = "2026-12-08-compare20a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -69,7 +69,7 @@ PAGES.forEach(p => {
   if (!p.steps || p.steps.length !== 3) bad(p.slug + ": needs three steps");
   if (!p.verdict || p.verdict.length !== 3) bad(p.slug + ": verdict needs three lines");
   const cells = p.cols ? p.cols.length + 1 : 3;
-  if (p.cols && p.cols.length !== 3) bad(p.slug + ": cols must name three products");
+  if (p.cols && (p.cols.length < 2 || p.cols.length > 3)) bad(p.slug + ": cols must name two or three products");
   if (!p.cols && !SHORT[p.slug]) bad(p.slug + ": missing SHORT entry");
   if (p.rows) p.rows.forEach(r => { if (r.length !== cells) bad(p.slug + ": row is not " + cells + " cells: " + r[0]); });
   const blob = JSON.stringify(p);
@@ -164,6 +164,21 @@ function ldFor(p) {
           "Net-ROI calculator and 8-point pre-trade gate", "24 Telegram commands and a $10,000 paper arena"
         ],
         publisher: { "@id": SITE + "/#org" }
+      },
+      {
+        "@type": "HowTo",
+        "@id": url + "#howto",
+        name: p.stepsHead,
+        description: "Three steps to compare the options on this page using free public data.",
+        totalTime: "PT5M",
+        inLanguage: "en",
+        step: p.steps.map((st, i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          name: st[0],
+          text: st[1],
+          url: url + "#step-" + (i + 1)
+        }))
       },
       {
         "@type": "Organization",
@@ -427,8 +442,8 @@ ${footerNav()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/compare/";
-  const title = "Free Solana Tool Alternatives: 15 Comparisons | AutoCat";
-  const desc = "Fifteen side-by-side comparisons — RugCheck, Birdeye, DexScreener, Bubblemaps, Photon and three-way bot, wallet and exchange pages — against AutoCat's 176 free tools.";
+  const title = "Free Solana Tool Alternatives: 20 Comparisons | AutoCat";
+  const desc = "Twenty side-by-side comparisons — RugCheck, Birdeye, DexScreener, Bubblemaps, Raydium, Jupiter, Orca, bot, wallet and launchpad pages — against AutoCat's 176 free tools.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -466,7 +481,7 @@ function hub() {
   const cards = PAGES.map(p => card(p)).join("\n");
   function card(p) {
     return `        <li><a class="hub-card" href="${p.slug}.html">
-          <span class="hk">${esc(p.cols ? "Three-way" : p.key)}</span>
+          <span class="hk">${esc(p.cols ? (p.cols.length === 2 ? "Two-way" : "Three-way") : p.key)}</span>
           <b>${esc(p.h1)}</b>
           <p>${esc(p.desc)}</p>
           <span class="go">Read the comparison →</span>
@@ -477,7 +492,9 @@ function hub() {
   const studySlugs = ["rugcheck-vs-autocat", "autocat-vs-rugcheck", "birdeye-free-alternative", "autocat-vs-birdeye-free",
     "dexscreener-tools-alternative", "autocat-vs-dexscreener", "bubblemaps-alternative", "autocat-vs-bubblemaps",
     "gmgn-vs-autocat", "autocat-vs-photon", "autocat-vs-bullx", "autocat-vs-axiom"];
-  const deskSlugs = ["trojan-vs-gmgn-vs-maestro", "okx-web3-vs-phantom-vs-solflare", "bybit-vs-okx-solana-fees"];
+  const deskSlugs = ["trojan-vs-gmgn-vs-maestro", "okx-web3-vs-phantom-vs-solflare", "bybit-vs-okx-solana-fees",
+    "trojan-vs-photon-vs-bullx", "phantom-vs-solflare-vs-backpack"];
+  const venueSlugs = ["raydium-vs-jupiter-vs-orca", "best-free-solana-rug-checker", "pumpfun-vs-moonshot"];
   const group = (head, note, slugs) => `
     <section class="cmp-section">
       <h2>${esc(head)}</h2>
@@ -491,7 +508,10 @@ ${slugs.map(s => card(PAGES.filter(p => p.slug === s)[0])).join("\n")}
     studySlugs) +
     group("Choosing between desks you trade on",
       "Bots, wallets and exchanges are not research tools, so these pages compare them with each other — chains, wallet model, fee structure, what you hand over — and then show the free check to run before you fund one.",
-      deskSlugs);
+      deskSlugs) +
+    group("Choosing where the market actually is",
+      "A pool program, a router, a checker and a launchpad are different layers of the same trade. These pages compare each layer with its own neighbours and show the free read that tells you what the venue does not.",
+      venueSlugs);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -552,12 +572,12 @@ ${headerNav()}
       <p class="lg-eyebrow">Comparisons · Free alternatives</p>
       <h1>Free alternatives to the paid Solana tool stack</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · every AutoCat column is a free tool on this site · no wallet, no sign-up</p>
-      <p class="lg-lede">RugCheck, Birdeye, DexScreener, Bubblemaps, Photon, BullX, Axiom and three desks that trade for you — each does something well, and each stops somewhere. These fifteen pages put the honest comparison in one place: what they are good at, what they do not cover, and which of AutoCat's 176 free tools picks up the rest — read-only, with nothing to connect.</p>
+      <p class="lg-lede">RugCheck, Birdeye, DexScreener, Bubblemaps, Raydium, Jupiter, Orca, three bots, three wallets and two launchpads — each does something well, and each stops somewhere. These twenty pages put the honest comparison in one place: what they are good at, what they do not cover, and which of AutoCat's 176 free tools picks up the rest — read-only, with nothing to connect.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">176 tools · $0</span>
         <span class="cmp-badge free">No wallet</span>
         <span class="cmp-badge free">No sign-up</span>
-        <span class="cmp-badge">15 comparisons</span>
+        <span class="cmp-badge">${PAGES.length} comparisons</span>
       </div>
     </div>
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /glossary/ cluster — 40 Solana and memecoin terms plus a hub.
+   Builds the /glossary/ cluster — 60 Solana and memecoin terms plus a hub.
 
      node tools/build-glossary-pages.js            # write pages, hub, sitemap, footer row
      node tools/build-glossary-pages.js --check    # validate only, no writes
@@ -44,7 +44,7 @@ const SCAN_COUNT = SCAN_DATA.ORIGINAL.length + SCAN_DATA.ADDED.length + SCAN_DAT
 const fillScans = s => String(s).split("%SCANS%").join(String(SCAN_COUNT));
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-glossary40a";
+const BUILD = "2026-12-08-glossary60a";
 const N = TERMS.length;
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
@@ -182,6 +182,21 @@ function ldFor(p) {
         mainEntity: p.faq.map(q => ({
           "@type": "Question", name: q[0],
           acceptedAnswer: { "@type": "Answer", text: q[1] }
+        }))
+      },
+      {
+        "@type": "HowTo",
+        "@id": url + "#howto",
+        name: p.verify.name,
+        description: p.verify.intro,
+        totalTime: "PT2M",
+        inLanguage: "en",
+        step: p.verify.steps.map((st, i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          name: st[0],
+          text: st[1],
+          url: url + "#step-" + (i + 1)
         }))
       },
       {
@@ -474,8 +489,8 @@ ${footerNav()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/glossary/";
-  const title = "Solana Glossary: 40 Terms Traders Check Before a Buy";
-  const desc = "Forty Solana and memecoin terms in plain English — rug pull, bundler, Raydium CPMM, Meteora DLMM, Jito bundle, blind signing — each with its free on-chain check and its limits.";
+  const title = "Solana Glossary: " + N + " Terms Traders Check Before a Buy";
+  const desc = "Sixty Solana and memecoin terms in plain English — rug pull, bundler, impermanent loss, TVL, DEX aggregator, Token-2022 — each with its free on-chain check and the limit of that check.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -496,7 +511,7 @@ function hub() {
         "@type": "DefinedTermSet",
         "@id": url + "#set",
         name: "Solana and memecoin glossary",
-        description: "Forty terms that decide whether a Solana trade is readable before the buy: exit risk, supply control, AMM mechanics, execution cost, wallet safety and holder behaviour.",
+        description: "Sixty terms that decide whether a Solana trade is readable before the buy: exit risk, supply control, AMM mechanics, execution cost, wallet safety, token mechanics and holder behaviour.",
         url: url,
         inLanguage: "en",
         numberOfItems: TERMS.length,
@@ -605,7 +620,7 @@ ${headerNav()}
       <p class="lg-eyebrow">Glossary · ${N} terms · free public data</p>
       <h1>The words a Solana trade is made of</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · AutoCat research desk · every method runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Most bad trades on Solana are not caused by a missing signal. They are caused by a word someone used without checking it: bundled, locked, revoked, safe — or a pool type, a token extension or an order type nobody explained. Each of these forty pages says what the word means, how to check it on chain for free, and what the check cannot prove.</p>
+      <p class="lg-lede">Most bad trades on Solana are not caused by a missing signal. They are caused by a word someone used without checking it: bundled, locked, revoked, safe — or a pool type, a token extension or an order type nobody explained. Each of these sixty pages says what the word means, how to check it on chain for free, and what the check cannot prove.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">${N} terms</span>
         <span class="cmp-badge free">176 tools · $0</span>
@@ -626,11 +641,11 @@ ${cards}
       <p>A definition is only useful if it leads to a check. Every page here follows the same four-part shape: what the term means in practice, how it appears in a transaction or a mint account, how to read it with free public data in about a minute, and — the part most glossaries skip — what that reading cannot prove.</p>
       <p>The last part is the reason the pages exist. A revoked mint authority does not make a token safe; a burned LP does not stop a slow rug; a low RugCheck score does not mean demand. Knowing which check answers which question is the whole skill, and it is what separates a term you have heard from a term you can use.</p>
       <div class="gl-groups">
-        <div class="gl-group"><b>Exit risk</b><span>Rug pull · LP burn · Honeypot · Freeze authority · CTO</span></div>
-        <div class="gl-group"><b>Supply control</b><span>Mint authority · Token-2022 · Transfer hook · Permanent delegate · FDV dilution</span></div>
-        <div class="gl-group"><b>Launch flow</b><span>Bundler · Insider wallet · Fresh wallet · King of the Hill · Bonding curve</span></div>
-        <div class="gl-group"><b>Execution cost</b><span>Slippage · Price impact · Compute units · Priority fee · Jito bundle · Limit vs market</span></div>
-        <div class="gl-group"><b>AMM and holder behaviour</b><span>Raydium CPMM · Meteora DLMM · Orca Whirlpool · Whale netflow · Wash trading</span></div>
+        <div class="gl-group"><b>Exit risk</b><span>Rug pull · Rug check score · LP burn · Honeypot · Freeze authority · Renounced authority · CTO</span></div>
+        <div class="gl-group"><b>Supply control</b><span>Mint authority · Token-2022 · Transfer hook · Permanent delegate · Token burn · Token decimals · FDV dilution</span></div>
+        <div class="gl-group"><b>Launch flow</b><span>Bundler · Insider wallet · Fresh wallet · King of the Hill · Bonding curve · Raydium migration · Airdrop farming</span></div>
+        <div class="gl-group"><b>Execution and market structure</b><span>Slippage · Price impact · Priority fee · Jito bundle · DEX aggregator · Order-book DEX · Address lookup table · Limit vs market · Stop loss · DCA</span></div>
+        <div class="gl-group"><b>AMM, liquidity and wallets</b><span>Raydium CPMM · Meteora DLMM · Orca Whirlpool · Liquidity pool · TVL · Concentrated liquidity · Impermanent loss · Holder concentration · Token approval · Vanity address · PDA · Cross-chain bridge</span></div>
       </div>
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>

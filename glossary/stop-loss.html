@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop Loss on Solana: Why the Button Is Not a Resting Order</title>
+<meta name="description" content="A stop loss is a conditional exit. On an AMM there is no resting order to hold it, so something has to watch the price. What actually executes, and where it fails.">
+<meta name="keywords" content="stop loss solana, stop loss crypto, automatic sell solana, stop loss bot, trailing stop solana, limit order vs stop loss">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary60a">
+<link rel="canonical" href="https://autocatsol.com/glossary/stop-loss.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Stop Loss on Solana: Why the Button Is Not a Resting Order">
+<meta property="og:description" content="A stop loss is a conditional exit. On an AMM there is no resting order to hold it, so something has to watch the price. What actually executes, and where it fails.">
+<meta property="og:url" content="https://autocatsol.com/glossary/stop-loss.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Stop Loss on Solana: Why the Button Is Not a Resting Order">
+<meta name="twitter:description" content="A stop loss is a conditional exit. On an AMM there is no resting order to hold it, so something has to watch the price. What actually executes, and where it fails.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/stop-loss.html#term",
+      "name": "Stop Loss",
+      "description": "A stop loss is a pre-set instruction to exit a position once the price falls to a chosen level, executed either by an exchange, an on-chain program with a price condition, or an off-chain service that watches the market.",
+      "url": "https://autocatsol.com/glossary/stop-loss.html",
+      "termCode": "stop-loss",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/stop-loss.html#webpage",
+      "url": "https://autocatsol.com/glossary/stop-loss.html",
+      "name": "Stop Loss on Solana: Why the Button Is Not a Resting Order",
+      "description": "A stop loss is a conditional exit. On an AMM there is no resting order to hold it, so something has to watch the price. What actually executes, and where it fails.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/stop-loss.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/stop-loss.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/stop-loss.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/stop-loss.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Stop Loss",
+          "item": "https://autocatsol.com/glossary/stop-loss.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/stop-loss.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I set a real stop loss on a Solana token?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only through a mechanism that watches the price. An AMM pool has no order book, so nothing rests there. On-chain conditional programs and off-chain keepers both exist and both execute after the price has moved, which means the fill is below the level you set."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my stop loss not execute?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The most common reasons are a reverted swap — slippage too tight, or the pool moved — and a keeper that was not running or was too slow. Freeze authorities and transfer hooks also block the sale itself. Read the failed transaction before changing the level."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a stop loss better than a limit order?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They answer different questions. A limit order names the price you are willing to trade at and may never fill; a stop loss guarantees an attempt to exit and does not guarantee a price. For risk management you want the attempt; for entry you want the price."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do stop losses work on memecoins?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They fire, but the fill is unreliable because the pool is thin and the move that triggers them is the move that empties the liquidity. Partial exits and smaller positions are more reliable than a tight stop on a token with a small pool."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/glossary/stop-loss.html#howto",
+      "name": "Test a stop before you rely on it",
+      "description": "Four checks, all of which can be done on a small size.",
+      "totalTime": "PT2M",
+      "inLanguage": "en",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Identify the executor",
+          "text": "Read whether the stop is an on-chain condition, a keeper or manual. If the interface does not say, assume a keeper and check its documentation.",
+          "url": "https://autocatsol.com/glossary/stop-loss.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Measure the latency",
+          "text": "Place a small stop at a level the price will reach and time the fill against the trigger. The difference is the latency cost in price and seconds.",
+          "url": "https://autocatsol.com/glossary/stop-loss.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Check the failure path",
+          "text": "Ask what happens if the sell reverts: does the service retry, raise priority fees, or leave the position open? A stop that silently fails is worse than none.",
+          "url": "https://autocatsol.com/glossary/stop-loss.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Read the pool depth at your size",
+          "text": "Simulate the sell at the trigger price. If the position is large against the pool, the stop's real level is lower than the one you set.",
+          "url": "https://autocatsol.com/glossary/stop-loss.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/stop-loss.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Stop Loss</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 57 · Trading method</p>
+      <h1>Stop loss</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A stop loss is a rule: sell if the price falls to here. On an exchange the rule rests in a matching engine. On a Solana AMM it does not — something has to watch the price and send a transaction, and that something can be late, expensive or absent.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">A stop loss is a pre-set instruction to exit a position once the price falls to a chosen level, executed either by an exchange, an on-chain program with a price condition, or an off-chain service that watches the market.</p>
+    </section>
+
+    <div class="toc">
+      <a href="slippage.html">Slippage</a>
+      <a href="limit-order-vs-market.html">Limit Order vs Market Order</a>
+      <a href="price-impact.html">Price Impact</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, find out who executes the stop</h2>
+      <ul>
+        <li><b>On an AMM, nothing rests.</b> The pool has no order book, so a stop needs a keeper, a conditional program or your own hand.</li>
+        <li><b>Execution is not free</b>: a stop that fires in a fast market pays slippage and priority fees at the worst moment.</li>
+        <li><b>A stop that is visible can be run</b>: a price level everyone knows is a level bots trade toward.</li>
+        <li><b>A stop is a plan, not a guarantee</b>; on a token that gaps, the fill is wherever the pool is next.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a stop loss actually is on Solana</h2>
+      <p>A stop loss is not a mechanism; it is an intention with a price in it. What turns it into an action is one of three things: an on-chain program that escrows your tokens and lets anyone trigger the sale at a verifiable price, an off-chain keeper that watches and submits the swap, or you, watching and pressing sell.</p>
+      <p>The first is the closest to a real conditional order and exists on Solana in a few designs. The second is what most trading bots sell, and it depends on the service's uptime, its polling interval and its transaction landing. The third is the most reliable and the least practical.</p>
+      <div class="note"><p>Before trusting a stop, ask what happens if the price moves through your level in one candle. A keeper that checks every ten seconds will fill somewhere below the level; an on-chain condition will fill at the first price that satisfies it, which may also be below.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why the fill is worse than the level</h2>
+      <p>A stop is a market order once triggered: it takes whatever liquidity is there. On a thin pool, the act of selling moves the price down as it fills, so the average fill is below the trigger. On a crowded exit, everyone's stop fires at once and the pool absorbs them in sequence.</p>
+      <p>During a fast move the gap is wider than the slippage setting you chose, and the transaction reverts instead of filling. That is the worst outcome: the stop fires, the trade fails, the fee is paid and the position is still open and lower.</p>
+      <ul>
+        <li><b>Use a slippage limit wide enough to fill</b> in the volatility you expect, or accept the revert.</li>
+        <li><b>Set priority fees high enough to land</b>, because the moment a stop is needed is the moment the chain is busy.</li>
+        <li><b>Prefer partial exits</b>: selling half at the level and half later reduces the impact of a single bad fill.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The level everyone can see</h2>
+      <p>A stop at an obvious round number is a level other traders know about. Market makers and bots can push the price toward clustered stops to trigger them and buy the resulting sells, which is a legitimate strategy and a cost you pay for using a predictable rule.</p>
+      <p>That does not make stops useless; it makes their placement part of the risk. A level a few percent away from a round number, or a rule based on structure rather than a single price, is harder to trade against.</p>
+      <p class="fine">On a token with a $40k pool, any stop large enough to matter is visible to anyone reading the chain, because the position itself is visible. There is no private exit on a public ledger.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Stops, trailing stops and take profits</h2>
+      <table>
+        <thead><tr><th>Rule</th><th>What it does</th><th>Failure mode</th></tr></thead>
+        <tbody>
+          <tr><td>Fixed stop</td><td>Sells at a chosen price</td><td>Gaps through it; fills lower</td></tr>
+          <tr><td>Trailing stop</td><td>Raises the level as the price rises</td><td>Whipsaws on volatility, sells the flat part</td></tr>
+          <tr><td>Take profit</td><td>Sells at a target</td><td>Leaves the rest of a run on the table</td></tr>
+          <tr><td>Time stop</td><td>Exits after a set period</td><td>Ignores whether the thesis played out</td></tr>
+          <tr><td>Break-even stop</td><td>Exits at entry after a rise</td><td>Triggered by noise on a volatile pair</td></tr>
+        </tbody>
+      </table>
+      <p>All of them are the same mechanism with a different rule. The choice between them matters less than whether the mechanism can execute: a perfect rule with a keeper that misses is worse than a rough rule executed by hand.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a stop cannot protect you from</h2>
+      <p>It cannot protect you from a sell block. If the token's freeze authority is used or a transfer hook rejects your sell, no stop fires because the transfer itself fails. The permission is checked before the price is.</p>
+      <p>It cannot protect you from a pool withdrawal. If the LP leaves, there is no liquidity to sell into and the transaction fails or fills at a ruinous price. A stop presumes a market; the market can end.</p>
+      <div class="warn"><p>A stop loss on a token you would not otherwise hold is not risk management, it is a bet with an exit plan. The plan is worth having, and it does not change what the bet is.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Test a stop before you rely on it</h2>
+      <p>Four checks, all of which can be done on a small size.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Identify the executor.</b> Read whether the stop is an on-chain condition, a keeper or manual. If the interface does not say, assume a keeper and check its documentation.</li>
+        <li id="step-2"><b>Measure the latency.</b> Place a small stop at a level the price will reach and time the fill against the trigger. The difference is the latency cost in price and seconds.</li>
+        <li id="step-3"><b>Check the failure path.</b> Ask what happens if the sell reverts: does the service retry, raise priority fees, or leave the position open? A stop that silently fails is worse than none.</li>
+        <li id="step-4"><b>Read the pool depth at your size.</b> Simulate the sell at the trigger price. If the position is large against the pool, the stop's real level is lower than the one you set.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/#arena">$10,000 paper arena</a></b><span>Test stop rules without a loss</span></div>
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Depth and impact for the sell a stop would send</span></div>
+        <div class="tool"><b><a href="/glossary/slippage.html">Slippage</a></b><span>The setting that decides fill or revert</span></div>
+        <div class="tool"><b><a href="/glossary/limit-order-vs-market.html">Limit vs market</a></b><span>Why a stop is a market order in disguise</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Stop Loss: questions people ask</h2>
+      <div class="qa"><b>Can I set a real stop loss on a Solana token?</b><p>Only through a mechanism that watches the price. An AMM pool has no order book, so nothing rests there. On-chain conditional programs and off-chain keepers both exist and both execute after the price has moved, which means the fill is below the level you set.</p></div>
+      <div class="qa"><b>Why did my stop loss not execute?</b><p>The most common reasons are a reverted swap — slippage too tight, or the pool moved — and a keeper that was not running or was too slow. Freeze authorities and transfer hooks also block the sale itself. Read the failed transaction before changing the level.</p></div>
+      <div class="qa"><b>Is a stop loss better than a limit order?</b><p>They answer different questions. A limit order names the price you are willing to trade at and may never fill; a stop loss guarantees an attempt to exit and does not guarantee a price. For risk management you want the attempt; for entry you want the price.</p></div>
+      <div class="qa"><b>Do stop losses work on memecoins?</b><p>They fire, but the fill is unreliable because the pool is thin and the move that triggers them is the move that empties the liquidity. Partial exits and smaller positions are more reliable than a tight stop on a token with a small pool.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 60 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="slippage.html"><b>Slippage</b><span>If you only check one thing, check your size against the pool</span></a></li>
+          <li><a href="limit-order-vs-market.html"><b>Limit Order vs Market Order</b><span>If you only check one thing, check who is holding your limit order while it waits</span></a></li>
+          <li><a href="price-impact.html"><b>Price Impact</b><span>If you only check one thing, check the impact of your size, not the price on the chart</span></a></li>
+          <li><a href="/glossary/"><b>All 60 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 151 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 60 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      <a href="total-value-locked.html">TVL</a>
+      <a href="impermanent-loss.html">Impermanent loss</a>
+      <a href="concentrated-liquidity.html">Concentrated liquidity</a>
+      <a href="liquidity-pool.html">Liquidity pool</a>
+      <a href="cross-chain-bridge.html">Cross-chain bridge</a>
+      <a href="airdrop-farming.html">Airdrop farming</a>
+      <a href="rug-check-score.html">Rug check score</a>
+      <a href="token-approval.html">Token approval</a>
+      <a href="authority-renounced.html">Renounced authority</a>
+      <a href="raydium-migration.html">Raydium migration</a>
+      <a href="dollar-cost-averaging.html">Dollar-cost averaging</a>
+      <a href="dex-aggregator.html">DEX aggregator</a>
+      <a href="address-lookup-table.html">Address lookup table</a>
+      <a href="token-decimals.html">Token decimals</a>
+      <a href="token-burn.html">Token burn</a>
+      <a href="holder-concentration.html">Holder concentration</a>
+      <a href="stop-loss.html" aria-current="page">Stop loss</a>
+      <a href="order-book-dex.html">Order-book DEX</a>
+      <a href="vanity-address.html">Vanity address</a>
+      <a href="program-derived-address.html">Program-derived address</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impermanent Loss on Solana: The LP Cost Nobody Quotes</title>
+<meta name="description" content="Impermanent loss is what a liquidity provider loses against simply holding. How it is calculated, what typical price moves cost, and when fees actually cover it.">
+<meta name="keywords" content="impermanent loss, impermanent loss formula, lp impermanent loss solana, what is impermanent loss, divergence loss, liquidity provider risk">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary60a">
+<link rel="canonical" href="https://autocatsol.com/glossary/impermanent-loss.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Impermanent Loss on Solana: The LP Cost Nobody Quotes">
+<meta property="og:description" content="Impermanent loss is what a liquidity provider loses against simply holding. How it is calculated, what typical price moves cost, and when fees actually cover it.">
+<meta property="og:url" content="https://autocatsol.com/glossary/impermanent-loss.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Impermanent Loss on Solana: The LP Cost Nobody Quotes">
+<meta name="twitter:description" content="Impermanent loss is what a liquidity provider loses against simply holding. How it is calculated, what typical price moves cost, and when fees actually cover it.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/impermanent-loss.html#term",
+      "name": "Impermanent Loss",
+      "description": "Impermanent loss is the difference in value between a liquidity position and simply holding the same tokens unpooled, caused by the pool rebalancing as the price ratio moves.",
+      "url": "https://autocatsol.com/glossary/impermanent-loss.html",
+      "termCode": "impermanent-loss",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/impermanent-loss.html#webpage",
+      "url": "https://autocatsol.com/glossary/impermanent-loss.html",
+      "name": "Impermanent Loss on Solana: The LP Cost Nobody Quotes",
+      "description": "Impermanent loss is what a liquidity provider loses against simply holding. How it is calculated, what typical price moves cost, and when fees actually cover it.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/impermanent-loss.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/impermanent-loss.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/impermanent-loss.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/impermanent-loss.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Impermanent Loss",
+          "item": "https://autocatsol.com/glossary/impermanent-loss.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/impermanent-loss.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is impermanent loss always a loss?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Against holding the two tokens, yes: for any price move away from your entry ratio the position is worth less than the unpooled bag. Against your entry in dollar terms it can still be a profit if both tokens rose, which is why the comparison has to be stated carefully. Fees can cover the gap, and sometimes exceed it, but they do not change the direction of the divergence."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I calculate impermanent loss?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Compare the price ratio now with the ratio when you entered, take the square root of that change, and the loss against holding is 2·√k/(1+k) − 1 where k is the ratio change. In practice the table matters more than the formula: 2x costs about 5.7%, 4x about 20%, 10x about 42%."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do stablecoin pools have impermanent loss?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Much less, because the ratio barely moves — a depeg is the exception, and it is exactly when a stable pool's providers find out they were holding the weaker asset. Fees in a stable pool are small, so a single depeg can wipe out a year of them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a concentrated position have impermanent loss?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It has more of it per dollar, faster. Concentrating liquidity earns a larger share of fees inside the range and converts entirely to the losing token once the price leaves the range, at which point the loss stops being impermanent and becomes the full divergence of holding one side."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/glossary/impermanent-loss.html#howto",
+      "name": "Price an LP position before you enter",
+      "description": "Four numbers that decide whether the fees are worth the divergence.",
+      "totalTime": "PT2M",
+      "inLanguage": "en",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Find the fee tier and volume",
+          "text": "Open the pool and note the fee percentage and the 24-hour volume. Your fee income is your share of the pool multiplied by that volume and the fee.",
+          "url": "https://autocatsol.com/glossary/impermanent-loss.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Write your exit price",
+          "text": "Decide the price at which you would withdraw. Divergence is only meaningful against a planned exit, not against an infinite horizon.",
+          "url": "https://autocatsol.com/glossary/impermanent-loss.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Compute the divergence",
+          "text": "Compare the entry ratio with the exit ratio and read the loss against holding from the table. A 2x move is about 5.7%, a 4x about 20%.",
+          "url": "https://autocatsol.com/glossary/impermanent-loss.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Check the range or the bin layout",
+          "text": "On a concentrated pool, confirm whether your exit price is inside the range. Out of range, the position is one token and the risk is no longer impermanent.",
+          "url": "https://autocatsol.com/glossary/impermanent-loss.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/impermanent-loss.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Impermanent Loss</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 42 · LP economics</p>
+      <h1>Impermanent loss</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Providing liquidity looks like earning fees for doing nothing. It is really selling a call on one side of the pair and a put on the other: the pool sells whichever token is going up and buys whichever is going down, automatically, at a price set by the curve. Impermanent loss is the gap between what that leaves you with and what you would have had by simply holding both tokens.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">Impermanent loss is the difference in value between a liquidity position and simply holding the same tokens unpooled, caused by the pool rebalancing as the price ratio moves.</p>
+    </section>
+
+    <div class="toc">
+      <a href="concentrated-liquidity.html">Concentrated Liquidity</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="liquidity-pool.html">Liquidity Pool</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, compare the fees with the divergence</h2>
+      <ul>
+        <li><b>It is not a loss until you withdraw</b> — the name means the gap widens and narrows with the price and only becomes real when you exit.</li>
+        <li><b>A 50% price move costs about 5.7%</b> against holding, a 4x move about 20%, and it gets worse the further the ratio travels.</li>
+        <li><b>Fees have to beat that number</b>, not just look like a percentage yield on the dashboard.</li>
+        <li><b>On memecoins the price move usually wins</b>, because a token can double and halve inside a day while the pool collects a fraction of a percent per trade.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What is actually happening inside the pool</h2>
+      <p>A constant-product pool holds two tokens and keeps the product of their balances roughly fixed. When someone buys token A, they add token B and take token A out; the pool's ratio shifts and so does the price. The provider's share of the pool is unchanged in percentage terms, but the composition behind that share has changed.</p>
+      <p>If token A rose in price, the pool sold A on the way up, so you end up holding less A and more B than you started with. If A fell, the pool bought A on the way down, so you end up holding more of the loser. Either way your bag is worth less than if you had done nothing, because the pool systematically trades against the direction that turns out to be right.</p>
+      <div class="note"><p>The word impermanent is honest but unhelpful: the loss is unrealised while the price is away from your entry, and it becomes permanent the moment you withdraw. Waiting for the price to return is a strategy with no guarantee.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The size of the gap for common moves</h2>
+      <p>For a constant-product pool the loss against holding depends only on how far the price ratio moved, not on which direction, and not on the size of the pool. These are the numbers worth memorising, because they let you judge a yield quote in seconds.</p>
+      <table>
+        <thead><tr><th>Price move of one token</th><th>Loss vs simply holding</th></tr></thead>
+        <tbody>
+          <tr><td>±10%</td><td>≈ 0.1%</td></tr>
+          <tr><td>±25%</td><td>≈ 0.6%</td></tr>
+          <tr><td>±50%</td><td>≈ 2.0%</td></tr>
+          <tr><td>2x or 0.5x</td><td>≈ 5.7%</td></tr>
+          <tr><td>4x or 0.25x</td><td>≈ 20.0%</td></tr>
+          <tr><td>10x or 0.1x</td><td>≈ 42.5%</td></tr>
+        </tbody>
+      </table>
+      <p>A pool paying 40% a year sounds generous until you notice that a single 4x move in one week costs 20%. That is why the honest comparison for a liquidity position is not the yield number but fees earned minus the divergence at the price where you expect to exit.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the loss shows up on Solana</h2>
+      <p>On a constant-product pool such as Raydium CPMM the calculation above is the whole story, plus fees. Concentrated liquidity changes the shape: a narrow range earns more per dollar but goes out of range quickly, and once out of range the position is entirely in the losing token — the loss is not impermanent at all, it is a full conversion.</p>
+      <p>Meteora DLMM bins behave the same way in practice: bins below the price hold one token, bins above hold the other, and a price that runs leaves your capital in the side that did not run. The dashboard may still show the position's dollar value, which is not the same as its value against holding.</p>
+      <ul>
+        <li><b>Fees accrue in both tokens</b> and are usually small per trade: a 0.25% fee on a pool means you need a lot of volume through your share to cover a 5.7% divergence.</li>
+        <li><b>Token incentives are paid in the protocol's token</b>, which can fall faster than the divergence it was meant to offset.</li>
+        <li><b>Withdrawal slippage is a separate cost</b>: pulling a large share of a thin pool moves the price against you on the way out.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to decide whether a position is worth it</h2>
+      <ol>
+        <li><b>Write down the exit price you expect.</b> Not a range, a number where you would actually withdraw.</li>
+        <li><b>Compute the divergence at that price.</b> Use the table above; interpolate rather than guess.</li>
+        <li><b>Estimate fees to that point from volume, not from the advertised APR.</b> Your share of fees is your share of the pool times the volume through it.</li>
+        <li><b>Subtract, and compare with simply holding.</b> If the number is negative, the position is a bet on the token staying in a narrow range, and that is a different trade from earning yield.</li>
+      </ol>
+      <p class="fine">Most dashboards quote APR from a trailing window. A pool that earned 300% last week because of one launch may earn 4% next week, and the divergence cost is fixed by the price path, not by the volume.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the calculation leaves out</h2>
+      <p>It cannot tell you the price path, only the endpoints. A token that goes up 3x and back to flat cost you divergence twice if you were rebalanced along the way, because the pool bought high on the way down as well. Two positions with the same entry and exit can have very different realised losses depending on the road between them.</p>
+      <p>It also cannot price the risk that the pool itself is compromised: a burned LP is not the same as a locked one, and an upgradeable pool program can change the rules under your position. Those are contract reads, not arithmetic.</p>
+      <div class="warn"><p>Never treat a high APR as compensation for a token you would not hold. If the yield is paid in the token you are already exposed to, you are being paid in the thing you are betting on, which is not diversification.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Price an LP position before you enter</h2>
+      <p>Four numbers that decide whether the fees are worth the divergence.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Find the fee tier and volume.</b> Open the pool and note the fee percentage and the 24-hour volume. Your fee income is your share of the pool multiplied by that volume and the fee.</li>
+        <li id="step-2"><b>Write your exit price.</b> Decide the price at which you would withdraw. Divergence is only meaningful against a planned exit, not against an infinite horizon.</li>
+        <li id="step-3"><b>Compute the divergence.</b> Compare the entry ratio with the exit ratio and read the loss against holding from the table. A 2x move is about 5.7%, a 4x about 20%.</li>
+        <li id="step-4"><b>Check the range or the bin layout.</b> On a concentrated pool, confirm whether your exit price is inside the range. Out of range, the position is one token and the risk is no longer impermanent.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Pool fees, volume and depth beside the position</span></div>
+        <div class="tool"><b><a href="/glossary/concentrated-liquidity.html">Concentrated liquidity</a></b><span>Why a narrow range loses differently</span></div>
+        <div class="tool"><b><a href="/glossary/raydium-cpmm.html">Raydium CPMM</a></b><span>The constant-product pool where the table applies exactly</span></div>
+        <div class="tool"><b><a href="/glossary/liquidity-depth.html">Liquidity depth</a></b><span>The exit cost on top of the divergence</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Impermanent Loss: questions people ask</h2>
+      <div class="qa"><b>Is impermanent loss always a loss?</b><p>Against holding the two tokens, yes: for any price move away from your entry ratio the position is worth less than the unpooled bag. Against your entry in dollar terms it can still be a profit if both tokens rose, which is why the comparison has to be stated carefully. Fees can cover the gap, and sometimes exceed it, but they do not change the direction of the divergence.</p></div>
+      <div class="qa"><b>How do I calculate impermanent loss?</b><p>Compare the price ratio now with the ratio when you entered, take the square root of that change, and the loss against holding is 2·√k/(1+k) − 1 where k is the ratio change. In practice the table matters more than the formula: 2x costs about 5.7%, 4x about 20%, 10x about 42%.</p></div>
+      <div class="qa"><b>Do stablecoin pools have impermanent loss?</b><p>Much less, because the ratio barely moves — a depeg is the exception, and it is exactly when a stable pool's providers find out they were holding the weaker asset. Fees in a stable pool are small, so a single depeg can wipe out a year of them.</p></div>
+      <div class="qa"><b>Does a concentrated position have impermanent loss?</b><p>It has more of it per dollar, faster. Concentrating liquidity earns a larger share of fees inside the range and converts entirely to the losing token once the price leaves the range, at which point the loss stops being impermanent and becomes the full divergence of holding one side.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 60 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="concentrated-liquidity.html"><b>Concentrated Liquidity</b><span>If you only check one thing, check where the price is against your range</span></a></li>
+          <li><a href="raydium-cpmm.html"><b>Raydium CPMM</b><span>If you only check one thing, check the pool your trade will land in</span></a></li>
+          <li><a href="liquidity-pool.html"><b>Liquidity Pool</b><span>If you only check one thing, read the pool account, not the chart</span></a></li>
+          <li><a href="/glossary/"><b>All 60 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 151 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 60 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      <a href="total-value-locked.html">TVL</a>
+      <a href="impermanent-loss.html" aria-current="page">Impermanent loss</a>
+      <a href="concentrated-liquidity.html">Concentrated liquidity</a>
+      <a href="liquidity-pool.html">Liquidity pool</a>
+      <a href="cross-chain-bridge.html">Cross-chain bridge</a>
+      <a href="airdrop-farming.html">Airdrop farming</a>
+      <a href="rug-check-score.html">Rug check score</a>
+      <a href="token-approval.html">Token approval</a>
+      <a href="authority-renounced.html">Renounced authority</a>
+      <a href="raydium-migration.html">Raydium migration</a>
+      <a href="dollar-cost-averaging.html">Dollar-cost averaging</a>
+      <a href="dex-aggregator.html">DEX aggregator</a>
+      <a href="address-lookup-table.html">Address lookup table</a>
+      <a href="token-decimals.html">Token decimals</a>
+      <a href="token-burn.html">Token burn</a>
+      <a href="holder-concentration.html">Holder concentration</a>
+      <a href="stop-loss.html">Stop loss</a>
+      <a href="order-book-dex.html">Order-book DEX</a>
+      <a href="vanity-address.html">Vanity address</a>
+      <a href="program-derived-address.html">Program-derived address</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-Chain Bridge: How Assets Reach Solana and What Can Go Wrong</title>
+<meta name="description" content="A bridge moves value between chains by locking, burning or attesting. How bridged SOL and wrapped tokens work, where the trust sits, and how to check a bridged mint.">
+<meta name="keywords" content="cross chain bridge, solana bridge, wormhole solana, wrapped token, bridged sol, bridge risk, how do bridges work crypto">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary60a">
+<link rel="canonical" href="https://autocatsol.com/glossary/cross-chain-bridge.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Cross-Chain Bridge: How Assets Reach Solana and What Can Go Wrong">
+<meta property="og:description" content="A bridge moves value between chains by locking, burning or attesting. How bridged SOL and wrapped tokens work, where the trust sits, and how to check a bridged mint.">
+<meta property="og:url" content="https://autocatsol.com/glossary/cross-chain-bridge.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Cross-Chain Bridge: How Assets Reach Solana and What Can Go Wrong">
+<meta name="twitter:description" content="A bridge moves value between chains by locking, burning or attesting. How bridged SOL and wrapped tokens work, where the trust sits, and how to check a bridged mint.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/cross-chain-bridge.html#term",
+      "name": "Cross-Chain Bridge",
+      "description": "A cross-chain bridge is a protocol that moves value between blockchains by locking or burning an asset on the source chain and minting or releasing a representation of it on the destination chain, with validators or contracts attesting that the movement happened.",
+      "url": "https://autocatsol.com/glossary/cross-chain-bridge.html",
+      "termCode": "cross-chain-bridge",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/cross-chain-bridge.html#webpage",
+      "url": "https://autocatsol.com/glossary/cross-chain-bridge.html",
+      "name": "Cross-Chain Bridge: How Assets Reach Solana and What Can Go Wrong",
+      "description": "A bridge moves value between chains by locking, burning or attesting. How bridged SOL and wrapped tokens work, where the trust sits, and how to check a bridged mint.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/cross-chain-bridge.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/cross-chain-bridge.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/cross-chain-bridge.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/cross-chain-bridge.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Cross-Chain Bridge",
+          "item": "https://autocatsol.com/glossary/cross-chain-bridge.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/cross-chain-bridge.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is bridged SOL the same as SOL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Native SOL is the chain's own asset and needs no one's promise to be worth something. Bridged or wrapped SOL is a token on Solana that a bridge contract promises to redeem for SOL on another chain. It trades at parity most of the time, and the difference appears exactly when the promise is in doubt."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if a bridge is hacked?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The wrapped token usually depegs quickly, and the redemption path is paused or priced at a fraction. Holders of the wrapped asset take the loss in the market rather than through any insurance, because on-chain bridges rarely carry recoverable reserves. This is why bridging is a transaction, not a place to store value."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I know a wrapped token is the real one?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use the mint address, never the name or logo. The genuine wrapped mint is published in the bridge's documentation and appears in the destination explorer's verified list; a copy will have a different address and usually a mint authority held by a plain wallet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need a bridge to buy Solana memecoins?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. If you already hold SOL on Solana you can trade without touching a bridge. Bridging only comes into it when your starting asset is on another chain, and in that case the cheapest route is usually a centralised exchange withdrawal to Solana rather than a bridge transaction."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/glossary/cross-chain-bridge.html#howto",
+      "name": "Check a bridged token before you buy it",
+      "description": "Four reads that separate a real wrapped asset from a copy and a claim from the asset.",
+      "totalTime": "PT2M",
+      "inLanguage": "en",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Take the mint from the source",
+          "text": "Copy the wrapped mint address from the bridge's documentation or the destination explorer's verified token list. Do not search by name or symbol.",
+          "url": "https://autocatsol.com/glossary/cross-chain-bridge.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Read the authorities",
+          "text": "Open the mint and note the mint authority and freeze authority. Confirm the mint authority is the bridge program, not a personal wallet.",
+          "url": "https://autocatsol.com/glossary/cross-chain-bridge.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Compare supplies",
+          "text": "Check the wrapped supply on Solana against the locked or burned amount reported on the source chain. Persisting mismatch means the peg is not fully backed.",
+          "url": "https://autocatsol.com/glossary/cross-chain-bridge.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Check the peg on a deep venue",
+          "text": "Compare the wrapped price with the native price on the deepest available pair. A persistent discount means the market is charging for redemption risk.",
+          "url": "https://autocatsol.com/glossary/cross-chain-bridge.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/cross-chain-bridge.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Cross-Chain Bridge</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 45 · Bridged assets</p>
+      <h1>Cross-chain bridge</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A bridge is the seam between two ledgers that cannot see each other. Something has to hold the asset on one chain and issue a claim on the other, and that something is a set of contracts and validators you did not choose. Every bridged token on Solana carries that trust with it.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">A cross-chain bridge is a protocol that moves value between blockchains by locking or burning an asset on the source chain and minting or releasing a representation of it on the destination chain, with validators or contracts attesting that the movement happened.</p>
+    </section>
+
+    <div class="toc">
+      <a href="liquidity-pool.html">Liquidity Pool</a>
+      <a href="authority-renounced.html">Renounced Authority</a>
+      <a href="address-poisoning.html">Address Poisoning</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, check who controls the bridged mint</h2>
+      <ul>
+        <li><b>Bridged tokens are claims, not the asset.</b> Wormhole-wrapped SOL is a token on Solana that a bridge promises to redeem.</li>
+        <li><b>The trust sits with the attestation</b>: a validator set or contract that decides when to mint on the destination.</li>
+        <li><b>The mint authority is the tell.</b> Whoever can mint the wrapped token can dilute it, and that is usually the bridge program, not a person.</li>
+        <li><b>Native is not the same word as safe</b>. Native SOL has no bridge risk; a bridged asset inherits the bridge's.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a bridge actually does</h2>
+      <p>Chains do not share state. A bridge solves that by separating the asset from its representation: on the source chain the asset is locked in a contract or burned, and on the destination chain a token is minted or released by a program that trusts an attestation saying the first step happened.</p>
+      <p>Two models dominate. In lock-and-mint, the original asset sits in a custody account and a wrapped token circulates on the other side. In burn-and-mint, the asset is destroyed on the source and recreated natively on the destination, which only works when the bridge also controls issuance there.</p>
+      <div class="note"><p>Either way, the wrapped token's value depends on someone honouring the claim. When a bridge is compromised, the wrapped tokens usually keep trading for a while before the market reprices them, which is the window where most of the loss lands on people who did not know they were holding a claim.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the risk actually sits</h2>
+      <table>
+        <thead><tr><th>Layer</th><th>What it is</th><th>How it fails</th></tr></thead>
+        <tbody>
+          <tr><td>Custody</td><td>Assets locked on the source chain</td><td>Keys or a contract exploit drain the backing</td></tr>
+          <tr><td>Attestation</td><td>Validators or a light client confirming the transfer</td><td>A quorum is compromised and mints without backing</td></tr>
+          <tr><td>Issuance</td><td>The wrapped mint on the destination</td><td>Mint authority abused, or a fake mint copies the name</td></tr>
+          <tr><td>Redemption</td><td>The path back to the native asset</td><td>Paused, throttled or priced at a discount</td></tr>
+        </tbody>
+      </table>
+      <p>Most bridge losses are attestation failures rather than token bugs: enough signers approve a transfer that never happened, and the destination mints against nothing. For a holder of the wrapped token, the failure looks like a sudden depeg, and for a trader it looks like a token whose price has stopped tracking the asset it claims to represent.</p>
+      <p>Fake wrapped tokens are the smaller but more common problem. Anyone can mint a token called wSOL with the same logo; the real one has a known mint address, a known mint authority and a known program.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to check a bridged asset</h2>
+      <ol>
+        <li><b>Start from the mint address, never the name.</b> Copy the address from the bridge's own documentation or the destination explorer's verified list.</li>
+        <li><b>Read the mint and freeze authorities.</b> A live mint authority under a bridge program is normal; under a plain wallet it is not.</li>
+        <li><b>Check the supply against the source chain.</b> The wrapped supply should equal the locked or burned amount, minus fees. A mismatch is the whole story.</li>
+        <li><b>Watch the peg, not the chart.</b> Compare the wrapped price with the native price on a deep venue. A persistent discount is the market pricing redemption risk.</li>
+      </ol>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Bridging into a memecoin trade</h2>
+      <p>Most Solana memecoin traders meet bridges in two places: moving SOL from another chain to trade, and buying a token whose liquidity is paired with a bridged asset. The first is a fee and time cost; the second is a risk you are paid nothing extra for.</p>
+      <p>A pool paired against a bridged stablecoin is only as stable as that bridge. During a bridge incident, the pool's quote side depegs and every price quoted in it is wrong, in the direction that makes the token look cheaper than it is.</p>
+      <div class="warn"><p>Never bridge to claim an airdrop from an unsolicited message. A bridge URL in a DM is the most common way wallets are drained, and the transaction that drains is signed, not injected.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a bridge check cannot prove</h2>
+      <p>It cannot prove that the validators are honest or that the custody contract is not upgradeable. Those are governance reads on the bridge itself, and on most bridges they are a multisig you cannot see into.</p>
+      <p>It also cannot price the risk. A bridged asset can trade at parity for months and lose most of its value in an afternoon, which is why holding one as collateral is a different decision from holding it for an hour to make a trade.</p>
+      <p class="fine">If you do not need the bridge, do not hold its receipt. Swap back to the native asset when the reason for bridging is over; the premium you pay for native is usually the cost of not having a claim.</p>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Check a bridged token before you buy it</h2>
+      <p>Four reads that separate a real wrapped asset from a copy and a claim from the asset.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Take the mint from the source.</b> Copy the wrapped mint address from the bridge's documentation or the destination explorer's verified token list. Do not search by name or symbol.</li>
+        <li id="step-2"><b>Read the authorities.</b> Open the mint and note the mint authority and freeze authority. Confirm the mint authority is the bridge program, not a personal wallet.</li>
+        <li id="step-3"><b>Compare supplies.</b> Check the wrapped supply on Solana against the locked or burned amount reported on the source chain. Persisting mismatch means the peg is not fully backed.</li>
+        <li id="step-4"><b>Check the peg on a deep venue.</b> Compare the wrapped price with the native price on the deepest available pair. A persistent discount means the market is charging for redemption risk.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Mint authorities and pool depth for the wrapped asset</span></div>
+        <div class="tool"><b><a href="/glossary/liquidity-pool.html">Liquidity pool</a></b><span>What a bridged quote side does to pool prices</span></div>
+        <div class="tool"><b><a href="/glossary/authority-renounced.html">Authority renounced</a></b><span>Reading what a mint can still do</span></div>
+        <div class="tool"><b><a href="/glossary/address-poisoning.html">Address poisoning</a></b><span>The fake-address trick that follows a real bridge</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Cross-Chain Bridge: questions people ask</h2>
+      <div class="qa"><b>Is bridged SOL the same as SOL?</b><p>No. Native SOL is the chain's own asset and needs no one's promise to be worth something. Bridged or wrapped SOL is a token on Solana that a bridge contract promises to redeem for SOL on another chain. It trades at parity most of the time, and the difference appears exactly when the promise is in doubt.</p></div>
+      <div class="qa"><b>What happens if a bridge is hacked?</b><p>The wrapped token usually depegs quickly, and the redemption path is paused or priced at a fraction. Holders of the wrapped asset take the loss in the market rather than through any insurance, because on-chain bridges rarely carry recoverable reserves. This is why bridging is a transaction, not a place to store value.</p></div>
+      <div class="qa"><b>How do I know a wrapped token is the real one?</b><p>Use the mint address, never the name or logo. The genuine wrapped mint is published in the bridge's documentation and appears in the destination explorer's verified list; a copy will have a different address and usually a mint authority held by a plain wallet.</p></div>
+      <div class="qa"><b>Do I need a bridge to buy Solana memecoins?</b><p>No. If you already hold SOL on Solana you can trade without touching a bridge. Bridging only comes into it when your starting asset is on another chain, and in that case the cheapest route is usually a centralised exchange withdrawal to Solana rather than a bridge transaction.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 60 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="liquidity-pool.html"><b>Liquidity Pool</b><span>If you only check one thing, read the pool account, not the chart</span></a></li>
+          <li><a href="authority-renounced.html"><b>Renounced Authority</b><span>If you only check one thing, check what was renounced</span></a></li>
+          <li><a href="address-poisoning.html"><b>Address Poisoning</b><span>If you only check one thing, check the full address, not its first four characters</span></a></li>
+          <li><a href="/glossary/"><b>All 60 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 151 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 60 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      <a href="total-value-locked.html">TVL</a>
+      <a href="impermanent-loss.html">Impermanent loss</a>
+      <a href="concentrated-liquidity.html">Concentrated liquidity</a>
+      <a href="liquidity-pool.html">Liquidity pool</a>
+      <a href="cross-chain-bridge.html" aria-current="page">Cross-chain bridge</a>
+      <a href="airdrop-farming.html">Airdrop farming</a>
+      <a href="rug-check-score.html">Rug check score</a>
+      <a href="token-approval.html">Token approval</a>
+      <a href="authority-renounced.html">Renounced authority</a>
+      <a href="raydium-migration.html">Raydium migration</a>
+      <a href="dollar-cost-averaging.html">Dollar-cost averaging</a>
+      <a href="dex-aggregator.html">DEX aggregator</a>
+      <a href="address-lookup-table.html">Address lookup table</a>
+      <a href="token-decimals.html">Token decimals</a>
+      <a href="token-burn.html">Token burn</a>
+      <a href="holder-concentration.html">Holder concentration</a>
+      <a href="stop-loss.html">Stop loss</a>
+      <a href="order-book-dex.html">Order-book DEX</a>
+      <a href="vanity-address.html">Vanity address</a>
+      <a href="program-derived-address.html">Program-derived address</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

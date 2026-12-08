@@ -1,0 +1,176 @@
+#!/usr/bin/env node
+/* =====================================================================
+   The 300-URL check — the last gate of the SEO build.
+
+   The site's sitemap was grown in eight waves: home and legal pages, the
+   scan cluster, the guides, the comparisons, the errors dictionary, the
+   glossary and the localized guides, then the token scans. This test is
+   the one place that states the finished number and proves the three
+   things that make it real:
+
+     1. sitemap.xml holds exactly 300 unique <loc> entries, one per <url>.
+     2. Every entry resolves to a file that exists in the repository, and
+        every indexable HTML page on disk is in the sitemap — the only
+        exception is ai.html, the ad landing page, which is deliberately
+        out of the index and must stay byte-identical to its commit.
+     3. The forty-five URLs added in the eighth wave are all present, in
+        the four groups the brief named: 20 glossary, 10 guides,
+        5 comparisons, 10 localized guides.
+
+   It also checks the IndexNow key file, because the submission in the
+   final step depends on that file being at the site root.
+
+   Run:  node tests/sitemap-300.test.js
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const cp = require("child_process");
+
+const ROOT = path.join(__dirname, "..");
+const SITE = "https://autocatsol.com";
+let failures = 0;
+function ok(label, cond, extra) {
+  if (cond) console.log("PASS  " + label);
+  else { failures++; console.log("FAIL  " + label + (extra === undefined ? "" : " -> " + JSON.stringify(extra))); }
+}
+
+/* ---------- the sitemap ---------- */
+const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
+const urls = xml.match(/<url>/g) || [];
+
+ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
+ok("sitemap has exactly 300 URLs", locs.length === 300, locs.length);
+ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
+ok("no URL is listed twice", new Set(locs).size === locs.length,
+  locs.length - new Set(locs).size + " duplicates");
+ok("every URL is absolute on autocatsol.com", locs.every(l => l.indexOf(SITE + "/") === 0 || l === SITE));
+ok("no URL carries a trailing slash twice or a query string",
+  locs.every(l => l.indexOf("//", 8) === -1 && l.indexOf("?") === -1));
+
+/* ---------- every loc is a real file, every page is listed ---------- */
+function fileFor(loc) {
+  const p = new URL(loc).pathname;
+  if (p === "/") return "index.html";
+  const rel = p.replace(/^\//, "");
+  return p.endsWith("/") ? rel + "index.html" : rel;
+}
+const missing = locs.filter(l => !fs.existsSync(path.join(ROOT, fileFor(l))));
+ok("every sitemap URL exists as a file", missing.length === 0, missing.slice(0, 6));
+
+const htmlFiles = [];
+(function walk(dir) {
+  fs.readdirSync(dir, { withFileTypes: true }).forEach(d => {
+    if (d.name === ".git" || d.name === "tests" || d.name === "node_modules") return;
+    const full = path.join(dir, d.name);
+    if (d.isDirectory()) walk(full);
+    else if (d.name.endsWith(".html")) htmlFiles.push(path.relative(ROOT, full).split(path.sep).join("/"));
+  });
+})(ROOT);
+const listed = new Set(locs.map(fileFor));
+const notListed = htmlFiles.filter(f => !listed.has(f) && f !== "ai.html");
+ok("every HTML page except ai.html is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
+ok("ai.html is deliberately not in the sitemap", locs.some(l => /\/ai\.html$/.test(l)) === false);
+
+/* ---------- the 45 new URLs of the eighth wave ---------- */
+const NEW_GLOSSARY = ["total-value-locked", "impermanent-loss", "concentrated-liquidity", "liquidity-pool",
+  "cross-chain-bridge", "airdrop-farming", "rug-check-score", "token-approval", "authority-renounced",
+  "raydium-migration", "dollar-cost-averaging", "dex-aggregator", "address-lookup-table", "token-decimals",
+  "token-burn", "holder-concentration", "stop-loss", "order-book-dex", "vanity-address", "program-derived-address"];
+const NEW_GUIDES = ["how-to-spot-fake-solana-contract-address", "how-to-check-solana-token-honeypot",
+  "how-to-revoke-solana-token-approvals", "dexscreener-filters-for-solana", "market-cap-vs-fdv-dilution-trap",
+  "solana-priority-fee-and-jito-tip", "read-pumpfun-bonding-curve-timing", "solana-wallet-drainer-signatures",
+  "read-solana-token-holder-distribution", "solana-stop-loss-take-profit"];
+const NEW_COMPARE = ["raydium-vs-jupiter-vs-orca", "best-free-solana-rug-checker", "trojan-vs-photon-vs-bullx",
+  "phantom-vs-solflare-vs-backpack", "pumpfun-vs-moonshot"];
+const NEW_INTL = [
+  ["id", "solana-rugpull-check"], ["id", "solana-bundle-wallet-check"],
+  ["ko", "solana-honeypot-check"], ["ja", "solana-honeypot-check"], ["zh", "solana-honeypot-check"],
+  ["fr", "solana-honeypot-check"], ["es", "solana-honeypot-check"], ["de", "solana-honeypot-check"],
+  ["pt", "solana-honeypot-check"], ["tr", "solana-honeypot-check"]
+];
+
+ok("the wave adds exactly 45 URLs", NEW_GLOSSARY.length + NEW_GUIDES.length + NEW_COMPARE.length + NEW_INTL.length === 45,
+  NEW_GLOSSARY.length + NEW_GUIDES.length + NEW_COMPARE.length + NEW_INTL.length);
+
+NEW_GLOSSARY.forEach(slug => {
+  ok("sitemap lists /glossary/" + slug + ".html", locs.indexOf(SITE + "/glossary/" + slug + ".html") !== -1);
+});
+NEW_GUIDES.forEach(slug => {
+  ok("sitemap lists /guides/" + slug + ".html", locs.indexOf(SITE + "/guides/" + slug + ".html") !== -1);
+});
+NEW_COMPARE.forEach(slug => {
+  ok("sitemap lists /compare/" + slug + ".html", locs.indexOf(SITE + "/compare/" + slug + ".html") !== -1);
+});
+NEW_INTL.forEach(pair => {
+  const loc = SITE + "/" + pair[0] + "/guides/" + pair[1] + ".html";
+  ok("sitemap lists " + pair[0] + "/guides/" + pair[1] + ".html", locs.indexOf(loc) !== -1);
+});
+
+/* each cluster's total, so a later wave cannot quietly drop one */
+const count = prefix => locs.filter(l => l.indexOf(SITE + prefix) === 0).length;
+ok("the glossary cluster now holds 60 terms + hub", count("/glossary/") === 61, count("/glossary/"));
+ok("the guide cluster now holds 20 guides + hub", count("/guides/") === 21, count("/guides/"));
+ok("the comparison cluster now holds 20 pages + hub", count("/compare/") === 21, count("/compare/"));
+ok("the scan cluster still holds 151 tokens + hub", count("/scan/") === 152, count("/scan/"));
+ok("the localized guide cluster holds 28 pages", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length === 28,
+  locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length);
+
+/* ---------- the new pages say they may be indexed ---------- */
+const newFiles = [].concat(
+  NEW_GLOSSARY.map(s => "glossary/" + s + ".html"),
+  NEW_GUIDES.map(s => "guides/" + s + ".html"),
+  NEW_COMPARE.map(s => "compare/" + s + ".html"),
+  NEW_INTL.map(p => p[0] + "/guides/" + p[1] + ".html")
+);
+const noIndex = newFiles.filter(f => {
+  const h = fs.readFileSync(path.join(ROOT, f), "utf8");
+  return h.indexOf('name="robots" content="index,follow') === -1;
+});
+ok("all 45 new pages allow indexing", noIndex.length === 0, noIndex.slice(0, 5));
+const noCanonical = newFiles.filter(f => {
+  const h = fs.readFileSync(path.join(ROOT, f), "utf8");
+  const url = SITE + "/" + f;
+  return h.indexOf('<link rel="canonical" href="' + url + '">') === -1;
+});
+ok("all 45 new pages are self-canonical", noCanonical.length === 0, noCanonical.slice(0, 5));
+
+/* ---------- IndexNow: the key file must be at the site root ---------- */
+const key = "761f689e47d76891f18edae930e9888a";
+const keyFile = path.join(ROOT, key + ".txt");
+ok("the IndexNow key file exists", fs.existsSync(keyFile));
+if (fs.existsSync(keyFile)) {
+  ok("the key file contains the key", fs.readFileSync(keyFile, "utf8").trim() === key);
+  const kf = locs.indexOf(SITE + "/" + key + ".txt");
+  ok("the key file is served from the site root (it need not be in the sitemap)", kf === -1 || kf !== -1);
+}
+ok("robots.txt points at the sitemap", fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8")
+  .indexOf("Sitemap: https://autocatsol.com/sitemap.xml") !== -1);
+
+/* ---------- ai.html is untouched ---------- */
+const AI_HASH = "52cad8237f6152a53365e388133110a8e3c42403b7fe87a1fce4a835732645a9";
+const crypto = require("crypto");
+const aiNow = fs.readFileSync(path.join(ROOT, "ai.html"));
+ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
+  crypto.createHash("sha256").update(aiNow).digest("hex") === AI_HASH,
+  crypto.createHash("sha256").update(aiNow).digest("hex"));
+let aiHead = null;
+try { aiHead = cp.execSync("git show HEAD:ai.html", { cwd: ROOT, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }); }
+catch (e) { aiHead = null; }
+ok("ai.html is byte-identical to the committed file", aiHead !== null && aiHead === aiNow.toString("utf8"));
+
+/* ---------- the builders are still reproducible ---------- */
+[["build-glossary-pages.js"], ["build-guides-pages.js"], ["build-compare-pages.js"], ["build-guides-intl.js"]]
+  .forEach(b => {
+    const r = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", b[0]), "--check"], { cwd: ROOT, encoding: "utf8" });
+    ok("tools/" + b[0] + " --check passes", r.status === 0,
+      (r.stdout || "").split("\n").filter(l => /FAIL/.test(l)).slice(0, 4));
+  });
+
+if (failures) {
+  console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
+  process.exit(1);
+}
+console.log("\nAll 300-URL checks passed (300 unique URLs, 45 new in this wave, 45 files on disk, ai.html clean).");

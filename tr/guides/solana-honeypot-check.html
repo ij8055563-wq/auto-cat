@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana honeypot kontrolü: alınır ama satılamaz | AutoCat</title>
+<meta name="description" content="Honeypot alımı kabul eder, satışı engeller. Solana'da satışı kilitleyen dört mekanizma, ücretsiz kontroller ve bir satışın kanıtladığı tek test.">
+<meta name="keywords" content="solana honeypot kontrol, satılamayan token, honeypot tespit, freeze authority, transfer hook, solana satış başarısız">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-guides-intl4">
+<link rel="canonical" href="https://autocatsol.com/tr/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="x-default" href="https://autocatsol.com/guides/">
+  <link rel="alternate" hreflang="ko-KR" href="https://autocatsol.com/ko/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="ja-JP" href="https://autocatsol.com/ja/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://autocatsol.com/zh/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="fr" href="https://autocatsol.com/fr/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="es" href="https://autocatsol.com/es/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="de" href="https://autocatsol.com/de/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="pt" href="https://autocatsol.com/pt/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="tr" href="https://autocatsol.com/tr/guides/solana-honeypot-check.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Solana honeypot kontrolü: alınır ama satılamaz">
+<meta property="og:description" content="Honeypot alımı kabul eder, satışı engeller. Solana'da satışı kilitleyen dört mekanizma, ücretsiz kontroller ve bir satışın kanıtladığı tek test.">
+<meta property="og:url" content="https://autocatsol.com/tr/guides/solana-honeypot-check.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Solana honeypot kontrolü: alınır ama satılamaz">
+<meta name="twitter:description" content="Honeypot alımı kabul eder, satışı engeller. Solana'da satışı kilitleyen dört mekanizma, ücretsiz kontroller ve bir satışın kanıtladığı tek test.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../favicon-192.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../legal.css">
+<link rel="stylesheet" href="../../scan/scan.css">
+<link rel="stylesheet" href="../../compare/compare.css">
+<link rel="stylesheet" href="../../guides/guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/tr/guides/solana-honeypot-check.html#webpage",
+      "url": "https://autocatsol.com/tr/guides/solana-honeypot-check.html",
+      "name": "Solana honeypot kontrolü: alınır ama satılamaz",
+      "description": "Honeypot alımı kabul eder, satışı engeller. Solana'da satışı kilitleyen dört mekanizma, ücretsiz kontroller ve bir satışın kanıtladığı tek test.",
+      "inLanguage": "tr",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Bir Solana tokenının honeypot olup olmadığı nasıl anlaşılır"
+      },
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/tr/guides/solana-honeypot-check.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      },
+      "significantLink": [
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/ko/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/ja/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/zh/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/fr/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/es/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/de/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/pt/guides/solana-honeypot-check.html"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/tr/guides/solana-honeypot-check.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Rehberler",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Bir Solana tokenının honeypot olup olmadığı nasıl anlaşılır",
+          "item": "https://autocatsol.com/tr/guides/solana-honeypot-check.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/tr/guides/solana-honeypot-check.html#howto",
+      "name": "Bir Solana tokenını beş dakikada kontrol edin",
+      "description": "İzinler, havuz, simülasyon ve al-sat turu; son adıma kadar ücretsiz.",
+      "totalTime": "PT5M",
+      "inLanguage": "tr",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "Mint adresi"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Mint izinlerini okuyun",
+          "text": "Mint'i bir gezginde açın ve mint ile freeze yetkilerinin boş olduğunu doğrulayın. Biri açıksa satış her an engellenebilir.",
+          "url": "https://autocatsol.com/tr/guides/solana-honeypot-check.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Uzantıları görün",
+          "text": "Token-2022 ise listeyi okuyun: hook, ücret ve kalıcı delege. Her biri çıkışı engeller veya vergilendirir.",
+          "url": "https://autocatsol.com/tr/guides/solana-honeypot-check.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Satışı simüle edin",
+          "text": "Boyutunuzu en derin havuza karşı simülatörde çalıştırın. Gerçekleşme çöküyorsa çıkış yoktur.",
+          "url": "https://autocatsol.com/tr/guides/solana-honeypot-check.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Küçük al-sat turu yapın",
+          "text": "Az alın ve hemen satın. Başarısızsa hangi programın reddettiğini okuyun.",
+          "url": "https://autocatsol.com/tr/guides/solana-honeypot-check.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Derinlikle karşılaştırın",
+          "text": "Pozisyonunuzun satış tarafının ne kadarını oluşturduğuna bakın. Birkaç yüzdenin üzerinde satışınız fiyatı oynatır.",
+          "url": "https://autocatsol.com/tr/guides/solana-honeypot-check.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/tr/guides/solana-honeypot-check.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Satın almadan honeypot anlaşılır mı?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Kısmen. Satışı engelleyen izinler açıktır ve simülatör çıkışınızı fiyatlayabilir. Satış olmadan anlaşılamayan şey, yalnızca sizin cüzdanınız için veya bir süre sonra tetiklenen engeldir."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Satışım hep honeypot yüzünden mi başarısız olur?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır. Yaygın nedenler dondurulmuş hesap, transferi reddeden hook veya ücret ve bekleme sırasında havuzun hareket ettiği slippage'dir. Başarısız işlem hangisi olduğunu söyler."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Tüm Token-2022 tokenları satışı engeller mi?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır. Token-2022 bir standarttır ve çoğu mint onu meşru amaçlarla kullanır. Soru hangi uzantıların olduğu ve izinlerini kimin tuttuğudur."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Dondurma yetkisi kaldırılmış ama havuz sığsa?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Satabilirsiniz, derinliğin belirlediği fiyattan. Kotanın küçük bir kısmını geri veren satış, ekonomik olarak engelle aynıdır: token aktarılır, değer aktarılmaz."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/tr/guides/solana-honeypot-check.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "inLanguage": "tr",
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "24 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token tarama</a>
+      <a href="/compare/">Karşılaştırma</a>
+      <a href="/guides/" aria-current="page">Rehberler</a>
+      <a href="/glossary/">Sözlük</a>
+      <a href="/privacy.html">Gizlilik</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Rehberler</a><span class="sep">/</span><span>Bir Solana tokenının honeypot olup olmadığı nasıl anlaşılır</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Rehber 03 · Çıkış riski</p>
+      <h1>Bir Solana tokenının honeypot olup olmadığı nasıl anlaşılır</h1>
+      <p class="lg-meta">Yayın 2026-12-08 · AutoCat araştırma masası · yalnızca ücretsiz açık veri · cüzdansız, kayıtsız</p>
+      <p class="lg-lede">Honeypot alımınızı kabul eder, satışınızı reddeder. Solana'da saklı kontrat kodu yoktur: engel her zaman birkaç genel izinden biridir. İş, hangi alanı okuyacağını bilmek ve hiçbir alanın yerini tutamayacağı o tek testi yapmaktır.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">4 mekanizma</span>
+        <span class="cmp-badge free">176 araç · ücretsiz</span>
+        <span class="cmp-badge free">Açık veri</span>
+        <span class="cmp-badge free">Cüzdan yok</span>
+      </div>
+    </div>
+
+    <div class="toc" aria-label="Başka bir dilde oku">
+        <a href="https://autocatsol.com/ko/guides/solana-honeypot-check.html" hreflang="ko-KR" lang="ko">한국어</a>
+        <a href="https://autocatsol.com/ja/guides/solana-honeypot-check.html" hreflang="ja-JP" lang="ja">日本語</a>
+        <a href="https://autocatsol.com/zh/guides/solana-honeypot-check.html" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+        <a href="https://autocatsol.com/fr/guides/solana-honeypot-check.html" hreflang="fr" lang="fr">Français</a>
+        <a href="https://autocatsol.com/es/guides/solana-honeypot-check.html" hreflang="es" lang="es">Español</a>
+        <a href="https://autocatsol.com/de/guides/solana-honeypot-check.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="https://autocatsol.com/pt/guides/solana-honeypot-check.html" hreflang="pt" lang="pt">Português</a>
+        <a href="https://autocatsol.com/tr/guides/solana-honeypot-check.html" aria-current="page">Türkçe</a>
+        <a href="/guides/" hreflang="en" lang="en">English</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="Kısa yanıt">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>Kısa yanıt</p>
+      <h2>Tek bir şey kontrol edecekseniz satışın mümkün olup olmadığına bakın</h2>
+      <ul>
+        <li><b>Freeze authority klasik engeldir</b>: token hesabınızın göndermesini durdurur.</li>
+        <li><b>Token-2022 üç tane daha ekler</b>: transfer hook, maksimuma yakın transfer ücreti, kalıcı delege.</li>
+        <li><b>Alımın çalışması hiçbir şey kanıtlamaz</b>. Tuzak işlemin diğer tarafındadır.</li>
+        <li><b>Tek kanıt satıştır</b>: simüle edin, hâlâ girmek istiyorsanız küçük bir al-sat turu yapın.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Honeypot Solana'da nasıl kurulur</h2>
+      <p>Honeypot, gelen transferlerin geçtiği ve giden transferlerin başarısız olduğu ya da satışı anlamsız kılacak kadar pahalı olduğu tokendır. Grafik canlı görünür: alımlar gelir, fiyat biraz yükselir, tutucu listesi büyür.</p>
+      <p>Diğer zincirlerde bu genelde kontrat içinde gizli bir daldır. Solana'nın standart token programında böyle bir dal yoktur; bu yüzden honeypot var olan izinlerle kurulur.</p>
+      <div class="note"><p>Bu iyi haber: izinler satın almadan önce okunabilir ve bir denetime güvenmek gerekmez. Aynı zamanda kontrolün bir liste olmasının ve acele edildiğinde son adımın atlanmasının nedenidir.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Dört mekanizma</h2>
+      <table>
+        <thead><tr><th>Mekanizma</th><th>Satışı nasıl engeller</th><th>Nerede okunur</th></tr></thead>
+        <tbody>
+          <tr><td>Freeze authority</td><td>Hesap dondurulur ve gönderemez</td><td>Mint'in freeze authority alanı</td></tr>
+          <tr><td>Transfer hook</td><td>Bir program giden transferi reddeder</td><td>Token-2022 uzantı listesi</td></tr>
+          <tr><td>Transfer ücreti</td><td>Satış bedelinin neredeyse tamamını alır</td><td>Uzantılar ve ücret yetkisi</td></tr>
+          <tr><td>Kalıcı delege</td><td>Delege hesabı boşaltabilir veya yakabilir</td><td>Uzantı listesi</td></tr>
+        </tbody>
+      </table>
+      <p>Mekanizma olmayan beşinci bir durum var: satışın fiyatı olmayacak kadar sığ bir havuz. Sonuç aynıdır ama hiçbir izin bozuk değildir; bu yüzden derinlik bu rehberin parçasıdır.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Çıkışı test etmek</h2>
+      <p>İzin listesi satışı neyin engelleyebileceğini söyler. Satışı neyin engellediğini yalnızca satış söyler. Fark önemlidir: dondurma sonradan seçici kullanılabilir, bir hook belirli bir cüzdanda tetiklenebilir, ücret alımdan sonra artırılabilir.</p>
+      <ol>
+        <li>İzinleri okuyun: mint, dondurma ve Token-2022 uzantıları.</li>
+        <li>Havuzu okuyun: derinlik ve LP sahibi.</li>
+        <li>Kendi boyutunuzla satışı simüle edin. Gerçekleşme kotanın küçük bir kısmıysa çıkış zaten yoktur.</li>
+        <li>Küçük bir al-sat turu yapın. Satış başarısızsa hiçbir şey eklemeden önce hatayı okuyun.</li>
+      </ol>
+      <p class="fine">Tur, iki ücret ve biraz slippage maliyetindedir. Mevcut en ucuz denetimdir.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Başarısız satışı okumak</h2>
+      <p>İşlem hatası reddeden programı söyler. Donmuş hesapta token programı hatası dondurmadır; bilinmeyen bir programın özel hatası büyük olasılıkla hook'tur; slippage hatası honeypot değil, hareket etmiş fiyattır.</p>
+      <ul>
+        <li><b>Hesap dondurulmuş</b>: dondurma yetkisi işledi veya varsayılan durum uzantısı yeni hesapları dondurur.</li>
+        <li><b>Bilinmeyen özel hata</b>: büyük olasılıkla transfer hook. Güncelleme yetkisine bakın.</li>
+        <li><b>Ücret tutardan büyük</b>: Token-2022 ücreti satış gelirini alıyor.</li>
+        <li><b>Slippage aşıldı</b>: honeypot değil; havuz kotadan sonra hareket etti.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Temiz bir kontrolün kanıtlamadıkları</h2>
+      <p>Yarın da satabileceğinizi kanıtlamaz. Ücret yetkisi oranı yükseltebilir, hook programı güncellenebilir, dondurma yetkisi sonradan belirli bir cüzdana uygulanabilir. Güvenli okuma, bir saat önce gördüğünüz başarılı satış değil, güncel izin listesidir.</p>
+      <p>Tokenın tutulmaya değer olduğunu da kanıtlamaz. Teknik olarak temiz bir token, siz tutarken düşebilir.</p>
+      <div class="warn"><p>Dondurma yetkisi açıkken yalnızca alımı öven bir token iyi niyet varsayımını hak etmez. Niyet iyi olabilir; izin değil.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Bir Solana tokenını beş dakikada kontrol edin</h2>
+      <p>İzinler, havuz, simülasyon ve al-sat turu; son adıma kadar ücretsiz. Yaklaşık beş dakika, kurulacak bir şey yok.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Mint izinlerini okuyun.</b> Mint'i bir gezginde açın ve mint ile freeze yetkilerinin boş olduğunu doğrulayın. Biri açıksa satış her an engellenebilir.</li>
+        <li id="step-2"><b>Uzantıları görün.</b> Token-2022 ise listeyi okuyun: hook, ücret ve kalıcı delege. Her biri çıkışı engeller veya vergilendirir.</li>
+        <li id="step-3"><b>Satışı simüle edin.</b> Boyutunuzu en derin havuza karşı simülatörde çalıştırın. Gerçekleşme çöküyorsa çıkış yoktur.</li>
+        <li id="step-4"><b>Küçük al-sat turu yapın.</b> Az alın ve hemen satın. Başarısızsa hangi programın reddettiğini okuyun.</li>
+        <li id="step-5"><b>Derinlikle karşılaştırın.</b> Pozisyonunuzun satış tarafının ne kadarını oluşturduğuna bakın. Birkaç yüzdenin üzerinde satışınız fiyatı oynatır.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Dört ücretsiz okuma</h2>
+      <p>İzinler, uzantılar ve derinlik açık alanlardır. Simülatör havuzun eğrisini boyutunuza uygular.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">İzin kartı</a></b><span>Tam o mint için mint, dondurma ve güncelleme yetkileri.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Uzantı listesi</a></b><span>Token-2022 hook, ücret ve delegeleri aynı kartta.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Satış etkisi simülatörü</a></b><span>Satın almadan önce boyutunuzun ne alacağını gösterir.</span></div>
+        <div class="tool"><b><a href="/glossary/honeypot.html">Sözlük: honeypot</a></b><span>Mekanizma ve sınırları tek sayfada.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Ücretsiz 176 araçlık terminali aç →</a>
+        <a class="btn" href="/scan/">Canlı token taramaları →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">Telegram'da 24 komut ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="autocat · ücretsiz terminal · işlemden önce ne kontrol edilir">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · ücretsiz terminal · işlemden önce ne kontrol edilir</span></div>
+      <div class="rows">
+        <div class="row"><span>Cüzdan bağlantısı</span><b class="ok">istenmez</b></div>
+        <div class="row"><span>Hesap / kayıt</span><b class="ok">istenmez</b></div>
+        <div class="row"><span>Kontrat riski</span><b class="">RugCheck puanı + bayraklar</b></div>
+        <div class="row"><span>Bundle ve sniper cüzdanları</span><b class="">bundle röntgeni + para izi</b></div>
+        <div class="row"><span>Satış büyüklüğün için havuz derinliği</span><b class="">derinlik merdiveni + kayma</b></div>
+        <div class="row"><span>AutoCat içinde emir</span><b class="off">yok — sadece okuma</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="⚡ Hızlı işlem & snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Hızlı işlem & snipe</p>
+        <p class="ft-sub">Rehberi okudun, şimdi zaten kullandığın masada uygula.</p>
+        <span class="ft-tag">Referans bağlantısı</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — %10 komisyon indirimi">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>%10 komisyon indirimi</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Akıllı para ve grafik">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Akıllı para ve grafik</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — %5 komisyon indirimi">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>%5 komisyon indirimi</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 hoş geldin hediyesi">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 hoş geldin hediyesi</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referans bağlantıları · komisyonun değişmez, AutoCat'i ücretsiz tutar.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Bir Solana tokenının honeypot olup olmadığı nasıl anlaşılır: sık sorulan sorular</h2>
+      <div class="qa"><b>Satın almadan honeypot anlaşılır mı?</b><p>Kısmen. Satışı engelleyen izinler açıktır ve simülatör çıkışınızı fiyatlayabilir. Satış olmadan anlaşılamayan şey, yalnızca sizin cüzdanınız için veya bir süre sonra tetiklenen engeldir.</p></div>
+      <div class="qa"><b>Satışım hep honeypot yüzünden mi başarısız olur?</b><p>Hayır. Yaygın nedenler dondurulmuş hesap, transferi reddeden hook veya ücret ve bekleme sırasında havuzun hareket ettiği slippage'dir. Başarısız işlem hangisi olduğunu söyler.</p></div>
+      <div class="qa"><b>Tüm Token-2022 tokenları satışı engeller mi?</b><p>Hayır. Token-2022 bir standarttır ve çoğu mint onu meşru amaçlarla kullanır. Soru hangi uzantıların olduğu ve izinlerini kimin tuttuğudur.</p></div>
+      <div class="qa"><b>Dondurma yetkisi kaldırılmış ama havuz sığsa?</b><p>Satabilirsiniz, derinliğin belirlediği fiyattan. Kotanın küçük bir kısmını geri veren satış, ekonomik olarak engelle aynıdır: token aktarılır, değer aktarılmaz.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Ücretsiz kontrolü çalıştır →</a>
+        <a class="btn" href="/guides/">Tüm İngilizce rehberleri gör →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="Sırada">
+      <h2>Sırada</h2>
+      <ul class="cmp-links">
+          <li><a href="/tr/guides/solana-rugpull-check.html"><b>Bu Solana memecoin'i rug pull mı? Nasıl kontrol edilir</b><span>Bir Solana memecoin'ini rug pull'dan ayıran yedi kontrol: mint ve dondurma yetkisi, LP yakımı veya kilidi, sahiplik dağılımı ve satışın çalışıp çalışmadığı.</span></a></li>
+          <li><a href="/tr/guides/solana-bundle-wallet-check.html"><b>Solana'da bundle cüzdanlar: nasıl bulunur</b><span>İlk slot alımları, ortak fon kaynağı, aynı tutarlar ve elde kalan pay: Solana'da bundle cüzdanları ücretsiz açık veriyle bulmanın dört sinyali.</span></a></li>
+          <li><a href="/guides/"><b>İngilizce rehber dizini</b><span>Solana · 176 tools · free public data</span></a></li>
+      </ul>
+      <p class="fine"><a href="/guides/">AutoCat guides (English)</a> · <a href="/glossary/">Glossary</a> · <a href="/compare/">Tool comparisons</a> · <a href="/scan/">Token scans</a></p>
+    </section>
+
+    <p class="disclaimer-box"><b>Yatırım tavsiyesi değildir.</b> Bu rehber eğitim amaçlıdır ve yalnızca ücretsiz açık veriyi okur. Hiçbir şeyi almanızı, satmanızı veya tutmanızı önermez; zincir dışı anlaşmaları, gelecekteki kilit açımlarını ya da kimsenin niyetini göremez. Kripto varlıklar aşırı oynaktır ve koyduğunuz her şeyi kaybedebilirsiniz. Metindeki sayılar örnektir ve 2026-12-08 tarihinde kontrol edilmiştir; işlem yapmadan önce her havuzu ve her mint'i kendiniz doğrulayın.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="⚡ Hızlı işlem & snipe">
+      <span class="ft-foot-k">⚡ Hızlı işlem & snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — %10 komisyon indirimi">🛡️ Trojan Bot <em>%10 komisyon indirimi</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Akıllı para ve grafik">🧠 GMGN.AI <em>Akıllı para ve grafik</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — %5 komisyon indirimi">🪙 OKX Web3 <em>%5 komisyon indirimi</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 hoş geldin hediyesi">🏦 Bybit <em>$100 hoş geldin hediyesi</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token tarama</a>
+      <a href="/compare/">Karşılaştırma</a>
+      <a href="/guides/">Rehberler</a>
+      <a href="/glossary/">Sözlük</a>
+      <a href="/guides.html">Kütüphane</a>
+      <a href="/privacy.html">Gizlilik</a>
+      <a href="/terms.html">Koşullar</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

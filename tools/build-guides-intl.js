@@ -33,9 +33,9 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { UI, GUIDES_INTL, TODAY, LANGS } = require("./guides-intl.data.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-guides-intl3";
-const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr" };
-const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe" };
+const BUILD = "2026-12-08-guides-intl4";
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id" };
+const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia" };
 
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
@@ -49,7 +49,18 @@ function urlFor(lang, slug) { return SITE + "/" + lang + "/guides/" + slug + ".h
 function pagePath(lang, slug) { return path.join(ROOT, lang, "guides", slug + ".html"); }
 
 /* ---------------- validation ---------------- */
-const TOPIC_SLUGS = ["solana-rugpull-check", "solana-bundle-wallet-check"];
+/* Which languages carry which topic. A topic does not have to exist in
+   every language: hreflang and the language switcher are generated from
+   this coverage, so no alternate ever points at a page that is not there.
+   Adding a page means adding its language here. */
+const TOPIC_LANGS = {
+  "solana-rugpull-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"],
+  "solana-bundle-wallet-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"],
+  "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr"]
+};
+function langsFor(slug) {
+  return LANGS.filter(l => (TOPIC_LANGS[slug] || []).indexOf(l) !== -1);
+}
 const seen = {};
 const BANNED = [
   [/\b(guaranteed (profit|returns?|gains?)|risk[- ]free profit|get rich|100x)\b/i, "a profit promise"],
@@ -81,12 +92,18 @@ GUIDES_INTL.forEach(g => {
   const blob = JSON.stringify(g);
   BANNED.forEach(b => { if (b[0].test(blob)) bad(key + ": " + b[1]); });
 });
-TOPIC_SLUGS.forEach(slug => {
-  LANGS.forEach(lang => { if (!seen[lang + "/" + slug]) bad("missing page " + lang + "/" + slug); });
+Object.keys(TOPIC_LANGS).forEach(slug => {
+  TOPIC_LANGS[slug].forEach(lang => { if (!seen[lang + "/" + slug]) bad("missing page " + lang + "/" + slug); });
 });
-LANGS.forEach(lang => {
-  const n = GUIDES_INTL.filter(g => g.lang === lang).length;
-  if (n !== 2) bad(lang + ": expected two guides, found " + n);
+GUIDES_INTL.forEach(g => {
+  if ((TOPIC_LANGS[g.slug] || []).indexOf(g.lang) === -1) bad(g.lang + "/" + g.slug + ": not declared in TOPIC_LANGS");
+});
+Object.keys(TOPIC_LANGS).forEach(slug => {
+  LANGS.forEach(lang => {
+    if (TOPIC_LANGS[slug].indexOf(lang) !== -1 && !GUIDES_INTL.some(g => g.lang === lang && g.slug === slug)) {
+      bad("missing page " + lang + "/" + slug);
+    }
+  });
 });
 
 /* ---------------- ⚡ fast trade & snipe (same four desks) ---------------- */
@@ -109,7 +126,8 @@ const FT_TAG = {
   de: ["10 % weniger Gebühr", "Smart Money &amp; Chart", "5 % weniger Gebühr", "100 $ Willkommensbonus"],
   pt: ["10% de desconto na taxa", "Smart money e gráfico", "5% de desconto na taxa", "$100 de boas-vindas"],
   vi: ["Giảm 10% phí", "Smart money &amp; biểu đồ", "Giảm 5% phí", "$100 quà chào mừng"],
-  tr: ["%10 komisyon indirimi", "Akıllı para ve grafik", "%5 komisyon indirimi", "$100 hoş geldin hediyesi"]
+  tr: ["%10 komisyon indirimi", "Akıllı para ve grafik", "%5 komisyon indirimi", "$100 hoş geldin hediyesi"],
+  id: ["Diskon biaya 10%", "Smart money &amp; grafik", "Diskon biaya 5%", "Bonus $100 untuk pengguna baru"]
 };
 function links(lang) {
   return REF.map((r, i) => Object.assign({}, r, { tag: FT_TAG[lang][i] }));
@@ -145,7 +163,7 @@ ${links(lang).map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" targe
 function ldFor(g) {
   const ui = UI[g.lang];
   const url = urlFor(g.lang, g.slug);
-  const alternates = LANGS.filter(l => l !== g.lang).map(l => ({ "@type": "WebPage", "@id": urlFor(l, g.slug) }));
+  const alternates = langsFor(g.slug).filter(l => l !== g.lang).map(l => ({ "@type": "WebPage", "@id": urlFor(l, g.slug) }));
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -236,7 +254,7 @@ function head(g) {
   const ui = UI[g.lang];
   const url = urlFor(g.lang, g.slug);
   const t = esc(g.title), d = esc(g.desc);
-  const alts = LANGS.map(l =>
+  const alts = langsFor(g.slug).map(l =>
     `  <link rel="alternate" hreflang="${HREFLANG[l]}" href="${urlFor(l, g.slug)}">`).join("\n");
   return `<!DOCTYPE html>
 <html lang="${ui.htmlLang}">
@@ -356,7 +374,7 @@ ${s.blocks.map(renderBlock).join("\n")}
 
   const faqHtml = g.faq.map(q => `      <div class="qa"><b>${esc(q[0])}</b><p>${esc(q[1])}</p></div>`).join("\n");
 
-  const langRow = LANGS.map(l =>
+  const langRow = langsFor(g.slug).map(l =>
     l === g.lang
       ? `        <a href="${urlFor(l, g.slug)}" aria-current="page">${LANG_LABEL[l]}</a>`
       : `        <a href="${urlFor(l, g.slug)}" hreflang="${HREFLANG[l]}" lang="${UI[l].htmlLang}">${LANG_LABEL[l]}</a>`

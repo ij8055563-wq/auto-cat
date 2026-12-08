@@ -2545,4 +2545,16 @@ const GUIDES_INTL = [
 
 ];
 
-module.exports = { UI, GUIDES_INTL, TODAY, LAST_CHECKED, LANGS: ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr"] };
+/* Batch 2 adds Indonesian as a tenth language and a third topic
+   (honeypot checks) in the eight languages that carry it. The merge is
+   here so the builder, the tests and the sitemap read one list. */
+const { UI_ID, GUIDES_INTL2 } = require("./guides-intl.batch2.js");
+UI.id = UI_ID;
+
+module.exports = {
+  UI,
+  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2),
+  TODAY,
+  LAST_CHECKED,
+  LANGS: ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"]
+};

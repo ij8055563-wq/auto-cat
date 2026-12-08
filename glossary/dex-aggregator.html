@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEX Aggregator: How a Router Beats One Pool, and When It Does Not</title>
+<meta name="description" content="An aggregator splits an order across pools and routes to get a better fill. How Jupiter routing works, what the route hides, and how to compare it with a direct swap.">
+<meta name="keywords" content="dex aggregator, jupiter aggregator, solana swap router, best swap route solana, jupiter vs raydium, aggregator slippage">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary60a">
+<link rel="canonical" href="https://autocatsol.com/glossary/dex-aggregator.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="DEX Aggregator: How a Router Beats One Pool, and When It Does Not">
+<meta property="og:description" content="An aggregator splits an order across pools and routes to get a better fill. How Jupiter routing works, what the route hides, and how to compare it with a direct swap.">
+<meta property="og:url" content="https://autocatsol.com/glossary/dex-aggregator.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="DEX Aggregator: How a Router Beats One Pool, and When It Does Not">
+<meta name="twitter:description" content="An aggregator splits an order across pools and routes to get a better fill. How Jupiter routing works, what the route hides, and how to compare it with a direct swap.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/dex-aggregator.html#term",
+      "name": "DEX Aggregator",
+      "description": "A DEX aggregator is a protocol that finds and executes a trade across multiple liquidity sources, splitting the order between pools to improve the average price and reduce price impact.",
+      "url": "https://autocatsol.com/glossary/dex-aggregator.html",
+      "termCode": "dex-aggregator",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/dex-aggregator.html#webpage",
+      "url": "https://autocatsol.com/glossary/dex-aggregator.html",
+      "name": "DEX Aggregator: How a Router Beats One Pool, and When It Does Not",
+      "description": "An aggregator splits an order across pools and routes to get a better fill. How Jupiter routing works, what the route hides, and how to compare it with a direct swap.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/dex-aggregator.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/dex-aggregator.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/dex-aggregator.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/dex-aggregator.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "DEX Aggregator",
+          "item": "https://autocatsol.com/glossary/dex-aggregator.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/dex-aggregator.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Jupiter always better than swapping directly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Jupiter usually finds a better price on large or fragmented orders, and on a deep single pool the difference can be smaller than the extra complexity. A direct swap is easier to verify and pays one pool's fee instead of several. Compare the two quotes on your actual size."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my aggregated swap fail?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually one leg of a split route moved beyond the slippage limit, and a split swap is atomic, so the whole transaction reverted. Congestion and priority fees are the other common cause: a complex route needs more compute units, and a low priority fee can leave it out of the block."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does an aggregator charge a fee?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Some interfaces add a platform fee on top of the pool fees, and some routes include a fee to a referral or integrator. The quote usually shows it as a line item or in the difference between the mid price and the executed price. If you cannot see it, compare the routed output with the pools' raw output."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is an intermediate token in a route?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A third token the router converts through to get a better total price — for example swapping token A to SOL and SOL to token B instead of trading A/B directly. It adds a fee and a depth dependency on that middle market, which is why the route is worth reading."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/glossary/dex-aggregator.html#howto",
+      "name": "Compare a route with a direct swap",
+      "description": "Four comparisons on the same size, before you sign.",
+      "totalTime": "PT2M",
+      "inLanguage": "en",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Get the direct quote",
+          "text": "Quote the swap against the deepest single pool for the pair and note the output, the fee and the impact.",
+          "url": "https://autocatsol.com/glossary/dex-aggregator.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Get the routed quote",
+          "text": "Quote the same size through the aggregator. Open the route and list the pools and any intermediate token it uses.",
+          "url": "https://autocatsol.com/glossary/dex-aggregator.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Price the hops",
+          "text": "Add up the pool fees on each leg and any aggregator fee. A route with three hops pays three fees; check that the better price survives them.",
+          "url": "https://autocatsol.com/glossary/dex-aggregator.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Check the intermediate token",
+          "text": "If the route converts through a third token, check that token's depth. A thin middle leg is where a good-looking quote becomes a bad fill.",
+          "url": "https://autocatsol.com/glossary/dex-aggregator.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/dex-aggregator.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>DEX Aggregator</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 52 · Execution</p>
+      <h1>DEX aggregator</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">An aggregator is a router that looks across many pools and splits your order to get a better average price than any single pool would give. On Solana that is mostly Jupiter, and it is genuinely better for large orders — with a route you should read before you sign it.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">A DEX aggregator is a protocol that finds and executes a trade across multiple liquidity sources, splitting the order between pools to improve the average price and reduce price impact.</p>
+    </section>
+
+    <div class="toc">
+      <a href="slippage.html">Slippage</a>
+      <a href="price-impact.html">Price Impact</a>
+      <a href="liquidity-depth.html">Liquidity Depth</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, read the route before the quote</h2>
+      <ul>
+        <li><b>Splitting reduces impact</b>: two pools of equal size can fill an order better than either alone.</li>
+        <li><b>Every hop is a fee</b>: more pools means more pool fees, plus the aggregator's own cut if it charges one.</li>
+        <li><b>A route can include a token you did not ask for</b>: an intermediate hop adds a conversion and its fee.</li>
+        <li><b>The quote expires</b>: a route built two blocks ago can be worse than the one you saw.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a router does</h2>
+      <p>Given a pair and a size, a router asks every source it knows for a quote: each pool, each market maker, each order book. It then solves for the combination that gives the best average output, which often means sending part of the order to one pool and part to another.</p>
+      <p>On a single deep pool, splitting earns little. On a fragmented pair with several small pools, splitting earns a lot, because each pool's impact is computed against its own reserves and the aggregate can absorb far more size than any one of them.</p>
+      <div class="note"><p>The router's value is highest exactly where the pair is fragmented — which on Solana means new tokens with several small pools, the same tokens where a bad route costs the most.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The route is the product</h2>
+      <table>
+        <thead><tr><th>Route element</th><th>What it does to your fill</th><th>What to check</th></tr></thead>
+        <tbody>
+          <tr><td>Direct pool</td><td>One fee, one impact calculation</td><td>The pool's depth and owner</td></tr>
+          <tr><td>Split across pools</td><td>Lower impact, more fees</td><td>Whether each pool is real liquidity</td></tr>
+          <tr><td>Intermediate hop</td><td>Adds a conversion through a third token</td><td>Whether the middle token has depth</td></tr>
+          <tr><td>Order-book fill</td><td>Rests against a real counterparty</td><td>Whether the book is deep enough</td></tr>
+          <tr><td>Aggregator fee</td><td>A cut on top of pool fees</td><td>Whether the interface charges one</td></tr>
+        </tbody>
+      </table>
+      <p>An intermediate hop is the one that surprises people. Routing through a token with a thin market can produce a quote that looks better in the output number and worse in reality, because the middle leg's depth is what your order will actually move. Read the route as a sequence of pools, not as one number.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why a quote and a fill differ</h2>
+      <p>A quote is computed against the state of the pools at one point in time. Between the quote and the transaction landing, the pools can move: someone else's trade changes the reserves, a sniper front-runs your buy, or the block you built against is skipped. On a busy pair a two-block delay can be a percent.</p>
+      <p>That is what slippage tolerance is for: it lets the transaction revert if the fill would be worse than your limit. Setting it very tight means more failed transactions and fees paid for nothing; setting it very wide means the route can fill at a price you would not have accepted.</p>
+      <ul>
+        <li><b>Compute units and priority fees</b> rise with route complexity: a five-hop split transaction costs more to land.</li>
+        <li><b>Atomicity</b>: a split swap either fills every leg or none, so a thin leg can fail the whole trade.</li>
+        <li><b>MEV exposure</b> grows with size and with the number of pools the route exposes.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When to route directly instead</h2>
+      <p>If one pool is deep enough that your order is a small fraction of it, a direct swap is simpler and cheaper: fewer accounts, fewer fees, less to read. The aggregator's advantage appears when your size is large relative to each pool, or when the pair is spread across several pools.</p>
+      <p>Direct swaps are also easier to verify. You know which pool you traded against, who owns its LP, and what its fee is. A five-hop route through an unfamiliar token is a set of assumptions you have not checked, even when the number on screen is better.</p>
+      <p class="fine">A practical rule: compare the direct pool's quote with the router's quote on the same size. If the difference is less than the extra fees and complexity, take the direct pool and keep the readability.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What an aggregator cannot do</h2>
+      <p>It cannot create depth. If every pool for a token is small, the router's best route is still small, and your exit remains the limit. Aggregation improves the fill at a moment; it does not improve the market.</p>
+      <p>It cannot see intent. A route that looks optimal can be routed through a pool whose LP is about to withdraw, and the aggregator has no way to know that. Nor can it protect you from a token whose transfer is blocked after you buy.</p>
+      <div class="warn"><p>Never sign a route you have not looked at, especially one containing a token you have never heard of. The middle hop is where an unfamiliar mint enters your transaction, and it is the part of the route people skip.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Compare a route with a direct swap</h2>
+      <p>Four comparisons on the same size, before you sign.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Get the direct quote.</b> Quote the swap against the deepest single pool for the pair and note the output, the fee and the impact.</li>
+        <li id="step-2"><b>Get the routed quote.</b> Quote the same size through the aggregator. Open the route and list the pools and any intermediate token it uses.</li>
+        <li id="step-3"><b>Price the hops.</b> Add up the pool fees on each leg and any aggregator fee. A route with three hops pays three fees; check that the better price survives them.</li>
+        <li id="step-4"><b>Check the intermediate token.</b> If the route converts through a third token, check that token's depth. A thin middle leg is where a good-looking quote becomes a bad fill.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Depth and impact per pool before you route</span></div>
+        <div class="tool"><b><a href="/glossary/slippage.html">Slippage</a></b><span>The tolerance that decides a revert</span></div>
+        <div class="tool"><b><a href="/glossary/price-impact.html">Price impact</a></b><span>What each leg of a route costs</span></div>
+        <div class="tool"><b><a href="/glossary/liquidity-depth.html">Liquidity depth</a></b><span>Whether a direct pool is enough</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>DEX Aggregator: questions people ask</h2>
+      <div class="qa"><b>Is Jupiter always better than swapping directly?</b><p>No. Jupiter usually finds a better price on large or fragmented orders, and on a deep single pool the difference can be smaller than the extra complexity. A direct swap is easier to verify and pays one pool's fee instead of several. Compare the two quotes on your actual size.</p></div>
+      <div class="qa"><b>Why did my aggregated swap fail?</b><p>Usually one leg of a split route moved beyond the slippage limit, and a split swap is atomic, so the whole transaction reverted. Congestion and priority fees are the other common cause: a complex route needs more compute units, and a low priority fee can leave it out of the block.</p></div>
+      <div class="qa"><b>Does an aggregator charge a fee?</b><p>Some interfaces add a platform fee on top of the pool fees, and some routes include a fee to a referral or integrator. The quote usually shows it as a line item or in the difference between the mid price and the executed price. If you cannot see it, compare the routed output with the pools' raw output.</p></div>
+      <div class="qa"><b>What is an intermediate token in a route?</b><p>A third token the router converts through to get a better total price — for example swapping token A to SOL and SOL to token B instead of trading A/B directly. It adds a fee and a depth dependency on that middle market, which is why the route is worth reading.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 60 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="slippage.html"><b>Slippage</b><span>If you only check one thing, check your size against the pool</span></a></li>
+          <li><a href="price-impact.html"><b>Price Impact</b><span>If you only check one thing, check the impact of your size, not the price on the chart</span></a></li>
+          <li><a href="liquidity-depth.html"><b>Liquidity Depth</b><span>If you only check one thing, check the pool against your size</span></a></li>
+          <li><a href="/glossary/"><b>All 60 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 151 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 60 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      <a href="total-value-locked.html">TVL</a>
+      <a href="impermanent-loss.html">Impermanent loss</a>
+      <a href="concentrated-liquidity.html">Concentrated liquidity</a>
+      <a href="liquidity-pool.html">Liquidity pool</a>
+      <a href="cross-chain-bridge.html">Cross-chain bridge</a>
+      <a href="airdrop-farming.html">Airdrop farming</a>
+      <a href="rug-check-score.html">Rug check score</a>
+      <a href="token-approval.html">Token approval</a>
+      <a href="authority-renounced.html">Renounced authority</a>
+      <a href="raydium-migration.html">Raydium migration</a>
+      <a href="dollar-cost-averaging.html">Dollar-cost averaging</a>
+      <a href="dex-aggregator.html" aria-current="page">DEX aggregator</a>
+      <a href="address-lookup-table.html">Address lookup table</a>
+      <a href="token-decimals.html">Token decimals</a>
+      <a href="token-burn.html">Token burn</a>
+      <a href="holder-concentration.html">Holder concentration</a>
+      <a href="stop-loss.html">Stop loss</a>
+      <a href="order-book-dex.html">Order-book DEX</a>
+      <a href="vanity-address.html">Vanity address</a>
+      <a href="program-derived-address.html">Program-derived address</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

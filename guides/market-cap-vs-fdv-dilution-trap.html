@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Cap vs FDV: The Dilution Trap on Solana Tokens | AutoCat</title>
+<meta name="description" content="Market cap prices the supply in circulation; FDV prices all of it. How the gap is created on Solana launches, how to compute both, and what a wide gap means for a buyer.">
+<meta name="keywords" content="market cap vs fdv, fdv meaning crypto, fully diluted valuation, solana token dilution, circulating supply, mcap vs fdv trap">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-guides20a">
+<link rel="canonical" href="https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Market Cap vs FDV: The Dilution Trap on Solana Tokens">
+<meta property="og:description" content="Market cap prices the supply in circulation; FDV prices all of it. How the gap is created on Solana launches, how to compute both, and what a wide gap means for a buyer.">
+<meta property="og:url" content="https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Market Cap vs FDV: The Dilution Trap on Solana Tokens">
+<meta name="twitter:description" content="Market cap prices the supply in circulation; FDV prices all of it. How the gap is created on Solana launches, how to compute both, and what a wide gap means for a buyer.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html#webpage",
+      "url": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html",
+      "name": "Market Cap vs FDV: The Dilution Trap on Solana Tokens",
+      "description": "Market cap prices the supply in circulation; FDV prices all of it. How the gap is created on Solana launches, how to compute both, and what a wide gap means for a buyer.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Market cap vs FDV on Solana",
+        "description": "Market cap vs FDV: the dilution trap on Solana tokens"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Market cap vs FDV: the dilution trap on Solana tokens",
+          "item": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html#howto",
+      "name": "Check a Solana token's supply and FDV",
+      "description": "Four reads on the mint and the float, all free, in a few minutes.",
+      "totalTime": "PT4M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read total supply",
+          "text": "Open the mint, read the supply and decimals, and divide to get the display supply. With a revoked mint authority this is the maximum.",
+          "url": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Check the mint authority",
+          "text": "If it is live, the total is not fixed and FDV is a floor rather than a ceiling. That is a different risk from a locked schedule.",
+          "url": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Estimate the float",
+          "text": "Add the pool balance and the wallets that are free to sell, excluding lock programs and burn addresses. Divide by total supply for the float percentage.",
+          "url": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Compare the two valuations",
+          "text": "Multiply price by float and by total supply. Note the gap, then find out who holds the gap and when it unlocks.",
+          "url": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which number should I use, market cap or FDV?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Both, and for different questions. Market cap tells you what the tradeable supply is priced at today; FDV tells you what the whole supply would be worth at that price. If you plan to hold through an unlock, FDV is the number that describes the supply that will compete with your exit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is FDV so much higher than market cap on new tokens?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the float is small. A launch that sells a fraction of supply sets its price on that fraction, so the price is high relative to the total. The rest of the supply is held or locked, and it becomes sellable later — which is why the gap is a schedule, not a valuation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a high FDV mean a token will fall?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not by itself. A high FDV with a long lock, a funded treasury and real demand can hold. What tends to fall is a high FDV whose holders are the team, whose schedule is short, and whose float was priced by buyers who never saw the number."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I find the unlock schedule?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "From the project's own documentation, if it publishes one, and from the lock program's accounts if the tokens are locked on chain. If neither exists, the schedule is the deployer's discretion, which is the least favourable answer for a buyer."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/market-cap-vs-fdv-dilution-trap.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "24 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="page">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Market cap vs FDV: the dilution trap on Solana tokens</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 15 · Valuation</p>
+      <h1>Market cap vs FDV: the dilution trap on Solana tokens</h1>
+      <p class="lg-meta">Published 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Market cap is the price multiplied by the supply that exists. FDV is the price multiplied by the supply that will exist. On a token where most of the supply is still locked or unissued, those two numbers can differ by a factor of ten — and the chart headline almost always quotes the smaller one.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Two numbers</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, ask what supply you are pricing</h2>
+      <ul>
+        <li><b>Market cap uses circulating supply</b>, which on a new token may be a small fraction of the total.</li>
+        <li><b>FDV uses the full supply</b>, including what is locked, vested or still to be minted.</li>
+        <li><b>A wide gap is a promise of future selling</b> at prices your entry helped set.</li>
+        <li><b>Neither number is a valuation</b>: they are the price times a supply, and the supply is an estimate nobody audits.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The two definitions, exactly</h2>
+      <p>Market capitalisation is price times circulating supply: the tokens that are tradeable today. Fully diluted valuation is price times the total supply that will ever exist, or that exists including locked allocations, depending on who is counting.</p>
+      <p>The ambiguity is the point. "Circulating" is not a field on a mint account; it is a definition a data provider applies. Locked team tokens, treasury balances, unclaimed airdrops and liquidity that is technically in a pool all get counted differently by different sites, so the same token can show three market caps.</p>
+      <div class="note"><p>FDV is firmer, because total supply is either the mint's supply or a stated maximum. That is why the two numbers disagreeing is informative: the disagreement is a statement about how much supply is not circulating.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the gap comes from on a Solana launch</h2>
+      <p>A launchpad token typically starts with a small float: the curve sells a portion, the rest is held by the deployer, a treasury or a lock. The price is set by the small float, so market cap looks modest while the fully diluted number is many times larger.</p>
+      <p>Unlocks then arrive as selling pressure on a schedule the token's own documentation may or may not publish. A buyer who priced the token at market cap is buying a claim that will be diluted; the seller on the other side is often the party whose tokens were cheap or free.</p>
+      <ul>
+        <li><b>Team and treasury allocations</b>: usually the largest locked block, released on a schedule or at the team's discretion.</li>
+        <li><b>Liquidity incentives</b>: tokens paid to depositors, which enter the float continuously.</li>
+        <li><b>Unminted supply</b>: a live mint authority is FDV with no limit at all.</li>
+        <li><b>Airdrops and points conversions</b>: announced distributions that have not landed yet.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How to compute both yourself</h2>
+      <ol>
+        <li><b>Read the mint's supply and decimals.</b> Divide by ten to the decimals to get the display supply; that is your maximum if the mint authority is revoked.</li>
+        <li><b>Read the mint authority.</b> If it is live, total supply is not a maximum and FDV is a lower bound.</li>
+        <li><b>Estimate the float</b>: the pool's balance plus the balances of wallets that are free to sell, excluding locked programs and burn addresses.</li>
+        <li><b>Multiply each by the price</b> and compare. A float of 15% means the market cap you see is a sixth of the FDV.</li>
+      </ol>
+      <p class="fine">The estimate is rough, and rough is the correct standard: the number a data provider prints is also an estimate, usually one it does not explain.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a wide gap means for a buyer</h2>
+      <p>A wide gap is not automatically bad. A token with a long vesting schedule, a real product and a treasury that funds development can have a large FDV and a healthy float. The question is who holds the locked supply and what they are likely to do with it when it unlocks.</p>
+      <p>What makes it a trap is when the gap is not disclosed. If the chart header shows a market cap that implies a small, cheap token while the FDV is ten times higher, every buyer is pricing the wrong thing. The price is set at the margin by the float, and the float is the least informed participant's supply.</p>
+      <table>
+        <thead><tr><th>Situation</th><th>Market cap vs FDV</th><th>What it usually means</th></tr></thead>
+        <tbody>
+          <tr><td>Small float, most supply locked</td><td>Wide gap</td><td>Future selling on a schedule</td></tr>
+          <tr><td>Live mint authority</td><td>FDV is unbounded</td><td>Dilution at someone's discretion</td></tr>
+          <tr><td>All supply in the pool</td><td>Numbers converge</td><td>No overhang, but the pool sets the price</td></tr>
+          <tr><td>Burn address holds a large block</td><td>Gap without sellers</td><td>Supply removed, overhang gone</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The number nobody quotes</h2>
+      <p>Between market cap and FDV there is a third number that matters more than either: the float-adjusted value of what can be sold in the next month. It is not on any dashboard, because it requires reading who holds what and when their lock ends.</p>
+      <p>For a trader holding for hours, the unlock schedule rarely matters. For a holder of weeks, it is the dominant variable, because the unlock is the moment the supply that was priced at the margin becomes supply that can sell.</p>
+      <div class="warn"><p>If a project will not say what its float is or when the rest unlocks, treat the FDV as unknown rather than as the smaller number. Unknown dilution is a reason to size down, not a reason to trust the market cap.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What neither number tells you</h2>
+      <p>Neither is a valuation of the business or the token's usefulness. A memecoin has no cash flow to discount; its price is a coordination game, and the supply numbers only describe how many tickets exist.</p>
+      <p>Neither accounts for demand. A token with a low market cap and no buyers is cheap on the way to zero, and a token with a high FDV and real demand can keep rising. Supply sets the arithmetic; demand sets the outcome.</p>
+      <p class="fine">Read both, note the gap, and then read the thing that decides your exit: the pool's depth. A supply argument does not matter if the pool cannot absorb your sell.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Check a Solana token's supply and FDV</h2>
+      <p>Four reads on the mint and the float, all free, in a few minutes. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read total supply.</b> Open the mint, read the supply and decimals, and divide to get the display supply. With a revoked mint authority this is the maximum.</li>
+        <li id="step-2"><b>Check the mint authority.</b> If it is live, the total is not fixed and FDV is a floor rather than a ceiling. That is a different risk from a locked schedule.</li>
+        <li id="step-3"><b>Estimate the float.</b> Add the pool balance and the wallets that are free to sell, excluding lock programs and burn addresses. Divide by total supply for the float percentage.</li>
+        <li id="step-4"><b>Compare the two valuations.</b> Multiply price by float and by total supply. Note the gap, then find out who holds the gap and when it unlocks.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>The free reads behind this guide</h2>
+      <p>Supply comes from the mint, the float from the holders, and the overhang from the insider networks. All three are public.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">Supply and decimals</a></b><span>Total supply in display units with the mint authority beside it.</span></div>
+        <div class="tool"><b><a href="/#whale-cluster">Holder concentration</a></b><span>Top holders with the pool excluded, which is the float's shape.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Insider networks</a></b><span>Which supply came from the launch and how much is still held.</span></div>
+        <div class="tool"><b><a href="/glossary/market-cap-vs-fdv.html">FDV glossary term</a></b><span>The definition and its limits in one page.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Market cap vs FDV: questions people ask</h2>
+      <div class="qa"><b>Which number should I use, market cap or FDV?</b><p>Both, and for different questions. Market cap tells you what the tradeable supply is priced at today; FDV tells you what the whole supply would be worth at that price. If you plan to hold through an unlock, FDV is the number that describes the supply that will compete with your exit.</p></div>
+      <div class="qa"><b>Why is FDV so much higher than market cap on new tokens?</b><p>Because the float is small. A launch that sells a fraction of supply sets its price on that fraction, so the price is high relative to the total. The rest of the supply is held or locked, and it becomes sellable later — which is why the gap is a schedule, not a valuation.</p></div>
+      <div class="qa"><b>Does a high FDV mean a token will fall?</b><p>Not by itself. A high FDV with a long lock, a funded treasury and real demand can hold. What tends to fall is a high FDV whose holders are the team, whose schedule is short, and whose float was priced by buyers who never saw the number.</p></div>
+      <div class="qa"><b>How do I find the unlock schedule?</b><p>From the project's own documentation, if it publishes one, and from the lock program's accounts if the tokens are locked on chain. If neither exists, the schedule is the deployer's discretion, which is the least favourable answer for a buyer.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 20 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="read-solana-token-holder-distribution.html"><b>Read the holder distribution</b><span>Who can sell into your buy</span></a></li>
+          <li><a href="how-to-spot-fake-solana-contract-address.html"><b>Spot a fake contract address</b><span>The mint is the identity, the ticker is a label</span></a></li>
+          <li><a href="solana-stop-loss-take-profit.html"><b>Stops and targets</b><span>What actually executes on Solana</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Twenty long-tail reads on Solana risk and execution</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 8 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

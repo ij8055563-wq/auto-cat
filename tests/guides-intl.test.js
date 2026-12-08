@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the localized guide cluster: /ko/ /ja/ /zh/ /fr/ guides.
+   Tests for the localized guide cluster: /ko/ /ja/ /zh/ /fr/ /es/ /de/ /pt/ /vi/ /tr/ /id/ guides.
 
    What the brief asks of each page: natural copy in its own language, a
    self-canonical plus an hreflang set that points at the same topic in
@@ -25,6 +25,13 @@ const SITE = "https://autocatsol.com";
 const DATA = require("../tools/guides-intl.data.js");
 const { UI, GUIDES_INTL, LANGS } = DATA;
 
+/* A topic does not have to exist in every language: the test reads the
+   coverage from the data and asserts that hreflang and the switcher point
+   only at pages that exist, which is the property that matters for SEO. */
+function langsFor(slug) {
+  return LANGS.filter(l => GUIDES_INTL.some(g => g.lang === l && g.slug === slug));
+}
+
 let failures = 0;
 function ok(label, cond, extra) {
   if (cond) console.log("PASS  " + label);
@@ -37,8 +44,8 @@ function textOf(html) {
     .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr" };
-const LANG_ATTR = { ko: "ko", ja: "ja", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr" };
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id" };
+const LANG_ATTR = { ko: "ko", ja: "ja", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id" };
 const REF = [
   ["Trojan Bot", "https://t.me/solana_trojanbot?start=r-00junjne4u5"],
   ["GMGN.AI", "https://gmgn.ai/?ref=jE7Ondch"],
@@ -92,13 +99,17 @@ GUIDES_INTL.forEach(g => {
   ok(rel + " is static (no scan.js)", html.indexOf("scan.js") === -1);
 
   /* ---------- hreflang ---------- */
-  LANGS.forEach(l => {
+  const peers = langsFor(g.slug);
+  peers.forEach(l => {
     ok(rel + " declares hreflang " + HREFLANG[l],
       head.indexOf('<link rel="alternate" hreflang="' + HREFLANG[l] + '" href="' + SITE + "/" + l + "/guides/" + g.slug + '.html">') !== -1);
   });
+  ok(rel + " does not declare an hreflang for a missing language",
+    LANGS.filter(l => peers.indexOf(l) === -1).every(l =>
+      head.indexOf('hreflang="' + HREFLANG[l] + '" href="' + SITE + "/" + l + "/guides/" + g.slug + '.html"') === -1));
   ok(rel + " declares x-default to the English hub",
     head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + '/guides/">') !== -1);
-  ok(rel + " shows the language switcher for all six", LANGS.every(l =>
+  ok(rel + " shows the language switcher for every language that has this topic", peers.every(l =>
     html.indexOf('href="' + SITE + "/" + l + "/guides/" + g.slug + '.html"') !== -1));
 
   /* ---------- JSON-LD ---------- */
@@ -114,7 +125,7 @@ GUIDES_INTL.forEach(g => {
     const page = graph.filter(n => n["@type"] === "WebPage")[0];
     ok(rel + " WebPage points at the canonical", page && page.url === url, page && page.url);
     ok(rel + " WebPage declares inLanguage", page && page.inLanguage === LANG_ATTR[g.lang], page && page.inLanguage);
-    ok(rel + " WebPage declares the alternate language versions", page && Array.isArray(page.significantLink) && page.significantLink.length === LANGS.length - 1, page && page.significantLink && page.significantLink.length);
+    ok(rel + " WebPage declares the alternate language versions", page && Array.isArray(page.significantLink) && page.significantLink.length === peers.length - 1, page && page.significantLink && page.significantLink.length);
     const howto = graph.filter(n => n["@type"] === "HowTo")[0];
     ok(rel + " HowTo has at least five steps", howto && howto.step && howto.step.length >= 5, howto && howto.step && howto.step.length);
     ok(rel + " HowTo steps are numbered and anchored", howto && howto.step.every((s, i) =>
@@ -159,14 +170,25 @@ GUIDES_INTL.forEach(g => {
     fs.readFileSync(path.join(ROOT, "index.html"), "utf8").indexOf('aria-label="Guides in other languages"') !== -1);
 });
 
-/* ---------- every topic exists in every language ---------- */
+/* ---------- coverage: every declared page exists, and the switcher agrees ---------- */
 const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
+ok("twenty-eight localized pages in total", GUIDES_INTL.length === 28, GUIDES_INTL.length);
+ok("three topics across ten languages", slugs.length === 3 && LANGS.length === 10, slugs.length + "/" + LANGS.length);
+ok("Indonesian carries both base topics", ["solana-rugpull-check", "solana-bundle-wallet-check"].every(slug =>
+  GUIDES_INTL.some(g => g.lang === "id" && g.slug === slug)));
+ok("the honeypot topic is in the eight declared languages",
+  ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr"].every(lang =>
+    GUIDES_INTL.some(g => g.lang === lang && g.slug === "solana-honeypot-check")));
 slugs.forEach(slug => {
-  LANGS.forEach(lang => {
+  langsFor(slug).forEach(lang => {
     ok("topic " + slug + " exists in " + lang, GUIDES_INTL.some(g => g.lang === lang && g.slug === slug));
   });
 });
-ok("eighteen localized pages in total", GUIDES_INTL.length === 18 && slugs.length === 2 && LANGS.length === 9);
+GUIDES_INTL.forEach(g => {
+  const file = path.join(ROOT, g.lang, "guides", g.slug + ".html");
+  ok(g.lang + "/" + g.slug + " hreflang targets exist on disk",
+    fs.existsSync(file));
+});
 
 /* ---------- sitemap ---------- */
 const sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");

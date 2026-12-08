@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana-Honeypot prüfen: kaufen ja, verkaufen nein | AutoCat</title>
+<meta name="description" content="Ein Honeypot nimmt den Kauf an und blockiert den Verkauf. Die vier Solana-Mechanismen, die einen Ausstieg verhindern, die kostenlosen Prüfungen und der eine Verkaufstest.">
+<meta name="keywords" content="solana honeypot prüfen, token nicht verkaufbar, honeypot erkennen, freeze authority, transfer hook, solana verkauf fehlgeschlagen">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-guides-intl4">
+<link rel="canonical" href="https://autocatsol.com/de/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="x-default" href="https://autocatsol.com/guides/">
+  <link rel="alternate" hreflang="ko-KR" href="https://autocatsol.com/ko/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="ja-JP" href="https://autocatsol.com/ja/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://autocatsol.com/zh/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="fr" href="https://autocatsol.com/fr/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="es" href="https://autocatsol.com/es/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="de" href="https://autocatsol.com/de/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="pt" href="https://autocatsol.com/pt/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="tr" href="https://autocatsol.com/tr/guides/solana-honeypot-check.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Solana-Honeypot prüfen: kaufen ja, verkaufen nein">
+<meta property="og:description" content="Ein Honeypot nimmt den Kauf an und blockiert den Verkauf. Die vier Solana-Mechanismen, die einen Ausstieg verhindern, die kostenlosen Prüfungen und der eine Verkaufstest.">
+<meta property="og:url" content="https://autocatsol.com/de/guides/solana-honeypot-check.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Solana-Honeypot prüfen: kaufen ja, verkaufen nein">
+<meta name="twitter:description" content="Ein Honeypot nimmt den Kauf an und blockiert den Verkauf. Die vier Solana-Mechanismen, die einen Ausstieg verhindern, die kostenlosen Prüfungen und der eine Verkaufstest.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../favicon-192.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../legal.css">
+<link rel="stylesheet" href="../../scan/scan.css">
+<link rel="stylesheet" href="../../compare/compare.css">
+<link rel="stylesheet" href="../../guides/guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/de/guides/solana-honeypot-check.html#webpage",
+      "url": "https://autocatsol.com/de/guides/solana-honeypot-check.html",
+      "name": "Solana-Honeypot prüfen: kaufen ja, verkaufen nein",
+      "description": "Ein Honeypot nimmt den Kauf an und blockiert den Verkauf. Die vier Solana-Mechanismen, die einen Ausstieg verhindern, die kostenlosen Prüfungen und der eine Verkaufstest.",
+      "inLanguage": "de",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Wie man prüft, ob ein Solana-Token ein Honeypot ist"
+      },
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/de/guides/solana-honeypot-check.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      },
+      "significantLink": [
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/ko/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/ja/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/zh/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/fr/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/es/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/pt/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/tr/guides/solana-honeypot-check.html"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/de/guides/solana-honeypot-check.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Wie man prüft, ob ein Solana-Token ein Honeypot ist",
+          "item": "https://autocatsol.com/de/guides/solana-honeypot-check.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/de/guides/solana-honeypot-check.html#howto",
+      "name": "Einen Solana-Token in fünf Minuten prüfen",
+      "description": "Rechte, Pool, Simulation, Testkauf – in dieser Reihenfolge, kostenlos bis zum letzten Schritt.",
+      "totalTime": "PT5M",
+      "inLanguage": "de",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "Mint-Adresse"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Mint-Rechte lesen",
+          "text": "Öffne den Mint im Explorer und prüfe, ob Mint- und Freeze-Authority leer sind. Ist eine aktiv, kann ein Verkauf jederzeit blockiert werden.",
+          "url": "https://autocatsol.com/de/guides/solana-honeypot-check.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Erweiterungen prüfen",
+          "text": "Bei Token-2022: Hook, Gebühr und Permanent Delegate lesen. Jede blockiert oder besteuert einen Ausstieg.",
+          "url": "https://autocatsol.com/de/guides/solana-honeypot-check.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Verkauf simulieren",
+          "text": "Gib deine Größe gegen den tiefsten Pool in den Simulator. Bricht die Ausführung ein, existiert der Ausstieg nicht mehr.",
+          "url": "https://autocatsol.com/de/guides/solana-honeypot-check.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Kleinen Testkauf machen",
+          "text": "Kaufe wenig und verkaufe sofort. Scheitert es, lies zuerst, welches Programm abgelehnt hat.",
+          "url": "https://autocatsol.com/de/guides/solana-honeypot-check.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Mit der Tiefe vergleichen",
+          "text": "Prüfe, welchen Anteil der Verkaufsseite deine Position ausmacht. Über wenigen Prozent bewegt dein Verkauf den Preis.",
+          "url": "https://autocatsol.com/de/guides/solana-honeypot-check.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/de/guides/solana-honeypot-check.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Kann man einen Honeypot ohne Kauf erkennen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Teilweise. Die blockierenden Rechte sind öffentlich, und ein Simulator kann deinen Ausstieg bepreisen. Ohne Verkauf nicht erkennbar ist eine Sperre, die nur dein Wallet betrifft oder erst nach einer Verzögerung greift."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Scheitert mein Verkauf immer wegen eines Honeypots?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Häufig sind ein eingefrorenes Konto, ein Hook oder eine Gebühr und Slippage, wenn der Pool sich während des Wartens bewegt hat. Die gescheiterte Transaktion nennt die Ursache."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Blockieren alle Token-2022-Token den Verkauf?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Token-2022 ist ein Standard, und die meisten Mints nutzen ihn legitim. Entscheidend ist, welche Erweiterungen vorhanden sind und wer ihre Rechte hält."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Und wenn die Freeze Authority weg ist, der Pool aber dünn ist?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Du kannst verkaufen, zu dem Preis, den die Tiefe vorgibt. Ein Verkauf, der nur einen Bruchteil des Kurses bringt, ist wirtschaftlich eine Sperre: Der Token ist übertragbar, der Wert nicht."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/de/guides/solana-honeypot-check.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "inLanguage": "de",
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "24 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token-Scans</a>
+      <a href="/compare/">Vergleich</a>
+      <a href="/guides/" aria-current="page">Guides</a>
+      <a href="/glossary/">Glossar</a>
+      <a href="/privacy.html">Datenschutz</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Wie man prüft, ob ein Solana-Token ein Honeypot ist</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Leitfaden 03 · Ausstiegsrisiko</p>
+      <h1>Wie man prüft, ob ein Solana-Token ein Honeypot ist</h1>
+      <p class="lg-meta">Veröffentlicht am 2026-12-08 · AutoCat Research-Desk · nur kostenlose öffentliche Daten · ohne Wallet, ohne Anmeldung</p>
+      <p class="lg-lede">Ein Honeypot nimmt deinen Kauf an und verweigert deinen Verkauf. Auf Solana gibt es keinen versteckten Vertragscode: Die Sperre ist immer eines von wenigen öffentlichen Rechten. Die Arbeit besteht darin zu wissen, welches Feld man liest, und den einen Test zu machen, den kein Feld ersetzt.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">4 Mechanismen</span>
+        <span class="cmp-badge free">176 Tools · gratis</span>
+        <span class="cmp-badge free">Öffentliche Daten</span>
+        <span class="cmp-badge free">Kein Wallet</span>
+      </div>
+    </div>
+
+    <div class="toc" aria-label="In einer anderen Sprache lesen">
+        <a href="https://autocatsol.com/ko/guides/solana-honeypot-check.html" hreflang="ko-KR" lang="ko">한국어</a>
+        <a href="https://autocatsol.com/ja/guides/solana-honeypot-check.html" hreflang="ja-JP" lang="ja">日本語</a>
+        <a href="https://autocatsol.com/zh/guides/solana-honeypot-check.html" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+        <a href="https://autocatsol.com/fr/guides/solana-honeypot-check.html" hreflang="fr" lang="fr">Français</a>
+        <a href="https://autocatsol.com/es/guides/solana-honeypot-check.html" hreflang="es" lang="es">Español</a>
+        <a href="https://autocatsol.com/de/guides/solana-honeypot-check.html" aria-current="page">Deutsch</a>
+        <a href="https://autocatsol.com/pt/guides/solana-honeypot-check.html" hreflang="pt" lang="pt">Português</a>
+        <a href="https://autocatsol.com/tr/guides/solana-honeypot-check.html" hreflang="tr" lang="tr">Türkçe</a>
+        <a href="/guides/" hreflang="en" lang="en">English</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="Die kurze Antwort">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>Die kurze Antwort</p>
+      <h2>Wenn du nur eines prüfst, prüfe, ob ein Verkauf möglich ist</h2>
+      <ul>
+        <li><b>Die Freeze Authority ist die klassische Sperre</b>: Sie stoppt dein Token-Konto beim Senden.</li>
+        <li><b>Token-2022 fügt drei weitere hinzu</b>: Transfer Hook, nahezu maximale Transfergebühr, Permanent Delegate.</li>
+        <li><b>Ein funktionierender Kauf beweist nichts</b>. Die Falle liegt auf der anderen Seite.</li>
+        <li><b>Der einzige Beweis ist ein Verkauf</b>: simuliere ihn, und wenn du einsteigst, mache einen winzigen Hin-und-Zurück-Test.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Was ein Honeypot auf Solana ist</h2>
+      <p>Ein Honeypot ist ein Token, bei dem eingehende Transfers funktionieren und ausgehende scheitern oder so teuer sind, dass ein Verkauf sinnlos wird. Der Chart wirkt lebendig: Käufe landen, der Preis steigt, die Halterliste wächst.</p>
+      <p>Auf anderen Chains ist das ein versteckter Zweig im Vertrag. Das Standard-Tokenprogramm von Solana hat diesen Zweig nicht, deshalb wird ein Honeypot aus vorhandenen Rechten gebaut.</p>
+      <div class="note"><p>Das ist die gute Nachricht: Rechte lassen sich vor dem Kauf lesen, ohne einem Audit zu vertrauen. Es erklärt aber auch, warum die Prüfung eine Liste ist – und warum der letzte Schritt unter Zeitdruck ausgelassen wird.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Die vier Mechanismen</h2>
+      <table>
+        <thead><tr><th>Mechanismus</th><th>Wie er den Verkauf blockiert</th><th>Wo man ihn liest</th></tr></thead>
+        <tbody>
+          <tr><td>Freeze Authority</td><td>Das Konto wird eingefroren und kann nicht senden</td><td>Feld freeze authority des Mints</td></tr>
+          <tr><td>Transfer Hook</td><td>Ein Programm lehnt den ausgehenden Transfer ab</td><td>Token-2022-Erweiterungsliste</td></tr>
+          <tr><td>Transfergebühr</td><td>Der Verkauf zahlt nahezu den gesamten Betrag</td><td>Erweiterungen und Gebühren-Authority</td></tr>
+          <tr><td>Permanent Delegate</td><td>Der Delegate kann das Konto leeren oder verbrennen</td><td>Erweiterungsliste</td></tr>
+        </tbody>
+      </table>
+      <p>Ein fünfter Fall ist kein Mechanismus: ein Pool so dünn, dass ein Verkauf keinen Preis hat. Das Ergebnis ist dasselbe, aber kein Recht ist falsch, und deshalb gehört die Tiefe zu diesem Leitfaden.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Den Ausstieg testen</h2>
+      <p>Die Rechte-Liste sagt, was einen Verkauf blockieren könnte. Nur ein Verkauf sagt, was ihn blockiert. Der Unterschied zählt, weil eine Freeze Authority später gezielt genutzt, ein Hook für ein bestimmtes Wallet auslösen und eine Gebühr nach dem Kauf erhöht werden kann.</p>
+      <ol>
+        <li>Lies die Rechte: Mint, Freeze und die Token-2022-Erweiterungen.</li>
+        <li>Lies den Pool: Tiefe und LP-Eigentümer.</li>
+        <li>Simuliere deine Größe: Ist die Ausführung nur ein Bruchteil des Kurses, ist der Ausstieg weg.</li>
+        <li>Mache einen winzigen Hin-und-Zurück-Test. Scheitert der Verkauf, lies den Fehler, bevor du etwas ergänzt.</li>
+      </ol>
+      <p class="fine">Der Test kostet zwei Gebühren und etwas Slippage. Es ist das billigste Audit, das es gibt.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Einen gescheiterten Verkauf lesen</h2>
+      <p>Der Transaktionsfehler nennt das Programm, das abgelehnt hat. Ein Token-Programm-Fehler auf einem eingefrorenen Konto ist ein Freeze, ein Custom Error eines unbekannten Programms ist meist ein Hook, ein Slippage-Fehler ist kein Honeypot, sondern ein bewegter Preis.</p>
+      <ul>
+        <li><b>Konto eingefroren</b>: Die Freeze Authority hat gehandelt, oder ein Default-State friert neue Konten ein.</li>
+        <li><b>Unbekannter Custom Error</b>: wahrscheinlich ein Transfer Hook. Prüfe dessen Upgrade-Authority.</li>
+        <li><b>Gebühr über dem Betrag</b>: Eine Token-2022-Gebühr nimmt den Verkaufserlös.</li>
+        <li><b>Slippage überschritten</b>: kein Honeypot, der Pool bewegte sich zwischen Kurs und Ausführung.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Was eine saubere Prüfung nicht beweist</h2>
+      <p>Sie beweist nicht, dass der Ausstieg morgen klappt. Eine Gebühr kann steigen, ein Hook aktualisiert, eine Freeze Authority später auf ein Wallet angewendet werden. Die sichere Lesart ist die aktuelle Rechte-Liste, nicht der Verkauf von vor einer Stunde.</p>
+      <p>Sie beweist auch nicht, dass der Token es wert ist. Ein technisch sauberer Token kann fallen, während du ihn hältst.</p>
+      <div class="warn"><p>Ein Token, dessen Team Käufe bewirbt, während die Freeze Authority offen ist, verdient keinen Vertrauensvorschuss. Die Absicht mag gut sein, das Recht ist es nicht.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Einen Solana-Token in fünf Minuten prüfen</h2>
+      <p>Rechte, Pool, Simulation, Testkauf – in dieser Reihenfolge, kostenlos bis zum letzten Schritt. Etwa fünf Minuten, und nichts zu installieren.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Mint-Rechte lesen.</b> Öffne den Mint im Explorer und prüfe, ob Mint- und Freeze-Authority leer sind. Ist eine aktiv, kann ein Verkauf jederzeit blockiert werden.</li>
+        <li id="step-2"><b>Erweiterungen prüfen.</b> Bei Token-2022: Hook, Gebühr und Permanent Delegate lesen. Jede blockiert oder besteuert einen Ausstieg.</li>
+        <li id="step-3"><b>Verkauf simulieren.</b> Gib deine Größe gegen den tiefsten Pool in den Simulator. Bricht die Ausführung ein, existiert der Ausstieg nicht mehr.</li>
+        <li id="step-4"><b>Kleinen Testkauf machen.</b> Kaufe wenig und verkaufe sofort. Scheitert es, lies zuerst, welches Programm abgelehnt hat.</li>
+        <li id="step-5"><b>Mit der Tiefe vergleichen.</b> Prüfe, welchen Anteil der Verkaufsseite deine Position ausmacht. Über wenigen Prozent bewegt dein Verkauf den Preis.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Die vier kostenlosen Lesarten</h2>
+      <p>Rechte, Erweiterungen und Tiefe sind öffentliche Felder. Der Simulator legt deine Größe auf die Pool-Kurve.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">Rechte-Karte</a></b><span>Mint-, Freeze- und Update-Authority für genau diesen Mint.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Erweiterungsliste</a></b><span>Hooks, Gebühren und Delegates von Token-2022 auf derselben Karte.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Verkaufs-Simulator</a></b><span>Was deine Größe erlösen würde, bevor du kaufst.</span></div>
+        <div class="tool"><b><a href="/glossary/honeypot.html">Glossar: Honeypot</a></b><span>Mechanismus und Grenzen auf einer Seite.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Kostenloses Terminal mit 176 Tools öffnen →</a>
+        <a class="btn" href="/scan/">Live-Token-Scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 Telegram-Befehle ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="autocat · kostenloses Terminal · was vor einem Trade geprüft wird">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · kostenloses Terminal · was vor einem Trade geprüft wird</span></div>
+      <div class="rows">
+        <div class="row"><span>Wallet-Verbindung</span><b class="ok">wird nicht verlangt</b></div>
+        <div class="row"><span>Konto / Anmeldung</span><b class="ok">wird nicht verlangt</b></div>
+        <div class="row"><span>Contract-Risiko</span><b class="">RugCheck-Score + Flags</b></div>
+        <div class="row"><span>Bundle- und Sniper-Wallets</span><b class="">Bundle-Röntgen + Geldfluss</b></div>
+        <div class="row"><span>Pool-Tiefe für deine Verkaufsgröße</span><b class="">Tiefen-Leiter + Slippage</b></div>
+        <div class="row"><span>Ausführung in AutoCat</span><b class="off">keine — nur Lesen</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="⚡ Schneller Handel & Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Schneller Handel & Snipe</p>
+        <p class="ft-sub">Guide lesen, dann auf dem Desk ausführen, den du schon nutzt.</p>
+        <span class="ft-tag">Referral-Link</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — 10 % weniger Gebühr">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10 % weniger Gebühr</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Smart Money &amp;amp; Chart">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp;amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — 5 % weniger Gebühr">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5 % weniger Gebühr</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — 100 $ Willkommensbonus">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>100 $ Willkommensbonus</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral-Links · deine Gebühr bleibt gleich, und sie halten AutoCat kostenlos.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Wie man prüft, ob ein Solana-Token ein Honeypot ist: häufige Fragen</h2>
+      <div class="qa"><b>Kann man einen Honeypot ohne Kauf erkennen?</b><p>Teilweise. Die blockierenden Rechte sind öffentlich, und ein Simulator kann deinen Ausstieg bepreisen. Ohne Verkauf nicht erkennbar ist eine Sperre, die nur dein Wallet betrifft oder erst nach einer Verzögerung greift.</p></div>
+      <div class="qa"><b>Scheitert mein Verkauf immer wegen eines Honeypots?</b><p>Nein. Häufig sind ein eingefrorenes Konto, ein Hook oder eine Gebühr und Slippage, wenn der Pool sich während des Wartens bewegt hat. Die gescheiterte Transaktion nennt die Ursache.</p></div>
+      <div class="qa"><b>Blockieren alle Token-2022-Token den Verkauf?</b><p>Nein. Token-2022 ist ein Standard, und die meisten Mints nutzen ihn legitim. Entscheidend ist, welche Erweiterungen vorhanden sind und wer ihre Rechte hält.</p></div>
+      <div class="qa"><b>Und wenn die Freeze Authority weg ist, der Pool aber dünn ist?</b><p>Du kannst verkaufen, zu dem Preis, den die Tiefe vorgibt. Ein Verkauf, der nur einen Bruchteil des Kurses bringt, ist wirtschaftlich eine Sperre: Der Token ist übertragbar, der Wert nicht.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Kostenlose Prüfung starten →</a>
+        <a class="btn" href="/guides/">Alle englischen Guides ansehen →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="Weiterlesen">
+      <h2>Weiterlesen</h2>
+      <ul class="cmp-links">
+          <li><a href="/de/guides/solana-rugpull-check.html"><b>Ist diese Solana-Memecoin ein Rug Pull?</b><span>Die sieben Prüfungen, die eine Solana-Memecoin von einem Rug Pull trennen: Mint- und Freeze-Authority, verbrannte oder gesperrte LP, Wallet-Verteilung und ob der Verkauf geht.</span></a></li>
+          <li><a href="/de/guides/solana-bundle-wallet-check.html"><b>Bundle-Wallets in einem Solana-Launch erkennen</b><span>Wie du Bundle-Wallets eines Solana-Launches mit öffentlichen Daten findest: gleicher Slot, gleicher Gebührenzahler, gleiche Beträge und der Anteil, der noch nicht verkauft ist.</span></a></li>
+          <li><a href="/guides/"><b>Der englische Guide-Hub</b><span>Solana · 176 tools · free public data</span></a></li>
+      </ul>
+      <p class="fine"><a href="/guides/">AutoCat guides (English)</a> · <a href="/glossary/">Glossary</a> · <a href="/compare/">Tool comparisons</a> · <a href="/scan/">Token scans</a></p>
+    </section>
+
+    <p class="disclaimer-box"><b>Keine Anlageberatung.</b> Dieser Guide ist Bildung und liest ausschließlich kostenlose öffentliche Daten. Er empfiehlt weder Kauf noch Verkauf noch Halten und kann Absprachen außerhalb der Chain, künftige Unlocks oder die Absicht irgendjemandes nicht sehen. Krypto-Assets sind extrem volatil, und du kannst alles verlieren, was du einsetzt. Die Zahlen sind Beispiele und wurden am 2026-12-08 geprüft; prüfe jeden Pool und jeden Mint selbst, bevor du handelst.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="⚡ Schneller Handel & Snipe">
+      <span class="ft-foot-k">⚡ Schneller Handel & Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — 10 % weniger Gebühr">🛡️ Trojan Bot <em>10 % weniger Gebühr</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — Smart Money &amp;amp; Chart">🧠 GMGN.AI <em>Smart Money &amp;amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — 5 % weniger Gebühr">🪙 OKX Web3 <em>5 % weniger Gebühr</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — 100 $ Willkommensbonus">🏦 Bybit <em>100 $ Willkommensbonus</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token-Scans</a>
+      <a href="/compare/">Vergleich</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossar</a>
+      <a href="/guides.html">Bibliothek</a>
+      <a href="/privacy.html">Datenschutz</a>
+      <a href="/terms.html">AGB</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

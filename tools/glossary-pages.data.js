@@ -2031,4 +2031,17 @@ const TERMS = [
    guides hub, the scan sitemap and the tests — reads the merged list. */
 const { TERMS2 } = require("./glossary-pages.batch2.js");
 
-module.exports = { TERMS: TERMS.concat(TERMS2), TODAY, LAST_CHECKED };
+/* Batches 3 to 6 — terms 41 to 60 (DeFi accounting, wallet hygiene,
+   execution, token mechanics and the Solana account model). Each file is
+   self-contained so a batch can be read or replaced on its own; the
+   builder, the hub, the sitemap and the tests read the merged list. */
+const { TERMS3 } = require("./glossary-pages.batch3.js");
+const { TERMS4 } = require("./glossary-pages.batch4.js");
+const { TERMS5 } = require("./glossary-pages.batch5.js");
+const { TERMS6 } = require("./glossary-pages.batch6.js");
+
+module.exports = {
+  TERMS: TERMS.concat(TERMS2, TERMS3, TERMS4, TERMS5, TERMS6),
+  TODAY,
+  LAST_CHECKED
+};

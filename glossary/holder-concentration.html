@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holder Concentration: Reading the Distribution Behind the Float</title>
+<meta name="description" content="Holder concentration is how much supply sits with the largest wallets. Which wallets to exclude, why the pool is not a holder, and what a concentrated float means for your exit.">
+<meta name="keywords" content="holder concentration, top holders solana, token distribution check, supply concentration, top 10 holders meaning, solana holder analysis">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary60a">
+<link rel="canonical" href="https://autocatsol.com/glossary/holder-concentration.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Holder Concentration: Reading the Distribution Behind the Float">
+<meta property="og:description" content="Holder concentration is how much supply sits with the largest wallets. Which wallets to exclude, why the pool is not a holder, and what a concentrated float means for your exit.">
+<meta property="og:url" content="https://autocatsol.com/glossary/holder-concentration.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Holder Concentration: Reading the Distribution Behind the Float">
+<meta name="twitter:description" content="Holder concentration is how much supply sits with the largest wallets. Which wallets to exclude, why the pool is not a holder, and what a concentrated float means for your exit.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/holder-concentration.html#term",
+      "name": "Holder Concentration",
+      "description": "Holder concentration is the share of a token's circulating supply held by its largest wallets, measured after excluding accounts that are not free to sell, such as liquidity pools and exchange vaults.",
+      "url": "https://autocatsol.com/glossary/holder-concentration.html",
+      "termCode": "holder-concentration",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/holder-concentration.html#webpage",
+      "url": "https://autocatsol.com/glossary/holder-concentration.html",
+      "name": "Holder Concentration: Reading the Distribution Behind the Float",
+      "description": "Holder concentration is how much supply sits with the largest wallets. Which wallets to exclude, why the pool is not a holder, and what a concentrated float means for your exit.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/holder-concentration.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/holder-concentration.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/holder-concentration.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/holder-concentration.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Holder Concentration",
+          "item": "https://autocatsol.com/glossary/holder-concentration.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/holder-concentration.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Should the liquidity pool count as a holder?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The pool's token account holds liquidity, and that balance is only sold through trades at the pool's price. Including it makes every token look concentrated and hides the wallets that can actually dump. List it, then exclude it from the concentration number."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a healthy top-holder percentage?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no universal number, because it depends on depth. A top-five share of 25% in a token with a deep pool can be absorbed; 25% in a $30k pool is most of the sell side. The useful test is whether the largest holders' positions are large relative to the pool, not whether the percentage crosses a line."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do exchange wallets appear as top holders?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because exchanges hold customer deposits in a small number of vault accounts. That balance belongs to many people and can be withdrawn or sold at any time, so it is real sell pressure but not one person's decision. Note it separately rather than treating it as a whale."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can concentration change after I buy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, with every trade. Holders sell, new wallets buy, and a bundle can move tokens between its own wallets without changing the total it controls. Re-read the list before you exit rather than relying on the reading you took at entry."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/glossary/holder-concentration.html#howto",
+      "name": "Measure the concentration that matters",
+      "description": "Four reads that turn a holder list into an exit estimate.",
+      "totalTime": "PT2M",
+      "inLanguage": "en",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Open the holder list",
+          "text": "Sort by balance and identify the top accounts. Mark which are pools, exchange vaults, lock programs or burn addresses.",
+          "url": "https://autocatsol.com/glossary/holder-concentration.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Exclude and recount",
+          "text": "Remove the pools and burns, note the exchange vaults separately, and compute the top-five share of what remains. That is the free float's concentration.",
+          "url": "https://autocatsol.com/glossary/holder-concentration.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Read the largest free wallet",
+          "text": "Open its history: first funding, buy timing, and whether it has sold before. A deployer-funded wallet is part of the launch.",
+          "url": "https://autocatsol.com/glossary/holder-concentration.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Compare with depth",
+          "text": "Translate the largest wallet's holding into a sell size and compare it with the pool's SOL side. If one sale moves the price materially, size your position for that.",
+          "url": "https://autocatsol.com/glossary/holder-concentration.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/holder-concentration.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Holder Concentration</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 56 · Supply forensics</p>
+      <h1>Holder concentration</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Every token page shows a holder list. The number that matters is not how many wallets there are but how much supply the largest few control once the pool, the exchanges and the market makers are taken out. That adjusted figure is what tells you how many sellers stand between you and your exit.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">Holder concentration is the share of a token's circulating supply held by its largest wallets, measured after excluding accounts that are not free to sell, such as liquidity pools and exchange vaults.</p>
+    </section>
+
+    <div class="toc">
+      <a href="bundler.html">Bundler</a>
+      <a href="liquidity-depth.html">Liquidity Depth</a>
+      <a href="insider-wallet.html">Insider Wallet</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, take the pool out of the top-holder list</h2>
+      <ul>
+        <li><b>The pool is not a holder.</b> Its balance is liquidity, and counting it makes every token look concentrated.</li>
+        <li><b>Exchange vaults are pooled customer funds</b>, not one person's position, though they can be sold at any moment.</li>
+        <li><b>What remains after those exclusions is the overhang</b>: wallets that can sell into your buy.</li>
+        <li><b>Count wallets in time as well as in size.</b> Ten wallets funded in one batch are one hand, not ten holders.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why the raw list misleads</h2>
+      <p>The holder list is sorted by balance, and the largest balance is almost always a pool's token account. The second largest is often an exchange's vault holding customer deposits. On a new token, those two can be most of the supply, so the list looks terrifying while the free float is spread among hundreds of wallets.</p>
+      <p>The opposite distortion is more dangerous. A token can show many holders because a bundle split one position across dust wallets, so the count looks healthy while one group controls the supply. Concentration is a question about control, not about how many addresses exist.</p>
+      <div class="note"><p>The two numbers worth writing down are the top-five share excluding the pool, and the largest single wallet that is not a pool or exchange. Everything else is commentary.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Which accounts to exclude</h2>
+      <table>
+        <thead><tr><th>Account</th><th>Exclude?</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>The AMM pool's token account</td><td>Yes</td><td>It is liquidity, and its balance is sold only through trading</td></tr>
+          <tr><td>Exchange deposit vaults</td><td>Yes, but note them</td><td>Customer funds, sellable at any time but not one person's decision</td></tr>
+          <tr><td>Lock or vesting programs</td><td>Yes, with the unlock date</td><td>Not sellable until the program releases them</td></tr>
+          <tr><td>Burn addresses</td><td>Yes</td><td>No key exists, so the balance cannot move</td></tr>
+          <tr><td>Everything else</td><td>No</td><td>These are the wallets that decide your exit</td></tr>
+        </tbody>
+      </table>
+      <p>The exceptions are the interesting cases. A locked allocation is not a seller today but becomes one on a date; an exchange vault is not one holder but is a permanent source of sell pressure. Excluding them from the concentration number without noting them hides the risk you most need to date.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Concentration and the exit</h2>
+      <p>Concentration matters because it converts into selling. A wallet holding 8% of supply in a token with a deep pool can exit over time; the same wallet in a shallow pool is most of the sell side. The question is not the percentage alone but the percentage measured against depth.</p>
+      <ul>
+        <li><b>Compute the exit</b>: take the top wallet's share of supply, multiply by the price, and compare it with the pool's SOL side. If it is more than a few percent, that one seller can move the price materially.</li>
+        <li><b>Check the wallet's history</b>: has it sold part of this position before? A wallet that has been trimming is a wallet that will trim again.</li>
+        <li><b>Check the wallet's funding</b>: a top holder funded by the deployer is part of the launch, not a buyer who chose the token.</li>
+      </ul>
+      <p>A concentrated token is not uninvestable. It is a token where the exit is controlled by somebody else's decision, which is a different risk profile from a distributed float and should change your size rather than only your mood.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>How a bundle hides in the list</h2>
+      <p>Splitting a position across twenty wallets produces a holder list with no large holders and a supply that one group controls. The signals that expose it are the ones a funding trace reads: the same first fee payer, the same buy sizes, buys in the same slot, and transfers between the wallets after the launch.</p>
+      <p>That is why concentration should be read alongside the cluster view. The top-five number answers how much one wallet holds; the cluster view answers how much one hand holds. On a bundled launch the second number can be five times the first.</p>
+      <p class="fine">AutoCat prints both: the top-holder share with the pool excluded, and the insider networks with their remaining holdings. The gap between them is the bundling.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What concentration cannot tell you</h2>
+      <p>It cannot tell you when a holder will sell. A concentrated float can sit for months, and a distributed float can sell all at once in a panic. Concentration is a measure of potential, not of intent.</p>
+      <p>It also cannot see off-chain arrangements. Tokens held by a market maker under an agreement, or borrowed for a campaign, appear as ordinary wallets. The number is a reading of the chain, and the chain does not record promises.</p>
+      <div class="warn"><p>Never treat a low concentration number as safety on its own. A token with a wide float and an open mint authority can be diluted into the same distribution in one transaction.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Measure the concentration that matters</h2>
+      <p>Four reads that turn a holder list into an exit estimate.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Open the holder list.</b> Sort by balance and identify the top accounts. Mark which are pools, exchange vaults, lock programs or burn addresses.</li>
+        <li id="step-2"><b>Exclude and recount.</b> Remove the pools and burns, note the exchange vaults separately, and compute the top-five share of what remains. That is the free float's concentration.</li>
+        <li id="step-3"><b>Read the largest free wallet.</b> Open its history: first funding, buy timing, and whether it has sold before. A deployer-funded wallet is part of the launch.</li>
+        <li id="step-4"><b>Compare with depth.</b> Translate the largest wallet's holding into a sell size and compare it with the pool's SOL side. If one sale moves the price materially, size your position for that.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Top holders, insider networks and pool depth</span></div>
+        <div class="tool"><b><a href="/glossary/bundler.html">Bundler</a></b><span>How one hand becomes many holders</span></div>
+        <div class="tool"><b><a href="/glossary/liquidity-depth.html">Liquidity depth</a></b><span>The other half of the exit calculation</span></div>
+        <div class="tool"><b><a href="/glossary/insider-wallet.html">Insider wallet</a></b><span>The top holders that came with the launch</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Holder Concentration: questions people ask</h2>
+      <div class="qa"><b>Should the liquidity pool count as a holder?</b><p>No. The pool's token account holds liquidity, and that balance is only sold through trades at the pool's price. Including it makes every token look concentrated and hides the wallets that can actually dump. List it, then exclude it from the concentration number.</p></div>
+      <div class="qa"><b>What is a healthy top-holder percentage?</b><p>There is no universal number, because it depends on depth. A top-five share of 25% in a token with a deep pool can be absorbed; 25% in a $30k pool is most of the sell side. The useful test is whether the largest holders' positions are large relative to the pool, not whether the percentage crosses a line.</p></div>
+      <div class="qa"><b>Why do exchange wallets appear as top holders?</b><p>Because exchanges hold customer deposits in a small number of vault accounts. That balance belongs to many people and can be withdrawn or sold at any time, so it is real sell pressure but not one person's decision. Note it separately rather than treating it as a whale.</p></div>
+      <div class="qa"><b>Can concentration change after I buy?</b><p>Yes, with every trade. Holders sell, new wallets buy, and a bundle can move tokens between its own wallets without changing the total it controls. Re-read the list before you exit rather than relying on the reading you took at entry.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 60 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="bundler.html"><b>Bundler</b><span>If you only check one thing, check who paid each wallet's first fee</span></a></li>
+          <li><a href="liquidity-depth.html"><b>Liquidity Depth</b><span>If you only check one thing, check the pool against your size</span></a></li>
+          <li><a href="insider-wallet.html"><b>Insider Wallet</b><span>If you only check one thing, check who funded the first buyers</span></a></li>
+          <li><a href="/glossary/"><b>All 60 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 151 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 60 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      <a href="total-value-locked.html">TVL</a>
+      <a href="impermanent-loss.html">Impermanent loss</a>
+      <a href="concentrated-liquidity.html">Concentrated liquidity</a>
+      <a href="liquidity-pool.html">Liquidity pool</a>
+      <a href="cross-chain-bridge.html">Cross-chain bridge</a>
+      <a href="airdrop-farming.html">Airdrop farming</a>
+      <a href="rug-check-score.html">Rug check score</a>
+      <a href="token-approval.html">Token approval</a>
+      <a href="authority-renounced.html">Renounced authority</a>
+      <a href="raydium-migration.html">Raydium migration</a>
+      <a href="dollar-cost-averaging.html">Dollar-cost averaging</a>
+      <a href="dex-aggregator.html">DEX aggregator</a>
+      <a href="address-lookup-table.html">Address lookup table</a>
+      <a href="token-decimals.html">Token decimals</a>
+      <a href="token-burn.html">Token burn</a>
+      <a href="holder-concentration.html" aria-current="page">Holder concentration</a>
+      <a href="stop-loss.html">Stop loss</a>
+      <a href="order-book-dex.html">Order-book DEX</a>
+      <a href="vanity-address.html">Vanity address</a>
+      <a href="program-derived-address.html">Program-derived address</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

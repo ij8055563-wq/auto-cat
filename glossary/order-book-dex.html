@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order-Book DEX on Solana: OpenBook, Depth and What It Still Does</title>
+<meta name="description" content="An order-book DEX lets orders rest on chain instead of against a pool. What OpenBook is, why AMMs took most of the volume, and when a real book matters.">
+<meta name="keywords" content="order book dex, openbook solana, serum dex, clob solana, on chain order book, order book vs amm">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-glossary60a">
+<link rel="canonical" href="https://autocatsol.com/glossary/order-book-dex.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Order-Book DEX on Solana: OpenBook, Depth and What It Still Does">
+<meta property="og:description" content="An order-book DEX lets orders rest on chain instead of against a pool. What OpenBook is, why AMMs took most of the volume, and when a real book matters.">
+<meta property="og:url" content="https://autocatsol.com/glossary/order-book-dex.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana glossary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Order-Book DEX on Solana: OpenBook, Depth and What It Still Does">
+<meta name="twitter:description" content="An order-book DEX lets orders rest on chain instead of against a pool. What OpenBook is, why AMMs took most of the volume, and when a real book matters.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="glossary.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://autocatsol.com/glossary/order-book-dex.html#term",
+      "name": "Order-Book DEX",
+      "description": "An order-book DEX is a decentralised exchange that keeps a central limit order book on chain, where makers place resting orders and takers trade against the best available price.",
+      "url": "https://autocatsol.com/glossary/order-book-dex.html",
+      "termCode": "order-book-dex",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://autocatsol.com/glossary/#set",
+        "name": "AutoCat Solana glossary",
+        "url": "https://autocatsol.com/glossary/"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/glossary/order-book-dex.html#webpage",
+      "url": "https://autocatsol.com/glossary/order-book-dex.html",
+      "name": "Order-Book DEX on Solana: OpenBook, Depth and What It Still Does",
+      "description": "An order-book DEX lets orders rest on chain instead of against a pool. What OpenBook is, why AMMs took most of the volume, and when a real book matters.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@id": "https://autocatsol.com/glossary/order-book-dex.html#term"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/glossary/order-book-dex.html#term"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/glossary/order-book-dex.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/glossary/order-book-dex.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Glossary",
+          "item": "https://autocatsol.com/glossary/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Order-Book DEX",
+          "item": "https://autocatsol.com/glossary/order-book-dex.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/glossary/order-book-dex.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is there an order-book DEX on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. OpenBook is the main central limit order book program, descended from Serum, and several interfaces trade against it. Most memecoin volume does not go through it because new tokens have no makers to fill a book."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do new tokens not trade on an order book?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a book needs makers who are willing to rest capital at a price. A new token has no such market makers, so the only way to trade it is against a pool that someone deposited. That is why launchpads and AMMs are where new tokens live."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between a limit order on a book and in a wallet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On a book the order is a resting account that anyone can trade against, and it fills even if you are offline. In a wallet it is usually a keeper watching the price off chain, which fills only if the service is running and beats other trades to the pool."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I see who placed an order?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The order account has an owner address, so the wallet that placed it is visible, though a maker may use many wallets. The size and price are public. What is not public is intent, which is why a wall is evidence and not a promise."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/glossary/order-book-dex.html#howto",
+      "name": "Read an order book before you trade it",
+      "description": "Four reads on the market account, all public.",
+      "totalTime": "PT2M",
+      "inLanguage": "en",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Open the market",
+          "text": "Find the market address for the pair and open it on an explorer or a book viewer. Confirm which program owns it.",
+          "url": "https://autocatsol.com/glossary/order-book-dex.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Read the best bid and ask",
+          "text": "Note the spread. A wide spread is a cost you pay on entry and exit, before any price move.",
+          "url": "https://autocatsol.com/glossary/order-book-dex.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Sum the depth to your limit",
+          "text": "Add the sizes at each level within the move you are willing to accept. That is your real capacity at that price.",
+          "url": "https://autocatsol.com/glossary/order-book-dex.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Compare with the pool quote",
+          "text": "Price the same size against the deepest pool. Take whichever venue fills better after fees, and note that the book's depth can vanish while the pool's cannot be withdrawn mid-trade.",
+          "url": "https://autocatsol.com/glossary/order-book-dex.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/glossary/order-book-dex.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/" aria-current="page">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/glossary/">Glossary</a><span class="sep">/</span><span>Order-Book DEX</span>
+    </nav>
+
+    <div class="cmp-hero g-hero gl-hero">
+      <p class="lg-eyebrow">Glossary 58 · Market structure</p>
+      <h1>Order-book DEX</h1>
+      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">An order-book DEX is a central limit order book where every bid and ask is an on-chain account. It is the only kind of Solana market where an order can wait for a price instead of trading against a formula — which is why professional flow still uses one, even though most retail volume never touches it.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Checkable in 1 minute</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= DEFINITION ======================= -->
+    <section class="gl-def" aria-label="Definition">
+      <p class="gl-def-k"><span class="dot" aria-hidden="true"></span>Definition</p>
+      <p class="gl-def-b">An order-book DEX is a decentralised exchange that keeps a central limit order book on chain, where makers place resting orders and takers trade against the best available price.</p>
+    </section>
+
+    <div class="toc">
+      <a href="limit-order-vs-market.html">Limit Order vs Market Order</a>
+      <a href="liquidity-pool.html">Liquidity Pool</a>
+      <a href="wash-trading.html">Wash Trading</a>
+      <a href="/glossary/">A–Z glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, read the depth on both sides</h2>
+      <ul>
+        <li><b>Orders rest</b>: a bid stays in the book until it is filled or cancelled, unlike a pool where every trade is immediate.</li>
+        <li><b>Depth is visible before you trade</b>, side by side, in a way a pool's curve only implies.</li>
+        <li><b>The book can be empty</b>. An AMM always quotes; a book quotes only where makers are present.</li>
+        <li><b>On Solana the book is a program</b>, and its market accounts are public, so the whole book is auditable.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What an order book is on chain</h2>
+      <p>A central limit order book program holds, for each market, a set of accounts representing bids and asks, usually as a tree or a slab of price levels. Makers deposit the asset and place an order; takers cross the spread and the program settles both sides atomically.</p>
+      <p>On Solana the best-known implementation is OpenBook, which grew out of Serum after its stewardship changed. Markets exist for SOL, major tokens and some memecoins, and the book's accounts can be read directly rather than inferred from a pool's reserves.</p>
+      <div class="note"><p>A book and an AMM are not rivals so much as different tools: the book is where a resting price can exist, the pool is where an immediate trade always can.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why AMMs took the volume</h2>
+      <p>A pool needs no counterparty. On a new token there are no makers, so a book is empty and a pool is the only market that can exist at launch. That is why almost every memecoin trades on a pool: liquidity provision is passive and permissionless, while market making is active and capital-hungry.</p>
+      <p>Pools also hide the mechanics from the user. A swap has one number and one confirmation; a book order has a price, a size, a side and a queue position. For most retail flow that simplicity is the product.</p>
+      <ul>
+        <li><b>Pool fees</b> are a flat percentage per trade; <b>book fees</b> can differ for makers and takers.</li>
+        <li><b>Pool depth</b> is whatever the LP deposited; <b>book depth</b> is whatever makers are willing to rest.</li>
+        <li><b>Pool price</b> is a formula; <b>book price</b> is the last crossing, which can sit away from the pool price.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When the book matters</h2>
+      <p>For a large trade in a liquid pair, the book tells you what you are actually crossing: each level's size and price, in order. A pool gives you an average price that hides the same information inside a curve. If you are choosing between venues, the book is the more honest of the two.</p>
+      <p>The book also matters for arbitrage. When the book's price and a pool's price diverge, someone can trade between them, and that activity is what keeps the two roughly aligned. A pool with no book nearby is priced only by its own curve.</p>
+      <p class="fine">For memecoins, the book is usually irrelevant because there is no market for them. Reading a book that does not exist is a common way to conclude a token has no liquidity when the truth is that its market is a pool.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading a book in a minute</h2>
+      <ol>
+        <li><b>Open the market account</b> for the pair and read the bids and asks. Note the best price on each side and the spread between them.</li>
+        <li><b>Add up the depth within your slippage tolerance.</b> That sum is what your order can fill before it moves the price.</li>
+        <li><b>Look for walls and gaps</b>: a large order at one level can be withdrawn at any moment, and a gap means the next price is far away.</li>
+        <li><b>Compare with the pool.</b> If the pool quotes better, the book is not the venue; if the book is deeper, the pool's impact was the thing to avoid.</li>
+      </ol>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a book cannot tell you</h2>
+      <p>It cannot tell you whether the resting orders will stay. A maker can cancel at any time, and a wall that looks like support can disappear as your order approaches it. Unlike a pool, the book's depth has no deposit behind it.</p>
+      <p>It also cannot tell you the token is safe. A book market can be created for a token with an open mint authority, and the orders above your buy are other people's exits, not a promise of value.</p>
+      <div class="warn"><p>On a thin book, a market order can cross several levels and fill far worse than the best quote. Always price the whole order, not the top of the book.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO CHECK ======================= -->
+    <section class="cmp-section" aria-label="How to check it">
+      <h2>Read an order book before you trade it</h2>
+      <p>Four reads on the market account, all public.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Open the market.</b> Find the market address for the pair and open it on an explorer or a book viewer. Confirm which program owns it.</li>
+        <li id="step-2"><b>Read the best bid and ask.</b> Note the spread. A wide spread is a cost you pay on entry and exit, before any price move.</li>
+        <li id="step-3"><b>Sum the depth to your limit.</b> Add the sizes at each level within the move you are willing to accept. That is your real capacity at that price.</li>
+        <li id="step-4"><b>Compare with the pool quote.</b> Price the same size against the deepest pool. Take whichever venue fills better after fees, and note that the book's depth can vanish while the pool's cannot be withdrawn mid-trade.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="https://autocatsol.com/">176-tool terminal</a></b><span>Pool depth and price impact beside the book</span></div>
+        <div class="tool"><b><a href="/glossary/limit-order-vs-market.html">Limit vs market</a></b><span>The order types a book makes possible</span></div>
+        <div class="tool"><b><a href="/glossary/liquidity-pool.html">Liquidity pool</a></b><span>The venue most memecoins actually use</span></div>
+        <div class="tool"><b><a href="/glossary/wash-trading.html">Wash trading</a></b><span>Why book volume needs reading, not counting</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the term, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Order-Book DEX: questions people ask</h2>
+      <div class="qa"><b>Is there an order-book DEX on Solana?</b><p>Yes. OpenBook is the main central limit order book program, descended from Serum, and several interfaces trade against it. Most memecoin volume does not go through it because new tokens have no makers to fill a book.</p></div>
+      <div class="qa"><b>Why do new tokens not trade on an order book?</b><p>Because a book needs makers who are willing to rest capital at a price. A new token has no such market makers, so the only way to trade it is against a pool that someone deposited. That is why launchpads and AMMs are where new tokens live.</p></div>
+      <div class="qa"><b>What is the difference between a limit order on a book and in a wallet?</b><p>On a book the order is a resting account that anyone can trade against, and it fills even if you are offline. In a wallet it is usually a keeper watching the price off chain, which fills only if the service is running and beats other trades to the pool.</p></div>
+      <div class="qa"><b>Can I see who placed an order?</b><p>The order account has an owner address, so the wallet that placed it is visible, though a maker may use many wallets. The size and price are public. What is not public is intent, which is why a wall is evidence and not a promise.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/glossary/">All 60 terms →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE TERMS ======================= -->
+    <section class="related-cmp" aria-label="Related glossary terms">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="limit-order-vs-market.html"><b>Limit Order vs Market Order</b><span>If you only check one thing, check who is holding your limit order while it waits</span></a></li>
+          <li><a href="liquidity-pool.html"><b>Liquidity Pool</b><span>If you only check one thing, read the pool account, not the chart</span></a></li>
+          <li><a href="wash-trading.html"><b>Wash Trading</b><span>If you only check one thing, count the unique wallets behind the volume</span></a></li>
+          <li><a href="/glossary/"><b>All 60 terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 151 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <!-- ======================= ALL TERMS ======================= -->
+    <section class="gl-az" aria-label="All glossary terms">
+      <h2>All 60 terms, A–Z</h2>
+      <div class="gl-chips">
+      <a href="rug-pull.html">Rug pull</a>
+      <a href="bundler.html">Bundler</a>
+      <a href="mint-authority.html">Mint authority</a>
+      <a href="freeze-authority.html">Freeze authority</a>
+      <a href="lp-burn.html">LP burn</a>
+      <a href="slippage.html">Slippage</a>
+      <a href="mev-sandwich.html">MEV sandwich</a>
+      <a href="bonding-curve.html">Bonding curve</a>
+      <a href="priority-fee.html">Priority fee</a>
+      <a href="jito-tip.html">Jito tip</a>
+      <a href="token-2022.html">Token-2022</a>
+      <a href="permanent-delegate.html">Permanent delegate</a>
+      <a href="sybil-cluster.html">Sybil cluster</a>
+      <a href="sniper-bot.html">Sniper bot</a>
+      <a href="dev-sell.html">Dev sell</a>
+      <a href="whale-netflow.html">Whale netflow</a>
+      <a href="market-cap-vs-fdv.html">Market cap vs FDV</a>
+      <a href="liquidity-depth.html">Liquidity depth</a>
+      <a href="honeypot.html">Honeypot</a>
+      <a href="copy-trading.html">Copy trading</a>
+      <a href="raydium-cpmm.html">Raydium CPMM</a>
+      <a href="meteora-dlmm.html">Meteora DLMM</a>
+      <a href="orca-whirlpool.html">Whirlpool</a>
+      <a href="pumpfun-king-of-the-hill.html">King of the Hill</a>
+      <a href="cto-community-takeover.html">CTO</a>
+      <a href="insider-wallet.html">Insider wallet</a>
+      <a href="fresh-wallet.html">Fresh wallet</a>
+      <a href="compute-units.html">Compute units</a>
+      <a href="jito-bundle.html">Jito bundle</a>
+      <a href="transfer-hook.html">Transfer hook</a>
+      <a href="metadata-update-authority.html">Update authority</a>
+      <a href="token-account-rent.html">Account rent</a>
+      <a href="price-impact.html">Price impact</a>
+      <a href="fdv-dilution.html">FDV dilution</a>
+      <a href="address-poisoning.html">Address poisoning</a>
+      <a href="blind-signing.html">Blind signing</a>
+      <a href="fake-airdrop.html">Fake airdrop</a>
+      <a href="associated-token-account.html">Token account (ATA)</a>
+      <a href="wash-trading.html">Wash trading</a>
+      <a href="limit-order-vs-market.html">Limit vs market</a>
+      <a href="total-value-locked.html">TVL</a>
+      <a href="impermanent-loss.html">Impermanent loss</a>
+      <a href="concentrated-liquidity.html">Concentrated liquidity</a>
+      <a href="liquidity-pool.html">Liquidity pool</a>
+      <a href="cross-chain-bridge.html">Cross-chain bridge</a>
+      <a href="airdrop-farming.html">Airdrop farming</a>
+      <a href="rug-check-score.html">Rug check score</a>
+      <a href="token-approval.html">Token approval</a>
+      <a href="authority-renounced.html">Renounced authority</a>
+      <a href="raydium-migration.html">Raydium migration</a>
+      <a href="dollar-cost-averaging.html">Dollar-cost averaging</a>
+      <a href="dex-aggregator.html">DEX aggregator</a>
+      <a href="address-lookup-table.html">Address lookup table</a>
+      <a href="token-decimals.html">Token decimals</a>
+      <a href="token-burn.html">Token burn</a>
+      <a href="holder-concentration.html">Holder concentration</a>
+      <a href="stop-loss.html">Stop loss</a>
+      <a href="order-book-dex.html" aria-current="page">Order-book DEX</a>
+      <a href="vanity-address.html">Vanity address</a>
+      <a href="program-derived-address.html">Program-derived address</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This glossary explains terms and reads free public data. It is not a recommendation to buy, sell or hold anything, and no definition can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Methods were checked on 8 December 2026; check each mint and each pool yourself before you act. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana 蜜罐币检测：能买不能卖的代币 | AutoCat</title>
+<meta name="description" content="蜜罐币只放行买入，拦截卖出。Solana 上四种阻断卖出的机制、免费检查的顺序，以及任何字段都替代不了的一次真实卖出测试。">
+<meta name="keywords" content="solana 蜜罐检测, 买了卖不掉 代币, 蜜罐币 判断, 冻结权限, 转账钩子, solana 卖出失败">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-guides-intl4">
+<link rel="canonical" href="https://autocatsol.com/zh/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="x-default" href="https://autocatsol.com/guides/">
+  <link rel="alternate" hreflang="ko-KR" href="https://autocatsol.com/ko/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="ja-JP" href="https://autocatsol.com/ja/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://autocatsol.com/zh/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="fr" href="https://autocatsol.com/fr/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="es" href="https://autocatsol.com/es/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="de" href="https://autocatsol.com/de/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="pt" href="https://autocatsol.com/pt/guides/solana-honeypot-check.html">
+  <link rel="alternate" hreflang="tr" href="https://autocatsol.com/tr/guides/solana-honeypot-check.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Solana 蜜罐币检测：能买不能卖的代币">
+<meta property="og:description" content="蜜罐币只放行买入，拦截卖出。Solana 上四种阻断卖出的机制、免费检查的顺序，以及任何字段都替代不了的一次真实卖出测试。">
+<meta property="og:url" content="https://autocatsol.com/zh/guides/solana-honeypot-check.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Solana 蜜罐币检测：能买不能卖的代币">
+<meta name="twitter:description" content="蜜罐币只放行买入，拦截卖出。Solana 上四种阻断卖出的机制、免费检查的顺序，以及任何字段都替代不了的一次真实卖出测试。">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../favicon-192.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../legal.css">
+<link rel="stylesheet" href="../../scan/scan.css">
+<link rel="stylesheet" href="../../compare/compare.css">
+<link rel="stylesheet" href="../../guides/guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/zh/guides/solana-honeypot-check.html#webpage",
+      "url": "https://autocatsol.com/zh/guides/solana-honeypot-check.html",
+      "name": "Solana 蜜罐币检测：能买不能卖的代币",
+      "description": "蜜罐币只放行买入，拦截卖出。Solana 上四种阻断卖出的机制、免费检查的顺序，以及任何字段都替代不了的一次真实卖出测试。",
+      "inLanguage": "zh-Hans",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "如何判断 Solana 代币是不是蜜罐"
+      },
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/zh/guides/solana-honeypot-check.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      },
+      "significantLink": [
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/ko/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/ja/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/fr/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/es/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/de/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/pt/guides/solana-honeypot-check.html"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://autocatsol.com/tr/guides/solana-honeypot-check.html"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/zh/guides/solana-honeypot-check.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "指南",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "如何判断 Solana 代币是不是蜜罐",
+          "item": "https://autocatsol.com/zh/guides/solana-honeypot-check.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/zh/guides/solana-honeypot-check.html#howto",
+      "name": "Solana 代币蜜罐五分钟检查",
+      "description": "从权限开始，依次看池子、模拟、来回测试。只有最后一步要花钱。",
+      "totalTime": "PT5M",
+      "inLanguage": "zh-Hans",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "代币合约地址"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "读代币的冻结权限",
+          "text": "在浏览器打开 mint，确认 freeze authority 为空。如果还活着，卖出随时可能被挡，后面的检查意义也就变小。",
+          "url": "https://autocatsol.com/zh/guides/solana-honeypot-check.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "看扩展列表",
+          "text": "如果是 Token-2022，检查转账钩子、转账费和永久委托。每一项都能阻断或抽走卖出所得。",
+          "url": "https://autocatsol.com/zh/guides/solana-honeypot-check.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "模拟卖出",
+          "text": "用你的数量对最深的池子做卖单模拟。若成交价只剩报价的一小部分，经济上的出口已经不存在。",
+          "url": "https://autocatsol.com/zh/guides/solana-honeypot-check.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "小额来回",
+          "text": "小量买入后立即卖出。失败就读交易里是哪个程序拒绝的，在那之前绝不再加仓。",
+          "url": "https://autocatsol.com/zh/guides/solana-honeypot-check.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "把深度变成数字",
+          "text": "算你的卖出量占卖侧深度的百分之几。超过 5% 时，卖出本身就会把价格打下去。",
+          "url": "https://autocatsol.com/zh/guides/solana-honeypot-check.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/zh/guides/solana-honeypot-check.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "不买入能发现蜜罐吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "部分可以。阻断卖出的权限是公开字段，模拟器也能按池子曲线算出你的退出价格，这两项加起来能排除大多数粗糙的陷阱。没有真实卖出就查不到的，是只对你这个钱包生效、或延迟一段时间才触发的拦截，比如钩子按地址白名单放行、冻结在某个时间点执行。所以如果你仍然想进场，小额买入再立刻卖出，是唯一能确认出口的测试，成本只是两笔手续费。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "卖出失败一定是蜜罐吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不是。最常见的三种原因是：账户被冻结，钩子或转账费拒绝这笔转出，以及滑点在等待期间被突破——第三种只是池子先动了，价格已经越过你的上限，和蜜罐无关。这三种在区块浏览器里看起来完全不同：失败的那笔交易会明确指出是哪个程序报错、报了什么错，先读它，再决定是把滑点调宽还是直接放弃这个代币。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Token-2022 代币都会阻断卖出吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会。Token-2022 只是新一代代币标准，多数项目用它做正当的事，比如给国库收一点转账费、用钩子做合规检查。真正要判断的是三件事：这个 mint 上具体有哪些扩展，每个扩展的权限现在由谁持有，以及这个权限能不能在买入之后被改高或被替换成别的规则。标准本身不是风险，被谁控制才是。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "冻结权限撤销了但池子很浅？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "你能卖，但只能按池子深度给出的价格卖，而那个价格可能远低于图表上的报价。只拿回报价一小部分的卖出，与完全卖不出去在经济上是同一件事：代币可以转走，价值转不走。所以权限检查和深度检查必须一起做——权限决定你能不能动，深度决定动了以后还剩下多少。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/zh/guides/solana-honeypot-check.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "inLanguage": "zh-Hans",
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "24 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">终端</a>
+      <a href="/scan/">代币扫描</a>
+      <a href="/compare/">对比</a>
+      <a href="/guides/" aria-current="page">指南</a>
+      <a href="/glossary/">术语表</a>
+      <a href="/privacy.html">隐私</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">指南</a><span class="sep">/</span><span>如何判断 Solana 代币是不是蜜罐</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">指南 03 · 退出风险</p>
+      <h1>如何判断 Solana 代币是不是蜜罐</h1>
+      <p class="lg-meta">发布 2026-12-08 · AutoCat 研究台 · 仅使用免费公开数据 · 不连钱包、不需注册</p>
+      <p class="lg-lede">蜜罐币接受你的买入，拒绝你的卖出。Solana 上没有隐藏的合约代码，拦截永远由少数几个权限构成，而每个权限都是公开字段。难的不是找到它们，而是记住卖出那一侧才是陷阱所在。</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">4 种机制</span>
+        <span class="cmp-badge free">176 工具 · 免费</span>
+        <span class="cmp-badge free">公开数据</span>
+        <span class="cmp-badge free">不连钱包</span>
+      </div>
+    </div>
+
+    <div class="toc" aria-label="其他语言版本">
+        <a href="https://autocatsol.com/ko/guides/solana-honeypot-check.html" hreflang="ko-KR" lang="ko">한국어</a>
+        <a href="https://autocatsol.com/ja/guides/solana-honeypot-check.html" hreflang="ja-JP" lang="ja">日本語</a>
+        <a href="https://autocatsol.com/zh/guides/solana-honeypot-check.html" aria-current="page">中文</a>
+        <a href="https://autocatsol.com/fr/guides/solana-honeypot-check.html" hreflang="fr" lang="fr">Français</a>
+        <a href="https://autocatsol.com/es/guides/solana-honeypot-check.html" hreflang="es" lang="es">Español</a>
+        <a href="https://autocatsol.com/de/guides/solana-honeypot-check.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="https://autocatsol.com/pt/guides/solana-honeypot-check.html" hreflang="pt" lang="pt">Português</a>
+        <a href="https://autocatsol.com/tr/guides/solana-honeypot-check.html" hreflang="tr" lang="tr">Türkçe</a>
+        <a href="/guides/" hreflang="en" lang="en">English</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="一句话结论">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>一句话结论</p>
+      <h2>只查一件事的话，查能不能卖</h2>
+      <ul>
+        <li><b>冻结权限是最经典的阻断</b>：冻结你的代币账户，转账直接失败。</li>
+        <li><b>Token-2022 又多三种</b>：转账钩子、接近上限的转账费、永久委托。</li>
+        <li><b>买入成功不能证明任何事</b>。陷阱在交易的另一边。</li>
+        <li><b>唯一的证据是卖出</b>：先模拟，如果仍想进，小额买入后立刻卖出。</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>蜜罐币是怎么做出来的</h2>
+      <p>蜜罐币让转入成功、转出失败，或者让卖出成本高到没有意义。图上看起来一切正常：买单不断成交，价格慢慢抬升，持有人数增长。直到有人想离场，问题才出现。</p>
+      <p>在其他链上，这通常是合约里的一段隐藏代码。Solana 的标准代币程序没有这种分支，所以蜜罐只能用已有的权限组合出来。</p>
+      <div class="note"><p>这是好消息：权限在买入前就能读到，也不需要相信任何审计报告。坏消息是检查变成一张清单，而清单最容易在兴奋时漏掉最后一项。</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>四种机制</h2>
+      <table>
+        <thead><tr><th>机制</th><th>如何阻断卖出</th><th>在哪里看</th></tr></thead>
+        <tbody>
+          <tr><td>冻结权限</td><td>冻结账户，无法转账</td><td>代币账户的 freeze authority</td></tr>
+          <tr><td>转账钩子</td><td>程序拒绝转出</td><td>Token-2022 扩展列表与钩子程序</td></tr>
+          <tr><td>转账费</td><td>卖出被扣掉接近全部金额</td><td>扩展列表与费用权限</td></tr>
+          <tr><td>永久委托</td><td>委托方可清空或销毁账户</td><td>扩展列表</td></tr>
+        </tbody>
+      </table>
+      <p>还有第五种情况，它不是机制：池子太浅，卖出根本没有价格。链上没有任何问题，任何权限检查都发现不了，但结果相同。所以本指南把深度也算进检查里。</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>字段能证明什么，卖出能证明什么</h2>
+      <p>权限列表告诉你“什么可能阻断卖出”，只有一次卖出告诉你“什么确实在阻断”。差距重要的原因是：冻结权限可以以后针对某个钱包使用，钩子可以在特定地址上触发，费用权限可以在你买入后调高。</p>
+      <ol>
+        <li>读权限：代币与冻结权限，再看 Token-2022 扩展。</li>
+        <li>读池子：深度和 LP 持有人。</li>
+        <li>按你的数量模拟卖出。若成交价只剩报价的一小部分，出口已经不存在。</li>
+        <li>小额买入立刻卖出。若失败，先在区块浏览器里读错误，再决定下一步。</li>
+      </ol>
+      <p class="fine">一次来回的成本是两笔手续费和一点滑点，这是你最便宜的审计。</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>读懂失败的卖出</h2>
+      <p>卖出失败时，交易错误会指出拒绝它的程序。代币程序报账户已冻结，就是冻结；未知程序的自定义错误，多半是钩子；滑点错误则根本不是蜜罐，而是价格已经越过你的上限。</p>
+      <ul>
+        <li><b>账户被冻结</b>：冻结权限生效，或该扩展默认状态就是冻结。</li>
+        <li><b>未知程序的自定义错误</b>：很可能是转账钩子，去扩展列表看程序地址和升级权限。</li>
+        <li><b>手续费超过金额</b>：Token-2022 转账费吃掉了卖出所得。</li>
+        <li><b>滑点超限</b>：不是蜜罐，是池子先动了，只是这笔交易本会以更差的价格成交。</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>干净的检查不能保证什么</h2>
+      <p>它不保证明天还能卖。费用权限可以调高费率，钩子程序可以升级，冻结权限可以以后冻结某个钱包。可靠的判断是当下的权限列表，而不是你一小时前看到的一次成功卖出。</p>
+      <p>它也不保证代币值得持有。权限全部撤销、模拟卖出顺畅的代币，价格一样可能下跌。蜜罐只是众多失败方式之一。</p>
+      <div class="warn"><p>冻结权限还开着却只宣传买入的代币，没有理由给它善意假设。意图也许无害，权限不是。</p></div>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Solana 代币蜜罐五分钟检查</h2>
+      <p>从权限开始，依次看池子、模拟、来回测试。只有最后一步要花钱。 大约五分钟，什么都不用安装。</p>
+      <ol class="steps">
+        <li id="step-1"><b>读代币的冻结权限.</b> 在浏览器打开 mint，确认 freeze authority 为空。如果还活着，卖出随时可能被挡，后面的检查意义也就变小。</li>
+        <li id="step-2"><b>看扩展列表.</b> 如果是 Token-2022，检查转账钩子、转账费和永久委托。每一项都能阻断或抽走卖出所得。</li>
+        <li id="step-3"><b>模拟卖出.</b> 用你的数量对最深的池子做卖单模拟。若成交价只剩报价的一小部分，经济上的出口已经不存在。</li>
+        <li id="step-4"><b>小额来回.</b> 小量买入后立即卖出。失败就读交易里是哪个程序拒绝的，在那之前绝不再加仓。</li>
+        <li id="step-5"><b>把深度变成数字.</b> 算你的卖出量占卖侧深度的百分之几。超过 5% 时，卖出本身就会把价格打下去。</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>免费查看的四个界面</h2>
+      <p>权限、扩展、深度都是公开字段。模拟器把你的数量套进池子的曲线。</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">权限卡片</a></b><span>精确到该 mint 的代币、冻结与更新权限。</span></div>
+        <div class="tool"><b><a href="/#scanPanel">扩展列表</a></b><span>Token-2022 的钩子、费用与委托，同一张卡。</span></div>
+        <div class="tool"><b><a href="/#scanPanel">卖出冲击模拟</a></b><span>买入之前先看你的数量能成交多少。</span></div>
+        <div class="tool"><b><a href="/glossary/honeypot.html">术语表：蜜罐</a></b><span>机制与局限，一页读完。</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">打开免费 176 工具终端 →</a>
+        <a class="btn" href="/scan/">实时代币扫描 →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">Telegram 24 个命令 ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="autocat · 免费终端 · 交易前检查的项目">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · 免费终端 · 交易前检查的项目</span></div>
+      <div class="rows">
+        <div class="row"><span>钱包连接</span><b class="ok">不要求</b></div>
+        <div class="row"><span>账号 / 注册</span><b class="ok">不要求</b></div>
+        <div class="row"><span>合约风险</span><b class="">RugCheck 评分 + 标记</b></div>
+        <div class="row"><span>捆绑与狙击钱包</span><b class="">捆绑透视 + 资金来源追踪</b></div>
+        <div class="row"><span>你的卖单对应的池子深度</span><b class="">深度阶梯 + 滑点</b></div>
+        <div class="row"><span>在 AutoCat 内下单</span><b class="off">没有 — 只读</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="⚡ 快速交易与狙击">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ 快速交易与狙击</p>
+        <p class="ft-sub">读完指南，就在你常用的交易台执行。</p>
+        <span class="ft-tag">推荐链接</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — 手续费 10% 优惠">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>手续费 10% 优惠</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — 聪明钱与图表">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>聪明钱与图表</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — 手续费 5% 优惠">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>手续费 5% 优惠</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 新人礼">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 新人礼</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">这是推荐链接 · 你的费率不变，收益用于维持 AutoCat 免费运行。</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>如何判断 Solana 代币是不是蜜罐：常见问题</h2>
+      <div class="qa"><b>不买入能发现蜜罐吗？</b><p>部分可以。阻断卖出的权限是公开字段，模拟器也能按池子曲线算出你的退出价格，这两项加起来能排除大多数粗糙的陷阱。没有真实卖出就查不到的，是只对你这个钱包生效、或延迟一段时间才触发的拦截，比如钩子按地址白名单放行、冻结在某个时间点执行。所以如果你仍然想进场，小额买入再立刻卖出，是唯一能确认出口的测试，成本只是两笔手续费。</p></div>
+      <div class="qa"><b>卖出失败一定是蜜罐吗？</b><p>不是。最常见的三种原因是：账户被冻结，钩子或转账费拒绝这笔转出，以及滑点在等待期间被突破——第三种只是池子先动了，价格已经越过你的上限，和蜜罐无关。这三种在区块浏览器里看起来完全不同：失败的那笔交易会明确指出是哪个程序报错、报了什么错，先读它，再决定是把滑点调宽还是直接放弃这个代币。</p></div>
+      <div class="qa"><b>Token-2022 代币都会阻断卖出吗？</b><p>不会。Token-2022 只是新一代代币标准，多数项目用它做正当的事，比如给国库收一点转账费、用钩子做合规检查。真正要判断的是三件事：这个 mint 上具体有哪些扩展，每个扩展的权限现在由谁持有，以及这个权限能不能在买入之后被改高或被替换成别的规则。标准本身不是风险，被谁控制才是。</p></div>
+      <div class="qa"><b>冻结权限撤销了但池子很浅？</b><p>你能卖，但只能按池子深度给出的价格卖，而那个价格可能远低于图表上的报价。只拿回报价一小部分的卖出，与完全卖不出去在经济上是同一件事：代币可以转走，价值转不走。所以权限检查和深度检查必须一起做——权限决定你能不能动，深度决定动了以后还剩下多少。</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">运行免费检查 →</a>
+        <a class="btn" href="/guides/">查看全部英文指南 →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="接着读">
+      <h2>接着读</h2>
+      <ul class="cmp-links">
+          <li><a href="/zh/guides/solana-rugpull-check.html"><b>索拉纳迷因币是不是跑路盘，怎么查</b><span>买入 Solana 迷因币之前，用免费公开数据检查铸造权限与冻结权限、LP 销毁还是锁定、持币集中度，以及这个币到底能不能卖出去。</span></a></li>
+          <li><a href="/zh/guides/solana-bundle-wallet-check.html"><b>索拉纳的捆绑钱包，这样查</b><span>开盘第一个区块的买单、共同资金来源、一模一样的数量、还剩多少筹码——用免费公开数据识别捆绑钱包的四个信号，以及每个信号能证明什么。</span></a></li>
+          <li><a href="/guides/"><b>英文指南总目录</b><span>Solana · 176 tools · free public data</span></a></li>
+      </ul>
+      <p class="fine"><a href="/guides/">AutoCat guides (English)</a> · <a href="/glossary/">Glossary</a> · <a href="/compare/">Tool comparisons</a> · <a href="/scan/">Token scans</a></p>
+    </section>
+
+    <p class="disclaimer-box"><b>不构成投资建议。</b>本文仅用于教育，只读取免费公开数据，不构成买入、卖出或持有的建议，也无法看到链下承诺、未来的解锁或任何人的意图。加密资产波动极大，可能损失全部本金。文中的数字仅用于说明，核对时间为 2026-12-08，真实的池子和铸造信息请自行确认。</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="⚡ 快速交易与狙击">
+      <span class="ft-foot-k">⚡ 快速交易与狙击</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot — 手续费 10% 优惠">🛡️ Trojan Bot <em>手续费 10% 优惠</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — 聪明钱与图表">🧠 GMGN.AI <em>聪明钱与图表</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 — 手续费 5% 优惠">🪙 OKX Web3 <em>手续费 5% 优惠</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 新人礼">🏦 Bybit <em>$100 新人礼</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">终端</a>
+      <a href="/scan/">代币扫描</a>
+      <a href="/compare/">对比</a>
+      <a href="/guides/">指南</a>
+      <a href="/glossary/">术语表</a>
+      <a href="/guides.html">研究文库</a>
+      <a href="/privacy.html">隐私</a>
+      <a href="/terms.html">条款</a>
+      <a href="/whitepaper.html">白皮书</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

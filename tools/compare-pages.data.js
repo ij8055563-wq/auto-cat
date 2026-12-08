@@ -1097,4 +1097,15 @@ const SHORT = {
   "bybit-vs-okx-solana-fees": ["Bybit·OKX·Binance", "What a SOL trade costs"]
 };
 
-module.exports = { PAGES, SHORT, LAST_CHECKED, TODAY };
+/* Batch 2 — pages 16 to 20: three-way DEX, checker, bot and wallet
+   comparisons plus the two-way launchpad page. Read through the same
+   export so the builder, the hub, the home-page footer chips and the
+   tests all see one list. */
+const { PAGES2, SHORT2 } = require("./compare-pages.batch2.js");
+
+module.exports = {
+  PAGES: PAGES.concat(PAGES2),
+  SHORT: Object.assign({}, SHORT, SHORT2),
+  LAST_CHECKED,
+  TODAY
+};

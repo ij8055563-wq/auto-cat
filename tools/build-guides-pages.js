@@ -6,7 +6,7 @@
      node tools/build-guides-pages.js --check    # validate only, no writes
 
    What it writes:
-     guides/<slug>.html   ten long-tail guides (data: tools/guides-pages.data.js)
+     guides/<slug>.html   twenty long-tail guides (data: tools/guides-pages.data.js)
      guides/index.html    the guide hub
      guides/guides.css    the guide-only styles (shared palette, shared chrome)
      sitemap.xml          ensures one <url> per guide + the hub (idempotent)
@@ -33,7 +33,7 @@ const { TERMS } = require("./glossary-pages.data.js");
 const { GUIDES_INTL, LANGS } = require("./guides-intl.data.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-guides10a";
+const BUILD = "2026-12-08-guides20a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -414,7 +414,7 @@ ${fastTrade()}
 ${faqHtml}
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
-        <a class="btn" href="/guides/">All ten guides →</a>
+        <a class="btn" href="/guides/">All 20 guides →</a>
       </div>
     </section>
 
@@ -423,7 +423,7 @@ ${faqHtml}
       <h2>Read next</h2>
       <ul class="cmp-links">
 ${seeAlso}
-          <li><a href="/guides/"><b>All guides</b><span>Ten long-tail reads on Solana risk and execution</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Twenty long-tail reads on Solana risk and execution</span></a></li>
       </ul>
       <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
     </section>
@@ -439,11 +439,12 @@ ${footerNav()}
 }
 
 /* ---------------- localized guide cards (hub) ---------------- */
-const INTL_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe" };
-const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr" };
+const INTL_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia" };
+const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id" };
+const INTL_TOPIC = { "solana-rugpull-check": "rug check", "solana-bundle-wallet-check": "bundle check", "solana-honeypot-check": "honeypot check" };
 function intlCards() {
   return GUIDES_INTL.map(g => `        <li><a class="hub-card" href="/${g.lang}/guides/${g.slug}.html" hreflang="${INTL_HREF[g.lang]}" lang="${g.lang === "zh" ? "zh-Hans" : g.lang}">
-          <span class="hk">${INTL_LABEL[g.lang]} · ${esc(g.slug === "solana-rugpull-check" ? "rug check" : "bundle check")}</span>
+          <span class="hk">${INTL_LABEL[g.lang]} · ${esc(INTL_TOPIC[g.slug] || "guide")}</span>
           <b>${esc(g.h1)}</b>
           <p>${esc(g.desc)}</p>
           <span class="go">Read in ${INTL_LABEL[g.lang]} →</span>
@@ -453,8 +454,8 @@ function intlCards() {
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/guides/";
-  const title = "Free Solana Guides: Rug Checks, Bundles, MEV and LP Locks | AutoCat";
-  const desc = "Ten free, in-depth Solana guides — spotting bundles and sniper bots, Token-2022 authorities, whale tracking without an API, slippage math, pump.fun migration, Jito MEV, LP burn versus lock and paper trading.";
+  const title = "Free Solana Guides: 20 Checks Before You Buy | AutoCat";
+  const desc = "Twenty free, in-depth Solana guides — bundles, honeypots, fake contract addresses, approvals, holder distribution, slippage math, pump.fun migration, fees and unprotected exits.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -562,12 +563,12 @@ ${headerNav()}
       <a href="/">AutoCat</a><span class="sep">/</span><span>Guides</span>
     </nav>
     <div class="cmp-hero g-hero">
-      <p class="lg-eyebrow">Guide library · ten long-tail reads</p>
+      <p class="lg-eyebrow">Guide library · 20 long-tail reads</p>
       <h1>Solana guides that answer the question before the buy</h1>
       <p class="lg-meta">Published ${LAST_CHECKED} · AutoCat research desk · every method runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Ten guides for the questions that come up between seeing a ticker and pressing buy: is this launch bundled, was the first slot bought by software, what can the token's authorities do to me, who actually holds this, what will my exit cost, what survives a migration, who is taking a cut of my trade, and is the liquidity really locked. Each one is written to be checked, not believed.</p>
+      <p class="lg-lede">Twenty guides for the questions that come up between seeing a ticker and pressing buy: is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost, what happens at a migration, and what should I pay to land the transaction. Each one is written to be checked, not believed.</p>
       <div class="cmp-badges">
-        <span class="cmp-badge free">10 guides</span>
+        <span class="cmp-badge free">20 guides</span>
         <span class="cmp-badge free">176 tools · $0</span>
         <span class="cmp-badge free">No wallet</span>
         <span class="cmp-badge free">No sign-up</span>
@@ -603,12 +604,12 @@ ${TERMS.map(t => `        <a href="/glossary/${t.slug}.html">${esc(t.short)}</a>
 
     <!-- ======================= LOCALIZED GUIDES ======================= -->
     <section class="cmp-section" aria-label="Guides in other languages">
-      <h2>The same checks in 한국어, 日本語, 中文, Français, Español, Deutsch, Português, Tiếng Việt and Türkçe</h2>
-      <p>Two of these guides are also written in nine other languages, because the questions they answer are asked in every market: is this token a rug, and are these wallets one hand. Each localized page is a full guide rather than a summary, carries the same free-tool links and its own <code>hreflang</code> set, so a search in Korean, Japanese, Chinese, French, Spanish, German, Portuguese, Vietnamese or Turkish lands on a page written in that language rather than on a translated widget.</p>
+      <h2>The same checks in 한국어, 日本語, 中文, Français, Español, Deutsch, Português, Tiếng Việt, Türkçe and Bahasa Indonesia</h2>
+      <p>These checks are also written in ten other languages, because the questions they answer are asked in every market: is this token a rug, are these wallets one hand, and can this token be sold at all. Each localized page is a full guide rather than a summary, carries the same free-tool links and its own <code>hreflang</code> set for the languages that actually have that topic, so a search in Korean, Japanese, Chinese, French, Spanish, German, Portuguese, Vietnamese, Turkish or Indonesian lands on a page written in that language rather than on a translated widget.</p>
       <ul class="hub-grid">
 ${intlCards()}
       </ul>
-      <p class="fine">The English ten are the source; the localized pages are complete guides rather than summaries. Every page carries the four-desk ⚡ Fast Trade &amp; Snipe bar and the 176-tool terminal button.</p>
+      <p class="fine">The English guides are the source; the localized pages are complete guides rather than summaries. Every page carries the four-desk ⚡ Fast Trade &amp; Snipe bar and the 176-tool terminal button.</p>
     </section>
 
 ${fastTrade()}

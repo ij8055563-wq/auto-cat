@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Read a Solana Token's Holder Distribution | AutoCat</title>
+<meta name="description" content="The holder list is not a health score. How to exclude pools and exchange vaults, spot a bundle behind many wallets, and turn the distribution into an exit estimate.">
+<meta name="keywords" content="solana holder distribution, top holders solana, token holder analysis, holder concentration check, who holds a solana token, supply distribution">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-guides20a">
+<link rel="canonical" href="https://autocatsol.com/guides/read-solana-token-holder-distribution.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="How to Read a Solana Token's Holder Distribution">
+<meta property="og:description" content="The holder list is not a health score. How to exclude pools and exchange vaults, spot a bundle behind many wallets, and turn the distribution into an exit estimate.">
+<meta property="og:url" content="https://autocatsol.com/guides/read-solana-token-holder-distribution.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="How to Read a Solana Token's Holder Distribution">
+<meta name="twitter:description" content="The holder list is not a health score. How to exclude pools and exchange vaults, spot a bundle behind many wallets, and turn the distribution into an exit estimate.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html#webpage",
+      "url": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html",
+      "name": "How to Read a Solana Token's Holder Distribution",
+      "description": "The holder list is not a health score. How to exclude pools and exchange vaults, spot a bundle behind many wallets, and turn the distribution into an exit estimate.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Holder distribution on Solana",
+        "description": "How to read a Solana token's holder distribution"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How to read a Solana token's holder distribution",
+          "item": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html#howto",
+      "name": "Read a Solana token's holder distribution",
+      "description": "Four reads that convert a holder list into an exit estimate.",
+      "totalTime": "PT5M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Identify the pool and vaults",
+          "text": "Open the holder list and mark the pool's token account, exchange vaults, lock programs and burn addresses. These are the accounts that are not free sellers.",
+          "url": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Compute the adjusted top-five",
+          "text": "Remove the pool and burns, then compute the share held by the five largest remaining wallets. That is the concentration number to compare.",
+          "url": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Read the early wallets",
+          "text": "Group the first buyers by funding source and slot. A cluster is one hand, and its combined share is the overhang you are buying under.",
+          "url": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Compare with depth",
+          "text": "Turn the largest holdings into sell sizes and compare them with the pool's SOL side. If one wallet can move the price materially, size the position for that.",
+          "url": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is a token with many holders safer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not necessarily. A bundle can create hundreds of holders from one position, and a healthy launch can have a few hundred genuine buyers. The question is who controls the supply and how much of it can be sold at once, which the count does not answer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the biggest holder usually the liquidity pool?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the pool holds the token side of its reserves, which on a new token is most of the tradeable supply. That balance is liquidity rather than a position, and it is only sold through trades at the pool price, so it should not be counted as concentration."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should exchange wallets count as whales?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are real sell pressure, since customer deposits can be withdrawn and sold at any time, but they are not one person's decision. Note them separately: they tell you the token is listed somewhere, not that a single holder can dump."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much concentration is too much?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Enough that one holder's exit moves the price more than you would accept. That depends on the pool, not on a fixed percentage: 25% of supply in a deep pool can be absorbed, and 10% in a $30k pool cannot."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/read-solana-token-holder-distribution.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "24 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="page">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>How to read a Solana token's holder distribution</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 19 · Supply forensics</p>
+      <h1>How to read a Solana token's holder distribution</h1>
+      <p class="lg-meta">Published 8 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Every token page has a holder list, and almost every reader draws the wrong conclusion from it: too few holders looks dangerous, many holders looks healthy. Both readings ignore the two things that matter — who controls the supply, and how much of it can be sold into your exit.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Exit estimate</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>If you only check one thing, subtract the pool before you read the list</h2>
+      <ul>
+        <li><b>The pool is not a holder.</b> Its balance is liquidity and it is only sold through trades.</li>
+        <li><b>Exchange vaults are pooled customer funds</b>: real sell pressure, not one person's position.</li>
+        <li><b>Many wallets can be one hand</b>. Read the funding trace, not the address count.</li>
+        <li><b>Turn the distribution into a sell size</b> and compare it with the pool's depth. That is the whole point of reading it.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why the count misleads in both directions</h2>
+      <p>A new token with a modest pool often shows two or three dominant accounts: the pool and an exchange vault. The rest is spread among small buyers. A reader counting wallets sees few holders and concludes the token is concentrated, when the float is actually spread and the two big accounts cannot be sold in one decision.</p>
+      <p>A bundled launch shows the opposite: hundreds of wallets, no large holder, and one group controlling the supply through twenty addresses that bought in the same slot. The count looks healthy and the control is total.</p>
+      <div class="note"><p>The count answers how many addresses exist. The questions that matter are who can sell, how much, and how much the pool can absorb.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The exclusions, and why each one matters</h2>
+      <table>
+        <thead><tr><th>Account</th><th>Count it?</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>AMM pool token account</td><td>No</td><td>Liquidity, sold only through the pool's curve</td></tr>
+          <tr><td>Exchange deposit vault</td><td>Note separately</td><td>Customer funds, sellable at any time</td></tr>
+          <tr><td>Lock or vesting program</td><td>Note with a date</td><td>Becomes sellable on release</td></tr>
+          <tr><td>Burn address</td><td>No</td><td>No key exists; supply removed</td></tr>
+          <tr><td>Everything else</td><td>Yes</td><td>These wallets decide your exit</td></tr>
+        </tbody>
+      </table>
+      <p>The exclusions are not cosmetic. A token whose pool holds 40% of supply looks extremely concentrated on the raw list and may have a float spread across hundreds of wallets. A token whose top wallet is an exchange vault looks like a whale and is really a queue of withdrawals.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Turning the list into an exit estimate</h2>
+      <ol>
+        <li><b>Compute the top-five share of the float</b>, after the exclusions. That is the concentration number worth comparing across tokens.</li>
+        <li><b>Take the largest free wallet</b> and multiply its holding by the price. That is one potential sell.</li>
+        <li><b>Compare it with the pool's SOL side.</b> If that sell is a large fraction of the pool, one wallet can move the price materially.</li>
+        <li><b>Repeat with the second and third wallets.</b> Three wallets each holding 5% of supply are three exits queued behind yours.</li>
+      </ol>
+      <p class="fine">A useful summary is: how many wallets could sell an amount equal to a tenth of the pool, and do they look like one hand? Two numbers, both derived from public data.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Spotting the bundle behind the list</h2>
+      <p>A cluster of wallets bought in the same slot, funded from the same address, holding near-identical amounts, is one position. The holder list shows it as many holders and the cluster view shows it as one group with a combined share.</p>
+      <ul>
+        <li><b>Same-slot buys</b>: a dozen purchases in the launch slot, all above the minimum size.</li>
+        <li><b>Shared funder</b>: the first fee payer of each wallet traces to one address.</li>
+        <li><b>Equal bags</b>: amounts within a percent of each other, bought minutes apart.</li>
+        <li><b>Internal transfers</b>: tokens moving between the wallets after launch, which is the group rebalancing.</li>
+      </ul>
+      <p>The combined share is the number that matters, and it is usually much larger than the top single holder. On a bundled launch the group can hold a third of the float across wallets that each look small.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the distribution does not tell you</h2>
+      <p>It does not tell you when anyone will sell. A concentrated float can sit for months and a distributed one can panic at once. Concentration is potential, not intent.</p>
+      <p>It does not tell you whether the token is good. A wide distribution with a burned LP and no demand is a well-spread token on its way to zero.</p>
+      <div class="warn"><p>Do not use the holder count as a proxy for legitimacy. It is the easiest number to grow, because a bundle can create as many holders as it likes for the cost of a few fees.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>A reading order that works</h2>
+      <p>Start with the pool: depth and LP ownership. Then the holder list with exclusions, top-five share. Then the cluster view for the early wallets. Then the largest free wallet's history, to see whether it has been selling.</p>
+      <p>Four reads, all free, and together they answer the only question distribution can answer: if I buy here, who is on the other side of my exit, and how much of them are there?</p>
+      <p class="fine">AutoCat prints the top holders with the pool excluded and the insider networks with their remaining share on the same card, which is the fastest version of this sequence.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Read a Solana token's holder distribution</h2>
+      <p>Four reads that convert a holder list into an exit estimate. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Identify the pool and vaults.</b> Open the holder list and mark the pool's token account, exchange vaults, lock programs and burn addresses. These are the accounts that are not free sellers.</li>
+        <li id="step-2"><b>Compute the adjusted top-five.</b> Remove the pool and burns, then compute the share held by the five largest remaining wallets. That is the concentration number to compare.</li>
+        <li id="step-3"><b>Read the early wallets.</b> Group the first buyers by funding source and slot. A cluster is one hand, and its combined share is the overhang you are buying under.</li>
+        <li id="step-4"><b>Compare with depth.</b> Turn the largest holdings into sell sizes and compare them with the pool's SOL side. If one wallet can move the price materially, size the position for that.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>The free reads behind this guide</h2>
+      <p>Holders, clusters and depth are all public. The reading is free and takes a few minutes.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#whale-cluster">Concentration panel</a></b><span>Top holders with the pool removed, and the top-ten share.</span></div>
+        <div class="tool"><b><a href="/#scanPanel">Bundle X-ray</a></b><span>Groups the early wallets by slot and funder and shows what they still hold.</span></div>
+        <div class="tool"><b><a href="/#bubblePanel">Whale cluster map</a></b><span>The same relationships drawn as a graph, easier to read at scale.</span></div>
+        <div class="tool"><b><a href="/glossary/holder-concentration.html">Holder concentration term</a></b><span>The definition and the exclusion rules.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">24 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · your fee is unchanged, and they keep AutoCat running.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Read the holder distribution: questions people ask</h2>
+      <div class="qa"><b>Is a token with many holders safer?</b><p>Not necessarily. A bundle can create hundreds of holders from one position, and a healthy launch can have a few hundred genuine buyers. The question is who controls the supply and how much of it can be sold at once, which the count does not answer.</p></div>
+      <div class="qa"><b>Why is the biggest holder usually the liquidity pool?</b><p>Because the pool holds the token side of its reserves, which on a new token is most of the tradeable supply. That balance is liquidity rather than a position, and it is only sold through trades at the pool price, so it should not be counted as concentration.</p></div>
+      <div class="qa"><b>Should exchange wallets count as whales?</b><p>They are real sell pressure, since customer deposits can be withdrawn and sold at any time, but they are not one person's decision. Note them separately: they tell you the token is listed somewhere, not that a single holder can dump.</p></div>
+      <div class="qa"><b>How much concentration is too much?</b><p>Enough that one holder's exit moves the price more than you would accept. That depends on the pool, not on a fixed percentage: 25% of supply in a deep pool can be absorbed, and 10% in a $30k pool cannot.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 20 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="how-to-spot-solana-bundler.html"><b>Spot a Solana bundler</b><span>Six on-chain signals, in the order they show up</span></a></li>
+          <li><a href="market-cap-vs-fdv-dilution-trap.html"><b>Market cap vs FDV</b><span>The dilution number nobody quotes</span></a></li>
+          <li><a href="how-to-check-solana-token-honeypot.html"><b>Check for a honeypot</b><span>Buy works, sell does not</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Twenty long-tail reads on Solana risk and execution</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 8 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
