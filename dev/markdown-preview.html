@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown Preview — Live Editor with Safe HTML Export | AutoCat</title>
+<meta name="description" content="Write Markdown on the left and read the rendered result on the right. Copy clean, escaped HTML or download a finished page. Tables, task lists and code fences included. Free, no signup, nothing uploaded.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/markdown-preview.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Markdown Preview — Live Editor with Safe HTML Export">
+<meta property="og:description" content="Markdown on the left, rendered HTML on the right. Copy the escaped HTML or download a page. Tables, task lists, code fences. Nothing uploaded.">
+<meta property="og:url" content="https://autocatsol.com/dev/markdown-preview.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — Markdown Preview">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Markdown Preview — Live Editor with Safe HTML Export">
+<meta name="twitter:description" content="Live Markdown preview with escaped HTML output. Copy the HTML or download a finished page. No account, nothing uploaded.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Markdown Preview","url":"https://autocatsol.com/dev/markdown-preview.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"A live Markdown editor and preview with headings, lists, tables, task lists, code fences and quotes. Raw HTML is shown as text, links are limited to safe schemes, and images are never loaded. Copy the generated HTML or download a complete page.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Live preview as you type","Headings, emphasis, links, code, quotes","Ordered, unordered and task lists","GitHub-style tables","Raw HTML escaped, unsafe links removed","Images shown as links, never loaded","Copy HTML or download a page","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my Markdown uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The parser runs in JavaScript inside the tab, the page has no upload call and there is no account. Drafts, internal notes and unpublished documentation stay on the machine and disappear when the tab is closed."}},
+{"@type":"Question","name":"Which Markdown syntax is supported?","acceptedAnswer":{"@type":"Answer","text":"ATX and setext headings, bold, italic, strikethrough, inline code, fenced and indented code blocks, links, autolinks, block quotes, ordered and unordered lists including nesting, task lists, GitHub-style tables and horizontal rules. Reference-style links, footnotes, definition lists and raw HTML blocks are not implemented; they appear as plain text."}},
+{"@type":"Question","name":"Why is the HTML in my document shown as text?","acceptedAnswer":{"@type":"Answer","text":"By design. Raw HTML is escaped instead of passed through, so a tag pasted from another page cannot become a live element, load a script or carry an event handler. If you need HTML output, write the Markdown and copy the generated HTML; every tag in it was produced by this page from your text."}},
+{"@type":"Question","name":"Why do images appear as a link instead of loading?","acceptedAnswer":{"@type":"Answer","text":"The page promises zero network requests, and an image tag would fetch its file the moment the preview renders, revealing that the page was opened to the image host. An image therefore becomes a labelled link: the source and alt text are kept, and the picture loads only if you click through. Use the exported HTML when you want the images inline."}},
+{"@type":"Question","name":"Can I paste the copied HTML into my website?","acceptedAnswer":{"@type":"Answer","text":"Yes. The fragment is plain, escaped HTML with no script, style, event handler or external resource. Links keep only http, https, mailto, tel, sms or relative targets. How a content management system treats pasted HTML is up to that system, so paste it into an HTML block or template rather than a rich-text field that rewrites markup."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Markdown Preview","item":"https://autocatsol.com/dev/markdown-preview.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:3px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+
+/* An element with the hidden attribute is hidden even when a component
+   class sets display (the preview's empty state is a flex box). */
+[hidden]{display:none !important}
+</style>
+<style>
+.md-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.md-editor{display:flex;flex-direction:column;min-width:0}
+.md-editor textarea{flex:1;min-height:430px;width:100%;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:1.65;padding:12px 13px;resize:vertical;outline:none;tab-size:2}
+.md-editor textarea::placeholder{color:#544d70}
+.md-view{min-height:430px;max-height:640px;overflow:auto;padding:16px 18px;min-width:0}
+.md-tabs{display:inline-flex;border:1px solid var(--line-soft);border-radius:8px;overflow:hidden}
+.md-tab{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:transparent;border:0;border-right:1px solid var(--line-soft);padding:4px 10px;cursor:pointer;line-height:1.4}
+.md-tab:last-child{border-right:0}
+.md-tab[aria-selected="true"]{background:rgba(20,241,149,.14);color:#9dfbd0}
+.md-tab:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:-2px}
+.md-empty{display:flex;align-items:center;justify-content:center;height:100%;min-height:360px;text-align:center;color:var(--muted-2);font-size:13.5px;padding:20px}
+.htmlview{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:12.5px;line-height:1.65;color:#DCD4F5;padding:16px 18px;min-height:430px;max-height:640px;overflow:auto;background:transparent}
+.md-toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0 0}
+.md-counts{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-left:auto}
+.limitNote{font-family:var(--mono);font-size:11.5px;color:#ffc98a;margin:8px 0 0}
+/* --- rendered markdown --- */
+.md{color:#E7E1F7;font-size:14.5px;line-height:1.7;overflow-wrap:anywhere}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{color:var(--text);line-height:1.25;margin:22px 0 8px;letter-spacing:-.01em;scroll-margin-top:70px}
+.md h1{font-size:26px;border-bottom:1px solid var(--line-soft);padding-bottom:6px}
+.md h2{font-size:21px;border-bottom:1px solid var(--line-soft);padding-bottom:5px}
+.md h3{font-size:17px}
+.md h4{font-size:15px}
+.md h5,.md h6{font-size:13.5px;color:var(--muted)}
+.md h1:first-child,.md h2:first-child,.md h3:first-child{margin-top:0}
+.md p{margin:0 0 12px;color:#E7E1F7}
+.md a{color:#7bf0ff;text-decoration:underline;text-underline-offset:2px}
+.md a:hover{color:#c9f8ff}
+.md strong{color:#fff}
+.md em{color:#EAE4FA}
+.md del{color:var(--muted-2)}
+.md code{font-size:.9em;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;color:#DCD4F5}
+.md pre{margin:12px 0;padding:12px 14px;background:#0b0718;border:1px solid var(--line-soft);border-radius:10px;overflow:auto}
+.md pre code{background:none;padding:0;font-size:12.5px;line-height:1.6;white-space:pre}
+.md blockquote{margin:12px 0;border-left:3px solid var(--purple);padding:2px 0 2px 14px;color:var(--muted)}
+.md blockquote p{margin:0 0 8px;color:var(--muted)}
+.md blockquote p:last-child{margin-bottom:0}
+.md ul,.md ol{margin:0 0 12px;padding-left:22px;color:#E7E1F7}
+.md li{margin:4px 0}
+.md li>ul,.md li>ol{margin:4px 0 2px}
+.md li.task-item{list-style:none;margin-left:-20px;display:flex;gap:8px;align-items:flex-start}
+.md li.task-item input{margin:4px 0 0;accent-color:#14F195}
+.md hr{border:0;border-top:1px solid var(--line-soft);margin:20px 0}
+.md .md-table{overflow-x:auto;margin:12px 0}
+.md table{min-width:100%;font-size:13px;margin:0}
+.md th,.md td{padding:7px 9px;border-bottom:1px solid var(--line-soft)}
+.md th{color:var(--text);white-space:nowrap}
+.md td{color:#DCD4F5;vertical-align:top}
+.md .md-img{display:inline-block;font-size:13px;color:#c9a8ff;background:rgba(153,69,255,.1);border:1px dashed rgba(153,69,255,.4);border-radius:6px;padding:1px 7px;text-decoration:none}
+.md .md-note{color:var(--muted-2);font-size:11.5px;font-family:var(--mono)}
+.md .md-blocked{border-bottom:1px dotted #ff9e9e}
+@media (max-width:900px){
+  .md-split{grid-template-columns:1fr}
+  .md-editor textarea,.md-view,.htmlview{min-height:300px;max-height:none}
+}
+@media (max-width:560px){
+  .md-toolbar{gap:6px 10px}
+  .md-counts{margin-left:0;width:100%}
+  .md{font-size:14px}
+  .md h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/markdown-preview.html" aria-current="page">Markdown</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Markdown Preview</p>
+  <p class="lg-eyebrow">Free writing tool · no signup</p>
+  <h1>Markdown Preview</h1>
+  <p class="lg-lede">Write on the left and read the result on the right, formatted as the page would show it. Switch to the HTML tab to see exactly what will be copied: plain, escaped markup with no script, no style and no event handler.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Live</b>Rendered as you type</div>
+    <div class="chip"><b>Safe output</b>Raw HTML escaped, links filtered</div>
+    <div class="chip"><b>Export</b>Copy HTML or download a page</div>
+    <div class="chip"><b>Local</b>No upload, no account</div>
+  </div>
+
+  <section class="tool" aria-label="Markdown editor and preview">
+    <div class="md-split">
+      <div class="pane md-editor">
+        <div class="pane-head">
+          <span class="pane-title">Markdown</span>
+          <span class="pane-hint" id="sourceMeta">0 characters</span>
+        </div>
+        <textarea id="md" spellcheck="true" autocapitalize="off" aria-label="Markdown source" placeholder="# Start here&#10;&#10;Write Markdown, or press **Load an example** below. Nothing leaves this page."></textarea>
+        <div class="pane-foot">
+          <button type="button" class="linkish" id="btnSample">Load an example</button>
+          <span class="dot">·</span>
+          <button type="button" class="linkish" id="btnClear">Clear</button>
+          <span class="dot">·</span>
+          <button type="button" class="linkish" id="btnCopyMd">Copy Markdown</button>
+          <span class="pane-hint" id="liveMsg">Never uploaded</span>
+        </div>
+      </div>
+
+      <div class="pane">
+        <div class="pane-head">
+          <div class="md-tabs" role="tablist" aria-label="Output view">
+            <button type="button" class="md-tab" id="tabPreview" role="tab" aria-selected="true" aria-controls="preview">Preview</button>
+            <button type="button" class="md-tab" id="tabHtml" role="tab" aria-selected="false" aria-controls="htmlView">HTML</button>
+          </div>
+          <span class="pane-hint" id="viewMeta">—</span>
+        </div>
+        <div class="md-view" id="preview" role="tabpanel" aria-labelledby="tabPreview">
+          <div class="md-empty" id="empty">The rendered document appears here.<br>Headings, lists, tables, quotes and code keep their shape.</div>
+          <div class="md" id="rendered" hidden></div>
+        </div>
+        <pre class="htmlview" id="htmlView" role="tabpanel" aria-labelledby="tabHtml" hidden></pre>
+        <div class="pane-foot">
+          <button type="button" class="btn tiny" id="btnCopyHtml">Copy HTML</button>
+          <button type="button" class="btn tiny" id="btnDownload">Download .html</button>
+          <span class="pane-hint" id="copyMsg" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="md-toolbar">
+      <label class="check" for="optBreaks"><input type="checkbox" id="optBreaks"> <span>Turn single line breaks into &lt;br&gt;</span></label>
+      <span class="md-counts" id="counts">0 words · 0 headings</span>
+    </div>
+    <p class="limitNote" id="limitNote" hidden></p>
+
+    <div class="toolbar">
+      <span class="pill idle" id="status" aria-live="polite"><span id="statusText">Waiting for text</span></span>
+      <span class="mini" id="htmlMeta">Escaped HTML only</span>
+    </div>
+  </section>
+
+  <h2 id="how">How to write and export</h2>
+  <ol>
+    <li><b>Type or paste Markdown on the left.</b> The preview updates after a short pause, so a long paste stays smooth. Nothing is sent anywhere.</li>
+    <li><b>Read the preview as a page.</b> Headings get anchor ids, tables scroll sideways on a phone, task lists keep their checkboxes and code keeps its line breaks.</li>
+    <li><b>Switch to the HTML tab</b> to see the exact markup that will be copied. It is the same output a static site generator would produce, with no wrapper document.</li>
+    <li><b>Copy the HTML</b> for a CMS block, an email template or a README preview, or <b>download a complete .html page</b> with a small readable stylesheet so the file opens on its own.</li>
+    <li><b>Turn on single line breaks</b> when the text comes from a chat or an email and every newline should stay visible. Off, a newline inside a paragraph is just a space, which is standard Markdown.</li>
+  </ol>
+
+  <h2 id="syntax">What is supported</h2>
+  <table>
+    <thead><tr><th>Element</th><th>Markdown</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><b>Heading</b></td><td><code># Title</code> to <code>###### Title</code></td><td>A line of <code>===</code> or <code>---</code> under text makes a level 1 or 2 heading.</td></tr>
+      <tr><td><b>Bold, italic, strike</b></td><td><code>**bold**</code>, <code>*italic*</code>, <code>~~gone~~</code></td><td>A marker next to a space is left alone, so <code>2 * 3 * 4</code> stays arithmetic.</td></tr>
+      <tr><td><b>Code</b></td><td><code>`inline`</code>, or a fence with three backticks</td><td>A language after the opening fence becomes a class such as <code>language-js</code>.</td></tr>
+      <tr><td><b>Link</b></td><td><code>[label](https://example.com)</code></td><td>Only http, https, mailto, tel, sms, fragments and relative paths survive.</td></tr>
+      <tr><td><b>Image</b></td><td><code>![alt](https://example.com/a.png)</code></td><td>Shown as a labelled link, never loaded. Alt text is kept for export.</td></tr>
+      <tr><td><b>List</b></td><td><code>- item</code>, <code>1. item</code>, indented for nesting</td><td>An ordered list that starts at another number keeps it in <code>start</code>.</td></tr>
+      <tr><td><b>Task</b></td><td><code>- [x] done</code>, <code>- [ ] todo</code></td><td>Checkboxes are rendered disabled; the export keeps them that way.</td></tr>
+      <tr><td><b>Quote</b></td><td><code>&gt; quoted</code></td><td>Blank quote lines separate paragraphs inside the quote.</td></tr>
+      <tr><td><b>Table</b></td><td>Pipes with a <code>---</code> separator row</td><td>Colons in the separator set left, centre or right alignment.</td></tr>
+      <tr><td><b>Rule</b></td><td><code>---</code> or <code>***</code> on its own line</td><td>Three or more characters, spaces allowed between them.</td></tr>
+    </tbody>
+  </table>
+  <p>Not implemented, on purpose: reference-style links (<code>[label][1]</code>), footnotes, definition lists, HTML blocks and embedded iframes. Each would either need a second parsing pass or would open a hole in the output, and the short list above covers what a README, a blog post or an internal note actually uses.</p>
+
+  <h2 id="safe">Why the HTML is safe to copy</h2>
+  <p>A Markdown preview is a small compiler, and the dangerous part is what it does with a tag or a link that came from somewhere else. This page takes the strict route. Any HTML in the source is escaped, so <code>&lt;script&gt;</code> appears as the characters a reader typed, not as an element that runs. A link's target is checked against a short allow list; <code>javascript:</code>, <code>data:</code> and anything else becomes plain text with a small “link removed” note. Every attribute value is escaped, so a quote in a URL cannot end the attribute and start an event handler.</p>
+  <p>Images deserve their own line. A normal previewer turns an image into an <code>&lt;img&gt;</code> tag and the browser fetches it immediately, which tells the image host that this page was opened and from which address. Here an image stays a link with its alt text, and nothing is requested until someone clicks. The same rule is why the page works with the network switched off, and why copying its HTML into a page cannot quietly include a tracker.</p>
+
+  <h2 id="limits">Honest limits</h2>
+  <ul>
+    <li><b>200,000 characters per preview.</b> Beyond that the editor renders the first part and says so, because a browser tab is not the place for a book-length parse.</li>
+    <li><b>A practical subset, not the full CommonMark test suite.</b> Deeply mixed emphasis such as bold and italic closed by one shared run of markers can render differently from a reference implementation.</li>
+    <li><b>No syntax highlighting.</b> A code fence keeps its language as a class for your own stylesheet, but the page does not colour the tokens.</li>
+    <li><b>The exported page is plain.</b> Downloading gives a complete HTML document with a readable stylesheet; it is a starting point for a note, not a designed article.</li>
+  </ul>
+
+  <h2 id="privacy">Where the text goes</h2>
+  <p>Nowhere. Parsing and rendering happen in JavaScript in this tab; the page makes no upload call, sets no cookie and has no analytics. A draft, a client document or an internal runbook stays on the machine, and the tab holds no history after it is closed. The download and copy buttons use the browser's own APIs and the page never sees the clipboard contents.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Is my Markdown uploaded anywhere?</summary>
+    <p>No. The parser runs in JavaScript inside the tab, the page has no upload call and there is no account. Drafts, internal notes and unpublished documentation stay on the machine and disappear when the tab is closed.</p>
+  </details>
+  <details>
+    <summary>Which Markdown syntax is supported?</summary>
+    <p>ATX and setext headings, bold, italic, strikethrough, inline code, fenced and indented code blocks, links, autolinks, block quotes, ordered and unordered lists including nesting, task lists, GitHub-style tables and horizontal rules. Reference-style links, footnotes, definition lists and raw HTML blocks are not implemented; they appear as plain text.</p>
+  </details>
+  <details>
+    <summary>Why is the HTML in my document shown as text?</summary>
+    <p>By design. Raw HTML is escaped instead of passed through, so a tag pasted from another page cannot become a live element, load a script or carry an event handler. If you need HTML output, write the Markdown and copy the generated HTML; every tag in it was produced by this page from your text.</p>
+  </details>
+  <details>
+    <summary>Why do images appear as a link instead of loading?</summary>
+    <p>The page promises zero network requests, and an image tag would fetch its file the moment the preview renders, revealing that the page was opened to the image host. An image therefore becomes a labelled link: the source and alt text are kept, and the picture loads only if you click through. Use the exported HTML when you want the images inline.</p>
+  </details>
+  <details>
+    <summary>Can I paste the copied HTML into my website?</summary>
+    <p>Yes. The fragment is plain, escaped HTML with no script, style, event handler or external resource. Links keep only http, https, mailto, tel, sms or relative targets. How a content management system treats pasted HTML is up to that system, so paste it into an HTML block or template rather than a rich-text field that rewrites markup.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/utm-builder.html"><b>UTM Builder</b><span>Tag a campaign link, copy it, or print a QR code.</span></a>
+    <a class="tool-link" href="/dev/color-converter.html"><b>Color Converter</b><span>HEX, RGB and HSL both ways, with a WCAG contrast checker.</span></a>
+    <a class="tool-link" href="/dev/word-counter.html"><b>Word Counter</b><span>Characters, words, reading time and the limit for each platform.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Also in this pack: UTM builder · color converter.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Free Tools — Markdown preview engine.
+ * --------------------------------------------
+ * A small Markdown parser written for this page: headings, paragraphs,
+ * emphasis, links, inline and fenced code, block quotes, ordered and unordered
+ * lists (nested), tables, task lists, rules and autolinks.
+ *
+ * Safety model, in order:
+ *   1. No raw HTML is passed through. A tag in the source is shown as text.
+ *   2. Every piece of text reaches the output through escapeHtml().
+ *   3. Every URL reaches an attribute through safeUrl() (http, https, mailto,
+ *      tel, sms, a fragment or a relative path) and escapeAttr().
+ *   4. Images are never turned into <img>. A remote image cannot load, so the
+ *      page keeps its promise of zero network requests; an image becomes a
+ *      link labelled with its alt text.
+ *   5. Generated markup is held behind placeholder tokens while the remaining
+ *      text is escaped, so user text can never be mistaken for markup.
+ *
+ * render(source, {breaks}) -> {ok, html, headings, words, chars}
+ *
+ * MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escapeAttr(value) {
+    return escapeHtml(value);
+  }
+
+  /** Only schemes that a link may safely use. Everything else is shown as text. */
+  function safeUrl(raw) {
+    var url = String(raw == null ? '' : raw).trim();
+    if (!url) return null;
+    if (/^(https?:\/\/|mailto:|tel:|sms:)/i.test(url)) return url;
+    if (/^\/\//.test(url)) return 'https:' + url;
+    if (/^#/.test(url)) return url;
+    if (/^\/(?!\/)/.test(url)) return url;
+    if (/^\.{1,2}\//.test(url)) return url;
+    return null;
+  }
+
+  function safeImageUrl(raw) {
+    var url = String(raw == null ? '' : raw).trim();
+    if (!url) return null;
+    if (/^https?:\/\//i.test(url)) return url;
+    if (/^\/\//.test(url)) return 'https:' + url;
+    if (/^\/(?!\/)/.test(url)) return url;
+    if (/^\.{1,2}\//.test(url)) return url;
+    return null;
+  }
+
+  function linkHtml(label, rawUrl, title, opts, stash) {
+    var url = safeUrl(rawUrl);
+    var text = inline(label, 1, opts, stash);
+    if (!url) {
+      return '<span class="md-blocked" title="Link removed: only http, https, mailto and relative links are kept">' +
+        text + '</span><span class="md-note"> (link removed)</span>';
+    }
+    var external = /^https?:\/\//i.test(url) || /^\/\//.test(url);
+    return '<a href="' + escapeAttr(url) + '"' +
+      (title ? ' title="' + escapeAttr(title) + '"' : '') +
+      (external ? ' target="_blank" rel="noopener nofollow"' : '') + '>' + text + '</a>';
+  }
+
+  function imageHtml(alt, rawUrl, title) {
+    var text = alt ? 'Image: ' + alt : 'Image';
+    var url = safeImageUrl(rawUrl);
+    if (!url) {
+      return '<span class="md-img">🖼 <span class="md-note">' + escapeHtml(text) + ' — image link removed</span></span>';
+    }
+    return '<a class="md-img" href="' + escapeAttr(url) + '" target="_blank" rel="noopener nofollow"' +
+      (title ? ' title="' + escapeAttr(title) + '"' : '') +
+      '>🖼 ' + escapeHtml(text) + ' <span class="md-note">(opens the image; nothing loads here)</span></a>';
+  }
+
+  function restoreTokens(text, stash) {
+    var out = text;
+    var guard = 0;
+    while (out.indexOf('\u0000') !== -1 && guard < 12) {
+      out = out.replace(/\u0000(\d+)\u0000/g, function (match, index) {
+        var value = stash[Number(index)];
+        return value == null ? '' : value;
+      });
+      guard += 1;
+    }
+    return out;
+  }
+
+  var INLINE_ESCAPABLE = '\\\\`*_{}\\[\\]()#+\\-.!>~|';
+
+  function inline(raw, depth, opts, sharedStash) {
+    var level = depth || 0;
+    var options = opts || {};
+    var text = String(raw == null ? '' : raw);
+    if (!sharedStash) text = text.replace(/\u0000/g, '');
+    if (level > 8) return escapeHtml(text);
+    // One stash for the whole inline tree: a code span held by the outer call
+    // stays valid when emphasis recurses into its own content.
+    var stash = sharedStash || [];
+
+    function hold(html) {
+      stash.push(html);
+      return '\u0000' + (stash.length - 1) + '\u0000';
+    }
+
+    // Backslash escapes: the character is literal and must survive emphasis.
+    text = text.replace(new RegExp('\\\\([' + INLINE_ESCAPABLE + '])', 'g'), function (m, ch) {
+      return hold(escapeHtml(ch));
+    });
+
+    // Code spans: everything inside is literal. Longer runs of backticks win.
+    text = text.replace(/(`+)([\s\S]*?)\1/g, function (m, ticks, code) {
+      var body = code.replace(/^ ([\s\S]*) $/, '$1');
+      return hold('<code>' + escapeHtml(body) + '</code>');
+    });
+
+    // Images before links, because the syntaxes share their shape. The URL
+    // part allows one level of balanced parentheses, so javascript:alert(1)
+    // is captured whole and then rejected instead of leaving a stray bracket.
+    text = text.replace(/!\[([^\]]*)\]\(\s*((?:[^\s()]|\([^\s()]*\))+)(?:\s+"([^"]*)")?\s*\)/g,
+      function (m, alt, url, title) {
+        return hold(imageHtml(alt, url, title));
+      });
+
+    // Links.
+    text = text.replace(/\[([^\]]+)\]\(\s*((?:[^\s()]|\([^\s()]*\))+)(?:\s+"([^"]*)")?\s*\)/g,
+      function (m, label, url, title) {
+        return hold(linkHtml(label, url, title, options, stash));
+      });
+
+    // Autolinks: <https://example.com>.
+    text = text.replace(/<(https?:\/\/[^\s<>]+)>/g, function (m, url) {
+      return hold('<a href="' + escapeAttr(url) + '" target="_blank" rel="noopener nofollow">' +
+        escapeHtml(url) + '</a>');
+    });
+
+    // Strong + emphasis in the clearly nested form ***text***.
+    text = text.replace(/\*\*\*(?=\S)([\s\S]*?\S)\*\*\*/g, function (m, inner) {
+      return hold('<strong><em>' + inline(inner, level + 1, options, stash) + '</em></strong>');
+    });
+
+    // Strong: **text** and __text__ (underscore only at a word boundary).
+    text = text.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, function (m, inner) {
+      return hold('<strong>' + inline(inner, level + 1, options, stash) + '</strong>');
+    });
+    text = text.replace(/(^|[^\w])__(?=\S)([\s\S]*?\S)__(?!\w)/g, function (m, prefix, inner) {
+      return prefix + hold('<strong>' + inline(inner, level + 1, options, stash) + '</strong>');
+    });
+
+    // Emphasis: *text* and _text_. An asterisk next to a space is left alone,
+    // so "2 * 3 * 4" stays arithmetic.
+    text = text.replace(/\*(?=\S)([^*\n]*?\S)\*/g, function (m, inner) {
+      return hold('<em>' + inline(inner, level + 1, options, stash) + '</em>');
+    });
+    text = text.replace(/(^|[^\w])_(?=\S)([^_\n]*?\S)_(?!\w)/g, function (m, prefix, inner) {
+      return prefix + hold('<em>' + inline(inner, level + 1, options, stash) + '</em>');
+    });
+
+    // Strikethrough.
+    text = text.replace(/~~(?=\S)([\s\S]*?\S)~~/g, function (m, inner) {
+      return hold('<del>' + inline(inner, level + 1, options, stash) + '</del>');
+    });
+
+    // Hard breaks: two trailing spaces, or a backslash at the end of a line.
+    text = text.replace(/ {2,}\n/g, function () { return hold('<br>\n'); });
+    text = text.replace(/\\\n/g, function () { return hold('<br>\n'); });
+    if (options.breaks) {
+      text = text.replace(/\n/g, function () { return hold('<br>\n'); });
+    }
+
+    // Escape what is left, then put the generated markup back.
+    var escaped = escapeHtml(text);
+    return restoreTokens(escaped, stash);
+  }
+
+  // ------------------------------------------------------------------ blocks
+
+  function leadingSpaces(line) {
+    var m = line.match(/^ */);
+    return m ? m[0].length : 0;
+  }
+
+  function isBlank(line) {
+    return /^\s*$/.test(line);
+  }
+
+  function isFence(line) {
+    return /^ {0,3}(```+|~~~+)\s*[\w-]*\s*$/.test(line);
+  }
+
+  function isHeading(line) {
+    return /^ {0,3}#{1,6}(?:\s|$)/.test(line);
+  }
+
+  function isRule(line) {
+    return /^ {0,3}(?:\*[ \t]*){3,}$/.test(line) ||
+      /^ {0,3}(?:-[ \t]*){3,}$/.test(line) ||
+      /^ {0,3}(?:_[ \t]*){3,}$/.test(line);
+  }
+
+  function isQuote(line) {
+    return /^ {0,3}>/.test(line);
+  }
+
+  var ITEM_RE = /^( {0,3})([-*+]|\d{1,9}[.)])([ \t]+)(.*)$/;
+
+  function isListItem(line) {
+    return ITEM_RE.test(line);
+  }
+
+  function isSetext(line) {
+    return /^ {0,3}(?:=+|-{2,})\s*$/.test(line);
+  }
+
+  function isTableStart(lines, index) {
+    if (index + 1 >= lines.length) return false;
+    var head = lines[index];
+    var sep = lines[index + 1];
+    if (head.indexOf('|') === -1) return false;
+    if (!/^ {0,3}\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/.test(sep)) return false;
+    return splitRow(head).length === splitRow(sep).length;
+  }
+
+  function startsBlock(lines, index) {
+    var line = lines[index];
+    return isBlank(line) || isFence(line) || isHeading(line) || isRule(line) ||
+      isQuote(line) || isListItem(line) || (/^ {4}/.test(line)) || isTableStart(lines, index);
+  }
+
+  function splitRow(line) {
+    var trimmed = line.trim();
+    if (trimmed.charAt(0) === '|') trimmed = trimmed.slice(1);
+    if (trimmed.charAt(trimmed.length - 1) === '|' && trimmed.charAt(trimmed.length - 2) !== '\\') {
+      trimmed = trimmed.slice(0, -1);
+    }
+    var guard = '\u0001';
+    trimmed = trimmed.replace(/\\\|/g, guard);
+    return trimmed.split('|').map(function (cell) {
+      return cell.split(guard).join('|').trim();
+    });
+  }
+
+  function alignments(separator) {
+    return splitRow(separator).map(function (cell) {
+      var left = cell.charAt(0) === ':';
+      var right = cell.charAt(cell.length - 1) === ':';
+      if (left && right) return 'center';
+      if (right) return 'right';
+      if (left) return 'left';
+      return '';
+    });
+  }
+
+  function slug(text, used) {
+    var base = String(text).toLowerCase()
+      .replace(/[`*_~[\]()!]/g, '')
+      .replace(/[^\p{L}\p{N}\s-]/gu, '')
+      .trim()
+      .replace(/\s+/g, '-');
+    if (!base) base = 'section';
+    base = 'md-' + base;
+    var id = base;
+    var n = 2;
+    while (used[id]) { id = base + '-' + n; n += 1; }
+    used[id] = true;
+    return id;
+  }
+
+  function plainText(markdown) {
+    var text = String(markdown);
+    text = text.replace(/```[\s\S]*?```/g, ' ');
+    text = text.replace(/`[^`]*`/g, ' ');
+    text = text.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ');
+    text = text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+    text = text.replace(/<[^>]+>/g, ' ');
+    text = text.replace(/[#>*_~|-]/g, ' ');
+    return text.replace(/\s+/g, ' ').trim();
+  }
+
+  function render(source, options) {
+    var opts = options || {};
+    var markdown = String(source == null ? '' : source).replace(/\r\n?/g, '\n').replace(/\u0000/g, '');
+    var lines = markdown.split('\n');
+    var headings = [];
+    var usedIds = {};
+    var html = parseBlocks(lines, 0, headings, usedIds, opts);
+    var plain = plainText(markdown);
+    return {
+      ok: true,
+      html: html,
+      headings: headings,
+      words: plain ? plain.split(/\s+/).length : 0,
+      chars: markdown.length,
+      plain: plain
+    };
+  }
+
+  function parseBlocks(lines, depth, headings, usedIds, opts) {
+    if (depth > 12) return '';
+    var out = [];
+    var i = 0;
+
+    while (i < lines.length) {
+      var line = lines[i];
+
+      if (isBlank(line)) { i += 1; continue; }
+
+      // Fenced code.
+      var fence = line.match(/^ {0,3}(```+|~~~+)\s*([\w-]*)\s*$/);
+      if (fence) {
+        var marker = fence[1].charAt(0);
+        var fenceLen = fence[1].length;
+        var lang = fence[2];
+        var code = [];
+        i += 1;
+        while (i < lines.length) {
+          var close = lines[i].match(/^ {0,3}(```+|~~~+)\s*$/);
+          if (close && close[1].charAt(0) === marker && close[1].length >= fenceLen) { i += 1; break; }
+          code.push(lines[i]);
+          i += 1;
+        }
+        out.push('<pre><code' + (lang ? ' class="language-' + escapeAttr(lang) + '"' : '') + '>' +
+          escapeHtml(code.join('\n')) + '</code></pre>');
+        continue;
+      }
+
+      // ATX heading.
+      var atx = line.match(/^ {0,3}(#{1,6})(?:\s+|$)(.*?)\s*#*\s*$/);
+      if (atx) {
+        var level = atx[1].length;
+        var text = atx[2];
+        var id = slug(plainText(text), usedIds);
+        headings.push({ level: level, text: plainText(text), id: id });
+        out.push('<h' + level + ' id="' + escapeAttr(id) + '">' + inline(text, 0, opts) + '</h' + level + '>');
+        i += 1;
+        continue;
+      }
+
+      // Setext heading: a paragraph line followed by === or ---.
+      if (i + 1 < lines.length && isSetext(lines[i + 1]) && !isBlank(line)) {
+        var setextLevel = lines[i + 1].trim().charAt(0) === '=' ? 1 : 2;
+        var setId = slug(plainText(line), usedIds);
+        headings.push({ level: setextLevel, text: plainText(line), id: setId });
+        out.push('<h' + setextLevel + ' id="' + escapeAttr(setId) + '">' + inline(line.trim(), 0, opts) + '</h' + setextLevel + '>');
+        i += 2;
+        continue;
+      }
+
+      // Horizontal rule.
+      if (isRule(line)) {
+        out.push('<hr>');
+        i += 1;
+        continue;
+      }
+
+      // Block quote.
+      if (isQuote(line)) {
+        var quoteLines = [];
+        while (i < lines.length && (isQuote(lines[i]) || isBlank(lines[i]))) {
+          if (isBlank(lines[i])) {
+            var nextNonBlank = i + 1;
+            while (nextNonBlank < lines.length && isBlank(lines[nextNonBlank])) nextNonBlank += 1;
+            if (nextNonBlank < lines.length && isQuote(lines[nextNonBlank])) {
+              quoteLines.push('');
+              i += 1;
+              continue;
+            }
+            break;
+          }
+          quoteLines.push(lines[i].replace(/^ {0,3}> ?/, ''));
+          i += 1;
+        }
+        out.push('<blockquote>' + parseBlocks(quoteLines, depth + 1, headings, usedIds, opts) + '</blockquote>');
+        continue;
+      }
+
+      // Table.
+      if (isTableStart(lines, i)) {
+        var header = splitRow(lines[i]);
+        var aligns = alignments(lines[i + 1]);
+        i += 2;
+        var body = [];
+        while (i < lines.length && !isBlank(lines[i]) && lines[i].indexOf('|') !== -1) {
+          body.push(splitRow(lines[i]));
+          i += 1;
+        }
+        var table = ['<div class="md-table"><table><thead><tr>'];
+        header.forEach(function (cell, index) {
+          var align = aligns[index] || '';
+          table.push('<th' + (align ? ' style="text-align:' + align + '"' : '') + '>' + inline(cell, 0, opts) + '</th>');
+        });
+        table.push('</tr></thead><tbody>');
+        body.forEach(function (row) {
+          table.push('<tr>');
+          for (var c = 0; c < header.length; c += 1) {
+            var align2 = aligns[c] || '';
+            table.push('<td' + (align2 ? ' style="text-align:' + align2 + '"' : '') + '>' +
+              inline(row[c] == null ? '' : row[c], 0, opts) + '</td>');
+          }
+          table.push('</tr>');
+        });
+        table.push('</tbody></table></div>');
+        out.push(table.join(''));
+        continue;
+      }
+
+      // Lists.
+      if (isListItem(line)) {
+        var listResult = parseList(lines, i, depth, headings, usedIds, opts);
+        out.push(listResult.html);
+        i = listResult.next;
+        continue;
+      }
+
+      // Indented code block.
+      if (/^ {4}/.test(line)) {
+        var indented = [];
+        while (i < lines.length && (/^ {4}/.test(lines[i]) || isBlank(lines[i]))) {
+          indented.push(lines[i].replace(/^ {4}/, ''));
+          i += 1;
+        }
+        while (indented.length && isBlank(indented[indented.length - 1])) indented.pop();
+        out.push('<pre><code>' + escapeHtml(indented.join('\n')) + '</code></pre>');
+        continue;
+      }
+
+      // Paragraph. Trailing spaces are kept because two of them mean a hard
+      // line break; only the leading indent is dropped.
+      var para = [line.replace(/^[ \t]+/, '')];
+      i += 1;
+      while (i < lines.length && !startsBlock(lines, i)) {
+        if (i + 1 < lines.length && isSetext(lines[i + 1])) break;
+        para.push(lines[i].replace(/^[ \t]+/, ''));
+        i += 1;
+      }
+      out.push('<p>' + inline(para.join('\n'), 0, opts) + '</p>');
+    }
+
+    return out.join('\n');
+  }
+
+  function parseList(lines, start, depth, headings, usedIds, opts) {
+    var first = lines[start].match(ITEM_RE);
+    var baseIndent = first[1].length;
+    var ordered = /\d/.test(first[2]);
+    var startNumber = ordered ? parseInt(first[2], 10) : 1;
+    var blockEnd = start;
+    var loose = false;
+
+    // Find the end of this list block: a non-blank line at the base indent that
+    // is not an item of the same kind ends it.
+    while (blockEnd < lines.length) {
+      var current = lines[blockEnd];
+      if (isBlank(current)) {
+        var peek = blockEnd + 1;
+        while (peek < lines.length && isBlank(lines[peek])) peek += 1;
+        if (peek >= lines.length) break;
+        var next = lines[peek];
+        var nextIndent = leadingSpaces(next);
+        var nextItem = ITEM_RE.exec(next);
+        if (nextIndent > baseIndent || (nextItem && nextItem[1].length === baseIndent && /\d/.test(nextItem[2]) === ordered)) {
+          loose = true;
+          blockEnd = peek;
+          continue;
+        }
+        break;
+      }
+      var item = ITEM_RE.exec(current);
+      var indent = leadingSpaces(current);
+      if (item && indent === baseIndent) {
+        if (/\d/.test(item[2]) !== ordered) break;
+        blockEnd += 1;
+        continue;
+      }
+      if (indent > baseIndent) {
+        blockEnd += 1;
+        continue;
+      }
+      break;
+    }
+
+    var chunk = lines.slice(start, blockEnd);
+    var starts = [];
+    for (var k = 0; k < chunk.length; k += 1) {
+      var m = ITEM_RE.exec(chunk[k]);
+      if (m && m[1].length === baseIndent && /\d/.test(m[2]) === ordered) starts.push(k);
+    }
+    if (!starts.length) starts = [0];
+
+    var items = [];
+    for (var s = 0; s < starts.length; s += 1) {
+      var from = starts[s];
+      var to = s + 1 < starts.length ? starts[s + 1] : chunk.length;
+      var firstLine = chunk[from].match(ITEM_RE);
+      var contentIndent = firstLine[1].length + firstLine[2].length + Math.min(firstLine[3].length, 4);
+      var itemLines = [firstLine[4]].concat(chunk.slice(from + 1, to));
+      var dedented = itemLines.map(function (line, index) {
+        if (index === 0) return line;
+        if (isBlank(line)) return '';
+        var lead = leadingSpaces(line);
+        return line.slice(Math.min(lead, contentIndent));
+      });
+      var inner = parseBlocks(dedented, depth + 1, headings, usedIds, opts);
+      if (!loose) {
+        inner = inner.replace(/^<p>([\s\S]*?)<\/p>/, function (whole, body) {
+          return body;
+        });
+      }
+      items.push(inner);
+    }
+
+    var tag = ordered ? 'ol' : 'ul';
+    var open = '<' + tag + (ordered && startNumber !== 1 ? ' start="' + startNumber + '"' : '') + '>';
+    var listHtml = open + items.map(function (body) {
+      var task = body.match(/^\[([ xX])\]\s+([\s\S]*)$/);
+      var classes = '';
+      var prefix = '';
+      if (task) {
+        classes = ' class="task-item"';
+        prefix = '<input type="checkbox" disabled' + (task[1].toLowerCase() === 'x' ? ' checked' : '') + '> ';
+        body = task[2];
+      }
+      return '<li' + classes + '>' + prefix + body + '</li>';
+    }).join('') + '</' + tag + '>';
+
+    return { html: listHtml, next: blockEnd };
+  }
+
+  var api = {
+    render: render,
+    inline: function (text) { return inline(text, 0, {}, []); },
+    escapeHtml: escapeHtml,
+    safeUrl: safeUrl,
+    plainText: plainText
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.MarkdownEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+/*!
+ * AutoCat Free Tools — Markdown preview UI.
+ * Keeps the last rendered result, switches between the preview and its HTML,
+ * and exports either a fragment or a complete page. No network, no storage.
+ */
+(function (root) {
+  'use strict';
+
+  function initMarkdownPreview(doc, win) {
+    var $ = function (id) { return doc.getElementById(id); };
+    var M = win.MarkdownEngine;
+    var MAX = 200000;
+    var result = { html: '', words: 0, headings: [] };
+    var timer = null;
+    var msgTimer = null;
+    var tab = 'preview';
+
+    var SAMPLE = [
+      '# Spring launch brief',
+      '',
+      '**Owner:** Marketing · **Ship date:** 12 March · **Status:** in review',
+      '',
+      '## What we are shipping',
+      '',
+      'A lighter version of the starter kit, priced for first-time buyers. The page needs one clear promise and three proof points:',
+      '',
+      '1. It fits in a backpack.',
+      '2. It costs less than the current kit.',
+      '3. It ships in a recycled box.',
+      '',
+      '## Channel plan',
+      '',
+      '| Channel | Owner | Budget | Note |',
+      '|---|---|---:|---|',
+      '| Search | Mia | €2,000 | brand and category terms |',
+      '| Newsletter | Jonas | €0 | two sends, same hero |',
+      '| Partners | Priya | €1,200 | five outdoor blogs |',
+      '',
+      '## Checklist',
+      '',
+      '- [x] Landing page copy',
+      '- [x] Campaign link tagged',
+      '- [ ] Photos for the hero',
+      '- [ ] Final price check',
+      '',
+      '> Keep one campaign name across every channel, or the report splits in three.',
+      '',
+      'The campaign value we agreed on:',
+      '',
+      '```js',
+      "const campaign = 'spring-sale-2027';",
+      "const medium = 'paid_social';",
+      '```',
+      '',
+      'Read the [launch checklist](https://example.com/checklist) before Thursday, and send questions to the team.',
+      '',
+      '---',
+      '',
+      'Small print: prices include tax; the box size may change before ship date.'
+    ].join('\n');
+
+    function flash(text) {
+      var el = $('copyMsg');
+      el.textContent = text;
+      if (msgTimer) win.clearTimeout(msgTimer);
+      msgTimer = win.setTimeout(function () { el.textContent = ''; }, 2200);
+    }
+
+    function copyText(text) {
+      if (!text) { flash('Nothing to copy yet'); return; }
+      function fail() { flash('Press Ctrl+C to copy'); }
+      function done() { flash('Copied'); }
+      try {
+        if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+          win.navigator.clipboard.writeText(text).then(done, fallback);
+          return;
+        }
+      } catch (e) { /* fall through */ }
+      fallback();
+
+      function fallback() {
+        try {
+          var ta = doc.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          doc.body.appendChild(ta);
+          ta.select();
+          var ok = doc.execCommand && doc.execCommand('copy');
+          doc.body.removeChild(ta);
+          if (ok) done();
+          else fail();
+        } catch (e) { fail(); }
+      }
+    }
+
+    function setStatus(kind, text) {
+      $('status').className = 'pill ' + kind;
+      $('statusText').textContent = text;
+    }
+
+    function showTab(next) {
+      tab = next;
+      var preview = $('tabPreview');
+      var html = $('tabHtml');
+      preview.setAttribute('aria-selected', next === 'preview' ? 'true' : 'false');
+      html.setAttribute('aria-selected', next === 'html' ? 'true' : 'false');
+      $('preview').hidden = next !== 'preview';
+      $('htmlView').hidden = next !== 'html';
+      if (next === 'html' && !$('md').value.trim()) {
+        $('htmlView').textContent = 'Nothing to export yet.';
+      }
+    }
+
+    function render() {
+      var raw = $('md').value;
+      var limit = $('limitNote');
+      var source = raw;
+      if (raw.length > MAX) {
+        source = raw.slice(0, MAX);
+        limit.hidden = false;
+        limit.textContent = 'Preview limited to the first 200,000 of ' + raw.length.toLocaleString() + ' characters.';
+      } else {
+        limit.hidden = true;
+        limit.textContent = '';
+      }
+
+      $('sourceMeta').textContent = raw.length.toLocaleString() + ' characters';
+
+      if (!raw.trim()) {
+        result = { html: '', words: 0, headings: [] };
+        $('empty').hidden = false;
+        $('rendered').hidden = true;
+        $('rendered').innerHTML = '';
+        $('htmlView').textContent = tab === 'html' ? 'Nothing to export yet.' : '';
+        $('counts').textContent = '0 words · 0 headings';
+        $('viewMeta').textContent = '—';
+        $('htmlMeta').textContent = 'Escaped HTML only';
+        setStatus('idle', 'Waiting for text');
+        return;
+      }
+
+      result = M.render(source, { breaks: $('optBreaks').checked });
+      $('empty').hidden = true;
+      $('rendered').hidden = false;
+      $('rendered').innerHTML = result.html;
+      $('htmlView').textContent = result.html;
+      $('counts').textContent = result.words.toLocaleString() + ' words · ' +
+        result.headings.length + (result.headings.length === 1 ? ' heading' : ' headings');
+      $('viewMeta').textContent = result.html.length.toLocaleString() + ' chars of HTML';
+      $('htmlMeta').textContent = raw.length > MAX ? 'First 200,000 characters' : 'Escaped HTML only';
+      setStatus('ok', 'Rendered · ' + result.words.toLocaleString() + ' words');
+    }
+
+    function scheduleRender() {
+      if (timer) win.clearTimeout(timer);
+      timer = win.setTimeout(render, 90);
+    }
+
+    function downloadPage() {
+      if (!result.html) { flash('Nothing to download yet'); return; }
+      var page = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+        '<title>Markdown export</title>\n<style>\n' +
+        ':root{color-scheme:light dark}body{margin:0;background:#fff;color:#1c1a24;font:16px/1.7 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}\n' +
+        'main{max-width:760px;margin:0 auto;padding:48px 22px 72px}\n' +
+        'h1,h2,h3{line-height:1.25;margin:1.6em 0 .5em}h1{font-size:2em}h2{font-size:1.5em;border-bottom:1px solid #e5e5ea;padding-bottom:.25em}\n' +
+        'p{margin:0 0 1em}a{color:#0a66c2}code{background:#f2f2f7;padding:.1em .35em;border-radius:4px;font-size:.9em}\n' +
+        'pre{background:#f7f7fa;border:1px solid #e5e5ea;border-radius:10px;padding:14px;overflow:auto}pre code{background:none;padding:0}\n' +
+        'blockquote{margin:1.2em 0;border-left:3px solid #9945FF;padding:.1em 0 .1em 1em;color:#55506a}\n' +
+        'table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}th,td{border-bottom:1px solid #e5e5ea;padding:.45em .6em;text-align:left;vertical-align:top}\n' +
+        'img{max-width:100%;height:auto}hr{border:0;border-top:1px solid #e5e5ea;margin:2em 0}\n' +
+        '.task-item{list-style:none;display:flex;gap:.5em;align-items:flex-start;margin-left:-1.4em}\n' +
+        '.md-note{color:#777;font-size:.8em}\n' +
+        '</style>\n</head>\n<body>\n<main>\n' + result.html + '\n</main>\n</body>\n</html>\n';
+      var blob = new Blob([page], { type: 'text/html;charset=utf-8' });
+      var url = win.URL.createObjectURL(blob);
+      var a = doc.createElement('a');
+      a.href = url;
+      a.download = 'markdown-preview.html';
+      doc.body.appendChild(a);
+      a.click();
+      doc.body.removeChild(a);
+      win.setTimeout(function () { win.URL.revokeObjectURL(url); }, 2000);
+      flash('Page downloaded');
+    }
+
+    $('md').addEventListener('input', scheduleRender);
+    $('optBreaks').addEventListener('change', render);
+
+    $('tabPreview').addEventListener('click', function () { showTab('preview'); });
+    $('tabHtml').addEventListener('click', function () { showTab('html'); });
+
+    $('btnSample').addEventListener('click', function () {
+      $('md').value = SAMPLE;
+      render();
+      showTab('preview');
+      $('md').focus();
+      $('md').scrollTop = 0;
+      $('md').setSelectionRange(0, 0);
+    });
+
+    $('btnClear').addEventListener('click', function () {
+      $('md').value = '';
+      render();
+      showTab('preview');
+      $('md').focus();
+    });
+
+    $('btnCopyMd').addEventListener('click', function () { copyText($('md').value); });
+    $('btnCopyHtml').addEventListener('click', function () {
+      if (!result.html) { flash('Nothing to copy yet'); return; }
+      copyText(result.html);
+    });
+    $('btnDownload').addEventListener('click', downloadPage);
+
+    render();
+
+    return {
+      render: render,
+      html: function () { return result.html; },
+      headings: function () { return result.headings.slice(); },
+      setSource: function (text) { $('md').value = text; render(); }
+    };
+  }
+
+  root.initMarkdownPreview = initMarkdownPreview;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initMarkdownPreview !== 'function') return;
+    window.markdownPreview = window.initMarkdownPreview(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

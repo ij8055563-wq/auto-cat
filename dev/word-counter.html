@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Counter — Characters, Words, Sentences and Reading Time | AutoCat</title>
+<meta name="description" content="Count characters with and without spaces, words, sentences and paragraphs as you type. See reading and speaking time, a keyword density list and a live limit check. Free, no signup.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/word-counter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Word Counter — Characters, Words, Sentences and Reading Time">
+<meta property="og:description" content="Live character, word, sentence and paragraph counts with reading time, speaking time and keyword density. Nothing is uploaded.">
+<meta property="og:url" content="https://autocatsol.com/dev/word-counter.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — Word Counter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Word Counter — Characters, Words, Sentences and Reading Time">
+<meta name="twitter:description" content="Live counts, reading and speaking time, keyword density and a limit checker. Runs in your browser.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Word Counter","url":"https://autocatsol.com/dev/word-counter.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Count characters with and without spaces, words, sentences and paragraphs in real time, with reading time, speaking time, keyword density and a character limit checker. Text stays in the browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Characters with and without spaces","Word, sentence and paragraph counts","Reading and speaking time at your own pace","Keyword density for the top 10 words","Limit checker for posts, SMS and meta descriptions","Paste, type or open a .txt file","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my text uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The counting happens in JavaScript inside the tab and the page has no upload call, no analytics and no cookie. That matters for drafts, client documents and anything under an NDA: closing the tab discards the text."}},
+{"@type":"Question","name":"Why does Microsoft Word or Google Docs show a different word count?","acceptedAnswer":{"@type":"Answer","text":"Each tool defines a word slightly differently. Word treats well-known and cannot as one word, Google Docs counts a run of Chinese or Japanese characters as one word, and some counters split on every space. This page counts a run of letters and digits as one word, keeps apostrophes and hyphens inside it, and treats 3.14 as a single number. When a limit matters, use the same counter the platform uses."}},
+{"@type":"Question","name":"How are emoji and Korean characters counted?","acceptedAnswer":{"@type":"Answer","text":"Characters are counted as Unicode code points, so an emoji is one character and each Korean syllable is one. A skin-tone modifier or a flag is made of two or more code points and counts as two or more, which is exactly how a character limit on a social platform will see it."}},
+{"@type":"Question","name":"Does keyword density help my search ranking?","acceptedAnswer":{"@type":"Answer","text":"No. Search engines do not use a target density, and writing to a percentage produces unnatural text. The table is useful the other way round: it shows when one word dominates a page, and it shows which terms you repeat without meaning to. Read it as a diagnostic, not a target."}},
+{"@type":"Question","name":"How accurate are the reading and speaking times?","acceptedAnswer":{"@type":"Answer","text":"They are estimates from a words-per-minute rate you choose: 200 wpm is average silent reading for adults, 130 wpm is a comfortable speaking pace. Dense technical text is slower, a rehearsed script is faster. Change the rate above the numbers to match how you actually read or present."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Word Counter","item":"https://autocatsol.com/dev/word-counter.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:3px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+</style>
+<style>
+.split{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:14px;align-items:start}
+.prosearea{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--font);font-size:15px;line-height:1.75;padding:14px 16px;resize:vertical;outline:none;min-height:320px;display:block}
+.prosearea::placeholder{color:#544d70}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.side .statgrid{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat.big{grid-column:span 2}
+.stat.big .n{font-size:27px}
+.limitbox{border:1px solid var(--line-soft);border-radius:13px;padding:11px 13px;background:rgba(255,255,255,.025)}
+.limitrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:9px}
+.limitrow select{max-width:100%}
+.limittext{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between}
+.limittext b{color:var(--text)}
+.limittext .over{color:#ff9e9e;font-weight:800}
+.limittext .room{color:#9dfbd0}
+.limitbox .bar{height:7px}
+.limitbox .bar>i.over{background:linear-gradient(90deg,#ff6b6b,#ff9e9e)}
+.kw-wrap{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;margin-top:8px}
+table.kw{margin:0;font-size:13px}
+table.kw th{position:sticky;top:0;background:#0b0718;z-index:1;white-space:nowrap}
+table.kw td{padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+table.kw td.word{color:var(--text);font-weight:700;overflow-wrap:anywhere}
+table.kw td.count{font-family:var(--mono);color:var(--muted);white-space:nowrap;width:1%;text-align:right}
+table.kw td.share{width:38%}
+table.kw td.pct{font-family:var(--mono);color:var(--muted-2);white-space:nowrap;width:1%;text-align:right}
+table.kw tr:last-child td{border-bottom:0}
+.kw-empty{padding:18px 14px;color:var(--muted-2);font-size:13px}
+.pane .pane-foot .linkish{margin:0}
+.toolbar .field{min-width:132px}
+.toolbar .field>span{white-space:nowrap}
+.toolbar .field select{padding:6px 8px;font-size:12.5px}
+.extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0}
+.extra{border:1px solid var(--line-soft);border-radius:11px;padding:8px 11px;background:rgba(255,255,255,.02)}
+.extra .k{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.extra .v{display:block;font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+@media (max-width:900px){
+  .split{grid-template-columns:1fr}
+  .prosearea{min-height:240px}
+}
+@media (max-width:560px){
+  .side .statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat .n{font-size:18px}
+  .stat.big .n{font-size:23px}
+  table.kw{font-size:12.5px}
+  table.kw td{padding:6px 8px}
+  table.kw td.share{width:26%}
+}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/word-counter.html" aria-current="page">Word count</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Word Counter</p>
+  <p class="lg-eyebrow">Free writing tool · no signup</p>
+  <h1>Word Counter</h1>
+  <p class="lg-lede">Paste a draft and see every number at once: characters with and without spaces, words, sentences, paragraphs, how long it takes to read and to say out loud, and which words you lean on. Each count updates as you type.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Live</b>Every count updates as you type</div>
+    <div class="chip"><b>Reading time</b>Silent and spoken, at your pace</div>
+    <div class="chip"><b>Keyword density</b>Top 10, stopwords removed</div>
+    <div class="chip"><b>Limit check</b>Post, SMS and meta length</div>
+  </div>
+
+  <section class="tool" aria-label="Word counter">
+    <div class="split">
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title">Your text</span>
+          <span class="pane-hint" id="docMeta">0 characters</span>
+        </div>
+        <textarea id="text" class="prosearea" spellcheck="false" autocapitalize="off" aria-label="Text to count" placeholder="Paste or type your text here. Nothing leaves this page."></textarea>
+        <div class="pane-foot">
+          <button type="button" id="btnPaste" class="linkish">Paste</button>
+          <span class="dot">·</span>
+          <button type="button" id="btnClear" class="linkish">Clear</button>
+          <span class="dot">·</span>
+          <button type="button" id="btnCopy" class="linkish">Copy stats</button>
+          <span class="dot">·</span>
+          <label class="linkish" for="file">Open a .txt file</label>
+          <input type="file" id="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+          <span class="pane-hint" id="liveMsg">Never uploaded</span>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="statgrid">
+          <div class="stat big accent">
+            <span class="n" id="stChars">0</span>
+            <span class="k">Characters · with spaces</span>
+          </div>
+          <div class="stat">
+            <span class="n" id="stCharsNo">0</span>
+            <span class="k">Characters · no spaces</span>
+          </div>
+          <div class="stat">
+            <span class="n" id="stWords">0</span>
+            <span class="k">Words</span>
+          </div>
+          <div class="stat">
+            <span class="n" id="stSent">0</span>
+            <span class="k">Sentences</span>
+          </div>
+          <div class="stat">
+            <span class="n" id="stPara">0</span>
+            <span class="k">Paragraphs</span>
+          </div>
+          <div class="stat">
+            <span class="n" id="stRead">0 sec</span>
+            <span class="k">Reading time</span>
+          </div>
+          <div class="stat">
+            <span class="n" id="stSpeak">0 sec</span>
+            <span class="k">Speaking time</span>
+          </div>
+        </div>
+
+        <div class="limitbox">
+          <div class="limitrow">
+            <label class="label" for="limit">Count toward</label>
+            <select id="limit">
+              <option value="0" selected>No limit</option>
+              <option value="280">X / Twitter post — 280</option>
+              <option value="160">SMS — 160</option>
+              <option value="60">Google title — 60</option>
+              <option value="160">Meta description — 160</option>
+              <option value="2200">Instagram caption — 2200</option>
+              <option value="3000">LinkedIn post — 3000</option>
+            </select>
+          </div>
+          <div class="bar"><i id="limitBar" style="width:0%"></i></div>
+          <p class="limittext"><span id="limitLeft"><b>0</b> characters used</span><span id="limitRight"></span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <span class="pill idle" id="status"><span id="statusText">Waiting for text</span></span>
+      <div class="btns">
+        <label class="field" style="flex-direction:row;align-items:center;gap:7px">
+          <span style="font-size:10px">Read at</span>
+          <select id="readWpm">
+            <option value="150">150 wpm · careful</option>
+            <option value="200" selected>200 wpm · average</option>
+            <option value="250">250 wpm · fast</option>
+            <option value="300">300 wpm · skim</option>
+          </select>
+        </label>
+        <label class="field" style="flex-direction:row;align-items:center;gap:7px">
+          <span style="font-size:10px">Speak at</span>
+          <select id="speakWpm">
+            <option value="100">100 wpm · slow</option>
+            <option value="130" selected>130 wpm · average</option>
+            <option value="160">160 wpm · brisk</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="extras" aria-label="More counts">
+      <div class="extra"><span class="k">Lines</span><span class="v" id="stLines">0</span></div>
+      <div class="extra"><span class="k">Unique words</span><span class="v" id="stUnique">0</span></div>
+      <div class="extra"><span class="k">Words / sentence</span><span class="v" id="stAvg">0</span></div>
+      <div class="extra"><span class="k">Average word</span><span class="v" id="stWordLen">0</span></div>
+      <div class="extra"><span class="k">Longest word</span><span class="v" id="stLongest">—</span></div>
+      <div class="extra"><span class="k">CJK characters</span><span class="v" id="stCjk">0</span></div>
+    </div>
+
+    <h3 id="kwTitle">Keyword density — top 10</h3>
+    <div class="kw-wrap">
+      <table class="kw">
+        <thead><tr><th>Word</th><th class="count">Count</th><th class="share">Share</th><th class="pct">%</th></tr></thead>
+        <tbody id="kwBody"></tbody>
+      </table>
+      <div class="kw-empty" id="kwEmpty">Start typing to see which words you use most. Common English words such as “the” and “and” are left out.</div>
+    </div>
+    <p class="hintline" id="kwNote" aria-live="polite"></p>
+  </section>
+
+  <h2 id="how">How to count words, characters and reading time</h2>
+  <ol>
+    <li><b>Paste or type the text</b> in the box. Counting is live; there is no button to press and nothing to install.</li>
+    <li><b>Read the character count first</b> when a form or a post has a limit. The number with spaces is what most platforms measure; the number without spaces is what a text field with <code>maxlength</code> sometimes enforces.</li>
+    <li><b>Check words and sentences</b> for length and rhythm. A long average sentence and very few paragraph breaks are what make a page feel heavy.</li>
+    <li><b>Pick your reading and speaking pace</b> above the numbers. 200 words per minute is average silent reading; 130 is a comfortable speaking pace, roughly the pace of a news anchor.</li>
+    <li><b>Use the limit checker</b> to see the remaining characters for a post, an SMS, a title tag or a meta description. The bar turns red the moment you pass the limit.</li>
+    <li><b>Scan the keyword list</b> to notice repetition. Ten words is deliberate: a longer list turns into noise for a normal article.</li>
+  </ol>
+
+  <h2 id="rules">How each number is counted</h2>
+  <p>Counters disagree because the definitions are different, not because one is broken. These are the rules this page uses, so you can compare it with another tool:</p>
+  <table>
+    <thead><tr><th>Count</th><th>Rule</th><th>Edge case you may notice</th></tr></thead>
+    <tbody>
+      <tr><td><b>Characters (with spaces)</b></td><td>Unicode code points, including spaces and line breaks.</td><td>An emoji is one character; a flag or a skin-tone sequence is two or more.</td></tr>
+      <tr><td><b>Characters (no spaces)</b></td><td>The same count with every whitespace character removed.</td><td>Tabs and line breaks count as whitespace and disappear from this number.</td></tr>
+      <tr><td><b>Words</b></td><td>A run of letters, digits and combining marks. Apostrophes and hyphens stay inside, so <i>don't</i> and <i>well-known</i> are one word. <i>3.14</i> and <i>1,000</i> are one number.</td><td>Email addresses and URLs split at <code>@</code>, <code>.</code> and <code>/</code>.</td></tr>
+      <tr><td><b>Sentences</b></td><td>A run of terminal punctuation: <code>.</code> <code>!</code> <code>?</code> <code>…</code> and the full-width versions. Decimals and common abbreviations such as <i>Dr.</i> and <i>e.g.</i> do not count; an initial such as <i>J.</i> does not either.</td><td>A heading without punctuation is counted as one sentence, and so is a final fragment without a full stop.</td></tr>
+      <tr><td><b>Paragraphs</b></td><td>Blocks separated by a blank line. A single line break stays inside the same paragraph.</td><td>A line that only contains spaces still separates two paragraphs.</td></tr>
+      <tr><td><b>Reading time</b></td><td>Words divided by your chosen pace, rounded to the nearest second.</td><td>Headings, captions and code are counted like prose.</td></tr>
+      <tr><td><b>Speaking time</b></td><td>The same arithmetic at a speaking pace, 130 wpm by default.</td><td>Pauses, slides and laughter are not in the estimate.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="limits">The limits people actually hit</h2>
+  <table>
+    <thead><tr><th>Where</th><th>Characters</th><th>What counts</th></tr></thead>
+    <tbody>
+      <tr><td><b>X / Twitter post</b></td><td>280</td><td>Every character, including spaces. Links are shortened to a fixed length, so a long URL costs less than it looks.</td></tr>
+      <tr><td><b>SMS, one segment</b></td><td>160</td><td>Plain characters; a message with emoji can be split into several segments earlier than 160.</td></tr>
+      <tr><td><b>Google title tag</b></td><td>≈60</td><td>A display guideline, not a hard rule: long titles are cut with an ellipsis.</td></tr>
+      <tr><td><b>Meta description</b></td><td>≈160</td><td>The same: a guideline for what fits on a results page.</td></tr>
+      <tr><td><b>Instagram caption</b></td><td>2200</td><td>A hard limit, counted with spaces.</td></tr>
+      <tr><td><b>LinkedIn post</b></td><td>3000</td><td>A hard limit for the post text.</td></tr>
+    </tbody>
+  </table>
+  <p>The two search limits are where most people lose clicks: the first 55–60 characters of a title and the first 150–160 of a description are the part a reader sees, so put the useful words there and let the rest be cut.</p>
+
+  <h2 id="keywords">What the keyword list is for</h2>
+  <p>The table lists the ten most frequent words after removing common English function words such as <i>the</i>, <i>and</i> and <i>of</i>. Each row shows how many times the word appears and what share of all words that is. The share is calculated against the whole text, not against the filtered list, so 5% means five words in a hundred.</p>
+  <p>Two honest cautions. First, there is no target density: search engines do not score a percentage, and writing to one produces text that reads like it was written to one. Second, the list is a blunt instrument for languages that attach particles to words — in Korean, particles are part of the word, so <i>사과가</i> and <i>사과는</i> appear as two different entries. Use the table to spot a word you repeat without meaning to, or a topic the text claims to cover but barely mentions.</p>
+
+  <h2 id="time">How the time estimates are made</h2>
+  <p>Reading speed for adults is usually quoted as 200–250 words per minute for ordinary prose, and slower for technical or legal text. Presenting is slower again: 120–150 words per minute is a comfortable pace with pauses, which is roughly the pace of a radio news bulletin. The estimates here are arithmetic on those rates — words divided by the rate — and they assume the text is read once, with no stops.</p>
+  <p>A script that reads 260 words is about two minutes out loud at 130 wpm. If you have a hard time slot, leave a margin: a three-minute slot is about 330 words, not 390, because nobody speaks at a constant speed.</p>
+
+  <h2 id="privacy">Your text stays on this page</h2>
+  <p>The counter is a single static HTML file with no upload call, no analytics and no cookie. Whatever you paste — a client contract, a job application, an unpublished article — is handled in JavaScript inside the tab and disappears when you close it. There is no account, no history and no server that could keep a copy, which is the reason to use a local counter for anything under an NDA.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Is my text uploaded anywhere?</summary>
+    <p>No. The counting happens in JavaScript inside the tab and the page has no upload call, no analytics and no cookie. Closing the tab discards the text.</p>
+  </details>
+  <details>
+    <summary>Why does Microsoft Word or Google Docs show a different word count?</summary>
+    <p>Each tool defines a word slightly differently. Word treats <i>well-known</i> and <i>cannot</i> as one word, Google Docs counts a run of Chinese or Japanese characters as one word, and some counters split on every space. This page counts a run of letters and digits as one word, keeps apostrophes and hyphens inside it, and treats 3.14 as a single number. When a limit matters, use the same counter the platform uses.</p>
+  </details>
+  <details>
+    <summary>How are emoji and Korean characters counted?</summary>
+    <p>Characters are counted as Unicode code points, so an emoji is one character and each Korean syllable is one. A skin-tone modifier or a flag is made of two or more code points and counts as two or more, which is exactly how a character limit on a social platform will see it.</p>
+  </details>
+  <details>
+    <summary>Does keyword density help my search ranking?</summary>
+    <p>No. Search engines do not use a target density, and writing to a percentage produces unnatural text. The table is useful the other way round: it shows when one word dominates a page, and it shows which terms you repeat without meaning to.</p>
+  </details>
+  <details>
+    <summary>How accurate are the reading and speaking times?</summary>
+    <p>They are estimates from a words-per-minute rate you choose: 200 wpm is average silent reading for adults, 130 wpm is a comfortable speaking pace. Dense technical text is slower, a rehearsed script is faster. Change the rate in the toolbar to match how you actually read or present.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/diff-checker.html"><b>Text Diff Checker</b><span>Compare two versions line by line with added and removed lines highlighted.</span></a>
+    <a class="tool-link" href="/dev/image-compressor.html"><b>Image Compressor</b><span>Shrink and resize JPG, PNG and WebP photos without uploading them.</span></a>
+    <a class="tool-link" href="/dev/regex-tester.html"><b>Regex Tester</b><span>Test a regular expression with live matches and capture groups.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Also in this pack: image compressor · text diff · QR generator · password generator.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Free Tools — Word counter engine (pure logic).
+ * ------------------------------------------------------
+ * Counts what people actually ask a word counter for, with the rules written
+ * down instead of hidden:
+ *
+ *   characters          Unicode code points, spaces and line breaks included
+ *   characters no space code points minus every whitespace character
+ *   words               letter/number runs; "don't" and "well-known" are one
+ *   sentences           terminal punctuation (. ! ? … 。 ！ ？), decimals and
+ *                       common abbreviations such as "e.g." and "Dr." ignored
+ *   paragraphs          blocks separated by a blank line
+ *   reading / speaking  at a words-per-minute rate you pick
+ *   keywords            most frequent words, stopwords removed, TOP 10
+ *
+ * No DOM, no network. MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  // A word is a run of letters/numbers (with internal apostrophes or hyphens),
+  // or a decimal/grouped number such as 3.14 and 1,000.
+  var WORD_RE = /\d+(?:[.,]\d+)+|[\p{L}\p{N}\p{M}]+(?:['’\-][\p{L}\p{N}\p{M}]+)*/gu;
+  var PUNCT_TERMINATORS = '.!?…。！？';
+  var READ_WPM_DEFAULT = 200;
+  var SPEAK_WPM_DEFAULT = 130;
+  var CJK_RE = /[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/u;
+
+  var ABBREV = {
+    mr: 1, mrs: 1, ms: 1, dr: 1, prof: 1, sr: 1, jr: 1, st: 1, vs: 1, etc: 1,
+    inc: 1, ltd: 1, co: 1, corp: 1, fig: 1, approx: 1, dept: 1, univ: 1,
+    jan: 1, feb: 1, mar: 1, apr: 1, jun: 1, jul: 1, aug: 1, sep: 1, sept: 1,
+    oct: 1, nov: 1, dec: 1, am: 1, pm: 1, vol: 1, pp: 1, no: 1, al: 1,
+    mt: 1, rd: 1, ave: 1, blvd: 1
+  };
+
+  // English function words. Kept here (not in the page) so tests can assert it.
+  var STOPWORDS = ('a about above after again against all also am an and any are aren as at be because been before ' +
+    'being below between both but by can cannot could did do does doing don down during each few for from further ' +
+    'had has have having he her here hers herself him himself his how i if in into is isn it its itself just let me ' +
+    'more most mustn my myself no nor not now of off on once only or other ought our ours ourselves out over own ' +
+    'same shan she should so some such than that the their theirs them themselves then there these they this those ' +
+    'through to too under until up very was wasn we were weren what when where which while who whom why will with ' +
+    'won would you your yours yourself yourselves').split(' ');
+
+  var STOP_SET = (function () {
+    var m = {};
+    for (var i = 0; i < STOPWORDS.length; i++) m[STOPWORDS[i]] = 1;
+    return m;
+  })();
+
+  var LIMITS = {
+    none: { chars: 0, label: 'No limit' },
+    x: { chars: 280, label: 'X / Twitter post' },
+    sms: { chars: 160, label: 'SMS (one segment)' },
+    title: { chars: 60, label: 'Google title tag' },
+    meta: { chars: 160, label: 'Meta description' },
+    instagram: { chars: 2200, label: 'Instagram caption' },
+    linkedin: { chars: 3000, label: 'LinkedIn post' }
+  };
+
+  /* --------------------------------------------------------- basics */
+
+  function toText(text) {
+    return text == null ? '' : String(text);
+  }
+
+  function codePoints(text) {
+    var s = toText(text);
+    if (typeof Array.from === 'function') return Array.from(s);
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) {
+        var n = s.charCodeAt(i + 1);
+        if (n >= 0xDC00 && n <= 0xDFFF) {
+          out.push(s.slice(i, i + 2));
+          i += 1;
+          continue;
+        }
+      }
+      out.push(s[i]);
+    }
+    return out;
+  }
+
+  function countCharacters(text) {
+    return codePoints(toText(text).replace(/\r/g, '')).length;
+  }
+
+  function countCharactersNoSpaces(text) {
+    var cps = codePoints(toText(text));
+    var n = 0;
+    for (var i = 0; i < cps.length; i++) if (!/\s/.test(cps[i])) n += 1;
+    return n;
+  }
+
+  function words(text) {
+    var m = toText(text).match(WORD_RE);
+    return m || [];
+  }
+
+  function countWords(text) {
+    return words(text).length;
+  }
+
+  function uniqueWordCount(text) {
+    var list = words(text);
+    var seen = Object.create(null);
+    var n = 0;
+    for (var i = 0; i < list.length; i++) {
+      var key = list[i].toLowerCase();
+      if (!seen[key]) { seen[key] = 1; n += 1; }
+    }
+    return n;
+  }
+
+  function countSentences(text) {
+    var s = toText(text);
+    if (!s.trim()) return 0;
+    // Punctuation alone is not a sentence: "..." and "?!" have no words.
+    if (!/[\p{L}\p{N}]/u.test(s)) return 0;
+    var count = 0;
+    var lastEnd = 0;
+    var i = 0;
+    var len = s.length;
+
+    while (i < len) {
+      if (PUNCT_TERMINATORS.indexOf(s[i]) < 0) { i += 1; continue; }
+
+      var start = i;
+      while (i < len && PUNCT_TERMINATORS.indexOf(s[i]) >= 0) i += 1;
+      var run = s.slice(start, i);
+      var j = i;
+      while (j < len && /\s/.test(s[j])) j += 1;
+
+      var isStop = true;
+      if (run === '.' && s[start] === '.') {
+        var prev = start > 0 ? s[start - 1] : '';
+        var next = i < len ? s[i] : '';
+        if (/\d/.test(prev) && /\d/.test(next)) isStop = false;      // 3.14, v1.2
+        if (isStop) {
+          var wordMatch = s.slice(0, start).match(/([\p{L}]+)$/u);
+          if (wordMatch) {
+            var w = wordMatch[1];
+            if (ABBREV[w.toLowerCase()] && !/^[A-Z]$/.test(w)) isStop = false; // Dr. / etc.
+            else if (/^[A-Z]$/.test(w)) isStop = false;                       // an initial: J. Smith
+          }
+        }
+        if (isStop && j < len && /[\p{Ll}]/u.test(s[j])) isStop = false; // "etc. and"
+      }
+
+      if (isStop) {
+        count += 1;
+        lastEnd = i;
+      }
+    }
+
+    if (count === 0) return countWords(s) > 0 ? 1 : 0;
+    if (s.slice(lastEnd).replace(/[\s"'”’)\]]+/g, '').length > 0) count += 1;
+    return count;
+  }
+
+  function countParagraphs(text) {
+    var s = toText(text).replace(/\r\n?/g, '\n');
+    if (!s.trim()) return 0;
+    var blocks = s.split(/\n[ \t]*\n+/);
+    var n = 0;
+    for (var i = 0; i < blocks.length; i++) if (blocks[i].trim()) n += 1;
+    return n;
+  }
+
+  function countLines(text) {
+    var s = toText(text).replace(/\r\n?/g, '\n');
+    if (s === '') return 0;
+    return s.split('\n').length;
+  }
+
+  /* --------------------------------------------------------- time */
+
+  function formatDuration(totalSeconds) {
+    var s = Math.max(0, Math.round(Number(totalSeconds) || 0));
+    if (s < 60) return s + ' sec';
+    var m = Math.floor(s / 60);
+    var rest = s % 60;
+    if (m < 60) return rest ? m + ' min ' + rest + ' sec' : m + ' min';
+    var h = Math.floor(m / 60);
+    var mins = m % 60;
+    return mins ? h + ' hr ' + mins + ' min' : h + ' hr';
+  }
+
+  function timeFor(wordCount, wpm) {
+    var rate = Math.min(1000, Math.max(40, Number(wpm) || READ_WPM_DEFAULT));
+    var w = Math.max(0, Number(wordCount) || 0);
+    var seconds = w === 0 ? 0 : Math.round((w / rate) * 60);
+    return { seconds: seconds, minutes: Math.round((seconds / 60) * 10) / 10, label: formatDuration(seconds), wpm: rate };
+  }
+
+  /* --------------------------------------------------------- keywords */
+
+  function keywordDensity(text, opts) {
+    var o = opts || {};
+    var limit = Math.max(1, Math.min(100, Number(o.limit) || 10));
+    var minLength = Math.max(1, Number(o.minLength) || 2);
+    var useStopwords = o.stopwords !== false;
+    var list = words(text);
+    var total = list.length;
+    var counts = Object.create(null);
+    var display = Object.create(null);
+
+    for (var i = 0; i < list.length; i++) {
+      var token = list[i];
+      var key = token.toLowerCase().replace(/^['’\-]+|['’\-]+$/g, '');
+      if (!key) continue;
+      if (useStopwords && STOP_SET[key]) continue;
+      if (codePoints(key).length < minLength) continue;
+      // Numbers are not keywords: 3.14 and 1,000 would otherwise fill the list.
+      if (/^[\d.,'’\-]+$/.test(key)) continue;
+      if (counts[key] == null) {
+        counts[key] = 0;
+        display[key] = token;
+      }
+      counts[key] += 1;
+    }
+
+    var rows = [];
+    for (var k in counts) {
+      if (!Object.prototype.hasOwnProperty.call(counts, k)) continue;
+      rows.push({
+        word: display[k],
+        key: k,
+        count: counts[k],
+        pct: total ? Math.round((counts[k] / total) * 1000) / 10 : 0
+      });
+    }
+
+    rows.sort(function (a, b) {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.key < b.key ? -1 : (a.key > b.key ? 1 : 0);
+    });
+    return { rows: rows.slice(0, limit), total: total, distinct: rows.length };
+  }
+
+  /* --------------------------------------------------------- summary */
+
+  function summarize(text, opts) {
+    var o = opts || {};
+    var s = toText(text);
+    var list = words(s);
+    var w = list.length;
+    var sentences = countSentences(s);
+    var paragraphs = countParagraphs(s);
+    var chars = countCharacters(s);
+
+    var letters = 0;
+    var longest = '';
+    for (var i = 0; i < list.length; i++) {
+      var cp = codePoints(list[i]).length;
+      letters += cp;
+      if (cp > codePoints(longest).length) longest = list[i];
+    }
+
+    var reading = timeFor(w, o.readWpm || READ_WPM_DEFAULT);
+    var speaking = timeFor(w, o.speakWpm || SPEAK_WPM_DEFAULT);
+
+    return {
+      characters: chars,
+      charactersNoSpaces: countCharactersNoSpaces(s),
+      words: w,
+      sentences: sentences,
+      paragraphs: paragraphs,
+      lines: countLines(s),
+      uniqueWords: uniqueWordCount(s),
+      avgWordsPerSentence: sentences ? Math.round((w / sentences) * 10) / 10 : 0,
+      avgCharsPerWord: w ? Math.round((letters / w) * 10) / 10 : 0,
+      longestWord: longest,
+      cjkCharacters: (s.match(new RegExp(CJK_RE.source, 'gu')) || []).length,
+      reading: reading,
+      speaking: speaking,
+      keywords: keywordDensity(s, {
+        limit: o.keywordLimit || 10,
+        minLength: o.minKeywordLength || 2,
+        stopwords: o.stopwords !== false
+      })
+    };
+  }
+
+  /* --------------------------------------------------------- limits */
+
+  function limitState(characters, limit) {
+    var lim = Math.max(0, Number(limit) || 0);
+    var used = Math.max(0, Number(characters) || 0);
+    if (!lim) return { limit: 0, used: used, remaining: 0, over: 0, pct: 0 };
+    var remaining = lim - used;
+    return {
+      limit: lim,
+      used: used,
+      remaining: remaining,
+      over: remaining < 0 ? -remaining : 0,
+      pct: Math.min(100, Math.round((used / lim) * 1000) / 10)
+    };
+  }
+
+  var api = {
+    WORD_RE: WORD_RE,
+    STOPWORDS: STOPWORDS,
+    LIMITS: LIMITS,
+    READ_WPM_DEFAULT: READ_WPM_DEFAULT,
+    SPEAK_WPM_DEFAULT: SPEAK_WPM_DEFAULT,
+    codePoints: codePoints,
+    countCharacters: countCharacters,
+    countCharactersNoSpaces: countCharactersNoSpaces,
+    countWords: countWords,
+    uniqueWordCount: uniqueWordCount,
+    countSentences: countSentences,
+    countParagraphs: countParagraphs,
+    countLines: countLines,
+    formatDuration: formatDuration,
+    timeFor: timeFor,
+    keywordDensity: keywordDensity,
+    summarize: summarize,
+    limitState: limitState
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.WordEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+/*!
+ * AutoCat Free Tools — Word counter UI.
+ * Live counts on every keystroke, a limit bar, keyword table and a stats
+ * copy. No network request of any kind in this file.
+ */
+(function (root) {
+  'use strict';
+
+  function initWordCounter(doc, win) {
+    var W = root.WordEngine;
+    if (!W) throw new Error('WordEngine is missing');
+
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      text: $('text'),
+      docMeta: $('docMeta'),
+      stChars: $('stChars'),
+      stCharsNo: $('stCharsNo'),
+      stWords: $('stWords'),
+      stSent: $('stSent'),
+      stPara: $('stPara'),
+      stRead: $('stRead'),
+      stSpeak: $('stSpeak'),
+      stLines: $('stLines'),
+      stUnique: $('stUnique'),
+      stAvg: $('stAvg'),
+      stWordLen: $('stWordLen'),
+      stLongest: $('stLongest'),
+      stCjk: $('stCjk'),
+      limit: $('limit'),
+      limitBar: $('limitBar'),
+      limitLeft: $('limitLeft'),
+      limitRight: $('limitRight'),
+      status: $('status'),
+      statusText: $('statusText'),
+      readWpm: $('readWpm'),
+      speakWpm: $('speakWpm'),
+      kwBody: $('kwBody'),
+      kwEmpty: $('kwEmpty'),
+      kwNote: $('kwNote'),
+      btnPaste: $('btnPaste'),
+      btnClear: $('btnClear'),
+      btnCopy: $('btnCopy'),
+      file: $('file'),
+      liveMsg: $('liveMsg')
+    };
+
+    var MAX_FILE = 5 * 1024 * 1024;
+    var state = { timer: 0, last: null, messageTimer: 0 };
+
+    function num(n) {
+      try { return Number(n).toLocaleString('en-US'); } catch (e) { return String(n); }
+    }
+
+    function setStatus(kind, text) {
+      el.status.className = 'pill ' + kind;
+      el.statusText.textContent = text;
+    }
+
+    function say(text) {
+      el.liveMsg.textContent = text;
+      if (state.messageTimer) win.clearTimeout(state.messageTimer);
+      state.messageTimer = win.setTimeout(function () {
+        el.liveMsg.textContent = 'Never uploaded';
+      }, 4000);
+    }
+
+    /* ------------------------------------------------------- rendering */
+
+    function renderLimit(summary) {
+      var limit = Number(el.limit.value) || 0;
+      var st = W.limitState(summary.characters, limit);
+      if (!st.limit) {
+        el.limitBar.style.width = '0%';
+        el.limitBar.className = '';
+        el.limitLeft.innerHTML = '';
+        el.limitLeft.appendChild(bold(num(st.used) + ' characters used'));
+        el.limitRight.textContent = 'Pick a limit to check against';
+        el.limitRight.className = '';
+        return st;
+      }
+      var width = Math.min(100, st.pct);
+      el.limitBar.style.width = width + '%';
+      el.limitBar.className = st.over ? 'over' : '';
+
+      el.limitLeft.innerHTML = '';
+      var used = doc.createElement('b');
+      used.textContent = num(st.used);
+      el.limitLeft.appendChild(used);
+      el.limitLeft.appendChild(doc.createTextNode(' / ' + num(st.limit) + ' characters'));
+
+      if (st.over) {
+        el.limitRight.textContent = 'over by ' + num(st.over);
+        el.limitRight.className = 'over';
+      } else {
+        el.limitRight.textContent = num(st.remaining) + ' left';
+        el.limitRight.className = 'room';
+      }
+      return st;
+    }
+
+    function bold(text) {
+      var b = doc.createElement('b');
+      b.textContent = text;
+      return b;
+    }
+
+    function renderKeywords(summary) {
+      var rows = summary.keywords.rows;
+      el.kwBody.textContent = '';
+      if (!rows.length) {
+        el.kwEmpty.hidden = false;
+        el.kwNote.textContent = summary.words
+          ? 'Only common words so far — nothing to rank yet.'
+          : '';
+        return;
+      }
+      el.kwEmpty.hidden = true;
+
+      var max = rows[0].count;
+      var frag = doc.createDocumentFragment();
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var tr = doc.createElement('tr');
+
+        var w = doc.createElement('td');
+        w.className = 'word';
+        w.textContent = r.word;
+        tr.appendChild(w);
+
+        var c = doc.createElement('td');
+        c.className = 'count';
+        c.textContent = String(r.count);
+        tr.appendChild(c);
+
+        var share = doc.createElement('td');
+        share.className = 'share';
+        var bar = doc.createElement('div');
+        bar.className = 'bar';
+        var fill = doc.createElement('i');
+        fill.style.width = Math.round((r.count / max) * 100) + '%';
+        bar.appendChild(fill);
+        share.appendChild(bar);
+        tr.appendChild(share);
+
+        var pct = doc.createElement('td');
+        pct.className = 'pct';
+        pct.textContent = r.pct + '%';
+        tr.appendChild(pct);
+
+        frag.appendChild(tr);
+      }
+      el.kwBody.appendChild(frag);
+
+      var distinct = summary.keywords.distinct;
+      el.kwNote.textContent = distinct + (distinct === 1 ? ' different word' : ' different words') +
+        ' after common words are removed · ' + num(summary.words) + ' words in total.';
+    }
+
+    function render() {
+      var text = el.text.value;
+      var readWpm = Number(el.readWpm.value) || W.READ_WPM_DEFAULT;
+      var speakWpm = Number(el.speakWpm.value) || W.SPEAK_WPM_DEFAULT;
+      var summary = W.summarize(text, { readWpm: readWpm, speakWpm: speakWpm, keywordLimit: 10 });
+      state.last = summary;
+
+      el.stChars.textContent = num(summary.characters);
+      el.stCharsNo.textContent = num(summary.charactersNoSpaces);
+      el.stWords.textContent = num(summary.words);
+      el.stSent.textContent = num(summary.sentences);
+      el.stPara.textContent = num(summary.paragraphs);
+      el.stRead.textContent = summary.reading.label;
+      el.stSpeak.textContent = summary.speaking.label;
+
+      el.stLines.textContent = num(summary.lines);
+      el.stUnique.textContent = num(summary.uniqueWords);
+      el.stAvg.textContent = summary.avgWordsPerSentence ? String(summary.avgWordsPerSentence) : '0';
+      el.stWordLen.textContent = summary.avgCharsPerWord ? summary.avgCharsPerWord + ' chars' : '0';
+      el.stLongest.textContent = summary.longestWord || '—';
+      el.stCjk.textContent = num(summary.cjkCharacters);
+
+      el.docMeta.textContent = num(summary.characters) + (summary.characters === 1 ? ' character' : ' characters');
+
+      var limit = renderLimit(summary);
+      renderKeywords(summary);
+
+      if (!text.trim()) {
+        setStatus('idle', 'Waiting for text');
+      } else if (limit.over) {
+        setStatus('warn', num(summary.characters) + ' characters · over the limit by ' + num(limit.over));
+      } else {
+        setStatus('ok', num(summary.characters) + ' characters · ' + num(summary.words) + ' words · ' +
+          summary.reading.label + ' to read');
+      }
+
+      el.btnClear.disabled = !text;
+      el.btnCopy.disabled = !text.trim();
+      return summary;
+    }
+
+    function schedule() {
+      if (state.timer) win.clearTimeout(state.timer);
+      state.timer = win.setTimeout(function () {
+        state.timer = 0;
+        render();
+      }, 90);
+    }
+
+    /* ---------------------------------------------------------- copy */
+
+    function statsText(s) {
+      if (!s) return '';
+      var lines = [
+        'Characters (with spaces): ' + num(s.characters),
+        'Characters (no spaces): ' + num(s.charactersNoSpaces),
+        'Words: ' + num(s.words),
+        'Sentences: ' + num(s.sentences),
+        'Paragraphs: ' + num(s.paragraphs),
+        'Reading time: ' + s.reading.label + ' at ' + s.reading.wpm + ' wpm',
+        'Speaking time: ' + s.speaking.label + ' at ' + s.speaking.wpm + ' wpm'
+      ];
+      if (s.keywords.rows.length) {
+        lines.push('Top words: ' + s.keywords.rows.map(function (r) {
+          return r.word + ' (' + r.count + ', ' + r.pct + '%)';
+        }).join(', '));
+      }
+      return lines.join('\n');
+    }
+
+    function copyStats() {
+      var text = statsText(state.last);
+      if (!text) return;
+      var done = function () { say('Stats copied to the clipboard'); };
+      var failed = function () { say('Copy was blocked — select the numbers and copy them manually'); };
+
+      if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+        win.navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done, failed); });
+      } else {
+        legacyCopy(text, done, failed);
+      }
+    }
+
+    function legacyCopy(text, done, failed) {
+      try {
+        var box = doc.createElement('textarea');
+        box.value = text;
+        box.setAttribute('readonly', '');
+        box.style.position = 'fixed';
+        box.style.left = '-9999px';
+        doc.body.appendChild(box);
+        box.select();
+        var ok = doc.execCommand && doc.execCommand('copy');
+        doc.body.removeChild(box);
+        if (ok) done(); else failed();
+      } catch (e) {
+        failed();
+      }
+    }
+
+    function pasteFromClipboard() {
+      if (!(win.navigator && win.navigator.clipboard && win.navigator.clipboard.readText)) {
+        say('Press Ctrl/⌘ + V in the text box to paste');
+        el.text.focus();
+        return;
+      }
+      win.navigator.clipboard.readText().then(function (text) {
+        if (!text) { say('The clipboard is empty'); return; }
+        el.text.value = el.text.value ? el.text.value + '\n' + text : text;
+        render();
+        say('Pasted ' + num(text.length) + ' characters');
+      }, function () {
+        say('The browser blocked clipboard reading — press Ctrl/⌘ + V instead');
+        el.text.focus();
+      });
+    }
+
+    /* ---------------------------------------------------------- file */
+
+    function openFile(file) {
+      if (!file) return;
+      if (file.size > MAX_FILE) {
+        say('That file is larger than 5 MB — paste the part you need');
+        return;
+      }
+      var reader = new win.FileReader();
+      reader.onload = function () {
+        el.text.value = String(reader.result || '');
+        render();
+        say('Loaded ' + (file.name || 'text file'));
+      };
+      reader.onerror = function () { say('That file could not be read'); };
+      reader.readAsText(file);
+    }
+
+    /* -------------------------------------------------------- wiring */
+
+    el.text.addEventListener('input', schedule);
+    el.text.addEventListener('paste', function () { win.setTimeout(render, 0); });
+    el.limit.addEventListener('change', render);
+    el.readWpm.addEventListener('change', render);
+    el.speakWpm.addEventListener('change', render);
+    el.btnCopy.addEventListener('click', copyStats);
+    el.btnPaste.addEventListener('click', pasteFromClipboard);
+    el.btnClear.addEventListener('click', function () {
+      el.text.value = '';
+      render();
+      el.text.focus();
+      say('Cleared');
+    });
+    el.file.addEventListener('change', function () {
+      openFile(el.file.files && el.file.files[0]);
+      el.file.value = '';
+    });
+
+    render();
+
+    return {
+      render: render,
+      stats: function () { return state.last; },
+      setText: function (t) { el.text.value = t; render(); }
+    };
+  }
+
+  root.initWordCounter = initWordCounter;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initWordCounter !== 'function') return;
+    window.wordCounter = window.initWordCounter(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

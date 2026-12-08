@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT Decoder — Read Header, Payload and Expiry Offline | AutoCat</title>
+<meta name="description" content="Decode a JWT in your browser: header, payload, claims and expiry, with exp / nbf / iat turned into readable UTC times. Nothing is uploaded and the signature is never claimed as verified.">
+<!-- AdSense review note: this page is meant to be indexed. To keep /dev/ out of
+     the index until the hub ships, change the line below to content="noindex,follow". -->
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/jwt-decoder.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="JWT Decoder — Read Header, Payload and Expiry Offline">
+<meta property="og:description" content="Decode a JWT locally: header, claims, expiry and not-before times in UTC. No upload, no account, no signature claim.">
+<meta property="og:url" content="https://autocatsol.com/dev/jwt-decoder.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free developer tools — JWT Decoder">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="JWT Decoder — Read Header, Payload and Expiry Offline">
+<meta name="twitter:description" content="Decode a JWT locally: header, claims, expiry and not-before times in UTC.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"JWT Decoder","url":"https://autocatsol.com/dev/jwt-decoder.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Decode a JSON Web Token in the browser: header, payload, claims, and exp / nbf / iat as readable UTC timestamps. The token is never transmitted and the signature is never presented as verified.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Decode header, payload and signature parts","Claims table with issuer, subject, audience and expiry","exp, nbf and iat shown in UTC with relative time","Evaluate a token at a chosen timestamp","Detects JWE tokens and alg=none","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Does this page verify the signature?","acceptedAnswer":{"@type":"Answer","text":"No, and it never says it did. Verification needs the issuer's secret or public key, and the tool has neither. Decoding proves only that the parts are Base64URL and that the payload is JSON. A token can decode perfectly and still be forged, expired or issued by someone else."}},
+{"@type":"Question","name":"Is it safe to paste a real token here?","acceptedAnswer":{"@type":"Answer","text":"The token is decoded by JavaScript in this tab. There is no upload call, no analytics and no storage, so it does not leave your computer. That said, a live token is a password: anyone holding it can act as the user until it expires. Prefer a test token, and treat any token you paste into any website as exposed."}},
+{"@type":"Question","name":"The payload is readable — is a JWT not encrypted?","acceptedAnswer":{"@type":"Answer","text":"A normal JWT is signed, not encrypted. Base64URL is an encoding, not a cipher: it hides nothing. Anyone who sees the token, including the browser, a proxy log or a crash report, can read every claim. Only a JWE, which has five parts, encrypts the payload."}},
+{"@type":"Question","name":"Why does exp show 1970 or a date far in the past?","acceptedAnswer":{"@type":"Answer","text":"exp is defined as seconds since the Unix epoch. If a service writes milliseconds instead, every date moves about 50,000 years into the future; if it writes a string, some tools misread it. This decoder shows the value it actually parsed and flags anything that is not a number."}},
+{"@type":"Question","name":"What are the five parts I sometimes see?","acceptedAnswer":{"@type":"Answer","text":"That is a JWE, an encrypted token: protected header, encrypted key, initialization vector, ciphertext and authentication tag. Only the header is readable without the key, so the claims cannot be shown by any decoder."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"JWT Decoder","item":"https://autocatsol.com/dev/jwt-decoder.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+</style>
+<style>
+.jt-top{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:stretch}
+.jt-input{height:150px}
+.jt-side{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.chips2 .pill{font-size:11px;padding:4px 10px}
+.exp-line{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0;min-height:16px}
+.evalrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+.evalrow input{flex:1 1 140px;min-width:0;font-size:12px;padding:7px 9px}
+.nowline{font-family:var(--mono);font-size:11px;color:var(--muted-2);margin:0;min-height:14px}
+.sig-note{border-left:3px solid #FFA24D;background:rgba(255,162,77,.07);border-radius:0 10px 10px 0;padding:8px 10px;margin:auto 0 0}
+.sig-note p{margin:0;font-size:12px;color:#F3D8BC;line-height:1.5}
+#warnings{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+#warnings .warn{margin:0}
+.jwt-cards{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.jcard{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden}
+.jhead{ display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.jmeta{font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-left:auto}
+.seg-badge{font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.14em;padding:3px 8px;border-radius:999px;border:1px solid}
+.seg-badge.h{color:#cfb3ff;border-color:rgba(153,69,255,.45);background:rgba(153,69,255,.12)}
+.seg-badge.p{color:#8ef7c3;border-color:rgba(20,241,149,.4);background:rgba(20,241,149,.1)}
+.seg-badge.s{color:#ffc98a;border-color:rgba(255,162,77,.4);background:rgba(255,162,77,.1)}
+.jjson{height:auto;max-height:260px;padding:12px;margin:0;overflow:auto;font-size:12.5px}
+.claims{padding:0 12px}
+table.claims-t{margin:6px 0 10px;font-size:12.5px}
+table.claims-t th{font-size:10px;white-space:nowrap}
+table.claims-t td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
+table.claims-t td:first-child,table.claims-t th:first-child{white-space:nowrap;width:1%}
+table.claims-t code{background:rgba(153,69,255,.12);color:#d9c6ff}
+.cv{color:var(--text);word-break:break-word}
+.ctime{display:block;font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-top:2px}
+.ctime.bad{color:#ffb3b3}
+td.help{color:var(--muted-2);font-size:12px}
+.cstate{display:block;margin-top:2px;font-family:var(--mono);font-size:11px;color:#8ef7c3}
+.cstate.expired,.cstate.not-yet{color:#ffb3b3}
+.dimtext{color:var(--muted-2);font-size:13px;margin:10px 0 14px}
+details.rawjson{border:0;border-top:1px solid var(--line-soft);border-radius:0;background:none;margin:0;padding:10px 12px}
+details.rawjson summary{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+details.rawjson[open]{background:none}
+details.rawjson .out{margin-top:8px;height:auto;max-height:240px;border:1px solid var(--line-soft);border-radius:10px;background:#0a0714}
+.sigraw{margin:0;padding:12px;font-family:var(--mono);font-size:11.5px;color:#ffd9b0;word-break:break-all;line-height:1.6;background:rgba(255,162,77,.04)}
+.sighint{margin:0;padding:0 12px 12px;font-size:12.5px;color:var(--muted-2)}
+.samples{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.sample{font-family:var(--mono);font-size:11.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer}
+.sample:hover{border-color:rgba(20,241,149,.5);color:var(--text);background:rgba(20,241,149,.07)}
+@media (max-width:900px){.jt-top{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/jwt-decoder.html" aria-current="page">JWT</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>JWT Decoder</p>
+  <p class="lg-eyebrow">Free developer tool · no signup</p>
+  <h1>JWT Decoder</h1>
+  <p class="lg-lede">Paste a JSON Web Token to read its header, its claims and exactly when it expires — in UTC, with the time left in plain words. The token is decoded in this tab and never sent anywhere.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Runs locally</b>The token never leaves the tab</div>
+    <div class="chip"><b>Expiry in words</b>exp, nbf, iat as UTC + relative</div>
+    <div class="chip"><b>Honest</b>Decoded is not verified</div>
+    <div class="chip"><b>No signup</b>No email, no limit, free</div>
+  </div>
+
+  <section class="tool" aria-label="JWT decoder">
+    <div class="jt-top">
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title">Token</span>
+          <span class="pane-hint" id="tokenMeta">0 chars</span>
+        </div>
+        <textarea id="token" class="code jt-input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="JWT to decode" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature"></textarea>
+        <div class="pane-foot">
+          <button type="button" id="btnClear" class="linkish">Clear</button>
+          <span class="dot">·</span>
+          <span class="pane-hint">A leading “Bearer ” is fine</span>
+        </div>
+      </div>
+      <div class="jt-side">
+        <div class="chips2">
+          <span class="pill idle" id="algChip">alg —</span>
+          <span class="pill idle" id="typChip">typ —</span>
+          <span class="pill idle" id="expChip">exp —</span>
+        </div>
+        <p class="exp-line" id="expLine"></p>
+        <div class="evalrow">
+          <label class="label" for="evalAt">At</label>
+          <input id="evalAt" type="text" spellcheck="false" autocomplete="off" placeholder="now, or 2026-01-01T00:00:00Z" aria-label="Evaluate the token at this time">
+          <button type="button" id="btnNow" class="btn tiny">Now</button>
+        </div>
+        <p class="nowline" id="nowLine"></p>
+        <div class="sig-note"><p><b>Signature is never verified.</b> This page has no key, so it cannot know who issued the token or whether it was altered.</p></div>
+      </div>
+    </div>
+
+    <div id="warnings" hidden></div>
+
+    <div class="err" id="err" hidden>
+      <div class="err-top"><b>Cannot decode this token</b></div>
+      <p id="errMsg"></p>
+      <p class="hint" id="errHint"></p>
+    </div>
+
+    <div id="decoded" hidden>
+      <div class="jwt-cards">
+        <section class="jcard" aria-label="Decoded header">
+          <div class="jhead">
+            <span class="seg-badge h">HEADER</span>
+            <span class="jmeta" id="headerMeta"></span>
+            <button type="button" id="btnCopyHeader" class="linkish">Copy JSON</button>
+          </div>
+          <pre id="headerJson" class="out jjson" aria-live="polite"></pre>
+        </section>
+
+        <section class="jcard" aria-label="Decoded payload">
+          <div class="jhead">
+            <span class="seg-badge p">PAYLOAD</span>
+            <span class="jmeta" id="payloadMeta"></span>
+            <button type="button" id="btnCopyPayload" class="linkish">Copy JSON</button>
+          </div>
+          <div class="claims">
+            <table class="claims-t">
+              <thead><tr><th>Claim</th><th>Value</th><th>Meaning</th></tr></thead>
+              <tbody id="claimsBody"></tbody>
+            </table>
+            <p id="claimsEmpty" class="dimtext" hidden>No readable claims — the payload is not a JSON object.</p>
+          </div>
+          <details class="rawjson">
+            <summary>Payload as JSON</summary>
+            <pre id="payloadJson" class="out"></pre>
+          </details>
+        </section>
+
+        <section class="jcard" aria-label="Signature">
+          <div class="jhead">
+            <span class="seg-badge s">SIGNATURE</span>
+            <span class="jmeta" id="sigMeta"></span>
+          </div>
+          <p class="sigraw" id="sigRaw"></p>
+          <p class="sighint">The bytes above are the token's own signature. Checking it requires the issuer's secret or public key and the exact original header and payload; that is a job for your server or your identity provider, not for a decoder.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill idle" id="status"><span id="statusText">Waiting for a token</span></span>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+
+    <div class="samples">
+      <span class="label">Try</span>
+      <button type="button" class="sample" data-jwt="valid">Valid token</button>
+      <button type="button" class="sample" data-jwt="expired">Expired</button>
+      <button type="button" class="sample" data-jwt="nbf">Not valid yet</button>
+      <button type="button" class="sample" data-jwt="unicode">Unicode claims</button>
+      <button type="button" class="sample" data-jwt="none">alg none</button>
+      <button type="button" class="sample" data-jwt="jwe">Encrypted (JWE)</button>
+    </div>
+  </section>
+
+  <h2 id="what">What a JWT actually is</h2>
+  <p>A JSON Web Token is three Base64URL strings joined by dots. The first is a JSON <b>header</b> that names the signing algorithm and the token type. The second is the <b>payload</b>, a JSON object of claims. The third is the <b>signature</b>, bytes produced by the issuer's key over the first two parts. Base64URL is a transport encoding: it exists so that JSON can travel through headers and URLs without escaping, and it hides nothing at all.</p>
+  <p>Because the payload is only encoded, anyone who holds the token can read the claims — the user's ID, roles, an email address, sometimes a full name. That is why a token is treated as a password and why tokens should be short-lived. What the signature adds is not secrecy but <b>integrity</b>: with the right key you can prove that this exact header and payload were produced by the holder of that key, and that nobody edited the claims on the way.</p>
+
+  <h2 id="how">How to use this decoder</h2>
+  <ol>
+    <li><b>Paste the token</b> into the box. A leading <code>Bearer </code>, surrounding quotes and stray line breaks are stripped for you — those are the three most common reasons a paste fails elsewhere.</li>
+    <li><b>Read the header first.</b> <code>alg</code> tells you what kind of signature to expect and <code>kid</code> tells you which key. An <code>alg</code> of <code>none</code> means there is no signature at all, and the page says so.</li>
+    <li><b>Check the claims table.</b> Issuer, subject and audience answer "who made this, about whom, for which service". <code>exp</code>, <code>nbf</code> and <code>iat</code> get a UTC timestamp and a plain-language state: valid for 41 minutes, expired 2 hours ago, not valid for another 30 minutes.</li>
+    <li><b>Set the evaluation time</b> if you are debugging an incident. Type an ISO timestamp such as <code>2026-01-01T00:00:00Z</code> and every expiry verdict is computed as if it were that moment — useful when a token expired overnight and you want to see the window it was live.</li>
+    <li><b>Open the payload as JSON</b> for nested claims such as <code>realm_access</code> or <code>resource_access</code>, which are objects rather than single values, and copy them if you need to compare two tokens.</li>
+  </ol>
+
+  <h2 id="claims">The registered claims, and what they mean</h2>
+  <table>
+    <thead><tr><th>Claim</th><th>Name</th><th>What it is for</th></tr></thead>
+    <tbody>
+      <tr><td><b>iss</b></td><td>Issuer</td><td>The authority that created the token. Compare it with the issuer you expect — a valid signature from the wrong issuer is still the wrong token.</td></tr>
+      <tr><td><b>sub</b></td><td>Subject</td><td>Who the token is about, usually a stable user or service identifier, not an email address (those change).</td></tr>
+      <tr><td><b>aud</b></td><td>Audience</td><td>Which service may accept the token. A token minted for the billing API should be rejected by the reporting API.</td></tr>
+      <tr><td><b>exp</b></td><td>Expiration</td><td>Seconds since the Unix epoch after which the token must be refused. Optional, and a token without it never expires on its own.</td></tr>
+      <tr><td><b>nbf</b></td><td>Not before</td><td>The opposite of exp: the token is not valid yet. Used for tokens issued slightly in advance.</td></tr>
+      <tr><td><b>iat</b></td><td>Issued at</td><td>When the token was created. Useful for "how old is this session" and for spotting a clock that is ahead.</td></tr>
+      <tr><td><b>jti</b></td><td>JWT ID</td><td>A unique identifier, used for revocation lists and for detecting replay of the same token.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="time">Expiry, clocks and the sixty-second window</h2>
+  <p><code>exp</code> and <code>nbf</code> are numbers of <b>seconds</b>, not milliseconds. A service that sends milliseconds produces dates roughly fifty thousand years in the future; a service that sends a string produces a value some parsers read as a year. When a claim is not a number this page shows the raw value and says so instead of inventing a date.</p>
+  <p>Real deployments also allow a small clock skew — commonly 30 to 120 seconds — because the issuer's clock and the verifier's clock are never identical. A token that expired four seconds ago may still be accepted by the server for another minute. The relative wording here ("expired 4 seconds ago") is exact against your computer's clock, so it explains the gap rather than hiding it.</p>
+
+  <h2 id="errors">When a token will not decode</h2>
+  <table>
+    <thead><tr><th>What you see</th><th>What it usually means</th></tr></thead>
+    <tbody>
+      <tr><td><b>No dot / only two parts</b></td><td>The paste was truncated, or this is an opaque API key rather than a JWT. Random keys cannot be decoded; that is the point of them.</td></tr>
+      <tr><td><b>Four parts</b></td><td>A trailing dot or a line break inside the token. Tokens must be one continuous string.</td></tr>
+      <tr><td><b>Invalid Base64 character</b></td><td>The part contains <code>+</code>, <code>/</code> and <code>=</code> from standard Base64 mixed with URL-safe characters, or stray punctuation from a copy-paste.</td></tr>
+      <tr><td><b>Not valid JSON</b></td><td>The bytes decoded, but they are not a JSON object — sometimes a string or a plain number, sometimes an encrypted payload.</td></tr>
+      <tr><td><b>Five parts, claims unavailable</b></td><td>A JWE. The payload is encrypted with a key nobody here has; only the protected header can be read.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="safety">Handling tokens without leaking them</h2>
+  <ul>
+    <li><b>Treat a token as a password.</b> Anyone who copies it can act as that user until <code>exp</code>. Do not paste production tokens into chat, tickets or screenshots.</li>
+    <li><b>Know what a decoder can and cannot promise.</b> This one makes no network calls, but "runs locally" is a claim you should verify for any tool you use — open the network panel, or disconnect and reload.</li>
+    <li><b>Reject <code>alg: none</code> and unexpected algorithms.</b> A verifier that honours the algorithm named by the token itself is the classic JWT vulnerability.</li>
+    <li><b>Keep lifetimes short.</b> Minutes for access tokens, with a refresh token for the rest. A stolen ten-minute token is a much smaller problem.</li>
+    <li><b>Redact before sharing.</b> When you need help debugging, replace the signature and sensitive claims; the structure and the timing are what usually explain the bug.</li>
+  </ul>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Does this page verify the signature?</summary>
+    <p>No, and it never says it did. Verification needs the issuer's secret or public key, and the tool has neither. Decoding proves only that the parts are Base64URL and that the payload is JSON. A token can decode perfectly and still be forged, expired or issued by someone else.</p>
+  </details>
+  <details>
+    <summary>Is it safe to paste a real token here?</summary>
+    <p>The token is decoded by JavaScript in this tab. There is no upload call, no analytics and no storage, so it does not leave your computer. That said, a live token is a password: anyone holding it can act as the user until it expires. Prefer a test token, and treat any token you paste into any website as exposed.</p>
+  </details>
+  <details>
+    <summary>The payload is readable — is a JWT not encrypted?</summary>
+    <p>A normal JWT is signed, not encrypted. Base64URL is an encoding, not a cipher: it hides nothing. Anyone who sees the token, including the browser, a proxy log or a crash report, can read every claim. Only a JWE, which has five parts, encrypts the payload.</p>
+  </details>
+  <details>
+    <summary>Why does exp show 1970 or a date far in the past?</summary>
+    <p><code>exp</code> is defined as seconds since the Unix epoch. If a service writes milliseconds instead, every date moves about 50,000 years into the future; if it writes a string, some tools misread it. This decoder shows the value it actually parsed and flags anything that is not a number.</p>
+  </details>
+  <details>
+    <summary>What are the five parts I sometimes see?</summary>
+    <p>That is a JWE, an encrypted token: protected header, encrypted key, initialization vector, ciphertext and authentication tag. Only the header is readable without the key, so the claims cannot be shown by any decoder.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/json-formatter.html"><b>JSON Formatter &amp; Validator</b><span>Format, minify, sort and validate JSON with exact error positions.</span></a>
+    <a class="tool-link" href="/dev/regex-tester.html"><b>Regex Tester</b><span>Live matching, capture groups and a replacement preview.</span></a>
+    <a class="tool-link" href="/dev/base64-url.html"><b>Base64 &amp; URL Encoder</b><span>UTF-8 safe Base64, Base64URL and percent-encoding, both ways.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Next in this series: base64url decoder · Unix timestamp converter · cron parser · hash generator.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Dev Tools — JWT engine (decode header / payload / claims)
+ * -----------------------------------------------------------------
+ * Zero dependencies, no DOM, no network, no date library. Decoding only:
+ * this code NEVER verifies a signature, and it says so in the result object
+ * so that no caller can accidentally imply that it did.
+ *
+ * Base64URL and UTF-8 are implemented here instead of using atob/TextDecoder
+ * so that one file behaves identically in a browser, in Node and in any
+ * smaller JS runtime, and so the byte-level behaviour can be tested.
+ *
+ * MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  var B64URL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  var MAX_TOKEN = 200000;
+
+  /* ------------------------------------------------------------- base64 */
+
+  function valueOf(ch) {
+    if (ch >= 'A' && ch <= 'Z') return ch.charCodeAt(0) - 65;
+    if (ch >= 'a' && ch <= 'z') return ch.charCodeAt(0) - 97 + 26;
+    if (ch >= '0' && ch <= '9') return ch.charCodeAt(0) - 48 + 52;
+    if (ch === '+' || ch === '-') return 62;
+    if (ch === '/' || ch === '_') return 63;
+    return -1;
+  }
+
+  /**
+   * base64ToBytes(str) -> {ok, bytes} | {ok:false, error:{message, index}}
+   * Accepts base64url and standard base64, with or without padding, and
+   * ignores whitespace. Rejects anything else and says at which character.
+   */
+  function base64ToBytes(str) {
+    var input = str == null ? '' : String(str);
+    var clean = '';
+    for (var i = 0; i < input.length; i++) {
+      var ch = input.charAt(i);
+      if (ch === ' ' || ch === '\n' || ch === '\r' || ch === '\t') continue;
+      if (ch === '=') continue;
+      if (valueOf(ch) === -1) {
+        return {
+          ok: false,
+          bytes: [],
+          error: {
+            message: 'Invalid Base64 character ' + JSON.stringify(ch) + ' at position ' + i + '.',
+            index: i
+          }
+        };
+      }
+      clean += ch;
+    }
+
+    if (clean.length % 4 === 1) {
+      return {
+        ok: false,
+        bytes: [],
+        error: { message: 'Base64 length is wrong: ' + clean.length + ' characters cannot be a whole number of bytes.', index: clean.length }
+      };
+    }
+
+    var bytes = [];
+    var buffer = 0;
+    var bits = 0;
+    for (var j = 0; j < clean.length; j++) {
+      buffer = (buffer << 6) | valueOf(clean.charAt(j));
+      bits += 6;
+      if (bits >= 8) {
+        bits -= 8;
+        bytes.push((buffer >> bits) & 0xff);
+      }
+    }
+    return { ok: true, bytes: bytes };
+  }
+
+  function bytesToBase64(bytes, urlSafe, pad) {
+    var alphabet = urlSafe ? B64URL : B64;
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 3) {
+      var b0 = bytes[i];
+      var b1 = i + 1 < bytes.length ? bytes[i + 1] : null;
+      var b2 = i + 2 < bytes.length ? bytes[i + 2] : null;
+      out += alphabet.charAt(b0 >> 2);
+      out += alphabet.charAt(((b0 & 3) << 4) | (b1 === null ? 0 : b1 >> 4));
+      out += b1 === null ? (pad === false ? '' : '=') : alphabet.charAt(((b1 & 15) << 2) | (b2 === null ? 0 : b2 >> 6));
+      out += b2 === null ? (pad === false || b1 === null ? '' : '=') : alphabet.charAt(b2 & 63);
+    }
+    return out;
+  }
+
+  /* --------------------------------------------------------------- utf-8 */
+
+  /** utf8Encode(string) -> number[] */
+  function utf8Encode(str) {
+    var s = str == null ? '' : String(str);
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdbff) {
+        var next = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+        if (next >= 0xdc00 && next <= 0xdfff) {
+          c = 0x10000 + ((c - 0xd800) << 10) + (next - 0xdc00);
+          i += 1;
+        } else {
+          c = 0xfffd; // lone high surrogate, same as TextEncoder
+        }
+      } else if (c >= 0xdc00 && c <= 0xdfff) {
+        c = 0xfffd; // lone low surrogate
+      }
+
+      if (c < 0x80) {
+        out.push(c);
+      } else if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      } else if (c < 0x10000) {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      } else {
+        out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      }
+    }
+    return out;
+  }
+
+  /**
+   * utf8Decode(bytes) -> {ok:true, text} | {ok:false, error:{message,index}}
+   * Strict: overlong encodings, lone continuation bytes, surrogates and
+   * values above U+10FFFF are reported instead of silently replaced.
+   */
+  function utf8Decode(bytes) {
+    var out = '';
+    var i = 0;
+    var n = bytes.length;
+    function bad(index, why) {
+      return { ok: false, text: '', error: { message: why + ' at byte ' + index + '.', index: index } };
+    }
+    while (i < n) {
+      var b = bytes[i];
+      if (b < 0x80) { out += String.fromCharCode(b); i += 1; continue; }
+      var need, code, min;
+      if (b >= 0xc2 && b <= 0xdf) { need = 1; code = b & 0x1f; min = 0x80; }
+      else if (b >= 0xe0 && b <= 0xef) { need = 2; code = b & 0x0f; min = 0x800; }
+      else if (b >= 0xf0 && b <= 0xf4) { need = 3; code = b & 0x07; min = 0x10000; }
+      else return bad(i, 'Invalid UTF-8 start byte 0x' + b.toString(16).toUpperCase());
+
+      if (i + need >= n) return bad(i, 'UTF-8 sequence is cut short');
+
+      for (var k = 1; k <= need; k++) {
+        var cont = bytes[i + k];
+        if (cont === undefined) return bad(i, 'UTF-8 sequence is cut short');
+        if ((cont & 0xc0) !== 0x80) return bad(i + k, 'Invalid UTF-8 continuation byte 0x' + cont.toString(16).toUpperCase());
+        code = (code << 6) | (cont & 0x3f);
+      }
+      if (code < min) return bad(i, 'Overlong UTF-8 encoding');
+      if (code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return bad(i, 'UTF-8 encodes an invalid code point U+' + code.toString(16).toUpperCase());
+
+      if (code > 0xffff) {
+        code -= 0x10000;
+        out += String.fromCharCode(0xd800 + (code >> 10), 0xdc00 + (code & 0x3ff));
+      } else {
+        out += String.fromCharCode(code);
+      }
+      i += need + 1;
+    }
+    return { ok: true, text: out };
+  }
+
+  function base64UrlDecodeText(str) {
+    var bytes = base64ToBytes(str);
+    if (!bytes.ok) return bytes;
+    var text = utf8Decode(bytes.bytes);
+    if (!text.ok) {
+      return {
+        ok: false,
+        bytes: bytes.bytes,
+        error: {
+          message: 'The bytes are valid Base64 but not valid UTF-8: ' + text.error.message,
+          index: text.error.index
+        }
+      };
+    }
+    return { ok: true, bytes: bytes.bytes, text: text.text };
+  }
+
+  /* --------------------------------------------------------------- token */
+
+  function stripToken(input) {
+    var s = input == null ? '' : String(input);
+    s = s.trim();
+    // "Bearer eyJ..." is what people copy out of a header or a curl example.
+    var m = /^Bearer\s+([A-Za-z0-9._~+/=-]+)$/i.exec(s);
+    if (m) return m[1];
+    // Tokens are never wrapped in quotes, but pasted ones sometimes are.
+    if ((s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') ||
+        (s.charAt(0) === "'" && s.charAt(s.length - 1) === "'")) {
+      s = s.slice(1, -1).trim();
+    }
+    return s.replace(/\s+/g, '');
+  }
+
+  function isArray(value) {
+    return Object.prototype.toString.call(value) === '[object Array]';
+  }
+
+  function prettyJson(value) {
+    try {
+      return JSON.stringify(value, null, 2);
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function decodePart(raw, label) {
+    var part = { raw: raw || '', text: '', json: null, pretty: '', error: null, bytes: [] };
+    if (!raw) {
+      part.error = { message: 'The ' + label + ' part is empty.', index: 0 };
+      return part;
+    }
+    var dec = base64UrlDecodeText(raw);
+    if (!dec.ok) {
+      part.error = dec.error;
+      part.bytes = dec.bytes || [];
+      return part;
+    }
+    part.bytes = dec.bytes;
+    part.text = dec.text;
+    if (!dec.text.trim()) {
+      part.error = { message: 'The ' + label + ' part decodes to an empty string.', index: 0 };
+      return part;
+    }
+    try {
+      part.json = JSON.parse(dec.text);
+      part.pretty = prettyJson(part.json);
+    } catch (e) {
+      part.error = {
+        message: 'The ' + label + ' part is not valid JSON: ' + (e && e.message ? e.message : e),
+        index: 0
+      };
+    }
+    return part;
+  }
+
+  /**
+   * decodeJwt(token, opts) -> result
+   *   ok:false  -> structural failure (wrong number of parts, empty input)
+   *   ok:true   -> per-part errors live in result.header.error / payload.error
+   *                and result.warnings explains anything the user must know.
+   * Signature is decoded to bytes only; it is never checked.
+   */
+  function decodeJwt(token, opts) {
+    var now = opts && typeof opts.now === 'number' ? opts.now : Date.now();
+    var raw = stripToken(token);
+    var result = {
+      ok: false,
+      kind: 'unknown',
+      token: raw,
+      header: null,
+      payload: null,
+      signature: null,
+      claims: null,
+      timing: null,
+      warnings: [],
+      verified: false,
+      now: now
+    };
+
+    if (!raw) {
+      result.error = { message: 'Paste a token to decode it.', hint: 'A JWT looks like three Base64URL parts separated by dots: header.payload.signature', empty: true };
+      return result;
+    }
+    if (raw.length > MAX_TOKEN) {
+      result.error = { message: 'That input is ' + raw.length + ' characters; the decoder stops at ' + MAX_TOKEN + '.', hint: 'This tool is for tokens, not for files. Check that you pasted the token and not a document.' };
+      return result;
+    }
+
+    var parts = raw.split('.');
+    if (parts.length === 1) {
+      result.error = {
+        message: 'This does not look like a JWT: there is no dot.',
+        hint: 'A signed token has three dot-separated parts (header.payload.signature). An opaque API key cannot be decoded — it is a random string by design.'
+      };
+      return result;
+    }
+    if (parts.length === 2) {
+      result.error = {
+        message: 'Only two parts found. A JWT needs three.',
+        hint: 'The signature is the part after the second dot and may look empty, but the dot must be there. Check for a truncated copy.'
+      };
+      return result;
+    }
+    if (parts.length === 4) {
+      result.error = {
+        message: 'Four parts found. A JWT has three (or five for an encrypted JWE).',
+        hint: 'A trailing dot or a line break inside the token is the usual cause. Paste the token as one run of characters.'
+      };
+      return result;
+    }
+
+    if (parts.length === 5) {
+      result.ok = true;
+      result.kind = 'jwe';
+      result.header = decodePart(parts[0], 'protected header');
+      result.payload = decodePart(parts[1], 'encrypted key');
+      result.signature = { raw: parts[4], bytes: (base64ToBytes(parts[4]).bytes || []), label: 'authentication tag' };
+      result.warnings.push({
+        code: 'jwe',
+        text: 'Five parts: this is a JWE (encrypted token). The protected header is readable, but the payload is encrypted — no tool can show its claims without the key.'
+      });
+      return result;
+    }
+
+    result.ok = true;
+    result.kind = 'jwt';
+    result.header = decodePart(parts[0], 'header');
+    result.payload = decodePart(parts[1], 'payload');
+    var sigBytes = base64ToBytes(parts[2]);
+    result.signature = {
+      raw: parts[2],
+      bytes: sigBytes.ok ? sigBytes.bytes : [],
+      error: sigBytes.ok ? null : sigBytes.error,
+      label: 'signature'
+    };
+
+    if (result.header.json && typeof result.header.json === 'object') {
+      var alg = result.header.json.alg;
+      if (alg === 'none') {
+        result.warnings.push({
+          code: 'alg-none',
+          text: 'alg is "none": this token carries no signature at all. Any server that accepts it is trusting whoever sent it.'
+        });
+      }
+    }
+
+    if (result.payload.json !== null && typeof result.payload.json === 'object' && !isArray(result.payload.json)) {
+      result.claims = result.payload.json;
+      result.timing = describeClaims(result.claims, now);
+      if (result.timing.exp && result.timing.exp.state === 'expired') {
+        result.warnings.push({ code: 'expired', text: 'This token expired ' + result.timing.exp.ago + '. A server should reject it.' });
+      } else if (result.timing.exp && result.timing.exp.state === 'valid') {
+        result.warnings.push({ code: 'valid', text: 'This token expires in ' + result.timing.exp.remaining + '.' });
+      }
+      if (result.timing.nbf && result.timing.nbf.state === 'not-yet') {
+        result.warnings.push({ code: 'nbf', text: 'nbf is in the future: the token is not valid for another ' + result.timing.nbf.remaining + '.' });
+      }
+      if (result.timing.iat && result.timing.iat.state === 'future') {
+        result.warnings.push({ code: 'iat-skew', text: 'iat is in the future by ' + result.timing.iat.remaining + '. The issuing clock is ahead of this computer, which is worth checking.' });
+      }
+    } else if (result.payload.error === null) {
+      result.warnings.push({
+        code: 'payload-not-object',
+        text: 'The payload is valid JSON but not an object, so it has no claims. A JWT payload should be a JSON object.'
+      });
+    }
+
+    return result;
+  }
+
+  /* --------------------------------------------------------------- time */
+
+  var SECOND = 1000;
+  var MINUTE = 60 * SECOND;
+  var HOUR = 60 * MINUTE;
+  var DAY = 24 * HOUR;
+
+  /** humanDuration(ms) -> "3 seconds" (absolute value, rounded down by unit). */
+  function humanDuration(ms) {
+    var v = Math.abs(ms);
+    if (v < SECOND) return 'less than a second';
+    if (v < MINUTE) { var s = Math.floor(v / SECOND); return s + (s === 1 ? ' second' : ' seconds'); }
+    if (v < HOUR) { var m = Math.floor(v / MINUTE); return m + (m === 1 ? ' minute' : ' minutes'); }
+    if (v < DAY) { var h = Math.floor(v / HOUR); return h + (h === 1 ? ' hour' : ' hours'); }
+    var d = Math.floor(v / DAY);
+    if (d < 30) return d + (d === 1 ? ' day' : ' days');
+    var mo = Math.round(d / 30);
+    return mo + (mo === 1 ? ' month' : ' months');
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /** formatUtc(ms) -> "2026-12-09 05:35:14 UTC" (no locale, no timezone surprises). */
+  function formatUtc(ms) {
+    var d = new Date(ms);
+    if (isNaN(d.getTime())) return 'invalid date';
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + ' ' +
+      pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) + ' UTC';
+  }
+
+  function formatIso(ms) {
+    var d = new Date(ms);
+    if (isNaN(d.getTime())) return '';
+    return d.toISOString();
+  }
+
+  function timestampClaim(value) {
+    // RFC 7519: NumericDate is seconds since epoch. Some issuers send
+    // milliseconds or a string; both are reported rather than guessed.
+    if (typeof value === 'number' && isFinite(value)) {
+      return { ms: value * 1000, unit: 'seconds' };
+    }
+    if (typeof value === 'string' && /^\d+$/.test(value)) {
+      var n = parseInt(value, 10);
+      return { ms: n * 1000, unit: 'seconds-string' };
+    }
+    return null;
+  }
+
+  var CLAIM_HELP = {
+    iss: 'Issuer — who created the token',
+    sub: 'Subject — who the token is about',
+    aud: 'Audience — who may accept it',
+    exp: 'Expiration time — no longer valid after this',
+    nbf: 'Not before — not valid before this',
+    iat: 'Issued at — when it was created',
+    jti: 'JWT ID — unique identifier for this token'
+  };
+
+  /** describeClaims(claims, nowMs) -> {rows, exp, nbf, iat} */
+  function describeClaims(claims, nowMs) {
+    var now = typeof nowMs === 'number' ? nowMs : Date.now();
+    var rows = [];
+    var timing = { exp: null, nbf: null, iat: null, now: now };
+
+    var order = ['iss', 'sub', 'aud', 'exp', 'nbf', 'iat', 'jti'];
+    var seen = {};
+
+    function row(key, value) {
+      var entry = { claim: key, value: value, help: CLAIM_HELP[key] || '', time: null };
+      if (key === 'exp' || key === 'nbf' || key === 'iat') {
+        var stamp = timestampClaim(value);
+        if (stamp) {
+          entry.time = { ms: stamp.ms, utc: formatUtc(stamp.ms), iso: formatIso(stamp.ms) };
+        } else {
+          entry.time = { error: 'Not a numeric date: ' + JSON.stringify(value) };
+        }
+      }
+      rows.push(entry);
+      return entry;
+    }
+
+    for (var i = 0; i < order.length; i++) {
+      var k = order[i];
+      if (claims && Object.prototype.hasOwnProperty.call(claims, k)) {
+        seen[k] = true;
+        row(k, claims[k]);
+      }
+    }
+    if (claims) {
+      for (var name in claims) {
+        if (!Object.prototype.hasOwnProperty.call(claims, name) || seen[name]) continue;
+        row(name, claims[name]);
+      }
+    }
+
+    function timeState(value) {
+      var stamp = timestampClaim(value);
+      if (!stamp) return { state: 'bad', ms: null };
+      return { state: 'ok', ms: stamp.ms };
+    }
+
+    if (claims && Object.prototype.hasOwnProperty.call(claims, 'exp')) {
+      var e = timeState(claims.exp);
+      if (e.state === 'ok') {
+        var left = e.ms - now;
+        timing.exp = {
+          state: left > 0 ? 'valid' : 'expired',
+          ms: e.ms,
+          utc: formatUtc(e.ms),
+          iso: formatIso(e.ms),
+          remaining: left > 0 ? humanDuration(left) : '',
+          ago: left <= 0 ? humanDuration(left) : '',
+          deltaMs: left
+        };
+      } else {
+        timing.exp = { state: 'bad', ms: null };
+      }
+    }
+
+    if (claims && Object.prototype.hasOwnProperty.call(claims, 'nbf')) {
+      var nb = timeState(claims.nbf);
+      if (nb.state === 'ok') {
+        var until = nb.ms - now;
+        timing.nbf = {
+          state: until > 0 ? 'not-yet' : 'valid',
+          ms: nb.ms,
+          utc: formatUtc(nb.ms),
+          remaining: until > 0 ? humanDuration(until) : '',
+          deltaMs: until
+        };
+      } else {
+        timing.nbf = { state: 'bad', ms: null };
+      }
+    }
+
+    if (claims && Object.prototype.hasOwnProperty.call(claims, 'iat')) {
+      var ia = timeState(claims.iat);
+      if (ia.state === 'ok') {
+        var age = now - ia.ms;
+        timing.iat = {
+          state: age < -60000 ? 'future' : 'past',
+          ms: ia.ms,
+          utc: formatUtc(ia.ms),
+          remaining: age < 0 ? humanDuration(age) : '',
+          age: age >= 0 ? humanDuration(age) : '',
+          deltaMs: age
+        };
+      } else {
+        timing.iat = { state: 'bad', ms: null };
+      }
+    }
+
+    return { rows: rows, exp: timing.exp, nbf: timing.nbf, iat: timing.iat, now: now };
+  }
+
+  /* ------------------------------------------------------------- samples */
+
+  /**
+   * makeToken(header, payload, signatureText)
+   * Builds a structurally valid token for the sample buttons and the tests.
+   * The signature is a placeholder: nothing here signs anything.
+   */
+  function makeToken(header, payload, signatureText) {
+    var h = bytesToBase64(utf8Encode(typeof header === 'string' ? header : JSON.stringify(header)), true, false);
+    var p = bytesToBase64(utf8Encode(typeof payload === 'string' ? payload : JSON.stringify(payload)), true, false);
+    var s = bytesToBase64(utf8Encode(signatureText == null ? 'not-a-real-signature' : signatureText), true, false);
+    return h + '.' + p + '.' + s;
+  }
+
+  function b64urlFromText(text) {
+    return bytesToBase64(utf8Encode(text), true, false);
+  }
+
+  var api = {
+    MAX_TOKEN: MAX_TOKEN,
+    CLAIM_HELP: CLAIM_HELP,
+    base64ToBytes: base64ToBytes,
+    bytesToBase64: bytesToBase64,
+    base64UrlDecodeText: base64UrlDecodeText,
+    utf8Encode: utf8Encode,
+    utf8Decode: utf8Decode,
+    stripToken: stripToken,
+    decodeJwt: decodeJwt,
+    describeClaims: describeClaims,
+    humanDuration: humanDuration,
+    formatUtc: formatUtc,
+    formatIso: formatIso,
+    makeToken: makeToken,
+    b64urlFromText: b64urlFromText,
+    prettyJson: prettyJson
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.JwtEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+/*!
+ * AutoCat Dev Tools — JWT decoder UI.
+ * Decode-only. This file never claims a token is valid, and the signature
+ * card always says so in words, because "decoded" is not "verified".
+ */
+(function (root) {
+  'use strict';
+
+  function initJwtDecoder(doc, win) {
+    var J = root.JwtEngine;
+    if (!J) throw new Error('JwtEngine is missing');
+
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      token: $('token'),
+      tokenMeta: $('tokenMeta'),
+      status: $('status'),
+      statusText: $('statusText'),
+      err: $('err'),
+      errMsg: $('errMsg'),
+      errHint: $('errHint'),
+      decoded: $('decoded'),
+      headerJson: $('headerJson'),
+      headerMeta: $('headerMeta'),
+      payloadJson: $('payloadJson'),
+      payloadMeta: $('payloadMeta'),
+      claimsBody: $('claimsBody'),
+      claimsEmpty: $('claimsEmpty'),
+      sigRaw: $('sigRaw'),
+      sigMeta: $('sigMeta'),
+      algChip: $('algChip'),
+      typChip: $('typChip'),
+      expChip: $('expChip'),
+      expLine: $('expLine'),
+      warnings: $('warnings'),
+      nowLine: $('nowLine'),
+      evalAt: $('evalAt'),
+      btnCopyHeader: $('btnCopyHeader'),
+      btnCopyPayload: $('btnCopyPayload'),
+      live: $('live')
+    };
+
+    var state = { result: null };
+    var last = null;
+
+    /* ------------------------------------------------------------ render */
+
+    function clear(node) {
+      while (node && node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function setPill(cls, text) {
+      el.status.className = 'pill ' + cls;
+      el.statusText.textContent = text;
+    }
+
+    function showError(message, hint) {
+      el.err.hidden = false;
+      el.errMsg.textContent = message || '';
+      el.errHint.textContent = hint || '';
+      el.errHint.style.display = hint ? '' : 'none';
+    }
+
+    function hideError() {
+      el.err.hidden = true;
+    }
+
+    function claimValue(value) {
+      if (value === null) return 'null';
+      if (typeof value === 'string') return value;
+      if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+      try { return JSON.stringify(value); } catch (e) { return String(value); }
+    }
+
+    function renderClaims(result) {
+      clear(el.claimsBody);
+      var timing = result.timing;
+      if (!timing || !timing.rows.length) {
+        el.claimsEmpty.hidden = false;
+        return;
+      }
+      el.claimsEmpty.hidden = true;
+      for (var i = 0; i < timing.rows.length; i++) {
+        var row = timing.rows[i];
+        var tr = doc.createElement('tr');
+
+        var th = doc.createElement('td');
+        var code = doc.createElement('code');
+        code.textContent = row.claim;
+        th.appendChild(code);
+        tr.appendChild(th);
+
+        var td = doc.createElement('td');
+        var val = doc.createElement('span');
+        val.className = 'cv';
+        val.textContent = claimValue(row.value);
+        td.appendChild(val);
+        if (row.time && row.time.utc && row.time.utc !== 'invalid date') {
+          var time = doc.createElement('span');
+          time.className = 'ctime';
+          time.textContent = row.time.utc;
+          td.appendChild(time);
+        } else if (row.time && row.time.error) {
+          var bad = doc.createElement('span');
+          bad.className = 'ctime bad';
+          bad.textContent = row.time.error;
+          td.appendChild(bad);
+        }
+        tr.appendChild(td);
+
+        var tdHelp = doc.createElement('td');
+        tdHelp.className = 'help';
+        tdHelp.textContent = row.help;
+        if ((row.claim === 'exp' || row.claim === 'nbf') && timing[row.claim]) {
+          var s = timing[row.claim];
+          var line = doc.createElement('span');
+          line.className = 'cstate ' + (s.state || '');
+          if (row.claim === 'exp') {
+            line.textContent = s.state === 'expired' ? 'expired ' + s.ago + ' ago' : (s.state === 'valid' ? 'valid for ' + s.remaining : '');
+          } else {
+            line.textContent = s.state === 'not-yet' ? 'not valid for ' + s.remaining : 'already valid';
+          }
+          if (line.textContent) tdHelp.appendChild(line);
+        }
+        tr.appendChild(tdHelp);
+        el.claimsBody.appendChild(tr);
+      }
+    }
+
+    function renderSignature(result) {
+      var sig = result.signature;
+      if (!sig) { el.sigRaw.textContent = ''; el.sigMeta.textContent = ''; return; }
+      var raw = sig.raw || '';
+      el.sigRaw.textContent = raw ? raw : '(empty)';
+      var bits = [];
+      if (sig.bytes && sig.bytes.length) bits.push(sig.bytes.length + ' bytes');
+      else if (sig.error) bits.push('not valid Base64: ' + sig.error.message);
+      bits.push('not verified');
+      el.sigMeta.textContent = bits.join(' · ');
+    }
+
+    function renderWarnings(result) {
+      clear(el.warnings);
+      var list = result.warnings || [];
+      if (!list.length) { el.warnings.hidden = true; return; }
+      el.warnings.hidden = false;
+      for (var i = 0; i < list.length; i++) {
+        var box = doc.createElement('div');
+        // An expiry that is still in the future is information, not a warning.
+        box.className = list[i].code === 'valid' ? 'note' : 'warn';
+        var p = doc.createElement('p');
+        p.textContent = list[i].text;
+        box.appendChild(p);
+        el.warnings.appendChild(box);
+      }
+    }
+
+    function renderHeaderChips(result) {
+      var h = result.header && result.header.json;
+      var alg = h && typeof h === 'object' ? h.alg : null;
+      var typ = h && typeof h === 'object' ? h.typ : null;
+      el.algChip.textContent = alg ? 'alg ' + alg : 'alg —';
+      el.algChip.className = 'pill ' + (alg === 'none' ? 'bad' : (alg ? 'ok' : 'idle'));
+      el.typChip.textContent = typ ? 'typ ' + typ : 'typ —';
+      el.typChip.className = 'pill ' + (typ ? 'idle' : 'idle');
+    }
+
+    function renderExpiry(result) {
+      var t = result.timing;
+      if (!t || !t.exp) {
+        el.expChip.className = 'pill idle';
+        el.expChip.textContent = 'exp —';
+        el.expLine.textContent = 'No exp claim: this token does not expire on its own.';
+        return;
+      }
+      var s = t.exp;
+      if (s.state === 'expired') {
+        el.expChip.className = 'pill bad';
+        el.expChip.textContent = 'expired ' + s.ago + ' ago';
+        el.expLine.textContent = s.utc;
+      } else if (s.state === 'valid') {
+        el.expChip.className = 'pill ok';
+        el.expChip.textContent = 'valid for ' + s.remaining;
+        el.expLine.textContent = s.utc;
+      } else {
+        el.expChip.className = 'pill warn';
+        el.expChip.textContent = 'exp not numeric';
+        el.expLine.textContent = 'exp should be seconds since the Unix epoch.';
+      }
+    }
+
+    /* -------------------------------------------------------------- run */
+
+    function parseEvalAt(value) {
+      var s = (value || '').trim();
+      if (!s) return { ok: true, now: Date.now(), label: '' };
+      if (/^\d{10}$/.test(s)) return { ok: true, now: parseInt(s, 10) * 1000, label: 'epoch ' + s };
+      if (/^\d{13}$/.test(s)) return { ok: true, now: parseInt(s, 13), label: 'epoch ms ' + s };
+      var ms = Date.parse(s);
+      if (isNaN(ms)) return { ok: false };
+      return { ok: true, now: ms, label: s };
+    }
+
+    function decodeNow() {
+      var token = el.token.value;
+      el.tokenMeta.textContent = token.trim().length + ' chars';
+      clear(el.claimsBody);
+      el.decoded.hidden = true;
+      el.warnings.hidden = true;
+
+      if (!token.trim()) {
+        hideError();
+        el.decoded.hidden = true;
+        setPill('idle', 'Waiting for a token');
+        el.nowLine.textContent = '';
+        el.live.textContent = '';
+        return;
+      }
+
+      var at = parseEvalAt(el.evalAt.value);
+      if (!at.ok) {
+        setPill('bad', 'Bad evaluation time');
+        showError('The evaluation time is not a date this browser understands.', 'Use an ISO timestamp such as 2026-01-01T00:00:00Z, or leave the field empty for now.');
+        el.decoded.hidden = true;
+        return;
+      }
+
+      var res = J.decodeJwt(token, { now: at.now });
+      last = res;
+      el.nowLine.textContent = 'Timestamps evaluated at ' + J.formatUtc(at.now) + (at.label ? ' (' + at.label + ')' : '');
+
+      if (!res.ok) {
+        el.decoded.hidden = true;
+        setPill('bad', 'Not a decodable token');
+        showError(res.error.message, res.error.hint);
+        el.live.textContent = 'Error: ' + res.error.message;
+        return;
+      }
+
+      hideError();
+      el.decoded.hidden = false;
+
+      var headerOk = res.header && !res.header.error;
+      var payloadOk = res.payload && !res.payload.error;
+
+      el.headerJson.textContent = headerOk ? res.header.pretty : (res.header.text || '(cannot show)');
+      el.headerMeta.textContent = res.header.bytes ? res.header.bytes.length + ' bytes' : '';
+      if (res.header.error) {
+        el.headerJson.textContent = res.header.error.message;
+      }
+
+      if (res.kind === 'jwe') {
+        el.payloadJson.textContent = 'Encrypted. The claims cannot be read without the key that this token was encrypted for.';
+        el.payloadMeta.textContent = 'encrypted';
+      } else if (payloadOk) {
+        el.payloadJson.textContent = res.payload.pretty;
+        el.payloadMeta.textContent = res.payload.bytes ? res.payload.bytes.length + ' bytes' : '';
+      } else {
+        el.payloadJson.textContent = res.payload.error ? res.payload.error.message : '(cannot show)';
+        el.payloadMeta.textContent = res.payload.bytes ? res.payload.bytes.length + ' bytes' : '';
+      }
+
+      renderClaims(res);
+      renderSignature(res);
+      renderWarnings(res);
+      renderHeaderChips(res);
+      renderExpiry(res);
+
+      var alg = res.header && res.header.json && res.header.json.alg;
+      if (res.kind === 'jwe') {
+        setPill('warn', 'JWE · header decoded');
+      } else if (!headerOk || !payloadOk) {
+        setPill('warn', 'Decoded with an error');
+      } else {
+        setPill('ok', 'Decoded' + (alg ? ' · ' + alg : '') + ' · not verified');
+      }
+
+      if (res.kind === 'jwt' && headerOk && payloadOk) {
+        var n = res.timing && res.timing.rows ? res.timing.rows.length : 0;
+        el.live.textContent = 'Decoded token with ' + n + ' claims. Signature not verified.';
+      } else {
+        el.live.textContent = 'Token decoded with a warning.';
+      }
+    }
+
+    /* ------------------------------------------------------------ copy */
+
+    function copy(value, btn) {
+      if (!value) return;
+      var finish = function (ok) {
+        var old = btn.textContent;
+        btn.textContent = ok ? 'Copied' : 'Copy failed';
+        win.setTimeout(function () { btn.textContent = old; }, 1200);
+      };
+      if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+        win.navigator.clipboard.writeText(value).then(function () { finish(true); }, function () { finish(false); });
+        return;
+      }
+      try {
+        var ta = doc.createElement('textarea');
+        ta.value = value;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        doc.body.appendChild(ta);
+        ta.select();
+        var ok = doc.execCommand('copy');
+        doc.body.removeChild(ta);
+        finish(ok);
+      } catch (e) {
+        finish(false);
+      }
+    }
+
+    /* --------------------------------------------------------- samples */
+
+    function sampleToken(which) {
+      var now = Date.now();
+      var hour = 3600 * 1000;
+      if (which === 'valid') {
+        return J.makeToken(
+          { alg: 'HS256', typ: 'JWT' },
+          {
+            iss: 'https://auth.example.com',
+            sub: 'user_8f14e45f',
+            aud: 'api.example.com',
+            iat: Math.floor((now - 2 * 60 * 1000) / 1000),
+            exp: Math.floor((now + 55 * 60 * 1000) / 1000),
+            scope: 'read:orders write:orders',
+            jti: '7b2c9a1e-4f3d-4c8a-9a11-3e5f6d7c8b90'
+          },
+          'sample-signature-not-verified'
+        );
+      }
+      if (which === 'expired') {
+        return J.makeToken(
+          { alg: 'HS256', typ: 'JWT' },
+          {
+            iss: 'https://auth.example.com',
+            sub: 'user_8f14e45f',
+            iat: Math.floor((now - 26 * hour) / 1000),
+            exp: Math.floor((now - 2 * hour) / 1000)
+          },
+          'sample-signature-not-verified'
+        );
+      }
+      if (which === 'nbf') {
+        return J.makeToken(
+          { alg: 'RS256', typ: 'JWT', kid: '2026-12-key' },
+          {
+            iss: 'https://id.example.org',
+            sub: 'svc_reporting',
+            iat: Math.floor(now / 1000),
+            nbf: Math.floor((now + 30 * 60 * 1000) / 1000),
+            exp: Math.floor((now + 24 * hour) / 1000)
+          },
+          'sample-signature-not-verified'
+        );
+      }
+      if (which === 'unicode') {
+        return J.makeToken(
+          { alg: 'HS512', typ: 'JWT' },
+          {
+            iss: 'https://example.co.kr',
+            name: '김준열',
+            email: 'junyeol@example.co.kr',
+            note: '주문 상태: 배송 중 🐱',
+            iat: Math.floor(now / 1000),
+            exp: Math.floor((now + 7 * 24 * hour) / 1000)
+          },
+          'sample-signature-not-verified'
+        );
+      }
+      if (which === 'none') {
+        return J.makeToken({ alg: 'none', typ: 'JWT' }, { sub: 'anonymous', exp: Math.floor((now + hour) / 1000) }, '');
+      }
+      if (which === 'jwe') {
+        // Five parts: protected header, encrypted key, IV, ciphertext, tag.
+        var head = J.bytesToBase64(J.utf8Encode(JSON.stringify({ alg: 'RSA-OAEP', enc: 'A256GCM', cty: 'JWT' })), true, false);
+        return head + '.' +
+          J.b64urlFromText('wrapped-content-encryption-key') + '.' +
+          J.b64urlFromText('initialisation-vector') + '.' +
+          J.b64urlFromText('ciphertext-that-needs-the-key') + '.' +
+          J.b64urlFromText('authentication-tag');
+      }
+      return '';
+    }
+
+    /* ------------------------------------------------------------ init */
+
+    el.token.addEventListener('input', decodeNow);
+    el.evalAt.addEventListener('input', decodeNow);
+
+    el.btnCopyHeader.addEventListener('click', function () {
+      if (last && last.header) copy(last.header.pretty || last.header.text, el.btnCopyHeader);
+    });
+    el.btnCopyPayload.addEventListener('click', function () {
+      if (last && last.payload) copy(last.payload.pretty || last.payload.text, el.btnCopyPayload);
+    });
+
+    var samples = doc.querySelectorAll('[data-jwt]');
+    for (var i = 0; i < samples.length; i++) {
+      samples[i].addEventListener('click', function () {
+        el.token.value = sampleToken(this.getAttribute('data-jwt'));
+        el.evalAt.value = '';
+        decodeNow();
+        el.token.focus();
+      });
+    }
+
+    var clearBtn = $('btnClear');
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      el.token.value = '';
+      el.evalAt.value = '';
+      decodeNow();
+      el.token.focus();
+    });
+
+    var btnNow = $('btnNow');
+    if (btnNow) btnNow.addEventListener('click', function () {
+      el.evalAt.value = '';
+      decodeNow();
+    });
+
+    doc.addEventListener('keydown', function (e) {
+      if (!(e.metaKey || e.ctrlKey)) return;
+      if (e.key === 'Enter') { e.preventDefault(); decodeNow(); }
+    });
+
+    decodeNow();
+    return { decode: decodeNow, sampleToken: sampleToken, state: state };
+  }
+
+  root.initJwtDecoder = initJwtDecoder;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { initJwtDecoder: initJwtDecoder };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initJwtDecoder !== 'function') return;
+    window.jwtDecoder = window.initJwtDecoder(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

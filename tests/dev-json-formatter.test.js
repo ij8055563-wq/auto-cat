@@ -14,10 +14,11 @@
      2. NO ADS, NO TRACKING. The AdSense review is open, so the page carries
         zero ad or analytics code: no ad slot, no publisher id, no tag
         manager, no pixel.
-     3. KEPT OUT OF THE INDEX ON PURPOSE. robots is noindex,follow, the page
-        is absent from sitemap.xml (which stays at 503 URLs), and
-        tests/sitemap-300.test.js lists it under NON_INDEXED. It is linked
-        from the footer of cli.html, bot.html and mcp.html, once each.
+     3. DEPLOYED WITH THE OTHER SIXTEEN TOOLS. robots is index,follow, the
+        page is listed in sitemap.xml (which holds 521 URLs), and
+        tests/sitemap-300.test.js no longer treats it as unindexed. Its
+        header carries the /dev/ All Tools link, and it is also linked from
+        the footer of cli.html, bot.html and mcp.html, once each.
      4. IT REALLY COMPUTES. The engine script is lifted out of the deployed
         file and run in a plain JS runtime (no browser, no DOM) against
         formatting, minifying, key sorting, literal preservation and error
@@ -123,20 +124,20 @@ ok("five questions on screen", visibleQuestions.length === 5, visibleQuestions.l
 ok("the schema and the screen ask the same five", schemaQuestions.join("|") === visibleQuestions.join("|"),
   { schema: schemaQuestions, visible: visibleQuestions });
 
-/* ---------- 4. noindex,follow, out of the sitemap, linked from three footers ---------- */
+/* ---------- 4. index,follow, in the sitemap, linked from the hub and three footers ---------- */
 const robots = Array.from(html.matchAll(/<meta name="robots" content="([^"]*)">/g)).map(m => m[1]);
 ok("exactly one robots meta", robots.length === 1, robots);
-ok("robots is noindex,follow while the review is open", robots[0] === "noindex,follow", robots[0]);
-ok("the page does not ask to be indexed",
-  !/content="(?!no)index,follow"/.test(html.replace(/<!--[\s\S]*?-->/g, "")));
+ok("robots is index,follow", robots[0] === "index,follow", robots[0]);
+ok("the header carries the /dev/ All Tools link",
+  /<header class="lg-head">[\s\S]*?<a href="\/dev\/">All Tools<\/a>[\s\S]*?<\/header>/.test(html));
 
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("the sitemap still holds 503 URLs", locs.length === 503, locs.length);
-ok("the sitemap lists no /dev/ URL", locs.every(l => l.indexOf(SITE + "/dev/") !== 0));
+ok("the sitemap holds 521 URLs", locs.length === 521, locs.length);
+ok("the sitemap lists this page", locs.indexOf(SITE + "/" + REL) !== -1);
 const sitemapTest = fs.readFileSync(path.join(ROOT, "tests", "sitemap-300.test.js"), "utf8");
-ok("tests/sitemap-300.test.js lists the page as deliberately unindexed",
-  /NON_INDEXED = new Set\(\[[^\]]*"dev\/json-formatter\.html"/.test(sitemapTest.replace(/\n/g, " ")));
+ok("tests/sitemap-300.test.js no longer treats the page as unindexed",
+  sitemapTest.replace(/\n/g, " ").indexOf("\"dev/json-formatter.html\"") === -1);
 
 function footerOf(file) {
   const h = fs.readFileSync(path.join(ROOT, file), "utf8");
@@ -266,4 +267,4 @@ if (failures) {
   console.error("\n" + failures + " json-formatter check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll json-formatter checks passed (" + Math.round(bytes / 1024) + " KB, three inline scripts, noindex,follow, no ads, engine runs off-file).");
+console.log("\nAll json-formatter checks passed (" + Math.round(bytes / 1024) + " KB, three inline scripts, index,follow, no ads, engine runs off-file).");

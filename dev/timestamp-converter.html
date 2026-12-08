@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unix Timestamp Converter — Epoch to Date, Any Time Zone | AutoCat</title>
+<meta name="description" content="Convert a Unix timestamp to a date and back, in seconds, milliseconds, microseconds or nanoseconds, across UTC, KST, JST, IST, EST, PST and your own zone.">
+<!-- AdSense note: this page ships noindex,follow so it can sit unpublished
+     during review. When the /dev/ hub is live, switch it to index,follow. -->
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/timestamp-converter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Unix Timestamp Converter — Epoch to Date, Any Time Zone">
+<meta property="og:description" content="One instant as seconds, milliseconds, ISO, UTC and twelve local time zones, with a live clock and a reverse builder.">
+<meta property="og:url" content="https://autocatsol.com/dev/timestamp-converter.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free developer tools — Unix timestamp converter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Unix Timestamp Converter — Epoch to Date, Any Time Zone">
+<meta name="twitter:description" content="Seconds, milliseconds, microseconds, nanoseconds, ISO, UTC and twelve zones — one page, no signup.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Unix Timestamp Converter","url":"https://autocatsol.com/dev/timestamp-converter.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Convert Unix epoch values in seconds, milliseconds, microseconds or nanoseconds to a readable date and back, in UTC, your own zone and twelve named time zones, with a live clock.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Epoch to date in seconds, milliseconds, microseconds and nanoseconds","Date or ISO input back to an epoch","Twelve named time zones at once","Live clock with the current epoch","ISO week, day of year and a relative description","Reverse builder from a date and a zone"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is a Unix timestamp in seconds or milliseconds?","acceptedAnswer":{"@type":"Answer","text":"Both are common, and that is why a timestamp often points to 1970 or to the year 50000 by mistake. Ten digits are almost always seconds, thirteen are milliseconds, sixteen microseconds and nineteen nanoseconds. This page counts the digits for you, says which unit it assumed, and shows the value in all four so you can compare."}},
+{"@type":"Question","name":"Does a timestamp have a time zone?","acceptedAnswer":{"@type":"Answer","text":"No. A Unix timestamp counts seconds since 1970-01-01T00:00:00 UTC and is the same number everywhere in the world. Only the rendering has a zone: the same value is 05:57 in Seoul, 21:57 the previous day in New York and 02:27 in Mumbai. That is why a timestamp is the safe thing to store and a formatted date is not."}},
+{"@type":"Question","name":"Why is my converted date off by nine hours?","acceptedAnswer":{"@type":"Answer","text":"Either the input was read as UTC and you expected local time, or the opposite. A 10-digit epoch always means the exact same instant; the difference appears when it is printed in a zone. Check the offset shown next to each row, and look at the Seoul and New York rows to see whether the gap matches."}},
+{"@type":"Question","name":"What happens with leap seconds?","acceptedAnswer":{"@type":"Answer","text":"Unix time ignores them. The count is a simple tally of seconds with no table of leap seconds, so Unix time and UTC drift apart by a few seconds over decades. For logs, tokens and databases that is irrelevant; for astronomy or precision timing it matters, and you need a time scale such as TAI with a leap-second table instead."}},
+{"@type":"Question","name":"What is the range of a timestamp?","acceptedAnswer":{"@type":"Answer","text":"A signed 64-bit count of seconds reaches about 292 billion years, which is enough. The practical limit is the JavaScript Date object, which holds about 8.64e15 milliseconds either side of 1970, so roughly 275,000 years. This page refuses values outside that range instead of silently showing an invalid date."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Unix Timestamp Converter","item":"https://autocatsol.com/dev/timestamp-converter.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+</style>
+<style>
+.clock{border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:linear-gradient(135deg,rgba(153,69,255,.10),rgba(20,241,149,.05));margin-bottom:16px}
+.clock-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 18px;justify-content:space-between}
+.clock-main{font-family:var(--mono);font-size:clamp(30px,6vw,46px);font-weight:800;letter-spacing:-.01em;color:#8ef7c3;line-height:1.1}
+.clock-sub{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.clock-meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.clock-meta b{color:var(--text)}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inrow input[type=text]{flex:1 1 260px;min-width:0;font-size:15px;padding:11px 13px}
+input[type=datetime-local]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+@media (max-width:720px){.facts{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.facts{grid-template-columns:1fr}}
+.fact{border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;background:var(--panel);min-width:0}
+.fact span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);margin-bottom:3px}
+.fact b{font-family:var(--mono);font-size:13.5px;color:var(--text);font-weight:700;overflow-wrap:anywhere;word-break:break-word;display:block}
+.mono{font-family:var(--mono);font-size:12.5px}
+.units{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:16px}
+.units label{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2)}
+.units input{width:100%;min-width:0;background:#07040f;border:1px solid var(--line-soft);border-radius:9px;padding:8px 10px;color:#DCD4F5;font-family:var(--mono);font-size:13px}
+.daymark{font-family:var(--mono);font-size:10px;color:#ffc98a;border:1px solid rgba(255,162,77,.35);border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.builder{border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.02);margin-top:18px}
+.builder h3{margin:0 0 12px;font-size:12px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+.builder .inrow{gap:8px}
+.builder select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:8px 9px;font-family:var(--mono);font-size:12.5px;max-width:230px}
+#buildOut{margin:12px 0 0;font-family:var(--mono);font-size:13px;color:var(--muted)}
+#buildOut b{color:#8ef7c3;font-size:15px}
+.builder-note{display:block;margin-top:4px;font-size:11.5px;color:var(--muted-2)}
+.samples{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.sample{font-family:var(--mono);font-size:11.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer}
+.sample:hover{border-color:rgba(20,241,149,.5);color:var(--text);background:rgba(20,241,149,.07)}
+table.zonetable td:first-child{width:38%}
+.statusbar{margin-top:14px}
+.copybtn{font-family:var(--mono);font-size:10px;letter-spacing:.04em;padding:1px 8px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--muted-2);cursor:pointer}
+.copybtn:hover{border-color:rgba(20,241,149,.5);color:var(--text)}
+.units .copybtn{white-space:nowrap}
+.zonehead{margin:22px 0 8px;font-size:12px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/timestamp-converter.html" aria-current="page">Timestamp</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Timestamp converter</p>
+  <p class="lg-eyebrow">Free developer tool · no signup</p>
+  <h1>Unix Timestamp Converter</h1>
+  <p class="lg-lede">One number becomes every date you need: seconds, milliseconds, microseconds, nanoseconds, ISO 8601, UTC, your own zone and eleven more. Type a timestamp or a date and it converts as you type.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Both directions</b>Epoch ↔ date, live</div>
+    <div class="chip"><b>Unit guessing</b>10, 13, 16 or 19 digits</div>
+    <div class="chip"><b>Twelve zones</b>KST, JST, IST, EST, PST…</div>
+    <div class="chip"><b>No signup</b>No email, no limit, free</div>
+  </div>
+
+  <section class="tool" aria-label="Timestamp converter">
+    <div class="clock">
+      <div class="clock-top">
+        <div>
+          <div class="clock-main" id="nowEpoch">—</div>
+          <div class="clock-sub">seconds since 1970-01-01 00:00 UTC</div>
+        </div>
+      </div>
+      <div class="clock-meta">
+        <span>ms <b id="nowMillis">—</b></span>
+        <span><b id="nowLocal">—</b></span>
+        <span><b id="nowDate">—</b></span>
+        <button type="button" class="copybtn" data-copy-now>copy seconds</button>
+      </div>
+    </div>
+
+    <div class="inrow">
+      <input type="text" id="tsInput" spellcheck="false" autocomplete="off" placeholder="1765237036 · 2026-12-09T05:57:16Z · 2026-12-09 14:57" aria-label="Timestamp or date to convert">
+      <button type="button" class="btn" id="btnNow">Use now</button>
+      <button type="button" class="btn" id="btnClear" title="Clear the field and follow the clock again">Follow clock</button>
+    </div>
+
+    <div class="facts">
+      <div class="fact"><span>ISO 8601 (UTC) <button type="button" class="copybtn" data-copy-iso>copy</button></span><b id="rIso">—</b></div>
+      <div class="fact"><span>Local time</span><b id="rLocal">—</b></div>
+      <div class="fact"><span>Relative</span><b id="rRelative">—</b></div>
+      <div class="fact"><span>Weekday</span><b id="rWeekday">—</b></div>
+      <div class="fact"><span>ISO week</span><b id="rWeek">—</b></div>
+      <div class="fact"><span>Day of year</span><b id="rDay">—</b></div>
+    </div>
+    <p class="hintline" id="rKind" style="font-family:var(--mono);font-size:11px;color:var(--muted-2);margin:8px 0 0"></p>
+
+    <div class="units">
+      <label for="uSec">Seconds</label><input type="text" id="uSec" readonly><button type="button" class="copybtn" data-copy-unit="s">copy</button>
+      <label for="uMs">Milliseconds</label><input type="text" id="uMs" readonly><button type="button" class="copybtn" data-copy-unit="ms">copy</button>
+      <label for="uUs">Microseconds</label><input type="text" id="uUs" readonly><button type="button" class="copybtn" data-copy-unit="us">copy</button>
+      <label for="uNs">Nanoseconds</label><input type="text" id="uNs" readonly><button type="button" class="copybtn" data-copy-unit="ns">copy</button>
+    </div>
+
+    <h3 class="zonehead">The same instant, twelve zones</h3>
+    <table class="zonetable" aria-label="The same instant in twelve time zones">
+      <thead><tr><th>Zone</th><th>Local date and time</th><th>Offset</th></tr></thead>
+      <tbody id="zoneBody"></tbody>
+    </table>
+
+    <div class="statusbar">
+      <span class="pill idle" id="status"><span id="statusText">Showing the current moment</span></span>
+      <span class="stats">Calculated in this tab · nothing is sent</span>
+    </div>
+
+    <div class="err" id="err" hidden>
+      <div class="err-top"><b>Cannot read this value</b></div>
+      <p id="errMsg"></p>
+      <p class="hint" id="errHint"></p>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+
+    <div class="samples">
+      <span class="label">Try</span>
+      <button type="button" class="sample" data-ts-sample="1765237036">10-digit seconds</button>
+      <button type="button" class="sample" data-ts-sample="1765237036000">13-digit milliseconds</button>
+      <button type="button" class="sample" data-ts-sample="2026-12-09T05:57:16Z">ISO with Z</button>
+      <button type="button" class="sample" data-ts-sample="2026-12-09 14:57">Local date-time</button>
+      <button type="button" class="sample" data-ts-sample="0">Epoch zero</button>
+      <button type="button" class="sample" data-ts-sample="-86400">Yesterday</button>
+    </div>
+
+    <div class="builder">
+      <h3>Date and time → epoch</h3>
+      <div class="inrow">
+        <input type="datetime-local" id="buildDate" aria-label="Date and time to convert">
+        <select id="buildZone" aria-label="Time zone for that date"></select>
+        <button type="button" class="btn tiny" id="btnBuild">Use as input</button>
+      </div>
+      <p id="buildOut">Pick a date and time.</p>
+    </div>
+  </section>
+
+  <h2 id="how">Reading a value in four steps</h2>
+  <ol>
+    <li><b>Paste the number or the date.</b> The field accepts an epoch in seconds, milliseconds, microseconds or nanoseconds, an ISO 8601 timestamp, a plain date, or a date and time with no zone. The page converts on every keystroke.</li>
+    <li><b>Check the unit note.</b> Under the result, a line says which unit the digit count suggested, for example "10 digits read as seconds". If the year in the result looks wrong, that line is the first thing to question.</li>
+    <li><b>Read the zone you care about.</b> The table lists twelve zones for the same instant, each with the offset in force at that moment. A "different day" tag marks the rows whose calendar date differs from UTC.</li>
+    <li><b>Work the other way when you need to.</b> The builder at the bottom takes a date, a time and a zone and gives the epoch in seconds and milliseconds; "Use as input" feeds it back into the main field.</li>
+  </ol>
+  <p>The live clock at the top keeps counting while the input is empty. Type anything and the result freezes to your value; clear the field and it follows the clock again.</p>
+
+  <h2 id="what">What a Unix timestamp actually is</h2>
+  <p>A Unix timestamp counts the seconds that have passed since 1970-01-01 00:00:00 UTC — the epoch — and nothing else. It carries no time zone, no daylight-saving flag and no calendar. That is its whole advantage: a single integer that means the same instant in Seoul, Lagos and Los Angeles, and that sorts correctly as a number and as a string of the same length.</p>
+  <p>Because it is only a count, a timestamp also cannot say whether 09:00 meant breakfast or the end of a night shift. The zone belongs to the rendering, not to the value. This page therefore shows the value once and then prints that same value in twelve zones at once; if the Seoul row and the New York row disagree about the day, that is the timestamp doing its job.</p>
+
+  <h2 id="units">Seconds, milliseconds, microseconds, nanoseconds</h2>
+  <p>The unit is not part of the number, so every converter has to guess. The digit count is a good guide for anything that happened between 1973 and 2286:</p>
+  <table>
+    <thead><tr><th>Digits</th><th>Read as</th><th>Typical source</th></tr></thead>
+    <tbody>
+      <tr><td><b>1–10</b></td><td>seconds</td><td>Unix <code>time()</code>, JWT <code>exp</code>, most database columns</td></tr>
+      <tr><td><b>11–13</b></td><td>milliseconds</td><td>JavaScript <code>Date.now()</code>, Java, most APIs</td></tr>
+      <tr><td><b>14–16</b></td><td>microseconds</td><td>Some Python and PostgreSQL timestamp columns</td></tr>
+      <tr><td><b>17–19</b></td><td>nanoseconds</td><td>Go's <code>UnixNano</code>, traces, high-resolution clocks</td></tr>
+    </tbody>
+  </table>
+  <p>The guess is stated under the result so you can check it. If a value lands in 1970 when you expected 2026, the number was probably milliseconds read as seconds (or the reverse); multiply or divide by 1,000 and try again. A fractional part such as <code>1765237036.512</code> is accepted and kept to the millisecond.</p>
+
+  <h2 id="zones">Time zones, offsets and daylight saving</h2>
+  <p>Every zone on the list is a name from the IANA database, not a fixed offset. That matters because an offset alone cannot express daylight saving: New York is UTC−5 in January and UTC−4 in July, and the same timestamp must print differently in the two halves of the year. London, Berlin and Sydney do the same, while Seoul, Tokyo, Shanghai and Mumbai keep one offset all year.</p>
+  <table class="zonetable">
+    <thead><tr><th>Zone</th><th>Standard offset</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><b>UTC</b></td><td>+00:00</td><td>The reference; no daylight saving</td></tr>
+      <tr><td><b>KST</b> (Seoul)</td><td>+09:00</td><td>No daylight saving since 1988</td></tr>
+      <tr><td><b>JST</b> (Tokyo)</td><td>+09:00</td><td>No daylight saving</td></tr>
+      <tr><td><b>IST</b> (Mumbai)</td><td>+05:30</td><td>Half-hour offset; no daylight saving</td></tr>
+      <tr><td><b>GMT/BST</b> (London)</td><td>+00:00 / +01:00</td><td>Clocks change on the last Sunday of March and October</td></tr>
+      <tr><td><b>CET</b> (Berlin)</td><td>+01:00 / +02:00</td><td>Same switch dates as London, one hour ahead</td></tr>
+      <tr><td><b>EST/EDT</b> (New York)</td><td>−05:00 / −04:00</td><td>US switch dates, second Sunday of March and first of November</td></tr>
+      <tr><td><b>PST/PDT</b> (Los Angeles)</td><td>−08:00 / −07:00</td><td>Three hours behind New York</td></tr>
+    </tbody>
+  </table>
+  <p>The offset column in the result table shows the offset that applies to that instant, not the zone's standard offset. That is the number you want when you are checking a log line: a server that prints <code>+09:00</code> in July is in a zone without daylight saving, and a <code>−04:00</code> in July means US eastern time in summer.</p>
+
+  <h2 id="ambiguous">The dangerous case: a date with no zone</h2>
+  <p><code>2026-12-09 14:57</code> is not a timestamp. It is a wall-clock reading, and it means twelve different instants depending on where you stand. Half the time-zone bugs in production come from exactly this: an API accepts a date without an offset, the server reads it in its own zone, and the customer sees the wrong hour.</p>
+  <ul>
+    <li><b>Always send an offset.</b> <code>2026-12-09T14:57:16+09:00</code> or <code>2026-12-09T05:57:16Z</code> — either is unambiguous.</li>
+    <li><b>Store the integer, format on display.</b> A database column of type <code>timestamptz</code> or a plain epoch is safe; a string that looks like a date is not.</li>
+    <li><b>Beware the daylight-saving gap.</b> On the spring-forward morning, 02:30 does not exist in New York. A converter that accepts it silently picks a nearby instant; this page converts through the zone database and shows you what it picked.</li>
+    <li><b>Watch the date-only form.</b> This page reads <code>2026-12-09</code> as UTC midnight and says so, because that is what most APIs mean. If you meant local midnight, add the time and the offset.</li>
+  </ul>
+
+  <h2 id="uses">Where you meet these numbers</h2>
+  <p>A JWT's <code>exp</code> and <code>iat</code> claims are seconds. So is the <code>Last-Modified</code> header, a Stripe event, a Stripe-like webhook signature and most <code>created_at</code> columns. JavaScript's <code>Date.now()</code>, Swift's <code>Date</code> and Java's <code>System.currentTimeMillis()</code> are milliseconds. Log lines from Go and from tracing systems are often nanoseconds, which is why a value with nineteen digits is not a corrupted number.</p>
+  <p>The conversion is worth doing by hand at least once. Paste a token's <code>exp</code> here, look at the zone rows and you can see at a glance whether the token expired an hour ago or expires tomorrow — which is usually a faster diagnosis than adding a print statement to the service that issued it.</p>
+
+  <h2 id="limits">What this page will not do</h2>
+  <p>Dates are held as JavaScript <code>Date</code> values, which are limited to about ±8.64 × 10<sup>15</sup> milliseconds, roughly 275,000 years either side of 1970. Values beyond that are refused rather than shown as an invalid date. The page also ignores leap seconds, like Unix time itself, and it does not convert between calendar systems: the Gregorian calendar is assumed throughout.</p>
+  <p>Everything runs in the tab, using the browser's own zone database through <code>Intl.DateTimeFormat</code>. There is no API call, so the offsets are exactly the ones your device would use — and if the device's zone database is out of date, so is the page. That is rare for recent years and common for dates decades in the future, where a government may still change its rules.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Is a Unix timestamp in seconds or milliseconds?</summary>
+    <p>Both are common, and that is why a timestamp often points to 1970 or to the year 50000 by mistake. Ten digits are almost always seconds, thirteen are milliseconds, sixteen microseconds and nineteen nanoseconds. This page counts the digits for you, says which unit it assumed, and shows the value in all four so you can compare.</p>
+  </details>
+  <details>
+    <summary>Does a timestamp have a time zone?</summary>
+    <p>No. A Unix timestamp counts seconds since 1970-01-01T00:00:00 UTC and is the same number everywhere in the world. Only the rendering has a zone: the same value is 05:57 in Seoul, 21:57 the previous day in New York and 02:27 in Mumbai. That is why a timestamp is the safe thing to store and a formatted date is not.</p>
+  </details>
+  <details>
+    <summary>Why is my converted date off by nine hours?</summary>
+    <p>Either the input was read as UTC and you expected local time, or the opposite. A 10-digit epoch always means the exact same instant; the difference appears when it is printed in a zone. Check the offset shown next to each row, and look at the Seoul and New York rows to see whether the gap matches.</p>
+  </details>
+  <details>
+    <summary>What happens with leap seconds?</summary>
+    <p>Unix time ignores them. The count is a simple tally of seconds with no table of leap seconds, so Unix time and UTC drift apart by a few seconds over decades. For logs, tokens and databases that is irrelevant; for astronomy or precision timing it matters, and you need a time scale such as TAI with a leap-second table instead.</p>
+  </details>
+  <details>
+    <summary>What is the range of a timestamp?</summary>
+    <p>A signed 64-bit count of seconds reaches about 292 billion years, which is enough. The practical limit is the JavaScript Date object, which holds about 8.64e15 milliseconds either side of 1970, so roughly 275,000 years. This page refuses values outside that range instead of silently showing an invalid date.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/password-generator.html"><b>Password Generator</b><span>Random passwords and passphrases with entropy in bits.</span></a>
+    <a class="tool-link" href="/dev/qr-generator.html"><b>QR Code Generator</b><span>Links, Wi-Fi, contact cards — encoded locally, PNG or SVG.</span></a>
+    <a class="tool-link" href="/dev/uuid-hash.html"><b>UUID &amp; Hash Tool</b><span>UUID v4 and v7 in bulk, plus SHA-1, SHA-256 and SHA-512.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Next in this series: UUIDs and hashes · passwords · QR codes.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Free Tools — Unix timestamp engine.
+ * ------------------------------------------
+ * Parses an epoch value in seconds, milliseconds, microseconds or
+ * nanoseconds, or a date string, and formats the instant in UTC, in the
+ * visitor's own zone and in any IANA zone through Intl. All arithmetic is
+ * done on the millisecond value; nothing here trusts the machine's local
+ * time zone except where the input explicitly means "local time".
+ *
+ * MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  var MS = 1;
+  var SECOND = 1000;
+  var MINUTE = 60000;
+  var HOUR = 3600000;
+  var DAY = 86400000;
+
+  /* -------------------------------------------------------------- parsing */
+
+  /**
+   * Unit of a bare number, from its digit count.
+   *   1-10 digits  seconds      (up to 2286-11-20)
+   *   11-13 digits milliseconds (1973 .. 2286)
+   *   14-16 digits microseconds
+   *   17-19 digits nanoseconds
+   */
+  function unitForDigits(digits) {
+    if (digits <= 10) return 's';
+    if (digits <= 13) return 'ms';
+    if (digits <= 16) return 'us';
+    return 'ns';
+  }
+
+  var UNIT_SCALE = { s: 1000, ms: 1, us: 1e-3, ns: 1e-6 };
+  var UNIT_NAME = { s: 'seconds', ms: 'milliseconds', us: 'microseconds', ns: 'nanoseconds' };
+
+  function digitCount(text) {
+    var digits = 0;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      if (c >= 48 && c <= 57) digits += 1;
+    }
+    return digits;
+  }
+
+  /**
+   * parse(input, opts) -> {ok, ms, kind, unit, digits, note, error}
+   * kind: 'epoch' | 'iso' | 'date' | 'local' | 'empty'
+   * opts.localZone is only used to describe the input, never to change it.
+   */
+  function parse(input) {
+    var raw = String(input == null ? '' : input).trim();
+    if (!raw) return { ok: false, kind: 'empty', error: null };
+
+    /* a bare number, with an optional sign and fraction */
+    if (/^[+-]?\d+(\.\d+)?$/.test(raw)) {
+      var negative = raw.charAt(0) === '-';
+      var body = negative ? raw.slice(1) : raw;
+      var digits = digitCount(body.split('.')[0]);
+      if (digits > 19) {
+        return {
+          ok: false,
+          kind: 'epoch',
+          error: {
+            message: 'That has ' + digits + ' digits, which is not a timestamp in any unit.',
+            hint: '10 digits are seconds, 13 milliseconds, 16 microseconds, 19 nanoseconds.'
+          }
+        };
+      }
+      var unit = unitForDigits(digits);
+      var value = parseFloat(raw);
+      if (!isFinite(value)) {
+        return { ok: false, kind: 'epoch', error: { message: 'That number is too large to be a timestamp.' } };
+      }
+      var ms = value * UNIT_SCALE[unit];
+      if (Math.abs(ms) > 8.64e15) {
+        return {
+          ok: false,
+          kind: 'epoch',
+          error: {
+            message: 'That value falls outside the range a date can represent (about ±275,000 years).',
+            hint: 'Check the unit: 10 digits are seconds, 13 are milliseconds, 16 microseconds, 19 nanoseconds.'
+          }
+        };
+      }
+      return {
+        ok: true,
+        ms: Math.round(ms),
+        kind: 'epoch',
+        unit: unit,
+        digits: digits,
+        note: digits + ' digits read as ' + UNIT_NAME[unit]
+      };
+    }
+
+    /* an ISO date without a time is read as UTC midnight, and the page says so */
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      var parts = raw.split('-');
+      var utc = Date.UTC(+parts[0], +parts[1] - 1, +parts[2]);
+      var check = new Date(utc);
+      if (!isFinite(utc) || check.getUTCFullYear() !== +parts[0] ||
+          check.getUTCMonth() !== +parts[1] - 1 || check.getUTCDate() !== +parts[2]) {
+        return { ok: false, kind: 'date', error: { message: 'That is not a valid calendar date.' } };
+      }
+      return { ok: true, ms: utc, kind: 'date', note: 'date only, read as UTC midnight' };
+    }
+
+    /* an ISO date-time without an offset is read as the visitor's local time */
+    var localMatch = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?$/.exec(raw);
+    if (localMatch) {
+      var ms = localFromParts({
+        year: +localMatch[1], month: +localMatch[2], day: +localMatch[3],
+        hour: +localMatch[4], minute: +localMatch[5], second: +(localMatch[6] || 0)
+      });
+      if (ms == null) return { ok: false, kind: 'local', error: { message: 'That date-time does not exist on the calendar.' } };
+      var fraction = localMatch[7] ? Math.round(Number('0.' + localMatch[7]) * 1000) : 0;
+      return { ok: true, ms: ms + fraction, kind: 'local', note: 'no time zone given, read as your local time' };
+    }
+
+    /* anything else: let the platform parse it (ISO with an offset, RFC 2822) */
+    var parsed = Date.parse(raw);
+    if (isNaN(parsed)) {
+      return {
+        ok: false,
+        kind: 'text',
+        error: {
+          message: 'This is not a date or a timestamp this page understands.',
+          hint: 'Try 1765237036, 1765237036000, 2026-12-09T05:57:16Z, or 2026-12-09 14:57.'
+        }
+      };
+    }
+    return {
+      ok: true,
+      ms: parsed,
+      kind: 'iso',
+      note: /[zZ]|[+-]\d{2}:?\d{2}$/.test(raw) ? 'time zone given in the input' : 'parsed as your local time'
+    };
+  }
+
+  /** Build a millisecond value from wall-clock parts in the visitor's zone. */
+  function localFromParts(p) {
+    var guess = new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second || 0, 0);
+    if (isNaN(guess.getTime())) return null;
+    var check = guess;
+    /* A time that fell in a daylight-saving gap shifts; reject only impossible days. */
+    if (check.getFullYear() !== p.year && p.year > 100) return null;
+    if (check.getMonth() !== p.month - 1 || check.getDate() !== p.day) return null;
+    return guess.getTime() - guess.getMilliseconds();
+  }
+
+  /** Same, for an explicit IANA zone, by solving for the offset. */
+  function msFromParts(p, timeZone) {
+    var asUTC = Date.UTC(p.year, p.month - 1, p.day, p.hour || 0, p.minute || 0, p.second || 0);
+    if (!isFinite(asUTC)) return null;
+    var offset = offsetMinutes(asUTC, timeZone);
+    var ms = asUTC - offset * MINUTE;
+    /* one correction pass handles a DST boundary between the guess and the answer */
+    var second = offsetMinutes(ms, timeZone);
+    if (second !== offset) ms = asUTC - second * MINUTE;
+    return ms;
+  }
+
+  /* ------------------------------------------------------------ zone maths */
+
+  var partCache = {};
+
+  function zoneFormatter(timeZone) {
+    if (partCache[timeZone]) return partCache[timeZone];
+    var dtf = new root.Intl.DateTimeFormat('en-US', {
+      timeZone: timeZone,
+      hour12: false,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+    var fill = function (value) {
+      var out = {};
+      var parts = dtf.formatToParts(new Date(value));
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type !== 'literal') out[parts[i].type] = parts[i].value;
+      }
+      return {
+        year: +out.year,
+        month: +out.month,
+        day: +out.day,
+        hour: +out.hour === 24 ? 0 : +out.hour,
+        minute: +out.minute,
+        second: +out.second
+      };
+    };
+    partCache[timeZone] = fill;
+    return fill;
+  }
+
+  function zoneParts(ms, timeZone) {
+    try {
+      return zoneFormatter(timeZone)(ms);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** Minutes east of UTC for that instant in that zone (−300 for New York in winter). */
+  function offsetMinutes(ms, timeZone) {
+    var p = zoneParts(ms, timeZone);
+    if (!p) return 0;
+    var asUTC = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    var wholeSecond = Math.floor(ms / 1000) * 1000;
+    return Math.round((asUTC - wholeSecond) / MINUTE);
+  }
+
+  function pad(n, width) {
+    var s = String(Math.abs(n));
+    while (s.length < (width || 2)) s = '0' + s;
+    return s;
+  }
+
+  function formatOffset(minutes) {
+    var sign = minutes < 0 ? '-' : '+';
+    var abs = Math.abs(minutes);
+    return 'UTC' + sign + pad(Math.floor(abs / 60)) + ':' + pad(abs % 60);
+  }
+
+  /* ---------------------------------------------------------- formatting */
+
+  function formatUTC(ms) {
+    var d = new Date(ms);
+    if (isNaN(d.getTime())) return '';
+    var year = d.getUTCFullYear();
+    var yearText = year >= 0 && year <= 9999 ? pad(year, 4) : (year < 0 ? '-' + pad(-year, 4) : '+' + pad(year, 6));
+    return yearText + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) +
+      'T' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) +
+      '.' + pad(d.getUTCMilliseconds(), 3) + 'Z';
+  }
+
+  /** "2026-12-09 14:57:16" in a zone, plus the offset for that instant. */
+  function formatZone(ms, timeZone) {
+    var p = zoneParts(ms, timeZone);
+    if (!p) return { ok: false, text: '', offset: 0, parts: null };
+    var off = offsetMinutes(ms, timeZone);
+    return {
+      ok: true,
+      parts: p,
+      offset: off,
+      text: pad(p.year, 4) + '-' + pad(p.month) + '-' + pad(p.day) + ' ' +
+        pad(p.hour) + ':' + pad(p.minute) + ':' + pad(p.second),
+      offsetText: formatOffset(off)
+    };
+  }
+
+  var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+
+  function weekdayName(ms, timeZone) {
+    var p = zoneParts(ms, timeZone);
+    if (!p) return '';
+    var d = new Date(Date.UTC(p.year, p.month - 1, p.day));
+    return WEEKDAYS[d.getUTCDay()];
+  }
+
+  /** "Wednesday, 9 December 2026 at 14:57:16" in a zone. */
+  function prettyZone(ms, timeZone) {
+    var p = zoneParts(ms, timeZone);
+    if (!p) return '';
+    return weekdayName(ms, timeZone) + ', ' + p.day + ' ' + MONTHS[p.month - 1] + ' ' + p.year +
+      ' at ' + pad(p.hour) + ':' + pad(p.minute) + ':' + pad(p.second);
+  }
+
+  /** ISO-8601 week number of the date in that zone. */
+  function isoWeek(ms, timeZone) {
+    var p = zoneParts(ms, timeZone || 'UTC');
+    if (!p) return 0;
+    var target = new Date(Date.UTC(p.year, p.month - 1, p.day));
+    var dayNumber = target.getUTCDay() || 7;
+    target.setUTCDate(target.getUTCDate() + 4 - dayNumber);
+    var yearStart = Date.UTC(target.getUTCFullYear(), 0, 1);
+    return Math.ceil(((target.getTime() - yearStart) / DAY + 1) / 7);
+  }
+
+  function dayOfYear(ms, timeZone) {
+    var p = zoneParts(ms, timeZone || 'UTC');
+    if (!p) return 0;
+    var start = Date.UTC(p.year, 0, 1);
+    var here = Date.UTC(p.year, p.month - 1, p.day);
+    return Math.round((here - start) / DAY) + 1;
+  }
+
+  function isLeapYear(year) {
+    return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  }
+
+  /* ------------------------------------------------------------ relative */
+
+  function plural(value, unit) {
+    return value + ' ' + unit + (value === 1 ? '' : 's');
+  }
+
+  /** "3 days ago", "in 2 hours", "now". */
+  function relative(ms, now) {
+    var diff = ms - (now == null ? Date.now() : now);
+    var future = diff > 0;
+    var abs = Math.abs(diff);
+    var text;
+    if (abs < 1000) return 'now';
+    if (abs < 45000) text = plural(Math.round(abs / 1000), 'second');
+    else if (abs < 90000) text = '1 minute';
+    else if (abs < 45 * MINUTE) text = plural(Math.round(abs / MINUTE), 'minute');
+    else if (abs < 90 * MINUTE) text = '1 hour';
+    else if (abs < 22 * HOUR) text = plural(Math.round(abs / HOUR), 'hour');
+    else if (abs < 36 * HOUR) text = '1 day';
+    else if (abs < 26 * DAY) text = plural(Math.round(abs / DAY), 'day');
+    else if (abs < 45 * DAY) text = '1 month';
+    else if (abs < 320 * DAY) text = plural(Math.round(abs / (30 * DAY)), 'month');
+    else if (abs < 548 * DAY) text = '1 year';
+    else text = plural(Math.round(abs / (365.25 * DAY)), 'year');
+    return future ? 'in ' + text : text + ' ago';
+  }
+
+  /* ------------------------------------------------------------- exports */
+
+  var api = {
+    SECOND: SECOND,
+    MINUTE: MINUTE,
+    HOUR: HOUR,
+    DAY: DAY,
+    unitForDigits: unitForDigits,
+    UNIT_NAME: UNIT_NAME,
+    parse: parse,
+    localFromParts: localFromParts,
+    msFromParts: msFromParts,
+    zoneParts: zoneParts,
+    offsetMinutes: offsetMinutes,
+    formatOffset: formatOffset,
+    formatUTC: formatUTC,
+    formatZone: formatZone,
+    weekdayName: weekdayName,
+    prettyZone: prettyZone,
+    isoWeek: isoWeek,
+    dayOfYear: dayOfYear,
+    isLeapYear: isLeapYear,
+    relative: relative,
+    pad: pad
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.TimestampEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+/*!
+ * AutoCat Free Tools — Unix timestamp converter UI.
+ * One instant, shown as an epoch in four units, as ISO and as wall-clock time
+ * in ten zones, plus a small reverse builder that turns a date and a zone into
+ * an epoch. The live clock keeps ticking until you type a value of your own.
+ */
+(function (root) {
+  'use strict';
+
+  function initTimestampTool(doc, win) {
+    var T = root.TimestampEngine;
+    if (!T) throw new Error('TimestampEngine is missing');
+
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      nowEpoch: $('nowEpoch'),
+      nowMillis: $('nowMillis'),
+      nowLocal: $('nowLocal'),
+      nowDate: $('nowDate'),
+      tsInput: $('tsInput'),
+      btnNow: $('btnNow'),
+      btnClear: $('btnClear'),
+      rIso: $('rIso'),
+      rLocal: $('rLocal'),
+      rRelative: $('rRelative'),
+      rWeekday: $('rWeekday'),
+      rWeek: $('rWeek'),
+      rDay: $('rDay'),
+      rKind: $('rKind'),
+      uSec: $('uSec'),
+      uMs: $('uMs'),
+      uUs: $('uUs'),
+      uNs: $('uNs'),
+      zoneBody: $('zoneBody'),
+      buildDate: $('buildDate'),
+      buildZone: $('buildZone'),
+      buildOut: $('buildOut'),
+      btnBuild: $('btnBuild'),
+      status: $('status'),
+      statusText: $('statusText'),
+      err: $('err'),
+      errMsg: $('errMsg'),
+      errHint: $('errHint'),
+      live: $('live')
+    };
+
+    var ZONES = [
+      { id: 'UTC', label: 'UTC' },
+      { id: 'Asia/Seoul', label: 'Seoul · KST' },
+      { id: 'Asia/Tokyo', label: 'Tokyo · JST' },
+      { id: 'Asia/Shanghai', label: 'Shanghai · CST' },
+      { id: 'Asia/Kolkata', label: 'Mumbai · IST' },
+      { id: 'Europe/London', label: 'London · GMT/BST' },
+      { id: 'Europe/Berlin', label: 'Berlin · CET' },
+      { id: 'America/New_York', label: 'New York · EST/EDT' },
+      { id: 'America/Los_Angeles', label: 'Los Angeles · PST/PDT' },
+      { id: 'Australia/Sydney', label: 'Sydney · AEST/AEDT' },
+      { id: 'Pacific/Auckland', label: 'Auckland · NZST' },
+      { id: 'America/Sao_Paulo', label: 'São Paulo · BRT' }
+    ];
+
+    var localZone = 'UTC';
+    try {
+      localZone = win.Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    } catch (e) {
+      localZone = 'UTC';
+    }
+
+    var state = {
+      auto: true,
+      ms: Date.now(),
+      timer: 0,
+      clock: 0
+    };
+
+    /* ------------------------------------------------------------ helpers */
+
+    function setStatus(kind, text) {
+      el.status.className = 'pill ' + kind;
+      el.statusText.textContent = text;
+    }
+
+    function showError(message, hint) {
+      el.err.hidden = false;
+      el.errMsg.textContent = message || '';
+      el.errHint.textContent = hint || '';
+      el.errHint.style.display = hint ? '' : 'none';
+    }
+
+    function hideError() { el.err.hidden = true; }
+
+    function copy(text, button) {
+      if (!text) return;
+      var label = button ? button.textContent : '';
+      var done = function (ok) {
+        if (!button) return;
+        button.textContent = ok ? 'Copied' : 'Copy failed';
+        win.setTimeout(function () { button.textContent = label; }, 1200);
+      };
+      if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+        win.navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        return;
+      }
+      try {
+        var input = doc.createElement('textarea');
+        input.value = text;
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        doc.body.appendChild(input);
+        input.select();
+        var ok = doc.execCommand('copy');
+        doc.body.removeChild(input);
+        done(ok);
+      } catch (e) {
+        done(false);
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* --------------------------------------------------------- live clock */
+
+    function paintClock() {
+      var now = Date.now();
+      el.nowEpoch.textContent = String(Math.floor(now / 1000));
+      el.nowMillis.textContent = String(now);
+      var local = T.formatZone(now, localZone);
+      el.nowLocal.textContent = local.ok ? local.text + ' · ' + local.offsetText : '—';
+      el.nowDate.textContent = T.prettyZone(now, localZone);
+    }
+
+    /* ------------------------------------------------------------ render */
+
+    function paintZones(ms) {
+      var html = '';
+      for (var i = 0; i < ZONES.length; i++) {
+        var z = ZONES[i];
+        var f = T.formatZone(ms, z.id);
+        if (!f.ok) continue;
+        var sameDay = f.text.slice(0, 10) === T.formatZone(ms, 'UTC').text.slice(0, 10);
+        html += '<tr><td><b>' + escapeHtml(z.label) + '</b></td>' +
+          '<td>' + escapeHtml(f.text) + (sameDay ? '' : ' <span class="daymark">different day</span>') + '</td>' +
+          '<td class="mono">' + escapeHtml(f.offsetText) + '</td></tr>';
+      }
+      el.zoneBody.innerHTML = html;
+    }
+
+    function paintResult(ms, note, kind) {
+      el.rIso.textContent = T.formatUTC(ms);
+      var local = T.formatZone(ms, localZone);
+      el.rLocal.textContent = local.ok ? local.text + ' (' + local.offsetText + ')' : '—';
+      el.rRelative.textContent = T.relative(ms, Date.now());
+      el.rWeekday.textContent = T.weekdayName(ms, localZone) || '—';
+      el.rWeek.textContent = 'W' + T.isoWeek(ms, localZone);
+      el.rDay.textContent = T.dayOfYear(ms, localZone) + ' / ' + (T.isLeapYear(T.zoneParts(ms, localZone).year) ? 366 : 365);
+      el.rKind.textContent = note || '';
+
+      el.uSec.value = String(Math.floor(ms / 1000));
+      el.uMs.value = String(ms);
+      el.uUs.value = String(ms * 1000);
+      el.uNs.value = String(ms * 1000 * 1000);
+
+      paintZones(ms);
+      setStatus(kind === 'error' ? 'bad' : 'ok', kind === 'error' ? 'Cannot read this' : 'Converted');
+    }
+
+    function render() {
+      if (state.auto) {
+        state.ms = Date.now();
+        hideError();
+        paintResult(state.ms, 'showing the current moment', 'ok');
+        return;
+      }
+
+      var parsed = T.parse(el.tsInput.value);
+      if (!parsed.ok) {
+        if (parsed.kind === 'empty') {
+          state.auto = true;
+          render();
+          return;
+        }
+        showError(parsed.error.message, parsed.error.hint);
+        setStatus('bad', 'Not a date or timestamp');
+        el.live.textContent = 'Error: ' + parsed.error.message;
+        return;
+      }
+      hideError();
+      state.ms = parsed.ms;
+      paintResult(parsed.ms, parsed.note || '', 'ok');
+      el.live.textContent = 'Converted ' + el.tsInput.value + ' to ' + T.formatUTC(parsed.ms);
+    }
+
+    function schedule() {
+      win.clearTimeout(state.timer);
+      state.timer = win.setTimeout(render, 140);
+    }
+
+    /* ------------------------------------------------------------- builder */
+
+    function buildFromDate() {
+      var raw = el.buildDate.value;
+      if (!raw) {
+        el.buildOut.textContent = 'Pick a date and time first.';
+        return;
+      }
+      var match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(raw);
+      if (!match) {
+        el.buildOut.textContent = 'That date field is not readable.';
+        return;
+      }
+      var zone = el.buildZone.value;
+      var ms = T.msFromParts({
+        year: +match[1], month: +match[2], day: +match[3],
+        hour: +match[4], minute: +match[5], second: +(match[6] || 0)
+      }, zone);
+      if (ms == null) {
+        el.buildOut.textContent = 'That date does not exist.';
+        return;
+      }
+      var f = T.formatZone(ms, zone);
+      el.buildOut.innerHTML = '<b>' + Math.floor(ms / 1000) + '</b> seconds · <b>' + ms + '</b> milliseconds' +
+        '<span class="builder-note">' + escapeHtml(f.text) + ' ' + escapeHtml(f.offsetText) + ' in ' + escapeHtml(zone) + '</span>';
+      el.live.textContent = 'That date is ' + Math.floor(ms / 1000) + ' in seconds';
+    }
+
+    /* ---------------------------------------------------------------- init */
+
+    doc.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || !target.getAttribute) return;
+      var unit = target.getAttribute('data-copy-unit');
+      if (unit) {
+        var map = { s: el.uSec, ms: el.uMs, us: el.uUs, ns: el.uNs };
+        if (map[unit]) copy(map[unit].value, target);
+      }
+      if (target.getAttribute('data-copy-iso') !== null) copy(el.rIso.textContent, target);
+      if (target.getAttribute('data-copy-now') !== null) copy(String(Math.floor(Date.now() / 1000)), target);
+    });
+
+    el.tsInput.addEventListener('input', function () {
+      state.auto = el.tsInput.value.trim() === '';
+      schedule();
+    });
+
+    el.btnNow.addEventListener('click', function () {
+      el.tsInput.value = String(Math.floor(Date.now() / 1000));
+      state.auto = false;
+      render();
+      el.tsInput.focus();
+    });
+
+    el.btnClear.addEventListener('click', function () {
+      el.tsInput.value = '';
+      state.auto = true;
+      hideError();
+      render();
+      el.tsInput.focus();
+    });
+
+    el.buildZone.addEventListener('change', buildFromDate);
+    el.buildDate.addEventListener('change', buildFromDate);
+    el.buildDate.addEventListener('input', buildFromDate);
+    el.btnBuild.addEventListener('click', function () {
+      buildFromDate();
+      var seconds = el.buildOut.querySelector('b');
+      if (seconds) {
+        el.tsInput.value = seconds.textContent;
+        state.auto = false;
+        render();
+      }
+    });
+
+    var samples = doc.querySelectorAll('[data-ts-sample]');
+    for (var i = 0; i < samples.length; i++) {
+      samples[i].addEventListener('click', function () {
+        el.tsInput.value = this.getAttribute('data-ts-sample');
+        state.auto = false;
+        render();
+        el.tsInput.focus();
+      });
+    }
+
+    doc.addEventListener('keydown', function (e) {
+      var meta = e.metaKey || e.ctrlKey;
+      if (!meta) return;
+      if (e.shiftKey && (e.key === 'c' || e.key === 'C')) {
+        var active = doc.activeElement;
+        if (active && active.tagName === 'INPUT' && active.value) {
+          e.preventDefault();
+          copy(active.value, null);
+        }
+      }
+    });
+
+    (function fillZones() {
+      var options = '';
+      var seenLocal = false;
+      for (var z = 0; z < ZONES.length; z++) {
+        if (ZONES[z].id === localZone) seenLocal = true;
+        options += '<option value="' + ZONES[z].id + '">' + ZONES[z].label +
+          (ZONES[z].id === localZone ? ' — your zone' : '') + '</option>';
+      }
+      if (!seenLocal) {
+        options += '<option value="' + localZone + '">' + localZone + ' (your zone)</option>';
+      }
+      el.buildZone.innerHTML = options;
+      el.buildZone.value = localZone;
+    })();
+    var now = new Date();
+    var localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    el.buildDate.value = localIso;
+
+    paintClock();
+    state.clock = win.setInterval(function () {
+      paintClock();
+      if (state.auto) {
+        state.ms = Date.now();
+        paintResult(state.ms, 'showing the current moment', 'ok');
+      } else {
+        /* keep "3 minutes ago" honest while the page stays open */
+        el.rRelative.textContent = T.relative(state.ms, Date.now());
+      }
+    }, 1000);
+
+    render();
+    buildFromDate();
+
+    return { render: render, state: state, zones: ZONES, localZone: localZone };
+  }
+
+  root.initTimestampTool = initTimestampTool;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { initTimestampTool: initTimestampTool };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initTimestampTool !== 'function') return;
+    window.timestampTool = window.initTimestampTool(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diff Checker — Compare Two Texts Line by Line, Free | AutoCat</title>
+<meta name="description" content="Compare two texts, drafts or code files side by side. Added, removed and changed lines are highlighted, word by word, with options to ignore case and whitespace.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/diff-checker.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Diff Checker — Compare Two Texts Line by Line">
+<meta property="og:description" content="See exactly what changed between two versions: added, removed and edited lines with word-level highlights. Nothing is uploaded.">
+<meta property="og:url" content="https://autocatsol.com/dev/diff-checker.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — Diff Checker">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Diff Checker — Compare Two Texts Line by Line">
+<meta name="twitter:description" content="Added, removed and changed lines, word by word, in your browser.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Diff Checker","url":"https://autocatsol.com/dev/diff-checker.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Compare two texts line by line in the browser. Added, removed and changed lines are highlighted with word-level marks, and the result can be copied as a unified patch. Nothing is uploaded.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Line by line comparison of two texts","Word-level highlights inside changed lines","Unified and side by side views","Ignore case, whitespace and blank lines","Added, removed and changed line counts with a similarity score","Copy the result as a unified patch or download a .diff file","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my text uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Both versions are compared by JavaScript inside the tab and the page has no upload call, no analytics and no cookie. Closing the tab discards both texts, which matters when you are comparing a contract, an unpublished draft or a client's configuration."}},
+{"@type":"Question","name":"Why does a moved paragraph show as deleted and added?","acceptedAnswer":{"@type":"Answer","text":"A line diff keeps the order of the original text. When a block moves, the tool cannot tell a move from a delete in one place plus an insert in another, so it reports both. That is what git does too. Look at the wording: identical lines on both sides are the moved block."}},
+{"@type":"Question","name":"Why is the line count different from my editor?","acceptedAnswer":{"@type":"Answer","text":"Two reasons are common. A trailing newline at the end of the file is not counted as an extra line here, and with Ignore blank lines switched on, empty lines are removed before comparing while the numbers keep pointing at the original lines. Line endings (CRLF and LF) are treated as the same."}},
+{"@type":"Question","name":"Can I compare Word documents, PDFs or Excel files?","acceptedAnswer":{"@type":"Answer","text":"Not directly: the tool compares plain text. Copy the text out of the document and paste it into each side. Formatting, comments and tracked changes are not part of the comparison, and a PDF's line breaks may not match the original."}},
+{"@type":"Question","name":"How much text can it compare?","acceptedAnswer":{"@type":"Answer","text":"Up to 10,000 lines on each side, which covers a long article, a contract or a source file. The comparison happens in the tab: normal documents are compared exactly, and very large ones switch to an anchor-based method so the page stays responsive."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Diff Checker","item":"https://autocatsol.com/dev/diff-checker.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:3px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+</style>
+<style>
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0 0}
+.opts .check{font-size:12.5px}
+.panes.diffpanes{grid-template-columns:1fr 1fr}
+.pane textarea.diffta{flex:0 0 auto;height:220px;white-space:pre;overflow:auto;tab-size:2}
+.pane textarea.diffta.wrapme{white-space:pre-wrap;overflow-wrap:anywhere}
+.result{margin-top:16px}
+.res-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.counts{display:flex;flex-wrap:wrap;gap:7px}
+.count{font-family:var(--mono);font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);color:var(--muted)}
+.count.add{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.1)}
+.count.del{color:#ff9e9e;border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.1)}
+.count.chg{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.1)}
+.count.sim{color:#c9a8ff;border-color:rgba(153,69,255,.35);background:rgba(153,69,255,.1)}
+.diffwrap{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;max-height:460px;overflow:auto;margin-top:6px}
+.diff{font-family:var(--mono);font-size:12.5px;line-height:1.62;min-width:0}
+.dr{display:grid;grid-template-columns:46px 46px 18px minmax(0,1fr);align-items:start;border-bottom:1px solid rgba(255,255,255,.035)}
+.dr:last-child{border-bottom:0}
+.dr>span{display:block;padding:2px 6px}
+.dr .ln{color:#5f5880;text-align:right;font-size:11px;user-select:none;border-right:1px solid rgba(255,255,255,.05)}
+.dr .sign{text-align:center;font-weight:800;color:var(--muted-2)}
+.dr .txt{color:#DCD4F5;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.dr.equal .txt{color:#BDB5D8}
+.dr.del{background:rgba(255,90,90,.08)}
+.dr.del .sign{color:#ff9e9e}
+.dr.del .txt{color:#ffd5d5}
+.dr.ins{background:rgba(20,241,149,.07)}
+.dr.ins .sign{color:#8ef7c3}
+.dr.ins .txt{color:#d6ffe9}
+.dr .txt del{background:rgba(255,90,90,.26);color:#ffd5d5;text-decoration:line-through;text-decoration-color:rgba(255,130,130,.65);border-radius:2px}
+.dr .txt ins{background:rgba(20,241,149,.24);color:#e9fff4;text-decoration:none;border-radius:2px}
+.diffwrap.nowrap .dr{grid-template-columns:46px 46px 18px max-content}
+.diffwrap.nowrap .dr .txt{white-space:pre;overflow-wrap:normal}
+.diffwrap.nowrap .dtable{width:auto;min-width:100%}
+.diffwrap.nowrap .dtable td.txt{white-space:pre;overflow-wrap:normal}
+.dtable{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px;line-height:1.6}
+.dtable td{padding:2px 7px;border-bottom:1px solid rgba(255,255,255,.035);vertical-align:top;overflow-wrap:anywhere}
+.dtable td.ln{color:#5f5880;text-align:right;width:1%;white-space:nowrap;user-select:none;font-size:11px}
+.dtable td.txt{white-space:pre-wrap;color:#BDB5D8;min-width:0}
+.dtable td.txt.nowrap{white-space:pre}
+.dtable tr.del td.a{background:rgba(255,90,90,.08)}
+.dtable tr.del td.a.txt,.dtable tr.del td.a .txt{color:#ffd5d5}
+.dtable tr.ins td.b{background:rgba(20,241,149,.07)}
+.dtable tr.ins td.b.txt{color:#d6ffe9}
+.dtable tr.change td.a{background:rgba(255,90,90,.07)}
+.dtable tr.change td.b{background:rgba(20,241,149,.06)}
+.dtable .txt del{background:rgba(255,90,90,.26);text-decoration:line-through;text-decoration-color:rgba(255,130,130,.65);border-radius:2px;color:#ffd5d5}
+.dtable .txt ins{background:rgba(20,241,149,.24);text-decoration:none;border-radius:2px;color:#e9fff4}
+.dtable td.sep{width:1%;padding:0;border-left:1px solid var(--line-soft)}
+.empty{padding:26px 16px;text-align:center;color:var(--muted-2);font-size:13px}
+.empty b{display:block;color:var(--muted);font-size:14px;margin-bottom:3px}
+.big-err .err{display:block}
+.samples{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+@media (max-width:720px){
+  .panes.diffpanes{grid-template-columns:1fr}
+  .pane textarea.diffta{flex:0 0 auto;height:160px}
+  .dr{grid-template-columns:32px 32px 14px minmax(0,1fr)}
+  .dr>span{padding:2px 4px}
+  .diff{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/diff-checker.html" aria-current="page">Diff</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Diff Checker</p>
+  <p class="lg-eyebrow">Free comparison tool · no signup</p>
+  <h1>Diff Checker</h1>
+  <p class="lg-lede">Paste an old version on the left and a new one on the right. Every added, removed and edited line is marked, and inside a changed line the exact words that moved are highlighted. Nothing leaves the browser.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Line by line</b>Added, removed, changed</div>
+    <div class="chip"><b>Word level</b>See what changed inside a line</div>
+    <div class="chip"><b>Options</b>Ignore case, spacing, blanks</div>
+    <div class="chip"><b>Patch</b>Copy or download as .diff</div>
+  </div>
+
+  <section class="tool" aria-label="Text diff checker">
+    <div class="panes diffpanes">
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title">Original</span>
+          <span class="pane-hint" id="metaA">0 lines</span>
+        </div>
+        <textarea id="textA" class="code diffta wrapme" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Original text" placeholder="Paste the old version here…"></textarea>
+        <div class="pane-foot">
+          <button type="button" id="btnClearA" class="linkish">Clear</button>
+          <span class="dot">·</span>
+          <button type="button" id="btnPasteA" class="linkish">Paste</button>
+          <span class="dot">·</span>
+          <span class="pane-hint">Never uploaded</span>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title">Changed</span>
+          <span class="pane-hint" id="metaB">0 lines</span>
+        </div>
+        <textarea id="textB" class="code diffta wrapme" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" aria-label="New text" placeholder="Paste the new version here…"></textarea>
+        <div class="pane-foot">
+          <button type="button" id="btnClearB" class="linkish">Clear</button>
+          <span class="dot">·</span>
+          <button type="button" id="btnPasteB" class="linkish">Paste</button>
+          <span class="dot">·</span>
+          <span class="pane-hint">Compared in this tab</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="opts">
+      <div class="seg" role="group" aria-label="Result view">
+        <label><input type="radio" name="view" id="viewUnified" value="unified" checked><span>Unified</span></label>
+        <label><input type="radio" name="view" id="viewSplit" value="split"><span>Side by side</span></label>
+      </div>
+      <label class="check"><input type="checkbox" id="optCase"><span>Ignore case</span></label>
+      <label class="check"><input type="checkbox" id="optSpace"><span>Ignore whitespace</span></label>
+      <label class="check"><input type="checkbox" id="optBlank"><span>Ignore blank lines</span></label>
+      <label class="check"><input type="checkbox" id="optInline" checked><span>Word highlights</span></label>
+      <label class="check"><input type="checkbox" id="optWrap" checked><span>Wrap long lines</span></label>
+    </div>
+
+    <div class="toolbar">
+      <span class="pill idle" id="status"><span id="statusText">Waiting for two versions</span></span>
+      <div class="btns">
+        <button type="button" id="btnSwap" class="btn tiny">Swap sides</button>
+        <button type="button" id="btnCopyPatch" class="btn tiny" disabled>Copy patch</button>
+        <button type="button" id="btnDownload" class="btn tiny" disabled>Download .diff</button>
+        <button type="button" id="btnClear" class="linkish">Clear both</button>
+      </div>
+    </div>
+
+    <div class="result">
+      <div class="res-head">
+        <div class="counts" id="counts"></div>
+      </div>
+      <div class="diffwrap" id="diffwrap">
+        <div class="empty" id="emptyState"><b>Two versions, one comparison</b>Paste text on both sides — or press a sample below to see how the marks work.</div>
+        <div class="diff" id="diff" hidden></div>
+        <table class="dtable" id="dtable" hidden><tbody id="dtableBody"></tbody></table>
+      </div>
+      <div class="err" id="err" hidden>
+        <div class="err-top"><b id="errTitle">Cannot compare</b></div>
+        <p id="errMsg"></p>
+        <p class="hint" id="errHint"></p>
+      </div>
+    </div>
+
+    <div class="samples">
+      <span class="label">Try</span>
+      <button type="button" class="sample" data-sample="email">Edited email</button>
+      <button type="button" class="sample" data-sample="article">Revised paragraph</button>
+      <button type="button" class="sample" data-sample="code">Code change</button>
+      <button type="button" class="sample" data-sample="config">Config file</button>
+      <button type="button" class="sample" data-sample="translation">Translation fix</button>
+    </div>
+  </section>
+
+  <h2 id="how">How to compare two texts</h2>
+  <ol>
+    <li><b>Paste the old version</b> into the left box and the new version into the right one. Both boxes accept several hundred lines; pasting from a file or a chat message works the same.</li>
+    <li><b>Wait for the marks</b> — there is no Compare button. The comparison runs as you type, and a changed line is paired with the line that replaced it.</li>
+    <li><b>Choose a view.</b> <b>Unified</b> reads like a patch: one column, removed lines below the original and added lines below them. <b>Side by side</b> puts the two documents next to each other and is easier when you are checking a layout or a table.</li>
+    <li><b>Turn off noise</b> with the options: ignore case, ignore whitespace (runs of spaces and tabs collapse, and leading and trailing spaces are dropped) and ignore blank lines.</li>
+    <li><b>Read the counts.</b> Added, removed and changed lines are counted separately, and the similarity score is the share of lines the two versions have in common.</li>
+    <li><b>Take the result with you.</b> <b>Copy patch</b> puts a unified diff on the clipboard, <b>Download .diff</b> saves it as a file — useful for a ticket, a pull request comment or a change note.</li>
+  </ol>
+
+  <h2 id="reading">Reading the result</h2>
+  <p>Each line carries two numbers: the line number in the original and the line number in the changed version. A line with only a left number was removed; a line with only a right number was added. When a removed line and an added line clearly belong together, they are shown as one <b>changed</b> pair and the words that differ are highlighted — red with a strike inside the old line, green in the new one.</p>
+  <p>The pairing is a presentation choice. Internally the comparison is a shortest edit script: the smallest set of deletions and insertions that turns one text into the other. Pairing consecutive deletions with consecutive insertions makes that script readable but does not change it, so the added and removed counts are the honest numbers.</p>
+  <p>Similarity is <code>2 × common lines ÷ (lines in original + lines in changed)</code>. Two identical texts score 100%; two texts with nothing in common score 0%. A sentence that changed inside a line counts as one changed line, not as two, which is why a heavily edited paragraph can still show a high similarity score.</p>
+
+  <h2 id="options">What the options change</h2>
+  <table>
+    <thead><tr><th>Option</th><th>What it does</th><th>When to use it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Ignore case</b></td><td>Compares <i>Total</i> and <i>total</i> as the same line.</td><td>Checking whether wording changed, not capitalisation.</td></tr>
+      <tr><td><b>Ignore whitespace</b></td><td>Collapses every run of spaces and tabs to one space and trims both ends of the line.</td><td>Text pasted from a PDF, an email or a web page, where indentation is meaningless.</td></tr>
+      <tr><td><b>Ignore blank lines</b></td><td>Drops empty lines before comparing; the line numbers still refer to the original file.</td><td>Documents that gained or lost a blank line between paragraphs.</td></tr>
+      <tr><td><b>Word highlights</b></td><td>Highlights the exact words inside a changed pair. Off, a changed pair is coloured as a whole.</td><td>Off for very long lines: it keeps a big comparison fast.</td></tr>
+      <tr><td><b>Wrap long lines</b></td><td>Wraps the text in the result instead of scrolling sideways.</td><td>On for prose, off for code and tables where the line shape matters.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="moves">Moves, reordering and other surprises</h2>
+  <p>A line diff keeps order. If a paragraph moves from the top of a page to the bottom, the tool reports a deletion at the top and an insertion at the bottom, because that is the shortest set of edits that produces the new text. Nothing is wrong; the identical wording of the two blocks is the clue that it moved.</p>
+  <p>The same applies to a reordered list: swapping two items can look like a much bigger change than it is. If you need to review a rearranged document, compare it in sections — the result is easier to trust than one long diff where every line looks new.</p>
+  <p>Two more things worth knowing. A trailing newline at the end of a file is not treated as an extra line, so a file saved with and without one compares as identical. And line endings are normalised: a Windows CRLF file and a Unix LF file compare as the same text, which is usually what you want when the difference is only the editor.</p>
+
+  <h2 id="uses">What people use it for</h2>
+  <p>Writers compare two drafts to see what an editor actually changed. Translators compare a revised source with a previous translation to find the sentences that moved. Developers paste a function before and after a fix, or two configuration files from different servers. Anyone reviewing a contract can put the old and new clause side by side and see whether a single word was added — in a contract that is often the whole point.</p>
+
+  <h2 id="privacy">Why the texts stay in the browser</h2>
+  <p>The page is one static HTML file. Both texts are read by JavaScript in the tab, compared there, and never sent anywhere: there is no upload call, no analytics and no cookie. That is deliberate, because the documents people diff are the ones they cannot put in a public tool — an unpublished draft, a client's contract, a server configuration with host names in it. Close the tab and both versions are gone.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Is my text uploaded to a server?</summary>
+    <p>No. Both versions are compared by JavaScript inside the tab and the page has no upload call, no analytics and no cookie. Closing the tab discards both texts.</p>
+  </details>
+  <details>
+    <summary>Why does a moved paragraph show as deleted and added?</summary>
+    <p>A line diff keeps the order of the original text. When a block moves, the tool cannot tell a move from a delete in one place plus an insert in another, so it reports both. Look at the wording: identical lines on both sides are the moved block.</p>
+  </details>
+  <details>
+    <summary>Why is the line count different from my editor?</summary>
+    <p>A trailing newline is not counted as an extra line here, and with <b>Ignore blank lines</b> switched on, empty lines are removed before comparing while the numbers keep pointing at the original lines. CRLF and LF are treated as the same.</p>
+  </details>
+  <details>
+    <summary>Can I compare Word documents, PDFs or Excel files?</summary>
+    <p>Not directly: the tool compares plain text. Copy the text out of the document and paste it into each side. Formatting, comments and tracked changes are not part of the comparison, and a PDF's line breaks may not match the original.</p>
+  </details>
+  <details>
+    <summary>How much text can it compare?</summary>
+    <p>Up to 10,000 lines on each side, which covers a long article, a contract or a source file. The comparison happens in the tab: normal documents are compared exactly, and very large ones switch to an anchor-based method so the page stays responsive.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/word-counter.html"><b>Word Counter</b><span>Characters, words, sentences, reading time and keyword density as you type.</span></a>
+    <a class="tool-link" href="/dev/image-compressor.html"><b>Image Compressor</b><span>Shrink and resize JPG, PNG and WebP photos without uploading them.</span></a>
+    <a class="tool-link" href="/dev/jwt-decoder.html"><b>JWT Decoder</b><span>Read a token's header and claims without sending it anywhere.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Also in this pack: image compressor · word counter · QR generator · timestamp converter.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Free Tools — Text diff engine (pure logic).
+ * ------------------------------------------------
+ * Line diff with a Myers-style shortest edit script (LCS table for normal
+ * sizes), word-level inline highlighting for changed lines, and a unified
+ * patch writer. No DOM, no network.
+ *
+ * The table is a Uint32Array of (n+1)*(m+1) cells, so a normal paste of a
+ * contract or a source file is exact. When a comparison is bigger than the
+ * cell budget the engine falls back to unique-line anchors (patience style)
+ * and recurses between them; a block with no anchor at all is reported as
+ * "coarse" instead of pretending a line-by-line match exists.
+ *
+ * MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  var MAX_CELLS = 6000000;   // ≈ 2,400 × 2,400 differing lines, 24 MB
+  var MAX_LINES = 10000;     // per side, after blank-line filtering
+  var MAX_INLINE_TOKENS = 600;
+
+  function toText(t) { return t == null ? '' : String(t); }
+
+  function splitLines(text) {
+    var s = toText(text);
+    var finalNewline = s.length > 0 && s.charAt(s.length - 1) === '\n';
+    var body = s.replace(/\r\n?/g, '\n');
+    if (finalNewline) body = body.slice(0, -1);
+    var lines = body === '' ? [] : body.split('\n');
+    return { lines: lines, finalNewline: finalNewline };
+  }
+
+  function normalizeLine(line, opts) {
+    var s = toText(line);
+    if (opts && opts.ignoreWhitespace) s = s.replace(/\s+/g, ' ').trim();
+    else if (opts && opts.trimEnd) s = s.replace(/\s+$/, '');
+    if (opts && opts.ignoreCase) s = s.toLowerCase();
+    return s;
+  }
+
+  function prepare(text, opts) {
+    var o = opts || {};
+    var split = splitLines(text);
+    var out = [];
+    for (var i = 0; i < split.lines.length; i++) {
+      var raw = split.lines[i];
+      if (o.ignoreBlankLines && raw.trim() === '') continue;
+      out.push({
+        raw: raw,
+        norm: normalizeLine(raw, o),
+        number: i + 1
+      });
+    }
+    return { rows: out, finalNewline: split.finalNewline };
+  }
+
+  /* ------------------------------------------------------- sequences */
+
+  function trimRange(a, b, range) {
+    var a0 = range.a0, a1 = range.a1, b0 = range.b0, b1 = range.b1;
+    var head = [];
+    while (a0 < a1 && b0 < b1 && a[a0] === b[b0]) {
+      head.push({ type: 'equal', a: a0, b: b0 });
+      a0 += 1; b0 += 1;
+    }
+    var tail = [];
+    while (a0 < a1 && b0 < b1 && a[a1 - 1] === b[b1 - 1]) {
+      a1 -= 1; b1 -= 1;
+      tail.push({ type: 'equal', a: a1, b: b1 });
+    }
+    return { a0: a0, a1: a1, b0: b0, b1: b1, head: head, tail: tail };
+  }
+
+  function appendLcs(a, b, a0, a1, b0, b1, ops) {
+    var n = a1 - a0;
+    var m = b1 - b0;
+    var w = m + 1;
+    var dp = new Uint32Array((n + 1) * w);
+    for (var i = n - 1; i >= 0; i--) {
+      var row = i * w;
+      var next = (i + 1) * w;
+      var ai = a[a0 + i];
+      for (var j = m - 1; j >= 0; j--) {
+        if (ai === b[b0 + j]) dp[row + j] = dp[next + j + 1] + 1;
+        else dp[row + j] = dp[next + j] > dp[row + j + 1] ? dp[next + j] : dp[row + j + 1];
+      }
+    }
+    var i2 = 0, j2 = 0;
+    while (i2 < n && j2 < m) {
+      if (a[a0 + i2] === b[b0 + j2]) {
+        ops.push({ type: 'equal', a: a0 + i2, b: b0 + j2 });
+        i2 += 1; j2 += 1;
+      } else if (dp[(i2 + 1) * w + j2] >= dp[i2 * w + j2 + 1]) {
+        ops.push({ type: 'del', a: a0 + i2, b: null });
+        i2 += 1;
+      } else {
+        ops.push({ type: 'ins', a: null, b: b0 + j2 });
+        j2 += 1;
+      }
+    }
+    while (i2 < n) { ops.push({ type: 'del', a: a0 + i2, b: null }); i2 += 1; }
+    while (j2 < m) { ops.push({ type: 'ins', a: null, b: b0 + j2 }); j2 += 1; }
+  }
+
+  function longestIncreasing(seq) {
+    // Returns indices into seq forming one longest strictly increasing run.
+    var tails = [];
+    var prev = new Array(seq.length);
+    for (var i = 0; i < seq.length; i++) {
+      var lo = 0, hi = tails.length;
+      while (lo < hi) {
+        var mid = (lo + hi) >> 1;
+        if (seq[tails[mid]] < seq[i]) lo = mid + 1;
+        else hi = mid;
+      }
+      prev[i] = lo > 0 ? tails[lo - 1] : -1;
+      tails[lo] = i;
+    }
+    var out = [];
+    var k = tails.length ? tails[tails.length - 1] : -1;
+    while (k >= 0) { out.push(k); k = prev[k]; }
+    return out.reverse();
+  }
+
+  function findAnchors(a, b, a0, a1, b0, b1) {
+    var map = new Map();
+    var i, rec;
+    for (i = a0; i < a1; i++) {
+      rec = map.get(a[i]);
+      if (!rec) map.set(a[i], { ca: 1, ia: i, cb: 0, ib: -1 });
+      else rec.ca += 1;
+    }
+    for (i = b0; i < b1; i++) {
+      rec = map.get(b[i]);
+      if (!rec) continue;
+      rec.cb += 1;
+      if (rec.cb === 1) rec.ib = i;
+    }
+    var candidates = [];
+    map.forEach(function (r) {
+      if (r.ca === 1 && r.cb === 1 && a[r.ia].length > 0) candidates.push(r);
+    });
+    candidates.sort(function (x, y) { return x.ia - y.ia; });
+    if (!candidates.length) return [];
+    var lis = longestIncreasing(candidates.map(function (r) { return r.ib; }));
+    var anchors = [];
+    for (var k = 0; k < lis.length; k++) {
+      var c = candidates[lis[k]];
+      anchors.push({ a: c.ia, b: c.ib });
+    }
+    return anchors;
+  }
+
+  function diffRange(a, b, a0, a1, b0, b1, ops, depth, state) {
+    var trimmed = trimRange(a, b, { a0: a0, a1: a1, b0: b0, b1: b1 });
+    a0 = trimmed.a0; a1 = trimmed.a1; b0 = trimmed.b0; b1 = trimmed.b1;
+    for (var h = 0; h < trimmed.head.length; h++) ops.push(trimmed.head[h]);
+
+    if (a0 === a1) {
+      for (var j = b0; j < b1; j++) ops.push({ type: 'ins', a: null, b: j });
+    } else if (b0 === b1) {
+      for (var i = a0; i < a1; i++) ops.push({ type: 'del', a: i, b: null });
+    } else if ((a1 - a0) * (b1 - b0) <= MAX_CELLS) {
+      appendLcs(a, b, a0, a1, b0, b1, ops);
+    } else {
+      var anchors = depth < 12 ? findAnchors(a, b, a0, a1, b0, b1) : [];
+      if (!anchors.length) {
+        state.coarse = true;
+        for (var d = a0; d < a1; d++) ops.push({ type: 'del', a: d, b: null });
+        for (var e = b0; e < b1; e++) ops.push({ type: 'ins', a: null, b: e });
+      } else {
+        var pa = a0, pb = b0;
+        for (var k = 0; k < anchors.length; k++) {
+          var an = anchors[k];
+          diffRange(a, b, pa, an.a, pb, an.b, ops, depth + 1, state);
+          ops.push({ type: 'equal', a: an.a, b: an.b });
+          pa = an.a + 1;
+          pb = an.b + 1;
+        }
+        diffRange(a, b, pa, a1, pb, b1, ops, depth + 1, state);
+      }
+    }
+
+    for (var t = trimmed.tail.length - 1; t >= 0; t--) ops.push(trimmed.tail[t]);
+  }
+
+  function diffSequences(a, b) {
+    var ops = [];
+    var state = { coarse: false };
+    diffRange(a, b, 0, a.length, 0, b.length, ops, 0, state);
+    return { ops: ops, coarse: state.coarse };
+  }
+
+  /* --------------------------------------------------------- inline */
+
+  function inlineTokens(text) {
+    var m = toText(text).match(/\s+|[^\s]+/g);
+    return m || [];
+  }
+
+  function inlineSegments(aText, bText) {
+    var at = inlineTokens(aText);
+    var bt = inlineTokens(bText);
+    if (at.length > MAX_INLINE_TOKENS || bt.length > MAX_INLINE_TOKENS) return null;
+    var res = diffSequences(at, bt);
+    var segs = [];
+    for (var i = 0; i < res.ops.length; i++) {
+      var op = res.ops[i];
+      var text = op.type === 'equal' ? at[op.a] : (op.type === 'del' ? at[op.a] : bt[op.b]);
+      var last = segs[segs.length - 1];
+      if (last && last.type === op.type) last.text += text;
+      else segs.push({ type: op.type, text: text });
+    }
+    return segs;
+  }
+
+  /* ----------------------------------------------------------- rows */
+
+  function toRows(aRows, bRows, ops) {
+    var rows = [];
+    var i = 0;
+    var added = 0, removed = 0, changed = 0, equal = 0;
+
+    function pushEqual(op) {
+      rows.push({
+        type: 'equal',
+        a: aRows[op.a].number,
+        b: bRows[op.b].number,
+        text: aRows[op.a].raw
+      });
+      equal += 1;
+    }
+
+    while (i < ops.length) {
+      var op = ops[i];
+      if (op.type === 'equal') { pushEqual(op); i += 1; continue; }
+
+      var dels = [];
+      var inss = [];
+      while (i < ops.length && ops[i].type !== 'equal') {
+        if (ops[i].type === 'del') dels.push(ops[i]);
+        else inss.push(ops[i]);
+        i += 1;
+      }
+
+      var pairs = Math.min(dels.length, inss.length);
+      var p;
+      for (p = 0; p < pairs; p++) {
+        var aText = aRows[dels[p].a].raw;
+        var bText = bRows[inss[p].b].raw;
+        rows.push({
+          type: 'change',
+          a: aRows[dels[p].a].number,
+          b: bRows[inss[p].b].number,
+          aText: aText,
+          bText: bText,
+          aSeg: inlineSegments(aText, bText),
+          bSeg: null
+        });
+        changed += 1;
+      }
+      for (; p < dels.length; p++) {
+        rows.push({ type: 'del', a: aRows[dels[p].a].number, b: null, text: aRows[dels[p].a].raw });
+        removed += 1;
+      }
+      for (; p < inss.length; p++) {
+        rows.push({ type: 'ins', a: null, b: bRows[inss[p].b].number, text: bRows[inss[p].b].raw });
+        added += 1;
+      }
+    }
+
+    // Fill the "new line" side of a changed row with its own segments, so the
+    // UI can render both columns without recomputing anything.
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      if (row.type === 'change') {
+        var segs = row.aSeg;
+        if (!segs) continue;
+        var out = [];
+        for (var s = 0; s < segs.length; s++) {
+          // The new line keeps equal text and insertions; a deleted token is
+          // simply not there any more.
+          if (segs[s].type === 'equal') out.push({ type: 'equal', text: segs[s].text });
+          else if (segs[s].type === 'ins') out.push({ type: 'ins', text: segs[s].text });
+        }
+        row.bSeg = out;
+      }
+    }
+
+    return { rows: rows, counts: { equal: equal, added: added, removed: removed, changed: changed } };
+  }
+
+  function similarity(counts, totalA, totalB) {
+    var denom = totalA + totalB;
+    if (!denom) return 100;
+    return Math.round(((2 * counts.equal) / denom) * 1000) / 10;
+  }
+
+  /**
+   * Compare two texts.
+   * @returns {{ok:boolean, reason?:string, rows?:Array, stats?:object, coarse?:boolean}}
+   */
+  function diff(aText, bText, opts) {
+    var o = opts || {};
+    var A = prepare(aText, o);
+    var B = prepare(bText, o);
+    if (A.rows.length > MAX_LINES || B.rows.length > MAX_LINES) {
+      return {
+        ok: false,
+        reason: 'too-large',
+        lines: { a: A.rows.length, b: B.rows.length },
+        maxLines: MAX_LINES
+      };
+    }
+    var seq = diffSequences(A.rows.map(function (r) { return r.norm; }),
+      B.rows.map(function (r) { return r.norm; }));
+    var built = toRows(A.rows, B.rows, seq.ops);
+    return {
+      ok: true,
+      rows: built.rows,
+      coarse: seq.coarse,
+      stats: {
+        equal: built.counts.equal,
+        added: built.counts.added,
+        removed: built.counts.removed,
+        changed: built.counts.changed,
+        linesA: A.rows.length,
+        linesB: B.rows.length,
+        similarity: similarity(built.counts, A.rows.length, B.rows.length),
+        identical: built.counts.added === 0 && built.counts.removed === 0 && built.counts.changed === 0
+      }
+    };
+  }
+
+  /* ---------------------------------------------------------- patch */
+
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  /**
+   * Unified diff text (context lines around each change, merged hunks).
+   */
+  function unifiedPatch(rows, opts) {
+    var o = opts || {};
+    var context = o.context == null ? 3 : Math.max(0, o.context);
+    var nameA = o.nameA || 'original';
+    var nameB = o.nameB || 'changed';
+    if (!rows || !rows.length) return '--- ' + nameA + '\n+++ ' + nameB;
+
+    var marks = [];
+    for (var i = 0; i < rows.length; i++) if (rows[i].type !== 'equal') marks.push(i);
+    if (!marks.length) return '--- ' + nameA + '\n+++ ' + nameB;
+
+    var ranges = [];
+    for (var m = 0; m < marks.length; m++) {
+      var from = Math.max(0, marks[m] - context);
+      var to = Math.min(rows.length - 1, marks[m] + context);
+      var last = ranges[ranges.length - 1];
+      if (last && from <= last.to + 1) last.to = Math.max(last.to, to);
+      else ranges.push({ from: from, to: to });
+    }
+
+    var out = ['--- ' + nameA, '+++ ' + nameB];
+    for (var r = 0; r < ranges.length; r++) {
+      var slice = rows.slice(ranges[r].from, ranges[r].to + 1);
+      var aStart = 0, bStart = 0, aCount = 0, bCount = 0;
+      for (var s = 0; s < slice.length; s++) {
+        var row = slice[s];
+        if (aStart === 0 && row.a != null) aStart = row.a;
+        if (bStart === 0 && row.b != null) bStart = row.b;
+        if (row.type === 'equal') { aCount += 1; bCount += 1; }
+        else if (row.type === 'change') { aCount += 1; bCount += 1; }
+        else if (row.type === 'del') aCount += 1;
+        else bCount += 1;
+      }
+      out.push('@@ -' + (aStart || 0) + ',' + aCount + ' +' + (bStart || 0) + ',' + bCount + ' @@');
+      for (var t = 0; t < slice.length; t++) {
+        var line = slice[t];
+        if (line.type === 'equal') out.push(' ' + line.text);
+        else if (line.type === 'del') out.push('-' + line.text);
+        else if (line.type === 'ins') out.push('+' + line.text);
+        else { out.push('-' + line.aText); out.push('+' + line.bText); }
+      }
+    }
+    return out.join('\n');
+  }
+
+  function changedLineNumbers(rows) {
+    var out = { a: [], b: [] };
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (r.type === 'del' || r.type === 'change') out.a.push(r.a);
+      if (r.type === 'ins' || r.type === 'change') out.b.push(r.b);
+    }
+    return out;
+  }
+
+  var api = {
+    MAX_CELLS: MAX_CELLS,
+    MAX_LINES: MAX_LINES,
+    splitLines: splitLines,
+    normalizeLine: normalizeLine,
+    prepare: prepare,
+    diffSequences: diffSequences,
+    diff: diff,
+    inlineSegments: inlineSegments,
+    inlineTokens: inlineTokens,
+    unifiedPatch: unifiedPatch,
+    changedLineNumbers: changedLineNumbers,
+    similarity: similarity
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.DiffEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+/*!
+ * AutoCat Free Tools — Diff checker UI.
+ * Renders the engine's row model as a unified patch view or a two-column
+ * table, with word-level marks inside changed lines. No network request.
+ */
+(function (root) {
+  'use strict';
+
+  function initDiffChecker(doc, win) {
+    var D = root.DiffEngine;
+    if (!D) throw new Error('DiffEngine is missing');
+
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      textA: $('textA'),
+      textB: $('textB'),
+      metaA: $('metaA'),
+      metaB: $('metaB'),
+      btnClearA: $('btnClearA'),
+      btnClearB: $('btnClearB'),
+      btnPasteA: $('btnPasteA'),
+      btnPasteB: $('btnPasteB'),
+      viewUnified: $('viewUnified'),
+      viewSplit: $('viewSplit'),
+      optCase: $('optCase'),
+      optSpace: $('optSpace'),
+      optBlank: $('optBlank'),
+      optInline: $('optInline'),
+      optWrap: $('optWrap'),
+      status: $('status'),
+      statusText: $('statusText'),
+      btnSwap: $('btnSwap'),
+      btnCopyPatch: $('btnCopyPatch'),
+      btnDownload: $('btnDownload'),
+      btnClear: $('btnClear'),
+      counts: $('counts'),
+      diffwrap: $('diffwrap'),
+      emptyState: $('emptyState'),
+      diff: $('diff'),
+      dtable: $('dtable'),
+      dtableBody: $('dtableBody'),
+      err: $('err'),
+      errTitle: $('errTitle'),
+      errMsg: $('errMsg'),
+      errHint: $('errHint')
+    };
+
+    var MAX_ROWS = 3000;
+    var state = { timer: 0, result: null, patch: '', truncated: 0 };
+
+    var SAMPLES = {
+      email: {
+        a: "Subject: Thursday's delivery\n\nHi Ms. Park,\n\nThe order left our warehouse on Tuesday and should arrive\non Thursday between 9 and 11 a.m.\n\nIf nobody is at the door, the courier will try again\nthe next day.\n\nBest regards,\nMina",
+        b: "Subject: Thursday's delivery - updated\n\nHi Ms. Park,\n\nThe order left our warehouse on Wednesday and should arrive\non Friday between 9 and 11 a.m.\n\nIf nobody is at the door, the courier will leave the parcel\nwith the front desk.\n\nBest regards,\nMina"
+      },
+      article: {
+        a: "Most people read the first two lines of a page and decide.\nThat makes the opening sentence the most expensive real estate\nin the document.\n\nA useful opening does three things: it names the subject,\nit says why it matters now, and it gives the reader a reason\nto keep going.\n\nEverything else is detail.",
+        b: "Most people read the first two lines of a page and decide\nwhether to stay. That makes the opening sentence the most\nexpensive real estate in the document.\n\nA useful opening does three things: it names the subject,\nsays why it matters now, and gives the reader a reason to\nkeep reading.\n\nEverything after that is detail."
+      },
+      code: {
+        a: "function total(items) {\n  let sum = 0;\n  for (let i = 0; i < items.length; i++) {\n    sum += items[i].price;\n  }\n  return sum;\n}",
+        b: "function total(items) {\n  return items.reduce((sum, item) => {\n    const price = Number(item.price) || 0;\n    return sum + price;\n  }, 0);\n}"
+      },
+      config: {
+        a: "host = api.internal\nport = 8080\ntimeout = 30\nretries = 2\nlog_level = info\ncache = true",
+        b: "host = api.internal\nport = 8443\ntimeout = 45\nretries = 3\nlog_level = warn\ncache = true"
+      },
+      translation: {
+        a: "1. 배송은 2일에서 3일 정도 걸립니다.\n2. 반품은 7일 이내에 가능합니다.\n3. 고객센터는 평일 오전 9시부터 운영합니다.",
+        b: "1. 배송은 2일에서 3일 정도 걸립니다.\n2. 반품은 14일 이내에 가능합니다.\n3. 고객센터는 평일 오전 9시부터 오후 6시까지 운영합니다."
+      }
+    };
+
+    /* --------------------------------------------------------- helpers */
+
+    function num(n) {
+      try { return Number(n).toLocaleString('en-US'); } catch (e) { return String(n); }
+    }
+
+    function setStatus(kind, text) {
+      el.status.className = 'pill ' + kind;
+      el.statusText.textContent = text;
+    }
+
+    function lineLabel(text) {
+      var s = D.splitLines(text);
+      var n = s.lines.length;
+      return num(n) + (n === 1 ? ' line' : ' lines') + ' · ' + num(s.lines.join('\n').length) + ' chars';
+    }
+
+    function options() {
+      return {
+        ignoreCase: el.optCase.checked,
+        ignoreWhitespace: el.optSpace.checked,
+        ignoreBlankLines: el.optBlank.checked
+      };
+    }
+
+    function view() {
+      return el.viewSplit.checked ? 'split' : 'unified';
+    }
+
+    function textNode(side, segs) {
+      var frag = doc.createDocumentFragment();
+      if (!segs) {
+        frag.appendChild(doc.createTextNode(''));
+        return frag;
+      }
+      for (var i = 0; i < segs.length; i++) {
+        var s = segs[i];
+        if (side === 'a') {
+          if (s.type === 'ins') continue;
+          if (s.type === 'equal') frag.appendChild(doc.createTextNode(s.text));
+          else frag.appendChild(wrap('del', s.text));
+        } else {
+          if (s.type === 'del') continue;
+          if (s.type === 'equal') frag.appendChild(doc.createTextNode(s.text));
+          else frag.appendChild(wrap('ins', s.text));
+        }
+      }
+      return frag;
+    }
+
+    function wrap(tag, text) {
+      var node = doc.createElement(tag);
+      node.textContent = text;
+      return node;
+    }
+
+    function inlineAllowed() {
+      return el.optInline.checked;
+    }
+
+    /* --------------------------------------------------------- unified */
+
+    function cell(cls, text) {
+      var td = doc.createElement('span');
+      td.className = cls;
+      if (text != null) td.textContent = text;
+      return td;
+    }
+
+    function unifiedRow(kind, aNum, bNum, sign, content) {
+      var row = doc.createElement('div');
+      row.className = 'dr ' + kind;
+      row.appendChild(cell('ln', aNum == null ? '' : String(aNum)));
+      row.appendChild(cell('ln', bNum == null ? '' : String(bNum)));
+      row.appendChild(cell('sign', sign));
+      var txt = cell('txt', null);
+      if (typeof content === 'string') txt.textContent = content;
+      else txt.appendChild(content);
+      row.appendChild(txt);
+      return row;
+    }
+
+    function renderUnified(rows) {
+      var frag = doc.createDocumentFragment();
+      var inline = inlineAllowed();
+      var count = 0;
+      state.truncated = 0;
+
+      for (var i = 0; i < rows.length; i++) {
+        if (count >= MAX_ROWS) { state.truncated = rows.length - count; break; }
+        var r = rows[i];
+        if (r.type === 'equal') {
+          frag.appendChild(unifiedRow('equal', r.a, r.b, ' ', r.text));
+          count += 1;
+        } else if (r.type === 'del') {
+          frag.appendChild(unifiedRow('del', r.a, null, '−', r.text));
+          count += 1;
+        } else if (r.type === 'ins') {
+          frag.appendChild(unifiedRow('ins', null, r.b, '+', r.text));
+          count += 1;
+        } else {
+          frag.appendChild(unifiedRow('del', r.a, null, '−',
+            inline && r.aSeg ? textNode('a', r.aSeg) : r.aText));
+          frag.appendChild(unifiedRow('ins', null, r.b, '+',
+            inline && r.bSeg ? textNode('b', r.bSeg) : r.bText));
+          count += 2;
+        }
+      }
+      el.diff.textContent = '';
+      el.diff.appendChild(frag);
+    }
+
+    /* ------------------------------------------------------ side by side */
+
+    function tcell(cls, content) {
+      var td = doc.createElement('td');
+      td.className = cls;
+      if (content == null) return td;
+      if (typeof content === 'string') td.textContent = content;
+      else td.appendChild(content);
+      return td;
+    }
+
+    function renderSplit(rows) {
+      var frag = doc.createDocumentFragment();
+      var inline = inlineAllowed();
+      var count = 0;
+      state.truncated = 0;
+
+      for (var i = 0; i < rows.length; i++) {
+        if (count >= MAX_ROWS) { state.truncated = rows.length - count; break; }
+        var r = rows[i];
+        var tr = doc.createElement('tr');
+        tr.className = r.type;
+        if (r.type === 'equal') {
+          tr.appendChild(tcell('ln', String(r.a)));
+          tr.appendChild(tcell('txt a', r.text));
+          tr.appendChild(tcell('sep', null));
+          tr.appendChild(tcell('ln', String(r.b)));
+          tr.appendChild(tcell('txt b', r.text));
+          count += 1;
+        } else if (r.type === 'del') {
+          tr.appendChild(tcell('ln', String(r.a)));
+          tr.appendChild(tcell('txt a', r.text));
+          tr.appendChild(tcell('sep', null));
+          tr.appendChild(tcell('ln', ''));
+          tr.appendChild(tcell('txt b', ''));
+          count += 1;
+        } else if (r.type === 'ins') {
+          tr.appendChild(tcell('ln', ''));
+          tr.appendChild(tcell('txt a', ''));
+          tr.appendChild(tcell('sep', null));
+          tr.appendChild(tcell('ln', String(r.b)));
+          tr.appendChild(tcell('txt b', r.text));
+          count += 1;
+        } else {
+          tr.appendChild(tcell('ln', String(r.a)));
+          tr.appendChild(tcell('txt a', inline && r.aSeg ? textNode('a', r.aSeg) : r.aText));
+          tr.appendChild(tcell('sep', null));
+          tr.appendChild(tcell('ln', String(r.b)));
+          tr.appendChild(tcell('txt b', inline && r.bSeg ? textNode('b', r.bSeg) : r.bText));
+          count += 1;
+        }
+        frag.appendChild(tr);
+      }
+      el.dtableBody.textContent = '';
+      el.dtableBody.appendChild(frag);
+    }
+
+    /* ------------------------------------------------------------ stats */
+
+    function renderCounts(stats, coarse) {
+      el.counts.textContent = '';
+      function pill(cls, text, title) {
+        var s = doc.createElement('span');
+        s.className = 'count ' + cls;
+        s.textContent = text;
+        if (title) s.title = title;
+        el.counts.appendChild(s);
+      }
+      if (stats.identical) {
+        pill('sim', '100% similar', 'Every line matches');
+        return;
+      }
+      if (stats.added) pill('add', '+' + num(stats.added) + ' added');
+      if (stats.removed) pill('del', '−' + num(stats.removed) + ' removed');
+      if (stats.changed) pill('chg', '~' + num(stats.changed) + ' changed');
+      pill('sim', stats.similarity + '% similar', '2 × common lines ÷ total lines');
+      if (coarse) pill('chg', 'approximate', 'A block with no unique line was matched as a whole');
+    }
+
+    function showError(title, message, hint) {
+      el.err.hidden = false;
+      el.errTitle.textContent = title;
+      el.errMsg.textContent = message;
+      el.errHint.textContent = hint || '';
+      el.errHint.style.display = hint ? '' : 'none';
+    }
+
+    function hideError() { el.err.hidden = true; }
+
+    /* ----------------------------------------------------------- render */
+
+    function render() {
+      el.metaA.textContent = lineLabel(el.textA.value);
+      el.metaB.textContent = lineLabel(el.textB.value);
+
+      var empty = !el.textA.value && !el.textB.value;
+      el.emptyState.hidden = !empty;
+      el.diff.hidden = empty || view() !== 'unified';
+      el.dtable.hidden = empty || view() !== 'split';
+      hideError();
+
+      if (empty) {
+        el.counts.textContent = '';
+        el.diff.textContent = '';
+        el.dtableBody.textContent = '';
+        setStatus('idle', 'Waiting for two versions');
+        el.btnCopyPatch.disabled = true;
+        el.btnDownload.disabled = true;
+        state.result = null;
+        state.patch = '';
+        return;
+      }
+
+      var res = D.diff(el.textA.value, el.textB.value, options());
+      if (!res.ok) {
+        el.diff.hidden = true;
+        el.dtable.hidden = true;
+        el.counts.textContent = '';
+        showError('Too much text for one comparison',
+          'The original has ' + num(res.lines.a) + ' lines and the changed version has ' + num(res.lines.b) +
+          '. The limit is ' + num(res.maxLines) + ' lines per side.',
+          'Split the file (for example by section) and compare each part separately.');
+        setStatus('bad', 'Over the line limit');
+        el.btnCopyPatch.disabled = true;
+        el.btnDownload.disabled = true;
+        state.result = null;
+        state.patch = '';
+        return;
+      }
+
+      if (view() === 'split') renderSplit(res.rows);
+      else renderUnified(res.rows);
+
+      el.diff.hidden = view() !== 'unified';
+      el.dtable.hidden = view() !== 'split';
+      el.diffwrap.classList.toggle('nowrap', !el.optWrap.checked);
+      el.textA.classList.toggle('wrapme', el.optWrap.checked);
+      el.textB.classList.toggle('wrapme', el.optWrap.checked);
+
+      renderCounts(res.stats, res.coarse);
+      state.result = res;
+      state.patch = D.unifiedPatch(res.rows, { nameA: 'original', nameB: 'changed' });
+
+      el.btnCopyPatch.disabled = false;
+      el.btnDownload.disabled = false;
+
+      if (res.stats.identical) {
+        setStatus('ok', 'No differences — the two texts match');
+      } else if (state.truncated) {
+        setStatus('warn', 'Showing the first ' + num(MAX_ROWS) + ' result rows of ' +
+          num(MAX_ROWS + state.truncated) + '; the patch is complete');
+      } else {
+        setStatus(res.coarse ? 'warn' : 'ok',
+          num(res.stats.added) + ' added · ' + num(res.stats.removed) + ' removed · ' +
+          num(res.stats.changed) + ' changed · ' + res.stats.similarity + '% similar');
+      }
+
+      // A truncated view needs a visible line saying so, not just the pill.
+      var note = doc.getElementById('truncNote');
+      if (state.truncated) {
+        if (!note) {
+          note = doc.createElement('div');
+          note.id = 'truncNote';
+          note.className = 'empty';
+          el.diffwrap.appendChild(note);
+        }
+        note.textContent = 'Showing the first ' + num(MAX_ROWS) + ' of ' +
+          num(MAX_ROWS + state.truncated) + ' result rows. Copy patch and Download .diff still contain everything.';
+      } else if (note) {
+        note.remove();
+      }
+    }
+
+    function schedule() {
+      if (state.timer) win.clearTimeout(state.timer);
+      state.timer = win.setTimeout(function () {
+        state.timer = 0;
+        render();
+      }, 120);
+    }
+
+    /* ------------------------------------------------------------ copy */
+
+    function copyText(text, done, failed) {
+      if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+        win.navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done, failed); });
+        return;
+      }
+      legacyCopy(text, done, failed);
+    }
+
+    function legacyCopy(text, done, failed) {
+      try {
+        var box = doc.createElement('textarea');
+        box.value = text;
+        box.setAttribute('readonly', '');
+        box.style.position = 'fixed';
+        box.style.left = '-9999px';
+        doc.body.appendChild(box);
+        box.select();
+        var ok = doc.execCommand && doc.execCommand('copy');
+        doc.body.removeChild(box);
+        if (ok) done(); else failed();
+      } catch (e) {
+        failed();
+      }
+    }
+
+    function copyPatch() {
+      if (!state.result) return;
+      copyText(state.patch, function () {
+        setStatus('ok', 'Unified patch copied to the clipboard');
+      }, function () {
+        setStatus('warn', 'Copy was blocked — open the text and copy it manually');
+      });
+    }
+
+    function downloadPatch() {
+      if (!state.result) return;
+      var blob = new win.Blob([state.patch], { type: 'text/plain;charset=utf-8' });
+      var url = win.URL.createObjectURL(blob);
+      var a = doc.createElement('a');
+      var d = new Date();
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      a.href = url;
+      a.download = 'diff-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.diff';
+      a.rel = 'noopener';
+      doc.body.appendChild(a);
+      a.click();
+      a.remove();
+      win.setTimeout(function () { win.URL.revokeObjectURL(url); }, 15000);
+    }
+
+    function pasteInto(target) {
+      if (!(win.navigator && win.navigator.clipboard && win.navigator.clipboard.readText)) {
+        target.focus();
+        setStatus('warn', 'Press Ctrl/⌘ + V in the box to paste');
+        return;
+      }
+      win.navigator.clipboard.readText().then(function (text) {
+        target.value = text;
+        render();
+        target.focus();
+      }, function () {
+        target.focus();
+        setStatus('warn', 'The browser blocked clipboard reading — press Ctrl/⌘ + V instead');
+      });
+    }
+
+    /* ---------------------------------------------------------- wiring */
+
+    ['input'].forEach(function (evt) {
+      el.textA.addEventListener(evt, schedule);
+      el.textB.addEventListener(evt, schedule);
+    });
+    el.textA.addEventListener('paste', function () { win.setTimeout(render, 0); });
+    el.textB.addEventListener('paste', function () { win.setTimeout(render, 0); });
+
+    [el.viewUnified, el.viewSplit, el.optCase, el.optSpace, el.optBlank, el.optInline, el.optWrap].forEach(function (node) {
+      node.addEventListener('change', render);
+    });
+
+    el.btnClearA.addEventListener('click', function () { el.textA.value = ''; render(); });
+    el.btnClearB.addEventListener('click', function () { el.textB.value = ''; render(); });
+    el.btnPasteA.addEventListener('click', function () { pasteInto(el.textA); });
+    el.btnPasteB.addEventListener('click', function () { pasteInto(el.textB); });
+    el.btnClear.addEventListener('click', function () {
+      el.textA.value = '';
+      el.textB.value = '';
+      render();
+      el.textA.focus();
+    });
+    el.btnSwap.addEventListener('click', function () {
+      var a = el.textA.value;
+      el.textA.value = el.textB.value;
+      el.textB.value = a;
+      render();
+    });
+    el.btnCopyPatch.addEventListener('click', copyPatch);
+    el.btnDownload.addEventListener('click', downloadPatch);
+
+    var samples = doc.querySelectorAll('[data-sample]');
+    for (var i = 0; i < samples.length; i++) {
+      samples[i].addEventListener('click', function (e) {
+        var key = e.currentTarget.getAttribute('data-sample');
+        var s = SAMPLES[key];
+        if (!s) return;
+        el.textA.value = s.a;
+        el.textB.value = s.b;
+        el.optCase.checked = false;
+        el.optSpace.checked = false;
+        el.optBlank.checked = false;
+        render();
+      });
+    }
+
+    render();
+
+    return {
+      render: render,
+      result: function () { return state.result; },
+      patch: function () { return state.patch; }
+    };
+  }
+
+  root.initDiffChecker = initDiffChecker;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initDiffChecker !== 'function') return;
+    window.diffChecker = window.initDiffChecker(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

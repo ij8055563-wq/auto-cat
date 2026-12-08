@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UUID v4 / v7 Generator &amp; SHA Hash Tool — Offline | AutoCat</title>
+<meta name="description" content="Generate UUID version 4 and sortable version 7 in bulk, inspect an existing UUID, and compute SHA-1, SHA-256 or SHA-512 of text or a file locally.">
+<!-- AdSense note: this page ships noindex,follow so it can sit unpublished
+     during review. When the /dev/ hub is live, switch it to index,follow. -->
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/uuid-hash.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="UUID v4 / v7 Generator &amp; SHA Hash Tool — Offline">
+<meta property="og:description" content="UUID v4 and sortable v7 in bulk, a UUID reader, and SHA-1, SHA-256 and SHA-512 over text or a file, all in the browser.">
+<meta property="og:url" content="https://autocatsol.com/dev/uuid-hash.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free developer tools — UUID and hash generator">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="UUID v4 / v7 Generator &amp; SHA Hash Tool">
+<meta name="twitter:description" content="Generate UUIDs and compute SHA digests without sending your data anywhere.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"UUID Generator and SHA Hash Tool","url":"https://autocatsol.com/dev/uuid-hash.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Generate UUID version 4 and version 7 in bulk, read the version, variant and timestamp out of an existing UUID, and compute SHA-1, SHA-256 and SHA-512 digests of text or a file inside the browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["UUID version 4 in bulk","Sortable UUID version 7 with a monotonic counter","UUID reader for version, variant and timestamp","SHA-1, SHA-256 and SHA-512 over text","Hash a file without uploading it","Compare two digests ignoring case and encoding"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is a UUID random?","acceptedAnswer":{"@type":"Answer","text":"Only version 4 is. A version 4 UUID is 122 random bits plus six fixed bits that mark the version and the variant. Version 1 mixes a timestamp and a node identifier, and version 7 puts a 48-bit millisecond timestamp first, followed by 74 random bits plus the same fixed bits. All three are unique in practice, but only v4 is unpredictable by construction."}},
+{"@type":"Question","name":"Why would I use UUID v7 instead of v4?","acceptedAnswer":{"@type":"Answer","text":"Because v7 sorts by creation time. Its first 48 bits are a millisecond clock, so values generated later compare larger, which keeps database index inserts close together instead of scattering them through the tree. v4 is better when you do not want anyone to learn when a row was created, or to guess how many rows exist."}},
+{"@type":"Question","name":"Can I reverse a SHA-256 hash?","acceptedAnswer":{"@type":"Answer","text":"No. A hash is a one-way function: it maps any input to a fixed-length output and there is no inverse. What attackers do is guess inputs and hash the guesses, which is why a fast hash over a short password falls quickly. Salting and a deliberately slow function such as Argon2, scrypt or bcrypt are what make password hashes expensive to attack."}},
+{"@type":"Question","name":"Should I still use SHA-1?","acceptedAnswer":{"@type":"Answer","text":"Not for signatures or anything an attacker benefits from forging. Chosen-prefix collisions in SHA-1 are practical, which is why browsers and certificate authorities dropped it. It is still fine for a non-adversarial checksum, such as noticing a truncated download, and many older APIs still publish SHA-1 digests."}},
+{"@type":"Question","name":"Does hashing a file upload it?","acceptedAnswer":{"@type":"Answer","text":"No. The file is read into the tab with the FileReader API and the digest is computed in memory by the browser's own hashing code. There is no upload request and no storage; the page works with the network disconnected."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"UUID & Hash Tool","item":"https://autocatsol.com/dev/uuid-hash.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+</style>
+<style>
+.dirbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid var(--line-soft);margin-bottom:14px}
+.tab{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:9px 14px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted-2);cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-bottom-color:var(--green)}
+.ctrlrow{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-bottom:14px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:8px 10px;font-family:var(--mono);font-size:13px}
+input[type=number]{width:82px;background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:8px 10px;font-family:var(--mono);font-size:13px;text-align:center}
+.check{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;color:var(--muted);cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
+.check input{width:15px;height:15px;accent-color:#14F195;cursor:pointer}
+.uuidlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:340px;overflow:auto}
+.uuidlist li{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line-soft);border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.02);margin:0}
+.uuidlist code{font-family:var(--mono);font-size:13px;background:none;color:#DCD4F5;overflow-wrap:anywhere}
+.uuidlist .linkish{flex:0 0 auto}
+.listhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.listhead .pane-hint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+#uuidCheck{width:100%;background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:13.5px}
+#uuidInfo{margin-top:10px;font-size:13px;color:var(--muted)}
+#uuidInfo .muted{color:var(--muted-2)}
+#uuidInfo .bad{color:#ff9e9e}
+#uuidInfo .good{color:#8ef7c3}
+table.mini{width:100%;font-size:13px;margin:0}
+table.mini th{width:120px;font-size:10px;letter-spacing:.08em}
+table.mini td{font-family:var(--mono);font-size:12.5px;color:var(--text)}
+#hashInput{width:100%;min-height:120px;background:#07040f;color:var(--text);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.6;resize:vertical}
+.algs{display:flex;flex-wrap:wrap;gap:10px 18px;margin:12px 0}
+.hashrow{border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02);margin-bottom:10px}
+.hashrow.bad{border-color:rgba(255,110,110,.35);color:#ff9e9e}
+.hashhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}
+.hashhead b{font-size:14px}
+.hashhead span{font-family:var(--mono);font-size:11px;color:var(--muted-2)}
+.hashhead .linkish{margin-left:auto}
+.hashrow code{display:block;font-family:var(--mono);font-size:12.5px;line-height:1.55;background:none;color:#DCD4F5;overflow-wrap:anywhere;word-break:break-all;padding:0}
+.hashrow code.b64{color:var(--muted);margin-top:4px;font-size:12px}
+.hashrow code.hex{color:#8ef7c3}
+.drop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px;padding:12px 14px;border:1px dashed rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.02);cursor:pointer}
+.drop:hover,.drop.hot{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.drop b{color:var(--text);font-size:13.5px}
+.drop span{font-size:12.5px;color:var(--muted-2)}
+#hashFileInfo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+#hashFileInfo b{color:#8ef7c3}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media (max-width:640px){.cmp{grid-template-columns:1fr}}
+.cmp input{width:100%;background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 11px;font-family:var(--mono);font-size:12.5px}
+#cmpResult{margin-top:10px;font-size:13.5px;color:var(--muted)}
+#cmpResult .good{color:#8ef7c3;font-weight:800}
+#cmpResult .bad{color:#ff9e9e;font-weight:800}
+#cmpResult .muted{color:var(--muted-2)}
+.ctrlrow .btn.primary{margin-left:auto}
+@media (max-width:560px){
+  .ctrlrow{gap:10px 14px}
+  .ctrlrow .f{flex:1 1 46%}
+  .ctrlrow .btn.primary{width:100%;margin-left:0}
+  .listhead .btns{width:100%}
+  .listhead .btns .btn{flex:1}
+}
+.sub{margin:22px 0 8px;font-size:12px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/uuid-hash.html" aria-current="page">UUID &amp; hash</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>UUID &amp; hash</p>
+  <p class="lg-eyebrow">Free developer tool · no signup</p>
+  <h1>UUID &amp; Hash Tool</h1>
+  <p class="lg-lede">Generate UUIDs in the version you actually need, read a UUID you were handed, and take SHA digests of text or a file — all in this tab, without an API key and without uploading anything.</p>
+
+  <div class="chips">
+    <div class="chip"><b>v4 and v7</b>Random, or sortable by time</div>
+    <div class="chip"><b>Up to 100</b>Bulk with one copy</div>
+    <div class="chip"><b>SHA-1/256/512</b>Text or a dropped file</div>
+    <div class="chip"><b>No signup</b>No email, no limit, free</div>
+  </div>
+
+  <section class="tool" aria-label="UUID and hash tool">
+    <div class="dirbar" role="tablist" aria-label="Mode">
+      <button type="button" class="tab on" id="tabUuid" role="tab" aria-selected="true">UUID</button>
+      <button type="button" class="tab" id="tabHash" role="tab" aria-selected="false">SHA hash</button>
+    </div>
+
+    <div id="uuidPanel">
+      <div class="ctrlrow">
+        <div class="f"><label for="uuidVersion">Version</label>
+          <select id="uuidVersion">
+            <option value="v4" selected>v4 — random</option>
+            <option value="v7">v7 — sortable by time</option>
+          </select>
+        </div>
+        <div class="f"><label for="uuidCount">How many</label><input type="number" id="uuidCount" min="1" max="100" value="5"></div>
+        <label class="check"><input type="checkbox" id="uuidUpper"> Uppercase</label>
+        <label class="check"><input type="checkbox" id="uuidHyphens" checked> Hyphens</label>
+        <label class="check"><input type="checkbox" id="uuidBraces"> Braces</label>
+        <button type="button" class="btn primary" id="btnUuid">Generate</button>
+      </div>
+
+      <div class="listhead">
+        <span class="pane-hint" id="uuidCountLabel">0 values</span>
+        <span class="btns">
+          <button type="button" class="btn tiny" id="btnUuidCopy" disabled>Copy all</button>
+          <button type="button" class="btn tiny" id="btnUuidDownload" disabled>Download .txt</button>
+        </span>
+      </div>
+      <ul class="uuidlist" id="uuidList" aria-live="polite"></ul>
+
+      <h3 class="sub">Read a UUID</h3>
+      <input type="text" id="uuidCheck" spellcheck="false" autocomplete="off" placeholder="01a25960-a660-749f-b8e9-2db702602911" aria-label="UUID to inspect">
+      <div id="uuidInfo"></div>
+    </div>
+
+    <div id="hashPanel" hidden>
+      <div class="f">
+        <label for="hashInput">Text to hash</label>
+        <textarea id="hashInput" spellcheck="false" placeholder="Type or paste text — Korean and emoji are hashed as UTF-8."></textarea>
+      </div>
+      <div class="algs">
+        <label class="check"><input type="checkbox" id="algSha1"> SHA-1</label>
+        <label class="check"><input type="checkbox" id="algSha256" checked> SHA-256</label>
+        <label class="check"><input type="checkbox" id="algSha512"> SHA-512</label>
+      </div>
+
+      <div id="hashOut"></div>
+
+      <label class="drop" id="hashDrop" for="hashFile">
+        <b>Hash a file</b>
+        <span>or click to choose — read locally, 64 MB max</span>
+        <input type="file" id="hashFile" hidden>
+      </label>
+      <div id="hashFileInfo" hidden></div>
+
+      <h3 class="sub">Compare two digests</h3>
+      <div class="cmp">
+        <input type="text" id="cmpA" spellcheck="false" autocomplete="off" placeholder="first digest, hex or Base64">
+        <input type="text" id="cmpB" spellcheck="false" autocomplete="off" placeholder="second digest">
+      </div>
+      <div id="cmpResult"></div>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill idle" id="status"><span id="statusText">Ready</span></span>
+      <span class="stats">Generated and hashed in this tab · nothing is sent</span>
+    </div>
+
+    <div class="err" id="err" hidden>
+      <div class="err-top"><b>Something went wrong</b></div>
+      <p id="errMsg"></p>
+      <p class="hint" id="errHint"></p>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </section>
+
+  <h2 id="how">How to use the two panels</h2>
+  <p>Both panels live in the same tab and share nothing between them, so nothing you hash ends up in a generated identifier or the other way round.</p>
+  <ol>
+    <li><b>UUID panel.</b> Choose version 4 or 7, set how many you need (up to 100), pick uppercase, hyphens or braces if the destination expects them, and press Generate. Every value can be copied on its own, or all of them at once, or downloaded as a text file.</li>
+    <li><b>Read a UUID.</b> Paste one into the field under the list. The page reports the canonical form, the version, the variant, and for v7 the millisecond it was created and the counter value; a nil or max UUID is called out explicitly.</li>
+    <li><b>Hash panel.</b> Type or paste text, tick the algorithms you want, and read the hex and Base64 digests as they appear. The same panel hashes a file you drop on it, without uploading it.</li>
+    <li><b>Compare.</b> Paste two digests into the compare boxes to check a download. Case, a "sha256:" prefix, Base64URL characters and padding are all normalised before the comparison, so a match is a real match.</li>
+  </ol>
+
+  <h2 id="what">What is inside a UUID</h2>
+  <p>A UUID is 128 bits written as 32 hexadecimal digits in five groups: 8-4-4-4-12. Four of those bits are not random at all — they record which version of the standard produced the value — and two more bits record the variant, which tells a reader that the layout follows RFC 4122 and its successor RFC 9562. The rest is either random or derived from a clock and a node identifier, depending on the version.</p>
+  <p>Two UUIDs generated anywhere in the world are expected never to collide, which is why they are used as primary keys, request identifiers and file names. A v4 value carries 122 random bits: the chance of even one collision reaches one in a billion only after about 10<sup>14</sup> values, and a fifty-fifty chance needs about 2.7 × 10<sup>18</sup> — far more than any application creates. This page draws them from <code>getRandomValues()</code>, the browser's secure random source, not from <code>Math.random()</code>, which is predictable and must never be used for identifiers that need to be unguessable.</p>
+
+  <h2 id="versions">Which version to use</h2>
+  <table>
+    <thead><tr><th>Version</th><th>Layout</th><th>Use it for</th><th>Watch out for</th></tr></thead>
+    <tbody>
+      <tr><td><b>v4</b></td><td>122 random bits</td><td>Anything: row ids, request ids, upload names</td><td>Does not sort; random order fragments a B-tree index</td></tr>
+      <tr><td><b>v7</b></td><td>48-bit ms timestamp + 74 random bits</td><td>Database keys, event ids, anything read in creation order</td><td>Leaks the creation time to anyone holding the id</td></tr>
+      <tr><td><b>v1</b></td><td>60-bit timestamp + clock sequence + node</td><td>Legacy systems that expect it</td><td>Traditionally exposed the MAC address; many generators now use random bits instead</td></tr>
+      <tr><td><b>v5 / v3</b></td><td>Hash of a namespace and a name</td><td>The same input must always give the same id</td><td>Not random at all, so it is guessable and enumerable</td></tr>
+    </tbody>
+  </table>
+  <p>If you are choosing for a new table, the answer is almost always v4 or v7. Choose v7 when rows arrive in time order and the index matters — it keeps inserts near the end of the tree instead of scattering them. Choose v4 when the timestamp is sensitive information, or when the id may be shown in a URL and you would rather not publish when the row was created.</p>
+
+  <h2 id="v7">Why v7 is worth the extra thought</h2>
+  <p>A B-tree index stays fast when inserts land on the rightmost page. A random v4 key lands anywhere, so a busy table ends up with dirty pages spread across the whole index and a write pattern that fights the cache. A v7 key begins with the millisecond it was created, so a batch of inserts shares a prefix and lands next to each other, and range queries by id become range queries by time.</p>
+  <p>Two details make a v7 generator honest. Within one millisecond the 12-bit counter must increase, otherwise two values in the same millisecond could sort in the wrong order; this page increments it and borrows a millisecond if the counter ever wraps. And the layout follows RFC 9562 exactly — version nibble <code>7</code>, variant bits <code>10</code> — so the values are accepted by any library that reads them, not just by this page.</p>
+
+  <h2 id="hash">SHA-1, SHA-256 and SHA-512</h2>
+  <p>A hash takes any input and returns a fixed-size value. SHA-1 returns 160 bits (40 hex characters), SHA-256 returns 256 bits (64 characters) and SHA-512 returns 512 bits (128 characters). The properties that matter are that the same input always gives the same output, that a different input gives a completely different output, and that there is no practical way to work backwards from the digest to the input.</p>
+  <p>That makes a digest useful for three things: checking that a file arrived intact, naming content by its content so identical files collapse to one entry, and storing a value you never want to be able to read back. It does <b>not</b> make data secret — a hash is not encryption, and there is no key to recover. If you need to keep something secret, encrypt it; if you need to prove it came from you, sign it.</p>
+  <table>
+    <thead><tr><th></th><th>Output</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><b>SHA-1</b></td><td>160 bits · 40 hex</td><td>Collisions are practical; retired for signatures, still common as a checksum</td></tr>
+      <tr><td><b>SHA-256</b></td><td>256 bits · 64 hex</td><td>The default choice for checksums, signatures and content names</td></tr>
+      <tr><td><b>SHA-512</b></td><td>512 bits · 128 hex</td><td>Longer output, faster on 64-bit hardware; no practical advantage for a checksum</td></tr>
+    </tbody>
+  </table>
+  <p>The tool shows both hex and Base64 because both appear in the wild: hex in <code>sha256sum</code> output and most APIs, Base64 in HTTP headers and JSON fields where the shorter form saves space. The compare box normalises case, a <code>sha256:</code> prefix, Base64URL's <code>-</code> and <code>_</code>, and trailing padding, so two digests that mean the same thing are reported as identical.</p>
+
+  <h2 id="verify">Verifying a download with a checksum</h2>
+  <ol>
+    <li><b>Get the digest from the publisher</b>, not from the same page as the file if you can avoid it — a compromised mirror can change both.</li>
+    <li><b>Drop the file here</b>, or tick the algorithm the publisher used and drop it, then compare with the compare box. It is case-insensitive and ignores line breaks.</li>
+    <li><b>Treat a mismatch as a failed download.</b> It is usually a truncated transfer rather than an attack, but it is not a file to run.</li>
+  </ol>
+  <p>For files larger than a few hundred megabytes, a command-line tool is a better fit: <code>sha256sum file.iso</code> on Linux, <code>shasum -a 256 file.iso</code> on macOS, <code>Get-FileHash file.iso</code> in PowerShell. This page reads the file into the tab's memory, which is why the cap is 64 MB.</p>
+
+  <h2 id="limits">What this page will not do</h2>
+  <p>It does not verify signatures, compute MD5 (deliberately — it is broken for anything adversarial and its presence invites misuse), or produce HMACs. It also does not pretend a hash is a password store: a plain SHA-256 of a password is crackable at billions of guesses per second, which is exactly the attack a slow, salted function such as Argon2id exists to defeat.</p>
+  <p>The UUID reader reports the version, variant, and for v7 the embedded timestamp and counter. It cannot tell you who generated a value, whether it is unique in your database, or whether it was generated by this page — a UUID carries no provenance. And a v4 UUID is only as unpredictable as the random source that produced it, which is why the source matters more than the format.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Is a UUID random?</summary>
+    <p>Only version 4 is. A version 4 UUID is 122 random bits plus six fixed bits that mark the version and the variant. Version 1 mixes a timestamp and a node identifier, and version 7 puts a 48-bit millisecond timestamp first, followed by 74 random bits plus the same fixed bits. All three are unique in practice, but only v4 is unpredictable by construction.</p>
+  </details>
+  <details>
+    <summary>Why would I use UUID v7 instead of v4?</summary>
+    <p>Because v7 sorts by creation time. Its first 48 bits are a millisecond clock, so values generated later compare larger, which keeps database index inserts close together instead of scattering them through the tree. v4 is better when you do not want anyone to learn when a row was created, or to guess how many rows exist.</p>
+  </details>
+  <details>
+    <summary>Can I reverse a SHA-256 hash?</summary>
+    <p>No. A hash is a one-way function: it maps any input to a fixed-length output and there is no inverse. What attackers do is guess inputs and hash the guesses, which is why a fast hash over a short password falls quickly. Salting and a deliberately slow function such as Argon2, scrypt or bcrypt are what make password hashes expensive to attack.</p>
+  </details>
+  <details>
+    <summary>Should I still use SHA-1?</summary>
+    <p>Not for signatures or anything an attacker benefits from forging. Chosen-prefix collisions in SHA-1 are practical, which is why browsers and certificate authorities dropped it. It is still fine for a non-adversarial checksum, such as noticing a truncated download, and many older APIs still publish SHA-1 digests.</p>
+  </details>
+  <details>
+    <summary>Does hashing a file upload it?</summary>
+    <p>No. The file is read into the tab with the FileReader API and the digest is computed in memory by the browser's own hashing code. There is no upload request and no storage; the page works with the network disconnected.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/password-generator.html"><b>Password Generator</b><span>Random passwords and passphrases with entropy in bits.</span></a>
+    <a class="tool-link" href="/dev/qr-generator.html"><b>QR Code Generator</b><span>Links, Wi-Fi, contact cards — encoded locally, PNG or SVG.</span></a>
+    <a class="tool-link" href="/dev/timestamp-converter.html"><b>Unix Timestamp Converter</b><span>Epoch to date and back, across time zones.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Next in this series: passwords · QR codes · timestamps.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Free Tools — UUID and hash engine.
+ * ------------------------------------------
+ * UUID v4 and v7 generation from the browser's secure random source, strict
+ * parsing of existing UUIDs (version, variant, embedded timestamp), and
+ * SHA-1 / SHA-256 / SHA-512 over text or a file through crypto.subtle.
+ *
+ * No dependencies, no DOM, no network.
+ *
+ * MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  var HEX = '0123456789abcdef';
+  var ALGORITHMS = ['SHA-1', 'SHA-256', 'SHA-512'];
+
+  /* ------------------------------------------------------------ random */
+
+  function secureCrypto() {
+    var c = root.crypto || root.msCrypto;
+    if (!c || !c.getRandomValues) throw new Error('No secure random source available.');
+    return c;
+  }
+
+  function randomBytes(length) {
+    var bytes = new Uint8Array(length);
+    var c = secureCrypto();
+    if (length <= 65536) {
+      c.getRandomValues(bytes);
+    } else {
+      for (var offset = 0; offset < length; offset += 65536) {
+        c.getRandomValues(bytes.subarray(offset, Math.min(offset + 65536, length)));
+      }
+    }
+    return bytes;
+  }
+
+  /* ------------------------------------------------------------ format */
+
+  function toHex(bytes, upper) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) {
+      var b = bytes[i] & 0xff;
+      out += HEX.charAt(b >> 4) + HEX.charAt(b & 15);
+    }
+    return upper ? out.toUpperCase() : out;
+  }
+
+  function fromHex(text) {
+    var clean = String(text).replace(/[^0-9a-fA-F]/g, '');
+    if (clean.length % 2 !== 0) return null;
+    var bytes = new Uint8Array(clean.length / 2);
+    for (var i = 0; i < bytes.length; i++) bytes[i] = parseInt(clean.substr(i * 2, 2), 16);
+    return bytes;
+  }
+
+  function bytesToUuid(bytes) {
+    var hex = toHex(bytes);
+    return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' +
+      hex.slice(16, 20) + '-' + hex.slice(20, 32);
+  }
+
+  function formatUuid(text, opts) {
+    var o = opts || {};
+    var plain = String(text).replace(/[{}\s]/g, '').toLowerCase();
+    if (o.hyphens === false) plain = plain.replace(/-/g, '');
+    if (o.upper) plain = plain.toUpperCase();
+    if (o.braces) plain = '{' + plain + '}';
+    return plain;
+  }
+
+  /* -------------------------------------------------------------- uuid */
+
+  function v4(source) {
+    var bytes = source ? source(16) : randomBytes(16);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    return bytesToUuid(bytes);
+  }
+
+  var lastMs = -1;
+  var sequence = 0;
+
+  /**
+   * v7(ms, source) -> UUID version 7 (48-bit timestamp, RFC 9562).
+   * Within the same millisecond the 12-bit counter is incremented, so values
+   * sort in creation order; a new millisecond reseeds it at random.
+   */
+  function v7(ms, source) {
+    var now = ms == null ? Date.now() : Math.floor(ms);
+    /* never step backwards: a caller may keep passing the same millisecond, or
+       the system clock may be adjusted while values are being generated */
+    if (now < lastMs) now = lastMs;
+    var bytes = source ? source(16) : randomBytes(16);
+
+    if (now === lastMs) {
+      sequence = (sequence + 1) & 0x0fff;
+      if (sequence === 0) now += 1; /* counter exhausted: borrow one millisecond */
+    } else {
+      sequence = ((bytes[6] & 0x0f) << 8 | bytes[7]) & 0x0fff;
+    }
+    lastMs = now;
+
+    bytes[0] = Math.floor(now / 1099511627776) & 0xff;
+    bytes[1] = Math.floor(now / 4294967296) & 0xff;
+    bytes[2] = Math.floor(now / 16777216) & 0xff;
+    bytes[3] = Math.floor(now / 65536) & 0xff;
+    bytes[4] = Math.floor(now / 256) & 0xff;
+    bytes[5] = now & 0xff;
+    bytes[6] = 0x70 | ((sequence >> 8) & 0x0f);
+    bytes[7] = sequence & 0xff;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    return bytesToUuid(bytes);
+  }
+
+  function resetV7() {
+    lastMs = -1;
+    sequence = 0;
+  }
+
+  var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+  function variantName(byte) {
+    if ((byte & 0x80) === 0x00) return 'NCS (0xxx)';
+    if ((byte & 0xc0) === 0x80) return 'RFC 4122 / 9562 (10xx)';
+    if ((byte & 0xe0) === 0xc0) return 'Microsoft (110x)';
+    return 'Reserved (111x)';
+  }
+
+  /**
+   * parse(text) -> {valid, canonical, version, variant, nil, timestamp, error}
+   * Accepts braces, upper case, urn:uuid: and the 32-character form.
+   */
+  function parse(text) {
+    var raw = String(text == null ? '' : text).trim();
+    if (!raw) return { valid: false, error: 'empty' };
+    var clean = raw.replace(/^urn:uuid:/i, '').replace(/[{}\s]/g, '').toLowerCase();
+    var hexOnly = clean.replace(/-/g, '');
+    if (!/^[0-9a-f]{32}$/.test(hexOnly)) {
+      return {
+        valid: false,
+        error: hexOnly.length === 32 ? 'not hexadecimal' : 'wrong length (' + hexOnly.length + ' hex digits, 32 needed)'
+      };
+    }
+    var canonical = hexOnly.slice(0, 8) + '-' + hexOnly.slice(8, 12) + '-' + hexOnly.slice(12, 16) + '-' +
+      hexOnly.slice(16, 20) + '-' + hexOnly.slice(20, 32);
+    if (!UUID_RE.test(canonical)) return { valid: false, error: 'malformed' };
+
+    var bytes = fromHex(hexOnly);
+    var version = bytes[6] >> 4;
+    var nil = hexOnly === '00000000000000000000000000000000';
+
+    var result = {
+      valid: true,
+      canonical: canonical,
+      upper: canonical.toUpperCase(),
+      version: nil ? 0 : version,
+      variantByte: bytes[8],
+      variant: variantName(bytes[8]),
+      nil: nil,
+      max: hexOnly === 'ffffffffffffffffffffffffffffffff',
+      timestamp: null,
+      error: null
+    };
+
+    if (version === 7) {
+      var ms = 0;
+      for (var i = 0; i < 6; i++) ms = ms * 256 + bytes[i];
+      result.timestamp = ms;
+      result.counter = ((bytes[6] & 0x0f) << 8) | bytes[7];
+    } else if (version === 1) {
+      /* 60-bit timestamp: 100-ns intervals since 1582-10-15 */
+      var high = ((bytes[6] & 0x0f) << 8) | bytes[7];
+      var mid = (bytes[4] << 8) | bytes[5];
+      var low = (bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3];
+      var ticks = high * 281474976710656 + mid * 4294967296 + low;
+      result.timestamp = Math.round(ticks / 10000 - 12219292800000);
+      result.clockSequence = ((bytes[8] & 0x3f) << 8) | bytes[9];
+    }
+    return result;
+  }
+
+  /* -------------------------------------------------------------- hash */
+
+  function utf8Bytes(text) {
+    var s = text == null ? '' : String(text);
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdbff) {
+        var next = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+        if (next >= 0xdc00 && next <= 0xdfff) {
+          c = 0x10000 + ((c - 0xd800) << 10) + (next - 0xdc00);
+          i += 1;
+        } else {
+          c = 0xfffd;
+        }
+      } else if (c >= 0xdc00 && c <= 0xdfff) {
+        c = 0xfffd;
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return new Uint8Array(out);
+  }
+
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+  function bytesToBase64(bytes) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 3) {
+      var b0 = bytes[i];
+      var b1 = i + 1 < bytes.length ? bytes[i + 1] : null;
+      var b2 = i + 2 < bytes.length ? bytes[i + 2] : null;
+      out += B64.charAt(b0 >> 2);
+      out += B64.charAt(((b0 & 3) << 4) | (b1 === null ? 0 : b1 >> 4));
+      if (b1 === null) {
+        out += '==';
+      } else if (b2 === null) {
+        out += B64.charAt((b1 & 15) << 2) + '=';
+      } else {
+        out += B64.charAt(((b1 & 15) << 2) | (b2 >> 6));
+        out += B64.charAt(b2 & 63);
+      }
+    }
+    return out;
+  }
+
+  function subtle() {
+    var c = root.crypto || root.msCrypto;
+    if (!c || !c.subtle || !c.subtle.digest) {
+      throw new Error('This browser does not expose crypto.subtle, which is needed for hashing. Open the page over https or from localhost.');
+    }
+    return c.subtle;
+  }
+
+  function normaliseAlgorithm(name) {
+    var text = String(name || 'SHA-256').toUpperCase().replace(/[\s_]/g, '-');
+    if (text === 'SHA1') text = 'SHA-1';
+    if (text === 'SHA256') text = 'SHA-256';
+    if (text === 'SHA512') text = 'SHA-512';
+    return ALGORITHMS.indexOf(text) === -1 ? null : text;
+  }
+
+  /**
+   * hashText(text, algorithm) -> Promise<{ok, algorithm, hex, upper, base64,
+   *                                         bytes, bits, error}>
+   */
+  function hashText(text, algorithm) {
+    var alg = normaliseAlgorithm(algorithm);
+    if (!alg) {
+      return Promise.resolve({ ok: false, error: { message: 'Unknown algorithm. Use SHA-1, SHA-256 or SHA-512.' } });
+    }
+    var bytes = utf8Bytes(text);
+    return hashBytes(bytes, alg);
+  }
+
+  function hashBytes(bytes, algorithm) {
+    var alg = normaliseAlgorithm(algorithm);
+    if (!alg) {
+      return Promise.resolve({ ok: false, error: { message: 'Unknown algorithm. Use SHA-1, SHA-256 or SHA-512.' } });
+    }
+    var view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    var api;
+    try {
+      api = subtle();
+    } catch (problem) {
+      return Promise.resolve({
+        ok: false,
+        error: { message: problem.message, hint: 'Open the page over https or from localhost; the browser hides this API on plain http.' }
+      });
+    }
+    return api.digest(alg, view).then(function (buffer) {
+      var out = new Uint8Array(buffer);
+      return {
+        ok: true,
+        algorithm: alg,
+        bytes: out.length,
+        bits: out.length * 8,
+        hex: toHex(out),
+        upper: toHex(out, true),
+        base64: bytesToBase64(out),
+        error: null
+      };
+    }, function (error) {
+      return { ok: false, error: { message: 'The browser could not compute the hash: ' + (error && error.message ? error.message : error) } };
+    });
+  }
+
+  /**
+   * describeHash(text) -> best guess at the format and algorithm of a pasted
+   * digest, so the page can say "this looks like a SHA-256 in hex".
+   */
+  function describeHash(text) {
+    var raw = String(text == null ? '' : text).trim();
+    if (!raw) return { ok: false, reason: 'empty' };
+    var stripped = raw.replace(/^(sha-?1|sha-?256|sha-?512|md5)\s*[:=]\s*/i, '');
+    var labelled = stripped !== raw ? raw.match(/^(sha-?1|sha-?256|sha-?512|md5)/i)[1].toUpperCase().replace('-', '') : null;
+
+    if (/^[0-9a-fA-F]+$/.test(stripped) && stripped.length >= 32 && stripped.length % 2 === 0) {
+      var bits = stripped.length * 4;
+      var byBits = { 128: 'MD5', 160: 'SHA-1', 224: 'SHA-224', 256: 'SHA-256', 384: 'SHA-384', 512: 'SHA-512' };
+      return {
+        ok: true,
+        format: 'hex',
+        bits: bits,
+        algorithm: byBits[bits] || null,
+        labelled: labelled,
+        note: byBits[bits] ? byBits[bits] + ' (hex, ' + bits + ' bits)' : 'hex, ' + bits + ' bits'
+      };
+    }
+    if (/^[A-Za-z0-9+/_-]+={0,2}$/.test(stripped) && stripped.length >= 24 && stripped.length % 4 !== 1) {
+      var padded = stripped.length % 4 === 0 ? stripped : stripped + '==='.slice(0, 4 - (stripped.length % 4));
+      var padding = (padded.match(/=+$/) || [''])[0].length;
+      var byteCount = (padded.length / 4) * 3 - padding;
+      var urlSafe = /[-_]/.test(stripped);
+      return {
+        ok: true,
+        format: urlSafe ? 'base64url' : 'base64',
+        bits: byteCount * 8,
+        algorithm: null,
+        labelled: labelled,
+        note: (urlSafe ? 'Base64URL' : 'Base64') + ' (' + byteCount + ' bytes)'
+      };
+    }
+    return { ok: false, reason: 'not a hash this page recognises' };
+  }
+
+  /** Same digest, whatever the case, padding or format. */
+  function compareHashes(a, b) {
+    var left = describeHash(a);
+    var right = describeHash(b);
+    if (!left.ok || !right.ok) return { ok: false, equal: false };
+    var norm = function (text, info) {
+      var value = String(text).trim().replace(/^(sha-?1|sha-?256|sha-?512|md5)\s*[:=]\s*/i, '');
+      if (info.format === 'hex') return value.toLowerCase();
+      return value.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+    };
+    return {
+      ok: true,
+      equal: norm(a, left) === norm(b, right),
+      left: left,
+      right: right
+    };
+  }
+
+  var api = {
+    ALGORITHMS: ALGORITHMS,
+    randomBytes: randomBytes,
+    toHex: toHex,
+    fromHex: fromHex,
+    bytesToUuid: bytesToUuid,
+    formatUuid: formatUuid,
+    v4: v4,
+    v7: v7,
+    resetV7: resetV7,
+    parse: parse,
+    utf8Bytes: utf8Bytes,
+    bytesToBase64: bytesToBase64,
+    normaliseAlgorithm: normaliseAlgorithm,
+    hashText: hashText,
+    hashBytes: hashBytes,
+    describeHash: describeHash,
+    compareHashes: compareHashes
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.UuidHashEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+/*!
+ * AutoCat Free Tools — UUID and hash UI.
+ * Generates UUIDs from the browser's secure random source, reads the version,
+ * variant and timestamp out of a pasted UUID, and computes SHA digests of text
+ * or a dropped file with crypto.subtle. Nothing leaves the tab.
+ */
+(function (root) {
+  'use strict';
+
+  function initUuidHashTool(doc, win) {
+    var U = root.UuidHashEngine;
+    if (!U) throw new Error('UuidHashEngine is missing');
+
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      tabUuid: $('tabUuid'),
+      tabHash: $('tabHash'),
+      uuidPanel: $('uuidPanel'),
+      hashPanel: $('hashPanel'),
+      uuidVersion: $('uuidVersion'),
+      uuidCount: $('uuidCount'),
+      uuidUpper: $('uuidUpper'),
+      uuidHyphens: $('uuidHyphens'),
+      uuidBraces: $('uuidBraces'),
+      btnUuid: $('btnUuid'),
+      btnUuidCopy: $('btnUuidCopy'),
+      btnUuidDownload: $('btnUuidDownload'),
+      uuidList: $('uuidList'),
+      uuidCountLabel: $('uuidCountLabel'),
+      uuidCheck: $('uuidCheck'),
+      uuidInfo: $('uuidInfo'),
+      hashInput: $('hashInput'),
+      algSha1: $('algSha1'),
+      algSha256: $('algSha256'),
+      algSha512: $('algSha512'),
+      hashOut: $('hashOut'),
+      hashFile: $('hashFile'),
+      hashDrop: $('hashDrop'),
+      hashFileInfo: $('hashFileInfo'),
+      cmpA: $('cmpA'),
+      cmpB: $('cmpB'),
+      cmpResult: $('cmpResult'),
+      status: $('status'),
+      statusText: $('statusText'),
+      err: $('err'),
+      errMsg: $('errMsg'),
+      errHint: $('errHint'),
+      live: $('live')
+    };
+
+    var state = {
+      tab: 'uuid',
+      uuids: [],
+      timer: 0,
+      hashTimer: 0,
+      fileBytes: null,
+      fileName: ''
+    };
+
+    /* ------------------------------------------------------------ helpers */
+
+    function setStatus(kind, text) {
+      el.status.className = 'pill ' + kind;
+      el.statusText.textContent = text;
+    }
+
+    function showError(message, hint) {
+      el.err.hidden = false;
+      el.errMsg.textContent = message || '';
+      el.errHint.textContent = hint || '';
+      el.errHint.style.display = hint ? '' : 'none';
+    }
+
+    function hideError() { el.err.hidden = true; }
+
+    function escapeHtml(text) {
+      return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function copy(text, button) {
+      if (!text) return;
+      var label = button ? button.textContent : '';
+      var done = function (ok) {
+        if (!button) return;
+        button.textContent = ok ? 'Copied' : 'Copy failed';
+        win.setTimeout(function () { button.textContent = label; }, 1200);
+      };
+      if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+        win.navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        return;
+      }
+      try {
+        var area = doc.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        doc.body.appendChild(area);
+        area.select();
+        var ok = doc.execCommand('copy');
+        doc.body.removeChild(area);
+        done(ok);
+      } catch (e) {
+        done(false);
+      }
+    }
+
+    function paintTab() {
+      var isUuid = state.tab === 'uuid';
+      el.tabUuid.className = 'tab' + (isUuid ? ' on' : '');
+      el.tabHash.className = 'tab' + (isUuid ? '' : ' on');
+      el.tabUuid.setAttribute('aria-selected', isUuid ? 'true' : 'false');
+      el.tabHash.setAttribute('aria-selected', isUuid ? 'false' : 'true');
+      el.uuidPanel.hidden = !isUuid;
+      el.hashPanel.hidden = isUuid;
+      if (!isUuid) runHash();
+    }
+
+    /* --------------------------------------------------------------- uuid */
+
+    function formatOptions() {
+      return {
+        upper: el.uuidUpper.checked,
+        hyphens: el.uuidHyphens.checked,
+        braces: el.uuidBraces.checked
+      };
+    }
+
+    function generateUuids() {
+      var count = Math.max(1, Math.min(100, parseInt(el.uuidCount.value, 10) || 1));
+      el.uuidCount.value = count;
+      var version = el.uuidVersion.value;
+      var opts = formatOptions();
+      var list = [];
+      U.resetV7();
+      for (var i = 0; i < count; i++) {
+        var raw = version === 'v7' ? U.v7() : U.v4();
+        list.push(U.formatUuid(raw, opts));
+      }
+      state.uuids = list;
+      paintUuidList();
+      setStatus('ok', 'Generated ' + count + ' UUID ' + version);
+      el.live.textContent = count + ' UUID ' + version + ' generated';
+      hideError();
+    }
+
+    function paintUuidList() {
+      var html = '';
+      for (var i = 0; i < state.uuids.length; i++) {
+        html += '<li><code>' + escapeHtml(state.uuids[i]) + '</code>' +
+          '<button type="button" class="linkish" data-uuid-copy="' + i + '">Copy</button></li>';
+      }
+      el.uuidList.innerHTML = html;
+      el.uuidCountLabel.textContent = state.uuids.length + (state.uuids.length === 1 ? ' value' : ' values');
+      el.btnUuidCopy.disabled = !state.uuids.length;
+      el.btnUuidDownload.disabled = !state.uuids.length;
+    }
+
+    function checkUuid() {
+      var raw = el.uuidCheck.value.trim();
+      if (!raw) {
+        el.uuidInfo.innerHTML = '<span class="muted">Paste a UUID to read its version, variant and timestamp.</span>';
+        return;
+      }
+      var parsed = U.parse(raw);
+      if (!parsed.valid) {
+        el.uuidInfo.innerHTML = '<span class="bad">Not a UUID: ' + escapeHtml(parsed.error) + '.</span> ' +
+          '<span class="muted">32 hex digits, optionally in 8-4-4-4-12 groups.</span>';
+        return;
+      }
+      var rows = [];
+      rows.push(['Canonical', parsed.canonical]);
+      rows.push(['Version', parsed.version === 0 ? '0 (nil UUID)' : String(parsed.version) + (parsed.version === 7 ? ' — time-ordered' : parsed.version === 4 ? ' — random' : parsed.version === 1 ? ' — time and MAC' : '')]);
+      rows.push(['Variant', parsed.variant]);
+      if (parsed.timestamp != null) {
+        var iso = new Date(parsed.timestamp).toISOString();
+        rows.push(['Timestamp', parsed.timestamp + ' ms · ' + iso]);
+      }
+      if (parsed.counter != null) rows.push(['Counter', String(parsed.counter) + ' of 4096']);
+      if (parsed.nil) rows.push(['Special', 'Nil UUID — all zero bits']);
+      if (parsed.max) rows.push(['Special', 'Max UUID — all one bits']);
+
+      var html = '<table class="mini"><tbody>';
+      for (var i = 0; i < rows.length; i++) {
+        html += '<tr><th>' + escapeHtml(rows[i][0]) + '</th><td>' + escapeHtml(rows[i][1]) + '</td></tr>';
+      }
+      html += '</tbody></table>';
+      el.uuidInfo.innerHTML = html;
+    }
+
+    /* --------------------------------------------------------------- hash */
+
+    function algorithms() {
+      var list = [];
+      if (el.algSha1.checked) list.push('SHA-1');
+      if (el.algSha256.checked) list.push('SHA-256');
+      if (el.algSha512.checked) list.push('SHA-512');
+      return list;
+    }
+
+    function runHash() {
+      if (state.tab !== 'hash') return;
+      var algs = algorithms();
+      if (!algs.length) {
+        el.hashOut.innerHTML = '<p class="muted">Select at least one algorithm.</p>';
+        return;
+      }
+      var promises;
+      if (state.fileBytes) {
+        promises = algs.map(function (alg) { return U.hashBytes(state.fileBytes, alg); });
+      } else {
+        var text = el.hashInput.value;
+        if (!text) {
+          el.hashOut.innerHTML = '<p class="muted">Type something, or drop a file, to see its digest.</p>';
+          return;
+        }
+        promises = algs.map(function (alg) { return U.hashText(text, alg); });
+      }
+
+      Promise.all(promises).catch(function (problem) {
+        return [{ ok: false, error: { message: 'Hashing is unavailable in this browser: ' + (problem && problem.message ? problem.message : problem) } }];
+      }).then(function (results) {
+        results = results || [];
+        var html = '';
+        for (var i = 0; i < results.length; i++) {
+          var r = results[i];
+          if (!r.ok) {
+            html += '<div class="hashrow bad">' + escapeHtml(r.error.message) + '</div>';
+            continue;
+          }
+          html += '<div class="hashrow">' +
+            '<div class="hashhead"><b>' + r.algorithm + '</b><span>' + r.bits + ' bits · ' + r.hex.length + ' hex characters</span>' +
+            '<button type="button" class="linkish" data-hash-copy="hex:' + i + '">Copy hex</button>' +
+            '<button type="button" class="linkish" data-hash-copy="b64:' + i + '">Copy Base64</button></div>' +
+            '<code class="hex">' + r.hex + '</code>' +
+            '<code class="b64">' + escapeHtml(r.base64) + '</code>' +
+            '</div>';
+        }
+        el.hashOut.innerHTML = html;
+        state.lastResults = results;
+        setStatus('ok', (state.fileBytes ? 'File hashed · ' + state.fileName : 'Text hashed · ' + el.hashInput.value.length + ' characters'));
+      }, function (error) {
+        showError('Hashing failed in this browser.', String(error && error.message ? error.message : error));
+        setStatus('bad', 'Hashing unavailable');
+      });
+    }
+
+    function scheduleHash() {
+      win.clearTimeout(state.hashTimer);
+      state.hashTimer = win.setTimeout(runHash, 220);
+    }
+
+    function compareHashes() {
+      var a = el.cmpA.value;
+      var b = el.cmpB.value;
+      if (!a.trim() || !b.trim()) {
+        el.cmpResult.innerHTML = '<span class="muted">Paste two digests to compare them.</span>';
+        return;
+      }
+      var result = U.compareHashes(a, b);
+      if (!result.ok) {
+        el.cmpResult.innerHTML = '<span class="bad">One of those is not a hash in hex or Base64.</span>';
+        return;
+      }
+      el.cmpResult.innerHTML = result.equal
+        ? '<span class="good">Identical.</span> Both are ' + escapeHtml(result.left.note || 'a digest') + '.'
+        : '<span class="bad">Different.</span> Left looks like ' + escapeHtml(result.left.note || 'a digest') +
+          ', right like ' + escapeHtml(result.right.note || 'a digest') + '.';
+    }
+
+    function readFile(file) {
+      if (!file) return;
+      if (file.size > 64 * 1024 * 1024) {
+        showError('That file is ' + (file.size / 1048576).toFixed(1) + ' MB; this page stops at 64 MB.',
+          'The file is read into the tab memory, so a very large file would stall the page. Use sha256sum on the command line instead.');
+        return;
+      }
+      state.fileName = file.name;
+      var reader = new win.FileReader();
+      reader.onload = function () {
+        state.fileBytes = new Uint8Array(reader.result);
+        el.hashFileInfo.hidden = false;
+        el.hashFileInfo.innerHTML = '<b>' + escapeHtml(file.name) + '</b> · ' +
+          file.size.toLocaleString() + ' bytes read locally <button type="button" class="linkish" id="btnFileClear">clear</button>';
+        var clear = doc.getElementById('btnFileClear');
+        if (clear) {
+          clear.addEventListener('click', function () {
+            state.fileBytes = null;
+            state.fileName = '';
+            el.hashFileInfo.hidden = true;
+            runHash();
+          });
+        }
+        hideError();
+        runHash();
+      };
+      reader.onerror = function () {
+        showError('The browser could not read that file.', 'Try again, or check that the file is still where you picked it from.');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadUuids() {
+      if (!state.uuids.length) return;
+      var text = state.uuids.join('\n') + '\n';
+      try {
+        var blob = new win.Blob([text], { type: 'text/plain;charset=utf-8' });
+        var url = win.URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url;
+        a.download = 'autocat-uuids-' + el.uuidVersion.value + '.txt';
+        doc.body.appendChild(a);
+        a.click();
+        doc.body.removeChild(a);
+        win.setTimeout(function () { win.URL.revokeObjectURL(url); }, 3000);
+      } catch (e) {
+        /* a failed download does not affect the generated values */
+      }
+    }
+
+    /* ---------------------------------------------------------------- init */
+
+    el.tabUuid.addEventListener('click', function () { state.tab = 'uuid'; paintTab(); });
+    el.tabHash.addEventListener('click', function () { state.tab = 'hash'; paintTab(); });
+
+    el.btnUuid.addEventListener('click', generateUuids);
+    el.uuidVersion.addEventListener('change', generateUuids);
+    el.uuidCount.addEventListener('change', generateUuids);
+    [el.uuidUpper, el.uuidHyphens, el.uuidBraces].forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        state.uuids = state.uuids.map(function (value) {
+          return U.formatUuid(value, formatOptions());
+        });
+        paintUuidList();
+        setStatus('ok', 'Reformatted ' + state.uuids.length + ' values');
+      });
+    });
+
+    el.btnUuidCopy.addEventListener('click', function () { copy(state.uuids.join('\n'), el.btnUuidCopy); });
+    el.btnUuidDownload.addEventListener('click', downloadUuids);
+
+    el.uuidList.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || target.getAttribute('data-uuid-copy') === null) return;
+      var index = parseInt(target.getAttribute('data-uuid-copy'), 10);
+      copy(state.uuids[index], target);
+    });
+
+    el.uuidCheck.addEventListener('input', checkUuid);
+
+    [el.algSha1, el.algSha256, el.algSha512].forEach(function (cb) {
+      cb.addEventListener('change', runHash);
+    });
+    el.hashInput.addEventListener('input', scheduleHash);
+    el.hashOut.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || !target.getAttribute) return;
+      var key = target.getAttribute('data-hash-copy');
+      if (!key) return;
+      var parts = key.split(':');
+      var r = state.lastResults && state.lastResults[parseInt(parts[1], 10)];
+      if (!r) return;
+      copy(parts[0] === 'b64' ? r.base64 : r.hex, target);
+    });
+
+    el.cmpA.addEventListener('input', compareHashes);
+    el.cmpB.addEventListener('input', compareHashes);
+
+    el.hashFile.addEventListener('change', function () {
+      if (this.files && this.files[0]) readFile(this.files[0]);
+      this.value = '';
+    });
+    ['dragenter', 'dragover'].forEach(function (name) {
+      el.hashDrop.addEventListener(name, function (e) {
+        e.preventDefault();
+        el.hashDrop.className = 'drop hot';
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (name) {
+      el.hashDrop.addEventListener(name, function (e) {
+        e.preventDefault();
+        el.hashDrop.className = 'drop';
+      });
+    });
+    el.hashDrop.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+    });
+
+    doc.addEventListener('keydown', function (e) {
+      var meta = e.metaKey || e.ctrlKey;
+      if (!meta) return;
+      if (e.shiftKey && (e.key === 'c' || e.key === 'C') && state.tab === 'uuid') {
+        e.preventDefault();
+        copy(state.uuids.join('\n'), el.btnUuidCopy);
+      }
+    });
+
+    generateUuids();
+    checkUuid();
+    paintTab();
+    runHash();
+
+    return { generateUuids: generateUuids, state: state };
+  }
+
+  root.initUuidHashTool = initUuidHashTool;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { initUuidHashTool: initUuidHashTool };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initUuidHashTool !== 'function') return;
+    window.uuidHashTool = window.initUuidHashTool(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

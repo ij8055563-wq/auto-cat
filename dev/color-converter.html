@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Converter — HEX, RGB, HSL and WCAG Contrast Checker | AutoCat</title>
+<meta name="description" content="Convert HEX, RGB and HSL in both directions as you type. Check WCAG AA and AAA contrast ratios on real text, copy the values, and take away an 11-step palette. Free, no signup, nothing uploaded.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/color-converter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Color Converter — HEX, RGB, HSL and WCAG Contrast Checker">
+<meta property="og:description" content="Type a colour once and read it as HEX, RGB and HSL, with AA and AAA contrast on real text and a palette to copy. Runs in your browser.">
+<meta property="og:url" content="https://autocatsol.com/dev/color-converter.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — Color Converter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Color Converter — HEX, RGB, HSL and WCAG Contrast Checker">
+<meta name="twitter:description" content="HEX, RGB and HSL both ways, a WCAG contrast checker and an 11-step palette. No signup, nothing uploaded.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Color Converter","url":"https://autocatsol.com/dev/color-converter.html","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Convert between HEX, RGB and HSL as you type, measure WCAG AA and AAA contrast on real text, and copy an 11-step palette built from the colour. The page runs entirely in the browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["HEX, RGB and HSL both ways","CSS colour names accepted","Alpha channel with checkerboard preview","WCAG AA and AAA contrast ratios","Text preview at body and heading sizes","11-step tint and shade palette","CSS palette copy","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is this color converter free, and are my colors uploaded?","acceptedAnswer":{"@type":"Answer","text":"It is free and nothing is uploaded. The conversion is a few arithmetic functions in the page itself; there is no account, no analytics on the page and no server call. The colours you type stay in the tab and disappear when you close it."}},
+{"@type":"Question","name":"What is the difference between HEX, RGB and HSL?","acceptedAnswer":{"@type":"Answer","text":"They describe the same sRGB colour in different ways. HEX is the compact form written into HTML and CSS, for example #14F195. RGB gives the red, green and blue channel values from 0 to 255 and is what a screen mixes. HSL describes hue, saturation and lightness, which is easier for a person to adjust: keep the hue, lower the lightness and you have a shade of the same colour."}},
+{"@type":"Question","name":"Why did my HEX value change by one when I converted from HSL?","acceptedAnswer":{"@type":"Answer","text":"HSL is stored here with whole-number hue, saturation and lightness for readable fields, and converting that rounded value back to RGB can land one step away from the original channel. The HEX you copy is always exact, and typing a HEX value never changes it. Work in HSL while choosing and switch to HEX for the final value."}},
+{"@type":"Question","name":"What contrast ratio do I need for WCAG AA and AAA?","acceptedAnswer":{"@type":"Answer","text":"For normal body text, AA asks for 4.5:1 and AAA for 7:1. For large text, meaning 18.66px bold or 24px regular and above, AA asks for 3:1 and AAA for 4.5:1. Interface parts such as icons, input borders and focus rings need 3:1 against what is next to them. AA is the usual legal baseline; AAA is a design choice."}},
+{"@type":"Question","name":"Does the contrast checker handle transparency and gradients?","acceptedAnswer":{"@type":"Answer","text":"A translucent colour is blended over white before the ratio is calculated, because a ratio needs one solid colour. That is the right assumption on a white page and the wrong one on a dark card, so set the actual background hex instead. For a gradient, check the ratio at the lightest and darkest stop and use the worse one; the checker measures one pair at a time."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Color Converter","item":"https://autocatsol.com/dev/color-converter.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:3px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+
+/* An element with the hidden attribute is hidden even when a component
+   class sets display (the preview's empty state is a flex box). */
+[hidden]{display:none !important}
+</style>
+<style>
+.color-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.swatch{position:relative;height:132px;border-radius:14px;overflow:hidden;border:1px solid var(--line-soft);
+  background-color:#fff;
+  background-image:linear-gradient(45deg,#d9d9d9 25%,transparent 25%,transparent 75%,#d9d9d9 75%),
+                   linear-gradient(45deg,#d9d9d9 25%,transparent 25%,transparent 75%,#d9d9d9 75%);
+  background-size:18px 18px;background-position:0 0,9px 9px}
+.swatch-fill{position:absolute;inset:0;display:block}
+.swatch-label{position:absolute;left:10px;bottom:9px;font-family:var(--mono);font-size:12px;font-weight:800;padding:3px 9px;border-radius:7px;background:rgba(6,4,15,.72);color:#fff;letter-spacing:.04em}
+.pickerrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+input[type="color"]{width:46px;height:38px;padding:2px;border:1px solid var(--line-soft);border-radius:9px;background:#0d0a1a;cursor:pointer}
+.alpharow{display:flex;align-items:center;gap:9px;flex:1;min-width:180px}
+.alpharow input[type="range"]{flex:1;min-width:80px}
+.alpharow .av{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:38px;text-align:right}
+.formats{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.fmt{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:8px;align-items:center}
+.fmt>span{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted-2)}
+.fmt input{width:100%;font-family:var(--mono);font-size:13px;padding:8px 10px}
+.fmt input[aria-invalid="true"]{border-color:rgba(255,110,110,.6);background:rgba(255,90,90,.06)}
+.copybtn{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.04);border-radius:8px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+.copybtn:hover{color:var(--text);border-color:rgba(20,241,149,.45)}
+.copybtn:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.fieldmsg{font-family:var(--mono);font-size:11px;color:#ffb3b3;margin:2px 0 0;min-height:15px}
+.ctrlgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:end}
+.ctrlgrid .swapcell{grid-column:1/-1;display:flex;justify-content:center;margin:-2px 0}
+.swapbtn{font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.04);border-radius:999px;padding:4px 12px;cursor:pointer}
+.swapbtn:hover{color:var(--text)}
+.ratiobox{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin:12px 0 4px}
+.ratiobox .big{font-family:var(--mono);font-size:34px;font-weight:800;letter-spacing:-.03em;color:var(--text);line-height:1}
+.ratiobox .of{font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.badge{font-family:var(--mono);font-size:11px;font-weight:700;border-radius:6px;padding:3px 8px;border:1px solid var(--line-soft);color:var(--muted-2);background:rgba(255,255,255,.03)}
+.badge.pass{color:#9dfbd0;border-color:rgba(20,241,149,.4);background:rgba(20,241,149,.1)}
+.badge.fail{color:#ffb3b3;border-color:rgba(255,110,110,.4);background:rgba(255,90,90,.09)}
+.preview{border-radius:12px;border:1px solid var(--line-soft);padding:15px 16px;margin-top:12px;overflow-wrap:anywhere}
+.preview p{color:inherit}
+.preview .ph{font-size:21px;font-weight:800;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em}
+.preview .pb{font-size:14px;line-height:1.55;margin:0}
+.preview .ps{font-size:11px;margin:8px 0 0;opacity:.85}
+.alphaNote{font-family:var(--mono);font-size:11px;color:#ffc98a;margin:8px 0 0}
+.palhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
+.palette{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
+.pal{border:1px solid rgba(255,255,255,.1);border-radius:9px;overflow:hidden;background:#07040f;cursor:pointer;text-align:left;padding:0;font-family:var(--mono)}
+.pal:hover{border-color:rgba(20,241,149,.55)}
+.pal:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.pal .chip{display:block;height:52px}
+.pal .lab{display:block;padding:5px 6px 6px;font-size:9.5px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pal .lab b{display:block;color:var(--text);font-size:10px;letter-spacing:.02em}
+@media (max-width:900px){
+  .color-grid{grid-template-columns:1fr}
+  .palette{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .palette{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .swatch{height:110px}
+  .fmt{grid-template-columns:50px minmax(0,1fr) auto}
+  .fmt input{font-size:12px}
+  .ratiobox .big{font-size:29px}
+}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/color-converter.html" aria-current="page">Color converter</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Color Converter</p>
+  <p class="lg-eyebrow">Free design tool · no signup</p>
+  <h1>Color Converter</h1>
+  <p class="lg-lede">Type a colour in whichever form you have it and read the other two back immediately, alpha included. The same colour becomes a text preview with a WCAG AA and AAA verdict, and an eleven-step palette you can copy as CSS.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Three formats</b>HEX, RGB and HSL both ways</div>
+    <div class="chip"><b>Contrast</b>WCAG AA and AAA on real text</div>
+    <div class="chip"><b>Palette</b>11 tints and shades, CSS ready</div>
+    <div class="chip"><b>Local</b>No upload, no account</div>
+  </div>
+
+  <section class="tool" aria-label="Color converter and contrast checker">
+    <div class="color-grid">
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title">Color</span>
+          <span class="pane-hint" id="typeHint">HEX</span>
+        </div>
+        <div style="padding:12px 13px">
+          <div class="swatch" aria-hidden="true">
+            <span class="swatch-fill" id="swatchFill"></span>
+            <span class="swatch-label" id="swatchLabel">#14F195</span>
+          </div>
+          <div class="pickerrow">
+            <input type="color" id="picker" value="#14f195" aria-label="Pick a colour">
+            <label class="alpharow" for="alpha">
+              <span class="label">Alpha</span>
+              <input type="range" id="alpha" min="0" max="100" step="1" value="100" aria-describedby="alphaVal">
+              <span class="av" id="alphaVal">100%</span>
+            </label>
+          </div>
+          <div class="formats">
+            <div class="fmt">
+              <span>HEX</span>
+              <input type="text" id="hex" spellcheck="false" autocomplete="off" aria-label="HEX value" value="#14F195">
+              <button type="button" class="copybtn" id="copyHex">Copy</button>
+            </div>
+            <div class="fmt">
+              <span>RGB</span>
+              <input type="text" id="rgb" spellcheck="false" autocomplete="off" aria-label="RGB value" value="rgb(20, 241, 149)">
+              <button type="button" class="copybtn" id="copyRgb">Copy</button>
+            </div>
+            <div class="fmt">
+              <span>HSL</span>
+              <input type="text" id="hsl" spellcheck="false" autocomplete="off" aria-label="HSL value" value="hsl(155, 89%, 51%)">
+              <button type="button" class="copybtn" id="copyHsl">Copy</button>
+            </div>
+          </div>
+          <p class="fieldmsg" id="fieldMsg" aria-live="polite"></p>
+          <p class="hintline">Accepts <code>#4f8</code>, <code>#14F19580</code>, <code>rgb(20 241 149 / 50%)</code> and names such as <code>tomato</code>.</p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="pane">
+          <div class="pane-head">
+            <span class="pane-title">WCAG contrast</span>
+            <span class="pane-hint" id="ratioHint">21:1</span>
+          </div>
+          <div style="padding:12px 13px">
+            <div class="ctrlgrid">
+              <label class="field" for="fg"><span>Text colour</span>
+                <input type="text" id="fg" spellcheck="false" autocomplete="off" value="#06040F"></label>
+              <label class="field" for="bg"><span>Background</span>
+                <input type="text" id="bg" spellcheck="false" autocomplete="off" value="#FFFFFF"></label>
+              <div class="swapcell"><button type="button" class="swapbtn" id="swap">⇄ Swap text and background</button></div>
+            </div>
+            <div class="ratiobox">
+              <span class="big" id="ratio">21</span><span class="of">: 1 contrast ratio</span>
+              <span class="pill ok" id="ratioPill"><span id="ratioWord">AAA</span></span>
+            </div>
+            <div class="badges" id="badges" aria-label="WCAG results"></div>
+            <div class="preview" id="preview">
+              <p class="ph" id="previewHead">Large heading at 21:1</p>
+              <p class="pb" id="previewBody">Body text at the same ratio. This is the size most paragraphs are read at.</p>
+              <p class="ps">Small print sits here, where the ratio matters most.</p>
+            </div>
+            <p class="alphaNote" id="alphaNote" hidden>Alpha is blended over white for this ratio.</p>
+            <div class="outside" style="margin-top:10px">
+              <button type="button" class="btn tiny" id="useText">Use current as text</button>
+              <button type="button" class="btn tiny" id="useBg">Use current as background</button>
+            </div>
+            <p class="fieldmsg" id="contrastMsg" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" style="margin-top:12px">
+      <div class="pane-head">
+        <span class="pane-title">Palette from this colour</span>
+        <span class="pane-hint" id="palMeta">500 is the colour</span>
+      </div>
+      <div style="padding:12px 13px">
+        <div class="palhead">
+          <span class="mini">Click a step to copy its HEX. The middle step is the colour you typed.</span>
+          <button type="button" class="btn tiny" id="copyPalette">Copy palette as CSS</button>
+        </div>
+        <div class="palette" id="paletteGrid"></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <span class="pill ok" id="status" aria-live="polite"><span id="statusText">Ready</span></span>
+      <span class="mini" id="copyMsg" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <h2 id="how">How to convert a colour</h2>
+  <ol>
+    <li><b>Type it in the field you already have.</b> HEX, RGB and HSL are all editable. Anything valid in one field is written into the other two as you type, and the matching CSS value is what the Copy button gives you.</li>
+    <li><b>Paste a value from a design file.</b> A hex code from Figma, an <code>rgb()</code> line from a stylesheet, or a CSS name such as <code>rebeccapurple</code> all work. Spaces, commas and the modern space-separated syntax are accepted.</li>
+    <li><b>Set alpha if the colour is translucent.</b> The checkerboard behind the swatch shows what the alpha does, and the HEX field gains an eight-digit form such as <code>#14F19580</code> where the last two digits are the alpha channel.</li>
+    <li><b>Check the contrast on the real pair.</b> Put the text colour and the background colour into the contrast panel. The preview shows both at heading and body size, because the same ratio passes or fails depending on the size of the type.</li>
+    <li><b>Take the palette.</b> The eleven steps are tints and shades of the same hue, labelled 50 to 950. Click one to copy its HEX, or copy the whole set as CSS custom properties.</li>
+  </ol>
+
+  <h2 id="formats">The same colour in three notations</h2>
+  <table>
+    <thead><tr><th>Format</th><th>What it holds</th><th>Reads well when</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>HEX</b></td><td>Three pairs of hexadecimal digits for red, green and blue, with an optional fourth pair for alpha.</td><td>You are handing a value to a developer or pasting into CSS.</td><td><code>#14F195</code></td></tr>
+      <tr><td><b>RGB</b></td><td>Three channel values 0–255, the numbers a screen actually mixes.</td><td>You need to reason about a channel, or build a colour in code.</td><td><code>rgb(20, 241, 149)</code></td></tr>
+      <tr><td><b>HSL</b></td><td>A hue angle 0–360, saturation and lightness as percentages.</td><td>You are adjusting by eye: keep hue, lower lightness for a shade.</td><td><code>hsl(155, 89%, 51%)</code></td></tr>
+    </tbody>
+  </table>
+  <p>All three describe the same sRGB colour. The conversion is not lossy in principle, but this page keeps the HSL fields as whole numbers because that is what a person can read. Going from HSL back to RGB therefore follows the rounded value, and a channel can land one step away from where it started. If an exact match matters, keep the HEX value as the source of truth and use the HSL fields for choosing, not for storing.</p>
+
+  <h2 id="contrast">Reading the contrast ratio</h2>
+  <p>The ratio comes from the WCAG relative-luminance formula: each channel is made linear, the three are weighted 0.2126, 0.7152 and 0.0722, and the brighter result plus 0.05 is divided by the darker plus 0.05. It runs from 1:1 for a colour against itself to 21:1 for black on white. The thresholds that matter:</p>
+  <table>
+    <thead><tr><th>Content</th><th>AA</th><th>AAA</th><th>What counts as large</th></tr></thead>
+    <tbody>
+      <tr><td><b>Body text</b></td><td>4.5:1</td><td>7:1</td><td>—</td></tr>
+      <tr><td><b>Large text</b></td><td>3:1</td><td>4.5:1</td><td>24px regular, or 18.66px bold and above</td></tr>
+      <tr><td><b>Icons, borders, focus rings</b></td><td>3:1</td><td>3:1</td><td>Non-text interface parts</td></tr>
+    </tbody>
+  </table>
+  <p>Two practical notes. A ratio is measured between two solid colours, so a coloured text on a photograph cannot be checked with one number: check it on the lightest and darkest part of the image and use the worse result. And a ratio that barely passes at the default size can fail after a designer reduces the weight, because thin strokes lose effective contrast even when the colour pair is unchanged.</p>
+
+  <h2 id="palette">What the palette is for</h2>
+  <p>The eleven steps are built by mixing the colour with white towards 50 and with black towards 950, which keeps the hue intact and changes only the lightness. The result is a usable scale for a design system: 50 for a tinted background, 100–200 for borders and hover states, 500 for the brand colour itself, 600–700 for text on light backgrounds, and 900–950 for headings. Because every step comes from one hue, a page built from the scale looks deliberate without extra colour decisions.</p>
+  <p>The CSS copy writes custom properties named <code>--shade-50</code> to <code>--shade-950</code>. Paste it into a stylesheet and every step is available by name. Nothing is saved: the palette is recalculated from the current colour each time you change it.</p>
+
+  <h2 id="print">Screen colour and print colour are different</h2>
+  <p>Everything on this page is sRGB, the colour space a browser renders. A print shop works in CMYK, and there is no exact conversion between them: bright greens and saturated oranges in particular fall outside what ink can reproduce, and the same HEX can print duller than it looks. If a brand colour has to match on paper, ask the printer for a proof rather than trusting a screen value. For the web the HEX is enough, and a monitor that has never been calibrated will still show it slightly differently from the phone next to it.</p>
+
+  <h2 id="privacy">Nothing leaves the tab</h2>
+  <p>The converter is one static HTML file. Parsing, the contrast arithmetic, the palette and the copy buttons all run in JavaScript on this page; there is no upload, no analytics and no account. A colour palette is rarely secret, but the same guarantee covers a client's unreleased brand colour, which is the reason the page has no network call at all and works with the connection switched off.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Is this color converter free, and are my colors uploaded?</summary>
+    <p>It is free and nothing is uploaded. The conversion is a few arithmetic functions in the page itself; there is no account, no analytics on the page and no server call. The colours you type stay in the tab and disappear when you close it.</p>
+  </details>
+  <details>
+    <summary>What is the difference between HEX, RGB and HSL?</summary>
+    <p>They describe the same sRGB colour in different ways. HEX is the compact form written into HTML and CSS, for example <code>#14F195</code>. RGB gives the red, green and blue channel values from 0 to 255 and is what a screen mixes. HSL describes hue, saturation and lightness, which is easier for a person to adjust: keep the hue, lower the lightness and you have a shade of the same colour.</p>
+  </details>
+  <details>
+    <summary>Why did my HEX value change by one when I converted from HSL?</summary>
+    <p>HSL is stored here with whole-number hue, saturation and lightness for readable fields, and converting that rounded value back to RGB can land one step away from the original channel. The HEX you copy is always exact, and typing a HEX value never changes it. Work in HSL while choosing and switch to HEX for the final value.</p>
+  </details>
+  <details>
+    <summary>What contrast ratio do I need for WCAG AA and AAA?</summary>
+    <p>For normal body text, AA asks for 4.5:1 and AAA for 7:1. For large text, meaning 18.66px bold or 24px regular and above, AA asks for 3:1 and AAA for 4.5:1. Interface parts such as icons, input borders and focus rings need 3:1 against what is next to them. AA is the usual legal baseline; AAA is a design choice.</p>
+  </details>
+  <details>
+    <summary>Does the contrast checker handle transparency and gradients?</summary>
+    <p>A translucent colour is blended over white before the ratio is calculated, because a ratio needs one solid colour. That is the right assumption on a white page and the wrong one on a dark card, so set the actual background hex instead. For a gradient, check the ratio at the lightest and darkest stop and use the worse one; the checker measures one pair at a time.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/utm-builder.html"><b>UTM Builder</b><span>Tag a campaign link, copy it, or print a QR code.</span></a>
+    <a class="tool-link" href="/dev/markdown-preview.html"><b>Markdown Preview</b><span>Write Markdown and copy the safe HTML it produces.</span></a>
+    <a class="tool-link" href="/dev/image-compressor.html"><b>Image Compressor</b><span>Shrink and resize JPG, PNG and WebP photos in the browser.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Also in this pack: UTM builder · markdown preview.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Free Tools — colour converter engine.
+ * --------------------------------------------
+ * Pure functions used by the page and by the unit tests:
+ *
+ *   parse(input)          #hex, #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba(),
+ *                         hsl(), hsla(), modern space/slash syntax, CSS names
+ *   toHex / toRgbString / toHslString
+ *   rgbToHsl / hslToRgb
+ *   contrastRatio(a, b)   WCAG 2.x relative luminance ratio, 1..21
+ *   wcag(ratio)           AA / AAA pass flags for normal and large text
+ *   composite(fg, bg)     alpha blend, used before a contrast calculation
+ *   palette(rgb)          11 tints and shades, light to dark
+ *   readableOn(bg)        #000000 or #FFFFFF, whichever has more contrast
+ *
+ * No DOM, no network. Colours are kept as {r, g, b, a} with r/g/b integers
+ * 0-255 and a in 0-1; HSL is rounded for display and every conversion reads
+ * the rounded value, which is what a person sees in the fields.
+ *
+ * MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  var NAMED = {
+    aliceblue: '#f0f8ff', antiquewhite: '#faebd7', aqua: '#00ffff', aquamarine: '#7fffd4',
+    azure: '#f0ffff', beige: '#f5f5dc', bisque: '#ffe4c4', black: '#000000',
+    blanchedalmond: '#ffebcd', blue: '#0000ff', blueviolet: '#8a2be2', brown: '#a52a2a',
+    burlywood: '#deb887', cadetblue: '#5f9ea0', chartreuse: '#7fff00', chocolate: '#d2691e',
+    coral: '#ff7f50', cornflowerblue: '#6495ed', cornsilk: '#fff8dc', crimson: '#dc143c',
+    cyan: '#00ffff', darkblue: '#00008b', darkcyan: '#008b8b', darkgoldenrod: '#b8860b',
+    darkgray: '#a9a9a9', darkgreen: '#006400', darkgrey: '#a9a9a9', darkkhaki: '#bdb76b',
+    darkmagenta: '#8b008b', darkolivegreen: '#556b2f', darkorange: '#ff8c00', darkorchid: '#9932cc',
+    darkred: '#8b0000', darksalmon: '#e9967a', darkseagreen: '#8fbc8f', darkslateblue: '#483d8b',
+    darkslategray: '#2f4f4f', darkslategrey: '#2f4f4f', darkturquoise: '#00ced1', darkviolet: '#9400d3',
+    deeppink: '#ff1493', deepskyblue: '#00bfff', dimgray: '#696969', dimgrey: '#696969',
+    dodgerblue: '#1e90ff', firebrick: '#b22222', floralwhite: '#fffaf0', forestgreen: '#228b22',
+    fuchsia: '#ff00ff', gainsboro: '#dcdcdc', ghostwhite: '#f8f8ff', gold: '#ffd700',
+    goldenrod: '#daa520', gray: '#808080', green: '#008000', greenyellow: '#adff2f',
+    grey: '#808080', honeydew: '#f0fff0', hotpink: '#ff69b4', indianred: '#cd5c5c',
+    indigo: '#4b0082', ivory: '#fffff0', khaki: '#f0e68c', lavender: '#e6e6fa',
+    lavenderblush: '#fff0f5', lawngreen: '#7cfc00', lemonchiffon: '#fffacd', lightblue: '#add8e6',
+    lightcoral: '#f08080', lightcyan: '#e0ffff', lightgoldenrodyellow: '#fafad2', lightgray: '#d3d3d3',
+    lightgreen: '#90ee90', lightgrey: '#d3d3d3', lightpink: '#ffb6c1', lightsalmon: '#ffa07a',
+    lightseagreen: '#20b2aa', lightskyblue: '#87cefa', lightslategray: '#778899', lightslategrey: '#778899',
+    lightsteelblue: '#b0c4de', lightyellow: '#ffffe0', lime: '#00ff00', limegreen: '#32cd32',
+    linen: '#faf0e6', magenta: '#ff00ff', maroon: '#800000', mediumaquamarine: '#66cdaa',
+    mediumblue: '#0000cd', mediumorchid: '#ba55d3', mediumpurple: '#9370db', mediumseagreen: '#3cb371',
+    mediumslateblue: '#7b68ee', mediumspringgreen: '#00fa9a', mediumturquoise: '#48d1cc', mediumvioletred: '#c71585',
+    midnightblue: '#191970', mintcream: '#f5fffa', mistyrose: '#ffe4e1', moccasin: '#ffe4b5',
+    navajowhite: '#ffdead', navy: '#000080', oldlace: '#fdf5e6', olive: '#808000',
+    olivedrab: '#6b8e23', orange: '#ffa500', orangered: '#ff4500', orchid: '#da70d6',
+    palegoldenrod: '#eee8aa', palegreen: '#98fb98', paleturquoise: '#afeeee', palevioletred: '#db7093',
+    papayawhip: '#ffefd5', peachpuff: '#ffdab9', peru: '#cd853f', pink: '#ffc0cb',
+    plum: '#dda0dd', powderblue: '#b0e0e6', purple: '#800080', rebeccapurple: '#663399',
+    red: '#ff0000', rosybrown: '#bc8f8f', royalblue: '#4169e1', saddlebrown: '#8b4513',
+    salmon: '#fa8072', sandybrown: '#f4a460', seagreen: '#2e8b57', seashell: '#fff5ee',
+    sienna: '#a0522d', silver: '#c0c0c0', skyblue: '#87ceeb', slateblue: '#6a5acd',
+    slategray: '#708090', slategrey: '#708090', snow: '#fffafa', springgreen: '#00ff7f',
+    steelblue: '#4682b4', tan: '#d2b48c', teal: '#008080', thistle: '#d8bfd8',
+    tomato: '#ff6347', turquoise: '#40e0d0', violet: '#ee82ee', wheat: '#f5deb3',
+    white: '#ffffff', whitesmoke: '#f5f5f5', yellow: '#ffff00', yellowgreen: '#9acd32',
+    transparent: 'rgba(0,0,0,0)'
+  };
+
+  function clamp(value, min, max) {
+    return value < min ? min : value > max ? max : value;
+  }
+
+  function round(value) {
+    return Math.round(value);
+  }
+
+  function wrapHue(hue) {
+    var h = hue % 360;
+    if (h < 0) h += 360;
+    return h;
+  }
+
+  function fail(message, hint) {
+    return { ok: false, error: { message: message, hint: hint || '' } };
+  }
+
+  function makeColor(r, g, b, a, type) {
+    return {
+      ok: true,
+      r: clamp(round(r), 0, 255),
+      g: clamp(round(g), 0, 255),
+      b: clamp(round(b), 0, 255),
+      a: a == null ? 1 : clamp(Number(a), 0, 1),
+      type: type || 'rgb'
+    };
+  }
+
+  function parseAlpha(token) {
+    if (token == null || String(token).trim() === '') return 1;
+    var t = String(token).replace(/\s+/g, '');
+    if (!t) return 1;
+    if (t.charAt(t.length - 1) === '%') return clamp(parseFloat(t) / 100, 0, 1);
+    var n = parseFloat(t);
+    return isFinite(n) ? clamp(n, 0, 1) : 0;
+  }
+
+  function parseChannel(token) {
+    var t = String(token).replace(/\s+/g, '');
+    if (!t) return NaN;
+    if (t.charAt(t.length - 1) === '%') return clamp(parseFloat(t), 0, 100) / 100 * 255;
+    return clamp(parseFloat(t), 0, 255);
+  }
+
+  function parseHue(token) {
+    var t = String(token).replace(/\s+/g, '').toLowerCase();
+    var n = parseFloat(t);
+    if (!isFinite(n)) return NaN;
+    if (/turn$/.test(t)) return wrapHue(n * 360);
+    if (/grad$/.test(t)) return wrapHue(n * 0.9);
+    if (/rad$/.test(t)) return wrapHue(n * 180 / Math.PI);
+    return wrapHue(n);
+  }
+
+  function splitParts(body) {
+    var alpha = null;
+    var main = body;
+    var slash = body.split('/');
+    if (slash.length === 2) {
+      main = slash[0];
+      alpha = slash[1];
+    }
+    var parts;
+    if (main.indexOf(',') !== -1) {
+      parts = main.split(',').map(function (p) { return p.trim(); });
+      if (parts.length === 4 && alpha == null) {
+        alpha = parts.pop();
+      }
+    } else {
+      parts = main.trim().split(/\s+/).filter(function (p) { return p !== ''; });
+    }
+    return { parts: parts, alpha: alpha };
+  }
+
+  /** Parse any CSS colour string the page accepts. */
+  function parse(input) {
+    var raw = String(input == null ? '' : input).trim();
+    if (!raw) return fail('Enter a colour.', 'Try #14F195, rgb(20, 241, 149) or hsl(160, 86%, 51%).');
+    var lower = raw.toLowerCase();
+
+    if (Object.prototype.hasOwnProperty.call(NAMED, lower)) {
+      var named = NAMED[lower];
+      var parsedNamed = parse(named);
+      if (parsedNamed.ok) parsedNamed.type = 'name';
+      return parsedNamed;
+    }
+
+    var hex = raw.charAt(0) === '#' ? raw.slice(1) : raw;
+    if (/^[0-9a-fA-F]+$/.test(hex) && [3, 4, 6, 8].indexOf(hex.length) !== -1) {
+      var expand = hex.length <= 4;
+      var r, g, b, a = 1;
+      if (expand) {
+        r = parseInt(hex.charAt(0) + hex.charAt(0), 16);
+        g = parseInt(hex.charAt(1) + hex.charAt(1), 16);
+        b = parseInt(hex.charAt(2) + hex.charAt(2), 16);
+        if (hex.length === 4) a = parseInt(hex.charAt(3) + hex.charAt(3), 16) / 255;
+      } else {
+        r = parseInt(hex.slice(0, 2), 16);
+        g = parseInt(hex.slice(2, 4), 16);
+        b = parseInt(hex.slice(4, 6), 16);
+        if (hex.length === 8) a = parseInt(hex.slice(6, 8), 16) / 255;
+      }
+      return makeColor(r, g, b, a, 'hex');
+    }
+
+    var fn = raw.match(/^([a-zA-Z]+)\s*\(([\s\S]*)\)$/);
+    if (!fn) {
+      return fail('That is not a colour this page understands.',
+        'Accepted: #14F195, #4f8, rgb(20 241 149), hsl(160 86% 51%), or a CSS name such as tomato.');
+    }
+    var name = fn[1].toLowerCase();
+    var body = fn[2].trim();
+
+    if (name === 'rgb' || name === 'rgba') {
+      var rgbParts = splitParts(body);
+      if (rgbParts.parts.length < 3) return fail('rgb() needs three channels.', 'Example: rgb(20, 241, 149)');
+      var r = parseChannel(rgbParts.parts[0]);
+      var g = parseChannel(rgbParts.parts[1]);
+      var b = parseChannel(rgbParts.parts[2]);
+      if (!isFinite(r) || !isFinite(g) || !isFinite(b)) {
+        return fail('One of the rgb() channels is not a number.', 'Channels are 0–255, or a percentage such as 50%.');
+      }
+      return makeColor(r, g, b, parseAlpha(rgbParts.alpha), 'rgb');
+    }
+
+    if (name === 'hsl' || name === 'hsla') {
+      var hslParts = splitParts(body);
+      if (hslParts.parts.length < 3) return fail('hsl() needs hue, saturation and lightness.', 'Example: hsl(160, 86%, 51%)');
+      var h = parseHue(hslParts.parts[0]);
+      var s = parseFloat(hslParts.parts[1]);
+      var l = parseFloat(hslParts.parts[2]);
+      if (!isFinite(h) || !isFinite(s) || !isFinite(l)) {
+        return fail('One of the hsl() values is not a number.', 'Example: hsl(160, 86%, 51%)');
+      }
+      var rgb = hslToRgb(h, clamp(s, 0, 100), clamp(l, 0, 100));
+      return makeColor(rgb.r, rgb.g, rgb.b, parseAlpha(hslParts.alpha), 'hsl');
+    }
+
+    return fail('That function is not supported.', 'This page reads hex, rgb(), rgba(), hsl() and hsla().');
+  }
+
+  function toHex(color) {
+    function two(n) { return clamp(round(n), 0, 255).toString(16).padStart(2, '0'); }
+    var base = '#' + two(color.r) + two(color.g) + two(color.b);
+    if (color.a < 1) base += two(color.a * 255);
+    return base.toUpperCase();
+  }
+
+  function toRgbString(color) {
+    if (color.a < 1) {
+      return 'rgba(' + color.r + ', ' + color.g + ', ' + color.b + ', ' + trimNumber(color.a) + ')';
+    }
+    return 'rgb(' + color.r + ', ' + color.g + ', ' + color.b + ')';
+  }
+
+  function toHslString(color) {
+    var hsl = rgbToHsl(color.r, color.g, color.b);
+    var core = trimNumber(hsl.h) + ', ' + trimNumber(hsl.s) + '%, ' + trimNumber(hsl.l) + '%';
+    if (color.a < 1) return 'hsla(' + core + ', ' + trimNumber(color.a) + ')';
+    return 'hsl(' + core + ')';
+  }
+
+  function trimNumber(n) {
+    var v = Math.round(n * 100) / 100;
+    return String(v);
+  }
+
+  function rgbToHsl(r, g, b) {
+    r = clamp(r, 0, 255) / 255;
+    g = clamp(g, 0, 255) / 255;
+    b = clamp(b, 0, 255) / 255;
+    var max = Math.max(r, g, b);
+    var min = Math.min(r, g, b);
+    var delta = max - min;
+    var h = 0;
+    var l = (max + min) / 2;
+    var s = 0;
+    if (delta !== 0) {
+      s = delta / (1 - Math.abs(2 * l - 1));
+      if (max === r) h = ((g - b) / delta) % 6;
+      else if (max === g) h = (b - r) / delta + 2;
+      else h = (r - g) / delta + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    return { h: round(wrapHue(h)), s: round(clamp(s, 0, 1) * 100), l: round(clamp(l, 0, 1) * 100) };
+  }
+
+  function hslToRgb(h, s, l) {
+    h = wrapHue(h) / 360;
+    s = clamp(s, 0, 100) / 100;
+    l = clamp(l, 0, 100) / 100;
+    if (s === 0) {
+      var gray = round(l * 255);
+      return { r: gray, g: gray, b: gray };
+    }
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    var p = 2 * l - q;
+    function hue(t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+    return {
+      r: round(hue(h + 1 / 3) * 255),
+      g: round(hue(h) * 255),
+      b: round(hue(h - 1 / 3) * 255)
+    };
+  }
+
+  function channelLuminance(channel) {
+    var c = clamp(channel, 0, 255) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+
+  function luminance(color) {
+    return 0.2126 * channelLuminance(color.r) +
+      0.7152 * channelLuminance(color.g) +
+      0.0722 * channelLuminance(color.b);
+  }
+
+  function contrastRatio(a, b) {
+    var la = luminance(a);
+    var lb = luminance(b);
+    var light = Math.max(la, lb);
+    var dark = Math.min(la, lb);
+    return (light + 0.05) / (dark + 0.05);
+  }
+
+  function wcag(ratio) {
+    return {
+      ratio: ratio,
+      aaText: ratio >= 4.5,
+      aaaText: ratio >= 7,
+      aaLarge: ratio >= 3,
+      aaaLarge: ratio >= 4.5,
+      ui: ratio >= 3,
+      level: ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA Large' : 'Fail'
+    };
+  }
+
+  function composite(fg, bg) {
+    var a = fg.a == null ? 1 : clamp(fg.a, 0, 1);
+    var back = bg || { r: 255, g: 255, b: 255, a: 1 };
+    return makeColor(
+      fg.r * a + back.r * (1 - a),
+      fg.g * a + back.g * (1 - a),
+      fg.b * a + back.b * (1 - a),
+      1,
+      'composite'
+    );
+  }
+
+  function mix(color, target, share) {
+    return makeColor(
+      color.r * share + target * (1 - share),
+      color.g * share + target * (1 - share),
+      color.b * share + target * (1 - share),
+      1,
+      'mix'
+    );
+  }
+
+  var SHADES = [
+    { label: '50', share: 0.05, toward: 255 },
+    { label: '100', share: 0.12, toward: 255 },
+    { label: '200', share: 0.25, toward: 255 },
+    { label: '300', share: 0.40, toward: 255 },
+    { label: '400', share: 0.62, toward: 255 },
+    { label: '500', share: 1, toward: 255 },
+    { label: '600', share: 0.88, toward: 0 },
+    { label: '700', share: 0.75, toward: 0 },
+    { label: '800', share: 0.60, toward: 0 },
+    { label: '900', share: 0.45, toward: 0 },
+    { label: '950', share: 0.30, toward: 0 }
+  ];
+
+  function palette(color) {
+    return SHADES.map(function (step) {
+      var mixed = mix(color, step.toward, step.share);
+      var hsl = rgbToHsl(mixed.r, mixed.g, mixed.b);
+      return {
+        label: step.label,
+        hex: toHex(mixed),
+        rgb: toRgbString(mixed),
+        hsl: hsl,
+        luminance: luminance(mixed)
+      };
+    });
+  }
+
+  function readableOn(bg) {
+    var black = contrastRatio({ r: 0, g: 0, b: 0 }, bg);
+    var white = contrastRatio({ r: 255, g: 255, b: 255 }, bg);
+    return white >= black ? '#FFFFFF' : '#000000';
+  }
+
+  function paletteCss(colors) {
+    return ':root {\n' + colors.map(function (c) {
+      return '  --shade-' + c.label + ': ' + c.hex + ';';
+    }).join('\n') + '\n}';
+  }
+
+  var api = {
+    NAMED: NAMED,
+    parse: parse,
+    toHex: toHex,
+    toRgbString: toRgbString,
+    toHslString: toHslString,
+    rgbToHsl: rgbToHsl,
+    hslToRgb: hslToRgb,
+    luminance: luminance,
+    contrastRatio: contrastRatio,
+    wcag: wcag,
+    composite: composite,
+    palette: palette,
+    paletteCss: paletteCss,
+    readableOn: readableOn,
+    clamp: clamp
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.ColorEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+/*!
+ * AutoCat Free Tools — colour converter UI.
+ * One state object ({r,g,b,a}); every field reads from it and writes back to
+ * it. The contrast panel and the palette are derived, never stored.
+ */
+(function (root) {
+  'use strict';
+
+  function initColorConverter(doc, win) {
+    var $ = function (id) { return doc.getElementById(id); };
+    var E = win.ColorEngine;
+    var state = E.parse('#14F195');
+    var paletteColors = [];
+    var msgTimer = null;
+
+    function flash(text) {
+      var el = $('copyMsg');
+      el.textContent = text;
+      if (msgTimer) win.clearTimeout(msgTimer);
+      msgTimer = win.setTimeout(function () { el.textContent = ''; }, 2000);
+    }
+
+    function copyText(text, fallbackEl) {
+      if (!text) return;
+      var done = function () { flash('Copied'); };
+      function fallback() {
+        try {
+          var ta = doc.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          doc.body.appendChild(ta);
+          ta.select();
+          var ok = doc.execCommand && doc.execCommand('copy');
+          doc.body.removeChild(ta);
+          if (ok) done();
+          else flash('Press Ctrl+C to copy');
+        } catch (e) { flash('Press Ctrl+C to copy'); }
+      }
+      try {
+        if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+          win.navigator.clipboard.writeText(text).then(done, fallback);
+          return;
+        }
+      } catch (e) { /* fall through */ }
+      if (fallbackEl && fallbackEl.select) {
+        fallbackEl.focus();
+        fallbackEl.select();
+      }
+      fallback();
+    }
+
+    function setStatus(kind, text) {
+      $('status').className = 'pill ' + kind;
+      $('statusText').textContent = text;
+    }
+
+    function hex6(color) {
+      return E.toHex({ r: color.r, g: color.g, b: color.b, a: 1 });
+    }
+
+    function typeLabel(type) {
+      if (type === 'name') return 'CSS NAME';
+      if (type === 'hsl') return 'HSL';
+      if (type === 'rgb') return 'RGB';
+      return 'HEX';
+    }
+
+    function paint(color, source) {
+      state = color;
+      $('swatchFill').style.background = 'rgba(' + color.r + ',' + color.g + ',' + color.b + ',' + color.a + ')';
+      $('swatchLabel').textContent = E.toHex(color);
+      $('picker').value = hex6(color).toLowerCase();
+      $('alpha').value = String(Math.round(color.a * 100));
+      $('alphaVal').textContent = Math.round(color.a * 100) + '%';
+      $('typeHint').textContent = typeLabel(color.type);
+
+      var fields = { hex: E.toHex(color), rgb: E.toRgbString(color), hsl: E.toHslString(color) };
+      Object.keys(fields).forEach(function (key) {
+        var el = $(key);
+        if (key !== source) el.value = fields[key];
+        el.setAttribute('aria-invalid', 'false');
+      });
+      $('fieldMsg').textContent = '';
+      renderPalette(color);
+      updateContrast();
+      setStatus('ok', 'Valid colour · ' + E.toHex(color));
+    }
+
+    function invalidField(id, message) {
+      $(id).setAttribute('aria-invalid', 'true');
+      $('fieldMsg').textContent = message;
+      setStatus('warn', 'Waiting for a valid value');
+    }
+
+    function onFieldInput(event) {
+      var id = event.target.id;
+      if (id !== 'hex' && id !== 'rgb' && id !== 'hsl') return;
+      var parsed = E.parse(event.target.value);
+      if (!parsed.ok) {
+        invalidField(id, parsed.error.message + ' ' + parsed.error.hint);
+        return;
+      }
+      parsed.type = id;
+      paint(parsed, id);
+    }
+
+    function onFieldBlur(event) {
+      var id = event.target.id;
+      if (id !== 'hex' && id !== 'rgb' && id !== 'hsl') return;
+      var parsed = E.parse(event.target.value);
+      if (!parsed.ok) return;
+      var canonical = id === 'hex' ? E.toHex(parsed) : id === 'rgb' ? E.toRgbString(parsed) : E.toHslString(parsed);
+      event.target.value = canonical;
+    }
+
+    function updateContrast() {
+      var fg = E.parse($('fg').value);
+      var bg = E.parse($('bg').value);
+      $('fg').setAttribute('aria-invalid', fg.ok ? 'false' : 'true');
+      $('bg').setAttribute('aria-invalid', bg.ok ? 'false' : 'true');
+      if (!fg.ok || !bg.ok) {
+        $('contrastMsg').textContent = !fg.ok ? 'Text colour: ' + fg.error.message : 'Background: ' + bg.error.message;
+        $('ratio').textContent = '—';
+        $('ratioHint').textContent = '—';
+        return;
+      }
+      $('contrastMsg').textContent = '';
+      var white = { r: 255, g: 255, b: 255, a: 1 };
+      var bgSolid = bg.a < 1 ? E.composite(bg, white) : bg;
+      var fgSolid = fg.a < 1 ? E.composite(fg, bgSolid) : fg;
+      var ratio = E.contrastRatio(fgSolid, bgSolid);
+      var wcag = E.wcag(ratio);
+      var shown = Math.round(ratio * 100) / 100;
+
+      $('ratio').textContent = String(shown);
+      $('ratioHint').textContent = shown + ':1';
+      var pill = $('ratioPill');
+      pill.className = 'pill ' + (wcag.aaText ? 'ok' : wcag.aaLarge ? 'warn' : 'bad');
+      $('ratioWord').textContent = wcag.level;
+
+      var badges = [
+        ['AA text 4.5:1', wcag.aaText],
+        ['AAA text 7:1', wcag.aaaText],
+        ['AA large 3:1', wcag.aaLarge],
+        ['AAA large 4.5:1', wcag.aaaLarge],
+        ['UI 3:1', wcag.ui]
+      ];
+      var host = $('badges');
+      while (host.firstChild) host.removeChild(host.firstChild);
+      badges.forEach(function (b) {
+        var span = doc.createElement('span');
+        span.className = 'badge ' + (b[1] ? 'pass' : 'fail');
+        span.textContent = (b[1] ? '✓ ' : '✕ ') + b[0];
+        host.appendChild(span);
+      });
+
+      $('preview').style.background = E.toRgbString(bg);
+      $('preview').style.color = E.toRgbString(fg);
+      $('previewHead').textContent = 'Large heading at ' + shown + ':1';
+      $('alphaNote').hidden = !(fg.a < 1 || bg.a < 1);
+    }
+
+    function renderPalette(color) {
+      paletteColors = E.palette(color);
+      var host = $('paletteGrid');
+      while (host.firstChild) host.removeChild(host.firstChild);
+      paletteColors.forEach(function (step) {
+        var button = doc.createElement('button');
+        button.type = 'button';
+        button.className = 'pal';
+        button.setAttribute('data-hex', step.hex);
+        button.title = 'Copy ' + step.hex;
+        var chip = doc.createElement('span');
+        chip.className = 'chip';
+        chip.style.background = step.hex;
+        var lab = doc.createElement('span');
+        lab.className = 'lab';
+        var b = doc.createElement('b');
+        b.textContent = step.label;
+        lab.appendChild(b);
+        lab.appendChild(doc.createTextNode(step.hex));
+        button.appendChild(chip);
+        button.appendChild(lab);
+        button.addEventListener('click', function () { copyText(step.hex); });
+        host.appendChild(button);
+      });
+      $('palMeta').textContent = '500 is ' + E.toHex(color);
+    }
+
+    $('alpha').addEventListener('input', function () {
+      var next = { r: state.r, g: state.g, b: state.b, a: Number(this.value) / 100, type: state.type };
+      paint(next, 'alpha');
+      $('alphaVal').textContent = this.value + '%';
+    });
+
+    $('picker').addEventListener('input', function () {
+      var parsed = E.parse(this.value);
+      if (!parsed.ok) return;
+      parsed.a = state.a;
+      parsed.type = 'hex';
+      paint(parsed, 'picker');
+    });
+
+    ['hex', 'rgb', 'hsl'].forEach(function (id) {
+      $(id).addEventListener('input', onFieldInput);
+      $(id).addEventListener('blur', onFieldBlur);
+    });
+
+    ['fg', 'bg'].forEach(function (id) {
+      $(id).addEventListener('input', updateContrast);
+      $(id).addEventListener('blur', function () {
+        var parsed = E.parse(this.value);
+        if (parsed.ok) this.value = E.toHex(parsed);
+      });
+    });
+
+    $('swap').addEventListener('click', function () {
+      var fg = $('fg').value;
+      $('fg').value = $('bg').value;
+      $('bg').value = fg;
+      updateContrast();
+    });
+
+    $('useText').addEventListener('click', function () {
+      $('fg').value = E.toHex(state);
+      updateContrast();
+    });
+
+    $('useBg').addEventListener('click', function () {
+      $('bg').value = E.toHex(state);
+      updateContrast();
+    });
+
+    $('copyHex').addEventListener('click', function () { copyText($('hex').value, $('hex')); });
+    $('copyRgb').addEventListener('click', function () { copyText($('rgb').value, $('rgb')); });
+    $('copyHsl').addEventListener('click', function () { copyText($('hsl').value, $('hsl')); });
+    $('copyPalette').addEventListener('click', function () {
+      copyText(E.paletteCss(paletteColors));
+    });
+
+    paint(state, '');
+
+    return {
+      color: function () { return state; },
+      palette: function () { return paletteColors.slice(); },
+      contrast: function () {
+        var fg = E.parse($('fg').value);
+        var bg = E.parse($('bg').value);
+        if (!fg.ok || !bg.ok) return null;
+        var bgSolid = bg.a < 1 ? E.composite(bg, { r: 255, g: 255, b: 255 }) : bg;
+        var fgSolid = fg.a < 1 ? E.composite(fg, bgSolid) : fg;
+        return E.contrastRatio(fgSolid, bgSolid);
+      }
+    };
+  }
+
+  root.initColorConverter = initColorConverter;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initColorConverter !== 'function') return;
+    window.colorConverter = window.initColorConverter(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

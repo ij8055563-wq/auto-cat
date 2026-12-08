@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Code Generator — Offline, No Signup, Pure JavaScript | AutoCat</title>
+<meta name="description" content="Create QR codes for links, text, Wi-Fi, email, SMS and contact cards. Encoded in your browser with no image API, then saved as PNG or SVG.">
+<!-- AdSense note: this page ships noindex,follow so it can sit unpublished
+     during review. When the /dev/ hub is live, switch it to index,follow. -->
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/qr-generator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="QR Code Generator — Offline, No Signup">
+<meta property="og:description" content="QR codes for links, text, Wi-Fi, email, SMS and contact cards, encoded in the browser and saved as PNG or SVG.">
+<meta property="og:url" content="https://autocatsol.com/dev/qr-generator.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free developer tools — QR code generator">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="QR Code Generator — Offline, No Signup">
+<meta name="twitter:description" content="Make a QR code for a link, Wi-Fi network or contact card without sending anything to a server.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"QR Code Generator","url":"https://autocatsol.com/dev/qr-generator.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Generate QR codes for text, links, Wi-Fi networks, email, SMS and contact cards entirely in the browser. No image API is called, and the result downloads as PNG or SVG.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Text and URL QR codes","Wi-Fi network QR codes","Email, SMS and contact card payloads","Error correction levels L, M, Q and H","PNG and SVG download","Automatic version selection up to version 40"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is the QR code generated on a server?","acceptedAnswer":{"@type":"Answer","text":"No. The encoder is a few hundred lines of JavaScript inlined in this page. It lays out the modules itself and paints them on a canvas, so no image leaves or enters your browser. You can save the page and use it with the network disconnected."}},
+{"@type":"Question","name":"How much text fits in a QR code?","acceptedAnswer":{"@type":"Answer","text":"A QR code holds at most 2,953 bytes in byte mode at error correction level L, and about 1,273 bytes at level H. A URL of 60 characters, a Wi-Fi password or a small contact card is far below that. The page shows the byte count and the capacity of the version it picked, and refuses to draw a code that would not scan."}},
+{"@type":"Question","name":"Which error correction level should I choose?","acceptedAnswer":{"@type":"Answer","text":"Level M is the default for most printed or on-screen codes. Use Q or H when the code may be damaged, printed small, or read through a dirty window, and H when part of the code will be covered by a logo. Higher levels add modules, so a very long payload may only fit at L."}},
+{"@type":"Question","name":"Why does my QR code not scan?","acceptedAnswer":{"@type":"Answer","text":"The usual reasons are no quiet zone around the code, too little contrast, an inverted code with light modules on a dark background, a very small print size, or a payload so long that the modules are smaller than the reader expects. Keep the four-module margin, keep dark modules on a light background, and print at least two centimetres square."}},
+{"@type":"Question","name":"Is a QR code safe to scan?","acceptedAnswer":{"@type":"Answer","text":"A QR code is only a way of writing text. The risk is in what it contains: a link to a phishing page looks exactly like a link to a real one, and the person scanning cannot see the address before the phone opens it. Most phone cameras show the URL first; read it, and be suspicious of codes stuck over other codes in public places."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"QR Code Generator","item":"https://autocatsol.com/dev/qr-generator.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+</style>
+<style>
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.mode{font-family:var(--mono);font-size:12px;font-weight:700;padding:8px 13px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer}
+.mode:hover{border-color:rgba(20,241,149,.45);color:var(--text)}
+.mode.on{background:rgba(20,241,149,.14);border-color:rgba(20,241,149,.55);color:#8ef7c3}
+.qrgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}
+@media (max-width:820px){.qrgrid{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.02);margin-bottom:12px}
+.panel h3{margin:0 0 12px;font-size:12px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+@media (max-width:520px){.frow{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.f input[type=text],.f input[type=password],.f input[type=email],.f input[type=tel],.f textarea,.f select{width:100%;background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 11px;font-family:var(--mono);font-size:13.5px}
+.f textarea{min-height:86px;resize:vertical;line-height:1.6}
+.qrside{display:flex;flex-direction:column;gap:12px;align-items:stretch;min-width:0}
+.qrbox{border:1px solid var(--line);border-radius:16px;background:#07040f;padding:14px;display:flex;align-items:center;justify-content:center;min-height:220px}
+#qrCanvas{display:block;border-radius:6px;max-width:100%;height:auto!important}
+.qrside .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:4px}
+@media (max-width:520px){.opts{grid-template-columns:1fr}}
+.opts .f label{display:flex;justify-content:space-between;gap:8px}
+.sizerow{display:flex;align-items:center;gap:10px}
+.sizerow input[type=range]{flex:1;accent-color:#14F195;height:4px}
+.sizerow input[type=number]{width:76px;background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 8px;font-family:var(--mono);font-size:13px;text-align:center}
+.colors{display:flex;gap:10px}
+.colors input[type=color]{width:46px;height:36px;border:1px solid var(--line-soft);border-radius:9px;background:#0d0a1a;padding:2px}
+.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 0}
+@media (max-width:720px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fact{border:1px solid var(--line-soft);border-radius:11px;padding:8px 10px;background:var(--panel)}
+.fact span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.fact b{font-size:14px;color:var(--text)}
+.payloadbox{margin-top:14px}
+.payloadbox textarea{width:100%;min-height:70px;background:#07040f;color:#DCD4F5;border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;font-family:var(--mono);font-size:12.5px;line-height:1.6;resize:vertical}
+.payload-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.samples{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.sample{font-family:var(--mono);font-size:11.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer}
+.sample:hover{border-color:rgba(20,241,149,.5);color:var(--text);background:rgba(20,241,149,.07)}
+.note-line{font-family:var(--mono);font-size:11px;color:var(--muted-2);margin:8px 0 0}
+.check{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer}
+.check input{width:15px;height:15px;accent-color:#14F195}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/qr-generator.html" aria-current="page">QR code</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>QR code generator</p>
+  <p class="lg-eyebrow">Free utility · no signup</p>
+  <h1>QR Code Generator</h1>
+  <p class="lg-lede">Turn a link, a Wi-Fi network or a contact card into a QR code the moment you type it. The encoder runs in this tab — no image service, no upload, no watermark — and the result downloads as a crisp PNG or as a vector SVG.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Encoded locally</b>Nothing is uploaded</div>
+    <div class="chip"><b>Vector too</b>SVG for print, PNG for screens</div>
+    <div class="chip"><b>Wi-Fi &amp; contacts</b>Five payload types</div>
+    <div class="chip"><b>No signup</b>No email, no limit, free</div>
+  </div>
+
+  <section class="tool" aria-label="QR code generator">
+    <div class="modes" role="group" aria-label="Content type">
+      <button type="button" class="mode on" data-type="text" aria-pressed="true">Text / URL</button>
+      <button type="button" class="mode" data-type="wifi" aria-pressed="false">Wi-Fi</button>
+      <button type="button" class="mode" data-type="email" aria-pressed="false">Email</button>
+      <button type="button" class="mode" data-type="sms" aria-pressed="false">SMS</button>
+      <button type="button" class="mode" data-type="vcard" aria-pressed="false">Contact card</button>
+    </div>
+
+    <div class="qrgrid">
+      <div>
+        <div class="panel" id="panel-text">
+          <h3>Text or URL</h3>
+          <div class="f">
+            <label for="qrText">Content <span id="textCount" class="pane-hint">0 characters</span></label>
+            <textarea id="qrText" spellcheck="false" placeholder="https://autocatsol.com/ai.html">https://autocatsol.com/ai.html</textarea>
+          </div>
+          <p class="note-line">Any text works — a URL, a coupon code, a short note. UTF-8 is used, so Korean and emoji survive.</p>
+        </div>
+
+        <div class="panel" id="panel-wifi" hidden>
+          <h3>Wi-Fi network</h3>
+          <div class="frow">
+            <div class="f"><label for="wifiSsid">Network name (SSID)</label><input type="text" id="wifiSsid" autocomplete="off" placeholder="AutoCat Guest"></div>
+            <div class="f"><label for="wifiPass">Password</label><input type="password" id="wifiPass" autocomplete="off" placeholder=""></div>
+            <div class="f"><label for="wifiSec">Security</label>
+              <select id="wifiSec">
+                <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                <option value="WEP">WEP</option>
+                <option value="SAE">WPA3 (SAE)</option>
+                <option value="nopass">Open (no password)</option>
+              </select>
+            </div>
+            <div class="f"><label>Hidden network</label><label class="check"><input type="checkbox" id="wifiHidden"> SSID is not broadcast</label></div>
+          </div>
+          <p class="note-line" id="wifiNote"></p>
+        </div>
+
+        <div class="panel" id="panel-email" hidden>
+          <h3>Email</h3>
+          <div class="frow">
+            <div class="f"><label for="mailTo">To</label><input type="email" id="mailTo" autocomplete="off" placeholder="hello@example.com"></div>
+            <div class="f"><label for="mailSubject">Subject</label><input type="text" id="mailSubject" autocomplete="off" placeholder=""></div>
+          </div>
+          <div class="f" style="margin-top:10px"><label for="mailBody">Body</label><textarea id="mailBody" placeholder=""></textarea></div>
+        </div>
+
+        <div class="panel" id="panel-sms" hidden>
+          <h3>SMS</h3>
+          <div class="frow">
+            <div class="f"><label for="smsNumber">Phone number</label><input type="tel" id="smsNumber" autocomplete="off" placeholder="+821095259166"></div>
+          </div>
+          <div class="f" style="margin-top:10px"><label for="smsMessage">Message</label><textarea id="smsMessage" placeholder=""></textarea></div>
+        </div>
+
+        <div class="panel" id="panel-vcard" hidden>
+          <h3>Contact card (vCard 3.0)</h3>
+          <div class="frow">
+            <div class="f"><label for="vcFirst">First name</label><input type="text" id="vcFirst" autocomplete="off"></div>
+            <div class="f"><label for="vcLast">Last name</label><input type="text" id="vcLast" autocomplete="off"></div>
+            <div class="f"><label for="vcOrg">Organisation</label><input type="text" id="vcOrg" autocomplete="off"></div>
+            <div class="f"><label for="vcTitle">Job title</label><input type="text" id="vcTitle" autocomplete="off"></div>
+            <div class="f"><label for="vcPhone">Phone</label><input type="tel" id="vcPhone" autocomplete="off"></div>
+            <div class="f"><label for="vcEmail">Email</label><input type="email" id="vcEmail" autocomplete="off"></div>
+            <div class="f"><label for="vcUrl">Website</label><input type="text" id="vcUrl" autocomplete="off"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Code options</h3>
+          <div class="opts">
+            <div class="f"><label for="level">Error correction</label>
+              <select id="level">
+                <option value="L">L — 7% recoverable</option>
+                <option value="M" selected>M — 15% recoverable</option>
+                <option value="Q">Q — 25% recoverable</option>
+                <option value="H">H — 30% recoverable</option>
+              </select>
+            </div>
+            <div class="f"><label for="quiet">Quiet zone</label>
+              <select id="quiet">
+                <option value="0">none (0 modules)</option>
+                <option value="2">narrow (2 modules)</option>
+                <option value="4" selected>standard (4 modules)</option>
+                <option value="6">wide (6 modules)</option>
+              </select>
+            </div>
+            <div class="f"><label for="qrSize">Size <span class="pane-hint" id="sizeHint">320 px</span></label>
+              <div class="sizerow">
+                <input type="range" id="qrSize" min="96" max="1024" value="320" step="8" aria-label="Image size in pixels">
+                <input type="number" id="qrSizeNum" min="96" max="1024" value="320" step="8" aria-label="Image size in pixels">
+              </div>
+            </div>
+            <div class="f"><label>Colours</label>
+              <div class="colors">
+                <input type="color" id="darkColor" value="#000000" aria-label="Module colour">
+                <input type="color" id="lightColor" value="#ffffff" aria-label="Background colour">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="qrside">
+        <div class="qrbox">
+          <canvas id="qrCanvas" width="320" height="320" role="img" aria-label="QR code"></canvas>
+        </div>
+        <div class="btns">
+          <button type="button" class="btn primary" id="btnPng">Download PNG</button>
+          <button type="button" class="btn" id="btnSvg">Download SVG</button>
+        </div>
+        <div class="facts">
+          <div class="fact"><span>Version</span><b id="qrVersion">—</b></div>
+          <div class="fact"><span>Modules</span><b id="qrModules">—</b></div>
+          <div class="fact"><span>Payload</span><b id="qrBytes">0 B</b></div>
+          <div class="fact"><span>Capacity</span><b id="qrCapacity">—</b></div>
+          <div class="fact"><span>Level</span><b id="qrEcc">M</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="payloadbox">
+      <div class="payload-head">
+        <span class="label">Encoded payload</span>
+        <button type="button" class="linkish" id="btnCopyPayload" disabled>Copy payload</button>
+      </div>
+      <textarea id="payloadOut" readonly spellcheck="false" aria-label="Payload encoded in the QR code"></textarea>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill idle" id="status"><span id="statusText">Waiting for content</span></span>
+      <span class="stats">Encoded in this tab · no image API</span>
+    </div>
+
+    <div class="err" id="err" hidden>
+      <div class="err-top"><b>Cannot encode this</b></div>
+      <p id="errMsg"></p>
+      <p class="hint" id="errHint"></p>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+
+    <div class="samples">
+      <span class="label">Try</span>
+      <button type="button" class="sample" data-sample-qr="url">Website link</button>
+      <button type="button" class="sample" data-sample-qr="korean">Korean text</button>
+      <button type="button" class="sample" data-sample-qr="wifi">Wi-Fi network</button>
+      <button type="button" class="sample" data-sample-qr="vcard">Contact card</button>
+    </div>
+  </section>
+
+  <h2 id="how">How to make a code in four steps</h2>
+  <ol>
+    <li><b>Pick what the code should do.</b> Text or URL is the default. Wi-Fi, Email, SMS and Contact card open a small form and build the payload for you, so you do not have to remember the syntax.</li>
+    <li><b>Type the content.</b> The code is redrawn as you type — the preview updates within a tenth of a second, and the payload box underneath shows the exact string that will be encoded.</li>
+    <li><b>Choose the error correction level and size.</b> Level M and a 320 px download suit most uses. Raise the level if the code will be printed small or handled roughly; the version and module count update to show the cost.</li>
+    <li><b>Download PNG or SVG.</b> PNG for screens, slides and chat; SVG for print, because it scales without blurring. Both files are generated in the tab from the canvas or the module grid — no request is made.</li>
+  </ol>
+  <p>If the status line says the payload does not fit, the text is longer than version 40 at the chosen level. Shorten it or lower the error correction; the byte counter next to the status shows how much room is left.</p>
+
+  <h2 id="what">What is actually inside a QR code</h2>
+  <p>A QR code is a grid of dark and light squares. A small header says which character mode and how many bytes follow, the bytes carry the text, and a block of error correction codewords carries enough redundancy to rebuild the message when part of the code is unreadable. The three square targets in the corners are finder patterns: they tell the scanner where the code is, how big it is and which way up it sits, which is why a code can be read at an angle or upside down.</p>
+  <p>The grid comes in 40 fixed sizes, called versions. Version 1 holds 21 × 21 modules and 17 bytes at level L — only 7 at level H; version 40 holds 177 × 177 modules and up to 2,953 bytes at level L. The encoder picks the smallest version that fits the payload at the level you chose, and the Version and Modules readouts show what it picked. Every extra version adds four modules to each side, so a longer payload makes every module smaller at the same printed size.</p>
+
+  <h2 id="levels">Error correction: how much damage a code survives</h2>
+  <table>
+    <thead><tr><th>Level</th><th>Recoverable</th><th>Use it for</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td><b>L</b></td><td>~7% of codewords</td><td>Clean digital screens, long payloads that must fit</td><td>Smallest code for a given payload</td></tr>
+      <tr><td><b>M</b></td><td>~15%</td><td>The default: handouts, labels, posters</td><td>The usual balance</td></tr>
+      <tr><td><b>Q</b></td><td>~25%</td><td>Print that may crease, stickers, outdoor signs</td><td>A larger symbol: 30–50% more area for the same payload</td></tr>
+      <tr><td><b>H</b></td><td>~30%</td><td>Codes with a logo laid over the middle</td><td>Largest code, smallest payload</td></tr>
+    </tbody>
+  </table>
+  <p>Error correction is why a QR code with a smudge, a fold or a sticker over one corner still works. It is not a licence to cover a third of the code: the recoverable fraction applies to codewords, and a logo placed over a finder pattern will break the code no matter which level you chose. If you need a logo, put it in the middle and check the result with two different phones.</p>
+
+  <h2 id="types">What the payload should look like</h2>
+  <p>A QR code carries text, and the phone decides what to do with it. These are the conventions the common payload types use, and exactly what this page writes:</p>
+  <ul>
+    <li><b>URL</b> — <code>https://example.com/page</code>. Include the scheme; without <code>https://</code> most cameras treat the text as a search query.</li>
+    <li><b>Wi-Fi</b> — <code>WIFI:T:WPA;S:MyNet;P:secret;;</code>. The <code>T</code> is WPA, WEP, SAE or nopass, <code>S</code> the network name, <code>P</code> the password, and <code>H:true</code> marks a hidden network. Backslashes are inserted before <code>;</code> <code>,</code> <code>:</code> <code>"</code> and <code>\</code> in names and passwords, because those characters would otherwise end a field.</li>
+    <li><b>Email</b> — <code>mailto:you@example.com?subject=Hello&amp;body=Text</code>. Subject and body are percent-encoded, so spaces and Korean arrive intact.</li>
+    <li><b>SMS</b> — <code>sms:+821095259166?body=Text</code>. Most Android and iOS cameras open the messaging app with the number and body filled in.</li>
+    <li><b>Contact card</b> — a vCard 3.0 block beginning <code>BEGIN:VCARD</code>. Phones offer to add the person to contacts; semicolons and commas inside a field are escaped with a backslash.</li>
+    <li><b>Phone call</b> — <code>tel:+821095259166</code>. Not a separate tab here; type it in the text field and it works the same way.</li>
+  </ul>
+  <p>The payload preview under the code shows exactly the bytes that are encoded, which is the fastest way to see why a scanner opened something unexpected — a stray space at the start of a URL, or a password with a semicolon that needed escaping.</p>
+
+  <h2 id="scan">Making a code that scans on the first try</h2>
+  <ol>
+    <li><b>Keep the quiet zone.</b> Scanners look for the edge of the code; four light modules of margin on every side is the standard. A code cropped tight to the modules fails more often than any other mistake.</li>
+    <li><b>Keep dark modules on a light background.</b> Inverted codes — white modules on black — are rejected by many readers, including some iPhone models.</li>
+    <li><b>Match the size to the distance.</b> A rule of thumb: the code should be at least a tenth of the distance from which it is scanned. A 3 cm code on a poster works at 30 cm; a code read from across a room needs to be much larger.</li>
+    <li><b>Do not stretch it.</b> Scale both sides equally, or download the SVG and let the printer scale it; a squashed code can fail on the axis that was stretched.</li>
+    <li><b>Test with the camera you expect.</b> Phone cameras, WeChat and dedicated scanner apps all behave slightly differently, and a code that works in one may hesitate in another.</li>
+  </ol>
+
+  <h2 id="print">PNG or SVG?</h2>
+  <p>Use <b>SVG</b> for anything printed or for a design tool: it is a vector, so it stays sharp at any size and the file is a few kilobytes of paths. Use <b>PNG</b> for a slide, a chat message, a profile picture or anywhere a bitmap is expected. The PNG is drawn at the pixel size you pick, and the canvas is scaled for high-density screens, so a 320 px download is already sharp on a phone. Avoid re-compressing a PNG with lossy settings; JPEG artefacts around the module edges are a common reason for a code that scans on screen but not after printing.</p>
+
+  <h2 id="privacy">Where the encoding happens</h2>
+  <p>This page contains a complete QR encoder: the Reed-Solomon arithmetic, the version tables and the mask selection are all JavaScript inlined in the file. When you type, the script builds the payload string, lays out the modules in memory and paints them on a canvas element. There is no image endpoint, no tracking pixel and no font or library fetched from anywhere. The page works from a saved copy with the network off, which is also the easiest way to check the claim.</p>
+  <p>Two honest limits. The encoder uses byte mode only, which is why the maximum payload is 2,953 bytes rather than the 4,296 alphanumeric characters a specialised encoder could fit. And it always produces a standard square QR code, not a micro QR or a logo-embedded design — those need a second encoder and, in the logo case, a design tool.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Is the QR code generated on a server?</summary>
+    <p>No. The encoder is a few hundred lines of JavaScript inlined in this page. It lays out the modules itself and paints them on a canvas, so no image leaves or enters your browser. You can save the page and use it with the network disconnected.</p>
+  </details>
+  <details>
+    <summary>How much text fits in a QR code?</summary>
+    <p>A QR code holds at most 2,953 bytes in byte mode at error correction level L, and about 1,273 bytes at level H. A URL of 60 characters, a Wi-Fi password or a small contact card is far below that. The page shows the byte count and the capacity of the version it picked, and refuses to draw a code that would not scan.</p>
+  </details>
+  <details>
+    <summary>Which error correction level should I choose?</summary>
+    <p>Level M is the default for most printed or on-screen codes. Use Q or H when the code may be damaged, printed small, or read through a dirty window, and H when part of the code will be covered by a logo. Higher levels add modules, so a very long payload may only fit at L.</p>
+  </details>
+  <details>
+    <summary>Why does my QR code not scan?</summary>
+    <p>The usual reasons are no quiet zone around the code, too little contrast, an inverted code with light modules on a dark background, a very small print size, or a payload so long that the modules are smaller than the reader expects. Keep the four-module margin, keep dark modules on a light background, and print at least two centimetres square.</p>
+  </details>
+  <details>
+    <summary>Is a QR code safe to scan?</summary>
+    <p>A QR code is only a way of writing text. The risk is in what it contains: a link to a phishing page looks exactly like a link to a real one, and the person scanning cannot see the address before the phone opens it. Most phone cameras show the URL first; read it, and be suspicious of codes stuck over other codes in public places.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/password-generator.html"><b>Password Generator</b><span>Random passwords and passphrases with entropy in bits.</span></a>
+    <a class="tool-link" href="/dev/timestamp-converter.html"><b>Unix Timestamp Converter</b><span>Epoch to date and back, across time zones.</span></a>
+    <a class="tool-link" href="/dev/uuid-hash.html"><b>UUID &amp; Hash Tool</b><span>UUID v4 and v7 in bulk, plus SHA-1, SHA-256 and SHA-512.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Next in this series: timestamps · UUIDs and hashes · passwords.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Free Tools — QR code encoder.
+ * ------------------------------------
+ * A complete QR Code Model 2 encoder in plain ES5: byte mode, versions 1-40,
+ * all four error-correction levels, automatic version selection, all eight
+ * masks with the ISO penalty rules, and an SVG renderer.
+ *
+ * No dependencies, no DOM, no network. The tables below are the numbers from
+ * ISO/IEC 18004 Table 9 (error correction characteristics) and Annex E
+ * (alignment pattern positions); the Reed-Solomon arithmetic is done here on
+ * GF(2^8) with the QR primitive polynomial 0x11D.
+ *
+ * MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  /* ISO/IEC 18004 Table 9. For each version, the four levels L, M, Q, H.
+     Each level is a list of block groups: [block count, total codewords,
+     data codewords]. Two groups appear when the codewords do not divide
+     evenly across the blocks. */
+  var ECC=[
+  /*  1 */ [[[1,26,19]],[[1,26,16]],[[1,26,13]],[[1,26,9]]],
+  /*  2 */ [[[1,44,34]],[[1,44,28]],[[1,44,22]],[[1,44,16]]],
+  /*  3 */ [[[1,70,55]],[[1,70,44]],[[2,35,17]],[[2,35,13]]],
+  /*  4 */ [[[1,100,80]],[[2,50,32]],[[2,50,24]],[[4,25,9]]],
+  /*  5 */ [[[1,134,108]],[[2,67,43]],[[2,33,15],[2,34,16]],[[2,33,11],[2,34,12]]],
+  /*  6 */ [[[2,86,68]],[[4,43,27]],[[4,43,19]],[[4,43,15]]],
+  /*  7 */ [[[2,98,78]],[[4,49,31]],[[2,32,14],[4,33,15]],[[4,39,13],[1,40,14]]],
+  /*  8 */ [[[2,121,97]],[[2,60,38],[2,61,39]],[[4,40,18],[2,41,19]],[[4,40,14],[2,41,15]]],
+  /*  9 */ [[[2,146,116]],[[3,58,36],[2,59,37]],[[4,36,16],[4,37,17]],[[4,36,12],[4,37,13]]],
+  /* 10 */ [[[2,86,68],[2,87,69]],[[4,69,43],[1,70,44]],[[6,43,19],[2,44,20]],[[6,43,15],[2,44,16]]],
+  /* 11 */ [[[4,101,81]],[[1,80,50],[4,81,51]],[[4,50,22],[4,51,23]],[[3,36,12],[8,37,13]]],
+  /* 12 */ [[[2,116,92],[2,117,93]],[[6,58,36],[2,59,37]],[[4,46,20],[6,47,21]],[[7,42,14],[4,43,15]]],
+  /* 13 */ [[[4,133,107]],[[8,59,37],[1,60,38]],[[8,44,20],[4,45,21]],[[12,33,11],[4,34,12]]],
+  /* 14 */ [[[3,145,115],[1,146,116]],[[4,64,40],[5,65,41]],[[11,36,16],[5,37,17]],[[11,36,12],[5,37,13]]],
+  /* 15 */ [[[5,109,87],[1,110,88]],[[5,65,41],[5,66,42]],[[5,54,24],[7,55,25]],[[11,36,12],[7,37,13]]],
+  /* 16 */ [[[5,122,98],[1,123,99]],[[7,73,45],[3,74,46]],[[15,43,19],[2,44,20]],[[3,45,15],[13,46,16]]],
+  /* 17 */ [[[1,135,107],[5,136,108]],[[10,74,46],[1,75,47]],[[1,50,22],[15,51,23]],[[2,42,14],[17,43,15]]],
+  /* 18 */ [[[5,150,120],[1,151,121]],[[9,69,43],[4,70,44]],[[17,50,22],[1,51,23]],[[2,42,14],[19,43,15]]],
+  /* 19 */ [[[3,141,113],[4,142,114]],[[3,70,44],[11,71,45]],[[17,47,21],[4,48,22]],[[9,39,13],[16,40,14]]],
+  /* 20 */ [[[3,135,107],[5,136,108]],[[3,67,41],[13,68,42]],[[15,54,24],[5,55,25]],[[15,43,15],[10,44,16]]],
+  /* 21 */ [[[4,144,116],[4,145,117]],[[17,68,42]],[[17,50,22],[6,51,23]],[[19,46,16],[6,47,17]]],
+  /* 22 */ [[[2,139,111],[7,140,112]],[[17,74,46]],[[7,54,24],[16,55,25]],[[34,37,13]]],
+  /* 23 */ [[[4,151,121],[5,152,122]],[[4,75,47],[14,76,48]],[[11,54,24],[14,55,25]],[[16,45,15],[14,46,16]]],
+  /* 24 */ [[[6,147,117],[4,148,118]],[[6,73,45],[14,74,46]],[[11,54,24],[16,55,25]],[[30,46,16],[2,47,17]]],
+  /* 25 */ [[[8,132,106],[4,133,107]],[[8,75,47],[13,76,48]],[[7,54,24],[22,55,25]],[[22,45,15],[13,46,16]]],
+  /* 26 */ [[[10,142,114],[2,143,115]],[[19,74,46],[4,75,47]],[[28,50,22],[6,51,23]],[[33,46,16],[4,47,17]]],
+  /* 27 */ [[[8,152,122],[4,153,123]],[[22,73,45],[3,74,46]],[[8,53,23],[26,54,24]],[[12,45,15],[28,46,16]]],
+  /* 28 */ [[[3,147,117],[10,148,118]],[[3,73,45],[23,74,46]],[[4,54,24],[31,55,25]],[[11,45,15],[31,46,16]]],
+  /* 29 */ [[[7,146,116],[7,147,117]],[[21,73,45],[7,74,46]],[[1,53,23],[37,54,24]],[[19,45,15],[26,46,16]]],
+  /* 30 */ [[[5,145,115],[10,146,116]],[[19,75,47],[10,76,48]],[[15,54,24],[25,55,25]],[[23,45,15],[25,46,16]]],
+  /* 31 */ [[[13,145,115],[3,146,116]],[[2,74,46],[29,75,47]],[[42,54,24],[1,55,25]],[[23,45,15],[28,46,16]]],
+  /* 32 */ [[[17,145,115]],[[10,74,46],[23,75,47]],[[10,54,24],[35,55,25]],[[19,45,15],[35,46,16]]],
+  /* 33 */ [[[17,145,115],[1,146,116]],[[14,74,46],[21,75,47]],[[29,54,24],[19,55,25]],[[11,45,15],[46,46,16]]],
+  /* 34 */ [[[13,145,115],[6,146,116]],[[14,74,46],[23,75,47]],[[44,54,24],[7,55,25]],[[59,46,16],[1,47,17]]],
+  /* 35 */ [[[12,151,121],[7,152,122]],[[12,75,47],[26,76,48]],[[39,54,24],[14,55,25]],[[22,45,15],[41,46,16]]],
+  /* 36 */ [[[6,151,121],[14,152,122]],[[6,75,47],[34,76,48]],[[46,54,24],[10,55,25]],[[2,45,15],[64,46,16]]],
+  /* 37 */ [[[17,152,122],[4,153,123]],[[29,74,46],[14,75,47]],[[49,54,24],[10,55,25]],[[24,45,15],[46,46,16]]],
+  /* 38 */ [[[4,152,122],[18,153,123]],[[13,74,46],[32,75,47]],[[48,54,24],[14,55,25]],[[42,45,15],[32,46,16]]],
+  /* 39 */ [[[20,147,117],[4,148,118]],[[40,75,47],[7,76,48]],[[43,54,24],[22,55,25]],[[10,45,15],[67,46,16]]],
+  /* 40 */ [[[19,148,118],[6,149,119]],[[18,75,47],[31,76,48]],[[34,54,24],[34,55,25]],[[20,45,15],[61,46,16]]]
+];
+
+  /* ISO/IEC 18004 Annex E, Table E.1 — centre coordinates of the alignment
+     patterns. Index 0 is version 2; version 1 has none. */
+  var ALIGN=[
+  [6,18],
+  [6,22],
+  [6,26],
+  [6,30],
+  [6,34],
+  [6,22,38],
+  [6,24,42],
+  [6,26,46],
+  [6,28,50],
+  [6,30,54],
+  [6,32,58],
+  [6,34,62],
+  [6,26,46,66],
+  [6,26,48,70],
+  [6,26,50,74],
+  [6,30,54,78],
+  [6,30,56,82],
+  [6,30,58,86],
+  [6,34,62,90],
+  [6,28,50,72,94],
+  [6,26,50,74,98],
+  [6,30,54,78,102],
+  [6,28,54,80,106],
+  [6,32,58,84,110],
+  [6,30,58,86,114],
+  [6,34,62,90,118],
+  [6,26,50,74,98,122],
+  [6,30,54,78,102,126],
+  [6,26,52,78,104,130],
+  [6,30,56,82,108,134],
+  [6,34,60,86,112,138],
+  [6,30,58,86,114,142],
+  [6,34,62,90,118,146],
+  [6,30,54,78,102,126,150],
+  [6,24,50,76,102,128,154],
+  [6,28,54,80,106,132,158],
+  [6,32,58,84,110,136,162],
+  [6,26,54,82,110,138,166],
+  [6,30,58,86,114,142,170]
+];
+
+  var LEVELS = ['L', 'M', 'Q', 'H'];
+  /* Two-bit value used inside the 15-bit format information. */
+  var FORMAT_LEVEL = { L: 1, M: 0, Q: 3, H: 2 };
+  var MODE_BYTE = 4;
+  var MAX_BYTES = 2953; /* version 40-L byte mode */
+
+  /* ------------------------------------------------------------ GF(2^8) */
+
+  var EXP = new Array(512);
+  var LOG = new Array(256);
+
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+  })();
+
+  function gfMul(a, b) {
+    if (a === 0 || b === 0) return 0;
+    return EXP[LOG[a] + LOG[b]];
+  }
+
+  /** Generator polynomial for `n` error-correction codewords, low degree first. */
+  function rsGenerator(n) {
+    var g = [1];
+    for (var i = 0; i < n; i++) {
+      var next = new Array(g.length + 1);
+      for (var k = 0; k < next.length; k++) next[k] = 0;
+      for (var j = 0; j < g.length; j++) {
+        next[j + 1] ^= g[j];                 /* multiply by x */
+        next[j] ^= gfMul(g[j], EXP[i]);      /* multiply by a^i */
+      }
+      g = next;
+    }
+    return g; /* g[n] === 1 */
+  }
+
+  /** Reed-Solomon remainder: data bytes in, `ecLen` check bytes out. */
+  function rsRemainder(data, ecLen) {
+    var g = rsGenerator(ecLen);
+    var rem = new Array(ecLen);
+    for (var i = 0; i < ecLen; i++) rem[i] = 0;
+    for (var d = 0; d < data.length; d++) {
+      var factor = data[d] ^ rem[ecLen - 1];
+      for (var k = ecLen - 1; k > 0; k--) rem[k] = rem[k - 1];
+      rem[0] = 0;
+      if (factor !== 0) {
+        for (var m = 0; m < ecLen; m++) rem[m] ^= gfMul(g[m], factor);
+      }
+    }
+    /* the register holds the remainder low degree first; codewords go out
+       high degree first */
+    return rem.slice().reverse();
+  }
+
+  /* ------------------------------------------------------------- helpers */
+
+  function utf8Bytes(str) {
+    var s = str == null ? '' : String(str);
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdbff) {
+        var next = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+        if (next >= 0xdc00 && next <= 0xdfff) {
+          c = 0x10000 + ((c - 0xd800) << 10) + (next - 0xdc00);
+          i += 1;
+        } else {
+          c = 0xfffd;
+        }
+      } else if (c >= 0xdc00 && c <= 0xdfff) {
+        c = 0xfffd;
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return out;
+  }
+
+  function levelIndex(level) {
+    var i = LEVELS.indexOf(String(level || 'M').toUpperCase());
+    return i === -1 ? 1 : i;
+  }
+
+  function specFor(version, level) {
+    return ECC[version - 1][levelIndex(level)];
+  }
+
+  function dataCodewords(version, level) {
+    var spec = specFor(version, level);
+    var total = 0;
+    for (var i = 0; i < spec.length; i++) total += spec[i][0] * spec[i][2];
+    return total;
+  }
+
+  function totalCodewords(version, level) {
+    var spec = specFor(version, level);
+    var total = 0;
+    for (var i = 0; i < spec.length; i++) total += spec[i][0] * spec[i][1];
+    return total;
+  }
+
+  function remainderBits(version) {
+    if (version === 1) return 0;
+    if (version <= 6) return 7;
+    if (version <= 13) return 0;
+    if (version <= 20) return 3;
+    if (version <= 27) return 4;
+    if (version <= 34) return 3;
+    return 0;
+  }
+
+  /** Bytes that fit in byte mode at this version and level. */
+  function capacityBytes(version, level) {
+    var bits = dataCodewords(version, level) * 8;
+    var countBits = version < 10 ? 8 : 16;
+    return Math.floor((bits - 4 - countBits) / 8);
+  }
+
+  /* ---------------------------------------------------------- bit buffer */
+
+  function BitBuffer() {
+    this.bits = [];
+  }
+  BitBuffer.prototype.put = function (value, length) {
+    for (var i = length - 1; i >= 0; i--) this.bits.push((value >>> i) & 1);
+  };
+  BitBuffer.prototype.length = 0;
+  Object.defineProperty(BitBuffer.prototype, 'length', {
+    get: function () { return this.bits.length; }
+  });
+  BitBuffer.prototype.toBytes = function () {
+    var bytes = [];
+    for (var i = 0; i < this.bits.length; i += 8) {
+      var b = 0;
+      for (var k = 0; k < 8; k++) b = (b << 1) | (this.bits[i + k] || 0);
+      bytes.push(b);
+    }
+    return bytes;
+  };
+
+  /* -------------------------------------------------------- codeword mix */
+
+  function buildCodewords(bytes, version, level) {
+    var capacity = dataCodewords(version, level);
+    var buffer = new BitBuffer();
+    buffer.put(MODE_BYTE, 4);
+    buffer.put(bytes.length, version < 10 ? 8 : 16);
+    for (var i = 0; i < bytes.length; i++) buffer.put(bytes[i], 8);
+
+    var capacityBits = capacity * 8;
+    var spare = capacityBits - buffer.length;
+    if (spare < 0) return null;
+    buffer.put(0, Math.min(4, spare));
+    while (buffer.length % 8 !== 0) buffer.put(0, 1);
+
+    var data = buffer.toBytes();
+    var padByte = 0;
+    while (data.length < capacity) {
+      data.push(padByte % 2 === 0 ? 0xec : 0x11);
+      padByte += 1;
+    }
+
+    var blocks = [];
+    var offset = 0;
+    var spec = specFor(version, level);
+    var ecLen = spec[0][1] - spec[0][2];
+    for (var g = 0; g < spec.length; g++) {
+      var group = spec[g];
+      var groupEc = group[1] - group[2];
+      if (groupEc !== ecLen) return null; /* tables must agree */
+      for (var b = 0; b < group[0]; b++) {
+        var chunk = data.slice(offset, offset + group[2]);
+        offset += group[2];
+        blocks.push({ data: chunk, ec: rsRemainder(chunk, ecLen) });
+      }
+    }
+    if (offset !== data.length) return null;
+
+    var out = [];
+    var longest = 0;
+    for (var x = 0; x < blocks.length; x++) longest = Math.max(longest, blocks[x].data.length);
+    for (var col = 0; col < longest; col++) {
+      for (var y = 0; y < blocks.length; y++) {
+        if (col < blocks[y].data.length) out.push(blocks[y].data[col]);
+      }
+    }
+    for (var e = 0; e < ecLen; e++) {
+      for (var z = 0; z < blocks.length; z++) out.push(blocks[z].ec[e]);
+    }
+    return { codewords: out, ecLength: ecLen, blockCount: blocks.length };
+  }
+
+  /* ------------------------------------------------------------- matrix */
+
+  function grid(size, fill) {
+    var rows = new Array(size);
+    for (var r = 0; r < size; r++) {
+      var row = new Array(size);
+      for (var c = 0; c < size; c++) row[c] = fill;
+      rows[r] = row;
+    }
+    return rows;
+  }
+
+  var MASKS = [
+    function (i, j) { return (i + j) % 2 === 0; },
+    function (i) { return i % 2 === 0; },
+    function (i, j) { return j % 3 === 0; },
+    function (i, j) { return (i + j) % 3 === 0; },
+    function (i, j) { return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0; },
+    function (i, j) { return ((i * j) % 2) + ((i * j) % 3) === 0; },
+    function (i, j) { return (((i * j) % 2) + ((i * j) % 3)) % 2 === 0; },
+    function (i, j) { return (((i + j) % 2) + ((i * j) % 3)) % 2 === 0; }
+  ];
+
+  function bchDigit(value) {
+    var d = 0;
+    while (value !== 0) { d += 1; value >>>= 1; }
+    return d;
+  }
+
+  function formatBits(level, mask) {
+    var data = (FORMAT_LEVEL[level] << 3) | mask;
+    var d = data << 10;
+    while (bchDigit(d) >= 11) d ^= (0x537 << (bchDigit(d) - 11));
+    return ((data << 10) | d) ^ 0x5412;
+  }
+
+  function versionBits(version) {
+    var d = version << 12;
+    while (bchDigit(d) >= 13) d ^= (0x1f25 << (bchDigit(d) - 13));
+    return (version << 12) | d;
+  }
+
+  function buildMatrix(version, level, codewords, mask) {
+    var size = version * 4 + 17;
+    var mod = grid(size, 0);
+    var fixed = grid(size, 0);
+
+    function set(r, c, dark) {
+      if (r < 0 || c < 0 || r >= size || c >= size) return;
+      mod[r][c] = dark ? 1 : 0;
+      fixed[r][c] = 1;
+    }
+
+    /* finder patterns with their separators */
+    function finder(top, left) {
+      for (var dr = -1; dr <= 7; dr++) {
+        for (var dc = -1; dc <= 7; dc++) {
+          var r = top + dr;
+          var c = left + dc;
+          if (r < 0 || c < 0 || r >= size || c >= size) continue;
+          var inCore = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          var dark = false;
+          if (inCore) {
+            dark = dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+              (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+          }
+          set(r, c, dark);
+        }
+      }
+    }
+    finder(0, 0);
+    finder(0, size - 7);
+    finder(size - 7, 0);
+
+    /* timing patterns */
+    for (var t = 8; t < size - 8; t++) {
+      set(6, t, t % 2 === 0);
+      set(t, 6, t % 2 === 0);
+    }
+
+    /* alignment patterns, skipping the three that would sit on a finder */
+    if (version >= 2) {
+      var pos = ALIGN[version - 2];
+      var last = pos.length - 1;
+      for (var a = 0; a < pos.length; a++) {
+        for (var b = 0; b < pos.length; b++) {
+          if ((a === 0 && b === 0) || (a === 0 && b === last) || (a === last && b === 0)) continue;
+          var cr = pos[a];
+          var cc = pos[b];
+          for (var ar = -2; ar <= 2; ar++) {
+            for (var ac = -2; ac <= 2; ac++) {
+              var d = Math.max(Math.abs(ar), Math.abs(ac));
+              set(cr + ar, cc + ac, d !== 1);
+            }
+          }
+        }
+      }
+    }
+
+    /* reserve the format and version areas before data placement */
+    for (var f = 0; f < 9; f++) {
+      if (f !== 6) {
+        fixed[8][f] = 1;
+        fixed[f][8] = 1;
+      }
+    }
+    fixed[8][8] = 1;
+    for (var g = 0; g < 8; g++) {
+      fixed[8][size - 1 - g] = 1;
+      fixed[size - 1 - g][8] = 1;
+    }
+    fixed[size - 8][8] = 1; /* the always-dark module */
+
+    if (version >= 7) {
+      for (var v1 = 0; v1 < 6; v1++) {
+        for (var v2 = 0; v2 < 3; v2++) {
+          fixed[v1][size - 11 + v2] = 1;
+          fixed[size - 11 + v2][v1] = 1;
+        }
+      }
+    }
+
+    /* data modules in the two-column zigzag, skipping the vertical timing
+       column and every function module */
+    var bits = [];
+    for (var w = 0; w < codewords.length; w++) {
+      for (var bit = 7; bit >= 0; bit--) bits.push((codewords[w] >>> bit) & 1);
+    }
+    for (var pad = 0; pad < remainderBits(version); pad++) bits.push(0);
+
+    var maskFn = MASKS[mask];
+    var index = 0;
+    var upward = true;
+    for (var col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col -= 1;
+      for (var step = 0; step < size; step++) {
+        var row = upward ? size - 1 - step : step;
+        for (var side = 0; side < 2; side++) {
+          var c2 = col - side;
+          if (fixed[row][c2]) continue;
+          var value = index < bits.length ? bits[index] : 0;
+          index += 1;
+          mod[row][c2] = value ^ (maskFn(row, c2) ? 1 : 0);
+        }
+      }
+      upward = !upward;
+    }
+
+    /* format information, both copies */
+    var fmt = formatBits(level, mask);
+    for (var i = 0; i < 15; i++) {
+      var bitValue = (fmt >> i) & 1;
+      if (i < 6) mod[i][8] = bitValue;
+      else if (i < 8) mod[i + 1][8] = bitValue;
+      else mod[size - 15 + i][8] = bitValue;
+
+      if (i < 8) mod[8][size - 1 - i] = bitValue;
+      else if (i < 9) mod[8][15 - i - 1 + 1] = bitValue;
+      else mod[8][15 - i - 1] = bitValue;
+    }
+    mod[size - 8][8] = 1;
+
+    /* version information for versions 7 and up, both copies */
+    if (version >= 7) {
+      var ver = versionBits(version);
+      for (var k = 0; k < 18; k++) {
+        var vbit = (ver >> k) & 1;
+        mod[Math.floor(k / 3)][k % 3 + size - 11] = vbit;
+        mod[k % 3 + size - 11][Math.floor(k / 3)] = vbit;
+      }
+    }
+
+    return mod;
+  }
+
+  /* ------------------------------------------------------------ penalty */
+
+  function penalty(mod, size) {
+    var score = 0;
+    var r, c, run, dark;
+
+    /* rule 1 — five or more equal modules in a row or a column */
+    for (r = 0; r < size; r++) {
+      run = 1;
+      for (c = 1; c < size; c++) {
+        if (mod[r][c] === mod[r][c - 1]) {
+          run += 1;
+        } else {
+          if (run >= 5) score += 3 + (run - 5);
+          run = 1;
+        }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+    }
+    for (c = 0; c < size; c++) {
+      run = 1;
+      for (r = 1; r < size; r++) {
+        if (mod[r][c] === mod[r - 1][c]) {
+          run += 1;
+        } else {
+          if (run >= 5) score += 3 + (run - 5);
+          run = 1;
+        }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+    }
+
+    /* rule 2 — 2x2 blocks of one colour */
+    for (r = 0; r < size - 1; r++) {
+      for (c = 0; c < size - 1; c++) {
+        var v = mod[r][c];
+        if (v === mod[r][c + 1] && v === mod[r + 1][c] && v === mod[r + 1][c + 1]) score += 3;
+      }
+    }
+
+    /* rule 3 — the finder-like 1:1:3:1:1 sequence with four light modules */
+    var P1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+    var P2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    for (r = 0; r < size; r++) {
+      for (c = 0; c <= size - 11; c++) {
+        var m1 = true;
+        var m2 = true;
+        for (var k = 0; k < 11; k++) {
+          if (mod[r][c + k] !== P1[k]) m1 = false;
+          if (mod[r][c + k] !== P2[k]) m2 = false;
+        }
+        if (m1) score += 40;
+        if (m2) score += 40;
+      }
+    }
+    for (c = 0; c < size; c++) {
+      for (r = 0; r <= size - 11; r++) {
+        var n1 = true;
+        var n2 = true;
+        for (var j = 0; j < 11; j++) {
+          if (mod[r + j][c] !== P1[j]) n1 = false;
+          if (mod[r + j][c] !== P2[j]) n2 = false;
+        }
+        if (n1) score += 40;
+        if (n2) score += 40;
+      }
+    }
+
+    /* rule 4 — deviation from an even split of dark and light */
+    dark = 0;
+    for (r = 0; r < size; r++) {
+      for (c = 0; c < size; c++) dark += mod[r][c];
+    }
+    var total = size * size;
+    var percent = (dark * 100) / total;
+    var k4 = Math.floor(Math.abs(percent - 50) / 5);
+    score += k4 * 10;
+
+    return score;
+  }
+
+  /* --------------------------------------------------------------- api */
+
+  /**
+   * encode(text, options) -> {ok, matrix, size, version, level, mask, bytes,
+   *                           capacity, penalty, error}
+   * `options.level`  L | M | Q | H (default M)
+   * `options.minVersion` / `maxVersion`  1..40
+   * `options.mask`  0..7 forces a mask (tests and comparison)
+   */
+  function encode(text, options) {
+    var opts = options || {};
+    var level = LEVELS.indexOf(String(opts.level || 'M').toUpperCase()) === -1
+      ? 'M' : String(opts.level || 'M').toUpperCase();
+    var bytes = utf8Bytes(text);
+    var minVersion = Math.max(1, Math.min(40, opts.minVersion || 1));
+    var maxVersion = Math.max(minVersion, Math.min(40, opts.maxVersion || 40));
+
+    if (bytes.length > MAX_BYTES) {
+      return {
+        ok: false,
+        error: {
+          message: 'That text is ' + bytes.length + ' bytes. A QR code holds at most ' + MAX_BYTES + ' bytes in byte mode.',
+          hint: 'Shorten the text, or split it across two codes. A Wi-Fi payload or a URL is usually under 100 bytes.'
+        }
+      };
+    }
+
+    var version = 0;
+    for (var v = minVersion; v <= maxVersion; v++) {
+      if (capacityBytes(v, level) >= bytes.length) { version = v; break; }
+    }
+    if (!version) {
+      return {
+        ok: false,
+        error: {
+          message: 'This text does not fit in version ' + maxVersion + ' at level ' + level + '.',
+          hint: 'Allow a higher version, shorten the text, or drop to a lower error-correction level.'
+        }
+      };
+    }
+
+    var built = buildCodewords(bytes, version, level);
+    if (!built) {
+      return { ok: false, error: { message: 'Internal error: codeword layout failed.', hint: '' } };
+    }
+
+    var forcedMask = typeof opts.mask === 'number' ? Math.max(0, Math.min(7, opts.mask)) : null;
+    var best = null;
+    var candidates = forcedMask === null ? [0, 1, 2, 3, 4, 5, 6, 7] : [forcedMask];
+    for (var m = 0; m < candidates.length; m++) {
+      var matrix = buildMatrix(version, level, built.codewords, candidates[m]);
+      var score = penalty(matrix, version * 4 + 17);
+      if (best === null || score < best.penalty) {
+        best = { matrix: matrix, mask: candidates[m], penalty: score };
+      }
+    }
+
+    return {
+      ok: true,
+      matrix: best.matrix,
+      size: version * 4 + 17,
+      version: version,
+      level: level,
+      mask: best.mask,
+      penalty: best.penalty,
+      bytes: bytes.length,
+      capacity: capacityBytes(version, level),
+      blockCount: built.blockCount,
+      ecLength: built.ecLength,
+      error: null
+    };
+  }
+
+  /* ------------------------------------------------------------ renderers */
+
+  function escapeAttr(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  /**
+   * toSVG(result, opts) -> SVG markup string.
+   * opts.size (px, default 320), opts.quiet (modules, default 4),
+   * opts.dark, opts.light (CSS colours), opts.title
+   */
+  function toSVG(result, opts) {
+    var o = opts || {};
+    var matrix = result.matrix || result;
+    var size = matrix.length;
+    var quiet = o.quiet == null ? 4 : Math.max(0, o.quiet | 0);
+    var px = o.size || 320;
+    var dark = o.dark || '#000000';
+    var light = o.light || '#ffffff';
+    var total = size + quiet * 2;
+    var parts = [];
+    parts.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px +
+      '" viewBox="0 0 ' + total + ' ' + total + '" role="img" aria-label="' +
+      escapeAttr(o.title || 'QR code') + '" shape-rendering="crispEdges">');
+    parts.push('<rect width="' + total + '" height="' + total + '" fill="' +
+      escapeAttr(light) + '"/>');
+    var path = [];
+    for (var r = 0; r < size; r++) {
+      for (var c = 0; c < size; c++) {
+        if (!matrix[r][c]) continue;
+        path.push('M' + (c + quiet) + ' ' + (r + quiet) + 'h1v1h-1z');
+      }
+    }
+    parts.push('<path d="' + path.join('') + '" fill="' + escapeAttr(dark) + '"/>');
+    parts.push('</svg>');
+    return parts.join('');
+  }
+
+  /* ------------------------------------------------------------- payloads */
+
+  function wifiEscape(value) {
+    return String(value == null ? '' : value).replace(/([\\;,:"])/g, '\\$1');
+  }
+
+  function payloadText(value) {
+    return String(value == null ? '' : value);
+  }
+
+  function payloadWifi(opts) {
+    var o = opts || {};
+    var security = String(o.security || 'WPA').toUpperCase();
+    if (['WPA', 'WEP', 'NOPASS', 'SAE'].indexOf(security) === -1) security = 'WPA';
+    var parts = ['WIFI:'];
+    if (security === 'NOPASS') {
+      parts.push('T:nopass;');
+      parts.push('S:' + wifiEscape(o.ssid) + ';');
+    } else {
+      parts.push('T:' + (security === 'SAE' ? 'SAE' : security) + ';');
+      parts.push('S:' + wifiEscape(o.ssid) + ';');
+      parts.push('P:' + wifiEscape(o.password) + ';');
+    }
+    if (o.hidden) parts.push('H:true;');
+    parts.push(';');
+    return parts.join('');
+  }
+
+  function encQuery(value) {
+    return encodeURIComponent(String(value == null ? '' : value)).replace(/%20/g, '%20');
+  }
+
+  function payloadEmail(opts) {
+    var o = opts || {};
+    var query = [];
+    if (o.subject) query.push('subject=' + encQuery(o.subject));
+    if (o.body) query.push('body=' + encQuery(o.body));
+    var base = 'mailto:' + String(o.to == null ? '' : o.to).trim();
+    return query.length ? base + '?' + query.join('&') : base;
+  }
+
+  function payloadSms(opts) {
+    var o = opts || {};
+    var number = String(o.number == null ? '' : o.number).replace(/[^\d+]/g, '');
+    if (!o.message) return 'sms:' + number;
+    return 'sms:' + number + '?body=' + encQuery(o.message);
+  }
+
+  function payloadPhone(number) {
+    return 'tel:' + String(number == null ? '' : number).replace(/[^\d+]/g, '');
+  }
+
+  function vcardEscape(value) {
+    return String(value == null ? '' : value)
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+
+  function payloadVcard(opts) {
+    var o = opts || {};
+    var lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+    var family = vcardEscape(o.lastName || '');
+    var given = vcardEscape(o.firstName || '');
+    var full = [o.firstName, o.lastName].filter(function (x) { return x; }).join(' ');
+    lines.push('N:' + family + ';' + given + ';;;');
+    lines.push('FN:' + (full ? vcardEscape(full) : given));
+    if (o.org) lines.push('ORG:' + vcardEscape(o.org));
+    if (o.title) lines.push('TITLE:' + vcardEscape(o.title));
+    if (o.phone) lines.push('TEL;TYPE=CELL:' + String(o.phone).trim());
+    if (o.email) lines.push('EMAIL;TYPE=INTERNET:' + String(o.email).trim());
+    if (o.url) lines.push('URL:' + String(o.url).trim());
+    if (o.note) lines.push('NOTE:' + vcardEscape(o.note));
+    lines.push('END:VCARD');
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function payloadGeo(opts) {
+    var o = opts || {};
+    var lat = Number(o.lat);
+    var lng = Number(o.lng);
+    if (!isFinite(lat) || !isFinite(lng)) return '';
+    return 'geo:' + lat + ',' + lng;
+  }
+
+  var api = {
+    LEVELS: LEVELS,
+    MAX_BYTES: MAX_BYTES,
+    utf8Bytes: utf8Bytes,
+    capacityBytes: capacityBytes,
+    dataCodewords: dataCodewords,
+    totalCodewords: totalCodewords,
+    remainderBits: remainderBits,
+    rsGenerator: rsGenerator,
+    rsRemainder: rsRemainder,
+    formatBits: formatBits,
+    versionBits: versionBits,
+    buildMatrix: buildMatrix,
+    penalty: penalty,
+    encode: encode,
+    toSVG: toSVG,
+    payload: {
+      text: payloadText,
+      wifi: payloadWifi,
+      email: payloadEmail,
+      sms: payloadSms,
+      phone: payloadPhone,
+      vcard: payloadVcard,
+      geo: payloadGeo
+    }
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.QRCodeEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+/*!
+ * AutoCat Free Tools — QR code generator UI.
+ * Builds the payload for the selected type, encodes it in the tab with the
+ * inlined encoder, and paints the result on a canvas that can be saved as PNG
+ * or SVG. Nothing is uploaded and no image API is involved.
+ */
+(function (root) {
+  'use strict';
+
+  function initQrTool(doc, win) {
+    var Q = root.QRCodeEngine;
+    if (!Q) throw new Error('QRCodeEngine is missing');
+
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      canvas: $('qrCanvas'),
+      level: $('level'),
+      size: $('qrSize'),
+      sizeNum: $('qrSizeNum'),
+      quiet: $('quiet'),
+      dark: $('darkColor'),
+      light: $('lightColor'),
+      payload: $('payloadOut'),
+      btnCopyPayload: $('btnCopyPayload'),
+      btnPng: $('btnPng'),
+      btnSvg: $('btnSvg'),
+      status: $('status'),
+      statusText: $('statusText'),
+      version: $('qrVersion'),
+      modules: $('qrModules'),
+      bytes: $('qrBytes'),
+      capacity: $('qrCapacity'),
+      ecc: $('qrEcc'),
+      err: $('err'),
+      errMsg: $('errMsg'),
+      errHint: $('errHint'),
+      live: $('live'),
+      wifiNote: $('wifiNote'),
+      textCount: $('textCount')
+    };
+
+    var FIELDS = {
+      text: ['qrText'],
+      wifi: ['wifiSsid', 'wifiPass', 'wifiSec', 'wifiHidden'],
+      email: ['mailTo', 'mailSubject', 'mailBody'],
+      sms: ['smsNumber', 'smsMessage'],
+      vcard: ['vcFirst', 'vcLast', 'vcOrg', 'vcTitle', 'vcPhone', 'vcEmail', 'vcUrl']
+    };
+
+    var state = {
+      type: 'text',
+      result: null,
+      payload: '',
+      timer: 0
+    };
+
+    function node(id) { return doc.getElementById(id); }
+
+    /* ------------------------------------------------------------- payload */
+
+    function value(id) {
+      var n = node(id);
+      return n ? n.value : '';
+    }
+
+    function buildPayload() {
+      switch (state.type) {
+        case 'wifi':
+          return Q.payload.wifi({
+            ssid: value('wifiSsid'),
+            password: value('wifiPass'),
+            security: value('wifiSec'),
+            hidden: node('wifiHidden') && node('wifiHidden').checked
+          });
+        case 'email':
+          return Q.payload.email({
+            to: value('mailTo'),
+            subject: value('mailSubject'),
+            body: value('mailBody')
+          });
+        case 'sms':
+          return Q.payload.sms({
+            number: value('smsNumber'),
+            message: value('smsMessage')
+          });
+        case 'vcard':
+          return Q.payload.vcard({
+            firstName: value('vcFirst'),
+            lastName: value('vcLast'),
+            org: value('vcOrg'),
+            title: value('vcTitle'),
+            phone: value('vcPhone'),
+            email: value('vcEmail'),
+            url: value('vcUrl')
+          });
+        default:
+          return value('qrText');
+      }
+    }
+
+    function isEmptyPayload(text) {
+      if (!text) return true;
+      if (state.type === 'text') return text.trim() === '';
+      if (state.type === 'wifi') return value('wifiSsid').trim() === '';
+      if (state.type === 'email') return value('mailTo').trim() === '';
+      if (state.type === 'sms') return value('smsNumber').trim() === '';
+      if (state.type === 'vcard') {
+        return !(value('vcFirst') || value('vcLast') || value('vcOrg') || value('vcPhone') || value('vcEmail'));
+      }
+      return false;
+    }
+
+    /* -------------------------------------------------------------- render */
+
+    function setStatus(kind, text) {
+      el.status.className = 'pill ' + kind;
+      el.statusText.textContent = text;
+    }
+
+    function showError(message, hint) {
+      el.err.hidden = false;
+      el.errMsg.textContent = message || '';
+      el.errHint.textContent = hint || '';
+      el.errHint.style.display = hint ? '' : 'none';
+    }
+
+    function hideError() { el.err.hidden = true; }
+
+    function paintType() {
+      var tabs = doc.querySelectorAll('[data-type]');
+      for (var i = 0; i < tabs.length; i++) {
+        var on = tabs[i].getAttribute('data-type') === state.type;
+        tabs[i].className = 'mode' + (on ? ' on' : '');
+        tabs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      var keys = Object.keys(FIELDS);
+      for (var k = 0; k < keys.length; k++) {
+        var panel = node('panel-' + keys[k]);
+        if (panel) panel.hidden = keys[k] !== state.type;
+      }
+    }
+
+    function moduleSize() {
+      var px = Math.max(96, Math.min(1024, parseInt(el.sizeNum.value, 10) || 320));
+      return px;
+    }
+
+    function draw(result) {
+      var canvas = el.canvas;
+      var px = moduleSize();
+      var dpr = win.devicePixelRatio || 1;
+      var quiet = parseInt(el.quiet.value, 10) || 0;
+      var total = result.size + quiet * 2;
+      var scale = Math.max(1, Math.floor((px * dpr) / total));
+      var pixels = total * scale;
+
+      canvas.width = pixels;
+      canvas.height = pixels;
+      /* modules are drawn on whole pixels, so the element shows the largest
+         whole-module size that fits the requested width */
+      var cssSize = Math.round(pixels / dpr);
+      canvas.style.width = cssSize + 'px';
+      canvas.style.height = cssSize + 'px';
+
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = el.light.value;
+      ctx.fillRect(0, 0, pixels, pixels);
+      ctx.fillStyle = el.dark.value;
+      for (var r = 0; r < result.size; r++) {
+        for (var c = 0; c < result.size; c++) {
+          if (result.matrix[r][c]) {
+            ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+          }
+        }
+      }
+      canvas.setAttribute('aria-label',
+        'QR code version ' + result.version + ', ' + result.size + ' by ' + result.size +
+        ' modules, error correction level ' + result.level);
+    }
+
+    function render() {
+      state.payload = buildPayload();
+      el.payload.value = state.payload;
+      el.btnCopyPayload.disabled = state.payload === '';
+      if (node('textCount')) node('textCount').textContent = state.payload.length + ' characters';
+
+      var empty = isEmptyPayload(state.payload);
+      if (empty) {
+        state.result = null;
+        clearCanvas();
+        setStatus('idle', 'Waiting for content');
+        el.version.textContent = '—';
+        el.modules.textContent = '—';
+        el.bytes.textContent = '0 B';
+        el.capacity.textContent = '—';
+        el.ecc.textContent = el.level.value;
+        el.btnPng.disabled = true;
+        el.btnSvg.disabled = true;
+        hideError();
+        el.live.textContent = '';
+        return;
+      }
+
+      var result = Q.encode(state.payload, { level: el.level.value });
+      if (!result.ok) {
+        state.result = null;
+        clearCanvas();
+        setStatus('bad', 'Too long to encode');
+        showError(result.error.message, result.error.hint);
+        el.bytes.textContent = Q.utf8Bytes(state.payload).length + ' B';
+        el.capacity.textContent = '—';
+        el.btnPng.disabled = true;
+        el.btnSvg.disabled = true;
+        el.live.textContent = 'Error: ' + result.error.message;
+        return;
+      }
+
+      state.result = result;
+      hideError();
+      draw(result);
+      el.version.textContent = result.version;
+      el.modules.textContent = result.size + ' × ' + result.size;
+      el.bytes.textContent = result.bytes + ' B';
+      el.capacity.textContent = result.capacity + ' B';
+      el.ecc.textContent = result.level;
+      el.btnPng.disabled = false;
+      el.btnSvg.disabled = false;
+      setStatus('ok', 'Version ' + result.version + ' · level ' + result.level + ' · mask ' + result.mask);
+      el.live.textContent = 'QR code updated: version ' + result.version + ', ' + result.size +
+        ' modules, ' + result.bytes + ' bytes of ' + result.capacity;
+
+      if (state.type === 'wifi') {
+        var needsEscape = /[\\;,:"']/.test(value('wifiSsid') + value('wifiPass'));
+        el.wifiNote.textContent = needsEscape
+          ? 'Backslashes were added before ; , : " and \\ so the scanner reads the name and password correctly.'
+          : 'Empty networks use security "nopass"; leave the password blank for those.';
+      }
+    }
+
+    function clearCanvas() {
+      var canvas = el.canvas;
+      var ctx = canvas.getContext('2d');
+      var px = moduleSize();
+      var dpr = win.devicePixelRatio || 1;
+      canvas.width = px * dpr;
+      canvas.height = px * dpr;
+      canvas.style.width = px + 'px';
+      canvas.style.height = px + 'px';
+      ctx.fillStyle = '#07040f';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255,255,255,.28)';
+      ctx.font = (12 * dpr) + 'px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('your QR code appears here', canvas.width / 2, canvas.height / 2);
+      canvas.setAttribute('aria-label', 'QR code placeholder');
+    }
+
+    function schedule() {
+      win.clearTimeout(state.timer);
+      state.timer = win.setTimeout(render, 90);
+    }
+
+    /* ------------------------------------------------------------ download */
+
+    function copy(text, button) {
+      if (!text) return;
+      var label = button ? button.textContent : '';
+      var done = function (ok) {
+        if (!button) return;
+        button.textContent = ok ? 'Copied' : 'Copy failed';
+        win.setTimeout(function () { button.textContent = label; }, 1200);
+      };
+      if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+        win.navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        return;
+      }
+      try {
+        el.payload.select();
+        done(doc.execCommand('copy'));
+      } catch (e) {
+        done(false);
+      }
+    }
+
+    function fileName(ext) {
+      return 'autocat-qr-' + state.type + '-' + Date.now() + '.' + ext;
+    }
+
+    function downloadBlob(blob, name) {
+      var url = win.URL.createObjectURL(blob);
+      var a = doc.createElement('a');
+      a.href = url;
+      a.download = name;
+      doc.body.appendChild(a);
+      a.click();
+      doc.body.removeChild(a);
+      win.setTimeout(function () { win.URL.revokeObjectURL(url); }, 3000);
+    }
+
+    function downloadPng() {
+      if (!state.result) return;
+      var canvas = el.canvas;
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (blob) downloadBlob(blob, fileName('png'));
+        }, 'image/png');
+      } else {
+        var data = canvas.toDataURL('image/png');
+        var a = doc.createElement('a');
+        a.href = data;
+        a.download = fileName('png');
+        a.click();
+      }
+    }
+
+    function downloadSvg() {
+      if (!state.result) return;
+      var quiet = parseInt(el.quiet.value, 10) || 0;
+      var svg = Q.toSVG(state.result, {
+        size: moduleSize(),
+        quiet: quiet,
+        dark: el.dark.value,
+        light: el.light.value,
+        title: 'QR code: ' + state.type
+      });
+      downloadBlob(new win.Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), fileName('svg'));
+    }
+
+    /* ---------------------------------------------------------------- init */
+
+    var tabs = doc.querySelectorAll('[data-type]');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () {
+        state.type = this.getAttribute('data-type');
+        paintType();
+        render();
+      });
+    }
+
+    var inputs = doc.querySelectorAll('#panel-text input, #panel-text textarea, #panel-wifi input, #panel-wifi select, #panel-email input, #panel-email textarea, #panel-sms input, #panel-sms textarea, #panel-vcard input');
+    for (var j = 0; j < inputs.length; j++) {
+      inputs[j].addEventListener('input', schedule);
+      inputs[j].addEventListener('change', schedule);
+    }
+
+    el.level.addEventListener('change', render);
+    el.quiet.addEventListener('change', render);
+    el.dark.addEventListener('input', render);
+    el.light.addEventListener('input', render);
+    el.size.addEventListener('input', function () {
+      el.sizeNum.value = el.size.value;
+      render();
+    });
+    el.sizeNum.addEventListener('input', function () {
+      var value = Math.max(96, Math.min(1024, parseInt(el.sizeNum.value, 10) || 320));
+      el.size.value = value;
+      render();
+    });
+
+    el.btnCopyPayload.addEventListener('click', function () { copy(state.payload, el.btnCopyPayload); });
+    el.btnPng.addEventListener('click', downloadPng);
+    el.btnSvg.addEventListener('click', downloadSvg);
+
+    var samples = doc.querySelectorAll('[data-sample-qr]');
+    for (var s = 0; s < samples.length; s++) {
+      samples[s].addEventListener('click', function () {
+        var kind = this.getAttribute('data-sample-qr');
+        if (kind === 'url') {
+          state.type = 'text';
+          node('qrText').value = 'https://autocatsol.com/ai.html';
+        } else if (kind === 'wifi') {
+          state.type = 'wifi';
+          node('wifiSsid').value = 'AutoCat Guest';
+          node('wifiPass').value = 'open-sesame-2026';
+          node('wifiSec').value = 'WPA';
+        } else if (kind === 'vcard') {
+          state.type = 'vcard';
+          node('vcFirst').value = 'Junyeol';
+          node('vcLast').value = 'Lee';
+          node('vcOrg').value = 'AutoCat';
+          node('vcEmail').value = 'hello@autocatsol.com';
+        } else if (kind === 'korean') {
+          state.type = 'text';
+          node('qrText').value = '안녕하세요 — AutoCat free tools';
+        }
+        paintType();
+        render();
+      });
+    }
+
+    doc.addEventListener('keydown', function (e) {
+      var meta = e.metaKey || e.ctrlKey;
+      if (!meta) return;
+      if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        downloadPng();
+      }
+      if (e.shiftKey && (e.key === 'c' || e.key === 'C')) {
+        e.preventDefault();
+        copy(state.payload, el.btnCopyPayload);
+      }
+    });
+
+    paintType();
+    clearCanvas();
+    render();
+
+    return { render: render, state: state, buildPayload: buildPayload };
+  }
+
+  root.initQrTool = initQrTool;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { initQrTool: initQrTool };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initQrTool !== 'function') return;
+    window.qrTool = window.initQrTool(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

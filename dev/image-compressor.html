@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Compressor — Shrink JPG, PNG and WebP Free, No Upload | AutoCat</title>
+<meta name="description" content="Compress and resize JPG, PNG and WebP photos in your browser. Pick a size and quality, see the exact before and after weight, then download — nothing is uploaded.">
+<!-- /dev/ pages stay out of the index until the hub ships: flip this to
+     content="index,follow" on the day the page is published. -->
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/image-compressor.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Image Compressor — Shrink JPG, PNG and WebP Free, No Upload">
+<meta property="og:description" content="Resize and compress photos in the browser. See the exact before and after size, then download. No upload, no account.">
+<meta property="og:url" content="https://autocatsol.com/dev/image-compressor.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — Image Compressor">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Image Compressor — Shrink JPG, PNG and WebP Free, No Upload">
+<meta name="twitter:description" content="Resize and compress photos in the browser, with the exact before and after size. Nothing is uploaded.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Image Compressor","url":"https://autocatsol.com/dev/image-compressor.html","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Compress and resize JPG, PNG and WebP images in the browser with a canvas re-encode. Shows the original and new file size and dimensions, and downloads the result. The file never leaves the device.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Local canvas compression, no upload","Resize by longest edge and keep the aspect ratio","Quality slider from 10 to 100","JPG, PNG and WebP output","Before and after size for every file","Batch of up to 20 images with one ZIP download","EXIF location data removed by the re-encode"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my photo uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The page opens the file with the browser's own file reader, draws it on a canvas inside the tab and exports the result locally. There is no upload call, no analytics and no account. You can open the page, switch off Wi-Fi and it still works."}},
+{"@type":"Question","name":"Why is my compressed photo bigger than the original?","acceptedAnswer":{"@type":"Answer","text":"Re-encoding an already optimised file at a high quality setting can add bytes. With Keep the original switched on, the page compares the result with the source and gives you the smaller of the two, so a file never grows. At the same time a JPEG has already lost detail that cannot be restored, so quality 90 on an old thumbnail mostly adds weight."}},
+{"@type":"Question","name":"Does compressing remove the location and camera information?","acceptedAnswer":{"@type":"Answer","text":"Yes. The re-encode keeps pixels only. EXIF data such as GPS coordinates, the camera model and the capture time is not copied to the new file, which is one reason to run a photo through this page before posting it publicly."}},
+{"@type":"Question","name":"Which format should I choose?","acceptedAnswer":{"@type":"Answer","text":"Keep Auto for everyday photos: JPEG stays JPEG and PNG stays PNG. Choose WebP when you publish on the web and want the smallest photo with good quality. Choose PNG for screenshots, logos, charts and anything with text, because JPEG blurs sharp edges around letters. JPEG turns transparent areas white."}},
+{"@type":"Question","name":"Why does a transparent PNG lose its transparency?","acceptedAnswer":{"@type":"Answer","text":"JPEG has no alpha channel. When the output format is JPEG the page fills the canvas with white before drawing the image, so the result is honest about what happened instead of showing black edges. Keep PNG or WebP if you need transparency."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Image Compressor","item":"https://autocatsol.com/dev/image-compressor.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:3px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+</style>
+<style>
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qhead b{font-family:var(--mono);font-size:13px;color:#9dfbd0}
+.tool .dropzone{margin-top:2px}
+.row-item .sub{display:block;font-size:11.5px;color:var(--muted-2);margin-top:3px}
+.row-item .sub.err{color:#ff9e9e}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tagrow .tag{font-size:9.5px;padding:1px 6px}
+.busy{opacity:.75}
+.busy .save{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+@media (max-width:560px){.row-meta{font-size:11px}}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/image-compressor.html" aria-current="page">Compress</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Image Compressor</p>
+  <p class="lg-eyebrow">Free image tool · no signup</p>
+  <h1>Image Compressor</h1>
+  <p class="lg-lede">Make a photo smaller without a designer, an app or an account. Pick a maximum size and a quality, watch the exact before and after weight, then download the file. The photo is decoded and re-encoded inside this tab.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Never uploaded</b>Read and written on your device</div>
+    <div class="chip"><b>Exact sizes</b>Bytes before and after, per file</div>
+    <div class="chip"><b>Resize</b>Longest edge, aspect ratio kept</div>
+    <div class="chip"><b>Batch</b>Up to 20 files, one ZIP</div>
+  </div>
+
+  <section class="tool" aria-label="Image compressor">
+    <div class="dropzone" id="drop" role="button" tabindex="0" aria-label="Choose images to compress, or drop them here">
+      <span class="dz-icon" aria-hidden="true">🖼️</span>
+      <span class="dz-title">Drop images here, or click to choose</span>
+      <span class="dz-sub">JPG · PNG · WebP · GIF · up to 25 MB each · stays on your device</span>
+    </div>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp" multiple hidden>
+
+    <div class="ctl">
+      <label class="field">
+        <span>Resize — longest edge</span>
+        <select id="maxEdge">
+          <option value="0">Keep original size</option>
+          <option value="2560">2560 px — big screen</option>
+          <option value="1920" selected>1920 px — full HD</option>
+          <option value="1280">1280 px — web page</option>
+          <option value="800">800 px — email, blog</option>
+          <option value="640">640 px — thumbnail</option>
+          <option value="320">320 px — avatar</option>
+        </select>
+        <span class="sub">Smaller images are never enlarged.</span>
+      </label>
+      <label class="field">
+        <span>Output format</span>
+        <select id="format">
+          <option value="auto" selected>Auto — keep the format</option>
+          <option value="jpeg">JPEG — smallest photos</option>
+          <option value="webp">WebP — smallest on the web</option>
+          <option value="png">PNG — sharp text, transparency</option>
+        </select>
+        <span class="sub">Auto sends GIF to PNG, other formats to JPEG.</span>
+      </label>
+      <div class="field">
+        <span>Quality <b id="qualityOut">80</b></span>
+        <input type="range" id="quality" min="10" max="100" step="1" value="80" aria-label="Quality from 10 to 100">
+        <span class="sub" id="qualityHint">80 is the usual web setting.</span>
+      </div>
+    </div>
+
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="keepSmaller" checked>
+        <span><b>Keep the original</b> when the re-encode is bigger</span></label>
+      <span class="mini" aria-hidden="true">·</span>
+      <span class="mini">Location and camera data (EXIF) are dropped by the re-encode.</span>
+    </div>
+
+    <div class="toolbar">
+      <span class="pill idle" id="status"><span id="statusText">Waiting for an image</span></span>
+      <div class="btns">
+        <button type="button" id="btnZip" class="btn primary" disabled>Download all (.zip)</button>
+        <button type="button" id="btnClear" class="linkish" disabled>Clear all</button>
+      </div>
+    </div>
+
+    <div class="rows" id="rows"></div>
+    <p class="hintline" id="summary"></p>
+    <p class="hintline" id="note" role="status"></p>
+  </section>
+
+  <h2 id="how">How to compress an image</h2>
+  <ol>
+    <li><b>Add the photo</b> by dropping it on the box or clicking it. You can add several at once; each file is handled on its own.</li>
+    <li><b>Pick the longest edge.</b> A photo from a phone is around 4000 pixels wide, while a web page, an email or a chat app shows it at 800 to 1600 pixels. The aspect ratio is always kept, so a portrait photo stays portrait.</li>
+    <li><b>Choose the format.</b> Leave it on Auto unless you have a reason: JPEG for photographs, PNG for screenshots and logos, WebP when you control where the image will be shown.</li>
+    <li><b>Move the quality slider.</b> 80 is a good general setting. Below about 60 the blocking starts to show in gradients and skin; above 90 the file grows quickly for a difference few screens show.</li>
+    <li><b>Read the two numbers.</b> Every row shows the original size and dimensions on the left and the new ones on the right, plus the percentage saved. The status line adds up the whole batch.</li>
+    <li><b>Download</b> one file, or press <b>Download all</b> to get a ZIP with the finished images. The originals are untouched on your disk; the downloads arrive as <code>name-compressed.jpg</code> and so on.</li>
+  </ol>
+
+  <h2 id="controls">What each control actually changes</h2>
+  <table>
+    <thead><tr><th>Control</th><th>What it does</th><th>When to use it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Resize</b></td><td>Scales the image so its longest side is at most the chosen value. Pixels are dropped; the shape does not change.</td><td>Almost always. Resizing a 12-megapixel photo to 1920 pixels is usually the single largest saving.</td></tr>
+      <tr><td><b>Quality</b></td><td>How much detail the encoder may throw away. JPEG and WebP use it; PNG ignores it because PNG is lossless.</td><td>Use 80 for photos, 60–70 for thumbnails, 90+ only when the image will be printed or edited again.</td></tr>
+      <tr><td><b>Format</b></td><td>JPEG has no transparency and blurs text; PNG is lossless and larger; WebP is usually 25–35% smaller than JPEG at the same quality in current browsers.</td><td>Photos → JPEG or WebP. Screenshots, charts, logos → PNG. Transparency → PNG or WebP.</td></tr>
+      <tr><td><b>Keep the original</b></td><td>Compares the result with the source file and hands you whichever is smaller.</td><td>Leave it on. It is what stops the classic "compressed file is bigger" surprise.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="sizes">What kind of saving is realistic</h2>
+  <p>There is no single number, because a photo of a plain wall and a photo of a forest compress very differently. These ranges are what people usually see when a phone photo is resized to 1920 pixels and encoded at quality 80:</p>
+  <table>
+    <thead><tr><th>Original</th><th>Typical result</th><th>What caused the saving</th></tr></thead>
+    <tbody>
+      <tr><td>12 MP phone photo, 3–5 MB</td><td>250–700 KB</td><td>Mostly the resize, some quality</td></tr>
+      <tr><td>8 MP photo already at 1.5 MB</td><td>200–500 KB</td><td>Resize plus a second, careful encode</td></tr>
+      <tr><td>Screenshot, PNG, 1.2 MB</td><td>PNG 600 KB–1.1 MB, or JPEG 150–300 KB</td><td>PNG only trims if the pixels repeat; JPEG saves a lot but softens text</td></tr>
+      <tr><td>Small icon, 20 KB</td><td>Often unchanged</td><td>Keep the original catches it</td></tr>
+    </tbody>
+  </table>
+  <p>If a number looks impossible, check the dimensions: a file that shrank by 95% was probably resized, not just re-encoded.</p>
+
+  <h2 id="loss">What you give up</h2>
+  <p>JPEG and WebP are lossy. Each save removes detail permanently, so compressing the same photo twice loses twice. The page always works from the file you added, never from a previous result, so a batch cannot pile up damage. Keep an untouched copy of anything you may want to print or edit later.</p>
+  <p>Signs you went too far: coloured halos around dark edges, banding in a smooth sky, and mushy letters in a screenshot. If any of those appear, raise the quality or switch the output to PNG. For line art, charts and text, PNG at a sensible size is usually smaller <em>and</em> sharper than a heavily compressed JPEG.</p>
+
+  <h2 id="privacy">Why nothing is uploaded</h2>
+  <p>The page is a single static HTML file with no upload endpoint, no analytics and no cookie. Your browser reads the file, draws it on a canvas, asks its own encoder for a new image and hands you the bytes back. That matters for photos of documents, ID cards and children: there is no server that could keep a copy, and no account that ties the file to you. Close the tab and the images are gone from memory.</p>
+  <p>The re-encode also drops metadata. Phone photos carry the capture time, the device model and often the GPS coordinates of where the picture was taken; a canvas export keeps the pixels and none of that. If you want the location to survive, keep the original file.</p>
+
+  <h2 id="formatnotes">Formats and limits, stated plainly</h2>
+  <ul>
+    <li><b>What opens:</b> JPEG, PNG, WebP, GIF, AVIF, BMP and ICO, as long as your browser can decode them. HEIC from an iPhone usually needs Safari or a conversion first.</li>
+    <li><b>GIF</b> is a sequence of frames; a canvas holds one, so the result is a still image. For an animated GIF, use a dedicated tool.</li>
+    <li><b>25 MB per file and 20 files per batch</b> — the work happens in the tab's memory, and this is the range where a phone browser stays responsive.</li>
+    <li><b>Transparency</b> survives PNG and WebP. Choosing JPEG fills the empty area with white.</li>
+    <li><b>Colour profiles</b> are not carried over: the result is sRGB, which is what web pages, chat apps and phone galleries expect.</li>
+  </ul>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Is my photo uploaded to a server?</summary>
+    <p>No. The page opens the file with the browser's own file reader, draws it on a canvas inside the tab and exports the result locally. There is no upload call, no analytics and no account. You can open the page, switch off Wi-Fi and it still works.</p>
+  </details>
+  <details>
+    <summary>Why is my compressed photo bigger than the original?</summary>
+    <p>Re-encoding an already optimised file at a high quality setting can add bytes. With <b>Keep the original</b> switched on, the page compares the result with the source and gives you the smaller of the two, so a file never grows. A JPEG has already lost detail that cannot be restored, so quality 90 on an old thumbnail mostly adds weight.</p>
+  </details>
+  <details>
+    <summary>Does compressing remove the location and camera information?</summary>
+    <p>Yes. The re-encode keeps pixels only. EXIF data such as GPS coordinates, the camera model and the capture time is not copied to the new file, which is one reason to run a photo through this page before posting it publicly.</p>
+  </details>
+  <details>
+    <summary>Which format should I choose?</summary>
+    <p>Keep <b>Auto</b> for everyday photos: JPEG stays JPEG and PNG stays PNG. Choose <b>WebP</b> when you publish on the web and want the smallest photo with good quality. Choose <b>PNG</b> for screenshots, logos, charts and anything with text, because JPEG blurs sharp edges around letters. JPEG turns transparent areas white.</p>
+  </details>
+  <details>
+    <summary>Why does a transparent PNG lose its transparency?</summary>
+    <p>JPEG has no alpha channel. When the output format is JPEG the page fills the canvas with white before drawing the image, so the result is honest about what happened instead of showing black edges. Keep PNG or WebP if you need transparency.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/word-counter.html"><b>Word Counter</b><span>Characters, words, sentences, reading time and keyword density as you type.</span></a>
+    <a class="tool-link" href="/dev/diff-checker.html"><b>Text Diff Checker</b><span>Compare two versions line by line with added and removed lines highlighted.</span></a>
+    <a class="tool-link" href="/dev/json-formatter.html"><b>JSON Formatter</b><span>Format, minify and validate JSON with exact error positions.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Also in this pack: word counter · text diff · password generator · QR generator.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Free Tools — Image compressor engine (pure logic).
+ * ---------------------------------------------------------
+ * No DOM, no canvas, no network: everything here is arithmetic and byte
+ * handling, so it runs the same in a browser, in Node and in the tests.
+ * The actual re-encode happens in ui.js with <canvas>, locally.
+ *
+ * Covered here:
+ *   - byte formatting for the before/after readout
+ *   - resize planning that keeps the aspect ratio and never enlarges
+ *   - output format choice (auto keeps JPEG/PNG/WebP, GIF becomes PNG)
+ *   - the "keep the original when the re-encode is bigger" decision
+ *   - a store-only ZIP writer so several photos can be downloaded at once
+ *     without any library
+ *
+ * MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  var MIME = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+  var MAX_FILE = 25 * 1024 * 1024;   // per file, read into the tab
+  var MAX_FILES = 20;                // per batch
+  var QUALITY_MIN = 10;
+  var QUALITY_MAX = 100;
+  var QUALITY_DEFAULT = 80;
+
+  /* ------------------------------------------------------------- numbers */
+
+  function formatBytes(n) {
+    var v = Number(n);
+    if (!isFinite(v) || v <= 0) return '0 B';
+    if (v < 1024) return Math.round(v) + ' B';
+    var units = ['KB', 'MB', 'GB'];
+    var x = v;
+    var i = -1;
+    do { x = x / 1024; i += 1; } while (x >= 1024 && i < units.length - 1);
+    var s = x < 10 ? x.toFixed(2) : (x < 100 ? x.toFixed(1) : String(Math.round(x)));
+    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    if (s === '') s = '0';
+    return s + ' ' + units[i];
+  }
+
+  function formatPct(p) {
+    var v = Number(p);
+    if (!isFinite(v)) return '0%';
+    var r = Math.round(v * 10) / 10;
+    var s = r % 1 === 0 ? String(r) : r.toFixed(1);
+    return s + '%';
+  }
+
+  function formatDimensions(w, h) {
+    var a = Math.max(0, Math.round(Number(w) || 0));
+    var b = Math.max(0, Math.round(Number(h) || 0));
+    return a + ' × ' + b;
+  }
+
+  function clampQuality(v) {
+    var q = Math.round(Number(v));
+    if (!isFinite(q)) return QUALITY_DEFAULT;
+    return Math.min(QUALITY_MAX, Math.max(QUALITY_MIN, q));
+  }
+
+  /* -------------------------------------------------------------- resize */
+
+  /**
+   * Plan the output size.
+   * @param {number} w source width in pixels
+   * @param {number} h source height in pixels
+   * @param {number} longest longest allowed edge (0 or falsy = keep as is)
+   * @param {boolean} allowEnlarge false by default: small images are left alone
+   * @returns {{width:number,height:number,scaled:boolean,scale:number}}
+   */
+  function resizePlan(w, h, longest, allowEnlarge) {
+    var sw = Math.max(0, Math.round(Number(w) || 0));
+    var sh = Math.max(0, Math.round(Number(h) || 0));
+    var max = Number(longest) || 0;
+    var plan = { width: sw, height: sh, scaled: false, scale: 1 };
+    if (!sw || !sh || max <= 0) return plan;
+
+    var current = Math.max(sw, sh);
+    if (current === max) return plan;
+    if (current < max && !allowEnlarge) return plan;
+
+    var scale = max / current;
+    var nw = Math.max(1, Math.round(sw * scale));
+    var nh = Math.max(1, Math.round(sh * scale));
+    // A rounding step must never produce the same box; if it would, report
+    // "not scaled" rather than a resize that changes nothing.
+    plan.width = nw;
+    plan.height = nh;
+    plan.scale = nw / sw;
+    plan.scaled = nw !== sw || nh !== sh;
+    return plan;
+  }
+
+  /* ------------------------------------------------------------- formats */
+
+  function normalizeMime(type) {
+    var t = String(type || '').split(';')[0].trim().toLowerCase();
+    if (t === 'image/jpg') t = 'image/jpeg';
+    return t;
+  }
+
+  function isSupported(type) {
+    var t = normalizeMime(type);
+    return t === 'image/jpeg' || t === 'image/png' || t === 'image/webp' ||
+      t === 'image/gif' || t === 'image/bmp' || t === 'image/avif' ||
+      t === 'image/x-icon' || t === 'image/vnd.microsoft.icon';
+  }
+
+  /**
+   * Which MIME type the canvas should export.
+   * choice: 'auto' | 'jpeg' | 'webp' | 'png'
+   */
+  function resolveFormat(sourceType, choice) {
+    var c = String(choice || 'auto').toLowerCase();
+    if (c === 'jpeg' || c === 'jpg') return MIME.jpeg;
+    if (c === 'webp') return MIME.webp;
+    if (c === 'png') return MIME.png;
+    var src = normalizeMime(sourceType);
+    if (src === MIME.jpeg || src === MIME.webp || src === MIME.png) return src;
+    // GIF loses its animation in a canvas, so export a still PNG; anything
+    // else the browser can decode (BMP, AVIF, ICO) becomes a JPEG.
+    if (src === 'image/gif') return MIME.png;
+    return MIME.jpeg;
+  }
+
+  function isLossy(mime) {
+    var m = normalizeMime(mime);
+    return m === MIME.jpeg || m === MIME.webp;
+  }
+
+  function extensionFor(mime) {
+    var m = normalizeMime(mime);
+    if (m === MIME.jpeg) return 'jpg';
+    if (m === MIME.webp) return 'webp';
+    if (m === MIME.png) return 'png';
+    return 'jpg';
+  }
+
+  function outputFileName(name, mime) {
+    var base = String(name == null ? '' : name).split(/[\\/]/).pop() || 'image';
+    var dot = base.lastIndexOf('.');
+    var stem = dot > 0 ? base.slice(0, dot) : base;
+    if (!stem) stem = 'image';
+    return stem + '-compressed.' + extensionFor(mime);
+  }
+
+  /* -------------------------------------------------------------- savings */
+
+  function savings(before, after) {
+    var b = Math.max(0, Number(before) || 0);
+    var a = Math.max(0, Number(after) || 0);
+    if (!b) return { bytes: 0, pct: 0 };
+    var bytes = b - a;
+    var pct = Math.round((bytes / b) * 1000) / 10;
+    return { bytes: bytes, pct: pct };
+  }
+
+  /**
+   * Should the download be the original file instead of the re-encode?
+   * Re-encoding a small, already-optimised JPEG at quality 90 often makes it
+   * bigger; silently shipping a larger file is the classic compressor bug.
+   */
+  function decide(inputBytes, outputBytes, keepOriginalIfBigger) {
+    var inB = Math.max(0, Number(inputBytes) || 0);
+    var outB = Math.max(0, Number(outputBytes) || 0);
+    if (keepOriginalIfBigger && outB >= inB && inB > 0) {
+      return { useOriginal: true, bytes: inB, reason: 're-encode was not smaller' };
+    }
+    return { useOriginal: false, bytes: outB, reason: '' };
+  }
+
+  function totalStats(items) {
+    var before = 0, after = 0, count = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i] || {};
+      if (it.failed) continue;
+      count += 1;
+      before += Math.max(0, Number(it.before) || 0);
+      after += Math.max(0, Number(it.usedBytes != null ? it.usedBytes : it.after) || 0);
+    }
+    var s = savings(before, after);
+    return { count: count, before: before, after: after, saved: s.bytes, pct: s.pct };
+  }
+
+  /* ------------------------------------------------------------- ZIP */
+
+  var CRC_TABLE = (function () {
+    var table = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) {
+      c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function utf8Bytes(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(String(str));
+    var s = String(str);
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var code = s.charCodeAt(i);
+      if (code >= 0xD800 && code <= 0xDBFF && i + 1 < s.length) {
+        var next = s.charCodeAt(i + 1);
+        if (next >= 0xDC00 && next <= 0xDFFF) {
+          code = 0x10000 + ((code - 0xD800) << 10) + (next - 0xDC00);
+          i += 1;
+        }
+      }
+      if (code < 0x80) out.push(code);
+      else if (code < 0x800) out.push(0xC0 | (code >> 6), 0x80 | (code & 63));
+      else if (code < 0x10000) out.push(0xE0 | (code >> 12), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
+      else out.push(0xF0 | (code >> 18), 0x80 | ((code >> 12) & 63), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
+    }
+    return new Uint8Array(out);
+  }
+
+  function asBytes(data) {
+    if (data instanceof Uint8Array) return data;
+    if (data && typeof data.length === 'number') {
+      var out = new Uint8Array(data.length);
+      for (var i = 0; i < data.length; i++) out[i] = data[i] & 0xFF;
+      return out;
+    }
+    return new Uint8Array(0);
+  }
+
+  function dosDateTime(when) {
+    var d = when instanceof Date && !isNaN(when.getTime()) ? when : new Date();
+    var year = d.getFullYear();
+    if (year < 1980) year = 1980;
+    var time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((d.getSeconds() >> 1) & 31);
+    var date = (((year - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+    return { time: time, date: date };
+  }
+
+  /**
+   * ZIP with the "stored" method (no deflate): images are already compressed,
+   * so a second pass would only cost CPU. Every name is flagged UTF-8.
+   * @param {Array<{name:string, bytes:Uint8Array|Array<number>}>} entries
+   * @param {Date} [when]
+   * @returns {Uint8Array}
+   */
+  function buildZip(entries, when) {
+    var list = entries || [];
+    var stamp = dosDateTime(when);
+    var prepared = [];
+    var total = 0;
+    for (var i = 0; i < list.length; i++) {
+      var entry = list[i] || {};
+      var nameBytes = utf8Bytes(entry.name || ('file-' + (i + 1)));
+      var data = asBytes(entry.bytes);
+      var crc = crc32(data);
+      var rec = {
+        name: nameBytes,
+        data: data,
+        crc: crc,
+        offset: total,
+        size: data.length
+      };
+      prepared.push(rec);
+      total += 30 + nameBytes.length + data.length;
+    }
+
+    var cdSize = 0;
+    for (var j = 0; j < prepared.length; j++) cdSize += 46 + prepared[j].name.length;
+    var out = new Uint8Array(total + cdSize + 22);
+    var view = new DataView(out.buffer);
+    var pos = 0;
+
+    function u16(v) { view.setUint16(pos, v, true); pos += 2; }
+    function u32(v) { view.setUint32(pos, v >>> 0, true); pos += 4; }
+    function bytes(arr) { out.set(arr, pos); pos += arr.length; }
+
+    for (var k = 0; k < prepared.length; k++) {
+      var p = prepared[k];
+      u32(0x04034B50);          // local file header
+      u16(20);                  // version needed
+      u16(0x0800);              // UTF-8 names
+      u16(0);                   // stored
+      u16(stamp.time);
+      u16(stamp.date);
+      u32(p.crc);
+      u32(p.size);              // compressed size
+      u32(p.size);              // uncompressed size
+      u16(p.name.length);
+      u16(0);                   // extra field length
+      bytes(p.name);
+      bytes(p.data);
+    }
+
+    var cdStart = pos;
+    for (var m = 0; m < prepared.length; m++) {
+      var q = prepared[m];
+      u32(0x02014B50);          // central directory header
+      u16(20);                  // version made by
+      u16(20);                  // version needed
+      u16(0x0800);
+      u16(0);
+      u16(stamp.time);
+      u16(stamp.date);
+      u32(q.crc);
+      u32(q.size);
+      u32(q.size);
+      u16(q.name.length);
+      u16(0);                   // extra
+      u16(0);                   // comment
+      u16(0);                   // disk number
+      u16(0);                   // internal attributes
+      u32(0);                   // external attributes
+      u32(q.offset);
+      bytes(q.name);
+    }
+
+    var cdBytes = pos - cdStart;
+    u32(0x06054B50);            // end of central directory
+    u16(0);                     // this disk
+    u16(0);                     // disk with the central directory
+    u16(prepared.length);
+    u16(prepared.length);
+    u32(cdBytes);
+    u32(cdStart);
+    u16(0);                     // comment length
+    return out;
+  }
+
+  function zipName(when) {
+    var d = when instanceof Date && !isNaN(when.getTime()) ? when : new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return 'compressed-images-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.zip';
+  }
+
+  function uniqueZipNames(names) {
+    var seen = {}, out = [];
+    for (var i = 0; i < names.length; i++) {
+      var n = String(names[i] || 'image.jpg');
+      if (!seen[n]) { seen[n] = 1; out.push(n); continue; }
+      var dot = n.lastIndexOf('.');
+      var stem = dot > 0 ? n.slice(0, dot) : n;
+      var ext = dot > 0 ? n.slice(dot) : '';
+      var k = 2;
+      while (seen[stem + '-' + k + ext]) k += 1;
+      var candidate = stem + '-' + k + ext;
+      seen[candidate] = 1;
+      out.push(candidate);
+    }
+    return out;
+  }
+
+  var api = {
+    MIME: MIME,
+    MAX_FILE: MAX_FILE,
+    MAX_FILES: MAX_FILES,
+    QUALITY_MIN: QUALITY_MIN,
+    QUALITY_MAX: QUALITY_MAX,
+    QUALITY_DEFAULT: QUALITY_DEFAULT,
+    formatBytes: formatBytes,
+    formatPct: formatPct,
+    formatDimensions: formatDimensions,
+    clampQuality: clampQuality,
+    resizePlan: resizePlan,
+    normalizeMime: normalizeMime,
+    isSupported: isSupported,
+    resolveFormat: resolveFormat,
+    isLossy: isLossy,
+    extensionFor: extensionFor,
+    outputFileName: outputFileName,
+    savings: savings,
+    decide: decide,
+    totalStats: totalStats,
+    crc32: crc32,
+    utf8Bytes: utf8Bytes,
+    buildZip: buildZip,
+    zipName: zipName,
+    uniqueZipNames: uniqueZipNames
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.ImageEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+/*!
+ * AutoCat Free Tools — Image compressor UI.
+ * -------------------------------------------------
+ * Everything here happens in the tab: FileReader/Blob, <canvas>, toBlob.
+ * There is deliberately no network request of any kind in this file.
+ */
+(function (root) {
+  'use strict';
+
+  function initImageCompressor(doc, win) {
+    var E = root.ImageEngine;
+    if (!E) throw new Error('ImageEngine is missing');
+
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      drop: $('drop'),
+      file: $('file'),
+      maxEdge: $('maxEdge'),
+      format: $('format'),
+      quality: $('quality'),
+      qualityOut: $('qualityOut'),
+      qualityHint: $('qualityHint'),
+      keepSmaller: $('keepSmaller'),
+      btnZip: $('btnZip'),
+      btnClear: $('btnClear'),
+      status: $('status'),
+      statusText: $('statusText'),
+      rows: $('rows'),
+      summary: $('summary'),
+      note: $('note')
+    };
+
+    var state = {
+      items: [],
+      seq: 0,
+      running: false,
+      rerun: false,
+      settingsDirty: false,
+      qualityTimer: 0
+    };
+
+    /* ---------------------------------------------------------- status */
+
+    function setStatus(kind, text) {
+      el.status.className = 'pill ' + kind;
+      el.statusText.textContent = text;
+    }
+
+    function setNote(text) {
+      el.note.textContent = text || '';
+    }
+
+    function updateSummary() {
+      var done = state.items.filter(function (i) { return i.status === 'done'; });
+      var failed = state.items.filter(function (i) { return i.status === 'failed'; }).length;
+      var working = state.items.filter(function (i) { return i.status === 'working' || i.status === 'queued'; }).length;
+
+      el.btnClear.disabled = state.items.length === 0;
+      el.btnZip.disabled = done.length === 0 || working > 0 || state.running;
+
+      if (!state.items.length) {
+        setStatus('idle', 'Waiting for an image');
+        el.summary.textContent = '';
+        return;
+      }
+      if (working) {
+        var total = state.items.length;
+        setStatus('warn', 'Compressing ' + (total - working + 1) + ' of ' + total + '…');
+        el.summary.textContent = 'Working inside this tab — large photos take a second or two each.';
+        return;
+      }
+
+      var stats = E.totalStats(done);
+      if (!stats.count) {
+        setStatus('bad', 'No image could be read');
+        el.summary.textContent = '';
+        return;
+      }
+      var text = stats.count + (stats.count === 1 ? ' image · ' : ' images · ') +
+        E.formatBytes(stats.before) + ' → ' + E.formatBytes(stats.after) +
+        ' (' + E.formatPct(stats.pct) + ' smaller)';
+      if (failed) text += ' · ' + failed + ' failed';
+      setStatus(failed ? 'warn' : 'ok', text);
+
+      var saved = stats.saved > 0
+        ? E.formatBytes(stats.saved) + ' saved in total. The originals on your disk are untouched.'
+        : 'Re-encoding did not make these files smaller, so the originals are offered instead.';
+      el.summary.textContent = saved;
+    }
+
+    /* ------------------------------------------------------------ rows */
+
+    function itemName(item) {
+      return item.file && item.file.name ? item.file.name : 'image';
+    }
+
+    function makeRow(item) {
+      var row = doc.createElement('div');
+      row.className = 'row-item';
+      row.setAttribute('data-id', String(item.id));
+
+      var thumb = doc.createElement('img');
+      thumb.className = 'thumb';
+      thumb.alt = '';
+      if (item.thumbUrl) thumb.src = item.thumbUrl;
+      row.appendChild(thumb);
+
+      var main = doc.createElement('div');
+      main.className = 'row-main';
+      var name = doc.createElement('b');
+      name.textContent = itemName(item);
+      name.title = itemName(item);
+      main.appendChild(name);
+
+      var meta = doc.createElement('div');
+      meta.className = 'row-meta';
+      main.appendChild(meta);
+
+      var tags = doc.createElement('div');
+      tags.className = 'tagrow';
+      main.appendChild(tags);
+
+      var sub = doc.createElement('span');
+      sub.className = 'sub';
+      main.appendChild(sub);
+
+      row.appendChild(main);
+
+      var act = doc.createElement('div');
+      act.className = 'row-act';
+      var save = doc.createElement('span');
+      save.className = 'save';
+      act.appendChild(save);
+
+      var dl = doc.createElement('button');
+      dl.type = 'button';
+      dl.className = 'btn tiny';
+      dl.textContent = 'Download';
+      dl.disabled = true;
+      dl.addEventListener('click', function () { download(item.id); });
+      act.appendChild(dl);
+
+      var rm = doc.createElement('button');
+      rm.type = 'button';
+      rm.className = 'linkish';
+      rm.textContent = 'Remove';
+      rm.setAttribute('aria-label', 'Remove ' + itemName(item));
+      rm.addEventListener('click', function () { remove(item.id); });
+      act.appendChild(rm);
+
+      row.appendChild(act);
+
+      item.dom = { row: row, meta: meta, tags: tags, sub: sub, save: save, dl: dl, thumb: thumb };
+      return row;
+    }
+
+    function tag(text, cls) {
+      var s = doc.createElement('span');
+      s.className = 'tag' + (cls ? ' ' + cls : '');
+      s.textContent = text;
+      return s;
+    }
+
+    function renderRow(item) {
+      if (!item.dom) return;
+      var d = item.dom;
+      var srcW = item.width || 0;
+      var srcH = item.height || 0;
+      d.meta.textContent = '';
+
+      if (item.status === 'queued' || item.status === 'working') {
+        d.row.classList.add('busy');
+        d.meta.textContent = item.file ? E.formatBytes(item.file.size) + ' · reading…' : 'reading…';
+        d.save.textContent = '…';
+        d.save.className = 'save flat';
+        d.dl.disabled = true;
+        d.tags.textContent = '';
+        d.sub.textContent = '';
+        return;
+      }
+
+      d.row.classList.remove('busy');
+
+      if (item.status === 'failed') {
+        d.row.classList.add('err');
+        d.meta.textContent = item.file ? E.formatBytes(item.file.size) : '';
+        d.save.textContent = 'failed';
+        d.save.className = 'save flat';
+        d.dl.disabled = true;
+        d.tags.textContent = '';
+        d.sub.textContent = item.error || 'This file could not be read.';
+        d.sub.className = 'sub err';
+        return;
+      }
+
+      d.sub.className = 'sub';
+      var was = doc.createElement('span');
+      was.className = 'was';
+      was.textContent = E.formatDimensions(srcW, srcH) + ' · ' + E.formatBytes(item.file.size);
+      d.meta.appendChild(was);
+
+      var arrow = doc.createElement('span');
+      arrow.textContent = '→';
+      arrow.setAttribute('aria-hidden', 'true');
+      d.meta.appendChild(arrow);
+
+      var now = doc.createElement('span');
+      now.className = 'now';
+      now.textContent = E.formatDimensions(item.outWidth, item.outHeight) + ' · ' + E.formatBytes(item.usedBytes);
+      d.meta.appendChild(now);
+
+      var saving = item.keepOriginal ? { pct: 0 } : E.savings(item.file.size, item.usedBytes);
+      if (item.keepOriginal) {
+        d.save.textContent = 'original kept';
+        d.save.className = 'save flat';
+      } else if (saving.pct > 0) {
+        d.save.textContent = '−' + E.formatPct(saving.pct);
+        d.save.className = 'save big';
+      } else {
+        d.save.textContent = E.formatPct(saving.pct);
+        d.save.className = 'save flat';
+      }
+
+      d.tags.textContent = '';
+      var lossy = E.isLossy(item.outMime);
+      d.tags.appendChild(tag(E.extensionFor(item.outMime).toUpperCase() + ' · ' + (lossy ? 'quality ' + E.clampQuality(el.quality.value) : 'lossless'), lossy ? 'lossy' : 'lossless'));
+      if (item.sourceType === 'image/gif') d.tags.appendChild(tag('GIF → still'));
+      if (item.keepOriginal) d.tags.appendChild(tag('source used'));
+      if (item.formatChanged) d.tags.appendChild(tag('format changed'));
+
+      d.dl.disabled = false;
+      d.sub.textContent = item.capped ? 'Only the first ' + E.MAX_FILES + ' files in the batch were added.' : '';
+    }
+
+    /* -------------------------------------------------------- decoding */
+
+    function loadImage(file) {
+      if (win.createImageBitmap) {
+        try {
+          return win.createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+            return {
+              source: bmp,
+              width: bmp.width,
+              height: bmp.height,
+              release: function () { if (bmp.close) bmp.close(); }
+            };
+          }).catch(function () { return loadWithImg(file); });
+        } catch (e) {
+          return loadWithImg(file);
+        }
+      }
+      return loadWithImg(file);
+    }
+
+    function loadWithImg(file) {
+      var url = win.URL.createObjectURL(file);
+      return new Promise(function (resolve, reject) {
+        var img = new win.Image();
+        img.onload = function () {
+          resolve({
+            source: img,
+            width: img.naturalWidth,
+            height: img.naturalHeight,
+            release: function () { win.URL.revokeObjectURL(url); }
+          });
+        };
+        img.onerror = function () {
+          win.URL.revokeObjectURL(url);
+          reject(new Error('decode'));
+        };
+        img.src = url;
+      });
+    }
+
+    function toBlob(canvas, mime, quality) {
+      return new Promise(function (resolve, reject) {
+        try {
+          canvas.toBlob(function (blob) {
+            if (blob) resolve(blob);
+            else reject(new Error('encode'));
+          }, mime, mime === 'image/png' ? undefined : quality);
+        } catch (e) {
+          reject(e);
+        }
+      });
+    }
+
+    /* -------------------------------------------------------- encoding */
+
+    function processItem(item) {
+      item.status = 'working';
+      item.error = '';
+      renderRow(item);
+      updateSummary();
+
+      var sourceType = E.normalizeMime(item.file.type);
+      item.sourceType = sourceType;
+      var maxEdge = Number(el.maxEdge.value) || 0;
+      var mime = E.resolveFormat(sourceType, el.format.value);
+
+      return loadImage(item.file).then(function (loaded) {
+        item.width = loaded.width;
+        item.height = loaded.height;
+        var plan = E.resizePlan(loaded.width, loaded.height, maxEdge, false);
+
+        var canvas = doc.createElement('canvas');
+        canvas.width = plan.width;
+        canvas.height = plan.height;
+        var ctx = canvas.getContext('2d');
+        if (mime === E.MIME.jpeg) {
+          // JPEG has no alpha: composite on white so the result is not black.
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, plan.width, plan.height);
+        }
+        if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(loaded.source, 0, 0, plan.width, plan.height);
+        loaded.release();
+
+        return toBlob(canvas, mime, E.clampQuality(el.quality.value) / 100).then(function (blob) {
+          var decision = E.decide(item.file.size, blob.size, el.keepSmaller.checked);
+          // A browser that cannot encode WebP hands back a PNG; trust what the
+          // blob says so the file extension never lies about the bytes.
+          var actual = E.normalizeMime(blob.type) || mime;
+          item.keepOriginal = decision.useOriginal;
+          item.outBlob = decision.useOriginal ? item.file : blob;
+          item.outMime = decision.useOriginal ? (sourceType || E.MIME.jpeg) : actual;
+          item.outWidth = plan.width;
+          item.outHeight = plan.height;
+          item.usedBytes = decision.useOriginal ? item.file.size : blob.size;
+          item.after = blob.size;
+          item.outName = decision.useOriginal ? itemName(item) : E.outputFileName(item.file.name, actual);
+          item.formatChanged = !decision.useOriginal && actual !== sourceType;
+          item.status = 'done';
+          renderRow(item);
+        });
+      }).catch(function (err) {
+        item.status = 'failed';
+        item.error = err && err.message === 'encode'
+          ? 'This browser refused to encode the image in that format. Try JPEG or PNG.'
+          : 'This file could not be decoded as an image. It may be corrupt, or a format this browser does not open.';
+        if (item.dom) item.dom.sub.className = 'sub err';
+        renderRow(item);
+      });
+    }
+
+    function nextItem() {
+      for (var i = 0; i < state.items.length; i++) {
+        if (state.items[i].status === 'queued') return state.items[i];
+      }
+      return null;
+    }
+
+    function runQueue() {
+      if (state.running) { state.rerun = true; return Promise.resolve(); }
+      state.running = true;
+      updateSummary();
+
+      function step() {
+        var item = nextItem();
+        if (!item) {
+          state.running = false;
+          if (state.rerun) {
+            state.rerun = false;
+            return runQueue();
+          }
+          if (state.settingsDirty) {
+            state.settingsDirty = false;
+            return reprocess();
+          }
+          updateSummary();
+          return;
+        }
+        updateSummary();
+        return processItem(item).then(step, step);
+      }
+      return Promise.resolve().then(step);
+    }
+
+    /* -------------------------------------------------------- file input */
+
+    function addFiles(fileList) {
+      var files = Array.prototype.slice.call(fileList || []);
+      if (!files.length) return;
+
+      var room = E.MAX_FILES - state.items.length;
+      var taken = files.slice(0, Math.max(0, room));
+      var skipped = [];
+
+      if (files.length > taken.length) {
+        skipped.push((files.length - taken.length) + ' file(s) not added: the batch limit is ' + E.MAX_FILES + '.');
+      }
+
+      var added = 0;
+      for (var i = 0; i < taken.length; i++) {
+        var file = taken[i];
+        var type = E.normalizeMime(file.type);
+        if (!E.isSupported(type)) {
+          skipped.push((file.name || 'a file') + ': not an image this page can open.');
+          continue;
+        }
+        if (file.size > E.MAX_FILE) {
+          skipped.push((file.name || 'a file') + ': ' + E.formatBytes(file.size) + ' is over the 25 MB limit.');
+          continue;
+        }
+        state.seq += 1;
+        var item = {
+          id: 'img-' + state.seq,
+          file: file,
+          status: 'queued',
+          thumbUrl: win.URL.createObjectURL(file),
+          width: 0,
+          height: 0,
+          usedBytes: 0,
+          before: file.size,
+          after: 0,
+          outWidth: 0,
+          outHeight: 0,
+          error: '',
+          keepOriginal: false,
+          capped: files.length > taken.length
+        };
+        state.items.push(item);
+        el.rows.appendChild(makeRow(item));
+        renderRow(item);
+        added += 1;
+      }
+
+      setNote(skipped.join(' '));
+      if (added) runQueue();
+      else updateSummary();
+    }
+
+    /* ---------------------------------------------------------- actions */
+
+    function findItem(id) {
+      for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+      return null;
+    }
+
+    function downloadBlob(blob, name) {
+      var url = win.URL.createObjectURL(blob);
+      var a = doc.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      doc.body.appendChild(a);
+      a.click();
+      a.remove();
+      win.setTimeout(function () { win.URL.revokeObjectURL(url); }, 15000);
+    }
+
+    function download(id) {
+      var item = findItem(id);
+      if (!item || item.status !== 'done' || !item.outBlob) return;
+      downloadBlob(item.outBlob, item.outName);
+    }
+
+    function remove(id) {
+      var item = findItem(id);
+      if (!item) return;
+      if (item.thumbUrl) win.URL.revokeObjectURL(item.thumbUrl);
+      if (item.dom && item.dom.row.parentNode) item.dom.row.parentNode.removeChild(item.dom.row);
+      state.items = state.items.filter(function (i) { return i.id !== id; });
+      updateSummary();
+    }
+
+    function clearAll() {
+      for (var i = 0; i < state.items.length; i++) {
+        if (state.items[i].thumbUrl) win.URL.revokeObjectURL(state.items[i].thumbUrl);
+      }
+      state.items = [];
+      el.rows.textContent = '';
+      setNote('');
+      updateSummary();
+    }
+
+    function zipNow() {
+      var ready = state.items.filter(function (i) { return i.status === 'done' && i.outBlob; });
+      if (!ready.length) return;
+      el.btnZip.disabled = true;
+      setStatus('warn', 'Building the ZIP…');
+
+      var names = E.uniqueZipNames(ready.map(function (i) { return i.outName; }));
+      var reads = ready.map(function (item, idx) {
+        return item.outBlob.arrayBuffer().then(function (buf) {
+          return { name: names[idx], bytes: new Uint8Array(buf) };
+        });
+      });
+
+      Promise.all(reads).then(function (entries) {
+        var when = new Date();
+        var zip = E.buildZip(entries, when);
+        downloadBlob(new win.Blob([zip], { type: 'application/zip' }), E.zipName(when));
+        updateSummary();
+      }).catch(function () {
+        setStatus('bad', 'The ZIP could not be built');
+        updateSummary();
+      });
+    }
+
+    function reprocess() {
+      // A slider moved while a photo is still encoding: remember it and run
+      // the whole batch again once the queue is idle, instead of starting a
+      // second encode of the same file.
+      if (state.running) { state.settingsDirty = true; return; }
+      var pending = 0;
+      for (var i = 0; i < state.items.length; i++) {
+        var item = state.items[i];
+        if (item.status === 'failed') continue;
+        item.status = 'queued';
+        renderRow(item);
+        pending += 1;
+      }
+      if (pending) runQueue();
+      else updateSummary();
+    }
+
+    function syncQualityUi() {
+      var q = E.clampQuality(el.quality.value);
+      el.qualityOut.textContent = String(q);
+      var png = el.format.value === 'png';
+      el.quality.disabled = png;
+      if (png) {
+        el.qualityHint.textContent = 'PNG is lossless — the quality slider does not apply.';
+      } else {
+        el.qualityHint.textContent = q < 40 ? 'Very small; artifacts will show in photos.'
+          : (q < 65 ? 'Small — fine for thumbnails and chat.'
+            : (q <= 85 ? 'Good balance for photos on the web.'
+              : 'Large files for very little visible gain.'));
+      }
+    }
+
+    function settingsChanged(immediate) {
+      syncQualityUi();
+      if (!state.items.length) return;
+      if (immediate) {
+        if (state.qualityTimer) { win.clearTimeout(state.qualityTimer); state.qualityTimer = 0; }
+        reprocess();
+        return;
+      }
+      if (state.qualityTimer) win.clearTimeout(state.qualityTimer);
+      state.qualityTimer = win.setTimeout(function () {
+        state.qualityTimer = 0;
+        reprocess();
+      }, 350);
+    }
+
+    /* ----------------------------------------------------------- wiring */
+
+    el.drop.addEventListener('click', function () { el.file.click(); });
+    el.drop.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        el.file.click();
+      }
+    });
+
+    ['dragenter', 'dragover'].forEach(function (type) {
+      el.drop.addEventListener(type, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        el.drop.classList.add('drag');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (type) {
+      el.drop.addEventListener(type, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (type === 'dragleave' && el.drop.contains(e.relatedTarget)) return;
+        el.drop.classList.remove('drag');
+      });
+    });
+    el.drop.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+    });
+
+    el.file.addEventListener('change', function () {
+      addFiles(el.file.files);
+      el.file.value = '';
+    });
+
+    el.maxEdge.addEventListener('change', function () { settingsChanged(true); });
+    el.format.addEventListener('change', function () { settingsChanged(true); });
+    el.quality.addEventListener('input', function () {
+      el.qualityOut.textContent = String(E.clampQuality(el.quality.value));
+      settingsChanged(false);
+    });
+    el.keepSmaller.addEventListener('change', function () { settingsChanged(true); });
+
+    el.btnZip.addEventListener('click', zipNow);
+    el.btnClear.addEventListener('click', clearAll);
+
+    // A file dropped outside the zone must not navigate away from the page.
+    doc.addEventListener('dragover', function (e) { e.preventDefault(); });
+    doc.addEventListener('drop', function (e) {
+      if (!el.drop.contains(e.target)) e.preventDefault();
+    });
+
+    syncQualityUi();
+    updateSummary();
+
+    return {
+      addFiles: addFiles,
+      clear: clearAll,
+      reprocess: reprocess,
+      state: state
+    };
+  }
+
+  root.initImageCompressor = initImageCompressor;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initImageCompressor !== 'function') return;
+    window.imageCompressor = window.initImageCompressor(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

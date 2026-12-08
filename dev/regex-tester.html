@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regex Tester — Test JavaScript Regular Expressions Online | AutoCat</title>
+<meta name="description" content="Test a JavaScript regular expression as you type: live match highlighting, every capture group, named groups, flags and a replacement preview. Runs in your browser, nothing uploaded, no signup.">
+<!-- AdSense review note: this page is meant to be indexed. To keep /dev/ out of
+     the index until the hub ships, change the line below to content="noindex,follow". -->
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/regex-tester.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Regex Tester — Test JavaScript Regular Expressions Online">
+<meta property="og:description" content="Live match highlighting, capture and named groups, flags and a replacement preview. Runs entirely in your browser.">
+<meta property="og:url" content="https://autocatsol.com/dev/regex-tester.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free developer tools — Regex Tester">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Regex Tester — Test JavaScript Regular Expressions Online">
+<meta name="twitter:description" content="Live match highlighting, capture groups and a replacement preview. Runs entirely in your browser.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Regex Tester","url":"https://autocatsol.com/dev/regex-tester.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Test JavaScript regular expressions in the browser with live highlighting, capture group extraction, flag toggles and a replacement preview. The pattern and the test text never leave the page.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Live match highlighting as you type","Numbered and named capture groups","Toggle g, i, m, s, u and y flags","Replacement preview with $1 and $<name> tokens","JavaScript RegExp semantics, not a look-alike engine","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Why does my pattern show only one match?","acceptedAnswer":{"@type":"Answer","text":"Because the global flag is off. Without g, JavaScript's exec() returns the first match and stops, and this tester mirrors that behaviour instead of hiding it. Turn on g to list every non-overlapping match."}},
+{"@type":"Question","name":"Is this the same regex dialect as Python, PHP or Java?","acceptedAnswer":{"@type":"Answer","text":"No. It runs JavaScript's own RegExp engine, which is what a browser or Node script will use. Named groups are written (?<name>...) here and (?P<name>...) in Python, there is no \\A or \\z anchor, and possessive quantifiers such as a++ are not supported."}},
+{"@type":"Question","name":"What does (unmatched) mean in the group column?","acceptedAnswer":{"@type":"Answer","text":"The group exists in the pattern but did not take part in that particular match, usually because it sits in the other branch of an alternation or inside an optional part. Its value is undefined, which the tester shows as (unmatched) instead of an empty string."}},
+{"@type":"Question","name":"Is the match index a character position or a byte offset?","acceptedAnswer":{"@type":"Answer","text":"It is a zero-based offset in UTF-16 code units, the same number JavaScript gives you in match.index. One emoji outside the Basic Multilingual Plane counts as two units, so an index can be larger than the number of visible characters."}},
+{"@type":"Question","name":"Is my text sent to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The tester is one static page with no upload call, no analytics and no cookie. The pattern and the test string are handled by JavaScript in the tab and disappear when you close it, which matters because test strings often contain real customer data."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Regex Tester","item":"https://autocatsol.com/dev/regex-tester.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+</style>
+<style>
+.patrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.patbox{display:flex;align-items:center;flex:1 1 420px;min-width:0;border:1px solid var(--line-soft);border-radius:12px;background:#0d0a1a;padding:0 10px 0 12px}
+.patbox:focus-within{border-color:rgba(20,241,149,.55)}
+.patbox .slash{font-family:var(--mono);color:var(--muted-2);font-size:15px;user-select:none}
+#pattern{flex:1;min-width:0;border:0;background:transparent;font-family:var(--mono);font-size:14px;padding:11px 7px;color:var(--text);outline:none}
+#flagEcho{font-family:var(--mono);font-size:13px;color:var(--purple-soft);min-width:12px;padding-right:4px}
+.flaggroup{display:flex;gap:6px;flex-wrap:wrap}
+.flaggroup input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.flaggroup label{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer;user-select:none}
+.flaggroup label:hover{border-color:rgba(20,241,149,.45);color:var(--text)}
+.flaggroup input:checked+label{background:rgba(20,241,149,.16);border-color:rgba(20,241,149,.6);color:#8ef7c3}
+.flaggroup input:focus-visible+label{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.flaghint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 4px;min-height:16px}
+.info{font-family:var(--mono);font-size:11.5px;color:var(--purple-soft);margin:0 0 12px;min-height:16px}
+.out .mark{background:rgba(20,241,149,.22);border-bottom:1px solid rgba(20,241,149,.75);border-radius:2px;color:#EAFFF6}
+.out .ph{color:#544d70}
+.tabs{display:flex;gap:6px;margin:14px 0 0;border-bottom:1px solid var(--line-soft);padding-bottom:0}
+.tab{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:9px 14px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted-2);cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-bottom-color:var(--green)}
+#panelMatches,#panelReplace{padding-top:10px}
+.tablewrap{max-height:300px;overflow:auto;border:1px solid var(--line-soft);border-radius:12px;background:#07040f}
+table.mt{margin:0;font-size:12.5px}
+table.mt th{position:sticky;top:0;background:#0b0718;z-index:1;white-space:nowrap}
+table.mt td{font-family:var(--mono);padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
+table.mt td.num{color:var(--muted-2);white-space:nowrap;width:1%;padding-right:14px}
+table.mt td.dim{color:#544d70}
+table.mt code{background:none;padding:0;color:#DCD4F5}
+table.mt code.empty{color:#7C749B;font-style:italic}
+.g{display:inline-block;margin:0 8px 3px 0;background:rgba(153,69,255,.14);border:1px solid rgba(153,69,255,.3);border-radius:6px;padding:0 5px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.g i{font-style:normal;color:var(--purple-soft);font-size:11px;margin-right:2px}
+.g.named{background:rgba(20,241,149,.1);border-color:rgba(20,241,149,.3)}
+.g.named i{color:#8ef7c3}
+#matchMore{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:8px 0 0;min-height:16px}
+.reprow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.reprow input{flex:1 1 320px;min-width:0}
+.rep-out{height:220px;border:1px solid var(--line-soft);border-radius:12px;background:#07040f;margin:0}
+.rep-foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:8px;font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.samples{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.samples .label{margin-right:4px}
+.sample{font-family:var(--mono);font-size:11.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer}
+.sample:hover{border-color:rgba(20,241,149,.5);color:var(--text);background:rgba(20,241,149,.07)}
+.kbd{font-family:var(--mono);font-size:11.5px;background:rgba(255,255,255,.06);border:1px solid var(--line-soft);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:#DCD4F5;white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/regex-tester.html" aria-current="page">Regex</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Regex Tester</p>
+  <p class="lg-eyebrow">Free developer tool · no signup</p>
+  <h1>Regex Tester</h1>
+  <p class="lg-lede">Test a JavaScript regular expression as you type: every match highlighted, every capture group listed, and a live preview of what <code>replace()</code> would produce. Nothing leaves this tab.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Runs locally</b>Pattern and text stay in the tab</div>
+    <div class="chip"><b>Real JS engine</b>The same RegExp your code runs</div>
+    <div class="chip"><b>Groups</b>Numbered, named and optional</div>
+    <div class="chip"><b>No signup</b>No email, no limit, free</div>
+  </div>
+
+  <section class="tool" aria-label="Regular expression tester">
+    <div class="patrow">
+      <div class="patbox">
+        <span class="slash" aria-hidden="true">/</span>
+        <input id="pattern" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="(?&lt;year&gt;\d{4})-\d{2}-\d{2}" aria-label="Regular expression pattern">
+        <span class="slash" aria-hidden="true">/</span>
+        <span id="flagEcho" aria-hidden="true"></span>
+      </div>
+      <div class="flaggroup" role="group" aria-label="Regular expression flags">
+        <input type="checkbox" id="f-g" data-flag="g" checked><label for="f-g" title="g — global: find every match">g</label>
+        <input type="checkbox" id="f-i" data-flag="i"><label for="f-i" title="i — ignore case">i</label>
+        <input type="checkbox" id="f-m" data-flag="m"><label for="f-m" title="m — multiline: ^ and $ per line">m</label>
+        <input type="checkbox" id="f-s" data-flag="s"><label for="f-s" title="s — dotAll: . matches line breaks">s</label>
+        <input type="checkbox" id="f-u" data-flag="u"><label for="f-u" title="u — unicode: code points and \p{…}">u</label>
+        <input type="checkbox" id="f-y" data-flag="y"><label for="f-y" title="y — sticky: match only at lastIndex">y</label>
+      </div>
+    </div>
+    <p class="flaghint" id="flagsHint"></p>
+    <p class="info" id="info"></p>
+
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title">Test string</span>
+          <span class="pane-hint" id="textMeta">0 chars</span>
+        </div>
+        <textarea id="text" class="code" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Text to test the pattern against" placeholder="Paste the log line, the CSV row or the message you want to match…"></textarea>
+        <div class="pane-foot">
+          <button type="button" id="btnClear" class="linkish">Clear all</button>
+          <span class="dot">·</span>
+          <span class="pane-hint">Never uploaded</span>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title">Matches</span>
+          <span class="pane-hint"><b id="matchCount">0</b> found</span>
+        </div>
+        <pre id="hl" class="out" aria-live="polite" aria-label="Test string with matches highlighted"></pre>
+        <div class="pane-foot">
+          <button type="button" id="btnCopyMatches" class="linkish" disabled>Copy match list</button>
+          <span class="dot">·</span>
+          <span class="pane-hint">Index, then value</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Result view">
+      <button type="button" class="tab on" id="tabMatches" role="tab" aria-selected="true" aria-controls="panelMatches">Match list</button>
+      <button type="button" class="tab" id="tabReplace" role="tab" aria-selected="false" aria-controls="panelReplace">Replace</button>
+    </div>
+
+    <div id="panelMatches" role="tabpanel" aria-labelledby="tabMatches">
+      <div class="tablewrap">
+        <table class="mt">
+          <thead><tr><th>#</th><th>Index</th><th>Match</th><th>Groups</th><th>Named</th></tr></thead>
+          <tbody id="matchBody"></tbody>
+        </table>
+      </div>
+      <p id="matchMore"></p>
+    </div>
+
+    <div id="panelReplace" role="tabpanel" aria-labelledby="tabReplace" hidden>
+      <div class="reprow">
+        <label class="label" for="replacement">Replace with</label>
+        <input id="replacement" type="text" spellcheck="false" autocomplete="off" placeholder="$1 [at] $2" aria-label="Replacement text">
+      </div>
+      <pre id="replaceOut" class="out rep-out" aria-live="polite" aria-label="Replacement result"></pre>
+      <div class="rep-foot">
+        <span><b id="replaceCount">0</b> replacements · <code>$1</code> <code>$&amp;</code> <code>$&lt;name&gt;</code> <code>$$</code> supported</span>
+        <button type="button" id="btnCopyOutput" class="linkish" disabled>Copy result</button>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill idle" id="status"><span id="statusText">Waiting for a pattern</span></span>
+      <span class="stats">
+        <span><b id="stMatches">0</b> matches</span>
+        <span><b id="stGroups">0</b> group values</span>
+        <span><b id="stChars">0</b> chars</span>
+        <span><b id="stTime">—</b></span>
+      </span>
+    </div>
+
+    <div class="err" id="err" hidden>
+      <div class="err-top"><b>Invalid regular expression</b></div>
+      <p id="errMsg"></p>
+      <p class="hint" id="errHint"></p>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+
+    <div class="samples">
+      <span class="label">Try</span>
+      <button type="button" class="sample" data-sample="email">Email</button>
+      <button type="button" class="sample" data-sample="date">ISO date</button>
+      <button type="button" class="sample" data-sample="url">URL</button>
+      <button type="button" class="sample" data-sample="ipv4">IPv4</button>
+      <button type="button" class="sample" data-sample="color">Hex colour</button>
+      <button type="button" class="sample" data-sample="spaces">Clean spacing</button>
+      <button type="button" class="sample" data-sample="phone">Korean mobile</button>
+      <button type="button" class="sample" data-sample="tag">HTML tags</button>
+    </div>
+  </section>
+
+  <h2 id="how">How to use this regex tester</h2>
+  <ol>
+    <li><b>Type the pattern</b> into the box between the slashes. Type the pattern itself, not a string literal: write <code>\d</code>, not <code>\\d</code>. If you are copying from source code, remove one layer of escaping.</li>
+    <li><b>Turn flags on or off</b> with the six buttons. The letters after the closing slash show what is active, exactly as the pattern would read in JavaScript.</li>
+    <li><b>Paste a test string</b> on the left. Matching is live, so you can shorten the text one line at a time until you find the line that behaves oddly.</li>
+    <li><b>Read the highlighted pane</b> to see what matched where, then the <b>match list</b> for the index and every capture group of each match.</li>
+    <li><b>Open the Replace tab</b> to try a substitution. The count under the result is the number of matches that were replaced, so a typo in <code>$1</code> shows up immediately.</li>
+    <li><b>Press a sample</b> at the bottom if you want a working starting point — email, ISO dates, URLs, IPv4, hex colours, whitespace cleanup, Korean mobile numbers and HTML tags.</li>
+  </ol>
+
+  <h2 id="flags">What each flag changes</h2>
+  <table>
+    <thead><tr><th>Flag</th><th>Name</th><th>What it does</th><th>When you notice it missing</th></tr></thead>
+    <tbody>
+      <tr><td><b>g</b></td><td>global</td><td>Finds every non-overlapping match instead of the first one.</td><td>Only one row in the match list, or <code>replace()</code> changing one occurrence.</td></tr>
+      <tr><td><b>i</b></td><td>ignoreCase</td><td><code>A</code> matches <code>a</code>. Case folding is Unicode-aware when <code>u</code> is also on.</td><td><code>Error</code> is missed because the log says <code>error</code>.</td></tr>
+      <tr><td><b>m</b></td><td>multiline</td><td><code>^</code> and <code>$</code> match at every line break, not only at the ends of the string.</td><td>A per-line pattern only matches the first line.</td></tr>
+      <tr><td><b>s</b></td><td>dotAll</td><td><code>.</code> also matches <code>\n</code>.</td><td>A pattern like <code>start.*end</code> stops at the end of the first line.</td></tr>
+      <tr><td><b>u</b></td><td>unicode</td><td>Treats the pattern as code points: an emoji is one character, <code>\p{Letter}</code> works, and <code>\u{1F600}</code> is allowed.</td><td><code>.</code> splits an emoji in half, or <code>\p{L}</code> throws.</td></tr>
+      <tr><td><b>y</b></td><td>sticky</td><td>Matches only at <code>lastIndex</code>, and does not skip ahead. The usual tool for tokenizers.</td><td>Rarely needed interactively; on, it looks like the pattern matches nothing.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="reading">How to read the match list</h2>
+  <p>Each row is one match. <b>Index</b> is where the match starts, counted from zero in UTF-16 code units — the same number JavaScript puts in <code>match.index</code>, so you can compare it with your own logs. An emoji outside the Basic Multilingual Plane is two units wide, which is why an index can look one larger than the visible character count.</p>
+  <p><b>Groups</b> are numbered from 1 in the order their opening parenthesis appears, which is not always the order they appear in the text: in <code>(\d{4})-(\d{2})</code>, <code>$1</code> is the year. A group that exists in the pattern but did not participate in a match — the other branch of an <code>|</code>, or an optional part — is shown as <b>(unmatched)</b>, because its value is <code>undefined</code> and not the empty string. That difference matters when you build output from groups.</p>
+  <p><b>Named</b> groups appear in their own column. They are the readable alternative to counting parentheses: <code>(?&lt;year&gt;\d{4})</code> is reachable as <code>m.groups.year</code> and as <code>$&lt;year&gt;</code> in a replacement.</p>
+
+  <h2 id="replace">Replacement tokens</h2>
+  <table>
+    <thead><tr><th>Token</th><th>Inserts</th></tr></thead>
+    <tbody>
+      <tr><td><code>$1</code> … <code>$99</code></td><td>The text of that numbered capture group.</td></tr>
+      <tr><td><code>$&amp;</code></td><td>The whole match.</td></tr>
+      <tr><td><code>$&lt;name&gt;</code></td><td>A named capture group.</td></tr>
+      <tr><td><code>$`</code></td><td>Everything before the match.</td></tr>
+      <tr><td><code>$'</code></td><td>Everything after the match.</td></tr>
+      <tr><td><code>$$</code></td><td>A literal dollar sign.</td></tr>
+    </tbody>
+  </table>
+  <p>Replacement is done by the browser's own <code>String.prototype.replace</code>, so the preview is not an approximation: whatever appears in the result pane is what your script will produce. With <code>g</code> off, only the first match is replaced — the counter above the result makes that visible.</p>
+
+  <h2 id="traps">Six places a regex bites</h2>
+  <ol>
+    <li><b>Escaping twice.</b> In JavaScript source, <code>"\\d"</code> is the pattern <code>\d</code>. In this box you type the pattern, so one backslash. Copying a JSON-encoded pattern usually leaves an extra one.</li>
+    <li><b>Dot is not "anything".</b> Without <code>s</code>, <code>.</code> stops at a newline. Almost every "why does my pattern stop at the first line" question ends here.</li>
+    <li><b>Anchors are absolute.</b> Without <code>m</code>, <code>^</code> means the start of the whole string, not the start of a line.</li>
+    <li><b>Global regexes remember.</b> A <code>/x/g</code> object keeps <code>lastIndex</code> between calls, so calling <code>test()</code> twice on the same string can return <code>true</code> then <code>false</code>. Create the regex fresh, or reset <code>lastIndex = 0</code>.</li>
+    <li><b>Nested quantifiers explode.</b> <code>(a+)+b</code> against a long run of <code>a</code>s without a <code>b</code> tries exponentially many splits. The tester warns when a pattern has this shape; if it warns, rewrite the inner part as a character class.</li>
+    <li><b><code>\w</code> is not Unicode.</b> It means <code>[A-Za-z0-9_]</code> even with <code>u</code>. For letters in other scripts use <code>\p{L}</code> with the <code>u</code> flag.</li>
+  </ol>
+
+  <h2 id="dialect">Which dialect this is — and is not</h2>
+  <p>This is ECMAScript's <code>RegExp</code>, the engine in every browser and in Node.js. That is deliberate: a tester that uses a different engine than your code will happily approve a pattern that then fails in production. JavaScript has lookahead and lookbehind, named groups, Unicode property escapes and sticky matching, but it has no <code>\A</code> or <code>\z</code> anchors, no atomic groups, and no possessive quantifiers such as <code>a++</code>.</p>
+  <p>Python writes named groups as <code>(?P&lt;name&gt;…)</code> and supports inline flags like <code>(?i)</code>; PHP's PCRE supports recursion; Java needs extra escaping in string literals. If you are porting a pattern between engines, check it in the destination engine before trusting it — that is exactly what this page lets you do for JavaScript.</p>
+
+  <h2 id="privacy">Why the pattern and the text stay here</h2>
+  <p>The tester is a single static HTML file. There is no endpoint to upload to, no analytics script and no cookie. Everything — compiling the pattern, scanning the text, building the replacement — happens in JavaScript inside the tab, and closing the tab discards it. That matters because the strings people paste into a regex tester are usually the ones they cannot put in a public playground: log lines with session IDs, customer records, an internal URL.</p>
+
+  <h2 id="shortcuts">Keyboard</h2>
+  <table>
+    <thead><tr><th>Keys</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td><span class="kbd">Ctrl/⌘ + Enter</span></td><td>Re-run the match on the current text</td></tr>
+      <tr><td><span class="kbd">Ctrl/⌘ + Shift + C</span></td><td>Copy the match list, or the replacement result when that tab is open</td></tr>
+      <tr><td><span class="kbd">Tab</span></td><td>Move between the pattern, the flags and the test string</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Why does my pattern show only one match?</summary>
+    <p>Because the global flag is off. Without <code>g</code>, JavaScript's <code>exec()</code> returns the first match and stops, and this tester mirrors that behaviour instead of hiding it. Turn on <code>g</code> to list every non-overlapping match.</p>
+  </details>
+  <details>
+    <summary>Is this the same regex dialect as Python, PHP or Java?</summary>
+    <p>No. It runs JavaScript's own <code>RegExp</code> engine, which is what a browser or Node script will use. Named groups are written <code>(?&lt;name&gt;…)</code> here and <code>(?P&lt;name&gt;…)</code> in Python, there is no <code>\A</code> or <code>\z</code> anchor, and possessive quantifiers such as <code>a++</code> are not supported.</p>
+  </details>
+  <details>
+    <summary>What does (unmatched) mean in the group column?</summary>
+    <p>The group exists in the pattern but did not take part in that particular match, usually because it sits in the other branch of an alternation or inside an optional part. Its value is <code>undefined</code>, which the tester shows as (unmatched) instead of an empty string.</p>
+  </details>
+  <details>
+    <summary>Is the match index a character position or a byte offset?</summary>
+    <p>It is a zero-based offset in UTF-16 code units, the same number JavaScript gives you in <code>match.index</code>. One emoji outside the Basic Multilingual Plane counts as two units, so an index can be larger than the number of visible characters.</p>
+  </details>
+  <details>
+    <summary>Is my text sent to a server?</summary>
+    <p>No. The tester is one static page with no upload call, no analytics and no cookie. The pattern and the test string are handled by JavaScript in the tab and disappear when you close it, which matters because test strings often contain real customer data.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/json-formatter.html"><b>JSON Formatter &amp; Validator</b><span>Format, minify, sort and validate JSON with exact error positions.</span></a>
+    <a class="tool-link" href="/dev/jwt-decoder.html"><b>JWT Decoder</b><span>Read a token's header and claims without sending it anywhere.</span></a>
+    <a class="tool-link" href="/dev/base64-url.html"><b>Base64 &amp; URL Encoder</b><span>UTF-8 safe Base64, Base64URL and percent-encoding, both ways.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Next in this series: base64url decoder · JWT decoder · Unix timestamp converter · cron parser.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Dev Tools — Regex engine (compile / match / replace / highlight)
+ * ---------------------------------------------------------------------
+ * Zero dependencies, no network, no DOM. The page and the test suite run
+ * this exact file: under Node with `require`, under QuickJS as a global,
+ * and in the browser as `window.RegexEngine`.
+ *
+ * Everything follows JavaScript's own RegExp semantics on purpose. A tester
+ * that quietly disagrees with the engine you are writing for is worse than
+ * no tester, so this code never re-implements matching: it drives the
+ * native RegExp and only adds counting, group extraction and safe iteration
+ * (including the zero-length-match case that hangs naive loops).
+ *
+ * MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  var MAX_MATCHES = 5000;
+  var MAX_COUNT = 200000;
+  var VALID_FLAGS = 'gimsuy';
+
+  var FLAG_INFO = [
+    { f: 'g', name: 'global', hint: 'find every match, not just the first' },
+    { f: 'i', name: 'ignoreCase', hint: 'a = A' },
+    { f: 'm', name: 'multiline', hint: '^ and $ match at every line break' },
+    { f: 's', name: 'dotAll', hint: '. also matches a line break' },
+    { f: 'u', name: 'unicode', hint: 'full Unicode: code points, \\p{…} classes' },
+    { f: 'y', name: 'sticky', hint: 'match only at lastIndex' }
+  ];
+
+  /* ------------------------------------------------------------ errors */
+
+  function reError(message, hint) {
+    return { message: message, hint: hint || '' };
+  }
+
+  function hintFor(message) {
+    var m = String(message);
+    if (/Unterminated group|missing \)|\bUnmatched \)/i.test(m)) {
+      return 'Every ( needs a matching ). Count the parentheses, and remember that \\( is a literal bracket.';
+    }
+    if (/Unterminated character class|missing \]/i.test(m)) {
+      return 'A [ was never closed. A ] inside a class must be escaped as \\].';
+    }
+    if (/Nothing to repeat/i.test(m)) {
+      return 'A quantifier (* + ? {n}) has nothing in front of it. Escape a literal star as \\*.';
+    }
+    if (/Invalid group/i.test(m)) {
+      return 'Check the group prefix: (?: (named) (?<name> (lookahead (?= (?! (lookbehind (?<= (?<!';
+    }
+    if (/Invalid escape|Invalid Unicode escape/i.test(m)) {
+      return 'JavaScript does not know that escape. Inside a character class a hyphen must be \\- or placed at the end.';
+    }
+    if (/Invalid character class|Invalid property/i.test(m)) {
+      return 'Unicode property classes look like \\p{Letter} and need the u flag.';
+    }
+    if (/Invalid regular expression/i.test(m)) {
+      return 'The engine rejected the pattern. The message above comes straight from JavaScript.';
+    }
+    return '';
+  }
+
+  /**
+   * Check flags before touching RegExp, so a typo gets a useful message
+   * instead of "Invalid flags supplied to RegExp constructor".
+   */
+  function parseFlags(flags) {
+    var raw = flags == null ? '' : String(flags);
+    var seen = '';
+    var unknown = [];
+    for (var i = 0; i < raw.length; i++) {
+      var ch = raw.charAt(i);
+      if (VALID_FLAGS.indexOf(ch) === -1) unknown.push(ch);
+      else if (seen.indexOf(ch) === -1) seen += ch;
+    }
+    if (unknown.length) {
+      return {
+        ok: false,
+        error: reError(
+          'Unknown flag ' + unknown.map(function (c) { return '"' + c + '"'; }).join(', '),
+          'JavaScript flags are g, i, m, s, u and y. The v flag is not available in every browser yet, so it is left out here.'
+        )
+      };
+    }
+    // Normalise to the canonical order g i m s u y so two spellings of the
+    // same flag set print and compare identically.
+    var ordered = '';
+    for (var j = 0; j < VALID_FLAGS.length; j++) {
+      if (seen.indexOf(VALID_FLAGS.charAt(j)) !== -1) ordered += VALID_FLAGS.charAt(j);
+    }
+    return { ok: true, flags: ordered, duplicates: raw.length !== seen.length };
+  }
+
+  /* ---------------------------------------------------------- compile */
+
+  /**
+   * compile(pattern, flags) -> {ok:true, re, flags} | {ok:false, error}
+   * An empty pattern is reported as a normal state, not an error: the page
+   * shows "enter a pattern" instead of a red box on first load.
+   */
+  function compile(pattern, flags) {
+    var src = pattern == null ? '' : String(pattern);
+    var pf = parseFlags(flags);
+    if (!pf.ok) return pf;
+    if (src === '') {
+      return { ok: false, empty: true, error: reError('Enter a regular expression to test.', '') };
+    }
+    try {
+      var re = new RegExp(src, pf.flags);
+      return { ok: true, re: re, flags: pf.flags, source: src };
+    } catch (e) {
+      var msg = String(e && e.message ? e.message : e);
+      return { ok: false, error: reError(msg, hintFor(msg)) };
+    }
+  }
+
+  /* ------------------------------------------------------------ match */
+
+  function groupList(m) {
+    var groups = [];
+    for (var i = 1; i < m.length; i++) {
+      var v = m[i];
+      groups.push({
+        index: i,
+        value: v === undefined ? null : v,
+        empty: v === ''
+      });
+    }
+    return groups;
+  }
+
+  function namedGroups(m) {
+    if (!m.groups) return [];
+    var names = Object.keys(m.groups);
+    var out = [];
+    for (var i = 0; i < names.length; i++) {
+      var v = m.groups[names[i]];
+      out.push({ name: names[i], value: v === undefined ? null : v });
+    }
+    return out;
+  }
+
+  function describeMatch(m) {
+    return {
+      index: m.index,
+      end: m.index + m[0].length,
+      length: m[0].length,
+      value: m[0],
+      groups: groupList(m),
+      named: namedGroups(m)
+    };
+  }
+
+  /**
+   * findAll(text, pattern, flags) -> {ok, matches[], truncated, global, flags}
+   * Without g (or y) JavaScript only reports the first match; this function
+   * keeps that behaviour and says so, because "why does it show one match"
+   * is the single most common question about regex testers.
+   */
+  function findAll(text, pattern, flags) {
+    var s = text == null ? '' : String(text);
+    var c = compile(pattern, flags);
+    if (!c.ok) return { ok: false, empty: !!c.empty, error: c.error, matches: [], truncated: false, global: false };
+    var re = c.re;
+    var matches = [];
+    var truncated = false;
+    var global = !!(re.global || re.sticky);
+
+    if (global) {
+      re.lastIndex = 0;
+      var guard = 0;
+      var limit = s.length + 2;
+      while (guard < limit) {
+        guard++;
+        var m = re.exec(s);
+        if (!m) break;
+        matches.push(describeMatch(m));
+        if (matches.length >= MAX_MATCHES) { truncated = true; break; }
+        if (m[0].length === 0) {
+          // Zero-length match (^, \b, a*): advance by hand or exec would
+          // return the same position forever.
+          re.lastIndex = m.index + 1;
+          if (re.lastIndex > s.length) break;
+        }
+      }
+    } else {
+      var one = re.exec(s);
+      if (one) matches.push(describeMatch(one));
+    }
+
+    return { ok: true, matches: matches, truncated: truncated, global: global, flags: c.flags };
+  }
+
+  /* ---------------------------------------------------------- replace */
+
+  function countMatches(text, pattern, flags) {
+    var c = compile(pattern, flags);
+    if (!c.ok) return 0;
+    var re = c.re;
+    if (!(re.global || re.sticky)) return re.test(text) ? 1 : 0;
+    var s = String(text);
+    re.lastIndex = 0;
+    var n = 0;
+    var guard = 0;
+    while (guard < MAX_COUNT) {
+      guard++;
+      var m = re.exec(s);
+      if (!m) break;
+      n++;
+      if (m[0].length === 0) {
+        re.lastIndex = m.index + 1;
+        if (re.lastIndex > s.length) break;
+      }
+    }
+    return n;
+  }
+
+  /**
+   * replace(text, pattern, flags, replacement, replaceAll)
+   * $1 $2, $<name>, $& $` $' $$ are handled by the native String.replace,
+   * so the preview matches what your code will actually do.
+   */
+  function replace(text, pattern, flags, replacement, replaceAll) {
+    var s = text == null ? '' : String(text);
+    var pf = parseFlags(flags);
+    if (!pf.ok) return { ok: false, error: pf.error, output: s, count: 0 };
+    var wanted = pf.flags;
+    if (replaceAll) { if (wanted.indexOf('g') === -1) wanted += 'g'; }
+    else { wanted = wanted.replace(/g/g, ''); }
+
+    var c = compile(pattern, wanted);
+    if (!c.ok) return { ok: false, empty: !!c.empty, error: c.error, output: s, count: 0 };
+
+    var count = countMatches(s, pattern, wanted);
+    var output;
+    try {
+      output = s.replace(c.re, replacement == null ? '' : String(replacement));
+    } catch (e) {
+      return { ok: false, error: reError(String(e && e.message ? e.message : e), ''), output: s, count: 0 };
+    }
+    return { ok: true, output: output, count: count, flags: wanted };
+  }
+
+  /**
+   * highlight(text, matches) -> [{s, m}] segments in source order.
+   * Joining every .s must give back the input exactly; the test suite
+   * asserts that invariant on random input.
+   */
+  function highlight(text, matches) {
+    var s = text == null ? '' : String(text);
+    var segs = [];
+    var pos = 0;
+    if (!matches || !matches.length) return [{ s: s, m: false }];
+    for (var i = 0; i < matches.length; i++) {
+      var m = matches[i].match || matches[i];
+      var start = m.index;
+      var end = start + (m.value != null ? m.value.length : 0);
+      if (start < pos) continue;           // overlapping/sticky oddity: skip
+      if (start > s.length) break;
+      if (start > pos) segs.push({ s: s.slice(pos, start), m: false });
+      if (end > start) segs.push({ s: s.slice(start, end), m: true });
+      pos = end > pos ? end : pos;
+    }
+    if (pos < s.length) segs.push({ s: s.slice(pos), m: false });
+    return segs;
+  }
+
+  /* ------------------------------------------------- pattern summary */
+
+  /**
+   * patternInfo(pattern) — a light scan for the summary line under the
+   * pattern box. It is not a parser: escaped brackets are skipped, and
+   * groups inside character classes are ignored, which is enough for a
+   * "2 capture groups · 1 named" label.
+   */
+  function patternInfo(pattern) {
+    var p = pattern == null ? '' : String(pattern);
+    var info = { capture: 0, named: 0, nonCapture: 0, lookaround: 0, classes: 0, alternation: 0, anchors: 0 };
+    var inClass = false;
+    for (var i = 0; i < p.length; i++) {
+      var ch = p.charAt(i);
+      if (ch === '\\') { i++; continue; }
+      if (inClass) {
+        if (ch === ']') inClass = false;
+        continue;
+      }
+      if (ch === '[') { inClass = true; info.classes++; continue; }
+      if (ch === '|') { info.alternation++; continue; }
+      if (ch === '^' || ch === '$') { info.anchors++; continue; }
+      if (ch !== '(') continue;
+      var rest = p.slice(i + 1, i + 4);
+      if (rest.slice(0, 1) !== '?') { info.capture++; continue; }
+      if (rest.slice(0, 2) === '?:') { info.nonCapture++; continue; }
+      if (rest.slice(0, 2) === '?=' || rest.slice(0, 2) === '?!' ||
+          rest.slice(0, 3) === '?<=' || rest.slice(0, 3) === '?<!') { info.lookaround++; continue; }
+      if (rest.slice(0, 2) === '?<') { info.capture++; info.named++; continue; }
+    }
+    return info;
+  }
+
+  function flagList(flags) {
+    var out = [];
+    var f = flags == null ? '' : String(flags);
+    for (var i = 0; i < FLAG_INFO.length; i++) {
+      if (f.indexOf(FLAG_INFO[i].f) !== -1) out.push(FLAG_INFO[i]);
+    }
+    return out;
+  }
+
+  var api = {
+    MAX_MATCHES: MAX_MATCHES,
+    VALID_FLAGS: VALID_FLAGS,
+    FLAG_INFO: FLAG_INFO,
+    compile: compile,
+    parseFlags: parseFlags,
+    findAll: findAll,
+    describeMatch: describeMatch,
+    replace: replace,
+    countMatches: countMatches,
+    highlight: highlight,
+    patternInfo: patternInfo,
+    flagList: flagList,
+    hintFor: hintFor
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.RegexEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+/*!
+ * AutoCat Dev Tools — Regex tester UI.
+ * Wires the page markup to RegexEngine. No network, no storage, no globals
+ * beyond window.initRegexTester. Rendering uses DOM nodes (textContent), so
+ * a malicious test string cannot inject markup into the page.
+ */
+(function (root) {
+  'use strict';
+
+  /* Sample patterns. Kept here rather than in data-* attributes so that
+     quotes, backslashes and line breaks in the test text stay readable. */
+  var SAMPLES = [
+    {
+      id: 'email', label: 'Email',
+      pattern: '([\\w.+-]+)@([\\w-]+)\\.([a-zA-Z]{2,})', flags: 'g',
+      text: 'Support: help@example.com\nBilling: billing.team@shop.example.co.kr\nSales: sales@example.org\nNot an address: user@localhost, @nope.com',
+      replacement: '$1 [at] $2.$3'
+    },
+    {
+      id: 'date', label: 'ISO date + named groups',
+      pattern: '(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})', flags: 'g',
+      text: 'Shipped 2026-12-09, returned 2026-11-30, promised 2027-01-02.'
+    },
+    {
+      id: 'url', label: 'URL',
+      pattern: 'https?:\\/\\/[\\w.-]+(?:\\/[\\w\\-./?%&=#]*)?', flags: 'gi',
+      text: 'Docs https://example.com/guide?page=2\nAPI https://api.example.com/v1/users\nBare domain example.com is not matched.'
+    },
+    {
+      id: 'ipv4', label: 'IPv4',
+      pattern: '\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\b', flags: 'g',
+      text: 'Gateway 192.168.0.1, DNS 8.8.8.8, invalid 999.1.1.1 and 1.2.3.'
+    },
+    {
+      id: 'color', label: 'Hex colour',
+      pattern: '#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\\b', flags: 'g',
+      text: 'brand #14F195 · accent #9945FF · background #06040f · not a colour #12'
+    },
+    {
+      id: 'spaces', label: 'Clean up spacing', mode: 'replace',
+      pattern: '[ \\t]{2,}', flags: 'g',
+      text: 'name    value\nport      8080\nthis    line    has    runs    of spaces',
+      replacement: ' '
+    },
+    {
+      id: 'phone', label: 'Korean mobile',
+      pattern: '01[016789][-. ]?\\d{3,4}[-. ]?\\d{4}', flags: 'g',
+      text: '010-1234-5678 · 01012345678 · 019 123 4567 · 02-123-4567 (landline, not matched)'
+    },
+    {
+      id: 'tag', label: 'HTML tags',
+      pattern: '<(\\/?)([a-z][\\w-]*)([^>]*)>', flags: 'gi',
+      text: '<section class="hero">\n  <h1>Title</h1>\n  <img src="x.png" alt="">\n</section>'
+    }
+  ];
+
+  function initRegexTester(doc, win) {
+    var E = root.RegexEngine;
+    if (!E) throw new Error('RegexEngine is missing');
+
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      pattern: $('pattern'),
+      text: $('text'),
+      textMeta: $('textMeta'),
+      flagEcho: $('flagEcho'),
+      flagsHint: $('flagsHint'),
+      info: $('info'),
+      hl: $('hl'),
+      matchBody: $('matchBody'),
+      matchCount: $('matchCount'),
+      matchMore: $('matchMore'),
+      tabMatches: $('tabMatches'),
+      tabReplace: $('tabReplace'),
+      panelMatches: $('panelMatches'),
+      panelReplace: $('panelReplace'),
+      replacement: $('replacement'),
+      replaceOut: $('replaceOut'),
+      replaceCount: $('replaceCount'),
+      status: $('status'),
+      statusText: $('statusText'),
+      stMatches: $('stMatches'),
+      stGroups: $('stGroups'),
+      stChars: $('stChars'),
+      stTime: $('stTime'),
+      err: $('err'),
+      errMsg: $('errMsg'),
+      errHint: $('errHint'),
+      live: $('live'),
+      btnCopyMatches: $('btnCopyMatches'),
+      btnCopyOutput: $('btnCopyOutput')
+    };
+
+    var state = { result: null, lastText: '', mode: 'matches', timer: 0 };
+
+    /* ------------------------------------------------------------ flags */
+
+    function flagInputs() {
+      return doc.querySelectorAll('input[data-flag]');
+    }
+
+    function currentFlags() {
+      var out = '';
+      var inputs = flagInputs();
+      for (var i = 0; i < inputs.length; i++) {
+        if (inputs[i].checked) out += inputs[i].getAttribute('data-flag');
+      }
+      // keep a stable order: g i m s u y
+      var ordered = '';
+      for (var j = 0; j < 'gimsuy'.length; j++) {
+        if (out.indexOf('gimsuy'.charAt(j)) !== -1) ordered += 'gimsuy'.charAt(j);
+      }
+      return ordered;
+    }
+
+    function setFlags(flags) {
+      var f = flags || '';
+      var inputs = flagInputs();
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].checked = f.indexOf(inputs[i].getAttribute('data-flag')) !== -1;
+      }
+    }
+
+    function paintFlags() {
+      var f = currentFlags();
+      el.flagEcho.textContent = f;
+      var parts = [];
+      var list = E.flagList(f);
+      for (var i = 0; i < list.length; i++) parts.push(list[i].name + ' — ' + list[i].hint);
+      el.flagsHint.textContent = parts.length ? parts.join(' · ') : 'no flags: first match only, case sensitive';
+    }
+
+    /* ----------------------------------------------------------- render */
+
+    function clear(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function pill(cls, text) {
+      el.status.className = 'pill ' + cls;
+      el.statusText.textContent = text;
+    }
+
+    function showError(err, empty) {
+      el.err.hidden = false;
+      el.errMsg.textContent = err && err.message ? err.message : String(err);
+      el.errHint.textContent = (err && err.hint) || '';
+      el.errHint.style.display = el.errHint.textContent ? '' : 'none';
+      if (!empty) pill('bad', 'Pattern error');
+    }
+
+    function hideError() {
+      el.err.hidden = true;
+    }
+
+    function samplePreview(value, max) {
+      if (value === null) return '(unmatched)';
+      if (value === '') return '(empty)';
+      if (value.length > max) return value.slice(0, max) + '…';
+      return value;
+    }
+
+    function renderHighlight(text, matches) {
+      clear(el.hl);
+      if (!matches.length) {
+        var ph = doc.createElement('span');
+        ph.className = 'ph';
+        ph.textContent = text ? 'No match in this text.' : 'Type or paste a test string.';
+        el.hl.appendChild(ph);
+        return;
+      }
+      var segs = E.highlight(text, matches);
+      for (var i = 0; i < segs.length; i++) {
+        var node = doc.createElement('span');
+        if (segs[i].m) node.className = 'mark';
+        node.textContent = segs[i].s;
+        el.hl.appendChild(node);
+      }
+    }
+
+    function renderTable(matches) {
+      clear(el.matchBody);
+      var limit = Math.min(matches.length, 300);
+      for (var i = 0; i < limit; i++) {
+        var m = matches[i];
+        var tr = doc.createElement('tr');
+
+        var tdN = doc.createElement('td');
+        tdN.className = 'num';
+        tdN.textContent = String(i + 1);
+        tr.appendChild(tdN);
+
+        var tdAt = doc.createElement('td');
+        tdAt.className = 'num';
+        tdAt.textContent = String(m.index);
+        tr.appendChild(tdAt);
+
+        var tdVal = doc.createElement('td');
+        var code = doc.createElement('code');
+        code.textContent = m.value === '' ? '(zero-length)' : samplePreview(m.value, 120);
+        if (m.value === '') code.className = 'empty';
+        tdVal.appendChild(code);
+        tr.appendChild(tdVal);
+
+        var tdG = doc.createElement('td');
+        if (!m.groups.length) {
+          tdG.className = 'dim';
+          tdG.textContent = '—';
+        } else {
+          for (var g = 0; g < m.groups.length; g++) {
+            var gs = doc.createElement('span');
+            gs.className = 'g';
+            var label = doc.createElement('i');
+            label.textContent = '$' + m.groups[g].index;
+            gs.appendChild(label);
+            gs.appendChild(doc.createTextNode(' ' + samplePreview(m.groups[g].value, 60)));
+            tdG.appendChild(gs);
+          }
+        }
+        tr.appendChild(tdG);
+
+        var tdNamed = doc.createElement('td');
+        if (!m.named.length) {
+          tdNamed.className = 'dim';
+          tdNamed.textContent = '—';
+        } else {
+          for (var n = 0; n < m.named.length; n++) {
+            var ns = doc.createElement('span');
+            ns.className = 'g named';
+            var nl = doc.createElement('i');
+            nl.textContent = m.named[n].name;
+            ns.appendChild(nl);
+            ns.appendChild(doc.createTextNode(' ' + samplePreview(m.named[n].value, 60)));
+            tdNamed.appendChild(ns);
+          }
+        }
+        tr.appendChild(tdNamed);
+        el.matchBody.appendChild(tr);
+      }
+      el.matchMore.textContent = matches.length > limit
+        ? 'Showing the first ' + limit + ' of ' + matches.length + ' matches. Copy the match list for everything.'
+        : '';
+    }
+
+    function renderInfo(pattern) {
+      if (!pattern) { el.info.textContent = ''; return; }
+      var inf = E.patternInfo(pattern);
+      var bits = [];
+      if (inf.capture) bits.push(inf.capture + (inf.capture === 1 ? ' capture group' : ' capture groups'));
+      if (inf.named) bits.push(inf.named + ' named');
+      if (inf.nonCapture) bits.push(inf.nonCapture + ' non-capturing');
+      if (inf.lookaround) bits.push(inf.lookaround + ' lookaround');
+      if (inf.classes) bits.push(inf.classes + (inf.classes === 1 ? ' character class' : ' character classes'));
+      if (inf.alternation) bits.push(inf.alternation + ' alternation');
+      el.info.textContent = bits.length ? bits.join(' · ') : 'literal pattern — no groups, no classes';
+    }
+
+    function riskyPattern(pattern) {
+      // (…+)+ or (…*)* and friends: the classic exponential backtracking shape.
+      return /\((?:\\.|[^()])*[+*](?:\\.|[^()])*\)\s*(?:[+*]|\{\d+,\})/.test(pattern || '');
+    }
+
+    function run() {
+      var pattern = el.pattern.value;
+      var text = el.text.value;
+      var flags = currentFlags();
+      paintFlags();
+      renderInfo(pattern);
+      el.textMeta.textContent = text.length + ' chars';
+
+      if (!pattern) {
+        el.result = null;
+        el.hl.textContent = '';
+        renderHighlight(text, []);
+        clear(el.matchBody);
+        el.matchCount.textContent = '0';
+        el.replaceOut.textContent = '';
+        el.replaceCount.textContent = '0';
+        el.stMatches.textContent = '0';
+        el.stGroups.textContent = '0';
+        el.stChars.textContent = String(text.length);
+        el.stTime.textContent = '—';
+        el.btnCopyMatches.disabled = true;
+        el.btnCopyOutput.disabled = true;
+        hideError();
+        pill('idle', 'Waiting for a pattern');
+        el.live.textContent = '';
+        return;
+      }
+
+      var t0 = (win.performance && win.performance.now) ? win.performance.now() : Date.now();
+      var res = E.findAll(text, pattern, flags);
+      var t1 = (win.performance && win.performance.now) ? win.performance.now() : Date.now();
+
+      state.result = res;
+      state.lastText = text;
+
+      if (!res.ok) {
+        el.hl.textContent = '';
+        clear(el.matchBody);
+        el.matchCount.textContent = '0';
+        el.stMatches.textContent = '0';
+        el.stGroups.textContent = '0';
+        el.stChars.textContent = String(text.length);
+        el.stTime.textContent = '—';
+        el.btnCopyMatches.disabled = true;
+        showError(res.error, res.empty);
+        runReplace();
+        el.live.textContent = 'Error: ' + (res.error && res.error.message);
+        return;
+      }
+
+      hideError();
+      renderHighlight(text, res.matches);
+      renderTable(res.matches);
+
+      var groups = 0;
+      for (var i = 0; i < res.matches.length; i++) groups += res.matches[i].groups.length;
+
+      el.matchCount.textContent = String(res.matches.length);
+      el.stMatches.textContent = String(res.matches.length);
+      el.stGroups.textContent = String(groups);
+      el.stChars.textContent = String(text.length);
+      el.stTime.textContent = (t1 - t0).toFixed(t1 - t0 < 10 ? 2 : 0) + ' ms';
+      el.btnCopyMatches.disabled = res.matches.length === 0;
+      if (riskyPattern(pattern)) {
+        pill('warn', 'Matches · check for backtracking');
+      } else {
+        pill(res.matches.length ? 'ok' : 'idle',
+          res.matches.length
+            ? res.matches.length + (res.matches.length === 1 ? ' match' : ' matches')
+            : 'No match');
+      }
+
+      if (!res.global && res.matches.length === 1) {
+        el.matchMore.textContent = 'Only the first match is reported without the g flag. Turn on g to list every match.';
+      } else if (res.truncated) {
+        el.matchMore.textContent = 'Stopped at ' + E.MAX_MATCHES.toLocaleString() + ' matches; the text has more.';
+      } else {
+        el.matchMore.textContent = '';
+      }
+
+      if (res.matches.length && riskyPattern(pattern)) {
+        el.live.textContent = res.matches.length + ' matches. This pattern has nested quantifiers, which can be slow on long input.';
+      } else {
+        el.live.textContent = res.matches.length + ' matches';
+      }
+
+      runReplace();
+    }
+
+    function runReplace() {
+      var pattern = el.pattern.value;
+      var text = el.text.value;
+      var flags = currentFlags();
+      if (!pattern) { el.replaceOut.textContent = ''; el.replaceCount.textContent = '0'; return; }
+      var all = flags.indexOf('g') !== -1;
+      var res = E.replace(text, pattern, flags, el.replacement.value, all);
+      if (!res.ok) {
+        el.replaceOut.textContent = '—';
+        el.replaceCount.textContent = '0';
+        el.btnCopyOutput.disabled = true;
+        return;
+      }
+      el.replaceOut.textContent = res.output;
+      el.replaceCount.textContent = String(res.count);
+      el.btnCopyOutput.disabled = false;
+    }
+
+    /* ------------------------------------------------------------ tabs */
+
+    function setMode(mode) {
+      state.mode = mode;
+      var matches = mode === 'matches';
+      el.panelMatches.hidden = !matches;
+      el.panelReplace.hidden = matches;
+      el.tabMatches.setAttribute('aria-selected', matches ? 'true' : 'false');
+      el.tabReplace.setAttribute('aria-selected', matches ? 'false' : 'true');
+      el.tabMatches.className = 'tab' + (matches ? ' on' : '');
+      el.tabReplace.className = 'tab' + (matches ? '' : ' on');
+    }
+
+    /* ------------------------------------------------------------ copy */
+
+    function copyText(value, btn, done) {
+      if (!value) return;
+      var finish = function (ok) {
+        var old = btn.textContent;
+        btn.textContent = ok ? 'Copied' : 'Copy failed';
+        win.setTimeout(function () { btn.textContent = old; }, 1200);
+        if (done) done(ok);
+      };
+      if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+        win.navigator.clipboard.writeText(value).then(function () { finish(true); }, function () { finish(false); });
+        return;
+      }
+      try {
+        var ta = doc.createElement('textarea');
+        ta.value = value;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        doc.body.appendChild(ta);
+        ta.select();
+        var ok = doc.execCommand('copy');
+        doc.body.removeChild(ta);
+        finish(ok);
+      } catch (e) {
+        finish(false);
+      }
+    }
+
+    function matchesAsText() {
+      if (!state.result || !state.result.matches) return '';
+      var lines = [];
+      for (var i = 0; i < state.result.matches.length; i++) {
+        var m = state.result.matches[i];
+        lines.push((i + 1) + '\t' + m.index + '\t' + JSON.stringify(m.value));
+      }
+      return lines.join('\n');
+    }
+
+    /* ---------------------------------------------------------- samples */
+
+    function applySample(btn) {
+      var id = btn.getAttribute('data-sample');
+      var sample = null;
+      for (var i = 0; i < SAMPLES.length; i++) if (SAMPLES[i].id === id) sample = SAMPLES[i];
+      if (!sample) return;
+      el.pattern.value = sample.pattern;
+      setFlags(sample.flags || '');
+      el.text.value = sample.text || '';
+      el.replacement.value = sample.replacement || '';
+      run();
+      setMode(sample.mode === 'replace' ? 'replace' : 'matches');
+      el.pattern.focus();
+    }
+
+    /* ------------------------------------------------------------ init */
+
+    function onInput() { run(); }
+
+    el.pattern.addEventListener('input', onInput);
+    el.text.addEventListener('input', onInput);
+    el.replacement.addEventListener('input', runReplace);
+
+    var inputs = flagInputs();
+    for (var i = 0; i < inputs.length; i++) inputs[i].addEventListener('change', run);
+
+    el.tabMatches.addEventListener('click', function () { setMode('matches'); });
+    el.tabReplace.addEventListener('click', function () { setMode('replace'); });
+
+    el.btnCopyMatches.addEventListener('click', function () { copyText(matchesAsText(), el.btnCopyMatches); });
+    el.btnCopyOutput.addEventListener('click', function () { copyText(el.replaceOut.textContent, el.btnCopyOutput); });
+
+    var samples = doc.querySelectorAll('[data-sample]');
+    for (var s = 0; s < samples.length; s++) {
+      samples[s].addEventListener('click', function () { applySample(this); });
+    }
+
+    var clearBtn = $('btnClear');
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      el.pattern.value = '';
+      el.text.value = '';
+      el.replacement.value = '';
+      run();
+      el.pattern.focus();
+    });
+
+    doc.addEventListener('keydown', function (e) {
+      var meta = e.metaKey || e.ctrlKey;
+      if (!meta) return;
+      if (e.key === 'Enter') { e.preventDefault(); run(); }
+      if (e.shiftKey && (e.key === 'c' || e.key === 'C')) {
+        e.preventDefault();
+        copyText(state.mode === 'replace' ? el.replaceOut.textContent : matchesAsText(),
+          state.mode === 'replace' ? el.btnCopyOutput : el.btnCopyMatches);
+      }
+    });
+
+    run();
+
+    return { run: run, setMode: setMode, setFlags: setFlags, state: state };
+  }
+
+  root.initRegexTester = initRegexTester;
+  root.REGEX_SAMPLES = SAMPLES;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { initRegexTester: initRegexTester, SAMPLES: SAMPLES };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initRegexTester !== 'function') return;
+    window.regexTester = window.initRegexTester(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

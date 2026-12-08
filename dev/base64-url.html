@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base64 &amp; URL Encoder / Decoder — UTF-8 Safe, Offline | AutoCat</title>
+<meta name="description" content="Encode and decode Base64, Base64URL and percent-encoding in your browser. UTF-8 safe for Korean, emoji and accented text, with a local file mode. Nothing is uploaded.">
+<!-- AdSense review note: this page is meant to be indexed. To keep /dev/ out of
+     the index until the hub ships, change the line below to content="noindex,follow". -->
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/base64-url.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Base64 &amp; URL Encoder / Decoder — UTF-8 Safe, Offline">
+<meta property="og:description" content="Base64, Base64URL and percent-encoding both ways, UTF-8 safe, plus local file encoding. Nothing is uploaded.">
+<meta property="og:url" content="https://autocatsol.com/dev/base64-url.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free developer tools — Base64 and URL encoder">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Base64 &amp; URL Encoder / Decoder — UTF-8 Safe">
+<meta name="twitter:description" content="Base64, Base64URL and percent-encoding both ways, UTF-8 safe, in your browser.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Base64 and URL Encoder / Decoder","url":"https://autocatsol.com/dev/base64-url.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Convert text and files between UTF-8, Base64, Base64URL and percent-encoding in the browser, in both directions. Handles Korean, accented text and emoji correctly and never uploads the input.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Base64 encode and decode","Base64URL with optional padding","encodeURIComponent and encodeURI modes","UTF-8 safe for Korean, accented text and emoji","Encode a local file without uploading it","Line wrapping at 64 or 76 columns"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is Base64 encryption?","acceptedAnswer":{"@type":"Answer","text":"No. Base64 is a way of writing bytes using 64 printable characters so they can travel through text-only channels. Anyone can decode it, and it makes data about a third larger, not safer. If you need secrecy, encrypt; if you need integrity, sign."}},
+{"@type":"Question","name":"Why does my Korean text turn into ë°€ after decoding?","acceptedAnswer":{"@type":"Answer","text":"Something encoded the text as Latin-1 or as UTF-16 instead of UTF-8, or the decoder assumed a one-byte encoding. Korean characters take three UTF-8 bytes each. This tool always encodes and decodes UTF-8, and reports bytes that are not valid UTF-8 instead of showing mojibake."}},
+{"@type":"Question","name":"Why does Base64 sometimes end with one or two equals signs?","acceptedAnswer":{"@type":"Answer","text":"The = signs are padding. Base64 writes three bytes as four characters, so a length that is not a multiple of three needs padding to make the last group four characters long. The padding carries no data and can be stripped, which is what Base64URL usually does."}},
+{"@type":"Question","name":"Should I encode a space as %20 or as +?","acceptedAnswer":{"@type":"Answer","text":"In a URL path and in encodeURIComponent output, a space is %20. The plus sign for a space belongs to application/x-www-form-urlencoded, the format used by HTML form submissions. decodeURIComponent does not turn + into a space, so a query string parsed with it keeps the plus."}},
+{"@type":"Question","name":"Is a file I drop here uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The file is read by your browser with FileReader and converted to Base64 in memory inside the tab. There is no upload call, no analytics and no storage, and the page works with the network switched off."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Base64 & URL Encoder","item":"https://autocatsol.com/dev/base64-url.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+</style>
+<style>
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mode{font-family:var(--mono);font-size:12px;font-weight:700;padding:8px 13px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer}
+.mode:hover{border-color:rgba(20,241,149,.45);color:var(--text)}
+.mode.on{background:rgba(20,241,149,.14);border-color:rgba(20,241,149,.55);color:#8ef7c3}
+.dirbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid var(--line-soft);margin-bottom:10px}
+.tab{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:9px 14px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted-2);cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-bottom-color:var(--green)}
+.swap{margin-left:auto;margin-bottom:5px}
+textarea.b64in{height:240px}
+textarea.b64out{height:240px;color:#DCD4F5}
+textarea.b64out::placeholder{color:#544d70}
+.optrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:12px}
+.check{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;color:var(--muted);cursor:pointer;text-transform:uppercase;letter-spacing:.06em}
+.check input{width:15px;height:15px;accent-color:#14F195;cursor:pointer}
+.check select{padding:5px 7px;font-size:12px}
+.opt-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-left:auto}
+.drop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;padding:12px 14px;border:1px dashed rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.02);cursor:pointer}
+.drop:hover,.drop.hot{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.drop b{color:var(--text);font-size:13.5px}
+.drop span{font-size:12.5px;color:var(--muted-2)}
+.fileinfo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.fileinfo b{color:#8ef7c3}
+.stats .good{color:#8ef7c3}
+.stats .bad{color:#ff9e9e}
+.samples{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.sample{font-family:var(--mono);font-size:11.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer}
+.sample:hover{border-color:rgba(20,241,149,.5);color:var(--text);background:rgba(20,241,149,.07)}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/base64-url.html" aria-current="page">Base64</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Base64 &amp; URL</p>
+  <p class="lg-eyebrow">Free developer tool · no signup</p>
+  <h1>Base64 &amp; URL Encoder</h1>
+  <p class="lg-lede">Convert text between UTF-8, Base64, Base64URL and percent-encoding in both directions. Korean, accented letters and emoji survive the round trip; a file can be encoded without leaving your computer.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Runs locally</b>Text and files stay in the tab</div>
+    <div class="chip"><b>UTF-8 safe</b>No broken Korean or emoji</div>
+    <div class="chip"><b>Four flavours</b>Base64, Base64URL, URL, full URL</div>
+    <div class="chip"><b>No signup</b>No email, no limit, free</div>
+  </div>
+
+  <section class="tool" aria-label="Base64 and URL encoder and decoder">
+    <div class="modes" role="group" aria-label="Encoding flavour">
+      <button type="button" class="mode on" data-flavor="base64" aria-pressed="true">Base64</button>
+      <button type="button" class="mode" data-flavor="base64url" aria-pressed="false">Base64URL</button>
+      <button type="button" class="mode" data-flavor="url-component" aria-pressed="false">URL component</button>
+      <button type="button" class="mode" data-flavor="url-full" aria-pressed="false">URL (full)</button>
+    </div>
+
+    <div class="dirbar" role="tablist" aria-label="Direction">
+      <button type="button" class="tab on" id="btnEncode" role="tab" aria-selected="true">Encode</button>
+      <button type="button" class="tab" id="btnDecode" role="tab" aria-selected="false">Decode</button>
+      <button type="button" class="btn tiny swap" id="btnSwap" title="Move the result into the input and reverse the direction">⇄ Swap</button>
+    </div>
+
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title" id="inTitle">Text</span>
+          <span class="pane-hint" id="inputMeta">0 chars</span>
+        </div>
+        <textarea id="input" class="code b64in" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Input to convert" placeholder="Type or paste text — or a Base64 / percent-encoded string when decoding…"></textarea>
+        <div class="pane-foot">
+          <button type="button" id="btnClear" class="linkish">Clear</button>
+          <span class="dot">·</span>
+          <span class="pane-hint">Never uploaded</span>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <span class="pane-title">Result</span>
+          <span class="pane-hint" id="outputMeta">—</span>
+        </div>
+        <textarea id="output" class="code b64out" readonly spellcheck="false" wrap="off" aria-label="Converted result" aria-live="polite" placeholder="The result appears here as you type."></textarea>
+        <div class="pane-foot">
+          <button type="button" id="btnCopy" class="linkish" disabled>Copy</button>
+          <span class="dot">·</span>
+          <button type="button" id="btnDownload" class="linkish" disabled>Download .txt</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="optrow">
+      <label class="check" id="padRow"><input type="checkbox" id="pad" checked> Keep = padding</label>
+      <label class="check" id="wrapRow">Wrap
+        <select id="wrap">
+          <option value="0" selected>none</option>
+          <option value="76">76 cols</option>
+          <option value="64">64 cols</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="dataUrl"> data: prefix</label>
+      <span class="opt-hint" id="optHint"></span>
+    </div>
+
+    <label class="drop" id="drop" for="file">
+      <b>Drop a file to encode it</b>
+      <span>or click to choose — read locally, 4 MB max</span>
+      <input type="file" id="file" hidden>
+    </label>
+    <div class="fileinfo" id="fileInfo" hidden>
+      <b id="fileName"></b><span id="fileMeta"></span>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill idle" id="status"><span id="statusText">Waiting for input</span></span>
+      <span class="stats">
+        <span><b id="stIn">0 B in</b></span>
+        <span><b id="stBytes">—</b> bytes</span>
+        <span><b id="stOut">0 chars</b> out</span>
+        <span>size <b id="stRatio">—</b></span>
+        <span>round trip <b id="stRound">—</b></span>
+      </span>
+    </div>
+
+    <div class="err" id="err" hidden>
+      <div class="err-top"><b>Cannot convert this input</b></div>
+      <p id="errMsg"></p>
+      <p class="hint" id="errHint"></p>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+    <p class="sr" id="outputMetaLive" aria-live="polite"></p>
+
+    <div class="samples">
+      <span class="label">Try</span>
+      <button type="button" class="sample" data-b64="hello">Hello</button>
+      <button type="button" class="sample" data-b64="korean">한글</button>
+      <button type="button" class="sample" data-b64="emoji">Emoji</button>
+      <button type="button" class="sample" data-b64="json">JSON</button>
+      <button type="button" class="sample" data-b64="url">Query value</button>
+      <button type="button" class="sample" data-b64="percent">Percent → text</button>
+      <button type="button" class="sample" data-b64="decodeB64">Base64 → text</button>
+    </div>
+  </section>
+
+  <h2 id="what">What Base64 is — and what it is not</h2>
+  <p>Base64 turns bytes into 64 printable characters so that binary data can travel through channels built for text: an email body, a JSON field, an HTTP header, a URL parameter, a data URI in a stylesheet. Every three bytes become four characters, which is why Base64 output is about 33% larger than the input. The alphabet is <code>A–Z a–z 0–9 + /</code>, with <code>=</code> used only to fill the last group.</p>
+  <p>It is <b>not encryption</b>. There is no key, no secret and no protection: anyone who receives the string can decode it in one line of code. Base64 hides data only from people who are not looking. If the goal is secrecy, encrypt the data first; if the goal is proof that nobody changed it, sign it. Base64 is a transport format, and treating it as security is one of the most common mistakes in an API review.</p>
+
+  <h2 id="how">How to use the converter</h2>
+  <ol>
+    <li><b>Pick a flavour.</b> Base64 for general data, Base64URL when the output goes into a URL, a filename or a JWT, URL component for one value inside a query string, URL (full) when you are encoding a whole address and want to keep <code>/</code>, <code>?</code> and <code>&amp;</code> readable.</li>
+    <li><b>Pick a direction.</b> Encode goes from text to encoded text; Decode goes the other way. <b>Swap</b> moves the result into the input and flips the direction, which is the fastest way to check a round trip.</li>
+    <li><b>Type or paste.</b> Conversion is live. The byte count under the panes is the UTF-8 size, which is the number that matters when a field has a length limit.</li>
+    <li><b>Set the options</b> for Base64: padding on or off, and line wrapping at 64 or 76 columns for MIME-style blocks. Neither applies to percent-encoding.</li>
+    <li><b>Encode a file</b> by dropping it on the zone at the bottom. The browser reads the bytes locally and produces Base64; tick <b>data: prefix</b> if you need a <code>data:</code> URI for an image or a font.</li>
+  </ol>
+
+  <h2 id="flavours">Base64 and Base64URL are not the same string</h2>
+  <table>
+    <thead><tr><th></th><th>Base64 (RFC 4648 §4)</th><th>Base64URL (RFC 4648 §5)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Last two characters</b></td><td><code>+</code> and <code>/</code></td><td><code>-</code> and <code>_</code></td></tr>
+      <tr><td><b>Padding</b></td><td><code>=</code> at the end</td><td>Usually removed</td></tr>
+      <tr><td><b>Safe inside</b></td><td>An email body, a data URI, XML</td><td>A URL path, a query value, a JWT, a filename</td></tr>
+      <tr><td><b>Why</b></td><td><code>+</code> means space in a query string and <code>/</code> is a path separator, so both break URLs</td><td>The two substitutions keep the string URL- and filename-safe</td></tr>
+    </tbody>
+  </table>
+  <p>This page accepts both alphabets when decoding, with or without padding and with line breaks, because that is what real strings look like after a trip through a log file or a chat window. Output follows the flavour you selected exactly.</p>
+
+  <h2 id="url">Percent-encoding: component or full URL</h2>
+  <p><code>encodeURIComponent</code> escapes everything that is not an unreserved character, including <code>/ ? &amp; = #</code>. It is the right choice for <b>one value</b> — a search term, a redirect target, a filename — because it guarantees the value cannot break out of its slot.</p>
+  <p><code>encodeURI</code> leaves the URL's own punctuation alone and only escapes what is illegal in an address, such as spaces and non-ASCII text. Use it when the whole string is already a URL and you only want to make it valid. Encoding a complete URL with <code>encodeURIComponent</code> is a classic bug: every <code>/</code> becomes <code>%2F</code> and the address stops working.</p>
+  <table>
+    <thead><tr><th>Input</th><th>URL component</th><th>URL (full)</th></tr></thead>
+    <tbody>
+      <tr><td><code>a b&amp;c=한</code></td><td><code>a%20b%26c%3D%ED%95%9C</code></td><td><code>a%20b&amp;c=%ED%95%9C</code></td></tr>
+      <tr><td><code>https://x.com/a b?q=한#f</code></td><td><code>https%3A%2F%2Fx.com%2Fa%20b%3Fq%3D%ED%95%9C%23f</code></td><td><code>https://x.com/a%20b?q=%ED%95%9C#f</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="utf8">Why UTF-8 is the part that usually breaks</h2>
+  <p>The browser functions <code>btoa()</code> and <code>atob()</code> work on one byte per character. Hand <code>btoa()</code> a Korean string and it throws <em>InvalidCharacterError</em>; force it through and you get either an exception or mojibake such as <code>ë°€</code>. That happens because 한 is three UTF-8 bytes (<code>ED 95 9C</code>) and each byte was treated as a separate Latin-1 character.</p>
+  <p>This converter encodes the string to UTF-8 bytes first, then to Base64, and reverses that order when decoding. If the bytes are not valid UTF-8 — an image, a ZIP file, a string produced by a Latin-1 encoder — it says so, shows the first bytes in hex and refuses to print replacement characters as if they were your data. Emoji outside the Basic Multilingual Plane are handled as one character on the text side and four bytes on the wire.</p>
+
+  <h2 id="errors">Common errors and what they mean</h2>
+  <table>
+    <thead><tr><th>Message</th><th>Cause</th></tr></thead>
+    <tbody>
+      <tr><td><b>Invalid Base64 character</b></td><td>A quote, a comma or a smart quote came along with the paste, or the string is not Base64 at all. The position in the message points at the character.</td></tr>
+      <tr><td><b>Length is wrong</b></td><td>One character is missing or extra. A Base64 string cannot have a length of 4n+1.</td></tr>
+      <tr><td><b>Not valid UTF-8</b></td><td>The Base64 is fine but the bytes are binary, or were encoded with a different character set. The hex preview tells you which.</td></tr>
+      <tr><td><b>Malformed percent-escape</b></td><td>A <code>%</code> is not followed by two hex digits — often a literal percent sign that was never encoded as <code>%25</code>.</td></tr>
+      <tr><td><b>Does not form valid UTF-8</b></td><td>Percent escapes were applied per byte and the bytes do not add up to a character; encode the whole string at once instead.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Is Base64 encryption?</summary>
+    <p>No. Base64 is a way of writing bytes using 64 printable characters so they can travel through text-only channels. Anyone can decode it, and it makes data about a third larger, not safer. If you need secrecy, encrypt; if you need integrity, sign.</p>
+  </details>
+  <details>
+    <summary>Why does my Korean text turn into ë°€ after decoding?</summary>
+    <p>Something encoded the text as Latin-1 or as UTF-16 instead of UTF-8, or the decoder assumed a one-byte encoding. Korean characters take three UTF-8 bytes each. This tool always encodes and decodes UTF-8, and reports bytes that are not valid UTF-8 instead of showing mojibake.</p>
+  </details>
+  <details>
+    <summary>Why does Base64 sometimes end with one or two equals signs?</summary>
+    <p>The <code>=</code> signs are padding. Base64 writes three bytes as four characters, so a length that is not a multiple of three needs padding to make the last group four characters long. The padding carries no data and can be stripped, which is what Base64URL usually does.</p>
+  </details>
+  <details>
+    <summary>Should I encode a space as %20 or as +?</summary>
+    <p>In a URL path and in <code>encodeURIComponent</code> output, a space is <code>%20</code>. The plus sign for a space belongs to <code>application/x-www-form-urlencoded</code>, the format used by HTML form submissions. <code>decodeURIComponent</code> does not turn <code>+</code> into a space, so a query string parsed with it keeps the plus.</p>
+  </details>
+  <details>
+    <summary>Is a file I drop here uploaded anywhere?</summary>
+    <p>No. The file is read by your browser with <code>FileReader</code> and converted to Base64 in memory inside the tab. There is no upload call, no analytics and no storage, and the page works with the network switched off.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/json-formatter.html"><b>JSON Formatter &amp; Validator</b><span>Format, minify, sort and validate JSON with exact error positions.</span></a>
+    <a class="tool-link" href="/dev/regex-tester.html"><b>Regex Tester</b><span>Live matching, capture groups and a replacement preview.</span></a>
+    <a class="tool-link" href="/dev/jwt-decoder.html"><b>JWT Decoder</b><span>Read a token's header and claims without sending it anywhere.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Next in this series: Unix timestamp converter · cron parser · hash generator · UUID generator.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Dev Tools — Base64 / Base64URL / percent-encoding engine.
+ * ------------------------------------------------------------------
+ * Zero dependencies, no DOM, no network. Encoding is done on UTF-8 bytes,
+ * never on UTF-16 code units, so Korean, accented text and emoji survive a
+ * round trip — which is exactly where atob()/btoa() fail with an exception.
+ *
+ * Flavors:
+ *   base64         RFC 4648 §4  (A–Z a–z 0–9 + /), padded by default
+ *   base64url      RFC 4648 §5  (A–Z a–z 0–9 - _), padding optional
+ *   url-component  encodeURIComponent — one value inside a query or path
+ *   url-full       encodeURI — a whole URL, separators left alone
+ *
+ * MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  var B64URL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  var MAX_INPUT = 4000000;
+  var FLAVORS = ['base64', 'base64url', 'url-component', 'url-full'];
+
+  /* --------------------------------------------------------------- utf-8 */
+
+  function utf8Encode(str) {
+    var s = str == null ? '' : String(str);
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdbff) {
+        var next = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+        if (next >= 0xdc00 && next <= 0xdfff) {
+          c = 0x10000 + ((c - 0xd800) << 10) + (next - 0xdc00);
+          i += 1;
+        } else {
+          c = 0xfffd;
+        }
+      } else if (c >= 0xdc00 && c <= 0xdfff) {
+        c = 0xfffd;
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return out;
+  }
+
+  function utf8Decode(bytes) {
+    var out = '';
+    var i = 0;
+    var n = bytes.length;
+    function bad(index, why) {
+      return { ok: false, text: '', error: { message: why + ' at byte ' + index + '.', index: index } };
+    }
+    while (i < n) {
+      var b = bytes[i];
+      if (b < 0x80) { out += String.fromCharCode(b); i += 1; continue; }
+      var need, code, min;
+      if (b >= 0xc2 && b <= 0xdf) { need = 1; code = b & 0x1f; min = 0x80; }
+      else if (b >= 0xe0 && b <= 0xef) { need = 2; code = b & 0x0f; min = 0x800; }
+      else if (b >= 0xf0 && b <= 0xf4) { need = 3; code = b & 0x07; min = 0x10000; }
+      else return bad(i, 'Invalid UTF-8 start byte 0x' + b.toString(16).toUpperCase());
+      if (i + need >= n) return bad(i, 'UTF-8 sequence is cut short');
+      for (var k = 1; k <= need; k++) {
+        var cont = bytes[i + k];
+        if ((cont & 0xc0) !== 0x80) {
+          return bad(i + k, 'Invalid UTF-8 continuation byte 0x' + cont.toString(16).toUpperCase());
+        }
+        code = (code << 6) | (cont & 0x3f);
+      }
+      if (code < min) return bad(i, 'Overlong UTF-8 encoding');
+      if (code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) {
+        return bad(i, 'UTF-8 encodes an invalid code point U+' + code.toString(16).toUpperCase());
+      }
+      if (code > 0xffff) {
+        code -= 0x10000;
+        out += String.fromCharCode(0xd800 + (code >> 10), 0xdc00 + (code & 0x3ff));
+      } else {
+        out += String.fromCharCode(code);
+      }
+      i += need + 1;
+    }
+    return { ok: true, text: out };
+  }
+
+  /* -------------------------------------------------------------- base64 */
+
+  function valueOf(ch) {
+    if (ch >= 'A' && ch <= 'Z') return ch.charCodeAt(0) - 65;
+    if (ch >= 'a' && ch <= 'z') return ch.charCodeAt(0) - 97 + 26;
+    if (ch >= '0' && ch <= '9') return ch.charCodeAt(0) - 48 + 52;
+    if (ch === '+' || ch === '-') return 62;
+    if (ch === '/' || ch === '_') return 63;
+    return -1;
+  }
+
+  function bytesToBase64(bytes, opts) {
+    var o = opts || {};
+    var alphabet = o.urlSafe ? B64URL : B64;
+    var pad = o.pad !== false;
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 3) {
+      var b0 = bytes[i];
+      var b1 = i + 1 < bytes.length ? bytes[i + 1] : null;
+      var b2 = i + 2 < bytes.length ? bytes[i + 2] : null;
+      out += alphabet.charAt(b0 >> 2);
+      out += alphabet.charAt(((b0 & 3) << 4) | (b1 === null ? 0 : b1 >> 4));
+      if (b1 === null) {
+        if (pad) out += '==';
+      } else {
+        out += alphabet.charAt(((b1 & 15) << 2) | (b2 === null ? 0 : b2 >> 6));
+        if (b2 === null) {
+          if (pad) out += '=';
+        } else {
+          out += alphabet.charAt(b2 & 63);
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * base64ToBytes(str, opts) -> {ok, bytes, error, warnings}
+   * Tolerant by design: whitespace, missing padding and both alphabets are
+   * accepted, because that is what real tokens and copied strings look like.
+   * A standard-alphabet character in Base64URL mode is reported as a warning.
+   */
+  function base64ToBytes(str) {
+    var input = str == null ? '' : String(str);
+    var clean = '';
+    var warnings = [];
+    var sawStandard = false;
+    var sawUrl = false;
+
+    for (var i = 0; i < input.length; i++) {
+      var ch = input.charAt(i);
+      if (ch === ' ' || ch === '\n' || ch === '\r' || ch === '\t' || ch === '\f' || ch === '\v') continue;
+      if (ch === '=') continue;
+      if (ch === '+' || ch === '/') sawStandard = true;
+      if (ch === '-' || ch === '_') sawUrl = true;
+      if (valueOf(ch) === -1) {
+        return {
+          ok: false,
+          bytes: [],
+          warnings: warnings,
+          error: {
+            message: 'Invalid Base64 character ' + JSON.stringify(ch) + ' at position ' + i + '.',
+            hint: 'Base64 uses A–Z a–z 0–9 and + / (or - _ in the URL-safe variant). A quote, a comma or a smart dash is usually a copy-paste accident.',
+            index: i
+          }
+        };
+      }
+      clean += ch;
+    }
+
+    if (sawStandard && sawUrl) {
+      warnings.push({ code: 'mixed', text: 'The input mixes standard (+ /) and URL-safe (- _) Base64 characters. Both were accepted; the result may not be what produced it.' });
+    }
+    if (clean.length % 4 === 1) {
+      return {
+        ok: false,
+        bytes: [],
+        warnings: warnings,
+        error: {
+          message: 'Base64 length is wrong: ' + clean.length + ' characters cannot be a whole number of bytes.',
+          hint: 'A character is usually missing from the end, or one too many. Every four Base64 characters carry three bytes.',
+          index: clean.length
+        }
+      };
+    }
+
+    var bytes = [];
+    var buffer = 0;
+    var bits = 0;
+    for (var j = 0; j < clean.length; j++) {
+      buffer = (buffer << 6) | valueOf(clean.charAt(j));
+      bits += 6;
+      if (bits >= 8) {
+        bits -= 8;
+        bytes.push((buffer >> bits) & 0xff);
+      }
+    }
+    return { ok: true, bytes: bytes, warnings: warnings, error: null, urlSafe: sawUrl && !sawStandard };
+  }
+
+  function wrapLines(str, width) {
+    if (!width || width < 4 || str.length <= width) return str;
+    var out = [];
+    for (var i = 0; i < str.length; i += width) out.push(str.slice(i, i + width));
+    return out.join('\n');
+  }
+
+  function unwrapLines(str) {
+    return String(str == null ? '' : str).replace(/[\r\n]+/g, '');
+  }
+
+  /* ------------------------------------------------------------------ url */
+
+  function urlEncode(text, mode) {
+    var s = text == null ? '' : String(text);
+    try {
+      return { ok: true, output: mode === 'full' ? encodeURI(s) : encodeURIComponent(s), error: null };
+    } catch (e) {
+      // encodeURI throws on a lone surrogate. Say which one instead of only
+      // re-throwing "URI malformed".
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charCodeAt(i);
+        if (c >= 0xd800 && c <= 0xdfff) {
+          var next = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+          var paired = c <= 0xdbff && next >= 0xdc00 && next <= 0xdfff;
+          if (!paired) {
+            return {
+              ok: false,
+              output: '',
+              error: {
+                message: 'A lone surrogate (U+' + c.toString(16).toUpperCase() + ') at position ' + i + ' cannot be percent-encoded.',
+                hint: 'This usually comes from text assembled out of broken pieces, such as half an emoji. Replace the character and try again.',
+                index: i
+              }
+            };
+          }
+        }
+      }
+      return { ok: false, output: '', error: { message: 'URI malformed: ' + (e && e.message ? e.message : e), hint: '', index: 0 } };
+    }
+  }
+
+  function urlDecode(text, mode) {
+    var s = text == null ? '' : String(text);
+    try {
+      return { ok: true, output: mode === 'full' ? decodeURI(s) : decodeURIComponent(s), error: null };
+    } catch (e) {
+      // Find the first '%' sequence that cannot be part of a valid escape.
+      for (var i = 0; i < s.length; i++) {
+        if (s.charAt(i) !== '%') continue;
+        var hex = s.slice(i + 1, i + 3);
+        if (!/^[0-9a-fA-F]{2}$/.test(hex)) {
+          return {
+            ok: false,
+            output: '',
+            error: {
+              message: 'Malformed percent-escape at position ' + i + ': ' + JSON.stringify('%' + hex),
+              hint: 'A percent sign must be followed by two hex digits, as in %20 for a space or %ED%95%9C for 한.',
+              index: i
+            }
+          };
+        }
+      }
+      return {
+        ok: false,
+        output: '',
+        error: {
+          message: 'The escapes are well formed but do not form valid UTF-8: ' + (e && e.message ? e.message : e),
+          hint: 'Bytes were percent-encoded one at a time, which breaks multi-byte characters. Encode the whole string at once instead.',
+          index: 0
+        }
+      };
+    }
+  }
+
+  /* --------------------------------------------------------------- detect */
+
+  function mostlyPrintable(text) {
+    if (!text) return false;
+    var printable = 0;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      if (c === 9 || c === 10 || c === 13) { printable++; continue; }
+      if (c >= 0x20 && c !== 0x7f) printable++;
+    }
+    return printable / text.length >= 0.9;
+  }
+
+  /** detect(input) -> best guess at what the user has in the box. */
+  function detect(input) {
+    var s = String(input == null ? '' : input).trim();
+    if (!s) return { kind: 'empty', reason: 'nothing to inspect' };
+    if (/^https?:\/\//i.test(s)) return { kind: 'url', reason: 'starts with a URL scheme' };
+    if (/%[0-9a-fA-F]{2}/.test(s)) return { kind: 'url', reason: 'contains percent-escapes' };
+
+    var compact = s.replace(/\s+/g, '');
+    if (compact.length >= 4 && compact.length % 4 === 0 && /^[A-Za-z0-9+/=_-]+$/.test(compact)) {
+      var dec = base64ToBytes(compact);
+      if (dec.ok) {
+        var text = utf8Decode(dec.bytes);
+        if (text.ok && /^[\x20-\x7E\s\u00A0-\uFFFF]*$/.test(text.text)) {
+          return { kind: 'base64', reason: 'decodes to readable text', bytes: dec.bytes.length };
+        }
+        return { kind: 'base64', reason: 'decodes to bytes (' + dec.bytes.length + ')', bytes: dec.bytes.length };
+      }
+    }
+    if (/^[A-Za-z0-9_-]+$/.test(compact) && compact.length >= 8 && compact.length % 4 !== 1) {
+      var loose = base64ToBytes(compact);
+      if (loose.ok) {
+        var looseText = utf8Decode(loose.bytes);
+        if (looseText.ok && mostlyPrintable(looseText.text)) {
+          return { kind: 'base64url', reason: 'URL-safe alphabet, no padding', bytes: loose.bytes.length };
+        }
+      }
+    }
+    return { kind: 'text', reason: 'ordinary text' };
+  }
+
+  /* ---------------------------------------------------------- public API */
+
+  function encode(text, flavor, opts) {
+    var o = opts || {};
+    var f = FLAVORS.indexOf(flavor) === -1 ? 'base64' : flavor;
+    var bytes = utf8Encode(text);
+    if (bytes.length > MAX_INPUT) {
+      return { ok: false, output: '', bytes: bytes.length, error: { message: 'That is ' + bytes.length + ' bytes; this page stops at ' + MAX_INPUT + '.', hint: 'Use a command-line tool for files this size.' } };
+    }
+    if (f === 'url-component' || f === 'url-full') {
+      var u = urlEncode(text, f === 'url-full' ? 'full' : 'component');
+      return { ok: u.ok, output: u.output, bytes: bytes.length, error: u.error, warnings: [] };
+    }
+    var out = bytesToBase64(bytes, {
+      urlSafe: f === 'base64url',
+      pad: o.pad !== false
+    });
+    if (o.wrap) out = wrapLines(out, o.wrap);
+    return { ok: true, output: out, bytes: bytes.length, error: null, warnings: [] };
+  }
+
+  function decode(input, flavor, opts) {
+    var o = opts || {};
+    var f = FLAVORS.indexOf(flavor) === -1 ? 'base64' : flavor;
+    var s = input == null ? '' : String(input);
+    if (s.length > MAX_INPUT * 2) {
+      return { ok: false, output: '', bytes: 0, error: { message: 'That input is ' + s.length + ' characters; this page stops at ' + (MAX_INPUT * 2) + '.' } };
+    }
+
+    if (f === 'url-component' || f === 'url-full') {
+      var u = urlDecode(s, f === 'url-full' ? 'full' : 'component');
+      return {
+        ok: u.ok,
+        output: u.output,
+        bytes: u.ok ? utf8Encode(u.output).length : 0,
+        error: u.error,
+        warnings: []
+      };
+    }
+
+    var raw = o.unwrap === false ? s : unwrapLines(s);
+    var dec = base64ToBytes(raw);
+    if (!dec.ok) {
+      return { ok: false, output: '', bytes: 0, error: dec.error, warnings: dec.warnings || [] };
+    }
+    var text = utf8Decode(dec.bytes);
+    if (!text.ok) {
+      var hex = dec.bytes.slice(0, 8).map(function (b) { return ('0' + b.toString(16).toUpperCase()).slice(-2); }).join(' ');
+      return {
+        ok: false,
+        output: '',
+        bytes: dec.bytes.length,
+        error: {
+          message: text.error.message,
+          hint: 'The Base64 is valid, but the bytes are not UTF-8 text (they may be an image or a compressed file). First bytes: ' + hex + '.',
+          index: text.error.index
+        },
+        warnings: dec.warnings || []
+      };
+    }
+
+    var warnings = (dec.warnings || []).slice();
+    if (f === 'base64url' && dec.urlSafe === false && dec.bytes.length) {
+      warnings.push({ code: 'standard-alphabet', text: 'This input used the standard + and / characters. It decoded fine, but Base64URL output would use - and _ instead.' });
+    }
+    return { ok: true, output: text.text, bytes: dec.bytes.length, error: null, warnings: warnings };
+  }
+
+  function bytesFromFile(arrayLike) {
+    var bytes = [];
+    for (var i = 0; i < arrayLike.length; i++) bytes.push(arrayLike[i] & 0xff);
+    return bytes;
+  }
+
+  var api = {
+    MAX_INPUT: MAX_INPUT,
+    FLAVORS: FLAVORS,
+    utf8Encode: utf8Encode,
+    utf8Decode: utf8Decode,
+    bytesToBase64: bytesToBase64,
+    base64ToBytes: base64ToBytes,
+    wrapLines: wrapLines,
+    unwrapLines: unwrapLines,
+    urlEncode: urlEncode,
+    urlDecode: urlDecode,
+    detect: detect,
+    encode: encode,
+    decode: decode,
+    bytesFromFile: bytesFromFile
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.Base64Engine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+/*!
+ * AutoCat Dev Tools — Base64 / URL UI.
+ * Live conversion in both directions, plus a local file mode that builds
+ * Base64 from bytes the browser reads off disk. Nothing is uploaded.
+ */
+(function (root) {
+  'use strict';
+
+  function initBase64Tool(doc, win) {
+    var B = root.Base64Engine;
+    if (!B) throw new Error('Base64Engine is missing');
+
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      input: $('input'),
+      output: $('output'),
+      inputMeta: $('inputMeta'),
+      outputMeta: $('outputMeta'),
+      status: $('status'),
+      statusText: $('statusText'),
+      err: $('err'),
+      errMsg: $('errMsg'),
+      errHint: $('errHint'),
+      pad: $('pad'),
+      wrap: $('wrap'),
+      padRow: $('padRow'),
+      wrapRow: $('wrapRow'),
+      optHint: $('optHint'),
+      stIn: $('stIn'),
+      stOut: $('stOut'),
+      stRatio: $('stRatio'),
+      stBytes: $('stBytes'),
+      stRound: $('stRound'),
+      file: $('file'),
+      drop: $('drop'),
+      fileInfo: $('fileInfo'),
+      fileName: $('fileName'),
+      fileMeta: $('fileMeta'),
+      dataUrl: $('dataUrl'),
+      btnEncode: $('btnEncode'),
+      btnDecode: $('btnDecode'),
+      btnSwap: $('btnSwap'),
+      btnCopy: $('btnCopy'),
+      btnDownload: $('btnDownload'),
+      btnClear: $('btnClear'),
+      live: $('live')
+    };
+
+    var state = {
+      flavor: 'base64',
+      direction: 'encode',
+      fileBytes: null,
+      fileMime: '',
+      fileName: '',
+      lastOutput: '',
+      timer: 0
+    };
+
+    /* ------------------------------------------------------------ helpers */
+
+    function bytesOf(str) { return B.utf8Encode(str).length; }
+
+    function setStatus(cls, text) {
+      el.status.className = 'pill ' + cls;
+      el.statusText.textContent = text;
+    }
+
+    function showError(message, hint) {
+      el.err.hidden = false;
+      el.errMsg.textContent = message || '';
+      el.errHint.textContent = hint || '';
+      el.errHint.style.display = hint ? '' : 'none';
+    }
+
+    function hideError() { el.err.hidden = true; }
+
+    function isUrl() { return state.flavor === 'url-component' || state.flavor === 'url-full'; }
+
+    function syncOptions() {
+      el.padRow.style.display = isUrl() ? 'none' : '';
+      el.wrapRow.style.display = isUrl() ? 'none' : '';
+      el.optHint.textContent = isUrl()
+        ? 'Percent-encoding has no padding and no line wrapping.'
+        : (state.flavor === 'base64url'
+          ? 'Base64URL swaps + / for - _ and may drop the = padding.'
+          : 'Standard Base64 keeps the = padding.');
+    }
+
+    function paintDirection() {
+      el.btnEncode.className = 'tab' + (state.direction === 'encode' ? ' on' : '');
+      el.btnDecode.className = 'tab' + (state.direction === 'decode' ? ' on' : '');
+      el.btnEncode.setAttribute('aria-selected', state.direction === 'encode' ? 'true' : 'false');
+      el.btnDecode.setAttribute('aria-selected', state.direction === 'decode' ? 'true' : 'false');
+    }
+
+    function paintFlavor() {
+      var buttons = doc.querySelectorAll('[data-flavor]');
+      for (var i = 0; i < buttons.length; i++) {
+        var on = buttons[i].getAttribute('data-flavor') === state.flavor;
+        buttons[i].className = 'mode' + (on ? ' on' : '');
+        buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      syncOptions();
+    }
+
+    /* -------------------------------------------------------------- render */
+
+    function renderStats(inText, outText, bytes, ok, roundTrip) {
+      el.stIn.textContent = inText.length + ' chars';
+      el.stOut.textContent = outText.length + ' chars';
+      el.stBytes.textContent = bytes == null ? '—' : bytes + ' B';
+      var ratio = inText.length && outText.length ? (outText.length / inText.length) : 0;
+      el.stRatio.textContent = ratio ? '×' + ratio.toFixed(3) : '—';
+      if (!ok) {
+        el.stRound.textContent = '—';
+        el.stRound.className = '';
+      } else if (roundTrip === null) {
+        el.stRound.textContent = '—';
+      } else {
+        el.stRound.textContent = roundTrip ? 'OK' : 'differs';
+        el.stRound.className = roundTrip ? 'good' : 'bad';
+      }
+    }
+
+    function setOutput(text) {
+      el.output.value = text;
+      state.lastOutput = text;
+      el.outputMeta.textContent = text ? text.length + ' chars' : '—';
+      el.btnCopy.disabled = !text;
+      el.btnDownload.disabled = !text;
+    }
+
+    /* ----------------------------------------------------------------- run */
+
+    function run() {
+      var input = el.input.value;
+      var isEncode = state.direction === 'encode';
+      el.inputMeta.textContent = input.length + ' chars';
+
+      if (!input && !state.fileBytes) {
+        setOutput('');
+        hideError();
+        setStatus('idle', 'Waiting for input');
+        renderStats('', '', null, false, null);
+        el.live.textContent = '';
+        return;
+      }
+
+      // File mode: bytes from disk, encoded directly.
+      if (!isEncode) state.fileBytes = null;
+
+      if (state.fileBytes) {
+        // A file is bytes, so it can only be Base64. If the visitor was in a
+        // URL mode, move the selector there rather than silently ignoring it.
+        if (isUrl()) {
+          state.flavor = 'base64';
+          paintFlavor();
+        }
+        var encoded = B.bytesToBase64(state.fileBytes, {
+          urlSafe: state.flavor === 'base64url',
+          pad: el.pad.checked
+        });
+        if (el.wrap.value !== '0') encoded = B.wrapLines(encoded, parseInt(el.wrap.value, 10));
+        if (el.dataUrl.checked) encoded = 'data:' + (state.fileMime || 'application/octet-stream') + ';base64,' + encoded;
+        setOutput(encoded);
+        hideError();
+        setStatus('ok', state.fileName + ' · ' + state.fileBytes.length + ' bytes encoded');
+        renderStats('', encoded, state.fileBytes.length, true, null);
+        el.stIn.textContent = state.fileBytes.length + ' B in';
+        el.live.textContent = 'Encoded ' + state.fileBytes.length + ' bytes from ' + state.fileName;
+        return;
+      }
+
+      var opts = { pad: el.pad.checked, wrap: el.wrap.value === '0' ? 0 : parseInt(el.wrap.value, 10) };
+      var res = isEncode ? B.encode(input, state.flavor, opts) : B.decode(input, state.flavor, opts);
+
+      if (!res.ok) {
+        setOutput('');
+        showError(res.error && res.error.message, res.error && res.error.hint);
+        setStatus('bad', 'Cannot ' + (isEncode ? 'encode' : 'decode'));
+        renderStats(input, '', res.bytes || null, false, null);
+        el.live.textContent = 'Error: ' + (res.error && res.error.message);
+        return;
+      }
+
+      hideError();
+      setOutput(res.output);
+
+      var roundTrip = null;
+      if (isEncode && !isUrl()) {
+        var back = B.decode(res.output, state.flavor, {});
+        roundTrip = back.ok && back.output === input;
+      }
+
+      var inBytes = isEncode ? bytesOf(input) : (res.bytes || 0);
+      renderStats(input, res.output, inBytes, true, roundTrip);
+      el.stIn.textContent = inBytes + ' B in';
+
+      if (isUrl()) {
+        setStatus('ok', (isEncode ? 'Encoded' : 'Decoded') + ' · ' + (state.flavor === 'url-full' ? 'full URL mode' : 'component mode'));
+      } else {
+        setStatus('ok', (isEncode ? 'Encoded' : 'Decoded') + ' · ' + state.flavor + (roundTrip === false ? ' · round trip differs' : ''));
+      }
+
+      if (res.warnings && res.warnings.length) {
+        var w = res.warnings[0];
+        el.live.textContent = w.text;
+      } else {
+        el.live.textContent = res.output.length + ' characters produced';
+      }
+    }
+
+    /* --------------------------------------------------------------- file */
+
+    function readFile(file) {
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) {
+        showError('That file is ' + (file.size / 1048576).toFixed(1) + ' MB; this page stops at 4 MB.',
+          'The conversion is done in memory in the tab, so a very large file would block the page. Use base64 on the command line for big files.');
+        setStatus('bad', 'File too large');
+        return;
+      }
+      state.fileName = file.name;
+      state.fileMime = file.type || 'application/octet-stream';
+      var reader = new win.FileReader();
+      reader.onload = function () {
+        state.fileBytes = B.bytesFromFile(new Uint8Array(reader.result));
+        el.fileInfo.hidden = false;
+        el.fileName.textContent = file.name;
+        el.fileMeta.textContent = (file.type || 'unknown type') + ' · ' + file.size.toLocaleString() + ' bytes';
+        state.direction = 'encode';
+        paintDirection();
+        run();
+      };
+      reader.onerror = function () {
+        showError('The browser could not read that file.', 'Try again, or check that the file is still where you picked it from.');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    /* --------------------------------------------------------------- copy */
+
+    function copy(value) {
+      if (!value) return;
+      var finish = function (ok) {
+        var old = el.btnCopy.textContent;
+        el.btnCopy.textContent = ok ? 'Copied' : 'Copy failed';
+        win.setTimeout(function () { el.btnCopy.textContent = old; }, 1200);
+      };
+      if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+        win.navigator.clipboard.writeText(value).then(function () { finish(true); }, function () { finish(false); });
+        return;
+      }
+      try {
+        el.output.select();
+        var ok = doc.execCommand('copy');
+        finish(ok);
+      } catch (e) {
+        finish(false);
+      }
+    }
+
+    function download() {
+      var text = state.lastOutput;
+      if (!text) return;
+      var ext = isUrl() ? '.txt' : '.txt';
+      var base = state.fileName ? state.fileName + (state.direction === 'encode' ? '.base64' : '.decoded') : 'autocat-' + state.flavor + '-' + state.direction;
+      try {
+        var blob = new win.Blob([text], { type: 'text/plain;charset=utf-8' });
+        var url = win.URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url;
+        a.download = base + ext;
+        doc.body.appendChild(a);
+        a.click();
+        doc.body.removeChild(a);
+        win.setTimeout(function () { win.URL.revokeObjectURL(url); }, 2000);
+      } catch (e) {
+        /* download is a convenience; a failure here does not affect the tool */
+      }
+    }
+
+    /* ------------------------------------------------------------ samples */
+
+    var SAMPLES = [
+      { id: 'hello', label: 'Hello', flavor: 'base64', direction: 'encode', text: 'Hello, world!' },
+      { id: 'korean', label: '한글', flavor: 'base64', direction: 'encode', text: '안녕하세요, 반갑습니다.' },
+      { id: 'emoji', label: 'Emoji', flavor: 'base64', direction: 'encode', text: '🐱🐶 emoji are four bytes each' },
+      { id: 'json', label: 'JSON', flavor: 'base64', direction: 'encode', text: '{"id":42,"name":"김준열","active":true}' },
+      { id: 'url', label: 'Query value', flavor: 'url-component', direction: 'encode', text: 'search?q=한글 검색&page=2' },
+      { id: 'percent', label: 'Percent → text', flavor: 'url-component', direction: 'decode', text: '%ED%95%9C%EA%B8%80%20%EA%B2%80%EC%83%89' },
+      { id: 'decodeB64', label: 'Base64 → text', flavor: 'base64', direction: 'decode', text: 'SGVsbG8sIHdvcmxkIQ==' }
+    ];
+
+    function applySample(btn) {
+      var id = btn.getAttribute('data-b64');
+      var s = null;
+      for (var i = 0; i < SAMPLES.length; i++) if (SAMPLES[i].id === id) s = SAMPLES[i];
+      if (!s) return;
+      state.fileBytes = null;
+      el.fileInfo.hidden = true;
+      state.flavor = s.flavor;
+      state.direction = s.direction;
+      el.input.value = s.text;
+      paintFlavor();
+      paintDirection();
+      run();
+      el.input.focus();
+    }
+
+    /* --------------------------------------------------------------- init */
+
+    el.input.addEventListener('input', function () {
+      if (state.fileBytes) {
+        state.fileBytes = null;
+        el.fileInfo.hidden = true;
+      }
+      run();
+    });
+    el.pad.addEventListener('change', run);
+    el.wrap.addEventListener('change', run);
+    el.dataUrl.addEventListener('change', run);
+
+    el.btnEncode.addEventListener('click', function () { state.direction = 'encode'; paintDirection(); run(); });
+    el.btnDecode.addEventListener('click', function () { state.direction = 'decode'; paintDirection(); run(); });
+
+    el.btnSwap.addEventListener('click', function () {
+      state.fileBytes = null;
+      el.fileInfo.hidden = true;
+      var text = el.output.value;
+      el.input.value = text;
+      state.direction = state.direction === 'encode' ? 'decode' : 'encode';
+      paintDirection();
+      run();
+    });
+
+    var modes = doc.querySelectorAll('[data-flavor]');
+    for (var i = 0; i < modes.length; i++) {
+      modes[i].addEventListener('click', function () {
+        state.flavor = this.getAttribute('data-flavor');
+        paintFlavor();
+        run();
+      });
+    }
+
+    var samples = doc.querySelectorAll('[data-b64]');
+    for (var j = 0; j < samples.length; j++) {
+      samples[j].addEventListener('click', function () { applySample(this); });
+    }
+
+    el.btnCopy.addEventListener('click', function () { copy(state.lastOutput); });
+    el.btnDownload.addEventListener('click', download);
+
+    el.btnClear.addEventListener('click', function () {
+      el.input.value = '';
+      state.fileBytes = null;
+      el.fileInfo.hidden = true;
+      run();
+      el.input.focus();
+    });
+
+    el.file.addEventListener('change', function () {
+      if (this.files && this.files[0]) readFile(this.files[0]);
+      this.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach(function (name) {
+      el.drop.addEventListener(name, function (e) {
+        e.preventDefault();
+        el.drop.className = 'drop hot';
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (name) {
+      el.drop.addEventListener(name, function (e) {
+        e.preventDefault();
+        el.drop.className = 'drop';
+      });
+    });
+    el.drop.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+    });
+
+    doc.addEventListener('keydown', function (e) {
+      var meta = e.metaKey || e.ctrlKey;
+      if (!meta) return;
+      if (e.key === 'Enter') { e.preventDefault(); run(); }
+      if (e.shiftKey && (e.key === 'c' || e.key === 'C')) { e.preventDefault(); copy(state.lastOutput); }
+    });
+
+    paintFlavor();
+    paintDirection();
+    run();
+
+    return { run: run, state: state, samples: SAMPLES };
+  }
+
+  root.initBase64Tool = initBase64Tool;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { initBase64Tool: initBase64Tool };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initBase64Tool !== 'function') return;
+    window.base64Tool = window.initBase64Tool(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

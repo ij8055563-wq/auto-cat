@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Date Calculator — Days Between Dates, Add Days, Age &amp; D-Day | AutoCat</title>
+<meta name="description" content="Work out the days, weeks and months between two dates, add or subtract days from a date, and see your exact age with a birthday countdown. Free, instant, no signup.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/date-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Date Calculator — Days Between Dates, Add Days, Age &amp; D-Day">
+<meta property="og:description" content="Days, weeks, months and business days between two dates; a date plus or minus N days; exact age with a birthday countdown. Everything is calculated in your browser.">
+<meta property="og:url" content="https://autocatsol.com/dev/date-calculator.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — Date Calculator">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Date Calculator — Days Between Dates, Add Days, Age &amp; D-Day">
+<meta name="twitter:description" content="Three calculators in one page: the gap between two dates, a date shifted by days or months, and an exact age with a countdown to the next birthday.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Date Calculator","url":"https://autocatsol.com/dev/date-calculator.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Calculate the days, weeks, months and business days between two dates, shift a date by a number of days, weeks, months or years, and see an exact age with a countdown to the next birthday. All arithmetic runs in the browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Days, weeks, months and years between two dates","Business days and weekend days in the range","Add or subtract days, weeks, months, years or business days","Exact age in years, months and days","Next birthday date, weekday and countdown","ISO week number and weekday for any date","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Why is my day count one day short of what I expected?","acceptedAnswer":{"@type":"Answer","text":"A day difference here is half-open: 1 January to 2 January is one day, because one full day has passed. Travel, hotel nights and deadlines are usually counted that way. If you want both the start and the end day counted, tick “Count both start and end day (+1)” and every number on the page gains a day."}},
+{"@type":"Question","name":"How is one month calculated between 31 January and 28 February?","acceptedAnswer":{"@type":"Answer","text":"Months are counted by clamping to the end of the month, which is what people mean when they add a month by hand: one month after 31 January is 28 February in a common year and 29 February in a leap year. So 31 January to 28 February is one month and zero days, and 31 January to 1 March is one month and one day."}},
+{"@type":"Question","name":"Does my timezone or daylight saving change the result?","acceptedAnswer":{"@type":"Answer","text":"No. Every date is treated as a plain calendar day at midnight UTC, so a daylight-saving change, a flight across time zones or a device clock set to another zone cannot add or remove a day. The page counts calendar days, not elapsed hours; 25-hour days and 23-hour days both count as one."}},
+{"@type":"Question","name":"Do the business day counts include public holidays?","acceptedAnswer":{"@type":"Answer","text":"No, and no static page can: holidays differ by country, state and year, and many move every year. The business day figure removes Saturday and Sunday only. Subtract your own holidays afterwards, or use the date shift in business days to land on a weekday."}},
+{"@type":"Question","name":"I was born on 29 February. When is my next birthday?","acceptedAnswer":{"@type":"Answer","text":"In a common year the page uses 28 February, the convention most legal ages and calendars follow; in a leap year it uses 29 February. The countdown, the weekday and the age you turn all follow that date, and the reference date can be changed to check any past or future birthday."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Date Calculator","item":"https://autocatsol.com/dev/date-calculator.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:5px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+
+/* =====================================================================
+   Calculator components (date calculator, unit converter, percentage)
+   Same palette as above; only the shapes a calculator needs.
+   ===================================================================== */
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025)}
+.mode{flex:1 1 150px;min-width:0;font-family:var(--font);font-size:13px;font-weight:700;color:var(--muted);background:transparent;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;line-height:1.25;text-align:center}
+.mode:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.mode.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a)}
+.mode:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 4px}
+.irow{display:flex;gap:8px;align-items:stretch;min-width:0}
+.irow>input,.irow>select{flex:1 1 auto;min-width:0}
+.cgrid .irow>input{flex:1 1 0;min-width:0}
+.cgrid .irow>select{flex:0 0 auto;min-width:132px;max-width:62%}
+.irow>.btn{flex:0 0 auto}
+.field input[type="date"],.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="date"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:13.5px;min-height:38px}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer;opacity:.75}
+.verdict{font-size:15px;color:var(--text);margin:16px 0 14px;line-height:1.55}
+.verdict.big{font-family:var(--mono);font-size:clamp(18px,2.6vw,23px);font-weight:800;letter-spacing:-.01em;color:#9dfbd0;margin:18px 0 14px;overflow-wrap:anywhere}
+.stat.big{grid-column:span 2}
+.stat.big .n{font-size:28px}
+.statgrid.two{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.statgrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.statgrid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid .field>label,.cgrid .field>span{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0 0;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right;overflow-wrap:anywhere}
+.side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 0}
+.side-by-side>.wide{grid-column:span 2}
+.card{border:1px solid var(--line-soft);border-radius:15px;background:rgba(255,255,255,.03);padding:14px 16px;min-width:0}
+.card h3{margin:0 0 4px;font-size:15px;color:var(--text)}
+.card .sub{display:block;font-size:12.5px;color:var(--muted-2);margin:0 0 12px;line-height:1.5}
+.card .cgrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.card .result{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:15px;line-height:1.5;color:var(--muted)}
+.card .result b{display:block;font-size:22px;color:#9dfbd0;letter-spacing:-.01em;margin-top:2px;overflow-wrap:anywhere}
+.card .result .eq{font-size:12px;color:var(--muted-2);display:block;margin-bottom:2px;letter-spacing:.04em}
+.ucols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.utable{margin:14px 0 0}
+.utable table{margin:0;font-size:13.5px}
+.utable tbody tr{cursor:pointer}
+.utable tbody tr:hover td{background:rgba(20,241,149,.05)}
+.utable td.val{font-family:var(--mono);color:var(--text);text-align:right;white-space:nowrap}
+.utable td.unit{color:var(--muted);white-space:nowrap}
+.utable td.unit small{display:inline;font-size:11px;color:var(--muted-2);letter-spacing:.04em;margin-left:8px}
+.utable tr.base td.val{color:#9dfbd0;font-weight:800}
+.tabsline{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tab{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tab:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.tab.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.tab:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+@media (max-width:760px){
+  .side-by-side{grid-template-columns:1fr}
+  .side-by-side>.wide{grid-column:span 1}
+}
+@media (max-width:560px){
+  .stat.big{grid-column:span 2}
+  .stat.big .n{font-size:23px}
+  .mode{flex:1 1 100%;padding:8px}
+  .verdict{font-size:14px}
+  .verdict.big{font-size:17px}
+  .irow>.btn{padding:8px 10px;font-size:12px}
+  .card{padding:12px 13px}
+  .card .result b{font-size:19px}
+}
+</style>
+<style>
+/* The age cards hold longer strings than the other panels ("28 Feb 2027",
+   "30y 9m 10d"), so they get one step down to stay on one line. */
+#panelAge .stat .n{font-size:18px}
+#panelAge .stat.accent .n{font-size:17px}
+@media (max-width:560px){#panelAge .stat .n,#panelAge .stat.accent .n{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/date-calculator.html" aria-current="page">Date</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Date Calculator</p>
+  <p class="lg-eyebrow">Free date tool · no signup</p>
+  <h1>Date Calculator</h1>
+  <p class="lg-lede">Three questions in one page: how long is it between two dates, what date falls N days from now, and how old is someone exactly today. Every answer updates the moment you change a date, and nothing leaves the tab.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Between dates</b>Days, weeks, months, business days</div>
+    <div class="chip"><b>Add or subtract</b>Days, weeks, months, years</div>
+    <div class="chip"><b>Age &amp; D-Day</b>Exact age and birthday countdown</div>
+    <div class="chip"><b>Timezone-safe</b>Calendar days, not clock hours</div>
+  </div>
+
+  <section class="tool" aria-label="Date calculator">
+    <div class="modes" role="tablist" aria-label="Calculation mode">
+      <button type="button" class="mode on" id="tabBetween" role="tab" aria-selected="true" aria-controls="panelBetween">Days between dates</button>
+      <button type="button" class="mode" id="tabShift" role="tab" aria-selected="false" aria-controls="panelShift">Add or subtract</button>
+      <button type="button" class="mode" id="tabAge" role="tab" aria-selected="false" aria-controls="panelAge">Age &amp; next birthday</button>
+    </div>
+
+    <!-- ---------------------------------------------------------------- -->
+    <div class="panel" id="panelBetween" role="tabpanel" aria-labelledby="tabBetween">
+      <div class="cgrid">
+        <div class="field">
+          <label for="startDate">Start date</label>
+          <div class="irow">
+            <input type="date" id="startDate" min="1900-01-01" max="2100-12-31" value="2026-12-09">
+            <button type="button" class="btn tiny" id="btnStartToday">Today</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="endDate">End date</label>
+          <div class="irow">
+            <input type="date" id="endDate" min="1900-01-01" max="2100-12-31" value="2027-01-08">
+            <button type="button" class="btn tiny" id="btnEndToday">Today</button>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="btns">
+          <button type="button" class="linkish" id="btnSwap">⇄ Swap dates</button>
+          <button type="button" class="linkish" id="btnCopyBetween">Copy result</button>
+        </div>
+        <label class="check"><input type="checkbox" id="optInclusive"> <span>Count both start and end day <b>(+1)</b></span></label>
+      </div>
+
+      <p class="verdict" id="betweenVerdict">Pick two dates to see the gap.</p>
+
+      <div class="statgrid four">
+        <div class="stat accent big">
+          <span class="n" id="stTotalDays">0<small>days</small></span>
+          <span class="k">Total days</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stWeeks">0<small>weeks</small></span>
+          <span class="k">Weeks and days</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stCalendar">0<small>mo</small></span>
+          <span class="k">Calendar span</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stMonthsTotal">0<small>mo</small></span>
+          <span class="k">Whole months</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stBusiness">0<small>days</small></span>
+          <span class="k">Business days</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stWeekend">0<small>days</small></span>
+          <span class="k">Weekend days</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stHours">0</span>
+          <span class="k">Hours</span>
+        </div>
+      </div>
+      <p class="hintline" id="betweenMeta"></p>
+    </div>
+
+    <!-- ---------------------------------------------------------------- -->
+    <div class="panel" id="panelShift" role="tabpanel" aria-labelledby="tabShift" hidden>
+      <div class="cgrid">
+        <div class="field">
+          <label for="shiftDate">Start from</label>
+          <div class="irow">
+            <input type="date" id="shiftDate" min="1900-01-01" max="2100-12-31" value="2026-12-09">
+            <button type="button" class="btn tiny" id="btnShiftToday">Today</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="shiftAmount">Amount</label>
+          <input type="number" id="shiftAmount" value="90" min="0" max="100000" step="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="shiftUnit">Unit</label>
+          <select id="shiftUnit">
+            <option value="days" selected>Days</option>
+            <option value="business">Business days</option>
+            <option value="weeks">Weeks</option>
+            <option value="months">Months</option>
+            <option value="years">Years</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="shiftDir">Direction</label>
+          <select id="shiftDir">
+            <option value="after" selected>After (add)</option>
+            <option value="before">Before (subtract)</option>
+          </select>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="btns">
+          <button type="button" class="linkish" id="btnCopyShift">Copy result</button>
+        </div>
+        <span class="mini" id="shiftMeta">Skips Saturdays and Sundays for business days.</span>
+      </div>
+
+      <p class="verdict big" id="shiftResult">—</p>
+      <div class="statgrid">
+        <div class="stat accent">
+          <span class="n" id="stShiftWeekday">—</span>
+          <span class="k">Weekday</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stShiftIso">—</span>
+          <span class="k">ISO date</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stShiftWeek">—</span>
+          <span class="k">ISO week</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stShiftNet">0<small>days</small></span>
+          <span class="k">Calendar days moved</span>
+        </div>
+      </div>
+      <p class="hintline" id="shiftHint"></p>
+    </div>
+
+    <!-- ---------------------------------------------------------------- -->
+    <div class="panel" id="panelAge" role="tabpanel" aria-labelledby="tabAge" hidden>
+      <div class="cgrid">
+        <div class="field">
+          <label for="birthDate">Date of birth</label>
+          <div class="irow">
+            <input type="date" id="birthDate" min="1900-01-01" max="2100-12-31" value="2000-07-31">
+          </div>
+        </div>
+        <div class="field">
+          <label for="refDate">Age on</label>
+          <div class="irow">
+            <input type="date" id="refDate" min="1900-01-01" max="2100-12-31" value="2026-12-09">
+            <button type="button" class="btn tiny" id="btnRefToday">Today</button>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="btns">
+          <button type="button" class="linkish" id="btnCopyAge">Copy result</button>
+        </div>
+        <label class="check"><input type="checkbox" id="optDday"> <span>Show the countdown as <b>D-Day</b></span></label>
+      </div>
+
+      <p class="verdict big" id="ageResult">—</p>
+      <div class="statgrid">
+        <div class="stat accent">
+          <span class="n" id="stAgeYmd">—</span>
+          <span class="k">Exact age</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stLivedDays">0<small>days</small></span>
+          <span class="k">Days lived</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stNextBirthday">—</span>
+          <span class="k">Next birthday</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stDday">—</span>
+          <span class="k">Countdown</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stTurning">—</span>
+          <span class="k">Turning</span>
+        </div>
+        <div class="stat">
+          <span class="n" id="stBornWeekday">—</span>
+          <span class="k">Born on a</span>
+        </div>
+      </div>
+      <p class="hintline" id="ageHint"></p>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill idle" id="status"><span id="statusText">Waiting for two dates</span></span>
+      <span class="mini" id="todayNote"></span>
+    </div>
+  </section>
+
+  <h2 id="how">How to use the date calculator</h2>
+  <ol>
+    <li><b>Pick the mode.</b> “Days between dates” answers “how long between these two days”, “Add or subtract” answers “what date is 90 days from here”, and “Age &amp; next birthday” answers “how old exactly, and when is the next birthday”.</li>
+    <li><b>Set the dates.</b> The <b>Today</b> buttons fill in today’s date from your device, which is what most people want for deadlines, notice periods and countdowns.</li>
+    <li><b>Decide whether both ends count.</b> A gap is normally measured half-open — 1 January to 2 January is one day — so tick “Count both start and end day” when you mean calendar squares on a wall planner instead of elapsed days.</li>
+    <li><b>Read the second line, not just the big number.</b> A total of 219 days is also seven months and a few days, 31 weeks, or about 157 working days. Which of those numbers matters depends on whether you are booking a hotel, a tenancy or a project.</li>
+    <li><b>For a deadline, shift the date instead of counting by hand.</b> 90 days after an invoice date, six weeks before an event, or ten business days from a request are all one field and one click.</li>
+  </ol>
+
+  <h2 id="counting">How each number is counted</h2>
+  <p>Date arithmetic looks trivial and is not. These are the rules this page follows, stated plainly so you can check any result against a paper calendar.</p>
+  <table>
+    <thead><tr><th>Number</th><th>Rule</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Total days</b></td><td>Calendar days from the start date up to, but not including, the end date. End before start gives a negative number, stated as such rather than silently flipped.</td><td>1 Feb to 1 Mar = 28 days in 2026, 29 in 2028.</td></tr>
+      <tr><td><b>Weeks and days</b></td><td>The same total split by seven, with the remainder shown separately.</td><td>30 days = 4 weeks 2 days.</td></tr>
+      <tr><td><b>Calendar span</b></td><td>Whole years, then whole months, then days, using month-end clamping. This is the number people quote out loud.</td><td>2024-02-29 to 2025-02-28 = 1 year 0 months 0 days.</td></tr>
+      <tr><td><b>Whole months</b></td><td>The largest number of whole months that fits inside the range.</td><td>1 Jan to 30 Mar = 2 months (2 months 29 days).</td></tr>
+      <tr><td><b>Business days</b></td><td>Monday to Friday only, counted half-open. Public holidays are not known to a static page and are not removed.</td><td>Monday to Friday = 4 business days; Monday to next Monday = 5.</td></tr>
+      <tr><td><b>Weekend days</b></td><td>Saturday and Sunday inside the same half-open range.</td><td>Seven days always contain two weekend days.</td></tr>
+      <tr><td><b>Hours and years</b></td><td>Days × 24, and days ÷ 365.2425 for a decimal year. Both are conveniences; the day count is the real answer.</td><td>365 days ≈ 0.9993 years.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="pitfalls">The five places date maths goes wrong</h2>
+  <h3>1. Including the end date or not</h3>
+  <p>A hotel stay from the 3rd to the 6th is three nights, not four; a project from Monday to Friday is five working days, not four. Both conventions exist and both are correct in their own context, which is why the toggle is next to the numbers instead of hidden in a settings page. When a contract states a period “from 1 March to 1 June inclusive”, add the day.</p>
+  <h3>2. Month ends</h3>
+  <p>Adding a month is not adding 30 days. One month after 31 January is 28 February, and one month after 31 March is 30 April. The page clamps to the last valid day of the target month, because that is the reading every calendar and every court uses. A rate that “runs monthly from the 31st” therefore slips to the 28th, 29th or 30th as the year turns — worth knowing before you promise a date.</p>
+  <h3>3. Leap years and 29 February</h3>
+  <p>A leap year is divisible by four, except centuries, except centuries divisible by 400: 2024, 2028 and 2000 are leap years, 1900 and 2100 are not. A birthday on 29 February falls on 28 February in the three years between, which is the convention for legal ages; this page follows it and says so in the countdown.</p>
+  <h3>4. Time zones and daylight saving</h3>
+  <p>If you subtract two timestamps in hours and divide by 24, a clock change makes the answer 0.958 days instead of 1, and rounding then produces an off-by-one that is very hard to see. This page never looks at hours: it compares calendar days at midnight UTC. Crossing the international date line in a plane still changes the date on your phone, so when a countdown really matters, agree which date you are both counting from.</p>
+  <h3>5. Working days and holidays</h3>
+  <p>“Ten business days” is a legal phrase in many contracts, and it almost always means weekdays excluding public holidays. Holidays are local, move with lunar calendars and get declared at short notice, so a static page cannot subtract them; it removes weekends only. For a deadline that is legally binding, check the holidays of the relevant country and subtract them yourself — usually one to three days in a ten-day window.</p>
+
+  <h2 id="age">How the age and birthday countdown work</h2>
+  <p>Exact age is counted the way a passport counts it: whole years first, then whole months, then days. Someone born on 31 July 2000 is 26 years, 4 months and 9 days old on 9 December 2026, which is also 9,627 days lived. Two other conventions exist and are worth keeping apart: the “age you turn this year” (27 in 2026 after the birthday) and the East Asian counting ages that used to add a year at birth and at every new year — Korea abolished that system for official use in June 2023 and now uses the international rule, which is the one this page calculates.</p>
+  <p>The countdown is the half-open gap to the next birthday, so “D-30” means thirty more days, and a birthday on the reference date shows D-0 with 365 days until the following one. The weekday is shown because booking a table, a party or a leave day is easier once you know whether the date lands on a Saturday.</p>
+
+  <h2 id="uses">Where people actually use this</h2>
+  <ul>
+    <li><b>Notice periods and contracts:</b> 30, 60 or 90 days from a signature date, and whether that lands on a weekend.</li>
+    <li><b>Immigration and visas:</b> the 90-in-180 rule and “days since entry” counters, where an off-by-one is a real problem.</li>
+    <li><b>Pregnancy and medical dates:</b> a due date is 280 days from the first day of the last period; the same shift works backwards for conception dates.</li>
+    <li><b>Project planning:</b> ten business days from a request, or how many working days are left before a release.</li>
+    <li><b>Travel:</b> nights in a hotel, days between flights, and whether the return date is inside a visa window.</li>
+    <li><b>Personal:</b> exact age for a form, days together, or a countdown to a birthday.</li>
+  </ul>
+
+  <h2 id="privacy">Nothing you type is sent anywhere</h2>
+  <p>This is a single static HTML file. The dates stay in the tab, the arithmetic runs in JavaScript on your device, and there is no upload call, no analytics script, no cookie and no account. Closing the tab discards everything, including a birthday you entered to check a form.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Why is my day count one day short of what I expected?</summary>
+    <p>A day difference here is half-open: 1 January to 2 January is one day, because one full day has passed. Travel, hotel nights and deadlines are usually counted that way. If you want both the start and the end day counted, tick “Count both start and end day (+1)” and every number on the page gains a day.</p>
+  </details>
+  <details>
+    <summary>How is one month calculated between 31 January and 28 February?</summary>
+    <p>Months are counted by clamping to the end of the month, which is what people mean when they add a month by hand: one month after 31 January is 28 February in a common year and 29 February in a leap year. So 31 January to 28 February is one month and zero days, and 31 January to 1 March is one month and one day.</p>
+  </details>
+  <details>
+    <summary>Does my timezone or daylight saving change the result?</summary>
+    <p>No. Every date is treated as a plain calendar day at midnight UTC, so a daylight-saving change, a flight across time zones or a device clock set to another zone cannot add or remove a day. The page counts calendar days, not elapsed hours; 25-hour days and 23-hour days both count as one.</p>
+  </details>
+  <details>
+    <summary>Do the business day counts include public holidays?</summary>
+    <p>No, and no static page can: holidays differ by country, state and year, and many move every year. The business day figure removes Saturday and Sunday only. Subtract your own holidays afterwards, or use the date shift in business days to land on a weekday.</p>
+  </details>
+  <details>
+    <summary>I was born on 29 February. When is my next birthday?</summary>
+    <p>In a common year the page uses 28 February, the convention most legal ages and calendars follow; in a leap year it uses 29 February. The countdown, the weekday and the age you turn all follow that date, and the reference date can be changed to check any past or future birthday.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/unit-converter.html"><b>Unit Converter</b><span>Length, weight, temperature and data size, converted as you type.</span></a>
+    <a class="tool-link" href="/dev/percentage-calculator.html"><b>Percentage Calculator</b><span>Percent of a number, change, discounts and tax in both directions.</span></a>
+    <a class="tool-link" href="/dev/timestamp-converter.html"><b>Timestamp Converter</b><span>Unix time to a readable date, in every timezone.</span></a>
+    <a class="tool-link" href="/ai.html"><b>All free tools</b><span>Every converter and checker on the site, in one list.</span></a>
+  </div>
+  <p class="next">Also in this pack: unit converter · percentage calculator · word counter · timestamp converter.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * Date calculator engine.
+ *
+ * Pure functions only: no DOM, no clock, no locale-dependent parsing. Every
+ * calendar day is held as {y, m, d} and every comparison runs in UTC, so a
+ * browser's timezone, a daylight-saving jump or a device set to another
+ * calendar can never move a count by a day.
+ *
+ * The two places where date arithmetic is genuinely ambiguous are handled the
+ * same way a person would expect, and the page says so out loud:
+ *   - "one month after 31 January" clamps to the last day of February;
+ *   - a day difference is half-open: 1 Jan to 2 Jan is 1 day, not 2.
+ */
+(function (root) {
+  'use strict';
+
+  var MS_DAY = 86400000;
+  var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'];
+  var DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  var DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  function pad2(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function isLeapYear(y) {
+    return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  }
+
+  function daysInMonth(y, m) {
+    if (m === 2) return isLeapYear(y) ? 29 : 28;
+    if (m === 4 || m === 6 || m === 9 || m === 11) return 30;
+    return 31;
+  }
+
+  function isValid(d) {
+    return !!d && typeof d.y === 'number' && typeof d.m === 'number' && typeof d.d === 'number' &&
+      d.y >= 1 && d.y <= 9999 && d.m >= 1 && d.m <= 12 &&
+      d.d >= 1 && d.d <= daysInMonth(d.y, d.m) &&
+      Math.floor(d.y) === d.y && Math.floor(d.m) === d.m && Math.floor(d.d) === d.d;
+  }
+
+  /* 'YYYY-MM-DD' -> {y, m, d}, or null when the text is not a real date.
+     Also accepts 'YYYY-M-D' and ignores surrounding whitespace. */
+  function parse(text) {
+    if (typeof text !== 'string') return null;
+    var m = /^\s*(\d{1,4})-(\d{1,2})-(\d{1,2})\s*$/.exec(text);
+    if (!m) return null;
+    var d = { y: parseInt(m[1], 10), m: parseInt(m[2], 10), d: parseInt(m[3], 10) };
+    return isValid(d) ? d : null;
+  }
+
+  function toUTC(d) {
+    return Date.UTC(d.y, d.m - 1, d.d);
+  }
+
+  function fromUTC(ms) {
+    var dt = new Date(ms);
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  }
+
+  function iso(d) {
+    return d.y + '-' + pad2(d.m) + '-' + pad2(d.d);
+  }
+
+  /* 0 = Monday … 6 = Sunday, so weekends are the two highest numbers. */
+  function weekdayIndex(d) {
+    return (new Date(toUTC(d)).getUTCDay() + 6) % 7;
+  }
+
+  function weekdayName(d) {
+    return DAY_NAMES[weekdayIndex(d)];
+  }
+
+  function weekdayShort(d) {
+    return DAY_SHORT[weekdayIndex(d)];
+  }
+
+  function isWeekend(d) {
+    return weekdayIndex(d) >= 5;
+  }
+
+  function addDays(d, n) {
+    return fromUTC(toUTC(d) + Math.trunc(n) * MS_DAY);
+  }
+
+  /* Month arithmetic with the clamp everybody means by hand: 31 Jan + 1 month
+     is 28 Feb (29 in a leap year), not 3 March. */
+  function addMonths(d, n) {
+    var months = (d.y * 12 + (d.m - 1)) + Math.trunc(n);
+    var y = Math.floor(months / 12);
+    var m = months - y * 12 + 1;
+    var day = Math.min(d.d, daysInMonth(y, m));
+    return { y: y, m: m, d: day };
+  }
+
+  function addYears(d, n) {
+    return addMonths(d, Math.trunc(n) * 12);
+  }
+
+  /* Signed calendar-day difference: b - a. */
+  function diffDays(a, b) {
+    return Math.round((toUTC(b) - toUTC(a)) / MS_DAY);
+  }
+
+  /* The largest number of whole months k with addMonths(a, k) <= b. */
+  function monthSpan(a, b) {
+    var k = (b.y - a.y) * 12 + (b.m - a.m);
+    var guard = 0;
+    while (guard++ < 60 && diffDays(addMonths(a, k), b) < 0) k -= 1;
+    guard = 0;
+    while (guard++ < 60 && diffDays(addMonths(a, k + 1), b) >= 0) k += 1;
+    return k;
+  }
+
+  /* Difference as the calendar phrase people read: 1 year 2 months 3 days.
+     Signed, so an end date before the start date still reads correctly. */
+  function diffCalendar(a, b) {
+    var sign = diffDays(a, b) < 0 ? -1 : 1;
+    var from = sign < 0 ? b : a;
+    var to = sign < 0 ? a : b;
+    var totalDays = diffDays(from, to);
+    var months = monthSpan(from, to);
+    var anchor = addMonths(from, months);
+    var days = diffDays(anchor, to);
+    return {
+      sign: sign,
+      years: Math.floor(months / 12),
+      months: months % 12,
+      days: days,
+      monthsTotal: months,
+      totalDays: totalDays
+    };
+  }
+
+  function weeksAndDays(totalDays) {
+    var sign = totalDays < 0 ? -1 : 1;
+    var abs = Math.abs(totalDays);
+    return { weeks: Math.floor(abs / 7) * sign, days: (abs % 7) * sign };
+  }
+
+  /* Weekdays (Mon–Fri) in the half-open range [a, b). Holidays are not known
+     to a static page, and the page says so. */
+  function businessDays(a, b) {
+    var n = diffDays(a, b);
+    if (n <= 0) return 0;
+    var fullWeeks = Math.floor(n / 7);
+    var count = fullWeeks * 5;
+    for (var i = 0; i < n % 7; i++) {
+      if (!isWeekend(addDays(a, fullWeeks * 7 + i))) count += 1;
+    }
+    return count;
+  }
+
+  function weekendDays(a, b) {
+    var n = diffDays(a, b);
+    return n <= 0 ? 0 : n - businessDays(a, b);
+  }
+
+  /* Add or subtract a span given in the unit the user picked. Business days
+     skip Saturday and Sunday and stop on a weekday. */
+  function shift(d, amount, unit) {
+    var n = Math.trunc(amount);
+    if (!isFinite(n)) return null;
+    if (unit === 'business') {
+      var step = n < 0 ? -1 : 1;
+      var left = Math.abs(n);
+      var cur = d;
+      var guard = 0;
+      while (left > 0 && guard++ < 200000) {
+        cur = addDays(cur, step);
+        if (!isWeekend(cur)) left -= 1;
+      }
+      return cur;
+    }
+    if (unit === 'months') return addMonths(d, n);
+    if (unit === 'years') return addYears(d, n);
+    if (unit === 'weeks') return addDays(d, n * 7);
+    return addDays(d, n);
+  }
+
+  /* Whole years, months and days between a birth date and a reference date,
+     with the next birthday worked out from the same reference date. A 29
+     February birthday falls on 28 February in a common year, which is the
+     convention used by most legal ages and calendars. */
+  function ageOn(birth, on) {
+    if (!isValid(birth) || !isValid(on) || diffDays(birth, on) < 0) return null;
+    var cal = diffCalendar(birth, on);
+    var todayIndex = weekdayIndex(on);
+    var birthdayThisYear = birthdayInYear(birth, on.y);
+    var upcoming = diffDays(on, birthdayThisYear) >= 0 ? birthdayThisYear
+      : birthdayInYear(birth, on.y + 1);
+    var daysToNext = diffDays(on, upcoming);
+    return {
+      years: cal.years,
+      months: cal.months,
+      days: cal.days,
+      monthsTotal: cal.monthsTotal,
+      totalDays: cal.totalDays,
+      nextBirthday: upcoming,
+      daysToNextBirthday: daysToNext,
+      turning: upcoming.y - birth.y,
+      todayIndex: todayIndex
+    };
+  }
+
+  function birthdayInYear(birth, year) {
+    return { y: year, m: birth.m, d: Math.min(birth.d, daysInMonth(year, birth.m)) };
+  }
+
+  /* ISO-8601 week number (weeks start Monday, week 1 holds the first
+     Thursday). Shown next to the result because planning sheets use it. */
+  function isoWeek(d) {
+    var t = addDays(d, 3 - weekdayIndex(d)); // Thursday of this week
+    var jan1 = { y: t.y, m: 1, d: 1 };
+    return 1 + Math.floor(diffDays(jan1, t) / 7);
+  }
+
+  function isoWeekYear(d) {
+    return addDays(d, 3 - weekdayIndex(d)).y;
+  }
+
+  function formatLong(d) {
+    return weekdayName(d) + ', ' + d.d + ' ' + MONTH_NAMES[d.m - 1] + ' ' + d.y;
+  }
+
+  function formatShort(d) {
+    return d.d + ' ' + MONTH_NAMES[d.m - 1].slice(0, 3) + ' ' + d.y;
+  }
+
+  /* 'in 3 days' / '2 days ago' / 'today' for a signed day count. */
+  function relative(totalDays) {
+    if (totalDays === 0) return 'today';
+    var abs = Math.abs(totalDays);
+    var unit = abs === 1 ? 'day' : 'days';
+    return totalDays > 0 ? 'in ' + abs + ' ' + unit : abs + ' ' + unit + ' ago';
+  }
+
+  /* Days until the next occurrence of a month/day pair, used by the D-Day
+     card when the birthday has already passed this year. */
+  function weekdayOf(d) {
+    return weekdayName(d);
+  }
+
+  var api = {
+    MS_DAY: MS_DAY,
+    MONTH_NAMES: MONTH_NAMES,
+    DAY_NAMES: DAY_NAMES,
+    isLeapYear: isLeapYear,
+    daysInMonth: daysInMonth,
+    isValid: isValid,
+    parse: parse,
+    iso: iso,
+    toUTC: toUTC,
+    fromUTC: fromUTC,
+    weekdayIndex: weekdayIndex,
+    weekdayName: weekdayName,
+    weekdayShort: weekdayShort,
+    weekdayOf: weekdayOf,
+    isWeekend: isWeekend,
+    addDays: addDays,
+    addMonths: addMonths,
+    addYears: addYears,
+    diffDays: diffDays,
+    diffCalendar: diffCalendar,
+    monthSpan: monthSpan,
+    weeksAndDays: weeksAndDays,
+    businessDays: businessDays,
+    weekendDays: weekendDays,
+    shift: shift,
+    ageOn: ageOn,
+    birthdayInYear: birthdayInYear,
+    isoWeek: isoWeek,
+    isoWeekYear: isoWeekYear,
+    formatLong: formatLong,
+    formatShort: formatShort,
+    relative: relative
+  };
+
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.DateEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/*!
+ * Date calculator UI: three panels, live recalculation, no network.
+ * Kept separate from engine.js so the arithmetic can be tested in Node and
+ * the DOM wiring can be smoke-tested in a real browser.
+ */
+(function (win) {
+  'use strict';
+
+  function fmt(n) {
+    var s = String(Math.round(n));
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function calText(cal) {
+    var parts = [];
+    if (cal.years) parts.push(cal.years + 'y');
+    if (cal.months) parts.push(cal.months + 'm');
+    if (cal.days || !parts.length) parts.push(cal.days + 'd');
+    return parts.join(' ');
+  }
+
+  function plural(n, word) {
+    return n + ' ' + word + (n === 1 ? '' : 's');
+  }
+
+  win.initDateCalculator = function (doc, window_) {
+    var E = (window_ && window_.DateEngine) || win.DateEngine;
+    var $ = function (id) { return doc.getElementById(id); };
+
+    var el = {
+      tabBetween: $('tabBetween'),
+      tabShift: $('tabShift'),
+      tabAge: $('tabAge'),
+      panelBetween: $('panelBetween'),
+      panelShift: $('panelShift'),
+      panelAge: $('panelAge'),
+      startDate: $('startDate'),
+      endDate: $('endDate'),
+      btnStartToday: $('btnStartToday'),
+      btnEndToday: $('btnEndToday'),
+      btnSwap: $('btnSwap'),
+      btnCopyBetween: $('btnCopyBetween'),
+      optInclusive: $('optInclusive'),
+      betweenVerdict: $('betweenVerdict'),
+      stTotalDays: $('stTotalDays'),
+      stWeeks: $('stWeeks'),
+      stCalendar: $('stCalendar'),
+      stMonthsTotal: $('stMonthsTotal'),
+      stBusiness: $('stBusiness'),
+      stWeekend: $('stWeekend'),
+      stHours: $('stHours'),
+      betweenMeta: $('betweenMeta'),
+      shiftDate: $('shiftDate'),
+      shiftAmount: $('shiftAmount'),
+      shiftUnit: $('shiftUnit'),
+      shiftDir: $('shiftDir'),
+      btnShiftToday: $('btnShiftToday'),
+      btnCopyShift: $('btnCopyShift'),
+      shiftMeta: $('shiftMeta'),
+      shiftResult: $('shiftResult'),
+      stShiftWeekday: $('stShiftWeekday'),
+      stShiftIso: $('stShiftIso'),
+      stShiftWeek: $('stShiftWeek'),
+      stShiftNet: $('stShiftNet'),
+      shiftHint: $('shiftHint'),
+      birthDate: $('birthDate'),
+      refDate: $('refDate'),
+      btnRefToday: $('btnRefToday'),
+      btnCopyAge: $('btnCopyAge'),
+      optDday: $('optDday'),
+      ageResult: $('ageResult'),
+      stAgeYmd: $('stAgeYmd'),
+      stLivedDays: $('stLivedDays'),
+      stNextBirthday: $('stNextBirthday'),
+      stDday: $('stDday'),
+      stTurning: $('stTurning'),
+      stBornWeekday: $('stBornWeekday'),
+      ageHint: $('ageHint'),
+      status: $('status'),
+      statusText: $('statusText'),
+      todayNote: $('todayNote')
+    };
+
+    var state = { mode: 'between', lastCopy: '', lastResult: null };
+
+    /* ---- helpers ------------------------------------------------------- */
+
+    function today() {
+      var now = new Date();
+      return { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+    }
+
+    function readDate(input) {
+      if (!input || !input.value) return null;
+      return E.parse(input.value);
+    }
+
+    function setStatus(kind, text) {
+      if (!el.status) return;
+      el.status.className = 'pill ' + kind;
+      el.statusText.textContent = text;
+    }
+
+    function num(node, value, unit) {
+      if (!node) return;
+      node.innerHTML = value + (unit ? '<small>' + unit + '</small>' : '');
+    }
+
+    function copyText(text, label) {
+      state.lastCopy = text;
+      var done = function () { setStatus('ok', 'Copied ' + label + ' to the clipboard'); };
+      var fail = function () { setStatus('warn', 'Copy is blocked here — select the text and copy it'); };
+      try {
+        if (window_ && window_.navigator && window_.navigator.clipboard && window_.navigator.clipboard.writeText) {
+          window_.navigator.clipboard.writeText(text).then(done, fail);
+          return;
+        }
+      } catch (e) { /* fall through to the message */ }
+      fail();
+    }
+
+    /* ---- mode switching ------------------------------------------------ */
+
+    function setMode(mode) {
+      var modes = ['between', 'shift', 'age'];
+      if (modes.indexOf(mode) === -1) return;
+      state.mode = mode;
+      [['between', el.tabBetween, el.panelBetween],
+        ['shift', el.tabShift, el.panelShift],
+        ['age', el.tabAge, el.panelAge]].forEach(function (row) {
+        var on = row[0] === mode;
+        if (row[1]) {
+          row[1].className = 'mode' + (on ? ' on' : '');
+          row[1].setAttribute('aria-selected', on ? 'true' : 'false');
+        }
+        if (row[2]) row[2].hidden = !on;
+      });
+      render();
+    }
+
+    /* ---- panel 1: between ---------------------------------------------- */
+
+    function computeBetween() {
+      var a = readDate(el.startDate);
+      var b = readDate(el.endDate);
+      if (!a || !b) return null;
+      var swapped = false;
+      var from = a;
+      var to = b;
+      if (E.diffDays(a, b) < 0) { swapped = true; from = b; to = a; }
+      var inclusive = !!(el.optInclusive && el.optInclusive.checked);
+      var effectiveEnd = inclusive ? E.addDays(to, 1) : to;
+      var total = E.diffDays(from, effectiveEnd);
+      var cal = E.diffCalendar(from, effectiveEnd);
+      return {
+        from: from,
+        to: to,
+        swapped: swapped,
+        inclusive: inclusive,
+        totalDays: total,
+        weeks: E.weeksAndDays(total),
+        years: Math.floor(cal.years),
+        months: cal.months,
+        days: cal.days,
+        monthsTotal: cal.monthsTotal,
+        calendarText: calText(cal),
+        business: E.businessDays(from, effectiveEnd),
+        weekend: E.weekendDays(from, effectiveEnd),
+        hours: total * 24
+      };
+    }
+
+    function renderBetween() {
+      var r = computeBetween();
+      state.lastResult = r;
+      if (!r) {
+        el.betweenVerdict.textContent = 'Pick two dates to see the gap.';
+        setStatus('idle', 'Waiting for two dates');
+        num(el.stTotalDays, '0', 'days');
+        num(el.stWeeks, '0', 'weeks');
+        num(el.stCalendar, '—');
+        num(el.stMonthsTotal, '0', 'mo');
+        num(el.stBusiness, '0', 'days');
+        num(el.stWeekend, '0', 'days');
+        num(el.stHours, '0');
+        el.betweenMeta.textContent = '';
+        return null;
+      }
+      var w = E.weeksAndDays(r.totalDays);
+      var verb = r.swapped ? 'The end date is earlier than the start date, so the range is read the other way round. ' : '';
+      el.betweenVerdict.textContent = verb + 'From ' + E.formatLong(r.from) + ' to ' + E.formatLong(r.to) +
+        (r.inclusive ? ', both days counted, is ' : ' is ') + plural(r.totalDays, 'day') + '.';
+      num(el.stTotalDays, fmt(r.totalDays), r.totalDays === 1 ? 'day' : 'days');
+      num(el.stWeeks, w.weeks + (w.days ? 'w ' + w.days + 'd' : 'w'));
+      num(el.stCalendar, r.calendarText);
+      num(el.stMonthsTotal, fmt(r.monthsTotal), 'mo');
+      num(el.stBusiness, fmt(r.business), r.business === 1 ? 'day' : 'days');
+      num(el.stWeekend, fmt(r.weekend), r.weekend === 1 ? 'day' : 'days');
+      num(el.stHours, fmt(r.hours));
+      el.betweenMeta.textContent = 'Start is in ISO week ' + E.isoWeek(r.from) + ' of ' + E.isoWeekYear(r.from) +
+        ' · end is in ISO week ' + E.isoWeek(r.to) + ' of ' + E.isoWeekYear(r.to) +
+        ' · ' + fmt(r.totalDays * 1440) + ' minutes.';
+      setStatus('ok', r.totalDays === 0 ? 'The two dates are the same day' : fmt(r.totalDays) + ' days between the dates');
+      return r;
+    }
+
+    /* ---- panel 2: shift ------------------------------------------------- */
+
+    function computeShift() {
+      var base = readDate(el.shiftDate);
+      if (!base) return null;
+      var amount = Math.abs(parseInt(el.shiftAmount && el.shiftAmount.value, 10) || 0);
+      var unit = (el.shiftUnit && el.shiftUnit.value) || 'days';
+      var dir = (el.shiftDir && el.shiftDir.value) === 'before' ? -1 : 1;
+      var result = E.shift(base, amount * dir, unit);
+      if (!result) return null;
+      var moved = E.diffDays(base, result);
+      return {
+        base: base,
+        amount: amount,
+        unit: unit,
+        dir: dir,
+        result: result,
+        calendarDays: moved,
+        skippedWeekends: unit === 'business' ? Math.abs(moved) - amount : 0
+      };
+    }
+
+    var UNIT_TEXT = {
+      days: 'day',
+      business: 'business day',
+      weeks: 'week',
+      months: 'month',
+      years: 'year'
+    };
+
+    function renderShift() {
+      var r = computeShift();
+      state.lastResult = r;
+      if (!r) {
+        el.shiftResult.textContent = '—';
+        setStatus('idle', 'Pick a start date');
+        return null;
+      }
+      var direction = r.dir > 0 ? 'after' : 'before';
+      el.shiftResult.textContent = E.formatLong(r.result);
+      if (el.stShiftWeekday) el.stShiftWeekday.textContent = E.weekdayName(r.result);
+      if (el.stShiftIso) el.stShiftIso.textContent = E.iso(r.result);
+      if (el.stShiftWeek) el.stShiftWeek.textContent = 'W' + E.isoWeek(r.result);
+      num(el.stShiftNet, fmt(Math.abs(r.calendarDays)), Math.abs(r.calendarDays) === 1 ? 'day' : 'days');
+      var hint = plural(r.amount, UNIT_TEXT[r.unit] || 'day') + ' ' + direction + ' ' + E.formatLong(r.base) +
+        ' lands on ' + E.weekdayShort(r.result) + ', ' + E.formatShort(r.result) + '.';
+      if (r.unit === 'business') {
+        hint += ' That is ' + plural(Math.abs(r.calendarDays), 'calendar day') + ', skipping ' +
+          plural(r.skippedWeekends, 'weekend day') + '.';
+      }
+      if (r.unit === 'months' || r.unit === 'years') {
+        hint += ' Months clamp to the end of the target month, so the 31st can land on the 28th, 29th or 30th.';
+      }
+      el.shiftHint.textContent = hint;
+      setStatus('ok', E.formatShort(r.result) + ' is ' + plural(r.amount, UNIT_TEXT[r.unit] || 'day') + ' ' + direction);
+      return r;
+    }
+
+    /* ---- panel 3: age -------------------------------------------------- */
+
+    function computeAge() {
+      var birth = readDate(el.birthDate);
+      var on = readDate(el.refDate);
+      if (!birth || !on) return null;
+      if (E.diffDays(birth, on) < 0) return { error: 'before' };
+      var age = E.ageOn(birth, on);
+      if (!age) return null;
+      age.birth = birth;
+      age.on = on;
+      age.weeksToBirthday = E.weeksAndDays(age.daysToNextBirthday);
+      return age;
+    }
+
+    function renderAge() {
+      var r = computeAge();
+      state.lastResult = r;
+      if (!r) {
+        el.ageResult.textContent = '—';
+        setStatus('idle', 'Pick a birth date');
+        return null;
+      }
+      if (r.error === 'before') {
+        el.ageResult.textContent = 'The birth date is after the reference date.';
+        if (el.stAgeYmd) el.stAgeYmd.textContent = '—';
+        setStatus('bad', 'Check the two dates');
+        return r;
+      }
+      el.ageResult.textContent = r.years + ' years, ' + r.months + ' months and ' + r.days + ' days old on ' +
+        E.formatLong(r.on) + '.';
+      if (el.stAgeYmd) el.stAgeYmd.textContent = r.years + 'y ' + r.months + 'm ' + r.days + 'd';
+      num(el.stLivedDays, fmt(r.totalDays), 'days');
+      if (el.stNextBirthday) el.stNextBirthday.textContent = E.formatShort(r.nextBirthday);
+      if (el.stDday) {
+        el.stDday.textContent = el.optDday && el.optDday.checked
+          ? 'D-' + r.daysToNextBirthday
+          : r.daysToNextBirthday + ' days';
+      }
+      if (el.stTurning) el.stTurning.textContent = String(r.turning);
+      if (el.stBornWeekday) el.stBornWeekday.textContent = E.weekdayName(r.birth);
+      var w = r.weeksToBirthday;
+      el.ageHint.textContent = 'The next birthday is ' + E.formatLong(r.nextBirthday) + ', when this person turns ' +
+        r.turning + '. That is ' + plural(r.daysToNextBirthday, 'day') +
+        (w.days ? ' (' + w.weeks + ' weeks and ' + w.days + ' days)' : '') + ' away.';
+      setStatus('ok', r.years + ' years, ' + r.months + ' months, ' + r.days + ' days');
+      return r;
+    }
+
+    /* ---- wiring -------------------------------------------------------- */
+
+    function render() {
+      if (state.mode === 'between') return renderBetween();
+      if (state.mode === 'shift') return renderShift();
+      return renderAge();
+    }
+
+    function on(node, event, handler) {
+      if (node) node.addEventListener(event, handler);
+    }
+
+    function fillToday(node) {
+      var t = today();
+      if (node) node.value = E.iso(t);
+    }
+
+    on(el.tabBetween, 'click', function () { setMode('between'); });
+    on(el.tabShift, 'click', function () { setMode('shift'); });
+    on(el.tabAge, 'click', function () { setMode('age'); });
+    [el.startDate, el.endDate, el.optInclusive].forEach(function (node) {
+      on(node, 'input', renderBetween);
+      on(node, 'change', renderBetween);
+    });
+    [el.shiftDate, el.shiftAmount, el.shiftUnit, el.shiftDir].forEach(function (node) {
+      on(node, 'input', renderShift);
+      on(node, 'change', renderShift);
+    });
+    [el.birthDate, el.refDate, el.optDday].forEach(function (node) {
+      on(node, 'input', renderAge);
+      on(node, 'change', renderAge);
+    });
+    on(el.btnStartToday, 'click', function () { fillToday(el.startDate); renderBetween(); });
+    on(el.btnEndToday, 'click', function () { fillToday(el.endDate); renderBetween(); });
+    on(el.btnShiftToday, 'click', function () { fillToday(el.shiftDate); renderShift(); });
+    on(el.btnRefToday, 'click', function () { fillToday(el.refDate); renderAge(); });
+    on(el.btnSwap, 'click', function () {
+      if (!el.startDate || !el.endDate) return;
+      var a = el.startDate.value;
+      el.startDate.value = el.endDate.value;
+      el.endDate.value = a;
+      renderBetween();
+    });
+    on(el.btnCopyBetween, 'click', function () {
+      var r = state.lastResult;
+      if (!r) return;
+      copyText('From ' + E.iso(r.from) + ' to ' + E.iso(r.to) + ': ' + r.totalDays + ' days (' +
+        r.calendarText + ', ' + r.business + ' business days)', 'the day count');
+    });
+    on(el.btnCopyShift, 'click', function () {
+      var r = state.lastResult;
+      if (!r) return;
+      copyText(E.iso(r.result) + ' (' + E.weekdayName(r.result) + ') is ' + r.amount + ' ' +
+        (UNIT_TEXT[r.unit] + 's') + (r.dir > 0 ? ' after ' : ' before ') + E.iso(r.base), 'the target date');
+    });
+    on(el.btnCopyAge, 'click', function () {
+      var r = state.lastResult;
+      if (!r || r.error) return;
+      copyText(r.years + ' years, ' + r.months + ' months, ' + r.days + ' days on ' + E.iso(r.on) +
+        '; next birthday ' + E.iso(r.nextBirthday) + ' (D-' + r.daysToNextBirthday + ')', 'the age');
+    });
+
+    /* A device clock is the only source of "today" here; state it so nobody
+       wonders which midnight was used. */
+    var t = today();
+    if (el.todayNote) el.todayNote.textContent = 'Today on this device: ' + E.formatLong(t);
+
+    el.startDate.value = E.iso(t);
+    el.endDate.value = E.iso(E.addDays(t, 30));
+    el.shiftDate.value = E.iso(t);
+    el.refDate.value = E.iso(t);
+
+    renderBetween();
+
+    return {
+      engine: E,
+      state: state,
+      setMode: setMode,
+      mode: function () { return state.mode; },
+      computeBetween: computeBetween,
+      computeShift: computeShift,
+      computeAge: computeAge,
+      render: render,
+      today: today
+    };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initDateCalculator !== 'function') return;
+    window.dateCalculator = window.initDateCalculator(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

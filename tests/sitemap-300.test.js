@@ -8,10 +8,12 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 503 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 521 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
-        of the tenth wave and the twenty error pages of the eleventh).
+        of the tenth wave, the twenty error pages of the eleventh and the
+        eighteen /dev/ urls of the thirteenth: the hub and its seventeen
+        free tools).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the two
         exceptions are ai.html, the ad landing page, which is deliberately
@@ -47,7 +49,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 503 URLs", locs.length === 503, locs.length);
+ok("sitemap has exactly 521 URLs", locs.length === 521, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -86,15 +88,14 @@ const listed = new Set(locs.map(fileFor));
    three pages added with the weekly report: the
    report itself, its methodology, the holder announcement and, from
    2026-12-09, the /reports/ hub that indexes every issue. None may ever
-   be added to the sitemap, which stays at 503 URLs.
-   dev/json-formatter.html joins them on 2026-12-09: the first free dev tool is
-   live under /dev/ while the AdSense review is open, so it carries
-   noindex,follow and stays out of the 503. When the /dev/ hub ships, the page
-   goes into the sitemap and comes off this list. */
+   be added to the sitemap, which stays at 521 URLs.
+   The /dev/ hub and its seventeen tools were opened to the index on
+   2026-12-09, so they are listed and no longer appear here; a page that goes
+   back to noindex,follow belongs on this list in the same commit that removes
+   its URL from sitemap.xml. */
 const NON_INDEXED = new Set(["ai.html", "embed.html", "bot.html", "mcp.html", "action.html",
   "reports/2026-w50.html", "reports/methodology.html", "reports/index.html",
-  "holders/index.html",
-  "dev/json-formatter.html"]);
+  "holders/index.html"]);
 const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
 ok("every HTML page except the deliberately unlisted ones is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
 ok("ai.html is deliberately not in the sitemap", locs.some(l => /\/ai\.html$/.test(l)) === false);
@@ -157,6 +158,25 @@ ok("the error cluster now holds 50 pages + hub", count("/errors/") === 51, count
 ok("the scan cluster now holds 289 tokens + hub", count("/scan/") === 290, count("/scan/"));
 ok("the localized guide cluster holds 38 pages", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length === 38,
   locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length);
+
+/* ---------- the 18 /dev/ URLs of the thirteenth wave ---------- */
+const DEV_TOOLS = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url", "password-generator",
+  "qr-generator", "timestamp-converter", "uuid-hash", "image-compressor", "word-counter", "diff-checker",
+  "utm-builder", "color-converter", "markdown-preview", "date-calculator", "unit-converter",
+  "percentage-calculator"];
+ok("the thirteenth wave adds exactly 18 URLs (hub + 17 tools)", DEV_TOOLS.length + 1 === 18, DEV_TOOLS.length + 1);
+ok("sitemap lists the /dev/ hub", locs.indexOf(SITE + "/dev/") !== -1);
+DEV_TOOLS.forEach(slug => {
+  ok("sitemap lists /dev/" + slug + ".html", locs.indexOf(SITE + "/dev/" + slug + ".html") !== -1);
+});
+ok("the dev cluster holds 17 tools + hub", count("/dev/") === 18, count("/dev/"));
+const devNoIndex = DEV_TOOLS.filter(f =>
+  fs.readFileSync(path.join(ROOT, "dev", f + ".html"), "utf8")
+    .indexOf('name="robots" content="index,follow') === -1);
+ok("all seventeen dev tool pages allow indexing", devNoIndex.length === 0, devNoIndex);
+ok("the dev hub allows indexing",
+  fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8")
+    .indexOf('name="robots" content="index,follow') !== -1);
 
 /* ---------- the 15 new URLs of the ninth wave ---------- */
 const NEW_ERRORS = ["transaction-simulation-failed", "token-account-not-found", "invalid-account-data",
@@ -254,4 +274,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (503 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh and 55 in the twelfth, ai.html clean, bot.html outside the index on purpose).");
+console.log("\nAll site-map checks passed (521 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 18 in the thirteenth, ai.html clean, bot.html outside the index on purpose).");
