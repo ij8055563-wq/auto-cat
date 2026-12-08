@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /compare/ SEO cluster (five comparison pages + hub).
+   Tests for the /compare/ SEO cluster (fifteen comparison pages + hub).
 
    What Google reads on each page: one canonical URL, a unique title and
    description, OpenGraph/Twitter cards, JSON-LD with a SoftwareApplication
@@ -131,10 +131,22 @@ var hubPath = path.join(CMP, "index.html");
 ok("compare/index.html exists", fs.existsSync(hubPath));
 var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /compare/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/compare/">') !== -1);
-ok("hub lists all five pages", PAGES.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
+ok("hub lists all fifteen pages", PAGES.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
-ok("hub JSON-LD has an ItemList of five", hub.indexOf('"numberOfItems": 5') !== -1);
+ok("hub JSON-LD ItemList counts every page", hub.indexOf('"numberOfItems": ' + PAGES.length) !== -1, PAGES.length);
 ok("hub has the 176-tool button", hub.indexOf('href="https://autocatsol.com/"') !== -1);
+
+/* ---------- the brief's ten new pages ---------- */
+["autocat-vs-rugcheck", "autocat-vs-birdeye-free", "autocat-vs-dexscreener", "autocat-vs-bubblemaps",
+  "autocat-vs-photon", "autocat-vs-bullx", "autocat-vs-axiom", "trojan-vs-gmgn-vs-maestro",
+  "okx-web3-vs-phantom-vs-solflare", "bybit-vs-okx-solana-fees"].forEach(function (slug) {
+  ok("brief page " + slug + " is in the cluster", PAGES.some(function (p) { return p.slug === slug; }));
+});
+PAGES.filter(function (p) { return p.cols; }).forEach(function (p) {
+  var html = fs.readFileSync(path.join(CMP, p.slug + ".html"), "utf8");
+  ok(p.slug + " has a three-product table", html.indexOf('class="vs wide"') !== -1 && html.indexOf("<th scope=\"col\">" + p.cols[0] + "</th>") !== -1);
+  ok(p.slug + " keeps AutoCat out of the table and names it in the section", html.indexOf("AutoCat (free)</th>") === -1);
+});
 
 /* ---------- the stylesheet ---------- */
 var css = fs.readFileSync(path.join(CMP, "compare.css"), "utf8");

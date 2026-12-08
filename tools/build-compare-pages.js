@@ -6,10 +6,15 @@
      node tools/build-compare-pages.js --check    # validate only, no writes
 
    What it writes:
-     compare/<slug>.html     five comparison pages (data: tools/compare-pages.data.js)
+     compare/<slug>.html     fifteen comparison pages (data: tools/compare-pages.data.js)
      compare/index.html      the comparison hub
      sitemap.xml             ensures one <url> per page + the hub (idempotent)
-     index.html              a "Compare free alternatives" footer row (idempotent)
+     index.html              a "Compare free alternatives" footer row (idempotent, refreshed in place)
+
+   Two table shapes: the default "X vs AutoCat" three-column table, and a
+   `cols` page (Trojan/GMGN/Maestro, the wallets, the exchanges) where the
+   named products are compared with each other and AutoCat stays out of the
+   table, because it is not a bot, a wallet or an exchange.
 
    The pages are static: no script, no wallet, no live feed. Every fact they
    claim is either AutoCat's own tool set or a description of a public product
@@ -30,7 +35,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { PAGES, SHORT, LAST_CHECKED, TODAY } = require("./compare-pages.data.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-compare5a";
+const BUILD = "2026-12-08-compare15a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -63,7 +68,10 @@ PAGES.forEach(p => {
   if (!p.tools || p.tools.length < 4) bad(p.slug + ": needs at least four tool cards");
   if (!p.steps || p.steps.length !== 3) bad(p.slug + ": needs three steps");
   if (!p.verdict || p.verdict.length !== 3) bad(p.slug + ": verdict needs three lines");
-  if (p.rows) p.rows.forEach(r => { if (r.length !== 3) bad(p.slug + ": row is not 3 cells: " + r[0]); });
+  const cells = p.cols ? p.cols.length + 1 : 3;
+  if (p.cols && p.cols.length !== 3) bad(p.slug + ": cols must name three products");
+  if (!p.cols && !SHORT[p.slug]) bad(p.slug + ": missing SHORT entry");
+  if (p.rows) p.rows.forEach(r => { if (r.length !== cells) bad(p.slug + ": row is not " + cells + " cells: " + r[0]); });
   const blob = JSON.stringify(p);
   BANNED.forEach(b => { if (b[0].test(blob)) bad(p.slug + ": " + b[1]); });
 });
@@ -137,7 +145,7 @@ function ldFor(p) {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "AutoCat", item: SITE + "/" },
           { "@type": "ListItem", position: 2, name: "Comparisons", item: SITE + "/compare/" },
-          { "@type": "ListItem", position: 3, name: p.key + " vs AutoCat", item: url }
+          { "@type": "ListItem", position: 3, name: p.crumbLast || (p.key + " vs AutoCat"), item: url }
         ]
       },
       {
@@ -266,13 +274,18 @@ function disclaimer() {
 
 /* ---------------- one comparison page ---------------- */
 function page(p) {
+  const TABLE_COLS = p.cols || [p.key, "AutoCat (free)"];
+  const catLast = !p.cols;
   const tableRows = p.rows.map(r => {
-    const cell = v => {
-      if (v === "—" || /^no\b/i.test(v)) return `<td class="no">${esc(v)}</td>`;
-      return `<td>${esc(v)}</td>`;
-    };
-    return `          <tr><th scope="row">${esc(r[0])}</th>${cell(r[1])}<td class="cat">${esc(r[2])}</td></tr>`;
+    const cells = r.slice(1).map((v, i) => {
+      const isCat = catLast && i === r.length - 2;
+      const cls = isCat ? ' class="cat"' : (v === "—" || /^no\b/i.test(v) ? ' class="no"' : "");
+      return `<td${cls}>${esc(v)}</td>`;
+    }).join("");
+    return `          <tr><th scope="row">${esc(r[0])}</th>${cells}</tr>`;
   }).join("\n");
+  const tableHead = TABLE_COLS.map((c, i) =>
+    `<th scope="col"${catLast && i === TABLE_COLS.length - 1 ? ' class="cat"' : ""}>${esc(c)}</th>`).join("");
 
   const tools = p.tools.map(t => `        <div class="tool"><b>${esc(t[0])}</b><span>${esc(t[1])}</span>${t[2] ? `<em>${esc(t[2])}</em>` : ""}</div>`).join("\n");
 
@@ -282,7 +295,7 @@ function page(p) {
 
   const related = PAGES.filter(x => x.slug !== p.slug).map(x => {
     const s = SHORT[x.slug];
-    return `          <li><a href="${x.slug}.html"><b>${esc(s[0])} vs AutoCat</b><span>${esc(s[1])}</span></a></li>`;
+    return `          <li><a href="${x.slug}.html"><b>${esc(x.relatedHead || (x.key + " vs AutoCat"))}</b><span>${esc(s[1])}</span></a></li>`;
   }).join("\n");
 
   return `${head(p)}
@@ -293,7 +306,7 @@ ${headerNav()}
 <main>
   <div class="wrap">
     <nav class="crumb" aria-label="Breadcrumb">
-      <a href="/">AutoCat</a><span class="sep">/</span><a href="/compare/">Compare</a><span class="sep">/</span><span>${esc(p.key)} vs AutoCat</span>
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/compare/">Compare</a><span class="sep">/</span><span>${esc(p.crumbLast || (p.key + " vs AutoCat"))}</span>
     </nav>
 
     <div class="cmp-hero">
@@ -316,19 +329,19 @@ ${p.verdict.map(v => `        <li>${v}</li>`).join("\n")}
     </section>
 
     <!-- ======================= VERSUS TABLE ======================= -->
-    <section class="cmp-section" aria-label="${esc(p.key)} versus AutoCat">
-      <h2>${esc(p.key)} vs AutoCat at a glance</h2>
+    <section class="cmp-section" aria-label="${esc(p.tableTitle || (p.key + " versus AutoCat"))}">
+      <h2>${esc(p.tableTitle || (p.key + " vs AutoCat at a glance"))}</h2>
       <div class="vs-wrap">
-        <table class="vs">
+        <table class="vs${p.cols ? " wide" : ""}">
           <thead>
-            <tr><th scope="col">What you need</th><th scope="col">${esc(p.key)}</th><th scope="col" class="cat">AutoCat (free)</th></tr>
+            <tr><th scope="col">What you need</th>${tableHead}</tr>
           </thead>
           <tbody>
 ${tableRows}
           </tbody>
         </table>
       </div>
-      <p class="fine">Plan names and product scope as checked on ${LAST_CHECKED}. AutoCat's column describes tools that are free to open on this site; the other column describes what that product is known for, not a full feature audit.</p>
+      <p class="fine">Plan names and product scope as checked on ${LAST_CHECKED}. ${p.cols ? "Each column describes what that product is known for, not a full feature audit; verify current terms on its own site." : "AutoCat's column describes tools that are free to open on this site; the other column describes what that product is known for, not a full feature audit."}</p>
     </section>
 
     <!-- ======================= STRENGTHS ======================= -->
@@ -384,7 +397,7 @@ ${fastTrade()}
 
     <!-- ======================= FAQ ======================= -->
     <section class="article">
-      <h2>${esc(p.key)} and AutoCat: questions people ask</h2>
+      <h2>${esc(p.faqHead || (p.key + " and AutoCat: questions people ask"))}</h2>
 ${faqHtml}
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/">Run the free scan →</a>
@@ -414,8 +427,8 @@ ${footerNav()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/compare/";
-  const title = "Free Solana Tool Alternatives: 5 Comparisons | AutoCat";
-  const desc = "Five side-by-side comparisons — Bubblemaps, Birdeye, RugCheck, DexScreener and GMGN — against AutoCat's 176 free Solana tools. No wallet, no sign-up.";
+  const title = "Free Solana Tool Alternatives: 15 Comparisons | AutoCat";
+  const desc = "Fifteen side-by-side comparisons — RugCheck, Birdeye, DexScreener, Bubblemaps, Photon and three-way bot, wallet and exchange pages — against AutoCat's 176 free tools.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -450,15 +463,35 @@ function hub() {
       }
     ]
   };
-  const cards = PAGES.map(p => {
-    const s = SHORT[p.slug];
+  const cards = PAGES.map(p => card(p)).join("\n");
+  function card(p) {
     return `        <li><a class="hub-card" href="${p.slug}.html">
-          <span class="hk">${esc(p.key)}</span>
+          <span class="hk">${esc(p.cols ? "Three-way" : p.key)}</span>
           <b>${esc(p.h1)}</b>
           <p>${esc(p.desc)}</p>
           <span class="go">Read the comparison →</span>
         </a></li>`;
-  }).join("\n");
+  }
+  /* Two groups, because the searcher is in a different place: still choosing
+     a research tool, or already choosing where to execute. */
+  const studySlugs = ["rugcheck-vs-autocat", "autocat-vs-rugcheck", "birdeye-free-alternative", "autocat-vs-birdeye-free",
+    "dexscreener-tools-alternative", "autocat-vs-dexscreener", "bubblemaps-alternative", "autocat-vs-bubblemaps",
+    "gmgn-vs-autocat", "autocat-vs-photon", "autocat-vs-bullx", "autocat-vs-axiom"];
+  const deskSlugs = ["trojan-vs-gmgn-vs-maestro", "okx-web3-vs-phantom-vs-solflare", "bybit-vs-okx-solana-fees"];
+  const group = (head, note, slugs) => `
+    <section class="cmp-section">
+      <h2>${esc(head)}</h2>
+      <p>${esc(note)}</p>
+      <ul class="hub-grid">
+${slugs.map(s => card(PAGES.filter(p => p.slug === s)[0])).join("\n")}
+      </ul>
+    </section>`;
+  const groupsHtml = group("Comparing a research tool",
+    "Each page takes one product a trader already uses, credits what it does well, and shows which free AutoCat tool picks up the questions it leaves open. The four pairs marked with a tool name on both sides are the same comparison asked from each direction, so whichever name you typed lands on a page written for you.",
+    studySlugs) +
+    group("Choosing between desks you trade on",
+      "Bots, wallets and exchanges are not research tools, so these pages compare them with each other — chains, wallet model, fee structure, what you hand over — and then show the free check to run before you fund one.",
+      deskSlugs);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -467,7 +500,7 @@ function hub() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="keywords" content="free solana tool alternatives, bubblemaps alternative, birdeye alternative, rugcheck alternative, dexscreener alternative, gmgn alternative, autocat">
+<meta name="keywords" content="free solana tool alternatives, rugcheck alternative, bubblemaps alternative, birdeye alternative, dexscreener alternative, gmgn alternative, photon alternative, bullx alternative, axiom alternative, trojan vs gmgn, solana wallet comparison, bybit vs okx fees, autocat">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
@@ -519,25 +552,20 @@ ${headerNav()}
       <p class="lg-eyebrow">Comparisons · Free alternatives</p>
       <h1>Free alternatives to the paid Solana tool stack</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · every AutoCat column is a free tool on this site · no wallet, no sign-up</p>
-      <p class="lg-lede">Bubblemaps, Birdeye, RugCheck, DexScreener and GMGN each do something well, and each stops somewhere. These five pages put the honest comparison in one place: what they are good at, what they do not cover, and which of AutoCat's 176 free tools picks up the rest — read-only, with nothing to connect.</p>
+      <p class="lg-lede">RugCheck, Birdeye, DexScreener, Bubblemaps, Photon, BullX, Axiom and three desks that trade for you — each does something well, and each stops somewhere. These fifteen pages put the honest comparison in one place: what they are good at, what they do not cover, and which of AutoCat's 176 free tools picks up the rest — read-only, with nothing to connect.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">176 tools · $0</span>
         <span class="cmp-badge free">No wallet</span>
         <span class="cmp-badge free">No sign-up</span>
-        <span class="cmp-badge">5 comparisons</span>
+        <span class="cmp-badge">15 comparisons</span>
       </div>
     </div>
 
-    <section class="cmp-section">
-      <h2>Pick the comparison you came for</h2>
-      <ul class="hub-grid">
-${cards}
-      </ul>
-    </section>
+${groupsHtml}
 
     <section class="cmp-section">
       <h2>What every page has in common</h2>
-      <p>None of these pages claims a competitor is bad. A paid product is usually paid because it is expensive to run, and the free tier is usually a real product. What the pages separate is scope: a bubble map is not a bundle audit, a chart is not a slippage calculation, and a wallet-connected terminal is a different risk surface from a read-only page.</p>
+      <p>None of these pages claims a competitor is bad. A paid product is usually paid because it is expensive to run, and the free tier is usually a real product. What the pages separate is scope: a bubble map is not a bundle audit, a chart is not a slippage calculation, and a wallet-connected terminal is a different risk surface from a read-only page. The three-way pages add a second axis — a bot, a wallet and an exchange are not competing for the same job, so the table compares them with each other and lets you pick the shape you need.</p>
       <p>AutoCat's own limits are on every page too. It is Solana-only, it has no API, it cannot place an order, and its data is free public feeds rather than paid indexers. It prints which feed each number came from and what that feed cannot show. If a paid tool is the right purchase for what you do, the comparison says so.</p>
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
@@ -593,10 +621,18 @@ ${chips}
 function updateIndexFooter() {
   const file = path.join(ROOT, "index.html");
   let html = fs.readFileSync(file, "utf8");
-  if (html.indexOf('aria-label="Free tool comparisons"') !== -1) { console.log("  = index.html already has the compare footer row"); return; }
+  const block = footerRow();
+  if (html.indexOf('aria-label="Free tool comparisons"') !== -1) {
+    const re = /[ \t]*<div class="foot-scans" aria-label="Free tool comparisons">[\s\S]*?<\/div>\n\n/;
+    if (re.test(html) && html.replace(re, block) === html) { console.log("  = index.html already has the compare footer row"); return; }
+    const next = html.replace(re, block);
+    if (next === html) { bad("index.html compare footer row could not be refreshed"); return; }
+    if (!CHECK_ONLY) { fs.writeFileSync(file, next); console.log("  ~ index.html compare footer row (15 chips)"); }
+    return;
+  }
   const anchor = '    <div class="foot-scans" aria-label="Popular Solana token scans">';
   if (html.indexOf(anchor) === -1) { bad("index.html footer anchor not found"); return; }
-  html = html.replace(anchor, footerRow() + anchor);
+  html = html.replace(anchor, block + anchor);
   if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + index.html compare footer row"); }
 }
 

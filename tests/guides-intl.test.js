@@ -37,8 +37,8 @@ function textOf(html) {
     .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de" };
-const LANG_ATTR = { ko: "ko", ja: "ja", zh: "zh-Hans", fr: "fr", es: "es", de: "de" };
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr" };
+const LANG_ATTR = { ko: "ko", ja: "ja", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr" };
 const REF = [
   ["Trojan Bot", "https://t.me/solana_trojanbot?start=r-00junjne4u5"],
   ["GMGN.AI", "https://gmgn.ai/?ref=jE7Ondch"],
@@ -166,7 +166,7 @@ slugs.forEach(slug => {
     ok("topic " + slug + " exists in " + lang, GUIDES_INTL.some(g => g.lang === lang && g.slug === slug));
   });
 });
-ok("twelve localized pages in total", GUIDES_INTL.length === 12 && slugs.length === 2 && LANGS.length === 6);
+ok("eighteen localized pages in total", GUIDES_INTL.length === 18 && slugs.length === 2 && LANGS.length === 9);
 
 /* ---------- sitemap ---------- */
 const sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");

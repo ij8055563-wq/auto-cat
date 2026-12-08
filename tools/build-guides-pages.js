@@ -439,8 +439,8 @@ ${footerNav()}
 }
 
 /* ---------------- localized guide cards (hub) ---------------- */
-const INTL_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch" };
-const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de" };
+const INTL_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe" };
+const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr" };
 function intlCards() {
   return GUIDES_INTL.map(g => `        <li><a class="hub-card" href="/${g.lang}/guides/${g.slug}.html" hreflang="${INTL_HREF[g.lang]}" lang="${g.lang === "zh" ? "zh-Hans" : g.lang}">
           <span class="hk">${INTL_LABEL[g.lang]} · ${esc(g.slug === "solana-rugpull-check" ? "rug check" : "bundle check")}</span>
@@ -603,8 +603,8 @@ ${TERMS.map(t => `        <a href="/glossary/${t.slug}.html">${esc(t.short)}</a>
 
     <!-- ======================= LOCALIZED GUIDES ======================= -->
     <section class="cmp-section" aria-label="Guides in other languages">
-      <h2>The same checks in 한국어, 日本語, 中文, Français, Español and Deutsch</h2>
-      <p>Two of these guides are also written in six other languages, because the questions they answer are asked in every market: is this token a rug, and are these wallets one hand. Each localized page carries the same measurements, the same free-tool links and its own <code>hreflang</code> set, so a Korean, Japanese, Chinese, French, Spanish or German search lands on a page in that language rather than on a translated widget.</p>
+      <h2>The same checks in 한국어, 日本語, 中文, Français, Español, Deutsch, Português, Tiếng Việt and Türkçe</h2>
+      <p>Two of these guides are also written in nine other languages, because the questions they answer are asked in every market: is this token a rug, and are these wallets one hand. Each localized page is a full guide rather than a summary, carries the same free-tool links and its own <code>hreflang</code> set, so a search in Korean, Japanese, Chinese, French, Spanish, German, Portuguese, Vietnamese or Turkish lands on a page written in that language rather than on a translated widget.</p>
       <ul class="hub-grid">
 ${intlCards()}
       </ul>

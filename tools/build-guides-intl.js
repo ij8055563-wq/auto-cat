@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the localized guide cluster: /ko/ /ja/ /zh/ /fr/ under guides/.
+   Builds the localized guide cluster: /ko/ /ja/ /zh/ /fr/ /es/ /de/ /pt/ /vi/ /tr/.
 
      node tools/build-guides-intl.js            # write pages + sitemap rows
      node tools/build-guides-intl.js --check    # validate only, no writes
 
    What it writes:
-     <lang>/guides/<slug>.html   one page per guide × language (8 pages)
+     <lang>/guides/<slug>.html   one page per guide × language (18 pages)
      sitemap.xml                 one <url> per page (idempotent)
 
    The pages share the English cluster's stylesheets (legal.css, scan.css,
@@ -33,9 +33,9 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { UI, GUIDES_INTL, TODAY, LANGS } = require("./guides-intl.data.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-guides-intl2";
-const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de" };
-const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch" };
+const BUILD = "2026-12-08-guides-intl3";
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr" };
+const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe" };
 
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
@@ -106,7 +106,10 @@ const FT_TAG = {
   zh: ["手续费 10% 优惠", "聪明钱与图表", "手续费 5% 优惠", "$100 新人礼"],
   fr: ["10 % de frais en moins", "Smart money et graphiques", "5 % de frais en moins", "100 $ de bienvenue"],
   es: ["10% menos de comisión", "Smart money y gráficos", "5% menos de comisión", "$100 de bienvenida"],
-  de: ["10 % weniger Gebühr", "Smart Money &amp; Chart", "5 % weniger Gebühr", "100 $ Willkommensbonus"]
+  de: ["10 % weniger Gebühr", "Smart Money &amp; Chart", "5 % weniger Gebühr", "100 $ Willkommensbonus"],
+  pt: ["10% de desconto na taxa", "Smart money e gráfico", "5% de desconto na taxa", "$100 de boas-vindas"],
+  vi: ["Giảm 10% phí", "Smart money &amp; biểu đồ", "Giảm 5% phí", "$100 quà chào mừng"],
+  tr: ["%10 komisyon indirimi", "Akıllı para ve grafik", "%5 komisyon indirimi", "$100 hoş geldin hediyesi"]
 };
 function links(lang) {
   return REF.map((r, i) => Object.assign({}, r, { tag: FT_TAG[lang][i] }));

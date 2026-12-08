@@ -236,6 +236,114 @@ const UI = {
     ],
     disclaimer: (d) => `<b>Keine Anlageberatung.</b> Dieser Guide ist Bildung und liest ausschließlich kostenlose öffentliche Daten. Er empfiehlt weder Kauf noch Verkauf noch Halten und kann Absprachen außerhalb der Chain, künftige Unlocks oder die Absicht irgendjemandes nicht sehen. Krypto-Assets sind extrem volatil, und du kannst alles verlieren, was du einsetzt. Die Zahlen sind Beispiele und wurden am ${d} geprüft; prüfe jeden Pool und jeden Mint selbst, bevor du handelst.`,
     foot: ["Terminal", "Token-Scans", "Vergleich", "Guides", "Glossar", "Bibliothek", "Datenschutz", "AGB", "Whitepaper"]
+  },
+  pt: {
+    htmlLang: "pt",
+    locale: "pt_BR",
+    label: "Português",
+    nav: ["Terminal", "Scans", "Comparativos", "Guias", "Glossário", "Privacidade"],
+    crumbGuides: "Guias",
+    meta: (d) => `Publicado em ${d} · mesa de pesquisa do AutoCat · apenas dados públicos gratuitos · sem carteira, sem cadastro`,
+    shortAnswer: "A resposta curta",
+    fiveMin: "Cerca de cinco minutos, e nada para instalar.",
+    ctaPrimary: "Abrir o terminal gratuito de 176 ferramentas →",
+    ctaScans: "Scans de tokens ao vivo →",
+    ctaTg: "24 comandos no Telegram ↗",
+    faqTitle: (t) => `${t}: perguntas frequentes`,
+    ctaRun: "Rodar a checagem gratuita →",
+    ctaAll: "Ver todos os guias em inglês →",
+    readNext: "Leia também",
+    langHead: "Ler em outro idioma",
+    sameLang: "O outro guia neste idioma",
+    allInLang: "O índice de guias em inglês",
+    ftK: "⚡ Trade rápido e snipe",
+    ftSub: "Leu o guia? Execute na mesa que você já usa.",
+    ftTag: "Link de indicação",
+    ftNote: "Links de indicação · sua taxa não muda, e eles mantêm o AutoCat gratuito.",
+    ftFootK: "⚡ Trade rápido e snipe",
+    stripHead: "autocat · terminal gratuito · o que é checado antes de uma operação",
+    strip: [
+      ["Conexão de carteira", "não pedida", "ok"],
+      ["Conta / cadastro", "não pedidos", "ok"],
+      ["Risco do contrato", "score RugCheck + flags", ""],
+      ["Carteiras bundle e sniper", "raio-X de bundle + rastro dos fundos", ""],
+      ["Profundidade do pool para a sua venda", "escada de profundidade + slippage", ""],
+      ["Execução de ordem no AutoCat", "nenhuma — só leitura", "off"]
+    ],
+    disclaimer: (d) => `<b>Isto não é recomendação de investimento.</b> Este guia é educativo e lê apenas dados públicos gratuitos. Não recomenda comprar, vender nem manter nada, e não consegue ver acordos fora da blockchain, desbloqueios futuros ou a intenção de ninguém. Criptoativos são extremamente voláteis e você pode perder tudo o que colocar. Os números citados são exemplos, revisados em ${d}; confira você mesmo cada pool e cada mint antes de agir.`,
+    foot: ["Terminal", "Scans", "Comparativos", "Guias", "Glossário", "Biblioteca", "Privacidade", "Termos", "Whitepaper"]
+  },
+  vi: {
+    htmlLang: "vi",
+    locale: "vi_VN",
+    label: "Tiếng Việt",
+    nav: ["Terminal", "Quét token", "So sánh", "Hướng dẫn", "Thuật ngữ", "Quyền riêng tư"],
+    crumbGuides: "Hướng dẫn",
+    meta: (d) => `Xuất bản ${d} · bàn nghiên cứu AutoCat · chỉ dùng dữ liệu công khai miễn phí · không ví, không đăng ký`,
+    shortAnswer: "Trả lời ngắn",
+    fiveMin: "Khoảng năm phút, và không cần cài gì.",
+    ctaPrimary: "Mở terminal 176 công cụ miễn phí →",
+    ctaScans: "Quét token trực tiếp →",
+    ctaTg: "24 lệnh trên Telegram ↗",
+    faqTitle: (t) => `${t}: câu hỏi thường gặp`,
+    ctaRun: "Chạy kiểm tra miễn phí →",
+    ctaAll: "Xem toàn bộ hướng dẫn tiếng Anh →",
+    readNext: "Đọc tiếp",
+    langHead: "Đọc bằng ngôn ngữ khác",
+    sameLang: "Hướng dẫn khác cùng ngôn ngữ",
+    allInLang: "Mục lục hướng dẫn tiếng Anh",
+    ftK: "⚡ Giao dịch nhanh & snipe",
+    ftSub: "Đọc xong hướng dẫn, thực hiện ngay trên sàn bạn vẫn dùng.",
+    ftTag: "Link giới thiệu",
+    ftNote: "Đây là link giới thiệu · phí của bạn không đổi, và chúng giúp AutoCat miễn phí.",
+    ftFootK: "⚡ Giao dịch nhanh & snipe",
+    stripHead: "autocat · terminal miễn phí · những gì được kiểm tra trước khi vào lệnh",
+    strip: [
+      ["Kết nối ví", "không yêu cầu", "ok"],
+      ["Tài khoản / đăng ký", "không yêu cầu", "ok"],
+      ["Rủi ro hợp đồng", "điểm RugCheck + cờ cảnh báo", ""],
+      ["Ví bundle và ví sniper", "X-ray bundle + truy vết nguồn tiền", ""],
+      ["Độ sâu pool cho lệnh bán của bạn", "thang độ sâu + trượt giá", ""],
+      ["Đặt lệnh trong AutoCat", "không — chỉ đọc", "off"]
+    ],
+    disclaimer: (d) => `<b>Đây không phải lời khuyên đầu tư.</b> Bài viết mang tính giáo dục và chỉ đọc dữ liệu công khai miễn phí. Nó không khuyên mua, bán hay nắm giữ bất cứ thứ gì, và không thể thấy các thỏa thuận ngoài chuỗi, lịch mở khóa sắp tới hay ý định của bất kỳ ai. Tài sản mã hóa biến động rất mạnh và bạn có thể mất toàn bộ số tiền đã bỏ vào. Các con số trong bài chỉ để minh họa và được kiểm tra ngày ${d}; hãy tự xác minh từng pool và từng mint trước khi hành động.`,
+    foot: ["Terminal", "Quét token", "So sánh", "Hướng dẫn", "Thuật ngữ", "Thư viện", "Quyền riêng tư", "Điều khoản", "Whitepaper"]
+  },
+  tr: {
+    htmlLang: "tr",
+    locale: "tr_TR",
+    label: "Türkçe",
+    nav: ["Terminal", "Token tarama", "Karşılaştırma", "Rehberler", "Sözlük", "Gizlilik"],
+    crumbGuides: "Rehberler",
+    meta: (d) => `Yayın ${d} · AutoCat araştırma masası · yalnızca ücretsiz açık veri · cüzdansız, kayıtsız`,
+    shortAnswer: "Kısa yanıt",
+    fiveMin: "Yaklaşık beş dakika, kurulacak bir şey yok.",
+    ctaPrimary: "Ücretsiz 176 araçlık terminali aç →",
+    ctaScans: "Canlı token taramaları →",
+    ctaTg: "Telegram'da 24 komut ↗",
+    faqTitle: (t) => `${t}: sık sorulan sorular`,
+    ctaRun: "Ücretsiz kontrolü çalıştır →",
+    ctaAll: "Tüm İngilizce rehberleri gör →",
+    readNext: "Sırada",
+    langHead: "Başka bir dilde oku",
+    sameLang: "Aynı dildeki diğer rehber",
+    allInLang: "İngilizce rehber dizini",
+    ftK: "⚡ Hızlı işlem & snipe",
+    ftSub: "Rehberi okudun, şimdi zaten kullandığın masada uygula.",
+    ftTag: "Referans bağlantısı",
+    ftNote: "Referans bağlantıları · komisyonun değişmez, AutoCat'i ücretsiz tutar.",
+    ftFootK: "⚡ Hızlı işlem & snipe",
+    stripHead: "autocat · ücretsiz terminal · işlemden önce ne kontrol edilir",
+    strip: [
+      ["Cüzdan bağlantısı", "istenmez", "ok"],
+      ["Hesap / kayıt", "istenmez", "ok"],
+      ["Kontrat riski", "RugCheck puanı + bayraklar", ""],
+      ["Bundle ve sniper cüzdanları", "bundle röntgeni + para izi", ""],
+      ["Satış büyüklüğün için havuz derinliği", "derinlik merdiveni + kayma", ""],
+      ["AutoCat içinde emir", "yok — sadece okuma", "off"]
+    ],
+    disclaimer: (d) => `<b>Yatırım tavsiyesi değildir.</b> Bu rehber eğitim amaçlıdır ve yalnızca ücretsiz açık veriyi okur. Hiçbir şeyi almanızı, satmanızı veya tutmanızı önermez; zincir dışı anlaşmaları, gelecekteki kilit açımlarını ya da kimsenin niyetini göremez. Kripto varlıklar aşırı oynaktır ve koyduğunuz her şeyi kaybedebilirsiniz. Metindeki sayılar örnektir ve ${d} tarihinde kontrol edilmiştir; işlem yapmadan önce her havuzu ve her mint'i kendiniz doğrulayın.`,
+    foot: ["Terminal", "Token tarama", "Karşılaştırma", "Rehberler", "Sözlük", "Kütüphane", "Gizlilik", "Koşullar", "Whitepaper"]
   }
 };
 
@@ -1735,7 +1843,706 @@ const GUIDES_INTL = [
       ["Sollte ich einen Token meiden, dessen Bundle noch einen Anteil hält?", "Es gibt keine einzige Antwort, es gibt eine Zahl. Ein verbleibender Anteil von 5 %, den der Pool aufnimmt, ist vertretbar; 20 % in einem dünnen Pool zerlegen den Chart. Der richtige Reflex ist, diesen Anteil vor dem Kauf in den Impact-Simulator zu geben."],
       ["Sind viele Linien auf einer Cluster-Karte ein schlechtes Zeichen?", "Nein. Börsen-Wallets, Bridges und Launch-Tools verbinden Tausende nicht zusammenhängende Wallets, deshalb sammeln sich Linien. Entscheidend sind Wallets, die durch direkte Transfers verbunden sind, die im selben Moment denselben Betrag erhielten und die im selben Slot gekauft haben. Sieh die Art der Linie an, nicht ihre Zahl."]
     ]
-  }
+  },
+
+  /* ======================= PT — rug pull ======================= */
+  {
+    lang: "pt",
+    slug: "solana-rugpull-check",
+    title: "Como verificar rug pull na Solana antes de comprar",
+    desc: "As checagens que separam uma memecoin Solana de um rug pull: autoridade de mint e de freeze, LP queimada ou travada, concentração e se dá para vender.",
+    keywords: "verificar rug pull solana, como saber se é rug pull, memecoin solana, autoridade de mint, autoridade de congelamento, lp queimada, checar token solana",
+    eyebrow: "Guia 01 · Checagem antes da compra",
+    h1: "Essa memecoin da Solana é um rug pull? Como verificar",
+    lede: "Rug pull não é um evento único, é um conjunto de golpes diferentes: puxar a liquidez, cunhar supply novo com a autoridade de mint, congelar carteiras para ninguém vender, ou um insider despejando a posição aos poucos. Cada um deixa um rastro diferente na blockchain, e é por isso que a checagem precisa de ordem. Este guia mostra essa ordem e, em cada passo, o que ele prova e o que não prova.",
+    badges: ["7 checagens", "176 ferramentas · grátis", "Dados públicos", "Sem carteira"],
+    quick: {
+      head: "Se olhar só uma coisa, olhe as duas autoridades",
+      lines: [
+        "<b>Rug pull</b> tem vários formatos: liquidez puxada, cunhagem infinita, contas congeladas e despejo de insiders. Cada um se confere em um lugar diferente.",
+        "<b>Primeiro</b> veja a autoridade de mint e a de freeze. Se qualquer uma estiver ativa, o time ainda pode mexer no supply ou travar a sua carteira.",
+        "<b>Depois</b> olhe o LP: queimado e travado são promessas diferentes, e no travado a data de liberação é tudo.",
+        "<b>Por último</b> confirme que dá para vender. Comprar quase sempre funciona; a simulação de venda é o único teste honesto."
+      ]
+    },
+    sections: [
+      {
+        h2: "Rug pull não é um evento só",
+        blocks: [
+          { p: "Quem viveu um rug lembra de uma imagem só: o gráfico cai na vertical e a liquidez desaparece. Na prática são cinco métodos, e cada um deixa um rastro diferente no Explorer." },
+          { ul: [
+            "<b>Puxada de liquidez</b> — a carteira que detém o LP retira o pool. É o mais antigo; com o LP queimado, esse caminho fecha.",
+            "<b>Cunhagem infinita</b> — a autoridade de mint continua ativa e o time cria tokens novos para vender no pool. Funciona mesmo com o LP queimado.",
+            "<b>Congelamento de contas</b> — a autoridade de freeze trava a sua conta para você não vender. É o risco mais subestimado do Token-2022.",
+            "<b>Venda bloqueada (honeypot)</b> — um transfer hook ou uma taxa abusiva faz só a venda falhar. Você descobre depois de comprar.",
+            "<b>Despejo de insiders</b> — sem nenhuma manipulação técnica, o supply inicial está na mão de poucos e eles vendem quando o gráfico sobe."
+          ] },
+          { p: "Sem separar esses cinco, a checagem termina no lugar errado. É comum ver gente concluir que um token é seguro porque o LP foi queimado, quando a autoridade de mint continuava ativa e o supply podia dobrar no dia seguinte." },
+          { note: "A checklist não zera o risco, ela transforma risco em número. A cada item conferido você não fica mais seguro por mágica: você passa a saber o que está aceitando." }
+        ]
+      },
+      {
+        h2: "Checagem 1 — autoridade de mint e de freeze",
+        blocks: [
+          { p: "Ao abrir a conta de mint aparecem duas permissões. A autoridade de mint pode criar novos tokens; a de freeze pode congelar o saldo de qualquer conta. As duas precisam estar revogadas para o token ficar na linha de base." },
+          { p: "A conferência é direta: abra o endereço do mint no Explorer e leia o campo authority. O painel RugCheck do AutoCat mostra os mesmos valores em forma de selo, mas o original é a conta de mint — quando houver dúvida, vale o Explorer." },
+          { table: {
+            head: ["Estado das autoridades", "O que o time ainda pode fazer", "Leitura"],
+            rows: [
+              ["As duas revogadas", "Nada sobre supply ou contas", "Linha de base ok"],
+              ["Só mint ativa", "Criar tokens e vender no pool", "Risco alto — evite ou reduza muito"],
+              ["Só freeze ativa", "Congelar contas e impedir venda", "Risco alto — pior no Token-2022"],
+              ["As duas ativas", "As duas coisas", "Sem motivo para entrar sem conferir"]
+            ]
+          } },
+          { p: "Token-2022 acrescenta extensões que funcionam à parte das autoridades: taxa de transferência, delegate permanente e transfer hook. Cada uma muda o que o token pode fazer com o seu saldo, e o <a href=\"/guides/token-2022-freeze-authority-risks.html\">guia de permissões do Token-2022</a> explica uma por uma." }
+        ]
+      },
+      {
+        h2: "Checagem 2 — liquidez e LP",
+        blocks: [
+          { p: "Antes de olhar o LP, encontre o pool onde a negociação realmente acontece. Se o token tem três pools, o que vale é o de maior volume; é comum o LP só do pool pequeno estar queimado." },
+          { ul: [
+            "<b>Queimado (burn)</b> — o LP foi enviado para o endereço de queima e ninguém consegue retirar o pool. Dá para conferir comparando o supply do LP com o saldo do endereço de queima.",
+            "<b>Travado (lock)</b> — um programa de lock guarda o LP e devolve na data marcada. Leia a data e se existe saída antecipada.",
+            "<b>Na carteira de alguém</b> — nenhuma garantia. Aquela carteira pode retirar o pool a qualquer momento."
+          ] },
+          { p: "Um detalhe que passa batido: a autoridade de mint do próprio LP. Se o supply do LP foi queimado mas a autoridade continua ativa, ainda é possível cunhar LP novo. LP queimado com autoridade viva é a combinação que faz um pool parecer seguro." },
+          { p: "O passo a passo de burn e lock está no <a href=\"/guides/solana-lp-burn-vs-lock-check.html\">guia de LP queimada versus travada</a>." }
+        ]
+      },
+      {
+        h2: "Checagem 3 — distribuição e a fatia dos insiders",
+        blocks: [
+          { p: "Número de holders não mede segurança. Uma carteira pode ter 30% do supply e o token ter milhares de holders. O que importa é a soma das maiores carteiras e quando elas compraram." },
+          { p: "Olhe em especial o que os compradores do primeiro slot ainda seguram. Esse saldo pertence a quem pagou muito menos que você, e quando ele sai, o seu dinheiro financia a saída." },
+          { ul: [
+            "<b>Soma das dez maiores carteiras</b> acima de 25% do supply: quem aperta o botão de venda define o preço.",
+            "<b>Carteiras com a mesma origem de fundos</b> contam como uma só mão. O guia de bundle mostra como agrupar.",
+            "<b>O saldo da carteira do deployer</b> é o indicador mais honesto: se ele ainda tem tokens, ainda não vendeu."
+          ] },
+          { p: "O raio-X de bundle e o mapa de clusters do AutoCat agrupam essas carteiras por origem de fundos e slot. Às vezes uma imagem responde mais rápido que uma tabela — e às vezes exagera, por isso vale olhar as duas." }
+        ]
+      },
+      {
+        h2: "Checagem 4 — antes de tudo, dá para vender?",
+        blocks: [
+          { p: "A parte mais cruel de um rug não é o preço, é a saída. Existem tokens em que a compra passa sem problema e a venda simplesmente falha. Nesse caso a cotação não significa nada." },
+          { p: "Quase sempre são três causas: um transfer hook que só permite envio para endereços específicos, uma taxa de transferência absurda, ou a autoridade de freeze travando a conta no momento da venda." },
+          { ol: [
+            "Rode a simulação de venda e veja se a transação realmente passa.",
+            "Leia as extensões do Token-2022: transfer hook e taxas de transferência.",
+            "Se a autoridade de freeze estiver ativa, assuma que o token pode ficar invendável a qualquer momento.",
+            "Faça um ciclo pequeno de compra e venda e anote a taxa e o slippage que pagou."
+          ] },
+          { warn: "Se a simulação de venda falha antes da compra, o token não entra na lista. Por melhor que o gráfico pareça, a falha já é a resposta." }
+        ]
+      },
+      {
+        h2: "O que a checklist não prova",
+        blocks: [
+          { p: "Autoridades revogadas, LP queimado e holders espalhados não fazem o preço subir. Essas checagens só reduzem os caminhos pelos quais o time pode tirar o seu dinheiro." },
+          { p: "Acordos fora da cadeia também não aparecem. Uma promessa no Telegram, um plano de listagem, a carteira de uma fundação: nada disso está on-chain e não há como conferir." },
+          { p: "E a checagem envelhece. O deployer pode revogar a autoridade hoje à noite e despejar supply amanhã de manhã. O que você leu é o estado daquele minuto, e estado muda." },
+          { warn: "Este texto não decide compra nem venda por você. Ele mostra o que você está aceitando; a decisão continua sendo de quem assina a transação." }
+        ]
+      }
+    ],
+    howto: {
+      name: "Rug pull na Solana: a sequência de checagem em 5 minutos",
+      description: "Comece pelas autoridades, siga para o LP, depois para a distribuição e termine na simulação de venda, anotando o risco que sobra.",
+      totalTime: "PT5M",
+      steps: [
+        { name: "Leia as duas autoridades do mint", text: "Abra o endereço do mint no Explorer e confira se mint e freeze estão revogadas. Qualquer uma ativa deixa um risco grande na mesa." },
+        { name: "Encontre o pool que negocia", text: "Com vários pools, use o de maior volume como referência. O LP só do pool pequeno estar queimado é um clássico." },
+        { name: "Confira burn e lock do LP", text: "Compare o supply do LP com o saldo do endereço de queima; se for lock, leia a data de liberação e a possibilidade de saída antecipada." },
+        { name: "Olhe as maiores carteiras e o supply inicial", text: "Veja a soma das dez maiores e o saldo dos compradores do começo. Esse saldo é a parede de venda acima do preço." },
+        { name: "Simule a venda, não a compra", text: "Rode a venda no tamanho que você pretende usar. Hook, taxa ou freeze que impedem a saída eliminam o token independentemente do preço." },
+        { name: "Anote o risco que sobra e defina o tamanho", text: "Liste o que restou — insider, pool raso, saldo do deployer — e entre apenas com um tamanho que você aguenta perder inteiro." }
+      ]
+    },
+    toolsHead: "Quatro telas gratuitas para conferir",
+    toolsIntro: "Sem carteira e sem cadastro, as mesmas checagens ficam em um só lugar no AutoCat, com a fonte de cada número impressa.",
+    tools: [
+      ["Painel RugCheck", "Autoridades de mint e freeze, estado do LP e concentração em uma tela só.", "/#scanPanel"],
+      ["Raio-X de bundle", "Agrupa os primeiros compradores por origem de fundos e slot e calcula o supply que ainda está na mão.", "/#bubblePanel"],
+      ["Simulador de impacto de venda", "Mostra o preço médio e o custo que a sua venda receberia do pool de verdade.", "/#whale-cluster"],
+      ["Gate de 8 pontos", "Permissões, liquidez, supply e saída, conferidos na ordem antes de qualquer entrada.", "/#scanPanel"]
+    ],
+    faq: [
+      ["Como saber se um token da Solana é um rug pull?", "Siga uma ordem. Primeiro, se as autoridades de mint e de freeze estão revogadas. Depois, se o LP do pool que realmente negocia foi queimado ou travado e até quando. Em seguida, quanto do supply está nas maiores carteiras e nos compradores do primeiro slot. Por fim, se a venda passa de verdade. Tudo isso sai de dados públicos gratuitos, e o AutoCat junta os quatro em uma tela."],
+      ["Se a LP foi queimada, o token é seguro?", "Não. Queimar o LP bloqueia só a puxada de liquidez. Com a autoridade de mint ativa dá para criar tokens e vender no pool; com o freeze ativo dá para congelar a sua conta; e um insider com supply na mão pode despejar a qualquer momento. O LP é um item da lista, e o mais barato de conferir."],
+      ["Muitos holders significam segurança?", "Não. Criar carteira na Solana é gratuito, então o número de holders é a métrica mais fácil de inflar. O que vale é a soma das maiores carteiras e quando elas compraram. Várias carteiras financiadas pela mesma origem aumentam a contagem sem dividir o risco."],
+      ["Por que eu consigo comprar e não consigo vender?", "Na maioria dos casos, por um transfer hook ou uma taxa de transferência do Token-2022, ou pela autoridade de freeze. O hook pode permitir envio apenas para endereços escolhidos, e o freeze pode travar a conta exatamente na hora da venda. Rodar a simulação de venda antes da compra mostra isso quase sempre."]
+    ]
+  },
+
+  /* ======================= PT — bundle wallets ======================= */
+  {
+    lang: "pt",
+    slug: "solana-bundle-wallet-check",
+    title: "Carteiras bundle na Solana: como identificar no lançamento",
+    desc: "Primeiro slot, mesma origem de fundos, valores iguais, saldo ainda na mão: quatro sinais para achar carteiras bundle na Solana com dados públicos gratuitos.",
+    keywords: "carteiras bundle solana, bundle check, carteira sniper solana, lançamento memecoin, rastro de fundos solana, como detectar bundle",
+    eyebrow: "Guia 02 · Análise de lançamento",
+    h1: "Carteiras bundle na Solana: como identificar",
+    lede: "Bundle é quando o time do lançamento divide um lote grande entre várias carteiras. Não é ilegal, não é sempre golpe, e quase não aparece no gráfico. Este guia mostra os quatro sinais na ordem em que aparecem, o que cada um prova, e o que nenhum deles prova.",
+    badges: ["4 sinais", "176 ferramentas · grátis", "Dados públicos", "Sem carteira"],
+    quick: {
+      head: "Se olhar só uma coisa, veja quem pagou a taxa",
+      lines: [
+        "<b>Bundle</b> é supply dividido entre carteiras que nasceram juntas. O gráfico não mostra, porque cada carteira parece um comprador.",
+        "<b>O sinal mais forte</b> é a origem do primeiro SOL: carteiras que receberam a taxa de gas do mesmo endereço são uma mão só.",
+        "<b>O segundo</b> é o slot de compra: quem comprou na mesma janela em que a liquidez nasceu não chegou de paraquedas.",
+        "<b>O que decide</b> é o saldo que sobrou. Um bundle que já vendeu é histórico; um bundle com 20% do supply é uma parede."
+      ]
+    },
+    sections: [
+      {
+        h2: "O que é um bundle, sem drama",
+        blocks: [
+          { p: "Quando a liquidez nasce em um pool, alguém está na frente da fila. Em muitos lançamentos é o próprio time, comprando em várias carteiras na mesma transação ou nos primeiros segundos, antes de qualquer comprador de fora."
+          },
+          { p: "Isso tem usos legítimos: travar parte do supply, criar profundidade inicial, evitar que um sniping bot leve tudo. O problema aparece depois, quando o mesmo bundle segura uma fatia grande e vende na primeira alta." },
+          { note: "Bundle é estrutura, não veredito. A pergunta útil não é se existe, é quanto ainda está na mão e a que preço saiu." }
+        ]
+      },
+      {
+        h2: "Sinal 1 — o slot em que o token nasceu",
+        blocks: [
+          { p: "Na Solana, transações do mesmo slot acontecem no mesmo instante. Se vinte carteiras compraram no slot em que o pool foi criado, não foi coincidência: foi uma transação composta ou uma fila preparada." },
+          { p: "Como conferir: abra o token no Explorer, ordene as transações pelo slot e veja quantas compras aparecem no primeiro. O raio-X de bundle do AutoCat faz essa divisão e mostra o supply que ficou com esse grupo." }
+        ]
+      },
+      {
+        h2: "Sinal 2 — de onde veio o primeiro SOL",
+        blocks: [
+          { p: "Toda carteira nova precisa de SOL para pagar taxa de conta e de transação. Quem pagou essa primeira taxa é o elo mais forte entre duas carteiras: raramente alguém financia vinte carteiras por acaso." },
+          { p: "O rastro vai do endereço que pagou a taxa até a carteira criada. Se cinco carteiras que compraram no primeiro slot foram criadas pelo mesmo pagador, você tem uma mão, não cinco compradores." },
+          { ul: [
+            "<b>Mesmo pagador</b> — o sinal mais direto; vale mesmo que as carteiras comprem em slots diferentes.",
+            "<b>Mesma exchange</b> — mais fraco: corretoras pagam taxas de milhares de usuários, então isso sozinho não une ninguém.",
+            "<b>Transferência entre carteiras</b> — indica relação, mas pode ser OTC, pagamento de serviço ou devolução."
+          ] }
+        ]
+      },
+      {
+        h2: "Sinal 3 — valores quase idênticos",
+        blocks: [
+          { p: "Bundles feitos por script compram valores redondos e parecidos: dez carteiras com 0,5 SOL, ou com a mesma quantidade de tokens. Origens diferentes com tamanhos idênticos no mesmo minuto são um padrão difícil de explicar de outra forma." },
+          { p: "Isso é indício, não prova. Um lançamento popular pode ter compras parecidas por sorte, e um bundle cuidadoso varia os valores justamente para não aparecer. Use como reforço dos outros sinais, nunca sozinho." }
+        ]
+      },
+      {
+        h2: "Sinal 4 — quanto ainda está na mão",
+        blocks: [
+          { p: "O sinal mais importante é o saldo atual do grupo. Um bundle que comprou 30% do supply e já vendeu tudo é história; um que ainda segura 18% é a oferta que vai cair no seu lucro." },
+          { p: "Traduza para dinheiro antes de decidir: rode o simulador de impacto de venda no tamanho do grupo e veja quanto o preço cai. É a diferença entre 18% ser um número e 18% ser metade do seu ganho." },
+          { warn: "A pergunta certa não é se o bundle é grande, é se ele está acima do preço que você pagou. Bundle que já saiu não ameaça; bundle que ainda tem supply, sim." }
+        ]
+      },
+      {
+        h2: "O que esses sinais não provam",
+        blocks: [
+          { p: "Nenhum deles prova intenção. Várias carteiras com o mesmo financiador podem ser um fundo legítimo, um airdrop ou uma mesa de mercado — e uma distribuição limpa pode ser uma pessoa usando carteiras novas e nunca reaproveitando as antigas." },
+          { p: "Também não há como ver o que foi combinado fora da cadeia. Um acordo de não vender por trinta dias pode existir e não estar em lugar nenhum; um plano de vender na primeira alta também." },
+          { p: "O que esses sinais dão é uma estimativa de exposição: quanto do supply pode chegar ao mercado de uma vez, e quanto isso custaria ao preço que você vê agora." }
+        ]
+      }
+    ],
+    howto: {
+      name: "Encontrar carteiras bundle em um lançamento: passo a passo",
+      description: "Do primeiro slot à origem dos fundos, e do saldo restante ao impacto no preço — tudo com dados públicos, sem carteira.",
+      totalTime: "PT6M",
+      steps: [
+        { name: "Copie o mint e abra as transações", text: "Abra o token no Explorer e ordene as transações pelo slot para ver quantas compras existem no slot em que o pool nasceu." },
+        { name: "Separe quem comprou no primeiro slot", text: "Liste as carteiras do primeiro slot e as do minuto seguinte. As do primeiro slot são candidatas a bundle; as do segundo são curiosos." },
+        { name: "Rastreie quem pagou a primeira taxa", text: "Para cada candidata, veja o endereço que financiou a criação. Um pagador comum une as carteiras em uma única mão." },
+        { name: "Compare os tamanhos de compra", text: "Valores idênticos ou redondos no mesmo minuto reforçam o bundle; valores variados nos dois sentidos não eliminam nada." },
+        { name: "Some o que ainda está na mão", text: "Calcule quanto do supply o grupo ainda segura. É esse número, não o supply original, que se vira contra você." },
+        { name: "Coloque o grupo no simulador", text: "Rode a venda do saldo do grupo no simulador de impacto e leia a queda em reais. Aí a decisão fica fácil." }
+      ]
+    },
+    toolsHead: "As quatro telas do AutoCat",
+    toolsIntro: "Mesma pergunta, quatro respostas públicas, sem carteira e sem cadastro.",
+    tools: [
+      ["Raio-X de bundle", "Agrupa os primeiros compradores por slot e financiador e mostra o supply restante do grupo.", "/#bubblePanel"],
+      ["Rastro de fundos", "Vai do primeiro pagador de taxa até a carteira criada, para um cluster virar um grupo com nome.", "/#scanPanel"],
+      ["Mapa de clusters", "Desenha as ligações entre as maiores carteiras para um anel aparecer de imediato.", "/#whale-cluster"],
+      ["Simulador de impacto", "Calcula quanto o preço cai se a fatia do grupo sair em uma venda só.", "/#whale-cluster"]
+    ],
+    faq: [
+      ["Como achar as carteiras bundle de um token na Solana?", "Leia três coisas juntas: carteiras que compraram no slot do primeiro trade, carteiras cuja primeira taxa veio do mesmo endereço e carteiras com quantidades de compra iguais. Dois desses três já sustentam uma conclusão; um sozinho é só indício."],
+      ["Fazer bundle é ilegal?", "Não. Comprar assim que a liquidez existe é prática comum de mercado e permitida por quase todas as launchpads. O que costuma ser problema é a API privada de algumas plataformas usada para descobrir o endereço do mint antes do lançamento — isso é assunto do operador e da plataforma. Para o comprador, a questão não é legalidade, é exposição."],
+      ["Devo evitar um token cujo bundle ainda tem saldo?", "Não existe uma resposta única, existe um número. Sobrou 5% do supply e o pool absorve isso: aceitável. Sobrou 20% em um pool raso: o gráfico quebra. O reflexo certo é pôr esse saldo no simulador antes de comprar, não decidir no susto."],
+      ["Muitas linhas no mapa significam perigo?", "Não. Carteiras de corretoras, bridges e ferramentas de lançamento ligam milhares de carteiras sem relação, por isso as linhas acumulam. O que importa são carteiras ligadas por transferência direta, que receberam o mesmo valor no mesmo instante e compraram no mesmo slot. Olhe o tipo da linha, não a quantidade."]
+    ]
+  },
+  /* ======================= VI — rug pull ======================= */
+  {
+    lang: "vi",
+    slug: "solana-rugpull-check",
+    title: "Cách kiểm tra rug pull trên Solana trước khi mua",
+    desc: "Bảy bước kiểm tra để phân biệt một memecoin Solana với một vụ rug pull: quyền mint và đóng băng, LP đã đốt hay khóa, mức tập trung và có bán được không.",
+    keywords: "kiểm tra rug pull solana, cách nhận biết rug pull, memecoin solana, quyền mint, quyền đóng băng, lp đã đốt, check token solana",
+    eyebrow: "Hướng dẫn 01 · Kiểm tra trước khi mua",
+    h1: "Memecoin Solana này có phải rug pull? Cách kiểm tra",
+    lede: "Rug pull không phải một sự kiện duy nhất mà là một nhóm cách lừa khác nhau: rút thanh khoản, dùng quyền mint để đúc thêm, đóng băng ví để không ai bán được, hoặc insider xả hàng từ từ. Mỗi cách để lại dấu vết khác nhau trên chuỗi, nên thứ tự kiểm tra rất quan trọng. Bài này đưa ra thứ tự đó và nói rõ mỗi bước chứng minh được gì, không chứng minh được gì.",
+    badges: ["7 bước kiểm tra", "176 công cụ · miễn phí", "Dữ liệu công khai", "Không cần ví"],
+    quick: {
+      head: "Nếu chỉ xem một thứ, hãy xem hai quyền của mint",
+      lines: [
+        "<b>Rug pull</b> có nhiều dạng: rút thanh khoản, đúc thêm token, đóng băng tài khoản, insider xả hàng. Mỗi dạng phải kiểm ở một chỗ khác nhau.",
+        "<b>Đầu tiên</b> xem quyền mint và quyền đóng băng. Chỉ cần một quyền còn mở, đội dự án vẫn có thể thay đổi nguồn cung hoặc khóa ví của bạn.",
+        "<b>Tiếp theo</b> xem LP: đốt và khóa là hai lời hứa khác nhau, và với LP khóa thì ngày mở khóa là tất cả.",
+        "<b>Cuối cùng</b> xác nhận là bán được. Mua thì gần như luôn được; mô phỏng bán là phép thử trung thực duy nhất."
+      ]
+    },
+    sections: [
+      {
+        h2: "Rug pull không chỉ có một kiểu",
+        blocks: [
+          { p: "Ai từng bị rug thường chỉ nhớ một hình ảnh: biểu đồ lao dốc và thanh khoản biến mất. Thực tế có năm cách, và mỗi cách để lại dấu vết riêng trên Explorer." },
+          { ul: [
+            "<b>Rút thanh khoản</b> — ví đang giữ LP rút toàn bộ pool. Cách lâu đời nhất; nếu LP đã đốt thì đường này đóng lại.",
+            "<b>Đúc thêm token</b> — quyền mint còn mở nên đội dự án đúc thêm và bán vào pool. LP đốt vẫn không cứu được trường hợp này.",
+            "<b>Đóng băng tài khoản</b> — quyền đóng băng khóa ví của bạn để bạn không bán được. Đây là rủi ro bị xem nhẹ nhất ở Token-2022.",
+            "<b>Chặn bán (honeypot)</b> — transfer hook hoặc phí chuyển quá cao khiến chỉ lệnh bán bị lỗi. Bạn chỉ biết sau khi đã mua.",
+            "<b>Insider xả hàng</b> — không có thao túng kỹ thuật, nhưng phần lớn nguồn cung nằm trong tay vài người và họ bán khi giá vừa xanh."
+          ] },
+          { p: "Nếu không tách năm cách này, bạn sẽ kiểm tra sai chỗ. Rất nhiều người kết luận một token an toàn vì LP đã đốt, trong khi quyền mint vẫn mở và nguồn cung có thể tăng gấp đôi ngay hôm sau." },
+          { note: "Danh sách kiểm tra không đưa rủi ro về 0, nó biến rủi ro thành con số. Càng kiểm, bạn càng biết mình đang chấp nhận điều gì — chứ không phải tự nhiên an toàn hơn." }
+        ]
+      },
+      {
+        h2: "Bước 1 — quyền mint và quyền đóng băng",
+        blocks: [
+          { p: "Mở tài khoản mint là thấy hai quyền. Quyền mint cho phép tạo thêm token; quyền đóng băng cho phép khóa số dư của bất kỳ ví nào. Cả hai phải ở trạng thái đã thu hồi thì token mới đạt mức cơ bản." },
+          { p: "Cách kiểm rất trực tiếp: mở địa chỉ mint trên Explorer và đọc trường authority. Bảng RugCheck của AutoCat hiển thị cùng giá trị dưới dạng nhãn, nhưng bản gốc vẫn là tài khoản mint — khi nghi ngờ thì tin Explorer." },
+          { table: {
+            head: ["Trạng thái quyền", "Đội dự án còn làm được gì", "Kết luận"],
+            rows: [
+              ["Cả hai đã thu hồi", "Không đụng được nguồn cung hay tài khoản", "Đạt mức cơ bản"],
+              ["Chỉ còn quyền mint", "Đúc thêm token và bán vào pool", "Rủi ro cao — bỏ qua hoặc giảm mạnh"],
+              ["Chỉ còn quyền đóng băng", "Khóa ví để chặn bán", "Rủi ro cao — nặng hơn với Token-2022"],
+              ["Còn cả hai", "Cả hai việc trên", "Không có lý do vào khi chưa kiểm"]
+            ]
+          } },
+          { p: "Token-2022 thêm các tiện ích chạy độc lập với hai quyền: phí chuyển, delegate vĩnh viễn và transfer hook. Mỗi thứ thay đổi cách token tác động lên số dư của bạn; <a href=\"/guides/token-2022-freeze-authority-risks.html\">bài về quyền của Token-2022</a> giải thích từng loại." }
+        ]
+      },
+      {
+        h2: "Bước 2 — thanh khoản và LP",
+        blocks: [
+          { p: "Trước khi xem LP, hãy tìm đúng pool đang giao dịch. Nếu token có ba pool, pool đáng xem là pool có khối lượng lớn nhất; chuyện chỉ pool nhỏ được đốt LP là rất phổ biến." },
+          { ul: [
+            "<b>Đốt (burn)</b> — LP được gửi tới địa chỉ đốt nên không ai rút pool được. Kiểm bằng cách so nguồn cung của LP với số dư ở địa chỉ đốt.",
+            "<b>Khóa (lock)</b> — một chương trình giữ LP và trả lại đúng ngày. Phải đọc ngày mở khóa và xem có rút sớm được không.",
+            "<b>Nằm trong ví ai đó</b> — không có bảo đảm nào. Ví đó có thể rút pool bất cứ lúc nào."
+          ] },
+          { p: "Một chi tiết dễ bỏ qua: quyền mint của chính LP. Nếu nguồn cung LP đã về 0 nhưng quyền mint còn mở thì vẫn đúc thêm LP được. LP đốt cộng với quyền mint còn sống là kiểu pool được dựng cho trông an toàn." },
+          { p: "Quy trình đốt và khóa được viết từng bước trong <a href=\"/guides/solana-lp-burn-vs-lock-check.html\">bài LP đốt hay khóa</a>." }
+        ]
+      },
+      {
+        h2: "Bước 3 — phân bố nguồn cung và phần của insider",
+        blocks: [
+          { p: "Số lượng holder không đo được mức an toàn. Một ví có thể giữ 30% nguồn cung trong khi token có hàng nghìn holder. Điều cần xem là tổng của các ví lớn nhất và thời điểm họ mua." },
+          { p: "Đặc biệt chú ý phần mà nhóm mua ở slot đầu còn giữ. Số token đó thuộc về người đã mua rẻ hơn bạn rất nhiều, và khi họ bán, tiền của bạn chính là thanh khoản cho họ thoát." },
+          { ul: [
+            "<b>Tổng 10 ví lớn nhất</b> vượt 25% nguồn cung: ai bấm nút bán quyết định giá.",
+            "<b>Các ví có cùng nguồn tiền</b> phải tính là một tay. Bài về ví bundle chỉ cách gộp.",
+            "<b>Số dư ví của người triển khai</b> là chỉ số thành thật nhất: còn token nghĩa là chưa bán."
+          ] },
+          { p: "Tính năng X-ray bundle và bản đồ cluster của AutoCat gộp các ví này theo nguồn tiền và slot. Có lúc một hình trả lời nhanh hơn bảng số — và cũng có lúc hình phóng đại, nên xem cả hai." }
+        ]
+      },
+      {
+        h2: "Bước 4 — trước hết, có bán được không?",
+        blocks: [
+          { p: "Phần tàn nhẫn nhất của một vụ rug không phải giá mà là lối ra. Có những token mua thì trót lọt còn bán thì giao dịch lỗi liên tục. Khi đó con số trên biểu đồ không còn ý nghĩa." },
+          { p: "Nguyên nhân thường là ba: transfer hook chỉ cho gửi tới một số địa chỉ, phí chuyển đặt cao bất thường, hoặc quyền đóng băng khóa ví đúng lúc bạn bán." },
+          { ol: [
+            "Chạy mô phỏng bán và xem giao dịch có thực sự thành công không.",
+            "Đọc danh sách tiện ích Token-2022: transfer hook và phí chuyển.",
+            "Nếu quyền đóng băng còn mở, hãy coi như token có thể bị khóa bất cứ lúc nào.",
+            "Thử một vòng mua bán nhỏ và ghi lại phí cùng trượt giá đã trả."
+          ] },
+          { warn: "Token mà mô phỏng bán đã lỗi từ trước khi mua thì không vào danh sách. Biểu đồ đẹp đến đâu cũng không thay đổi được điều đó." }
+        ]
+      },
+      {
+        h2: "Những gì danh sách kiểm tra không chứng minh được",
+        blocks: [
+          { p: "Quyền đã thu hồi, LP đã đốt, holder phân tán — tất cả không làm giá tăng. Những bước này chỉ giảm bớt các con đường để đội dự án lấy tiền của bạn." },
+          { p: "Các thỏa thuận ngoài chuỗi cũng không hiện ra. Một lời hứa trên Telegram, kế hoạch lên sàn, ví của quỹ: không thứ nào nằm trên chuỗi và không có cách nào kiểm chứng." },
+          { p: "Và kết quả kiểm tra sẽ cũ đi. Người triển khai có thể thu hồi quyền tối nay và xả hàng sáng mai. Bạn đọc trạng thái của phút đó, mà trạng thái thì thay đổi." },
+          { warn: "Bài này không quyết định mua hay bán thay bạn. Nó cho bạn biết mình đang chấp nhận điều gì; quyết định vẫn thuộc về người ký giao dịch." }
+        ]
+      }
+    ],
+    howto: {
+      name: "Kiểm tra rug pull Solana: trình tự 5 phút",
+      description: "Bắt đầu từ hai quyền, sang LP, rồi phân bố nguồn cung và kết thúc bằng mô phỏng bán, ghi lại phần rủi ro còn lại.",
+      totalTime: "PT5M",
+      steps: [
+        { name: "Đọc hai quyền của mint", text: "Mở địa chỉ mint trên Explorer và xem quyền mint cùng quyền đóng băng đã thu hồi chưa. Chỉ một quyền còn mở là đã đủ để loại." },
+        { name: "Tìm pool đang giao dịch", text: "Với token có nhiều pool, lấy pool có khối lượng lớn nhất làm chuẩn. Chỉ pool nhỏ được đốt LP là kiểu rất hay gặp." },
+        { name: "Kiểm đốt và khóa LP", text: "So nguồn cung LP với số dư tại địa chỉ đốt; nếu là khóa thì đọc ngày mở khóa và khả năng rút sớm." },
+        { name: "Xem các ví lớn và phần mua sớm", text: "Xem tổng 10 ví lớn và số dư của nhóm mua ở slot đầu. Đó chính là bức tường bán phía trên giá hiện tại." },
+        { name: "Mô phỏng bán, không phải mua", text: "Chạy lệnh bán đúng khối lượng bạn định dùng. Hook, phí hay đóng băng chặn bán thì bỏ token bất kể giá." },
+        { name: "Ghi phần rủi ro còn lại và chọn khối lượng", text: "Liệt kê những gì còn lại — insider, pool mỏng, số dư của người triển khai — và chỉ vào với khối lượng chấp nhận mất toàn bộ." }
+      ]
+    },
+    toolsHead: "Bốn màn hình miễn phí để kiểm",
+    toolsIntro: "Không ví, không đăng ký, cùng dữ liệu công khai, và mỗi con số đều ghi rõ nguồn.",
+    tools: [
+      ["Bảng RugCheck", "Quyền mint và đóng băng, trạng thái LP và mức tập trung trên một màn hình.", "/#scanPanel"],
+      ["X-ray bundle", "Gộp nhóm mua đầu tiên theo nguồn tiền và slot rồi tính lượng cung còn trong tay họ.", "/#bubblePanel"],
+      ["Mô phỏng tác động bán", "Cho biết giá trung bình và chi phí mà lệnh bán của bạn thực sự nhận được từ pool.", "/#whale-cluster"],
+      ["Cổng 8 bước", "Quyền, thanh khoản, nguồn cung và lối ra, kiểm theo thứ tự trước khi vào lệnh.", "/#scanPanel"]
+    ],
+    faq: [
+      ["Làm sao biết một token Solana là rug pull?", "Đi theo thứ tự. Một là quyền mint và quyền đóng băng đã thu hồi chưa. Hai là LP của pool đang giao dịch đã đốt hay khóa, và khóa đến bao giờ. Ba là bao nhiêu nguồn cung nằm ở các ví lớn và nhóm mua ở slot đầu. Bốn là lệnh bán có thực sự chạy không. Tất cả đều là dữ liệu công khai miễn phí, và AutoCat gộp bốn bước vào một màn hình."],
+      ["LP đã đốt thì token có an toàn không?", "Không. Đốt LP chỉ chặn một cách là rút thanh khoản. Quyền mint còn mở thì vẫn đúc thêm và bán vào pool; quyền đóng băng còn mở thì vẫn khóa được ví; insider còn hàng thì vẫn xả được bất cứ lúc nào. LP là một mục trong danh sách, và là mục dễ kiểm nhất."],
+      ["Nhiều holder có nghĩa là an toàn?", "Không. Tạo ví trên Solana miễn phí nên số holder là chỉ số dễ làm giả nhất. Điều đáng xem là tổng của các ví lớn nhất và thời điểm họ mua. Nhiều ví được tài trợ từ cùng một nguồn làm tăng số holder mà không chia nhỏ rủi ro."],
+      ["Vì sao mua được mà không bán được?", "Phần lớn là do transfer hook hoặc phí chuyển của Token-2022, hoặc do quyền đóng băng. Hook có thể chỉ cho gửi tới địa chỉ do đội dự án chọn, còn quyền đóng băng có thể khóa ví đúng lúc bạn bán. Chạy mô phỏng bán trước khi mua hầu như luôn phát hiện được."]
+    ]
+  },
+
+  /* ======================= VI — bundle wallets ======================= */
+  {
+    lang: "vi",
+    slug: "solana-bundle-wallet-check",
+    title: "Ví bundle trên Solana: cách phát hiện lúc mở bán",
+    desc: "Slot đầu tiên, cùng nguồn tiền, số lượng giống nhau, phần còn giữ lại: bốn dấu hiệu nhận diện ví bundle trên Solana bằng dữ liệu công khai miễn phí.",
+    keywords: "ví bundle solana, cách phát hiện bundle, ví sniper solana, mở bán memecoin, truy vết nguồn tiền solana, check bundle",
+    eyebrow: "Hướng dẫn 02 · Phân tích mở bán",
+    h1: "Ví bundle trên Solana: cách phát hiện",
+    lede: "Bundle là khi đội dự án chia một lượng lớn token ra nhiều ví. Không phải bất hợp pháp, không phải lúc nào cũng là lừa đảo, và gần như không hiện trên biểu đồ. Bài này xếp bốn dấu hiệu theo thứ tự, nói rõ mỗi dấu hiệu chứng minh điều gì và không chứng minh điều gì.",
+    badges: ["4 dấu hiệu", "176 công cụ · miễn phí", "Dữ liệu công khai", "Không cần ví"],
+    quick: {
+      head: "Nếu chỉ xem một thứ, hãy xem ai đã trả phí",
+      lines: [
+        "<b>Bundle</b> là nguồn cung chia cho các ví sinh ra cùng lúc. Biểu đồ không thấy vì mỗi ví trông như một người mua riêng.",
+        "<b>Dấu hiệu mạnh nhất</b> là nguồn SOL đầu tiên: các ví nhận phí tạo tài khoản từ cùng một địa chỉ là một tay.",
+        "<b>Dấu hiệu thứ hai</b> là slot mua: ai mua ngay trong khoảng thời gian thanh khoản vừa được tạo thì không phải người đến sau.",
+        "<b>Điều quyết định</b> là phần còn giữ. Bundle đã bán hết chỉ là lịch sử; bundle còn 20% nguồn cung là một bức tường."
+      ]
+    },
+    sections: [
+      {
+        h2: "Bundle là gì, nói gọn",
+        blocks: [
+          { p: "Khi thanh khoản vừa vào pool, luôn có người đứng đầu hàng đợi. Ở nhiều dự án đó chính là đội làm token, mua qua nhiều ví trong cùng một giao dịch hoặc trong vài giây đầu, trước bất kỳ người mua bên ngoài nào." },
+          { p: "Việc này có mục đích hợp lý: giữ một phần nguồn cung, tạo độ sâu ban đầu, tránh để bot snipe lấy hết. Vấn đề xuất hiện sau đó, khi chính nhóm đó còn giữ phần lớn và bán ở cây nến xanh đầu tiên." },
+          { note: "Bundle là cấu trúc, không phải bản án. Câu hỏi hữu ích không phải là có bundle hay không, mà là còn bao nhiêu và đã bán ở giá nào." }
+        ]
+      },
+      {
+        h2: "Dấu hiệu 1 — token được tạo ở slot nào",
+        blocks: [
+          { p: "Trên Solana, các giao dịch trong cùng một slot xảy ra cùng một thời điểm. Nếu hai mươi ví mua ngay ở slot mà pool được tạo, đó không phải trùng hợp: đó là một giao dịch gộp hoặc một hàng đợi được chuẩn bị trước." },
+          { p: "Cách kiểm: mở token trên Explorer, sắp giao dịch theo slot và đếm số lệnh mua ở slot đầu. X-ray bundle của AutoCat chia đúng nhóm này và tính phần nguồn cung họ còn giữ." }
+        ]
+      },
+      {
+        h2: "Dấu hiệu 2 — SOL đầu tiên đến từ đâu",
+        blocks: [
+          { p: "Mọi ví mới đều cần SOL để trả phí tạo tài khoản và phí giao dịch. Người trả khoản phí đầu tiên là mối liên kết mạnh nhất giữa hai ví: hiếm khi ai đó tài trợ hai mươi ví một cách tình cờ." },
+          { p: "Vết đi từ địa chỉ trả phí tới ví được tạo. Nếu năm ví mua ở slot đầu đều được tạo bởi cùng một người trả phí thì bạn có một tay, không phải năm người mua." },
+          { ul: [
+            "<b>Cùng người trả phí</b> — dấu hiệu trực tiếp nhất; đúng cả khi các ví mua ở slot khác nhau.",
+            "<b>Cùng một sàn</b> — yếu hơn nhiều: sàn trả phí cho hàng nghìn người dùng nên điều này không nối ai với ai.",
+            "<b>Chuyển tiền giữa các ví</b> — cho thấy có quan hệ, nhưng có thể là giao dịch OTC, trả tiền dịch vụ hoặc hoàn tiền."
+          ] }
+        ]
+      },
+      {
+        h2: "Dấu hiệu 3 — số lượng gần như giống hệt",
+        blocks: [
+          { p: "Bundle chạy bằng script thường mua số tròn và na ná nhau: mười ví cùng 0,5 SOL, hoặc cùng một lượng token. Các nguồn khác nhau nhưng khối lượng giống hệt trong cùng một phút là kiểu khó giải thích bằng cách khác." },
+          { p: "Đây là dấu hiệu phụ, không phải bằng chứng. Một dự án đông người có thể tình cờ có các lệnh mua tương tự, và một nhóm cẩn thận sẽ thay đổi khối lượng đúng để không lộ. Dùng nó để củng cố các dấu hiệu khác, đừng dùng một mình." }
+        ]
+      },
+      {
+        h2: "Dấu hiệu 4 — còn bao nhiêu trong tay",
+        blocks: [
+          { p: "Dấu hiệu quan trọng nhất là số dư hiện tại của cả nhóm. Một bundle từng mua 30% nguồn cung và đã bán hết chỉ là quá khứ; một bundle còn giữ 18% chính là nguồn cung sẽ đổ vào lợi nhuận của bạn." },
+          { p: "Hãy đổi sang tiền trước khi quyết định: chạy mô phỏng tác động bán với đúng khối lượng của nhóm và xem giá giảm bao nhiêu. Đó là khác biệt giữa 18% là một con số và 18% là một nửa lợi nhuận của bạn." },
+          { warn: "Câu hỏi đúng không phải bundle lớn hay nhỏ, mà là nó nằm trên mức giá bạn đã mua hay không. Bundle đã thoát không đe dọa ai; bundle còn hàng thì có." }
+        ]
+      },
+      {
+        h2: "Những dấu hiệu này không chứng minh điều gì",
+        blocks: [
+          { p: "Không dấu hiệu nào chứng minh ý định. Nhiều ví cùng một người tài trợ có thể là quỹ hợp pháp, airdrop hoặc market maker — và một phân bố trông sạch có thể là một người dùng ví mới liên tục và không bao giờ dùng lại ví cũ." },
+          { p: "Cũng không có cách nào thấy những gì đã thỏa thuận ngoài chuỗi. Một cam kết không bán trong ba mươi ngày có thể tồn tại mà không nằm ở đâu cả; kế hoạch bán ở cây nến đầu tiên cũng vậy." },
+          { p: "Thứ những dấu hiệu này cho bạn là ước lượng mức phơi nhiễm: bao nhiêu nguồn cung có thể đổ ra thị trường cùng lúc, và điều đó tốn bao nhiêu so với mức giá bạn đang thấy." }
+        ]
+      }
+    ],
+    howto: {
+      name: "Tìm ví bundle trong một dự án mới: từng bước",
+      description: "Từ slot đầu tới nguồn tiền, từ phần còn giữ tới tác động lên giá — tất cả bằng dữ liệu công khai, không cần ví.",
+      totalTime: "PT6M",
+      steps: [
+        { name: "Lấy địa chỉ mint và mở giao dịch", text: "Mở token trên Explorer và sắp xếp giao dịch theo slot để đếm số lệnh mua trong slot mà pool được tạo." },
+        { name: "Tách nhóm mua ở slot đầu", text: "Lập danh sách ví mua ở slot đầu và ví mua trong phút sau. Nhóm đầu là nghi vấn bundle; nhóm sau là người đến muộn." },
+        { name: "Truy người trả phí đầu tiên", text: "Với từng ví nghi vấn, xem địa chỉ đã tài trợ cho việc tạo ví. Một người trả phí chung gộp các ví thành một tay." },
+        { name: "So khối lượng mua", text: "Khối lượng giống nhau hoặc số tròn trong cùng một phút củng cố bundle; khối lượng khác nhau không loại trừ được gì." },
+        { name: "Cộng phần còn trong tay", text: "Tính xem nhóm còn giữ bao nhiêu phần trăm nguồn cung. Chính con số này, không phải nguồn cung ban đầu, mới quay lại chống bạn." },
+        { name: "Đưa nhóm vào mô phỏng", text: "Chạy lệnh bán đúng khối lượng của nhóm trong mô phỏng tác động và đọc mức giảm. Lúc đó quyết định trở nên dễ hơn nhiều." }
+      ]
+    },
+    toolsHead: "Bốn màn hình của AutoCat",
+    toolsIntro: "Cùng một câu hỏi, bốn câu trả lời công khai, không ví và không đăng ký.",
+    tools: [
+      ["X-ray bundle", "Gộp nhóm mua đầu theo slot và người tài trợ, hiển thị phần nguồn cung còn lại của nhóm.", "/#bubblePanel"],
+      ["Truy vết nguồn tiền", "Đi từ người trả phí đầu tiên tới ví được tạo để một cụm trở thành nhóm có tên.", "/#scanPanel"],
+      ["Bản đồ cluster", "Vẽ liên kết giữa các ví lớn nhất để một vòng tròn lộ ra ngay.", "/#whale-cluster"],
+      ["Mô phỏng tác động", "Tính giá giảm bao nhiêu nếu phần của nhóm được bán trong một lệnh.", "/#whale-cluster"]
+    ],
+    faq: [
+      ["Làm sao tìm ví bundle của một token Solana?", "Đọc ba thứ cùng lúc: các ví mua ở slot của lệnh đầu tiên, các ví có khoản phí đầu tiên trả từ cùng một địa chỉ, và các ví có khối lượng mua bằng nhau. Hai trong ba đã đủ để kết luận; một mình thì chỉ là gợi ý."],
+      ["Làm bundle có phải là vi phạm pháp luật?", "Không. Mua ngay khi thanh khoản xuất hiện là thực hành thị trường phổ biến và hầu hết launchpad đều cho phép. Vấn đề thường nằm ở API riêng của một số nền tảng bị dùng để biết địa chỉ mint trước khi mở bán — đó là chuyện của bên vận hành và nền tảng. Với người mua, câu hỏi không phải hợp pháp hay không mà là mức phơi nhiễm."],
+      ["Có nên tránh token mà bundle còn giữ hàng?", "Không có một câu trả lời duy nhất, chỉ có một con số. Còn 5% nguồn cung và pool hấp thụ được: chấp nhận được. Còn 20% trong pool mỏng: biểu đồ sẽ gãy. Phản xạ đúng là đưa phần đó vào mô phỏng trước khi mua, không phải quyết định theo cảm giác."],
+      ["Bản đồ có nhiều đường có nghĩa là nguy hiểm?", "Không. Ví của sàn, bridge và công cụ launch nối hàng nghìn ví không liên quan nên đường sẽ dày lên. Điều quan trọng là các ví nối bằng chuyển tiền trực tiếp, nhận cùng một lượng tiền trong cùng thời điểm và mua ở cùng slot. Hãy xem loại đường, không xem số đường."]
+    ]
+  },
+  /* ======================= TR — rug pull ======================= */
+  {
+    lang: "tr",
+    slug: "solana-rugpull-check",
+    title: "Solana rug pull kontrolü: satın almadan önce 7 adım",
+    desc: "Bir Solana memecoin'ini rug pull'dan ayıran yedi kontrol: mint ve dondurma yetkisi, LP yakımı veya kilidi, sahiplik dağılımı ve satışın çalışıp çalışmadığı.",
+    keywords: "solana rug pull kontrolü, rug pull nasıl anlaşılır, memecoin solana, mint yetkisi, dondurma yetkisi, lp yakıldı mı, token kontrol",
+    eyebrow: "Rehber 01 · Almadan önce kontrol",
+    h1: "Bu Solana memecoin'i rug pull mı? Nasıl kontrol edilir",
+    lede: "Rug pull tek bir olay değil, farklı yöntemlerin ortak adı: likiditeyi çekmek, mint yetkisiyle yeni arz basmak, satışı engellemek için hesapları dondurmak ya da insider'ın malı yavaş yavaş boşaltması. Her yöntem zincirde farklı iz bırakır, bu yüzden kontrolün bir sırası olmalı. Bu rehber o sırayı ve her adımın neyi kanıtladığını, neyi kanıtlamadığını anlatır.",
+    badges: ["7 kontrol", "176 araç · ücretsiz", "Açık veri", "Cüzdansız"],
+    quick: {
+      head: "Tek bir şeye bakacaksanız iki yetkiye bakın",
+      lines: [
+        "<b>Rug pull</b> tek bir şey değil: likidite çekme, sonsuz basım, hesap dondurma ve insider satışı. Her biri başka bir yerde kontrol edilir.",
+        "<b>Önce</b> mint ve dondurma yetkisine bakın. Biri bile açıksa ekip arza veya hesabınıza dokunabilir.",
+        "<b>Sonra</b> LP'ye bakın: yakmak ve kilitlemek farklı taahhütler, kilitte ise açılma tarihi her şeydir.",
+        "<b>En son</b> satışın çalıştığını doğrulayın. Alım neredeyse her zaman geçer; satış simülasyonu tek dürüst testtir."
+      ]
+    },
+    sections: [
+      {
+        h2: "Rug pull tek bir olay değil",
+        blocks: [
+          { p: "Rug yaşayan biri tek bir görüntü hatırlar: grafik dik iner ve likidite kaybolur. Gerçekte beş yöntem var ve her biri Explorer'da farklı iz bırakır." },
+          { ul: [
+            "<b>Likidite çekme</b> — LP'yi tutan cüzdan havuzu çıkarır. En eski yöntem; LP yakılmışsa bu yol kapanır.",
+            "<b>Sonsuz basım</b> — mint yetkisi açıkken ekip yeni token basıp havuza satar. LP yakılmış olsa da işler.",
+            "<b>Hesap dondurma</b> — dondurma yetkisi hesabınızı kilitler, satamazsınız. Token-2022'de en çok küçümsenen risk.",
+            "<b>Satış engeli (honeypot)</b> — transfer hook veya aşırı yüksek transfer ücreti yalnızca satışı bozar. Aldıktan sonra anlarsınız.",
+            "<b>Insider satışı</b> — teknik bir müdahale yoktur; arzın büyük kısmı az sayıda cüzdanda durur ve grafik yeşile döndüğünde satarlar."
+          ] },
+          { p: "Bu beşi ayrılmazsa kontrol yanlış yerde biter. LP yakıldı diye tokenı güvenli sayan, mint yetkisi açıkken arzın ertesi gün iki katına çıkabileceğini gözden kaçırır." },
+          { note: "Kontrol listesi riski sıfırlamaz, sayıya çevirir. Her madde sizi sihirli biçimde güvene almaz; neyi kabul ettiğinizi gösterir." }
+        ]
+      },
+      {
+        h2: "Kontrol 1 — mint ve dondurma yetkisi",
+        blocks: [
+          { p: "Mint hesabını açtığınızda iki yetki görürsünüz. Mint yetkisi yeni token üretebilir; dondurma yetkisi herhangi bir hesabın bakiyesini kilitleyebilir. Temel çizgi için ikisinin de iptal edilmiş olması gerekir." },
+          { p: "Kontrol doğrudan: mint adresini Explorer'da açın ve authority alanını okuyun. AutoCat'in RugCheck paneli aynı değerleri etiket olarak gösterir, ama asıl kaynak mint hesabıdır — şüphede Explorer kazanır." },
+          { table: {
+            head: ["Yetki durumu", "Ekip ne yapabilir", "Karar"],
+            rows: [
+              ["İkisi de iptal", "Arza veya hesaplara dokunamaz", "Temel çizgi tamam"],
+              ["Yalnız mint açık", "Token basıp havuza satar", "Yüksek risk — atla veya çok küçült"],
+              ["Yalnız dondurma açık", "Hesabı kilitleyip satışı engeller", "Yüksek risk — Token-2022'de daha kötü"],
+              ["İkisi de açık", "İkisini de yapar", "Kontrol etmeden girmek için sebep yok"]
+            ]
+          } },
+          { p: "Token-2022 iki yetkiden bağımsız çalışan eklentiler getirir: transfer ücreti, kalıcı delegate ve transfer hook. Her biri tokenın bakiyenizle ne yapabileceğini değiştirir; <a href=\"/guides/token-2022-freeze-authority-risks.html\">Token-2022 yetki rehberi</a> her birini ayrı ayrı anlatır." }
+        ]
+      },
+      {
+        h2: "Kontrol 2 — likidite ve LP",
+        blocks: [
+          { p: "LP'ye bakmadan önce işlemin gerçekten döndüğü havuzu bulun. Tokenın üç havuzu varsa ölçü en yüksek hacimli olandır; sadece küçük havuzun LP'sinin yakılmış olması çok yaygın bir durumdur." },
+          { ul: [
+            "<b>Yakılmış (burn)</b> — LP yakma adresine gönderilmiştir, kimse havuzu çekemez. LP arzını yakma adresinin bakiyesiyle karşılaştırarak doğrulanır.",
+            "<b>Kilitli (lock)</b> — bir kilit programı LP'yi tutar ve belirtilen tarihte bırakır. Açılma tarihini ve erken çıkış olup olmadığını okuyun.",
+            "<b>Birinin cüzdanında</b> — hiçbir garanti yok. O cüzdan havuzu istediği an çekebilir."
+          ] },
+          { p: "Atlanan bir ayrıntı: LP'nin kendi mint yetkisi. LP arzı sıfıra yakılmış olsa bile mint yetkisi açıksa yeni LP basılabilir. Yakılmış LP ile açık mint yetkisi, havuzu güvenli göstermek için kurulmuş bir kombinasyondur." },
+          { p: "Yakma ve kilitleme adımları <a href=\"/guides/solana-lp-burn-vs-lock-check.html\">LP yakıldı mı, kilitli mi rehberinde</a> adım adım anlatılıyor." }
+        ]
+      },
+      {
+        h2: "Kontrol 3 — dağılım ve insider payı",
+        blocks: [
+          { p: "Holder sayısı güvenlik ölçüsü değildir. Tek bir cüzdan arzın %30'unu tutarken tokenın binlerce holderı olabilir. Bakılacak şey en büyük cüzdanların toplamı ve ne zaman aldıklarıdır." },
+          { p: "Özellikle ilk slottaki alıcıların elinde kalan miktara bakın. O pay sizden çok daha ucuza almış birinin elindedir ve sattığında sizin paranız onun çıkış likiditesi olur." },
+          { ul: [
+            "<b>En büyük on cüzdanın toplamı</b> arzın %25'ini geçiyorsa satış düğmesine kimin bastığı fiyatı belirler.",
+            "<b>Aynı kaynaktan fonlanan cüzdanlar</b> tek el sayılmalıdır. Bundle rehberi bunları nasıl gruplayacağınızı anlatır.",
+            "<b>Deployer cüzdanının bakiyesi</b> en dürüst göstergedir: hâlâ tokenı varsa henüz satmamıştır."
+          ] },
+          { p: "AutoCat'in bundle röntgeni ve cluster haritası bu cüzdanları fon kaynağına ve slota göre gruplar. Bazen bir görüntü tablodan hızlı cevap verir — bazen de abartır, o yüzden ikisine birlikte bakmak daha iyidir." }
+        ]
+      },
+      {
+        h2: "Kontrol 4 — her şeyden önce satabiliyor muyum?",
+        blocks: [
+          { p: "Bir rugun en acımasız yanı fiyat değil, çıkıştır. Alımın sorunsuz geçtiği ama satışın sürekli hata verdiği tokenlar var. O durumda fiyat tabelasının anlamı kalmaz." },
+          { p: "Neden neredeyse her zaman üç tanedir: yalnız belirli adreslere gönderime izin veren bir transfer hook, anormal yüksek transfer ücreti veya satış anında hesabı kilitleyen dondurma yetkisi." },
+          { ol: [
+            "Satış simülasyonunu çalıştırıp işlemin gerçekten geçtiğini görün.",
+            "Token-2022 eklenti listesinden transfer hook ve ücretlerini okuyun.",
+            "Dondurma yetkisi açıksa tokenın her an satılamaz hale gelebileceğini varsayın.",
+            "Küçük bir al-sat turu yapıp ödediğiniz ücreti ve kaymayı not edin."
+          ] },
+          { warn: "Alımdan önce satış simülasyonu hata veren token, grafik ne kadar iyi görünürse görünsün listeye girmez. O hata zaten cevaptır." }
+        ]
+      },
+      {
+        h2: "Kontrol listesinin kanıtlayamadıkları",
+        blocks: [
+          { p: "Yetkiler iptal, LP yakılmış ve holderlar dağılmış olsa bile fiyatın yükseleceğinin garantisi yoktur. Bu kontroller yalnızca ekibin paranızı alabileceği yolları azaltır." },
+          { p: "Zincir dışı anlaşmalar da görünmez. Telegram'da verilen söz, borsa listeleme planı, bir vakfın cüzdanı: hiçbiri zincirde değildir ve doğrulama yolu yoktur." },
+          { p: "Kontrol de eskir. Deployer yetkiyi bu akşam iptal edip yarın sabah malı boşaltabilir. Okuduğunuz o dakikanın durumudur, durum ise değişir." },
+          { warn: "Bu metin sizin yerinize alım veya satım kararı vermez. Neyi kabul ettiğinizi gösterir; karar işlemi imzalayanındır." }
+        ]
+      }
+    ],
+    howto: {
+      name: "Solana rug pull kontrolü: 5 dakikalık sıra",
+      description: "Yetkilerle başlayın, LP'ye, sonra dağılıma geçin ve satış simülasyonuyla bitirin; kalan riski not alın.",
+      totalTime: "PT5M",
+      steps: [
+        { name: "Mint'in iki yetkisini okuyun", text: "Mint adresini Explorer'da açıp mint ve dondurma yetkisinin iptal edilip edilmediğine bakın. Biri açıksa büyük risk masada kalır." },
+        { name: "İşlem gören havuzu bulun", text: "Birden fazla havuz varsa en yüksek hacimliyi ölçü alın. Yalnızca küçük havuzun LP'sinin yakılmış olması klâsik bir tuzaktır." },
+        { name: "LP yakımını ve kilidini kontrol edin", text: "LP arzını yakma adresinin bakiyesiyle karşılaştırın; kilitse açılma tarihini ve erken çıkış imkânını okuyun." },
+        { name: "Büyük cüzdanlara ve ilk alımlara bakın", text: "En büyük on cüzdanın toplamına ve ilk slottaki alıcıların kalan bakiyesine bakın. O bakiye fiyatın üstündeki satış duvarıdır." },
+        { name: "Alımı değil satışı simüle edin", text: "Satmayı düşündüğünüz büyüklükte satışı çalıştırın. Hook, ücret veya dondurma satışı engelliyorsa fiyattan bağımsız olarak tokenı bırakın." },
+        { name: "Kalan riski yazın ve boyutu belirleyin", text: "Geriye kalanları — insider, sığ havuz, deployer bakiyesi — listeleyin ve tamamını kaybetmeye dayanacağınız boyutla girin." }
+      ]
+    },
+    toolsHead: "Kontrol için dört ücretsiz ekran",
+    toolsIntro: "Cüzdansız ve kayıtsız, aynı açık veriyle; her sayı kaynağıyla birlikte yazılır.",
+    tools: [
+      ["RugCheck paneli", "Mint ve dondurma yetkisi, LP durumu ve sahiplik yoğunluğu tek ekranda.", "/#scanPanel"],
+      ["Bundle röntgeni", "İlk alıcıları fon kaynağına ve slota göre gruplar, ellerinde kalan arzı hesaplar.", "/#bubblePanel"],
+      ["Satış etkisi simülatörü", "Satışınızın havuzdan alacağı ortalama fiyatı ve maliyeti gösterir.", "/#whale-cluster"],
+      ["8 maddelik ön kontrol", "Yetki, likidite, arz ve çıkış, girişten önce sırayla kontrol edilir.", "/#scanPanel"]
+    ],
+    faq: [
+      ["Bir Solana tokenının rug pull olup olmadığını nasıl anlarım?", "Bir sıra izleyin. Önce mint ve dondurma yetkisinin iptal edilip edilmediği. Sonra gerçekten işlem gören havuzun LP'sinin yakılmış mı kilitli mi olduğu ve kilitse tarihi. Ardından arzın ne kadarının en büyük cüzdanlarda ve ilk slottaki alıcılarda olduğu. En son satışın gerçekten çalışıp çalışmadığı. Hepsi ücretsiz açık veriden çıkar ve AutoCat dördünü tek ekranda toplar."],
+      ["LP yakılmışsa token güvenli mi?", "Hayır. LP yakmak yalnızca likidite çekme yolunu kapatır. Mint yetkisi açıksa yeni token basılıp havuza satılabilir; dondurma yetkisi açıksa hesabınız kilitlenebilir; elinde arz tutan bir insider istediği an satabilir. LP listedeki bir maddedir ve kontrolü en ucuz olanıdır."],
+      ["Holder sayısı fazlaysa güvenli midir?", "Değildir. Solana'da cüzdan açmak ücretsizdir, bu yüzden holder sayısı taklit edilmesi en kolay ölçüdür. Bakılacak şey en büyük cüzdanların toplamı ve ne zaman aldıklarıdır. Aynı kaynaktan fonlanan çok sayıda cüzdan sayıyı artırır ama riski bölmez."],
+      ["Neden alabiliyorum ama satamıyorum?", "Çoğunlukla Token-2022'nin transfer hook'u veya transfer ücreti, ya da dondurma yetkisi yüzünden. Hook yalnızca seçilen adreslere gönderime izin verebilir, dondurma yetkisi ise tam satış anında hesabı kilitleyebilir. Alımdan önce satış simülasyonu çalıştırmak bunu neredeyse her zaman gösterir."]
+    ]
+  },
+
+  /* ======================= TR — bundle wallets ======================= */
+  {
+    lang: "tr",
+    slug: "solana-bundle-wallet-check",
+    title: "Solana'da bundle cüzdanlar: lansmanda nasıl bulunur",
+    desc: "İlk slot alımları, ortak fon kaynağı, aynı tutarlar ve elde kalan pay: Solana'da bundle cüzdanları ücretsiz açık veriyle bulmanın dört sinyali.",
+    keywords: "bundle cüzdan solana, bundle nasıl anlaşılır, sniper cüzdan solana, memecoin lansman, fon izi solana, bundle kontrolü",
+    eyebrow: "Rehber 02 · Lansman analizi",
+    h1: "Solana'da bundle cüzdanlar: nasıl bulunur",
+    lede: "Bundle, lansman ekibinin büyük bir payı çok sayıda cüzdana bölmesidir. Yasa dışı değildir, her zaman dolandırıcılık da değildir ve grafikte neredeyse görünmez. Bu rehber dört sinyali görünme sırasına göre diziyor ve her birinin neyi kanıtladığını, neyi kanıtlamadığını yazıyor.",
+    badges: ["4 sinyal", "176 araç · ücretsiz", "Açık veri", "Cüzdansız"],
+    quick: {
+      head: "Tek bir şeye bakacaksanız ücreti kimin ödediğine bakın",
+      lines: [
+        "<b>Bundle</b>, birlikte doğmuş cüzdanlara bölünmüş arzdır. Grafik göstermez çünkü her cüzdan ayrı bir alıcı gibi görünür.",
+        "<b>En güçlü sinyal</b> ilk SOL'un kaynağıdır: hesap ücretini aynı adresten alan cüzdanlar tek eldir.",
+        "<b>İkinci sinyal</b> alım slotudur: likiditenin doğduğu anda alan kişi sonradan gelmiş biri değildir.",
+        "<b>Kararı veren</b> elde kalan paydır. Satmış bir bundle tarihtir; arzın %20'sini tutan bundle bir duvardır."
+      ]
+    },
+    sections: [
+      {
+        h2: "Bundle nedir, abartmadan",
+        blocks: [
+          { p: "Likidite havuza girdiğinde kuyruğun başında biri vardır. Çoğu lansmanda bu, tokenı çıkaran ekibin kendisidir: aynı işlem içinde ya da ilk saniyelerde birçok cüzdanla alır, dışarıdan hiçbir alıcı gelmeden." },
+          { p: "Bunun meşru kullanımları var: arzın bir kısmını kilitlemek, başlangıç derinliği yaratmak, sniper botların hepsini almasını önlemek. Sorun sonrasında çıkar: aynı grup büyük bir payı tutup ilk yeşil mumda satarsa." },
+          { note: "Bundle bir yapıdır, hüküm değil. Faydalı soru var mı yok mu değil, ne kadarı elde ve hangi fiyattan çıktı." }
+        ]
+      },
+      {
+        h2: "Sinyal 1 — token hangi slotta doğdu",
+        blocks: [
+          { p: "Solana'da aynı slottaki işlemler aynı anda gerçekleşir. Havuzun kurulduğu slotta yirmi cüzdan aldıysa bu tesadüf değildir: ya tek bir bileşik işlemdir ya da önceden hazırlanmış bir kuyruk." },
+          { p: "Kontrol: tokenı Explorer'da açın, işlemleri slota göre sıralayın ve ilk slottaki alım sayısını sayın. AutoCat'in bundle röntgeni bu grubu ayırır ve ellerinde kalan arzı hesaplar." }
+        ]
+      },
+      {
+        h2: "Sinyal 2 — ilk SOL nereden geldi",
+        blocks: [
+          { p: "Her yeni cüzdanın hesap ve işlem ücreti için SOL'a ihtiyacı vardır. Bu ilk ücreti ödeyen kişi iki cüzdan arasındaki en güçlü bağdır: kimse tesadüfen yirmi cüzdanı fonlamaz." },
+          { p: "İz, ücreti ödeyen adresten yaratılan cüzdana gider. İlk slotta alan beş cüzdan aynı ödeyici tarafından yaratıldıysa elinizde beş alıcı değil, tek el vardır." },
+          { ul: [
+            "<b>Aynı ödeyici</b> — en doğrudan sinyal; cüzdanlar farklı slotlarda alsa da geçerlidir.",
+            "<b>Aynı borsa</b> — çok daha zayıf: borsalar binlerce kullanıcının ücretini öder, bu tek başına kimseyi birleştirmez.",
+            "<b>Cüzdanlar arası transfer</b> — ilişki gösterir, ama OTC, hizmet ödemesi ya da geri iade olabilir."
+          ] }
+        ]
+      },
+      {
+        h2: "Sinyal 3 — neredeyse aynı tutarlar",
+        blocks: [
+          { p: "Scriptle kurulan bundle'lar yuvarlak ve benzer tutarlar alır: on cüzdan 0,5 SOL ya da aynı miktarda token. Aynı dakikada, farklı kaynaklardan, birebir aynı büyüklükler başka türlü açıklaması zor bir örüntüdür." },
+          { p: "Bu bir ipucudur, kanıt değil. Popüler bir lansmanda benzer alımlar şans eseri olabilir ve dikkatli bir grup tam da görünmemek için tutarları değiştirir. Diğer sinyalleri desteklemek için kullanın, tek başına değil." }
+        ]
+      },
+      {
+        h2: "Sinyal 4 — elde ne kadar kaldı",
+        blocks: [
+          { p: "En önemli sinyal grubun bugünkü bakiyesidir. Arzın %30'unu alıp hepsini satmış bir bundle geçmiştir; %18'ini hâlâ tutan bir bundle ise sizin kârınıza düşecek arz demektir." },
+          { p: "Karar vermeden önce paraya çevirin: satış etkisi simülatöründe grubun büyüklüğünde bir satış çalıştırın ve fiyatın ne kadar düştüğüne bakın. %18'in bir sayı olmasıyla kârınızın yarısı olması arasındaki fark budur." },
+          { warn: "Doğru soru bundle'ın büyük mü küçük mü olduğu değil, sizin aldığınız fiyatın üstünde olup olmadığıdır. Çıkmış bir bundle kimseyi tehdit etmez; malı kalan eder." }
+        ]
+      },
+      {
+        h2: "Bu sinyallerin kanıtlamadıkları",
+        blocks: [
+          { p: "Hiçbiri niyeti kanıtlamaz. Aynı fonlayıcıya sahip birçok cüzdan meşru bir fon, bir airdrop ya da piyasa yapıcı olabilir; temiz görünen bir dağılım da sürekli yeni cüzdan açıp eskisini bir daha kullanmayan tek bir kişi olabilir." },
+          { p: "Zincir dışında ne konuşulduğunu da göremezsiniz. Otuz gün satmama sözü hiçbir yerde yazmadan var olabilir; ilk mumda satma planı da öyle." },
+          { p: "Bu sinyallerin verdiği şey maruziyet tahminidir: arzın ne kadarı bir anda piyasaya gelebilir ve bu, şu an gördüğünüz fiyata ne kadar mal olur." }
+        ]
+      }
+    ],
+    howto: {
+      name: "Yeni bir lansmanda bundle cüzdanları bulmak",
+      description: "İlk slottan fon kaynağına, kalan paydan fiyat etkisine — hepsi açık veriyle, cüzdansız.",
+      totalTime: "PT6M",
+      steps: [
+        { name: "Mint adresini alıp işlemleri açın", text: "Tokenı Explorer'da açın ve işlemleri slota göre sıralayarak havuzun kurulduğu slottaki alım sayısını sayın." },
+        { name: "İlk slottaki alıcıları ayırın", text: "İlk slotta alanları ve sonraki dakikada alanları listeleyin. İlk grup bundle adayıdır, sonrakiler geç kalanlardır." },
+        { name: "İlk ücreti kimin ödediğini izleyin", text: "Her aday için cüzdanı yaratan adresi bulun. Ortak bir ödeyici cüzdanları tek elde birleştirir." },
+        { name: "Alım tutarlarını karşılaştırın", text: "Aynı dakikada aynı ya da yuvarlak tutarlar bundle'ı destekler; farklı tutarlar hiçbir şeyi ortadan kaldırmaz." },
+        { name: "Elde kalanı toplayın", text: "Grubun arzın yüzde kaçını hâlâ tuttuğunu hesaplayın. Size zarar veren, başlangıçtaki değil bu kalan miktardır." },
+        { name: "Grubu simülatöre koyun", text: "Grubun bakiyesi kadar bir satışı etki simülatöründe çalıştırıp düşüşü okuyun. Karar o zaman kolaylaşır." }
+      ]
+    },
+    toolsHead: "AutoCat'in dört ekranı",
+    toolsIntro: "Aynı soru, dört açık cevap, cüzdansız ve kayıtsız.",
+    tools: [
+      ["Bundle röntgeni", "İlk alıcıları slota ve fonlayıcıya göre gruplar, grubun kalan arzını gösterir.", "/#bubblePanel"],
+      ["Fon izi", "İlk ücret ödeyicisinden yaratılan cüzdana kadar gidip bir kümenin adı olmasını sağlar.", "/#scanPanel"],
+      ["Cluster haritası", "En büyük cüzdanlar arasındaki bağları çizer, bir halka hemen görünür.", "/#whale-cluster"],
+      ["Etki simülatörü", "Grubun payı tek satışla çıkarsa fiyatın ne kadar düşeceğini hesaplar.", "/#whale-cluster"]
+    ],
+    faq: [
+      ["Bir Solana tokenının bundle cüzdanlarını nasıl bulurum?", "Üç şeyi birlikte okuyun: ilk işlemin slotunda alan cüzdanlar, ilk ücreti aynı adresten ödenen cüzdanlar ve alım tutarları aynı olan cüzdanlar. Üçten ikisi bir sonuç için yeterlidir; biri tek başına yalnızca ipucudur."],
+      ["Bundle yapmak yasa dışı mı?", "Hayır. Likidite oluşur oluşmaz almak yaygın bir piyasa pratiğidir ve çoğu launchpad buna izin verir. Sorun genelde bazı platformların özel API'siyle mint adresinin lansmandan önce öğrenilmesidir — bu, işletmeci ve platform tarafını ilgilendirir. Alıcı için soru yasallık değil maruziyettir."],
+      ["Payı hâlâ elinde olan bir bundle'dan kaçınmalı mıyım?", "Tek bir cevap yok, bir sayı var. Arzın %5'i kaldı ve havuz bunu kaldırıyor: kabul edilebilir. Sığ bir havuzda %20 kaldı: grafik dağılır. Doğru refleks, kararı hisle vermek değil o payı almadan önce simülatöre koymaktır."],
+      ["Haritada çok çizgi olması kötü işaret mi?", "Hayır. Borsa cüzdanları, bridge'ler ve lansman araçları birbiriyle ilgisiz binlerce cüzdanı bağlar, bu yüzden çizgiler birikir. Önemli olan doğrudan transferle bağlı, aynı anda aynı tutarı almış ve aynı slotta almış cüzdanlardır. Çizginin türüne bakın, sayısına değil."]
+    ]
+  },
+
 ];
 
-module.exports = { UI, GUIDES_INTL, TODAY, LAST_CHECKED, LANGS: ["ko", "ja", "zh", "fr", "es", "de"] };
+module.exports = { UI, GUIDES_INTL, TODAY, LAST_CHECKED, LANGS: ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr"] };
