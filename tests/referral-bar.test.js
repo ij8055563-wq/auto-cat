@@ -40,7 +40,7 @@ var REF = [
 /* ------------------------------------------------------------------ */
 /* 1. the main site                                                    */
 /* ------------------------------------------------------------------ */
-var html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+var html = require("./helpers/i18n-dict").readIndex(path.join(ROOT, "index.html"));
 ok("index.html carries the bar under the scanner", /<div class="ft-bar" id="ftScan">/.test(html));
 ok("index.html carries the bottom utility bar", /<section id="fastTrade"[\s\S]{0,400}<div class="ft-bar reveal" id="ftBottom">/.test(html));
 ok("the scan bar sits after the scan result", html.indexOf('id="scanOut"') < html.indexOf('id="ftScan"'));

@@ -35,7 +35,7 @@
 
 var fs = require("fs");
 var path = require("path");
-var html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+var html = require("./helpers/i18n-dict").readIndex(path.join(__dirname, "..", "index.html"));
 var failures = 0;
 
 function check(label, actual, expected) {
