@@ -189,7 +189,7 @@ cli.html            the autocat-scan CLI page
 cli/                autocat-scan v1.0.0 — bin, lib, tests, its own MIT LICENSE
 mcp.html            the autocat-mcp install sheet (Claude Desktop · Cursor · Windsurf)
 mcp/                autocat-mcp v1.0.0 — stdio server, three tools, its own MIT LICENSE
-action/             autocat-scan-action v1.0.0 — the GitHub Action (node20), its own MIT LICENSE
+action/             autocat-scan-action v1.0.0 — the GitHub Action (node24), its own MIT LICENSE
 bookmarklet.html    the free 1-click check bookmarklet (one line of JS, no extension)
 bookmarklet.css     the styles that page adds
 whitepaper.html     the project whitepaper

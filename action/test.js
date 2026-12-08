@@ -397,6 +397,7 @@ async function testActionWiring() {
         'INPUT_TOKENS': FAKE_MINT,
         'INPUT_FAIL-ON-MINT-AUTHORITY': 'true',
         'INPUT_MAX-TOKENS': '5',
+        'INPUT_SCAN-CHANGES': 'false',
         GITHUB_STEP_SUMMARY: summaryFile,
         GITHUB_OUTPUT: outputFile,
       },
@@ -434,6 +435,7 @@ async function testActiveAuthorityRun() {
       {
         'INPUT_TOKENS': FAKE_MINT,
         'INPUT_FAIL-ON-MINT-AUTHORITY': 'true',
+        'INPUT_SCAN-CHANGES': 'false',
         GITHUB_STEP_SUMMARY: summaryFile,
         GITHUB_OUTPUT: outputFile,
       },
@@ -457,7 +459,7 @@ async function testActiveAuthorityRun() {
   let capped;
   try {
     capped = await action.main(
-      { 'INPUT_TOKENS': three, 'INPUT_MAX-TOKENS': '1', GITHUB_STEP_SUMMARY: summaryFile2 },
+      { 'INPUT_TOKENS': three, 'INPUT_MAX-TOKENS': '1', 'INPUT_SCAN-CHANGES': 'false', GITHUB_STEP_SUMMARY: summaryFile2 },
       { log: () => {} },
     );
   } finally {
@@ -480,6 +482,7 @@ async function testActiveAuthorityRun() {
         'INPUT_TOKENS': FAKE_MINT,
         'INPUT_FAIL-ON-MINT-AUTHORITY': 'true',
         'INPUT_ALLOWLIST': FAKE_MINT,
+        'INPUT_SCAN-CHANGES': 'false',
         GITHUB_STEP_SUMMARY: summaryFile3,
       },
       { log: () => {} },
@@ -610,7 +613,7 @@ async function testDiffInput() {
 
 async function testActionYml() {
   const yml = fs.readFileSync(path.join(__dirname, 'action.yml'), 'utf8');
-  check(/using:\s*'node20'/.test(yml), 'action.yml runs on node20');
+  check(/using:\s*'node24'/.test(yml), "action.yml runs on the runner's node24");
   check(/main:\s*'index\.js'/.test(yml), 'action.yml points at index.js');
   for (const input of ['tokens', 'fail-on-mint-authority', 'max-tokens']) {
     check(new RegExp(`\\n  ${input}:`).test(yml), `action.yml declares the ${input} input`);

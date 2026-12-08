@@ -6,9 +6,10 @@ in the diff, the PR text or a commit message — is scanned with [DexScreener](h
 and [RugCheck](https://rugcheck.xyz) and reported in the job summary: price, liquidity, mint and
 freeze authority, LP lock, top holder and the RugCheck risk score.
 
-Zero dependencies, no API key, no wallet, no build step. Read-only.
+Zero dependencies, no API key, no wallet, no build step. Read-only. It runs on the runner's Node 24
+(`using: node24` — GitHub-hosted runners stopped carrying Node 20 in September 2026).
 
-[![node](https://img.shields.io/badge/node-20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![node](https://img.shields.io/badge/node-24-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](package.json)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![apis](https://img.shields.io/badge/APIs-DexScreener%20%2B%20RugCheck-9945FF)](https://autocatsol.com/ai.html)
