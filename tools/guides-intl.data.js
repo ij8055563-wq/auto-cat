@@ -55,7 +55,7 @@ const UI = {
       ["AutoCat 안에서의 주문 실행", "없음 — 읽기 전용", "off"]
     ],
     disclaimer: (d) => `<b>투자 권유가 아닙니다.</b> 이 글은 교육 목적이며 무료 공개 데이터만 읽습니다. 매수·매도·보유를 권하는 내용이 아니고, 체인 밖의 약속이나 앞으로의 언락, 사람의 의도까지 볼 수는 없습니다. 암호자산은 변동성이 매우 크고 원금 전부를 잃을 수 있습니다. 본문의 수치는 설명을 위한 예시이며 ${d} 기준이므로, 실제 풀과 민트는 직접 확인하세요.`,
-    foot: ["터미널", "토큰 스캔", "비교", "가이드", "용어사전", "리서치 라이브러리", "개인정보", "이용약관", "백서"]
+    foot: ["터미널", "토큰 스캔", "비교", "가이드", "용어사전", "리서치 라이브러리", "소개", "문의", "개인정보", "이용약관", "백서"]
   },
   ja: {
     htmlLang: "ja",
@@ -91,7 +91,7 @@ const UI = {
       ["AutoCat内での注文執行", "なし — 閲覧専用", "off"]
     ],
     disclaimer: (d) => `<b>投資助言ではありません。</b>この記事は教育目的で、無料の公開データだけを読んでいます。買い・売り・保有を勧めるものではなく、チェーン外の約束や将来のアンロック、人の意図までは見えません。暗号資産は変動が非常に大きく、投入した全額を失うことがあります。本文の数値は説明用の例で${d}時点のものです。実際のプールとミントは必ず自分で確認してください。`,
-    foot: ["ターミナル", "トークンスキャン", "比較", "ガイド", "用語集", "リサーチライブラリ", "プライバシー", "利用規約", "ホワイトペーパー"]
+    foot: ["ターミナル", "トークンスキャン", "比較", "ガイド", "用語集", "リサーチライブラリ", "概要", "お問い合わせ", "プライバシー", "利用規約", "ホワイトペーパー"]
   },
   zh: {
     htmlLang: "zh-Hans",
@@ -127,7 +127,7 @@ const UI = {
       ["在 AutoCat 内下单", "没有 — 只读", "off"]
     ],
     disclaimer: (d) => `<b>不构成投资建议。</b>本文仅用于教育，只读取免费公开数据，不构成买入、卖出或持有的建议，也无法看到链下承诺、未来的解锁或任何人的意图。加密资产波动极大，可能损失全部本金。文中的数字仅用于说明，核对时间为 ${d}，真实的池子和铸造信息请自行确认。`,
-    foot: ["终端", "代币扫描", "对比", "指南", "术语表", "研究文库", "隐私", "条款", "白皮书"]
+    foot: ["终端", "代币扫描", "对比", "指南", "术语表", "研究文库", "关于", "联系", "隐私", "条款", "白皮书"]
   },
   fr: {
     htmlLang: "fr",
@@ -163,7 +163,7 @@ const UI = {
       ["Exécution d'un ordre dans AutoCat", "aucune — lecture seule", "off"]
     ],
     disclaimer: (d) => `<b>Ceci n'est pas un conseil en investissement.</b> Ce guide est pédagogique et ne lit que des données publiques gratuites. Il ne recommande ni d'acheter, ni de vendre, ni de conserver quoi que ce soit, et ne peut pas voir les accords hors chaîne, les déblocages futurs ou l'intention de qui que ce soit. Les actifs crypto sont extrêmement volatils et vous pouvez perdre tout ce que vous y mettez. Les chiffres cités sont illustratifs et vérifiés le ${d} ; vérifiez vous-même chaque pool et chaque mint avant d'agir.`,
-    foot: ["Terminal", "Scans", "Comparatifs", "Guides", "Glossaire", "Bibliothèque", "Confidentialité", "Conditions", "Livre blanc"]
+    foot: ["Terminal", "Scans", "Comparatifs", "Guides", "Glossaire", "Bibliothèque", "À propos", "Contact", "Confidentialité", "Conditions", "Livre blanc"]
   },
   es: {
     htmlLang: "es",
@@ -199,7 +199,7 @@ const UI = {
       ["Ejecución dentro de AutoCat", "ninguna — solo lectura", "off"]
     ],
     disclaimer: (d) => `<b>No es asesoramiento financiero.</b> Esta guía es educativa y solo lee datos públicos y gratuitos. No recomienda comprar, vender ni mantener nada, y no puede ver acuerdos fuera de la cadena, desbloqueos futuros ni la intención de nadie. Los criptoactivos son muy volátiles y puedes perder todo lo que pongas. Las cifras son ejemplos y se revisaron el ${d}; comprueba tú mismo cada pool y cada mint antes de actuar.`,
-    foot: ["Terminal", "Escaneos", "Comparativas", "Guías", "Glosario", "Biblioteca", "Privacidad", "Términos", "Whitepaper"]
+    foot: ["Terminal", "Escaneos", "Comparativas", "Guías", "Glosario", "Biblioteca", "Acerca de", "Contacto", "Privacidad", "Términos", "Whitepaper"]
   },
   de: {
     htmlLang: "de",
@@ -235,7 +235,7 @@ const UI = {
       ["Ausführung in AutoCat", "keine — nur Lesen", "off"]
     ],
     disclaimer: (d) => `<b>Keine Anlageberatung.</b> Dieser Guide ist Bildung und liest ausschließlich kostenlose öffentliche Daten. Er empfiehlt weder Kauf noch Verkauf noch Halten und kann Absprachen außerhalb der Chain, künftige Unlocks oder die Absicht irgendjemandes nicht sehen. Krypto-Assets sind extrem volatil, und du kannst alles verlieren, was du einsetzt. Die Zahlen sind Beispiele und wurden am ${d} geprüft; prüfe jeden Pool und jeden Mint selbst, bevor du handelst.`,
-    foot: ["Terminal", "Token-Scans", "Vergleich", "Guides", "Glossar", "Bibliothek", "Datenschutz", "AGB", "Whitepaper"]
+    foot: ["Terminal", "Token-Scans", "Vergleich", "Guides", "Glossar", "Bibliothek", "Über uns", "Kontakt", "Datenschutz", "AGB", "Whitepaper"]
   },
   pt: {
     htmlLang: "pt",
@@ -271,7 +271,7 @@ const UI = {
       ["Execução de ordem no AutoCat", "nenhuma — só leitura", "off"]
     ],
     disclaimer: (d) => `<b>Isto não é recomendação de investimento.</b> Este guia é educativo e lê apenas dados públicos gratuitos. Não recomenda comprar, vender nem manter nada, e não consegue ver acordos fora da blockchain, desbloqueios futuros ou a intenção de ninguém. Criptoativos são extremamente voláteis e você pode perder tudo o que colocar. Os números citados são exemplos, revisados em ${d}; confira você mesmo cada pool e cada mint antes de agir.`,
-    foot: ["Terminal", "Scans", "Comparativos", "Guias", "Glossário", "Biblioteca", "Privacidade", "Termos", "Whitepaper"]
+    foot: ["Terminal", "Scans", "Comparativos", "Guias", "Glossário", "Biblioteca", "Sobre", "Contato", "Privacidade", "Termos", "Whitepaper"]
   },
   vi: {
     htmlLang: "vi",
@@ -307,7 +307,7 @@ const UI = {
       ["Đặt lệnh trong AutoCat", "không — chỉ đọc", "off"]
     ],
     disclaimer: (d) => `<b>Đây không phải lời khuyên đầu tư.</b> Bài viết mang tính giáo dục và chỉ đọc dữ liệu công khai miễn phí. Nó không khuyên mua, bán hay nắm giữ bất cứ thứ gì, và không thể thấy các thỏa thuận ngoài chuỗi, lịch mở khóa sắp tới hay ý định của bất kỳ ai. Tài sản mã hóa biến động rất mạnh và bạn có thể mất toàn bộ số tiền đã bỏ vào. Các con số trong bài chỉ để minh họa và được kiểm tra ngày ${d}; hãy tự xác minh từng pool và từng mint trước khi hành động.`,
-    foot: ["Terminal", "Quét token", "So sánh", "Hướng dẫn", "Thuật ngữ", "Thư viện", "Quyền riêng tư", "Điều khoản", "Whitepaper"]
+    foot: ["Terminal", "Quét token", "So sánh", "Hướng dẫn", "Thuật ngữ", "Thư viện", "Giới thiệu", "Liên hệ", "Quyền riêng tư", "Điều khoản", "Whitepaper"]
   },
   tr: {
     htmlLang: "tr",
@@ -343,7 +343,7 @@ const UI = {
       ["AutoCat içinde emir", "yok — sadece okuma", "off"]
     ],
     disclaimer: (d) => `<b>Yatırım tavsiyesi değildir.</b> Bu rehber eğitim amaçlıdır ve yalnızca ücretsiz açık veriyi okur. Hiçbir şeyi almanızı, satmanızı veya tutmanızı önermez; zincir dışı anlaşmaları, gelecekteki kilit açımlarını ya da kimsenin niyetini göremez. Kripto varlıklar aşırı oynaktır ve koyduğunuz her şeyi kaybedebilirsiniz. Metindeki sayılar örnektir ve ${d} tarihinde kontrol edilmiştir; işlem yapmadan önce her havuzu ve her mint'i kendiniz doğrulayın.`,
-    foot: ["Terminal", "Token tarama", "Karşılaştırma", "Rehberler", "Sözlük", "Kütüphane", "Gizlilik", "Koşullar", "Whitepaper"]
+    foot: ["Terminal", "Token tarama", "Karşılaştırma", "Rehberler", "Sözlük", "Kütüphane", "Hakkında", "İletişim", "Gizlilik", "Koşullar", "Whitepaper"]
   }
 };
 

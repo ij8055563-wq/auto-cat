@@ -287,6 +287,8 @@ ${fastTradeFoot()}
       <a href="/glossary/">Glossary</a>
       <a href="/badge/">Free badge</a>
       <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/whitepaper.html">Whitepaper</a>

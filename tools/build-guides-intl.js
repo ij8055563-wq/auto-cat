@@ -322,7 +322,7 @@ ${ui.nav.map((n, i) => `      <a href="${href[i]}"${i === 3 ? ' aria-current="pa
 }
 function footerNav(lang) {
   const ui = UI[lang];
-  const href = ["/", "/scan/", "/compare/", "/guides/", "/glossary/", "/guides.html", "/privacy.html", "/terms.html", "/whitepaper.html"];
+  const href = ["/", "/scan/", "/compare/", "/guides/", "/glossary/", "/guides.html", "/about.html", "/contact.html", "/privacy.html", "/terms.html", "/whitepaper.html"];
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>

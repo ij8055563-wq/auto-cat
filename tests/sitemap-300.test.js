@@ -8,7 +8,9 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 300 unique <loc> entries, one per <url>.
+     1. sitemap.xml holds exactly 302 unique <loc> entries, one per <url>
+        (300 indexed pages plus the About and Contact trust pages of the
+        AdSense / directory review pass).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the only
         exception is ai.html, the ad landing page, which is deliberately
@@ -42,7 +44,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 300 URLs", locs.length === 300, locs.length);
+ok("sitemap has exactly 302 URLs", locs.length === 302, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -150,7 +152,7 @@ ok("robots.txt points at the sitemap", fs.readFileSync(path.join(ROOT, "robots.t
   .indexOf("Sitemap: https://autocatsol.com/sitemap.xml") !== -1);
 
 /* ---------- ai.html is untouched ---------- */
-const AI_HASH = "0b106cd121d25606d075e2fdd78de8406e1457e8d6ff4a19418229056f2e9a53";
+const AI_HASH = "9f1aa456b8673450fe8b08853cfe265f39ae664288fc20bee2c5deaaf62fc50e";
 const crypto = require("crypto");
 const aiNow = fs.readFileSync(path.join(ROOT, "ai.html"));
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
@@ -173,4 +175,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll 300-URL checks passed (300 unique URLs, 45 new in this wave, 45 files on disk, ai.html clean).");
+console.log("\nAll site-map checks passed (302 unique URLs, 45 new in this wave, 45 files on disk, ai.html clean).");

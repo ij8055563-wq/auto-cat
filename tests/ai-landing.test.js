@@ -256,6 +256,8 @@ ok("the workspace button points at the main site",
   ctaLinks.map(function (l) { return l.href; }));
 ok("privacy page is linked", /href="privacy\.html"/.test(html));
 ok("terms page is linked", /href="terms\.html"/.test(html));
+ok("about page is linked", /href="about\.html"/.test(html));
+ok("contact page is linked", /href="contact\.html"/.test(html));
 ok("copyright line is present", /© 2026 AutoCat AI Terminal/.test(html));
 
 /* ------------------------------------------------------------------ */

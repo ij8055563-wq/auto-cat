@@ -560,6 +560,8 @@ ${fastTradeFoot()}
       <a href="/">Terminal</a>
       <a href="/scan/">Token scans</a>
       <a href="/guides.html">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/whitepaper.html">Whitepaper</a>
@@ -743,6 +745,8 @@ ${fastTradeFoot()}
       <a href="/">Terminal</a>
       <a href="/scan/">Token scans</a>
       <a href="/guides.html">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/whitepaper.html">Whitepaper</a>
