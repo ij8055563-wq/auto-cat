@@ -4,7 +4,7 @@
 
    1. The four referral desks — Trojan Bot, GMGN.AI, OKX Web3, Bybit — ship on
       the main site twice (under the scanner result and in the bottom utility
-      section), on all 71 /scan/ token pages and on the scan hub, with the
+      section), on all 101 /scan/ token pages and on the scan hub, with the
       exact URLs, target="_blank" and rel="noopener noreferrer".
    2. The bar is translated into all seven languages of the terminal: every
       ft.* key in the static dictionary carries six non-English strings.

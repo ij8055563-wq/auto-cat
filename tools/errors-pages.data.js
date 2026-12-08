@@ -246,7 +246,7 @@ const ERRORS = [
       ["Pool-depth ladder", "Average fill for 0.5, 1, 2 and 5 SOL against the live pool, from free public data.", "/#whale-cluster"],
       ["Sell-impact simulator", "What your exit does to the price, so the band you accept is measured on both sides.", "/#whale-cluster"],
       ["RugCheck panel", "Authorities and LP state next to the price, for the checks slippage cannot answer.", "/#scanPanel"],
-      ["Live token scans", "71 tokens with pool depth and tape, to practise the size-to-depth ratio on real numbers.", "/scan/"]
+      ["Live token scans", "101 tokens with pool depth and tape, to practise the size-to-depth ratio on real numbers.", "/scan/"]
     ],
     faq: [
       ["What is error 0x1771 on Solana?", "0x1771 is 6001 written in hexadecimal. It is the router's \"slippage tolerance exceeded\" code: the swap would have executed at a price worse than the tolerance in the request, so it was rejected before settling. Nothing was swapped; only the network fee was spent."],
@@ -355,7 +355,7 @@ const ERRORS = [
       ]
     },
     tools: [
-      ["Live token scans", "Signature-level detail and pool state on 71 tokens, to see what a landed transaction looks like.", "/scan/"],
+      ["Live token scans", "Signature-level detail and pool state on 101 tokens, to see what a landed transaction looks like.", "/scan/"],
       ["Pre-trade 8-point gate", "Builds the habit of checking the transaction's inputs before it is signed, which is when expiry starts.", "/#scanPanel"],
       ["RugCheck panel", "Authorities and LP state, so a failed attempt is not followed by a worse decision.", "/#scanPanel"],
       ["24 Telegram commands", "Check a mint or a pool from the chat you are already in, without opening a wallet.", "https://t.me/autocat_sol_ai_bot"]
@@ -679,7 +679,7 @@ const ERRORS = [
       ["Pool-depth ladder", "A route with fewer hops needs less CU for the same size, measured on live pools.", "/#whale-cluster"],
       ["RugCheck panel", "Token-2022 extensions are the usual reason a transfer's CU grows; this shows them before the trade.", "/#scanPanel"],
       ["8-point pre-trade gate", "The checks that make a transaction's shape predictable, which is what a CU limit needs.", "/#scanPanel"],
-      ["Live token scans", "71 tokens with the tape and pool detail that explain why a route got heavier.", "/scan/"]
+      ["Live token scans", "101 tokens with the tape and pool detail that explain why a route got heavier.", "/scan/"]
     ],
     faq: [
       ["What does Computational budget exceeded mean?", "An instruction consumed more compute units than the transaction allowed. Solana gives 200,000 CU per instruction by default and 1.4 million per transaction; when an instruction crosses either, the whole transaction is rolled back and only the fee is charged."],
@@ -788,7 +788,7 @@ const ERRORS = [
     tools: [
       ["RugCheck panel", "Mint type and extensions, which decide how large the account this transaction creates will be.", "/#scanPanel"],
       ["8-point pre-trade gate", "Account creation, authorities and size checks in the order a transaction needs them.", "/#scanPanel"],
-      ["Live token scans", "71 tokens whose accounts you can look up, to see the sizes and floors in practice.", "/scan/"],
+      ["Live token scans", "101 tokens whose accounts you can look up, to see the sizes and floors in practice.", "/scan/"],
       ["24 Telegram commands", "Check a mint's program and extensions from chat before a transaction creates an account for it.", "https://t.me/autocat_sol_ai_bot"]
     ],
     faq: [
@@ -1002,7 +1002,7 @@ const ERRORS = [
       ["RugCheck panel", "Freeze and mint authority, LP state and token program on one screen, before the buy.", "/#scanPanel"],
       ["Freeze authority term page", "The definition and the on-chain check, one page.", "/glossary/freeze-authority.html"],
       ["Token-2022 freeze risks guide", "What each Token-2022 extension can do to a balance, with the check for each.", "/guides/token-2022-freeze-authority-risks.html"],
-      ["Live token scans", "71 tokens with the same authority fields displayed, to compare shapes.", "/scan/"]
+      ["Live token scans", "101 tokens with the same authority fields displayed, to compare shapes.", "/scan/"]
     ],
     faq: [
       ["What does Account is frozen mean on Solana?", "The token account has the frozen flag set by the mint's freeze authority. It can still receive tokens but cannot send, burn or close them. Only that authority can thaw it, and if it is a wallet you do not control, there is nothing you can do on chain."],

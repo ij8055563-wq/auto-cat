@@ -440,7 +440,7 @@ ${faqHtml}
 ${related}
           <li><a href="/glossary/"><b>All ${N} terms</b><span>The A–Z Solana glossary, one page per term</span></a></li>
       </ul>
-      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 71 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <p class="fine">The <a href="/guides/">guides</a> go deeper on the methods, the <a href="/scan/">token scans</a> apply them to 101 live tokens, and the <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
     </section>
 
     <!-- ======================= ALL TERMS ======================= -->

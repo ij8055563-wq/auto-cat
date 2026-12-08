@@ -113,7 +113,7 @@ const TERMS = [
     },
     tools: [
       ["176-tool terminal", "Paste any mint and read its authorities, LP and bundle in one screen", "https://autocatsol.com/"],
-      ["Live token scans", "71 tokens with the same risk table already filled in", "/scan/"],
+      ["Live token scans", "101 tokens with the same risk table already filled in", "/scan/"],
       ["12-point rug checklist", "The longer version of this page in the research library", "/guides.html#rug-checklist"],
       ["RugCheck vs AutoCat", "What each free checker sees, and what it misses", "/compare/rugcheck-vs-autocat.html"],
     ],
@@ -213,7 +213,7 @@ const TERMS = [
       ["Bundle X-ray", "Groups first buyers by funding and slot, then prints the remaining share", "https://autocatsol.com/#bubblePanel"],
       ["176-tool terminal", "Paste a mint and get the bundle view with the rest of the scan", "https://autocatsol.com/"],
       ["Spot a Solana bundler", "The full six-signal guide behind this page", "/guides/how-to-spot-solana-bundler.html"],
-      ["Live token scans", "See the same layout on 71 tokens", "/scan/"],
+      ["Live token scans", "See the same layout on 101 tokens", "/scan/"],
     ],
     related: ["sniper-bot", "sybil-cluster", "dev-sell"],
     faq: [
@@ -311,7 +311,7 @@ const TERMS = [
       ["176-tool terminal", "Shows mint authority, supply history and the rest of the contract in one screen", "https://autocatsol.com/"],
       ["Token-2022 freeze risks", "Why the extension list matters as much as the authority fields", "/guides/token-2022-freeze-authority-risks.html"],
       ["RugCheck vs AutoCat", "What each free checker prints for authorities, side by side", "/compare/rugcheck-vs-autocat.html"],
-      ["Live token scans", "See the authority rows on 71 real tokens", "/scan/"],
+      ["Live token scans", "See the authority rows on 101 real tokens", "/scan/"],
     ],
     related: ["freeze-authority", "token-2022", "permanent-delegate"],
     faq: [
@@ -413,7 +413,7 @@ const TERMS = [
       ["176-tool terminal", "Freeze authority, mint authority and extensions on one screen", "https://autocatsol.com/"],
       ["Token-2022 freeze risks", "The full guide to extensions that block or tax a sale", "/guides/token-2022-freeze-authority-risks.html"],
       ["Honeypot", "The glossary entry for the buy-but-cannot-sell pattern", "/glossary/honeypot.html"],
-      ["Live token scans", "Authority rows filled in on 71 real tokens", "/scan/"],
+      ["Live token scans", "Authority rows filled in on 101 real tokens", "/scan/"],
     ],
     related: ["mint-authority", "token-2022", "honeypot"],
     faq: [
@@ -511,7 +511,7 @@ const TERMS = [
       ["176-tool terminal", "Reads LP state, mint authority and pool depth together", "https://autocatsol.com/"],
       ["Pool depth and slippage", "What your exit actually costs at each size", "/glossary/liquidity-depth.html"],
       ["Rug pull", "The other ways value leaves a token", "/glossary/rug-pull.html"],
-      ["Live token scans", "LP state printed on 71 token pages", "/scan/"],
+      ["Live token scans", "LP state printed on 101 token pages", "/scan/"],
     ],
     related: ["rug-pull", "liquidity-depth", "mint-authority"],
     faq: [
@@ -608,7 +608,7 @@ const TERMS = [
       ["Slippage simulator", "Applies the AMM formula to the pool you paste in", "https://autocatsol.com/"],
       ["Calculate AMM slippage", "The formula with worked examples, before you sell", "/guides/calculate-amm-slippage-before-selling.html"],
       ["Liquidity depth", "Why the same order costs more on some pools", "/glossary/liquidity-depth.html"],
-      ["Live token scans", "Pool depth printed for 71 tokens", "/scan/"],
+      ["Live token scans", "Pool depth printed for 101 tokens", "/scan/"],
     ],
     related: ["liquidity-depth", "mev-sandwich", "priority-fee"],
     faq: [
@@ -1313,7 +1313,7 @@ const TERMS = [
       ["Bubble map", "Wallet relationships drawn as lines instead of a table", "https://autocatsol.com/#bubblePanel"],
       ["176-tool terminal", "Bundle and cluster view for any mint, free", "https://autocatsol.com/"],
       ["Bundler", "The launch-time version of the same pattern", "/glossary/bundler.html"],
-      ["Live token scans", "Holder and insider rows on 71 tokens", "/scan/"],
+      ["Live token scans", "Holder and insider rows on 101 tokens", "/scan/"],
     ],
     related: ["bundler", "whale-netflow", "copy-trading"],
     faq: [
@@ -1413,7 +1413,7 @@ const TERMS = [
       ["Early sniper & dev exit tracker", "First buyers, entry prices and remaining bags", "https://autocatsol.com/#devExitPanel"],
       ["176-tool terminal", "Bundle and sniper view on any mint", "https://autocatsol.com/"],
       ["Bundler", "When the early wallets are one owner, not many bots", "/glossary/bundler.html"],
-      ["Live token scans", "Open the first trades on any of 71 tokens", "/scan/"],
+      ["Live token scans", "Open the first trades on any of 101 tokens", "/scan/"],
     ],
     related: ["bundler", "dev-sell", "copy-trading"],
     faq: [
@@ -1514,7 +1514,7 @@ const TERMS = [
       ["Early sniper & dev exit tracker", "Creator balance and last sells, with the price they sold at", "https://autocatsol.com/#devExitPanel"],
       ["176-tool terminal", "Full scan including the creator's wallet", "https://autocatsol.com/"],
       ["Whale netflow", "When the seller is large enough to be a whale", "/glossary/whale-netflow.html"],
-      ["Live token scans", "Creator and holder rows on 71 tokens", "/scan/"],
+      ["Live token scans", "Creator and holder rows on 101 tokens", "/scan/"],
     ],
     related: ["sniper-bot", "whale-netflow", "sybil-cluster"],
     faq: [
@@ -1809,7 +1809,7 @@ const TERMS = [
       ["Depth ladder & slippage", "What each size costs at each 1% step", "https://autocatsol.com/"],
       ["Slippage", "The formula behind the ladder", "/glossary/slippage.html"],
       ["Calculate AMM slippage", "Worked examples before you sell", "/guides/calculate-amm-slippage-before-selling.html"],
-      ["Live token scans", "Liquidity as a share of market cap on 71 tokens", "/scan/"],
+      ["Live token scans", "Liquidity as a share of market cap on 101 tokens", "/scan/"],
     ],
     related: ["slippage", "lp-burn", "market-cap-vs-fdv"],
     faq: [
@@ -1911,7 +1911,7 @@ const TERMS = [
       ["176-tool terminal", "Freeze, extensions, depth and sell-impact in one read", "https://autocatsol.com/"],
       ["Freeze authority", "The classic sell-block permission", "/glossary/freeze-authority.html"],
       ["Token-2022", "Hooks, fees and delegates that block a transfer", "/glossary/token-2022.html"],
-      ["Live token scans", "Authorities and pool depth on 71 tokens", "/scan/"],
+      ["Live token scans", "Authorities and pool depth on 101 tokens", "/scan/"],
     ],
     related: ["freeze-authority", "token-2022", "liquidity-depth"],
     faq: [

@@ -7,7 +7,7 @@
         an on-chain check, AutoCat tool/guide/scan links, the four referral
         desks and the 176-tool terminal CTA, and DefinedTerm/DefinedTermSet
         structured data.
-     2. /scan/ 71 token pages carry a working "Share Scan on X" and a
+     2. /scan/ 101 token pages carry a working "Share Scan on X" and a
         "Copy Link" control, with no layout collision.
      3. sitemap.xml lists every new URL and survives a scan rebuild.
    What must not regress: ai.html stays byte-identical to the committed
@@ -220,8 +220,9 @@ ok("the guides pages carry a Glossary nav link",
 /* ---------- task 2: the scan share row ---------- */
 var SCAN_DATA = require("../tools/scan-tokens.data.js");
 var SCAN_DATA2 = require("../tools/scan-tokens.batch2.js");
-var TOKENS = SCAN_DATA.ORIGINAL.concat(SCAN_DATA.ADDED, SCAN_DATA2.ADDED2);
-ok("there are 71 token pages", TOKENS.length === 71, TOKENS.length);
+var SCAN_DATA3 = require("../tools/scan-tokens.batch3.js");
+var TOKENS = SCAN_DATA.ORIGINAL.concat(SCAN_DATA.ADDED, SCAN_DATA2.ADDED2, SCAN_DATA3.ADDED3);
+ok("there are 101 token pages", TOKENS.length === 101, TOKENS.length);
 
 var shareBad = [], copyBad = [], orderBad = [];
 TOKENS.forEach(function (t) {
@@ -245,9 +246,9 @@ TOKENS.forEach(function (t) {
   var risk = html.indexOf("RISK SUMMARY");
   if (!(live !== -1 && live < share && share < risk)) orderBad.push(t.slug);
 });
-ok("all 71 scan pages carry exactly one Share Scan on X link", shareBad.length === 0, shareBad.slice(0, 5));
-ok("all 71 scan pages carry a Copy Link control with the summary and URL", copyBad.length === 0, copyBad.slice(0, 5));
-ok("the share row sits between the live panel and the risk table on all 71", orderBad.length === 0, orderBad.slice(0, 5));
+ok("all 101 scan pages carry exactly one Share Scan on X link", shareBad.length === 0, shareBad.slice(0, 5));
+ok("all 101 scan pages carry a Copy Link control with the summary and URL", copyBad.length === 0, copyBad.slice(0, 5));
+ok("the share row sits between the live panel and the risk table on all 101", orderBad.length === 0, orderBad.slice(0, 5));
 
 /* the intent href must be a valid, encoded URL, and must not claim a direction */
 var sample = fs.readFileSync(path.join(ROOT, "scan", "bonk.html"), "utf8");
@@ -299,4 +300,4 @@ if (failures) {
   console.error("\n" + failures + " glossary/share check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll glossary and share checks passed (40 terms + hub, 71 scan share rows, sitemap, ai.html clean).");
+console.log("\nAll glossary and share checks passed (40 terms + hub, 101 scan share rows, sitemap, ai.html clean).");

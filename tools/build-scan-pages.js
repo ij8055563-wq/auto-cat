@@ -31,6 +31,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { ORIGINAL, ADDED, CATS } = require("./scan-tokens.data.js");
 const { ADDED2 } = require("./scan-tokens.batch2.js");
+const { ADDED3 } = require("./scan-tokens.batch3.js");
 const COMPARE = require("./compare-pages.data.js");
 const GUIDES_DATA = require("./guides-pages.data.js");
 const GLOSSARY_DATA = require("./glossary-pages.data.js");
@@ -39,10 +40,10 @@ const BADGE_TODAY = "2026-12-08";
 const INTL_DATA = require("./guides-intl.data.js");
 
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
-const NEW = ADDED.concat(ADDED2);
+const NEW = ADDED.concat(ADDED2, ADDED3);
 const ALL = ORIGINAL.concat(NEW);
-const TODAY = "2026-12-07";
-const BUILD = "2026-12-07-scan71a";
+const TODAY = "2026-12-08";
+const BUILD = "2026-12-08-scan101a";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 let problems = 0;
@@ -284,7 +285,7 @@ function related(t) {
   let out = `    <!-- ======================= RELATED SCANS ======================= -->
     <section class="related" aria-label="Solana token scans">
       <h2>All ${ALL.length} Solana token scans</h2>
-      <p class="fine">The same live panel and risk table, one page per token. Every address on this list is the token's canonical Solana mint, checked against DexScreener and RugCheck on 7 December 2026.</p>
+      <p class="fine">The same live panel and risk table, one page per token. Every address on this list is the token's canonical Solana mint, checked against DexScreener and RugCheck on 8 December 2026.</p>
 `;
   CATS_ALL.forEach(c => {
     const group = ALL.filter(x => x.cat === c[0]);
@@ -354,7 +355,7 @@ function page(t) {
 
     <p class="lg-eyebrow">Solana token scan · free public data</p>
     <h1>${esc(t.sym)} whale tracker, rug check &amp; sniper analysis</h1>
-    <p class="lg-meta">Contract <code>${t.mint}</code> · verified against DexScreener and RugCheck on 7 December 2026 · <span data-updated>loading live numbers…</span></p>
+    <p class="lg-meta">Contract <code>${t.mint}</code> · verified against DexScreener and RugCheck on 8 December 2026 · <span data-updated>loading live numbers…</span></p>
     <p class="lg-lede">${t.lede}</p>
 
     <!-- ======================= LIVE MARKET PANEL ======================= -->
@@ -585,7 +586,7 @@ ${JSON.stringify(ld, null, 2)}
     </nav>
     <p class="lg-eyebrow">${ALL.length} live scans · free public data</p>
     <h1>Popular Solana token scans</h1>
-    <p class="lg-meta">Updated 7 December 2026 · <span data-hub-updated>prices load in a moment</span></p>
+    <p class="lg-meta">Updated 8 December 2026 · <span data-hub-updated>prices load in a moment</span></p>
     <p class="lg-lede">${ALL.length} tokens that get asked about most — memecoins, AI agents, DeFi and DePIN — each with its own page: live price and tape from DexScreener, a RugCheck risk summary, and a one-tap jump into the AutoCat terminal scan with the address already filled in. No wallet, no sign-up, nothing to install.</p>
 
 ${cards}
@@ -597,7 +598,7 @@ ${fastTrade()}
       <p>From there each page hands off to the terminal, which adds the parts that need wallet-level work: the bundle X-ray, the early sniper and dev exit tracker, and the whale cluster map. Those panels print their sources and their limits, and so do these.</p>
 
       <h2>Start with the address, not the ticker</h2>
-      <p>Tickers are not unique on Solana. Every page on this list names the canonical mint in its header and in its structured data, and each one was checked against DexScreener and RugCheck on 7 December 2026. If a wallet, a post or a video gives you a different address for any token here, it is a different token — several names on this list have more than one mint in circulation, and one of them has a dozen.</p>
+      <p>Tickers are not unique on Solana. Every page on this list names the canonical mint in its header and in its structured data, and each one was checked against DexScreener and RugCheck on 8 December 2026. If a wallet, a post or a video gives you a different address for any token here, it is a different token — several names on this list have more than one mint in circulation, and one of them has a dozen.</p>
 
       <h2>What this is not</h2>
       <p>None of these pages is a signal, a rating or a recommendation. RugCheck's score covers token-level hazards such as mint authority, freeze authority and LP locks; it says nothing about whether a token will go up, and a clean score on a memecoin with no product is still a memecoin with no product. Read the panel, then read the chart, then decide for yourself.</p>
@@ -631,8 +632,8 @@ ${fastTradeFoot()}
 /* ---------------- sitemap ---------------- */
 function sitemap() {
   const rows = [];
-  rows.push(["https://autocatsol.com/", "2026-12-07", "daily", "1.0"]);
-  rows.push(["https://autocatsol.com/scan/", "2026-12-07", "daily", "0.9"]);
+  rows.push(["https://autocatsol.com/", TODAY, "daily", "1.0"]);
+  rows.push(["https://autocatsol.com/scan/", TODAY, "daily", "0.9"]);
   ALL.forEach(t => rows.push(["https://autocatsol.com/scan/" + t.slug + ".html", TODAY, "daily", "0.8"]));
   /* the /compare/ cluster is written by tools/build-compare-pages.js; keep its
      URLs here too, so rebuilding the scan cluster never drops them. */
@@ -827,9 +828,9 @@ if (tocRe.test(guides)) {
   let next = guides.replace(tocRe, function (m, lead) {
     return lead + `      <div class="toc">\n${guidesToc()}      </div>`;
   });
-  next = next.replace(/<p>Ten live pages that apply the methods above[^<]*<\/p>/,
+  next = next.replace(/<p>\d+ live pages that apply the methods above[^<]*<\/p>/,
     `<p>${ALL.length} live pages that apply the methods above — memecoins, AI agents, DeFi and DePIN — each with price, tape, pool depth and a RugCheck risk summary from free public data, with the terminal scan one tap away.</p>`);
-  next = next.replace('<p><a class="lg-back" href="scan/">All ten token scans →</a></p>',
+  next = next.replace(/<p><a class="lg-back" href="scan\/">All [^<]* token scans →<\/a><\/p>/,
     `<p><a class="lg-back" href="scan/">All ${ALL.length} token scans →</a></p>`);
   if (next !== guides) { fs.writeFileSync(path.join(ROOT, "guides.html"), next); console.log("  ~ guides.html toc"); }
 } else {
