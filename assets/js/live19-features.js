@@ -1,0 +1,2325 @@
+/* =====================================================================
+   AutoCat — the LIVE19 desks.
+
+   This file used to sit inline in index.html (about 115 KB of it). On
+   2026-12-08 it moved out so a phone paints the first screen without
+   parsing it: index.html loads it only when its section comes near the
+   viewport (see the LAZY DESKS loader at the end of the page). The code
+   below is unchanged.
+   ===================================================================== */
+/* =====================================================================
+   LIVE 19 — one hundred more free tools, grouped into ten suites.
+
+   Every tool is a pure function over the shape the free feeds really
+   return. A reading that is not there stays null and names its reason:
+   no made-up zero, no "safe" verdict on a failed read. The DOM layer at
+   the bottom renders the cards, the suite tabs and the search over all
+   1176 tools (24 Telegram commands + 152 browser desks).
+   ===================================================================== */
+
+/* >>> live19-core */
+window.AutoCatL19Core = (function () {
+  "use strict";
+
+  function n(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var x = Number(v);
+    return isFinite(x) ? x : null;
+  }
+  function round(v, d) {
+    var x = n(v);
+    if (x === null) return null;
+    var p = Math.pow(10, d === undefined ? 2 : d);
+    return Math.round(x * p) / p;
+  }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  function usd(v) {
+    var x = n(v);
+    if (x === null) return "—";
+    var sign = x < 0 ? "−" : "", a = Math.abs(x);
+    if (a >= 1e9) return sign + "$" + (a / 1e9).toFixed(2) + "B";
+    if (a >= 1e6) return sign + "$" + (a / 1e6).toFixed(2) + "M";
+    if (a >= 1e3) return sign + "$" + (a / 1e3).toFixed(a >= 1e4 ? 0 : 1) + "K";
+    if (a >= 1) return sign + "$" + a.toFixed(2);
+    if (a === 0) return "$0";
+    return sign + "$" + a.toPrecision(3);
+  }
+  function price(v) {
+    var x = n(v);
+    if (x === null) return "—";
+    if (x === 0) return "$0";
+    var a = Math.abs(x), sign = x < 0 ? "−" : "";
+    if (a >= 1) return sign + "$" + a.toFixed(a >= 100 ? 2 : 4);
+    if (a >= 0.00000001) return sign + "$" + a.toFixed(10).replace(/0+$/, "").replace(/\.$/, "");
+    return sign + "$" + a.toExponential(2);
+  }
+  function pc(v, d) {
+    var x = n(v);
+    if (x === null) return "—";
+    return (x > 0 ? "+" : "") + x.toFixed(d === undefined ? 2 : d) + "%";
+  }
+  function share(v, d) {
+    var x = n(v);
+    return x === null ? "—" : x.toFixed(d === undefined ? 1 : d) + "%";
+  }
+  function int(v) {
+    var x = n(v);
+    return x === null ? "—" : Math.round(x).toLocaleString("en-US");
+  }
+  function dur(h) {
+    var x = n(h);
+    if (x === null) return "—";
+    if (x < 1) return Math.round(x * 60) + "m";
+    if (x < 48) return x.toFixed(1) + "h";
+    return (x / 24).toFixed(1) + "d";
+  }
+  function mult(v) {
+    var x = n(v);
+    return x === null ? "—" : x.toFixed(x >= 10 ? 0 : 2).replace(/\.00$/, "") + "×";
+  }
+
+  /* constant-product impact for an order against a pool whose quote side is
+     half of the reported liquidity */
+  function impact(order, liq) {
+    var o = n(order), l = n(liq);
+    if (o === null || l === null || o <= 0 || l <= 0) return null;
+    var quote = l / 2;
+    return round(o / (quote + o) * 100, 2);
+  }
+  /* dollars sellable before the pool gives up x% */
+  function capacity(liq, pctLoss) {
+    var l = n(liq), p = n(pctLoss);
+    if (l === null || p === null || p <= 0 || p >= 100) return null;
+    var quote = l / 2;
+    return round(quote * (p / 100) / (1 - p / 100), 0);
+  }
+  function median(list) {
+    var a = (list || []).filter(function (v) { return n(v) !== null; }).map(Number).sort(function (x, y) { return x - y; });
+    if (!a.length) return null;
+    var m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+  function mean(list) {
+    var a = (list || []).filter(function (v) { return n(v) !== null; }).map(Number);
+    if (!a.length) return null;
+    var s = 0;
+    a.forEach(function (v) { s += v; });
+    return s / a.length;
+  }
+  function gini(values) {
+    var a = (values || []).filter(function (v) { return n(v) !== null && v >= 0; }).map(Number).sort(function (x, y) { return x - y; });
+    var m = a.length;
+    if (m < 2) return null;
+    var total = 0, weighted = 0;
+    a.forEach(function (v, i) { total += v; weighted += (2 * (i + 1) - m - 1) * v; });
+    if (total <= 0) return null;
+    return round(weighted / (m * total), 3);
+  }
+  function stdev(list) {
+    var a = (list || []).filter(function (v) { return n(v) !== null; }).map(Number);
+    if (a.length < 2) return null;
+    var mu = mean(a), s = 0;
+    a.forEach(function (v) { s += (v - mu) * (v - mu); });
+    return Math.sqrt(s / (a.length - 1));
+  }
+  function band(key, tone) { return { band: key, tone: tone || "neutral" }; }
+  function out(rows, bandKey, tone, text, kind) {
+    var o = { ok: true, rows: rows, band: bandKey || null, tone: tone || "neutral" };
+    if (text) { o.text = text; o.kind = kind || "text"; }
+    return o;
+  }
+  function miss(err) { return { ok: false, err: err || "l19.e.nodata" }; }
+  function row(k, v) { return { k: k, v: v }; }
+
+  /* one composite grade the dashboard and the desk-grade card share */
+  function deskScore(c) {
+    c = c || {};
+    var S = {};
+    var safety = 100, read = 0;
+    if (c.mintAuth !== null && c.mintAuth !== undefined) { safety -= c.mintAuth ? 40 : 0; read += 1; }
+    if (c.freezeAuth !== null && c.freezeAuth !== undefined) { safety -= c.freezeAuth ? 25 : 0; read += 1; }
+    if (n(c.lpLockedPct) !== null) { safety -= c.lpLockedPct >= 90 ? 0 : c.lpLockedPct >= 50 ? 12 : 25; read += 1; }
+    if (n(c.top20) !== null) { safety -= Math.max(0, Math.min(25, (c.top20 - 20) / 2)); read += 1; }
+    if (c.rugged === true) safety -= 50;
+    S.safety = read ? Math.round(clamp(safety, 0, 100)) : null;
+    S.liquidity = (n(c.liq) !== null && n(c.mcap) > 0) ? Math.round(clamp(Math.sqrt((c.liq / c.mcap * 100) / 10) * 100, 0, 100)) : null;
+    var x = c.tx && c.tx.h1, bs = null;
+    if (x) { var b = n(x.b), s = n(x.s); if (b !== null && s !== null && b + s > 0) bs = b / (b + s) * 100; }
+    S.flow = bs === null ? null : Math.round(clamp(bs, 0, 100));
+    S.value = (n(c.fdv) !== null && n(c.mcap) !== null && n(c.fdv) > 0)
+      ? Math.round(clamp(100 - (c.fdv - c.mcap) / c.fdv * 100, 0, 100)) : null;
+    var w = c.net || {};
+    S.network = n(w.tps) === null ? null
+      : Math.round(clamp(100 - (w.tps >= 3000 ? 30 : w.tps >= 2000 ? 12 : 0) - (n(w.p90) >= 10000 ? 15 : 0), 0, 100));
+    var vals = [], tot = 0;
+    Object.keys(S).forEach(function (k) { if (S[k] !== null) { vals.push(S[k]); tot += S[k]; } });
+    return { subs: S, score: vals.length ? Math.round(tot / vals.length) : null, read: vals.length };
+  }
+  return {
+    n: n, round: round, clamp: clamp, usd: usd, price: price, pc: pc, share: share, deskScore: deskScore,
+    int: int, dur: dur, mult: mult, impact: impact, capacity: capacity,
+    median: median, mean: mean, gini: gini, stdev: stdev, band: band, out: out,
+    miss: miss, row: row
+  };
+})();
+/* <<< live19-core */
+
+/* >>> live19-catalog */
+window.AutoCatLive19 = (function () {
+  "use strict";
+
+  var K = window.AutoCatL19Core;
+  var n = K.n, round = K.round, clamp = K.clamp, usd = K.usd, price = K.price,
+    pc = K.pc, share = K.share, int = K.int, dur = K.dur, mult = K.mult,
+    impact = K.impact, capacity = K.capacity, median = K.median, mean = K.mean,
+    gini = K.gini, stdev = K.stdev, row = K.row;
+
+  var SUITES = [
+    { icon: "🔬", name: "l19.s1", desc: "l19.sd1" },
+    { icon: "💧", name: "l19.s2", desc: "l19.sd2" },
+    { icon: "📈", name: "l19.s3", desc: "l19.sd3" },
+    { icon: "🐋", name: "l19.s4", desc: "l19.sd4" },
+    { icon: "🛡️", name: "l19.s5", desc: "l19.sd5" },
+    { icon: "🧮", name: "l19.s6", desc: "l19.sd6" },
+    { icon: "🎯", name: "l19.s7", desc: "l19.sd7" },
+    { icon: "⚡", name: "l19.s8", desc: "l19.sd8" },
+    { icon: "🧯", name: "l19.s9", desc: "l19.sd9" },
+    { icon: "📤", name: "l19.s10", desc: "l19.sd10" }
+  ];
+  var TOOLS = [], BY = {};
+  function add(id, s, name, fields, run) {
+    var t = { id: id, s: s, name: name, f: fields || [], run: run };
+    TOOLS.push(t); BY[id] = t;
+  }
+
+  /* ---------- small shared readers ---------- */
+  function hold(c) {
+    var top = (c && Array.isArray(c.top)) ? c.top : [];
+    if (!top.length) return null;
+    var t1 = n(c.top1), t5 = n(c.top5), t20 = n(c.top20);
+    if (t1 === null) t1 = top.length ? top[0].pct : null;
+    if (t5 === null) t5 = sumTop(top, 5);
+    if (t20 === null) t20 = sumTop(top, 20);
+    return { t1: t1, t5: t5, t20: t20, list: top };
+  }
+  function sumTop(list, k) {
+    var s = 0, seen = 0;
+    for (var i = 0; i < list.length && seen < k; i += 1) {
+      var p = n(list[i].pct);
+      if (p === null) continue;
+      s += p; seen += 1;
+    }
+    return seen ? round(s, 2) : null;
+  }
+  function buyShare(c, w) {
+    var x = c && c.tx && c.tx[w];
+    if (!x) return null;
+    var b = n(x.b), s = n(x.s);
+    if (b === null || s === null || b + s <= 0) return null;
+    return round(b / (b + s) * 100, 1);
+  }
+  function volOf(c, w) {
+    var v = c && c.vol ? n(c.vol[w]) : null;
+    if (v !== null) return v;
+    var b = c && c.tx && c.tx[w] ? c.tx[w] : null;
+    return b ? null : null;
+  }
+  function tape(c, kind) {
+    return ((c && c.trades) || []).filter(function (t) { return !kind || t.kind === kind; });
+  }
+  function hourOf(w) { return w === "m5" ? 5 / 60 : w === "h1" ? 1 : w === "h6" ? 6 : 24; }
+
+  /* =====================================================================
+     SUITE 1 · TOKEN FORENSICS LAB
+     ===================================================================== */
+  add("age", 0, "l19.t.age", [], function (c) {
+    var h = n(c.ageH);
+    if (h === null) return K.miss("l19.e.noage");
+    var b = h < 24 ? "l19.b.new" : h < 168 ? "l19.b.young" : h < 720 ? "l19.b.settling" : "l19.b.seasoned";
+    var tone = h < 24 ? "danger" : h < 168 ? "caution" : "safe";
+    return K.out([row("l19.l.age", dur(h)), row("l19.l.day", dur(h / 24))], b, tone);
+  });
+
+  add("gini", 0, "l19.t.gini", [], function (c) {
+    var h = hold(c);
+    if (!h) return K.miss("l19.e.nohold");
+    var rest = 100 - (n(h.t20) || 0);
+    var list = h.list.slice(0, 20).map(function (x) { return n(x.pct) || 0; });
+    if (rest > 0.01) list.push(rest);
+    var g = gini(list);
+    if (g === null) return K.miss("l19.e.nohold");
+    var b = g < 0.45 ? "l19.b.even" : g < 0.6 ? "l19.b.midskew" : g < 0.72 ? "l19.b.skewed" : "l19.b.topheavy";
+    return K.out([
+      row("l19.l.gini", g.toFixed(3)),
+      row("l19.l.top20", share(h.t20)),
+      row("l19.l.holders", c.holders === null || c.holders === undefined ? "—" : int(c.holders))
+    ], b, g < 0.45 ? "safe" : g < 0.6 ? "caution" : "danger");
+  });
+
+  add("ratios", 0, "l19.t.ratios", [], function (c) {
+    var h = hold(c);
+    if (!h) return K.miss("l19.e.nohold");
+    var t20 = n(h.t20);
+    var b = t20 === null ? "l19.b.unknown" : t20 <= 20 ? "l19.b.even" : t20 <= 35 ? "l19.b.midskew" : t20 <= 50 ? "l19.b.skewed" : "l19.b.topheavy";
+    return K.out([
+      row("l19.l.top1", share(h.t1)),
+      row("l19.l.top5", share(h.t5)),
+      row("l19.l.top20", share(t20))
+    ], b, t20 === null ? "unknown" : t20 <= 20 ? "safe" : t20 <= 35 ? "caution" : "danger");
+  });
+
+  add("mint", 0, "l19.t.mint", [], function (c) {
+    if (c.mintAuth === null || c.mintAuth === undefined) return K.miss("l19.e.norug");
+    return K.out([
+      row("l19.l.mint", c.mintAuth ? "l19.v.open" : "l19.v.revoked"),
+      row("l19.l.risk", c.mintAuth ? "100/100" : "0/100")
+    ], c.mintAuth ? "l19.b.extreme" : "l19.b.clear", c.mintAuth ? "danger" : "safe");
+  });
+
+  add("freeze", 0, "l19.t.freeze", [], function (c) {
+    if (c.freezeAuth === null || c.freezeAuth === undefined) return K.miss("l19.e.norug");
+    return K.out([
+      row("l19.l.freeze", c.freezeAuth ? "l19.v.open" : "l19.v.revoked"),
+      row("l19.l.risk", c.freezeAuth ? "100/100" : "0/100")
+    ], c.freezeAuth ? "l19.b.extreme" : "l19.b.clear", c.freezeAuth ? "danger" : "safe");
+  });
+
+  add("meta", 0, "l19.t.meta", [], function (c) {
+    if (c.metaMutable === null || c.metaMutable === undefined) return K.miss("l19.e.norug");
+    return K.out([
+      row("l19.l.metadata", c.metaMutable ? "l19.v.mutable" : "l19.v.fixed"),
+      row("l19.l.update", c.updateAuth === null || c.updateAuth === undefined ? "—" : c.updateAuth ? "l19.v.held" : "l19.v.none")
+    ], c.metaMutable ? "l19.b.high" : "l19.b.clear", c.metaMutable ? "caution" : "safe");
+  });
+
+  add("update", 0, "l19.t.update", [], function (c) {
+    if (c.updateAuth === null || c.updateAuth === undefined) return K.miss("l19.e.norug");
+    var openName = c.updateAuth && c.metaMutable;
+    return K.out([
+      row("l19.l.update", c.updateAuth ? "l19.v.held" : "l19.v.none"),
+      row("l19.l.metadata", c.metaMutable ? "l19.v.mutable" : "l19.v.fixed")
+    ], openName ? "l19.b.high" : c.updateAuth ? "l19.b.medium" : "l19.b.clear", openName ? "danger" : c.updateAuth ? "caution" : "safe");
+  });
+
+  add("burn", 0, "l19.t.burn", [], function (c) {
+    var b = n(c.burnedPct);
+    if (b === null) return K.miss("l19.e.noburn");
+    return K.out([
+      row("l19.l.burned", share(b)),
+      row("l19.l.supply", c.uiSupply === null || c.uiSupply === undefined ? "—" : int(c.uiSupply))
+    ], b >= 50 ? "l19.b.high" : b > 0 ? "l19.b.medium" : "l19.b.low", b >= 50 ? "safe" : "neutral");
+  });
+
+  add("decimals", 0, "l19.t.decimals", [], function (c) {
+    var d = n(c.decimals);
+    if (d === null) return K.miss("l19.e.norug");
+    var risk = d === 6 || d === 9 ? "l19.b.low" : d >= 4 && d <= 9 ? "l19.b.medium" : "l19.b.high";
+    var unit = d >= 0 && d <= 18 ? "1e-" + d : "—";
+    return K.out([
+      row("l19.l.decimals", String(d)),
+      row("l19.l.unit", unit),
+      row("l19.l.risk", String(d === 6 || d === 9 ? 5 : d >= 4 && d <= 9 ? 25 : 60) + "/100")
+    ], risk, risk === "l19.b.low" ? "safe" : risk === "l19.b.medium" ? "caution" : "danger");
+  });
+
+  var GENERIC = ["sol", "usdc", "usdt", "bonk", "wif", "popcat", "trump", "moon", "cat", "dog", "ai", "pepe", "doge", "shib", "baby", "coin", "token", "meme", "pump"];
+  add("symbol", 0, "l19.t.symbol", [{ k: "l19.f.copies", def: "" }], function (c, a) {
+    var sym = String(c.symbol || "").trim().toLowerCase();
+    if (!sym) return K.miss("l19.e.nosym");
+    var copies = n(a["l19.f.copies"]);
+    var risk = 10;
+    var why = [];
+    if (GENERIC.indexOf(sym) !== -1) { risk += 35; why.push("l19.v.generic"); }
+    if (sym.length <= 3) { risk += 20; why.push("l19.v.short"); }
+    if (copies !== null && copies > 0) risk += copies >= 10 ? 40 : copies >= 3 ? 25 : 10;
+    risk = clamp(risk, 0, 100);
+    var b = risk < 30 ? "l19.b.low" : risk < 60 ? "l19.b.medium" : "l19.b.high";
+    return K.out([
+      row("l19.l.symbol", String(c.symbol || "—")),
+      row("l19.l.copies", copies === null ? "—" : int(copies)),
+      row("l19.l.risk", Math.round(risk) + "/100")
+    ], b, risk < 30 ? "safe" : risk < 60 ? "caution" : "danger");
+  });
+
+  /* =====================================================================
+     SUITE 2 · LIQUIDITY & POOL DEPTH LAB
+     ===================================================================== */
+  add("lm", 1, "l19.t.lm", [], function (c) {
+    var l = n(c.liq), m = n(c.mcap);
+    if (l === null || m === null || m <= 0) return K.miss("l19.e.noliquid");
+    var r = round(l / m * 100, 2);
+    var b = r >= 15 ? "l19.b.healthy" : r >= 7 ? "l19.b.ok" : r >= 3 ? "l19.b.thin" : "l19.b.fragile";
+    return K.out([
+      row("l19.l.liq", usd(l)), row("l19.l.mcap", usd(m)), row("l19.l.ratio", share(r))
+    ], b, r >= 15 ? "safe" : r >= 7 ? "caution" : "danger");
+  });
+
+  add("impact", 1, "l19.t.impact", [], function (c) {
+    var l = n(c.liq);
+    if (l === null || l <= 0) return K.miss("l19.e.noliquid");
+    var i1 = impact(250, l), i2 = impact(1000, l), i3 = impact(2500, l), i4 = impact(10000, l);
+    if (i1 === null) return K.miss("l19.e.noliquid");
+    var b = i2 <= 0.5 ? "l19.b.healthy" : i2 <= 1.5 ? "l19.b.ok" : i2 <= 4 ? "l19.b.thin" : "l19.b.fragile";
+    return K.out([
+      row("l19.l.i250", share(i1, 2)), row("l19.l.i1k", share(i2, 2)),
+      row("l19.l.i25k", share(i3, 2)), row("l19.l.i10k", share(i4, 2))
+    ], b, i2 <= 0.5 ? "safe" : i2 <= 1.5 ? "caution" : "danger");
+  });
+
+  add("reserve", 1, "l19.t.reserve", [], function (c) {
+    var b = n(c.baseUsd), q = n(c.quoteUsd);
+    if (b === null || q === null || b + q <= 0) {
+      var l = n(c.liq);
+      if (l === null || l <= 0) return K.miss("l19.e.noliquid");
+      b = l / 2; q = l / 2;
+    }
+    var tot = b + q;
+    var bs = round(b / tot * 100, 1);
+    var bal = bs >= 40 && bs <= 60;
+    return K.out([
+      row("l19.l.base", usd(b)), row("l19.l.quote", usd(q)), row("l19.l.ratio", share(bs))
+    ], bal ? "l19.b.balanced" : "l19.b.skewed", bal ? "safe" : "caution");
+  });
+
+  add("cushion", 1, "l19.t.cushion", [], function (c) {
+    var l = n(c.liq), f = n(c.fdv);
+    if (l === null || f === null || f <= 0) return K.miss("l19.e.nofdv");
+    var r = round(l / f * 100, 2);
+    var b = r >= 10 ? "l19.b.healthy" : r >= 4 ? "l19.b.ok" : r >= 1.5 ? "l19.b.thin" : "l19.b.fragile";
+    return K.out([row("l19.l.liq", usd(l)), row("l19.l.fdv", usd(f)), row("l19.l.ratio", share(r))],
+      b, r >= 10 ? "safe" : r >= 4 ? "caution" : "danger");
+  });
+
+  add("virtual", 1, "l19.t.virtual", [], function (c) {
+    var l = n(c.liq), sum = n(c.poolSum);
+    if (l === null || sum === null || sum <= 0) return K.miss("l19.e.nopool");
+    var r = round(l / sum, 3);
+    var b = Math.abs(r - 1) <= 0.12 ? "l19.b.real" : r < 0.88 ? "l19.b.partial" : "l19.b.virtual";
+    return K.out([
+      row("l19.l.liq", usd(l)), row("l19.l.poolsum", usd(sum)), row("l19.l.ratio", r + "×")
+    ], b, b === "l19.b.real" ? "safe" : "caution");
+  });
+
+  add("quote", 1, "l19.t.quote", [], function (c) {
+    var b = n(c.baseUsd), q = n(c.quoteUsd);
+    if (b === null || q === null || b + q <= 0) return K.miss("l19.e.nopool");
+    var s = round(q / (b + q) * 100, 1);
+    var bd = s >= 45 && s <= 55 ? "l19.b.balanced" : s < 45 ? "l19.b.under" : "l19.b.over";
+    return K.out([row("l19.l.quote", share(s)), row("l19.l.base", share(100 - s))],
+      bd, bd === "l19.b.balanced" ? "safe" : "caution");
+  });
+
+  add("pools", 1, "l19.t.pools", [], function (c) {
+    var list = (c.pools || []).filter(function (p) { return n(p.liq) !== null; });
+    if (!list.length) return K.miss("l19.e.nopool");
+    var sum = 0; list.forEach(function (p) { sum += p.liq; });
+    var top = 0; list.forEach(function (p) { if (p.liq > top) top = p.liq; });
+    var s = sum > 0 ? round(top / sum * 100, 1) : null;
+    var b = list.length === 1 ? "l19.b.single" : s !== null && s >= 85 ? "l19.b.tophot" : s !== null && s >= 60 ? "l19.b.concentrated" : "l19.b.spread";
+    return K.out([
+      row("l19.l.pools", String(list.length)), row("l19.l.topPool", share(s)), row("l19.l.liq", usd(sum))
+    ], b, b === "l19.b.spread" || b === "l19.b.concentrated" ? "safe" : "caution");
+  });
+
+  add("thin", 1, "l19.t.thin", [], function (c) {
+    var l = n(c.liq), m = n(c.mcap);
+    if (l === null) return K.miss("l19.e.noliquid");
+    var r = m !== null && m > 0 ? round(l / m * 100, 2) : null;
+    var alert = l < 10000 || (r !== null && r < 3);
+    var b = alert ? "l19.b.alert" : l < 50000 || (r !== null && r < 7) ? "l19.b.watch" : "l19.b.healthy";
+    return K.out([
+      row("l19.l.liq", usd(l)), row("l19.l.ratio", share(r)), row("l19.l.level", alert ? "l19.v.thinpool" : "l19.v.okpool")
+    ], b, alert ? "danger" : b === "l19.b.watch" ? "caution" : "safe");
+  });
+
+  add("depth", 1, "l19.t.depth", [], function (c) {
+    var t = tape(c);
+    if (t.length < 8) return K.miss("l19.e.notape");
+    var last = t.slice(-40);
+    var buys = 0, sells = 0;
+    last.forEach(function (x) { if (x.kind === "buy") buys += n(x.usd) || 0; else sells += n(x.usd) || 0; });
+    var tot = buys + sells;
+    if (tot <= 0) return K.miss("l19.e.notape");
+    var s = round(buys / tot * 100, 1);
+    var b = s >= 60 ? "l19.b.recovering" : s >= 45 ? "l19.b.steady" : s >= 30 ? "l19.b.slipping" : "l19.b.draining";
+    return K.out([row("l19.l.buyshare", share(s)), row("l19.l.buy", usd(buys)), row("l19.l.sell", usd(sells))],
+      b, s >= 60 ? "safe" : s >= 45 ? "neutral" : "danger");
+  });
+
+  add("exitcap", 1, "l19.t.exitcap", [], function (c) {
+    var l = n(c.liq);
+    if (l === null || l <= 0) return K.miss("l19.e.noliquid");
+    var c5 = capacity(l, 5), c10 = capacity(l, 10), c2 = capacity(l, 2);
+    return K.out([
+      row("l19.l.cap2", usd(c2)), row("l19.l.cap5", usd(c5)), row("l19.l.cap10", usd(c10))
+    ], c5 >= 25000 ? "l19.b.healthy" : c5 >= 5000 ? "l19.b.ok" : "l19.b.thin", c5 >= 25000 ? "safe" : c5 >= 5000 ? "caution" : "danger");
+  });
+
+  /* =====================================================================
+     SUITE 3 · MOMENTUM & VOLUME LAB
+     ===================================================================== */
+  add("velocity", 2, "l19.t.velocity", [], function (c) {
+    var m5 = n(c.chg && c.chg.m5), h1 = n(c.chg && c.chg.h1), h6 = n(c.chg && c.chg.h6), h24 = n(c.chg && c.chg.h24);
+    if (m5 === null && h1 === null && h6 === null) return K.miss("l19.e.nomove");
+    var lead = h1 !== null ? h1 : m5;
+    var b = lead >= 15 ? "l19.b.hot" : lead >= 4 ? "l19.b.up" : lead <= -15 ? "l19.b.down" : lead <= -4 ? "l19.b.soft" : "l19.b.flat";
+    return K.out([row("l19.l.m5", pc(m5)), row("l19.l.h1", pc(h1)), row("l19.l.h6", pc(h6)), row("l19.l.h24", pc(h24))],
+      b, lead >= 15 ? "caution" : lead >= 4 ? "safe" : lead <= -15 ? "danger" : lead <= -4 ? "caution" : "neutral");
+  });
+
+  add("turnover", 2, "l19.t.turnover", [], function (c) {
+    var v = n(c.vol && c.vol.h24), m = n(c.mcap);
+    if (v === null || m === null || m <= 0) return K.miss("l19.e.novol");
+    var x = round(v / m, 2);
+    var b = x >= 3 ? "l19.b.hot" : x >= 1 ? "l19.b.active" : x >= 0.3 ? "l19.b.normal" : "l19.b.quiet";
+    return K.out([row("l19.l.turnover", x + "×"), row("l19.l.vol", usd(v)), row("l19.l.mcap", usd(m))],
+      b, x >= 5 ? "caution" : x >= 0.3 ? "safe" : "neutral");
+  });
+
+  add("txratio", 2, "l19.t.txratio", [], function (c) {
+    var h1 = buyShare(c, "h1"), h24 = buyShare(c, "h24");
+    if (h1 === null && h24 === null) return K.miss("l19.e.notx");
+    var lead = h1 === null ? h24 : h1;
+    var b = lead >= 62 ? "l19.b.buying" : lead >= 52 ? "l19.b.leanbuy" : lead >= 45 ? "l19.b.mixed" : lead >= 38 ? "l19.b.leansell" : "l19.b.selling";
+    return K.out([row("l19.l.h1", share(h1)), row("l19.l.h24", share(h24))],
+      b, lead >= 62 ? "safe" : lead >= 52 ? "neutral" : lead >= 45 ? "neutral" : "danger");
+  });
+
+  add("dollardelta", 2, "l19.t.dollardelta", [], function (c) {
+    var v = n(c.vol && c.vol.h1), bs = buyShare(c, "h1");
+    if (v === null || bs === null) return K.miss("l19.e.novol");
+    var d = v * (2 * bs / 100 - 1);
+    return K.out([row("l19.l.net", usd(d)), row("l19.l.buy", usd(v * bs / 100)), row("l19.l.sell", usd(v * (1 - bs / 100)))],
+      d >= v * 0.15 ? "l19.b.buying" : d <= -v * 0.15 ? "l19.b.selling" : "l19.b.mixed",
+      d >= v * 0.15 ? "safe" : d <= -v * 0.15 ? "danger" : "neutral");
+  });
+
+  add("avgsize", 2, "l19.t.avgsize", [], function (c) {
+    var v = n(c.vol && c.vol.h24), t = c.tx && c.tx.h24;
+    var n2 = t && n(t.b) !== null && n(t.s) !== null ? n(t.b) + n(t.s) : null;
+    if (v === null || !(n2 > 0)) return K.miss("l19.e.notx");
+    var a = round(v / n2, 2);
+    var b = a >= 1000 ? "l19.b.whale" : a >= 100 ? "l19.b.healthy" : a >= 20 ? "l19.b.small" : "l19.b.dust";
+    return K.out([row("l19.l.avgsize", usd(a)), row("l19.l.count", int(n2)), row("l19.l.vol", usd(v))],
+      b, a >= 20 ? "neutral" : "caution");
+  });
+
+  add("micro", 2, "l19.t.micro", [], function (c) {
+    var tt = tape(c);
+    if (tt.length < 8) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var small = 0;
+    tt.forEach(function (x) { if ((n(x.usd) || 0) < 20) small += 1; });
+    var s = round(small / tt.length * 100, 1);
+    return K.out([row("l19.l.micro", share(s)), row("l19.l.count", String(tt.length)), row("l19.l.avgsize", usd(mean(tt.map(function (x) { return x.usd; }))))],
+      s >= 60 ? "l19.b.dusty" : s >= 30 ? "l19.b.mixed" : "l19.b.real",
+      s >= 60 ? "danger" : s >= 30 ? "caution" : "safe");
+  });
+
+  add("accel", 2, "l19.t.accel", [], function (c) {
+    var m5 = n(c.chg && c.chg.m5), h1 = n(c.chg && c.chg.h1);
+    if (m5 === null || h1 === null) return K.miss("l19.e.nomove");
+    var rate = m5 * 12;
+    var d = rate - h1;
+    return K.out([row("l19.l.m5rate", pc(rate)), row("l19.l.h1", pc(h1)), row("l19.l.diff", pc(d))],
+      d >= 5 ? "l19.b.accel" : d <= -5 ? "l19.b.decel" : "l19.b.steady",
+      d >= 5 ? "safe" : d <= -5 ? "danger" : "neutral");
+  });
+
+  add("exhaust", 2, "l19.t.exhaust", [], function (c) {
+    var m5 = n(c.chg && c.chg.m5), h1 = n(c.chg && c.chg.h1), h6 = n(c.chg && c.chg.h6);
+    var bs = buyShare(c, "m5"), v = n(c.vol && c.vol.h1), m = n(c.mcap);
+    if (m5 === null || h1 === null || bs === null) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var s = 0;
+    if (h6 !== null && h6 > 20) s += 15;
+    if (h1 > 5 && m5 < 0) s += 25;
+    if (bs < 40) s += 25;
+    if (v !== null && m && m > 0 && v / (m / 24) > 3) s += 20;
+    if (h1 < 0 && m5 < h1) s += 15;
+    s = clamp(s, 0, 100);
+    return K.out([row("l19.l.exhaust", s + "/100"), row("l19.l.m5", pc(m5)), row("l19.l.buyshare", share(bs))],
+      s >= 60 ? "l19.b.extreme" : s >= 35 ? "l19.b.high" : "l19.b.low",
+      s >= 60 ? "danger" : s >= 35 ? "caution" : "safe");
+  });
+
+  add("breakout", 2, "l19.t.breakout", [], function (c) {
+    var h1 = n(c.chg && c.chg.h1), h6 = n(c.chg && c.chg.h6), m5 = n(c.chg && c.chg.m5);
+    var v = n(c.vol && c.vol.h1), v24 = n(c.vol && c.vol.h24);
+    if (h1 === null || h6 === null) return K.miss("l19.e.nomove");
+    var surge = v !== null && v24 !== null && v24 > 0 ? (v * 24 / v24) : null;
+    var ok = h6 > 3 && h1 > 0 && (surge === null || surge >= 1.2);
+    var attempt = h6 > 0 && h1 > 0;
+    return K.out([row("l19.l.h6", pc(h6)), row("l19.l.h1", pc(h1)), row("l19.l.m5", pc(m5)), row("l19.l.surge", surge === null ? "—" : surge.toFixed(2) + "×")],
+      ok ? "l19.b.confirmed" : attempt ? "l19.b.attempt" : "l19.b.failed",
+      ok ? "safe" : attempt ? "caution" : "neutral");
+  });
+
+  add("pullback", 2, "l19.t.pullback", [], function (c) {
+    var cs = (c.candles || []).slice(-24);
+    var h1 = n(c.chg && c.chg.h1), h6 = n(c.chg && c.chg.h6);
+    var p = null;
+    if (cs.length >= 4) {
+      var hi = 0; cs.forEach(function (x) { if (x.h !== null && x.h > hi) hi = x.h; });
+      var last = cs[cs.length - 1].c;
+      if (hi > 0 && last !== null) p = round((hi - last) / hi * 100, 2);
+    }
+    if (p === null) {
+      if (h6 === null || h1 === null) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
+      p = round(Math.max(0, h6 - h1), 2);
+    }
+    return K.out([row("l19.l.pullback", share(p)), row("l19.l.h1", pc(h1)), row("l19.l.h6", pc(h6))],
+      p <= 5 ? "l19.b.shallow" : p <= 15 ? "l19.b.normal" : p <= 30 ? "l19.b.deep" : "l19.b.broken",
+      p <= 5 ? "safe" : p <= 15 ? "neutral" : "danger");
+  });
+
+  /* =====================================================================
+     SUITE 4 · WHALE & WALLET BEHAVIOUR LAB
+     ===================================================================== */
+  function big(list, min) {
+    return list.filter(function (t) { return (n(t.usd) || 0) >= min; });
+  }
+  add("wentry", 3, "l19.t.wentry", [], function (c) {
+    var t = tape(c);
+    if (t.length < 5) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var buys = tape(c, "buy");
+    var bigB = big(buys, 1000);
+    var top = 0; buys.forEach(function (x) { if ((n(x.usd) || 0) > top) top = n(x.usd); });
+    var total = 0; buys.forEach(function (x) { total += n(x.usd) || 0; });
+    var s = total > 0 ? round(bigB.reduce(function (a, x) { return a + (n(x.usd) || 0); }, 0) / total * 100, 1) : null;
+    return K.out([row("l19.l.largest", usd(top)), row("l19.l.count", String(bigB.length)), row("l19.l.whale", share(s))],
+      bigB.length >= 3 ? "l19.b.whalein" : bigB.length >= 1 ? "l19.b.somein" : "l19.b.retail", bigB.length >= 3 ? "safe" : "neutral");
+  });
+
+  add("wexit", 3, "l19.t.wexit", [], function (c) {
+    var sells = tape(c, "sell");
+    if (sells.length < 3) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var bigS = big(sells, 1000);
+    var top = 0; sells.forEach(function (x) { if ((n(x.usd) || 0) > top) top = n(x.usd); });
+    var span = 1;
+    if (sells.length > 1) {
+      var ts = sells.map(function (x) { return n(x.ts); }).filter(function (v) { return v !== null; });
+      if (ts.length > 1) span = Math.max((Math.max.apply(null, ts) - Math.min.apply(null, ts)) / 60, 1);
+    }
+    var pace = round(bigS.length / span, 2);
+    return K.out([row("l19.l.largest", usd(top)), row("l19.l.count", String(bigS.length)), row("l19.l.pace", pace + "/min")],
+      pace >= 0.5 ? "l19.b.fast" : pace >= 0.15 ? "l19.b.steady" : "l19.b.slow", pace >= 0.5 ? "danger" : pace >= 0.15 ? "caution" : "safe");
+  });
+
+  add("wnet", 3, "l19.t.wnet", [], function (c) {
+    var t = tape(c);
+    if (t.length < 5) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var b = 0, s = 0;
+    big(tape(c, "buy"), 1000).forEach(function (x) { b += n(x.usd) || 0; });
+    big(tape(c, "sell"), 1000).forEach(function (x) { s += n(x.usd) || 0; });
+    var net = b - s;
+    var mc = n(c.mcap);
+    var p = mc && mc > 0 ? round(net / mc * 100, 2) : null;
+    return K.out([row("l19.l.net", usd(net)), row("l19.l.buy", usd(b)), row("l19.l.sell", usd(s)), row("l19.l.share", share(p))],
+      net > 0 ? "l19.b.accum" : net < 0 ? "l19.b.dist" : "l19.b.flat", net > 0 ? "safe" : net < 0 ? "danger" : "neutral");
+  });
+
+  add("split", 3, "l19.t.split", [], function (c) {
+    var t = tape(c);
+    if (t.length < 5) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var w = 0, r = 0, wc = 0;
+    t.forEach(function (x) {
+      var u = n(x.usd) || 0;
+      if (u >= 1000) { w += u; wc += 1; } else r += u;
+    });
+    var tot = w + r;
+    if (tot <= 0) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var ws = round(w / tot * 100, 1);
+    var wcn = round(wc / t.length * 100, 1);
+    return K.out([row("l19.l.whale", share(ws)), row("l19.l.retail", share(100 - ws)), row("l19.l.whalecount", share(wcn))],
+      ws >= 60 ? "l19.b.whaledriven" : ws >= 35 ? "l19.b.mixed" : "l19.b.retaildriven", ws >= 80 ? "caution" : "neutral");
+  });
+
+  add("concdelta", 3, "l19.t.concdelta", [], function (c) {
+    var t = tape(c);
+    if (t.length < 5) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var net = 0;
+    t.forEach(function (x) {
+      var u = n(x.usd) || 0;
+      if (u < 1000) return;
+      net += x.kind === "buy" ? u : -u;
+    });
+    var mc = n(c.mcap);
+    if (mc === null || mc <= 0) return K.miss("l19.e.nomcap");
+    var d = round(net / mc * 100, 2);
+    return K.out([row("l19.l.delta", pc(d)), row("l19.l.net", usd(net)), row("l19.l.est", "l19.v.estimate")],
+      d >= 1 ? "l19.b.rising" : d <= -1 ? "l19.b.falling" : "l19.b.stable", d >= 1 ? "danger" : d <= -1 ? "safe" : "neutral");
+  });
+
+  add("fresh", 3, "l19.t.fresh", [], function (c) {
+    var t = tape(c);
+    if (t.length < 8) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var seen = {}, single = 0, total = 0, hasWallet = false;
+    t.forEach(function (x) {
+      if (!x.wallet) return;
+      hasWallet = true;
+      total += 1;
+      if (!seen[x.wallet]) { seen[x.wallet] = 1; single += 1; } else if (seen[x.wallet] === 1) { seen[x.wallet] = 2; single -= 1; }
+    });
+    if (!hasWallet) {
+      var small = 0;
+      t.forEach(function (x) { if ((n(x.usd) || 0) < 25) small += 1; });
+      var sp = round(small / t.length * 100, 1);
+      return K.out([row("l19.l.fresh", share(sp)), row("l19.l.note", "l19.v.sizeProxy")],
+        sp >= 35 ? "l19.b.fresh" : sp >= 15 ? "l19.b.mixed" : "l19.b.known", sp >= 35 ? "caution" : "neutral");
+    }
+    var fp = total > 0 ? round(single / total * 100, 1) : null;
+    return K.out([row("l19.l.fresh", share(fp)), row("l19.l.wallets", int(Object.keys(seen).length))],
+      fp >= 45 ? "l19.b.fresh" : fp >= 20 ? "l19.b.mixed" : "l19.b.known", fp >= 45 ? "caution" : "neutral");
+  });
+
+  add("dormant", 3, "l19.t.dormant", [], function (c) {
+    var t = tape(c).filter(function (x) { return n(x.ts) !== null; }).sort(function (a, b) { return a.ts - b.ts; });
+    if (t.length < 10) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var span = (t[t.length - 1].ts - t[0].ts) / 60;
+    if (span < 20) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var by = {}, w = 0;
+    t.forEach(function (x) {
+      if (!x.wallet) return;
+      w += 1;
+      if (!by[x.wallet]) by[x.wallet] = [];
+      by[x.wallet].push(x.ts);
+    });
+    var back = 0;
+    if (w === 0) {
+      for (var i = 1; i < t.length; i += 1) if (t[i].ts - t[i - 1].ts >= 30 * 60) back += 1;
+    } else {
+      Object.keys(by).forEach(function (k) {
+        var a = by[k];
+        for (var j = 1; j < a.length; j += 1) if (a[j] - a[j - 1] >= 30 * 60) { back += 1; break; }
+      });
+    }
+    return K.out([row("l19.l.dormant", int(back)), row("l19.l.span", Math.round(span) + "m")],
+      back >= 5 ? "l19.b.awake" : back >= 2 ? "l19.b.some" : "l19.b.quiet", back >= 5 ? "caution" : "neutral");
+  });
+
+  add("repeat", 3, "l19.t.repeat", [], function (c) {
+    var t = tape(c, "buy");
+    if (t.length < 6) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var seen = {}, multi = 0, wallets = 0;
+    t.forEach(function (x) {
+      if (!x.wallet) return;
+      wallets += 1;
+      if (!seen[x.wallet]) { seen[x.wallet] = 1; } else if (seen[x.wallet] === 1) { seen[x.wallet] = 2; multi += 1; }
+    });
+    if (!wallets) return K.out([row("l19.l.repeat", "—"), row("l19.l.note", "l19.v.noWallet")], "l19.b.unknown", "unknown");
+    var p = round(multi / wallets * 100, 1);
+    return K.out([row("l19.l.repeat", share(p)), row("l19.l.wallets", int(wallets))],
+      p >= 40 ? "l19.b.sticky" : p >= 20 ? "l19.b.some" : "l19.b.once", p >= 40 ? "safe" : "neutral");
+  });
+
+  add("flip", 3, "l19.t.flip", [], function (c) {
+    var t = tape(c).filter(function (x) { return n(x.ts) !== null && x.wallet; });
+    if (t.length < 6) return K.out([row("l19.l.flip", "—"), row("l19.l.note", "l19.v.noWallet")], "l19.b.unknown", "unknown");
+    t.sort(function (a, b) { return a.ts - b.ts; });
+    var open = {}, gaps = [];
+    t.forEach(function (x) {
+      if (x.kind === "buy") { open[x.wallet] = x.ts; return; }
+      if (open[x.wallet]) { gaps.push((x.ts - open[x.wallet]) / 60); delete open[x.wallet]; }
+    });
+    var m = median(gaps);
+    if (m === null) return K.out([row("l19.l.flip", "—"), row("l19.l.note", "l19.v.noRound")], "l19.b.unknown", "unknown");
+    return K.out([row("l19.l.flip", m >= 60 ? (m / 60).toFixed(1) + "h" : Math.round(m) + "m"), row("l19.l.rounds", String(gaps.length))],
+      m < 10 ? "l19.b.scalp" : m < 120 ? "l19.b.swing" : "l19.b.hold", m < 10 ? "caution" : m >= 120 ? "safe" : "neutral");
+  });
+
+  add("conviction", 3, "l19.t.conviction", [], function (c) {
+    var bs = buyShare(c, "h1");
+    if (bs === null) return K.miss(c.tapeOk === false ? "l19.e.nofeed" : "l19.e.notape");
+    var t = tape(c, "buy");
+    var bigShare = 0, tot = 0;
+    t.forEach(function (x) { var u = n(x.usd) || 0; tot += u; if (u >= 1000) bigShare += u; });
+    var wp = tot > 0 ? bigShare / tot * 100 : 0;
+    var h = hold(c);
+    var conc = h && h.t20 !== null ? h.t20 : null;
+    var s = clamp(Math.round((bs - 50) * 1.6 + wp * 0.5 + (conc === null ? 0 : (30 - conc) * 0.7) + 30), 0, 100);
+    return K.out([row("l19.l.conviction", s + "/100"), row("l19.l.buyshare", share(bs)), row("l19.l.whale", share(round(wp, 1)))],
+      s >= 70 ? "l19.b.strong" : s >= 50 ? "l19.b.mixed" : "l19.b.weak", s >= 70 ? "safe" : s >= 50 ? "caution" : "danger");
+  });
+
+  /* =====================================================================
+     SUITE 5 · SECURITY & CONTRACT GUARD
+     ===================================================================== */
+  add("t22", 4, "l19.t.t22", [], function (c) {
+    if (c.t22 === null || c.t22 === undefined) return K.miss("l19.e.norug");
+    if (!c.t22) return K.out([row("l19.l.program", "l19.v.spl"), row("l19.l.risk", "0/100")], "l19.b.clear", "safe");
+    var r = n(c.t22Risk);
+    if (r === null) return K.out([row("l19.l.program", "l19.v.t22x"), row("l19.l.risk", "—")], "l19.b.unknown", "unknown");
+    var b = r <= 15 ? "l19.b.low" : r <= 45 ? "l19.b.medium" : "l19.b.high";
+    return K.out([row("l19.l.program", "l19.v.t22x"), row("l19.l.risk", Math.round(r) + "/100"), row("l19.l.ext", String((c.ext || []).length))],
+      b, r <= 15 ? "safe" : r <= 45 ? "caution" : "danger");
+  });
+
+  add("tfee", 4, "l19.t.tfee", [], function (c) {
+    var f = n(c.tfeeBps);
+    if (f === null) return K.miss("l19.e.norug");
+    var per1k = round(f / 10000 * 1000, 2);
+    var b = f === 0 ? "l19.b.clear" : f <= 100 ? "l19.b.low" : f <= 300 ? "l19.b.medium" : "l19.b.extreme";
+    return K.out([row("l19.l.fee", (f / 100).toFixed(2) + "%"), row("l19.l.fee1k", usd(per1k))],
+      b, f === 0 ? "safe" : f <= 100 ? "caution" : "danger");
+  });
+
+  add("pdelegate", 4, "l19.t.pdelegate", [], function (c) {
+    if (!c.ext) return K.miss("l19.e.norug");
+    var on = c.ext.indexOf("permanentDelegate") !== -1;
+    return K.out([row("l19.l.flag", on ? "l19.v.present" : "l19.v.absent"), row("l19.l.risk", on ? "90/100" : "0/100")],
+      on ? "l19.b.extreme" : "l19.b.clear", on ? "danger" : "safe");
+  });
+
+  add("nontransfer", 4, "l19.t.nontransfer", [], function (c) {
+    if (!c.ext) return K.miss("l19.e.norug");
+    var on = c.ext.indexOf("nonTransferable") !== -1;
+    return K.out([row("l19.l.flag", on ? "l19.v.present" : "l19.v.absent"), row("l19.l.risk", on ? "100/100" : "0/100")],
+      on ? "l19.b.extreme" : "l19.b.clear", on ? "danger" : "safe");
+  });
+
+  add("frozen", 4, "l19.t.frozen", [], function (c) {
+    if (!c.ext) return K.miss("l19.e.norug");
+    var on = c.ext.indexOf("defaultFrozen") !== -1 || c.ext.indexOf("defaultAccountState") !== -1;
+    return K.out([row("l19.l.flag", on ? "l19.v.present" : "l19.v.absent"), row("l19.l.risk", on ? "70/100" : "0/100")],
+      on ? "l19.b.high" : "l19.b.clear", on ? "danger" : "safe");
+  });
+
+  add("closeauth", 4, "l19.t.closeauth", [], function (c) {
+    if (c.closeAuth === null || c.closeAuth === undefined) return K.miss("l19.e.norug");
+    return K.out([row("l19.l.close", c.closeAuth ? "l19.v.held" : "l19.v.none"), row("l19.l.risk", c.closeAuth ? "55/100" : "0/100")],
+      c.closeAuth ? "l19.b.medium" : "l19.b.clear", c.closeAuth ? "caution" : "safe");
+  });
+
+  add("honeypot", 4, "l19.t.honeypot", [], function (c) {
+    var fz = c.freezeAuth, fee = n(c.tfeeBps), hook = (c.ext || []).indexOf("transferHook") !== -1;
+    if (fz === null || fz === undefined) return K.miss("l19.e.norug");
+    var s = 0;
+    if (fz) s += 40;
+    if (fee !== null && fee > 500) s += 35; else if (fee !== null && fee > 100) s += 15;
+    if (hook) s += 25;
+    if ((c.ext || []).indexOf("nonTransferable") !== -1) s += 60;
+    s = clamp(s, 0, 100);
+    return K.out([row("l19.l.sellpath", s >= 60 ? "l19.v.blocked" : s >= 25 ? "l19.v.risky" : "l19.v.openpath"), row("l19.l.risk", Math.round(s) + "/100")],
+      s >= 60 ? "l19.b.extreme" : s >= 25 ? "l19.b.high" : "l19.b.clear", s >= 60 ? "danger" : s >= 25 ? "caution" : "safe");
+  });
+
+  add("slippage", 4, "l19.t.slippage", [], function (c) {
+    var i = c.liq !== null && c.liq !== undefined ? impact(1000, c.liq) : null;
+    if (i === null) return K.miss("l19.e.noliquid");
+    var fee = n(c.tfeeBps) !== null ? c.tfeeBps / 100 : 0;
+    var total = round(i * 2 + fee, 2);
+    var b = total <= 1 ? "l19.b.low" : total <= 3 ? "l19.b.medium" : total <= 8 ? "l19.b.high" : "l19.b.extreme";
+    return K.out([row("l19.l.impact", share(i, 2)), row("l19.l.fee", fee.toFixed(2) + "%"), row("l19.l.total", share(total, 2))],
+      b, total <= 1 ? "safe" : total <= 3 ? "caution" : "danger");
+  });
+
+  add("rugscore", 4, "l19.t.rugscore", [], function (c) {
+    var parts = [], s = 0, read = 0;
+    function add2(v, w) { if (v === null || v === undefined) return; read += 1; s += v * w; parts.push(v); }
+    add2(c.rugged === true ? 1 : c.rugged === false ? 0 : null, 50);
+    add2(c.mintAuth === true ? 1 : c.mintAuth === false ? 0 : null, 20);
+    add2(c.freezeAuth === true ? 1 : c.freezeAuth === false ? 0 : null, 15);
+    var lp = n(c.lpLockedPct);
+    add2(lp === null ? null : lp >= 90 ? 0 : lp >= 50 ? 0.4 : 0.8, 10);
+    var h = hold(c);
+    add2(h && h.t20 !== null ? clamp((h.t20 - 20) / 60, 0, 1) : null, 15);
+    if (!read) return K.miss("l19.e.norug");
+    var risk = Math.round(clamp(50 + s - 12, 0, 100));
+    var b = risk <= 25 ? "l19.b.low" : risk <= 50 ? "l19.b.medium" : risk <= 75 ? "l19.b.high" : "l19.b.extreme";
+    return K.out([row("l19.l.risk", risk + "/100"), row("l19.l.reads", String(read) + "/5")],
+      b, risk <= 25 ? "safe" : risk <= 50 ? "caution" : "danger");
+  });
+
+  add("gate", 4, "l19.t.gate", [], function (c) {
+    var rows = [], pass = 0, warn = 0, fail = 0, unk = 0;
+    function put(k, state, v) {
+      rows.push({ k: k, v: v, st: state });
+      if (state === "pass") pass += 1; else if (state === "warn") warn += 1; else if (state === "fail") fail += 1; else unk += 1;
+    }
+    put("l19.l.mint", c.mintAuth === true ? "fail" : c.mintAuth === false ? "pass" : "unknown", c.mintAuth === true ? "l19.v.open" : c.mintAuth === false ? "l19.v.revoked" : "—");
+    put("l19.l.freeze", c.freezeAuth === true ? "fail" : c.freezeAuth === false ? "pass" : "unknown", c.freezeAuth === true ? "l19.v.open" : c.freezeAuth === false ? "l19.v.revoked" : "—");
+    var lp = n(c.lpLockedPct);
+    put("l19.l.lp", lp === null ? "unknown" : lp >= 90 ? "pass" : lp >= 50 ? "warn" : "fail", lp === null ? "—" : share(lp));
+    var h = hold(c);
+    put("l19.l.top20", !h || h.t20 === null ? "unknown" : h.t20 <= 20 ? "pass" : h.t20 <= 35 ? "warn" : "fail", h && h.t20 !== null ? share(h.t20) : "—");
+    var i = c.liq !== null && c.liq !== undefined ? impact(1000, c.liq) : null;
+    put("l19.l.i1k", i === null ? "unknown" : i <= 0.5 ? "pass" : i <= 2 ? "warn" : "fail", i === null ? "—" : share(i, 2));
+    put("l19.l.t22", c.t22 === null || c.t22 === undefined ? "unknown" : c.t22 ? (n(c.t22Risk) !== null && c.t22Risk <= 15 ? "pass" : "warn") : "pass", c.t22 === null || c.t22 === undefined ? "—" : c.t22 ? "l19.v.t22x" : "l19.v.spl");
+    if (unk === rows.length) return K.miss("l19.e.norug");
+    var verdict = fail ? "fail" : unk >= 2 ? "unknown" : warn >= 2 || unk === 1 ? "warn" : "pass";
+    return K.out(rows, "l19.b." + (verdict === "pass" ? "clear" : verdict === "warn" ? "medium" : verdict === "fail" ? "extreme" : "unknown"),
+      verdict === "pass" ? "safe" : verdict === "warn" ? "caution" : verdict === "fail" ? "danger" : "unknown");
+  });
+
+  /* =====================================================================
+     SUITE 6 · TRADING & EXECUTION MATH
+     ===================================================================== */
+  function fv(a, k) { return n(a[k]); }
+  add("kelly", 5, "l19.t.kelly", [{ k: "l19.f.winrate", def: 55 }, { k: "l19.f.payoff", def: 2 }, { k: "l19.f.budget", def: 1000 }], function (c, a) {
+    var w = fv(a, "l19.f.winrate"), r = fv(a, "l19.f.payoff"), b = fv(a, "l19.f.budget");
+    if (w === null || r === null || r <= 0) return K.miss("l19.e.noinput");
+    var p = w > 1 ? w / 100 : w;
+    var k = p - (1 - p) / r;
+    if (k <= 0) return K.out([row("l19.l.kelly", "0%"), row("l19.l.half", "0%"), row("l19.l.note", "l19.v.noedge")], "l19.b.none", "danger");
+    var half = k / 2;
+    return K.out([row("l19.l.kelly", share(k * 100)), row("l19.l.half", share(half * 100)),
+      row("l19.l.size", b === null ? "—" : usd(b * half))], k >= 0.25 ? "l19.b.high" : k >= 0.1 ? "l19.b.medium" : "l19.b.low",
+      k >= 0.25 ? "caution" : "neutral");
+  });
+
+  add("rr", 5, "l19.t.rr", [{ k: "l19.f.entry", def: 0.001 }, { k: "l19.f.stop", def: 0.0008 }, { k: "l19.f.target", def: 0.002 }], function (c, a) {
+    var e = fv(a, "l19.f.entry"), s = fv(a, "l19.f.stop"), t = fv(a, "l19.f.target");
+    if (e === null || s === null || t === null || e <= 0) return K.miss("l19.e.noinput");
+    var risk = e - s, rew = t - e;
+    if (risk <= 0) return K.out([row("l19.l.rr", "—"), row("l19.l.note", "l19.v.badstop")], "l19.b.none", "danger");
+    var rr = rew / risk;
+    var need = 1 / (1 + rr) * 100;
+    return K.out([row("l19.l.rr", rr.toFixed(2) + ":1"), row("l19.l.riskpct", share(risk / e * 100, 2)),
+      row("l19.l.rewardpct", share(rew / e * 100, 2)), row("l19.l.winneed", share(need))],
+      rr >= 3 ? "l19.b.strong" : rr >= 1.5 ? "l19.b.ok" : "l19.b.weak", rr >= 3 ? "safe" : rr >= 1.5 ? "caution" : "danger");
+  });
+
+  add("stop", 5, "l19.t.stop", [{ k: "l19.f.entry", def: 0.001 }, { k: "l19.f.riskpct", def: 15 }], function (c, a) {
+    var e = fv(a, "l19.f.entry"), r = fv(a, "l19.f.riskpct");
+    if (e === null || r === null || r <= 0 || r >= 100) return K.miss("l19.e.noinput");
+    var s = e * (1 - r / 100);
+    var atr = n(c.atrPct);
+    var wide = atr !== null && atr > r ? "l19.v.insideatr" : "l19.v.outsideatr";
+    return K.out([row("l19.l.stop", price(s)), row("l19.l.drop", share(r)), row("l19.l.atr", atr === null ? "—" : share(atr)), row("l19.l.note", wide)],
+      atr !== null && atr > r ? "l19.b.tight" : "l19.b.ok", atr !== null && atr > r ? "danger" : "neutral");
+  });
+
+  add("ladder", 5, "l19.t.ladder", [{ k: "l19.f.entry", def: 0.001 }, { k: "l19.f.budget", def: 1000 }], function (c, a) {
+    var e = fv(a, "l19.f.entry"), b = fv(a, "l19.f.budget");
+    if (e === null || e <= 0) return K.miss("l19.e.noinput");
+    var lots = b === null ? null : [b * 0.25, b * 0.3, b * 0.25, b * 0.2];
+    return K.out([
+      row("l19.l.t2", price(e * 2)), row("l19.l.t5", price(e * 5)), row("l19.l.t10", price(e * 10)),
+      row("l19.l.trim", lots === null ? "—" : usd(lots[0] * 2))
+    ], "l19.b.ok", "neutral");
+  });
+
+  add("breakeven", 5, "l19.t.breakeven", [{ k: "l19.f.entry", def: 0.001 }, { k: "l19.f.fees", def: 60 }, { k: "l19.f.slip", def: 50 }], function (c, a) {
+    var e = fv(a, "l19.f.entry"), f = fv(a, "l19.f.fees"), sl = fv(a, "l19.f.slip");
+    if (e === null || e <= 0) return K.miss("l19.e.noinput");
+    var bb = (f || 0) / 100, ss = (sl || 0) / 100;
+    var net = e * (1 + ss / 100) / (1 - bb / 100 - ss / 100);
+    var p = (net / e - 1) * 100;
+    return K.out([row("l19.l.breakeven", price(net)), row("l19.l.move", pc(p)), row("l19.l.cost", share(bb + ss, 2))],
+      p <= 1 ? "l19.b.low" : p <= 3 ? "l19.b.medium" : "l19.b.high", "neutral");
+  });
+
+  add("il", 5, "l19.t.il", [{ k: "l19.f.ratio", def: 2 }], function (c, a) {
+    var r = fv(a, "l19.f.ratio");
+    if (r === null || r <= 0) return K.miss("l19.e.noinput");
+    function ilAt(k) { return (2 * Math.sqrt(k) / (1 + k) - 1) * 100; }
+    return K.out([row("l19.l.il2", share(ilAt(r), 2)), row("l19.l.il5", share(ilAt(5), 2)), row("l19.l.ilDown", share(ilAt(1 / r), 2))],
+      "l19.b.medium", "neutral");
+  });
+
+  add("dca", 5, "l19.t.dca", [{ k: "l19.f.budget", def: 1000 }, { k: "l19.f.tranches", def: 4 }, { k: "l19.f.drop", def: 8 }], function (c, a) {
+    var b = fv(a, "l19.f.budget"), tr = fv(a, "l19.f.tranches"), d = fv(a, "l19.f.drop");
+    var px = n(c.price);
+    if (b === null || tr === null || d === null || tr < 2 || px === null) return K.miss("l19.e.noinput");
+    var step = d / 100, tot = 0, tokens = 0;
+    for (var i = 0; i < tr; i += 1) { var p = px * Math.pow(1 - step, i); tot += p; tokens += (b / tr) / p; }
+    var avg = b / tokens;
+    return K.out([row("l19.l.avgEntry", price(avg)), row("l19.l.discount", share((1 - avg / px) * 100, 2)),
+      row("l19.l.tokens", int(tokens)), row("l19.l.last", price(px * Math.pow(1 - step, tr - 1)))],
+      "l19.b.ok", "neutral");
+  });
+
+  add("partial", 5, "l19.t.partial", [{ k: "l19.f.position", def: 1000 }, { k: "l19.f.sold", def: 50 }, { k: "l19.f.ratio", def: 3 }], function (c, a) {
+    var p = fv(a, "l19.f.position"), s = fv(a, "l19.f.sold"), r = fv(a, "l19.f.ratio");
+    if (p === null || s === null || r === null) return K.miss("l19.e.noinput");
+    var left = p * (1 - s / 100);
+    return K.out([row("l19.l.remaining", usd(left)), row("l19.l.left", share(100 - s)),
+      row("l19.l.value", usd(left * r)), row("l19.l.banked", usd(p * (s / 100) * r))],
+      "l19.b.ok", "neutral");
+  });
+
+  add("maxorder", 5, "l19.t.maxorder", [{ k: "l19.f.liqin", def: "" }, { k: "l19.f.maximp", def: 2 }], function (c, a) {
+    var l = fv(a, "l19.f.liqin"); if (l === null) l = n(c.liq);
+    var m = fv(a, "l19.f.maximp");
+    if (l === null || l <= 0 || m === null || m <= 0 || m >= 100) return K.miss("l19.e.noliquid");
+    var max = (l / 2) * (m / 100) / (1 - m / 100);
+    return K.out([row("l19.l.maxOrder", usd(max)), row("l19.l.impact", share(m)), row("l19.l.liq", usd(l))],
+      m <= 1 ? "l19.b.low" : m <= 3 ? "l19.b.medium" : "l19.b.high", "neutral");
+  });
+
+  add("priority", 5, "l19.t.priority", [{ k: "l19.f.fee", def: 10000 }, { k: "l19.f.cu", def: 200000 }, { k: "l19.f.solprice", def: "" }], function (c, a) {
+    var f = fv(a, "l19.f.fee"), cu = fv(a, "l19.f.cu"), sp = fv(a, "l19.f.solprice");
+    if (sp === null) sp = n(c.solPrice);
+    if (f === null || cu === null || cu <= 0) return K.miss("l19.e.noinput");
+    var sol = f * cu / 1e6 / 1e9;
+    var cost = sp === null ? null : sol * sp;
+    return K.out([row("l19.l.fee", f + " µLam"), row("l19.l.cost", usd(cost)), row("l19.l.costpct", cost === null ? "—" : share(cost / 100 * 100, 3))],
+      cost === null ? "l19.b.unknown" : cost <= 0.2 ? "l19.b.low" : cost <= 1 ? "l19.b.medium" : "l19.b.high",
+      cost === null ? "unknown" : "neutral");
+  });
+
+  /* =====================================================================
+     SUITE 7 · VALUATION & MCAP TARGETS
+     ===================================================================== */
+  add("fdv", 6, "l19.t.fdv", [], function (c) {
+    var m = n(c.mcap), f = n(c.fdv);
+    if (m === null || f === null || f <= 0) return K.miss("l19.e.nofdv");
+    var g = round((f - m) / f * 100, 2);
+    return K.out([row("l19.l.fdv", usd(f)), row("l19.l.mcap", usd(m)), row("l19.l.gap", share(g))],
+      g <= 5 ? "l19.b.low" : g <= 25 ? "l19.b.medium" : g <= 60 ? "l19.b.high" : "l19.b.extreme",
+      g <= 5 ? "safe" : g <= 25 ? "caution" : "danger");
+  });
+
+  add("targets", 6, "l19.t.targets", [], function (c) {
+    var p = n(c.price), m = n(c.mcap);
+    if (p === null || p <= 0) return K.miss("l19.e.noprice");
+    return K.out([
+      row("l19.l.t2", price(p * 2)), row("l19.l.t5", price(p * 5)), row("l19.l.t10", price(p * 10)),
+      row("l19.l.t50", price(p * 50)), row("l19.l.t100", price(p * 100)), row("l19.l.mcap10", m === null ? "—" : usd(m * 10))
+    ], "l19.b.ok", "neutral");
+  });
+
+  function vs(c, name, key) {
+    var peer = c.peers && n(c.peers[key]);
+    var m = n(c.mcap);
+    if (peer === null || peer === undefined || m === null || m <= 0) return K.miss("l19.e.nopeer");
+    var r = m / peer;
+    var to = peer / m;
+    var b = r >= 1 ? "l19.b.above" : r >= 0.3 ? "l19.b.near" : "l19.b.below";
+    return K.out([row("l19.l.mcap", usd(m)), row("l19.l.peer", usd(peer)),
+      row("l19.l.ratio", r >= 0.01 ? r.toFixed(3) + "×" : (r * 100).toFixed(3) + "%"),
+      row("l19.l.to", to >= 100 ? Math.round(to).toLocaleString("en-US") + "×" : to.toFixed(1) + "×")],
+      b, r >= 1 ? "caution" : "neutral");
+  }
+  add("vsbonk", 6, "l19.t.vsbonk", [], function (c) { return vs(c, "BONK", "BONK"); });
+  add("vswif", 6, "l19.t.vswif", [], function (c) { return vs(c, "WIF", "WIF"); });
+  add("vspopcat", 6, "l19.t.vspopcat", [], function (c) { return vs(c, "POPCAT", "POPCAT"); });
+
+  add("bonding", 6, "l19.t.bonding", [], function (c) {
+    var m = n(c.mcap);
+    if (!c.pump) return K.miss("l19.e.nopump");
+    if (m === null) return K.miss("l19.e.nomcap");
+    var pct = clamp(round(m / 69000 * 100, 1), 0, 100);
+    return K.out([row("l19.l.progress", share(pct)), row("l19.l.mcap", usd(m)), row("l19.l.goal", usd(69000))],
+      pct >= 95 ? "l19.b.near" : pct >= 60 ? "l19.b.mid" : "l19.b.early", pct >= 95 ? "caution" : "neutral");
+  });
+
+  add("gradgap", 6, "l19.t.gradgap", [], function (c) {
+    var m = n(c.mcap);
+    if (!c.pump) return K.miss("l19.e.nopump");
+    if (m === null) return K.miss("l19.e.nomcap");
+    var gap = Math.max(0, 69000 - m);
+    return K.out([row("l19.l.gap", usd(gap)), row("l19.l.move", share(gap / m * 100, 1)), row("l19.l.mcap", usd(m))],
+      gap === 0 ? "l19.b.done" : gap < 15000 ? "l19.b.near" : "l19.b.far", gap === 0 ? "safe" : "neutral");
+  });
+
+  add("per100", 6, "l19.t.per100", [{ k: "l19.f.amount", def: 100 }], function (c, a) {
+    var p = n(c.price), amt = fv(a, "l19.f.amount");
+    if (p === null || p <= 0 || amt === null) return K.miss("l19.e.noprice");
+    var tok = amt / p;
+    return K.out([row("l19.l.tokens", int(tok)), row("l19.l.amount", usd(amt)), row("l19.l.price", price(p))],
+      "l19.b.ok", "neutral");
+  });
+
+  add("dilution", 6, "l19.t.dilution", [{ k: "l19.f.months", def: 12 }], function (c, a) {
+    var m = n(c.mcap), f = n(c.fdv), mo = fv(a, "l19.f.months");
+    if (m === null || f === null || mo === null || mo <= 0) return K.miss("l19.e.nofdv");
+    var extra = Math.max(0, f - m);
+    var per = round(extra / mo, 0);
+    var yr = m > 0 ? round(extra / m * 100, 1) : null;
+    return K.out([row("l19.l.dilution", share(yr)), row("l19.l.monthly", usd(per)), row("l19.l.overhang", usd(extra))],
+      yr === null ? "l19.b.unknown" : yr <= 10 ? "l19.b.low" : yr <= 50 ? "l19.b.medium" : "l19.b.high",
+      yr === null ? "unknown" : yr <= 10 ? "safe" : yr <= 50 ? "caution" : "danger");
+  });
+
+  add("fair", 6, "l19.t.fair", [], function (c) {
+    var m = n(c.mcap), l = n(c.liq), v = n(c.vol && c.vol.h24);
+    if (m === null || l === null || m <= 0) return K.miss("l19.e.nomcap");
+    var lm = l / m * 100;
+    var turn = v !== null && m > 0 ? v / m : null;
+    var score = clamp(Math.round(lm * 4 + (turn === null ? 0 : Math.min(turn, 3) * 10)), 0, 100);
+    var lo = m * (1 - (100 - score) / 300), hi = m * (1 + score / 300);
+    return K.out([row("l19.l.fair", usd(lo) + " – " + usd(hi)), row("l19.l.value", score + "/100"), row("l19.l.mcap", usd(m))],
+      score >= 60 ? "l19.b.cheap" : score >= 35 ? "l19.b.fairp" : "l19.b.rich",
+      score >= 60 ? "safe" : score >= 35 ? "neutral" : "caution");
+  });
+
+  /* =====================================================================
+     SUITE 8 · SOLANA NETWORK & MICROSTRUCTURE
+     ===================================================================== */
+  function net(c) { return (c && c.net) || {}; }
+  add("tps", 7, "l19.t.tps", [], function (c) {
+    var v = n(net(c).tps);
+    if (v === null) return K.miss("l19.e.nonet");
+    var b = v >= 3000 ? "l19.b.congested" : v >= 2000 ? "l19.b.busy" : v >= 900 ? "l19.b.normal" : "l19.b.quiet";
+    return K.out([row("l19.l.tps", int(v)), row("l19.l.load", b === "l19.b.congested" ? "l19.v.heavy" : b === "l19.b.busy" ? "l19.v.hi" : "l19.v.lo")],
+      b, v >= 3000 ? "danger" : v >= 2000 ? "caution" : "safe");
+  });
+
+  add("slot", 7, "l19.t.slot", [], function (c) {
+    var v = n(net(c).slotMs);
+    if (v === null) return K.miss("l19.e.nonet");
+    var b = v <= 450 ? "l19.b.normal" : v <= 700 ? "l19.b.busy" : "l19.b.congested";
+    return K.out([row("l19.l.slot", Math.round(v) + "ms"), row("l19.l.load", b === "l19.b.normal" ? "l19.v.lo" : "l19.v.hi")],
+      b, v <= 450 ? "safe" : v <= 700 ? "caution" : "danger");
+  });
+
+  add("pfee", 7, "l19.t.pfee", [{ k: "l19.f.cu", def: 200000 }], function (c, a) {
+    var w = net(c), cu = fv(a, "l19.f.cu");
+    if (n(w.p50) === null || cu === null) return K.miss("l19.e.nonet");
+    function sol(f) { return f * cu / 1e6 / 1e9; }
+    return K.out([row("l19.l.p50", n(w.p50) + " µLam"), row("l19.l.p75", n(w.p75) + " µLam"), row("l19.l.p90", n(w.p90) + " µLam"),
+      row("l19.l.cost", sol(n(w.p50)).toFixed(6) + " SOL")], "l19.b.normal", "neutral");
+  });
+
+  add("cu", 7, "l19.t.cu", [{ k: "l19.f.cu", def: 200000 }], function (c, a) {
+    var w = net(c), cu = fv(a, "l19.f.cu"), sp = n(c.solPrice);
+    if (n(w.p50) === null || cu === null) return K.miss("l19.e.nonet");
+    var sol = n(w.p50) * cu / 1e6 / 1e9;
+    return K.out([row("l19.l.cu", int(cu)), row("l19.l.sol", sol.toFixed(6)), row("l19.l.cost", sp === null ? "—" : usd(sol * sp))],
+      "l19.b.normal", "neutral");
+  });
+
+  add("congestion", 7, "l19.t.congestion", [], function (c) {
+    var w = net(c), a = n(w.p50), b = n(w.p90);
+    if (a === null || b === null || a <= 0) return K.miss("l19.e.nonet");
+    var x = round(b / a, 2);
+    return K.out([row("l19.l.mult", x + "×"), row("l19.l.p50", a + " µLam"), row("l19.l.p90", b + " µLam")],
+      x >= 6 ? "l19.b.extreme" : x >= 3 ? "l19.b.high" : x >= 1.5 ? "l19.b.medium" : "l19.b.low",
+      x >= 6 ? "danger" : x >= 3 ? "caution" : "safe");
+  });
+
+  add("jito", 7, "l19.t.jito", [{ k: "l19.f.tip", def: "" }], function (c, a) {
+    var tip = fv(a, "l19.f.tip"); if (tip === null) tip = n(net(c).jitoTip);
+    var sp = n(c.solPrice);
+    if (tip === null) return K.miss("l19.e.nojito");
+    return K.out([row("l19.l.jito", tip.toFixed(5) + " SOL"), row("l19.l.cost", sp === null ? "—" : usd(tip * sp))],
+      tip <= 0.001 ? "l19.b.low" : tip <= 0.01 ? "l19.b.medium" : "l19.b.high", "neutral");
+  });
+
+  add("density", 7, "l19.t.density", [], function (c) {
+    var w = net(c), t = n(w.txPerSlot);
+    if (t === null) return K.miss("l19.e.nonet");
+    return K.out([row("l19.l.density", t.toFixed(1)), row("l19.l.load", t >= 1200 ? "l19.v.heavy" : t >= 700 ? "l19.v.hi" : "l19.v.lo")],
+      t >= 1200 ? "l19.b.congested" : t >= 700 ? "l19.b.busy" : "l19.b.normal",
+      t >= 1200 ? "danger" : t >= 700 ? "caution" : "safe");
+  });
+
+  add("rpc", 7, "l19.t.rpc", [], function (c) {
+    var v = n(net(c).rpcMs);
+    if (v === null) return K.miss("l19.e.nonet");
+    return K.out([row("l19.l.latency", Math.round(v) + "ms")],
+      v <= 250 ? "l19.b.low" : v <= 600 ? "l19.b.medium" : "l19.b.high",
+      v <= 250 ? "safe" : v <= 600 ? "caution" : "danger");
+  });
+
+  add("confirm", 7, "l19.t.confirm", [], function (c) {
+    var w = net(c), s = n(w.slotMs), l = n(w.rpcMs);
+    if (s === null) return K.miss("l19.e.nonet");
+    var pts = n(w.p90), p50 = n(w.p50);
+    var extra = pts !== null && p50 !== null && p50 > 0 ? clamp(pts / p50, 1, 4) : 1;
+    var ms = round(s * 2 * extra + (l || 0), 0);
+    return K.out([row("l19.l.confirm", (ms / 1000).toFixed(1) + "s"), row("l19.l.slot", Math.round(s) + "ms")],
+      ms <= 1500 ? "l19.b.low" : ms <= 3500 ? "l19.b.medium" : "l19.b.high",
+      ms <= 1500 ? "safe" : ms <= 3500 ? "caution" : "danger");
+  });
+
+  add("load", 7, "l19.t.load", [], function (c) {
+    var w = net(c), t = n(w.tps), s = n(w.slotMs), f = n(w.p90), l = n(w.rpcMs);
+    if (t === null && s === null) return K.miss("l19.e.nonet");
+    var sc = 100;
+    if (t !== null) sc -= t >= 3500 ? 30 : t >= 2800 ? 18 : t >= 2000 ? 8 : 0;
+    if (s !== null) sc -= s >= 700 ? 20 : s >= 500 ? 10 : 0;
+    if (f !== null) sc -= f >= 50000 ? 20 : f >= 10000 ? 10 : 0;
+    if (l !== null) sc -= l >= 800 ? 15 : l >= 400 ? 7 : 0;
+    sc = clamp(sc, 0, 100);
+    var g = sc >= 90 ? "S" : sc >= 80 ? "A" : sc >= 70 ? "B" : sc >= 60 ? "C" : sc >= 45 ? "D" : "F";
+    return K.out([row("l19.l.grade", g), row("l19.l.score", sc + "/100"), row("l19.l.tps", t === null ? "—" : int(t))],
+      sc >= 80 ? "l19.b.clear" : sc >= 60 ? "l19.b.medium" : "l19.b.extreme",
+      sc >= 80 ? "safe" : sc >= 60 ? "caution" : "danger");
+  });
+
+  /* =====================================================================
+     SUITE 9 · PORTFOLIO & RISK CONTROL
+     ===================================================================== */
+  add("drawdown", 8, "l19.t.drawdown", [{ k: "l19.f.budget", def: 1000 }, { k: "l19.f.ddpct", def: 25 }, { k: "l19.f.riskpct", def: 2 }], function (c, a) {
+    var b = fv(a, "l19.f.budget"), d = fv(a, "l19.f.ddpct"), r = fv(a, "l19.f.riskpct");
+    if (b === null || d === null || r === null || r <= 0) return K.miss("l19.e.noinput");
+    var risk = b * r / 100;
+    var stop = risk / (b * d / 100) * 100;
+    return K.out([row("l19.l.dd", usd(b * d / 100)), row("l19.l.risk", usd(risk)), row("l19.l.stop", share(stop, 2))],
+      d <= 10 ? "l19.b.low" : d <= 30 ? "l19.b.medium" : "l19.b.high", d <= 30 ? "neutral" : "caution");
+  });
+
+  add("heat", 8, "l19.t.heat", [{ k: "l19.f.position", def: 100 }, { k: "l19.f.portfolio", def: 1000 }, { k: "l19.f.riskpct", def: 2 }], function (c, a) {
+    var p = fv(a, "l19.f.position"), t = fv(a, "l19.f.portfolio"), r = fv(a, "l19.f.riskpct");
+    if (p === null || t === null || t <= 0) return K.miss("l19.e.noinput");
+    var w = p / t * 100, hp = r === null ? null : w * r / 100;
+    return K.out([row("l19.l.exposure", share(w)), row("l19.l.heat", hp === null ? "—" : share(hp)), row("l19.l.risk", usd(p * (r || 0) / 100))],
+      w <= 10 ? "l19.b.low" : w <= 25 ? "l19.b.medium" : "l19.b.high", w <= 25 ? "neutral" : "caution");
+  });
+
+  add("corr", 8, "l19.t.corr", [], function (c) {
+    var v = n(c.corr);
+    if (v === null) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
+    return K.out([row("l19.l.corr", v.toFixed(2)), row("l19.l.beta", n(c.beta) === null ? "—" : n(c.beta).toFixed(2))],
+      v >= 0.7 ? "l19.b.high" : v >= 0.35 ? "l19.b.medium" : "l19.b.low", "neutral");
+  });
+
+  add("beta", 8, "l19.t.beta", [{ k: "l19.f.position", def: 100 }], function (c, a) {
+    var b = n(c.beta), p = fv(a, "l19.f.position");
+    if (b === null) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
+    if (p === null) return K.miss("l19.e.noinput");
+    var adj = Math.abs(b) < 0.05 ? p : p / Math.max(Math.abs(b), 0.05);
+    return K.out([row("l19.l.beta", b.toFixed(2)), row("l19.l.position", usd(p)), row("l19.l.adj", usd(adj))],
+      Math.abs(b) >= 2 ? "l19.b.high" : Math.abs(b) >= 1 ? "l19.b.medium" : "l19.b.low",
+      Math.abs(b) >= 2 ? "caution" : "neutral");
+  });
+
+  add("atr", 8, "l19.t.atr", [], function (c) {
+    var v = n(c.atrPct);
+    if (v === null) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
+    return K.out([row("l19.l.atr", share(v)), row("l19.l.band", v <= 4 ? "l19.v.tight" : v <= 10 ? "l19.v.normal" : "l19.v.wide")],
+      v <= 4 ? "l19.b.low" : v <= 10 ? "l19.b.medium" : "l19.b.high",
+      v <= 4 ? "safe" : v <= 10 ? "caution" : "danger");
+  });
+
+  add("sharpe", 8, "l19.t.sharpe", [], function (c) {
+    var r = c.returns;
+    if (!r || r.length < 8) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
+    var mu = mean(r), sd = stdev(r);
+    if (mu === null || sd === null || sd <= 0) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
+    var sh = mu / sd * Math.sqrt(24);
+    return K.out([row("l19.l.sharpe", sh.toFixed(2)), row("l19.l.hourly", share(mu * 100, 2)), row("l19.l.vol", share(sd * 100, 2))],
+      sh >= 1 ? "l19.b.strong" : sh >= 0.3 ? "l19.b.mixed" : "l19.b.weak",
+      sh >= 1 ? "safe" : sh >= 0.3 ? "caution" : "danger");
+  });
+
+  add("var", 8, "l19.t.var", [{ k: "l19.f.position", def: 100 }], function (c, a) {
+    var p = fv(a, "l19.f.position"), r = c.returns;
+    if (p === null) return K.miss("l19.e.noinput");
+    if (!r || r.length < 8) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
+    var sd = stdev(r);
+    if (sd === null) return K.miss(c.candlesOk === false ? "l19.e.nofeed" : "l19.e.nocandles");
+    var v = 1.645 * sd * p;
+    return K.out([row("l19.l.var", usd(v)), row("l19.l.vol", share(sd * 100, 2)), row("l19.l.position", usd(p))],
+      v / p <= 0.08 ? "l19.b.low" : v / p <= 0.2 ? "l19.b.medium" : "l19.b.high",
+      v / p <= 0.08 ? "safe" : v / p <= 0.2 ? "caution" : "danger");
+  });
+
+  add("exposure", 8, "l19.t.exposure", [{ k: "l19.f.position", def: 100 }, { k: "l19.f.portfolio", def: 1000 }, { k: "l19.f.cap", def: 20 }], function (c, a) {
+    var p = fv(a, "l19.f.position"), t = fv(a, "l19.f.portfolio"), cap = fv(a, "l19.f.cap");
+    if (p === null || t === null || t <= 0 || cap === null) return K.miss("l19.e.noinput");
+    var w = p / t * 100;
+    var over = w > cap;
+    return K.out([row("l19.l.exposure", share(w)), row("l19.l.cap", share(cap)), row("l19.l.status", over ? "l19.v.over" : "l19.v.inside")],
+      over ? "l19.b.high" : "l19.b.ok", over ? "danger" : "safe");
+  });
+
+  add("rebalance", 8, "l19.t.rebalance", [{ k: "l19.f.portfolio", def: 1000 }, { k: "l19.f.current", def: 30 }, { k: "l19.f.targetw", def: 20 }], function (c, a) {
+    var t = fv(a, "l19.f.portfolio"), cu = fv(a, "l19.f.current"), tw = fv(a, "l19.f.targetw");
+    if (t === null || cu === null || tw === null) return K.miss("l19.e.noinput");
+    var d = (tw - cu) / 100 * t;
+    return K.out([row("l19.l.rebalance", usd(d)), row("l19.l.current", share(cu)), row("l19.l.target", share(tw))],
+      Math.abs(tw - cu) <= 2 ? "l19.b.ok" : Math.abs(tw - cu) <= 10 ? "l19.b.medium" : "l19.b.high",
+      Math.abs(tw - cu) <= 2 ? "safe" : "neutral");
+  });
+
+  add("emergency", 8, "l19.t.emergency", [{ k: "l19.f.position", def: 100 }, { k: "l19.f.slip", def: 50 }], function (c, a) {
+    var p = fv(a, "l19.f.position"), sl = fv(a, "l19.f.slip");
+    var l = n(c.liq);
+    if (p === null) return K.miss("l19.e.noinput");
+    if (l === null || l <= 0) return K.miss("l19.e.noliquid");
+    var i = impact(p, l);
+    if (i === null) return K.miss("l19.e.noliquid");
+    var cost = p * (i / 100) + p * ((sl || 0) / 100);
+    return K.out([row("l19.l.exit", usd(cost)), row("l19.l.impact", share(i, 2)), row("l19.l.left", usd(p - cost))],
+      i <= 1 ? "l19.b.low" : i <= 5 ? "l19.b.medium" : "l19.b.high",
+      i <= 1 ? "safe" : i <= 5 ? "caution" : "danger");
+  });
+
+  /* =====================================================================
+     SUITE 10 · EXPORT, ALERTS & BENCHMARKS
+     ===================================================================== */
+  function summary(c) {
+    if (!c || !c.symbol) return null;
+    return {
+      ca: c.ca, symbol: c.symbol, price: n(c.price), mcap: n(c.mcap), fdv: n(c.fdv),
+      liq: n(c.liq), vol24: n(c.vol && c.vol.h24), chg24: n(c.chg && c.chg.h24),
+      top20: n(c.top20), lp: n(c.lpLockedPct), mint: c.mintAuth, freeze: c.freezeAuth,
+      ageH: n(c.ageH), readAt: new Date().toISOString()
+    };
+  }
+  add("json", 9, "l19.t.json", [], function (c) {
+    var s = summary(c);
+    if (!s) return K.miss("l19.e.notoken");
+    var text = JSON.stringify({ token: s, tool: "AutoCat Live 20", build: "2026-12-08-live20a" }, null, 2);
+    return K.out([row("l19.l.fields", String(Object.keys(s).length)), row("l19.l.size", int(text.length) + " B"),
+      row("l19.l.symbol", s.symbol)], "l19.b.ok", "neutral", text, "json");
+  });
+
+  add("markdown", 9, "l19.t.markdown", [], function (c) {
+    var s = summary(c);
+    if (!s) return K.miss("l19.e.notoken");
+    var L = [];
+    L.push("# " + s.symbol + " — AutoCat Live 19 brief");
+    L.push("");
+    L.push("| Metric | Value |");
+    L.push("| --- | --- |");
+    L.push("| CA | `" + s.ca + "` |");
+    L.push("| Price | " + price(s.price) + " |");
+    L.push("| Market cap | " + usd(s.mcap) + " |");
+    L.push("| Liquidity | " + usd(s.liq) + " |");
+    L.push("| 24h volume | " + usd(s.vol24) + " |");
+    L.push("| 24h move | " + pc(s.chg24) + " |");
+    L.push("| Top-20 | " + share(s.top20) + " |");
+    L.push("| LP locked | " + share(s.lp) + " |");
+    L.push("| Mint / freeze | " + (s.mint ? "open" : "revoked") + " / " + (s.freeze ? "open" : "revoked") + " |");
+    L.push("");
+    L.push("_Read-only, free public feeds. Not financial advice._");
+    var text = L.join("\n");
+    return K.out([row("l19.l.lines", String(L.length)), row("l19.l.size", int(text.length) + " B"),
+      row("l19.l.symbol", s.symbol)], "l19.b.ok", "neutral", text, "md");
+  });
+
+  add("csv", 9, "l19.t.csv", [], function (c) {
+    var s = summary(c);
+    if (!s) return K.miss("l19.e.notoken");
+    var head = ["symbol", "ca", "price", "mcap", "fdv", "liq", "vol24", "chg24", "top20", "lp", "mint", "freeze", "ageH"];
+    var vals = [s.symbol, s.ca, s.price, s.mcap, s.fdv, s.liq, s.vol24, s.chg24, s.top20, s.lp,
+      s.mint === null ? "" : s.mint, s.freeze === null ? "" : s.freeze, s.ageH];
+    var text = head.join(",") + "\n" + vals.map(function (v) { return v === null || v === undefined ? "" : String(v); }).join(",");
+    return K.out([row("l19.l.header", String(head.length)), row("l19.l.size", int(text.length) + " B"),
+      row("l19.l.symbol", s.symbol)], "l19.b.ok", "neutral", text, "csv");
+  });
+
+  add("card", 9, "l19.t.card", [], function (c) {
+    var s = summary(c);
+    if (!s) return K.miss("l19.e.notoken");
+    var text = "🐱 AutoCat · " + s.symbol + "\n" + price(s.price) + " · " + usd(s.mcap) + " cap · " + usd(s.liq) + " liq\n24h " + pc(s.chg24) + " · vol " + usd(s.vol24) + "\nfree read at autocatsol.com";
+    return K.out([row("l19.l.size", int(text.length) + " B"), row("l19.l.symbol", s.symbol)],
+      "l19.b.ok", "neutral", text, "card");
+  });
+
+  add("alertprice", 9, "l19.t.alertprice", [{ k: "l19.f.movepct", def: 25 }, { k: "l19.f.dir", def: "up" }], function (c, a) {
+    var p = n(c.price), m = fv(a, "l19.f.movepct"), d = String(a["l19.f.dir"] || "up");
+    if (p === null || p <= 0 || m === null) return K.miss("l19.e.noprice");
+    var lvl = d === "down" ? p * (1 - m / 100) : p * (1 + m / 100);
+    var text = "alert when " + (c.symbol || "token") + " " + (d === "down" ? "falls to " : "reaches ") + price(lvl);
+    return K.out([row("l19.l.trigger", price(lvl)), row("l19.l.move", share(m)), row("l19.l.price", price(p))],
+      "l19.b.ok", "neutral", text, "alert");
+  });
+
+  add("alertvol", 9, "l19.t.alertvol", [{ k: "l19.f.mult", def: 3 }], function (c, a) {
+    var v = n(c.vol && c.vol.h24), x = fv(a, "l19.f.mult");
+    if (v === null || v <= 0 || x === null) return K.miss("l19.e.novol");
+    var hourly = v / 24;
+    var lvl = hourly * x;
+    return K.out([row("l19.l.trigger", usd(lvl)), row("l19.l.avg", usd(hourly)), row("l19.l.mult", x + "×")],
+      "l19.b.ok", "neutral", "export");
+  });
+
+  add("alertwhale", 9, "l19.t.alertwhale", [{ k: "l19.f.poolpct", def: 2 }], function (c, a) {
+    var l = n(c.liq), p = fv(a, "l19.f.poolpct");
+    if (l === null || l <= 0 || p === null) return K.miss("l19.e.noliquid");
+    var lvl = l * p / 100;
+    return K.out([row("l19.l.trigger", usd(lvl)), row("l19.l.liq", usd(l)), row("l19.l.poolpct", share(p))],
+      "l19.b.ok", "neutral", "export");
+  });
+
+  add("alertliq", 9, "l19.t.alertliq", [{ k: "l19.f.droppct", def: 30 }], function (c, a) {
+    var l = n(c.liq), d = fv(a, "l19.f.droppct");
+    if (l === null || l <= 0 || d === null) return K.miss("l19.e.noliquid");
+    var lvl = l * (1 - d / 100);
+    return K.out([row("l19.l.trigger", usd(lvl)), row("l19.l.liq", usd(l)), row("l19.l.drop", share(d))],
+      "l19.b.ok", "neutral", "export");
+  });
+
+  add("percentile", 9, "l19.t.percentile", [], function (c) {
+    var m = n(c.mcap), l = n(c.liq), v = n(c.vol && c.vol.h24);
+    var peers = c.peers;
+    if (!peers || !(m > 0) || l === null) return K.miss("l19.e.nopeer");
+    var lm = l / m * 100, turn = v !== null && m > 0 ? v / m : null;
+    var ranks = [];
+    [["BONK", "BONK"], ["WIF", "WIF"], ["POPCAT", "POPCAT"]].forEach(function (p) {
+      var pm = n(peers[p[1]]);
+      if (pm === null || pm <= 0) return;
+      var pl = n(peers[p[1] + "_liq"]), pv = n(peers[p[1] + "_vol"]);
+      if (pl === null) return;
+      ranks.push(pl / pm * 100);
+    });
+    if (!ranks.length) return K.miss("l19.e.nopeer");
+    var below = 0;
+    ranks.forEach(function (r) { if (lm >= r) below += 1; });
+    var pct = Math.round(below / ranks.length * 100);
+    return K.out([row("l19.l.rank", pct + "%"), row("l19.l.ratio", share(lm)), row("l19.l.turnover", turn === null ? "—" : turn.toFixed(2) + "×")],
+      pct >= 66 ? "l19.b.top" : pct >= 33 ? "l19.b.middle" : "l19.b.bottom",
+      pct >= 66 ? "safe" : "caution");
+  });
+
+  add("grade", 9, "l19.t.grade", [], function (c) {
+    var d = K.deskScore(c);
+    if (d.score === null) return K.miss("l19.e.nodata");
+    var sc = d.score;
+    var g = sc >= 90 ? "S" : sc >= 80 ? "A" : sc >= 70 ? "B" : sc >= 60 ? "C" : sc >= 45 ? "D" : "F";
+    var o = K.out([row("l19.l.grade", g), row("l19.l.score", sc + "/100"), row("l19.l.reads", String(d.read) + "/5"),
+      row("l19.l.safety", (d.subs.safety === null ? "—" : d.subs.safety + "/100"))],
+      sc >= 80 ? "l19.b.clear" : sc >= 65 ? "l19.b.medium" : "l19.b.extreme",
+      sc >= 80 ? "safe" : sc >= 65 ? "caution" : "danger");
+    o.score = sc;
+    return o;
+  });
+
+  return {
+    SUITES: SUITES, TOOLS: TOOLS, BY: BY,
+    run: function (id, ctx, args) {
+      var t = BY[id];
+      if (!t) return K.miss("l19.e.notool");
+      try { return t.run(ctx || {}, args || {}); }
+      catch (e) { return K.miss("l19.e.err"); }
+    },
+    count: TOOLS.length
+  };
+})();
+/* <<< live19-catalog */
+
+/* >>> live19-dom */
+(function () {
+  "use strict";
+
+  var L19 = window.AutoCatLive19, K = window.AutoCatL19Core;
+  if (!L19 || !K) return;
+
+  function t(k, v) { return window.AutoCatI18n ? window.AutoCatI18n.t(k, v) : k; }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s === undefined || s === null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function n(v) { var x = Number(v); return isFinite(x) ? x : null; }
+  function store(k, v) {
+    try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; }
+  }
+  function toneScore(tone) {
+    return tone === "safe" ? 84 : tone === "caution" ? 56 : tone === "danger" ? 28 : tone === "unknown" ? null : 66;
+  }
+  /* a quality score per band word, so a card\x27s letter reflects its read */
+  var BAND_SCORE = {
+    "l19.b.clear": 92, "l19.b.low": 85, "l19.b.healthy": 90, "l19.b.balanced": 85, "l19.b.real": 84,
+    "l19.b.even": 85, "l19.b.seasoned": 82, "l19.b.spread": 80, "l19.b.active": 78, "l19.b.recovering": 78,
+    "l19.b.strong": 85, "l19.b.sticky": 78, "l19.b.whalein": 80, "l19.b.accum": 80, "l19.b.cheap": 82,
+    "l19.b.top": 85, "l19.b.stable": 72, "l19.b.steady": 70, "l19.b.flat": 58,
+    "l19.b.ok": 74, "l19.b.normal": 80, "l19.b.quiet": 72, "l19.b.near": 60, "l19.b.middle": 60,
+    "l19.b.swing": 70, "l19.b.hold": 80, "l19.b.done": 90, "l19.b.confirmed": 82, "l19.b.attempt": 58,
+    "l19.b.midskew": 62, "l19.b.medium": 60, "l19.b.settling": 68, "l19.b.young": 55, "l19.b.some": 55,
+    "l19.b.mixed": 55, "l19.b.somein": 65, "l19.b.retail": 60, "l19.b.scalp": 55, "l19.b.tight": 55,
+    "l19.b.mid": 55, "l19.b.fairp": 62, "l19.b.below": 65, "l19.b.above": 55, "l19.b.hot": 55,
+    "l19.b.busy": 55, "l19.b.watch": 50, "l19.b.skewed": 50, "l19.b.single": 60, "l19.b.tophot": 50,
+    "l19.b.fresh": 45, "l19.b.fast": 45, "l19.b.awake": 45, "l19.b.rising": 40, "l19.b.thin": 45,
+    "l19.b.high": 40, "l19.b.concentrated": 65, "l19.b.partial": 55, "l19.b.virtual": 45,
+    "l19.b.weak": 35, "l19.b.small": 55, "l19.b.dust": 35, "l19.b.dusty": 30, "l19.b.decel": 35,
+    "l19.b.slipping": 45, "l19.b.falling": 30, "l19.b.dist": 30, "l19.b.congested": 35,
+    "l19.b.new": 45, "l19.b.over": 30, "l19.b.rich": 38, "l19.b.deep": 55, "l19.b.broken": 25,
+    "l19.b.draining": 25, "l19.b.fragile": 25, "l19.b.alert": 22, "l19.b.topheavy": 22,
+    "l19.b.extreme": 20, "l19.b.none": 20, "l19.b.failed": 40, "l19.b.far": 65, "l19.b.early": 60,
+    "l19.b.mid": 55, "l19.b.bottom": 35, "l19.b.leansell": 42, "l19.b.leanbuy": 72, "l19.b.buying": 85,
+    "l19.b.selling": 25, "l19.b.whaledriven": 55, "l19.b.retaildriven": 62, "l19.b.whale": 70,
+    "l19.b.accel": 82, "l19.b.soft": 45, "l19.b.up": 80, "l19.b.down": 30, "l19.b.tight": 55,
+    "l19.b.hot": 55, "l19.b.shallow": 80
+  };
+  function scoreOf(res) {
+    if (res && res.score !== undefined && res.score !== null) return res.score;
+    var b = res && res.band ? BAND_SCORE[res.band] : null;
+    if (b === undefined || b === null) return toneScore(res ? res.tone : null);
+    return b;
+  }
+  function valOf(v) {
+    var s = String(v === undefined || v === null ? "" : v);
+    return s.indexOf("l19.") === 0 ? t(s) : s;
+  }
+  function letter(s) {
+    if (s === null || s === undefined) return "—";
+    return s >= 90 ? "S" : s >= 80 ? "A" : s >= 70 ? "B" : s >= 60 ? "C" : s >= 45 ? "D" : "F";
+  }
+  var FAMILY = ["forensics", "liquidity", "momentum", "whale", "security", "math", "value", "network", "portfolio", "export"];
+
+  /* ---------- index of all 1176 tools ---------- */
+  var CLASSIC = [
+    ["🔔", "Whale & Price Alert Radar", "#alertRadar"],
+    ["🧪", "Strategy Backtester & TP/SL Lab", "#backtestLab"],
+    ["🕵️", "Smart Money Copy-Trader Finder", "#copyTraderPanel"],
+    ["🔓", "Token Dilution & FDV Unlock Radar", "#dilutionPanel"],
+    ["💧", "DEX Slippage & Price Impact Simulator", "#slippagePanel"],
+    ["📊", "Multi-Token Correlation & Risk Matrix", "#corrMatrixPanel"],
+    ["🤖", "AI Trade Journal & PnL Reviewer", "#tradeJournalPanel"],
+    ["🕵️", "Bundler & Fresh-Wallet Forensics", "#bundlerPanel"],
+    ["🔓", "Token Authority & LP Lock Deep Audit", "#tokenAuditPanel"],
+    ["⚡", "MEV / Sandwich Vulnerability Scanner", "#mevPanel"],
+    ["🌊", "Multi-DEX Liquidity & Arbitrage Radar", "#multiDexPanel"],
+    ["🧮", "Whale Exit Impact & Break-Even Simulator", "#whaleImpactPanel"],
+    ["🌊", "Real Float & Holder Breakdown", "#lpHeatmapPanel"],
+    ["🎯", "Whale Entry & Cost-Basis Tracker", "#costBasisPanel"],
+    ["⚖️", "Order-Size Slippage Curve", "#stressTestPanel"],
+    ["🔗", "Cross-Token Whale Overlap", "#overlapPanel"],
+    ["🛡️", "Live Rug-Pull Early Warning Radar", "#rugRadarPanel"],
+    ["🧬", "Dev & Fresh-Wallet Funding Tracer", "#fundingPanel"],
+    ["🐋", "Whale Accumulation vs Distribution Score", "#accumPanel"],
+    ["🤖", "Organic vs Wash Volume Ratio", "#organicPanel"],
+    ["🔔", "Custom Alert Rule Builder", "#rulePanel"],
+    ["⚔️", "Side-by-Side Token Duel", "#duelPanel"],
+    ["🌊", "Solana Narrative & Meta Heatmap", "#narrativePanel"],
+    ["🔍", "Deployer History & Serial Rug Check", "#deployerPanel"],
+    ["🔒", "LP Lock & Burn Verifier", "#lpLockPanel"],
+    ["📊", "Support & Liquidity Wall Scanner", "#wallPanel"],
+    ["🧮", "Target MCAP & Exit ROI Planner", "#roiPlannerPanel"],
+    ["⚡", "Solana Priority Fee & Congestion", "#priorityFeePanel"],
+    ["🎯", "Sybil & Airdrop Cluster Detector", "#airdropClusterPanel"],
+    ["📈", "Perp Funding & Overheat Gauge", "#perpSentimentPanel"],
+    ["🔄", "Multi-DEX Pool Share & Arbitrage", "#dexMigrationPanel"],
+    ["🛡️", "Token-2022 Extension Audit", "#token2022Panel"],
+    ["🔥", "Viral & Trade Velocity", "#socialVelocityPanel"],
+    ["💎", "Diamond vs Paper Hands Index", "#diamondHandsPanel"],
+    ["⏱️", "Volatility-Aware DCA Planner", "#dcaPlannerPanel"],
+    ["🌐", "Beta vs SOL", "#sectorBetaPanel"],
+    ["📋", "One-Click Research Report", "#reportExportPanel"],
+    ["🎯", "Multi-Timeframe Signal Confluence Matrix", "#smartAlertMatrixPanel"],
+    ["⏳", "Supply Lock & Dilution Monitor", "#unlockVestingPanel"],
+    ["🚨", "Large Sell Pressure Radar", "#whaleExitAlertPanel"],
+    ["🏥", "Pool Depth & Slippage Health", "#poolHealthPanel"],
+    ["🧬", "Impersonator & Clone Scanner", "#copycatDetectorPanel"],
+    ["📉", "Price–Volume Divergence", "#momentumDivergencePanel"],
+    ["🤖", "Bot & MEV Footprint Estimator", "#botActivityPanel"],
+    ["🏆", "Peer Market-Cap Benchmark", "#marketCapPeerPanel"],
+    ["⛽", "Net ROI After Slippage & Fees", "#gasProfitPanel"],
+    ["✅", "Pre-Trade 8-Point Gate", "#quickChecklistPanel"],
+    ["⚡", "Smart Money Entry Signal", "#smartEntrySignalPanel"],
+    ["📈", "Multi-Timeframe Momentum", "#mtfMomentumPanel"],
+    ["💧", "Liquidity & Rug Warning", "#liqWarningSignalPanel"],
+    ["🚀", "Breakout & Volume Spike", "#breakoutSignalPanel"],
+    ["🎯", "Take-Profit / Risk Zone", "#riskZoneSignalPanel"]
+  ];
+  var CMDS = [];
+  function readCmds() {
+    var cards = document.querySelectorAll("#tools .tool");
+    for (var i = 0; i < cards.length; i += 1) {
+      var cmd = cards[i].querySelector(".cmd");
+      var what = cards[i].querySelector(".what");
+      if (!cmd) continue;
+      var text = String(cmd.textContent || "").replace(/\s+/g, " ").trim();
+      var m = text.match(/\/([a-z]+)/);
+      if (!m) continue;
+      CMDS.push({ cmd: "/" + m[1], what: what ? String(what.textContent || "").trim() : "", at: "#tools" });
+    }
+  }
+
+  var index = [];
+  function buildIndex() {
+    index = [];
+    CMDS.forEach(function (c) { index.push({ kind: "cmd", name: c.cmd, sub: c.what, at: c.at, icon: "🤖", hay: (c.cmd + " " + c.what).toLowerCase() }); });
+    CLASSIC.forEach(function (c) { index.push({ kind: "classic", name: c[1], sub: t("l19.classic"), at: c[2], icon: c[0], hay: c[1].toLowerCase() }); });
+    L19.TOOLS.forEach(function (tool) {
+      var nm = t(tool.name);
+      index.push({ kind: "tool", id: tool.id, name: nm, sub: t(L19.SUITES[tool.s].name), at: "#live19Suite" + (tool.s + 1),
+        icon: L19.SUITES[tool.s].icon, hay: (nm + " " + t(L19.SUITES[tool.s].name) + " " + tool.id).toLowerCase() });
+    });
+  }
+
+  /* ---------- markup ---------- */
+  var ICONS = ["🔬", "💧", "📈", "🐋", "🛡️", "🧮", "🎯", "⚡", "🧯", "📤"];
+
+  function fieldsHtml(tool) {
+    if (!tool.f.length) return "";
+    return '<div class="l19-fields">' + tool.f.map(function (f) {
+      if (f.opt) {
+        return '<label class="l19-f"><span>' + esc(t(f.k)) + "</span><select data-f=\"" + esc(f.k) + "\">" +
+          f.opt.map(function (o) {
+            return '<option value="' + esc(o) + '"' + (String(f.def) === o ? " selected" : "") + ">" + esc(t("l19.v." + o)) + "</option>";
+          }).join("") + "</select></label>";
+      }
+      return '<label class="l19-f"><span>' + esc(t(f.k)) + "</span><input type=\"number\" step=\"any\" inputmode=\"decimal\" data-f=\"" +
+        esc(f.k) + '" value="' + esc(f.def) + '"></label>';
+    }).join("") + "</div>";
+  }
+
+  function cardHtml(tool, i) {
+    return '<article class="l19-card" id="l19t-' + tool.id + '" data-tool="' + tool.id + '">' +
+      '<header class="l19-ct"><span class="l19-idx">' + (i + 1 < 10 ? "0" : "") + (i + 1) + "</span>" +
+      '<h3>' + esc(t(tool.name)) + "</h3>" +
+      '<span class="l19-grade" data-grade>—</span></header>' +
+      '<div class="l19-signal" data-signal aria-hidden="true"></div>' +
+      fieldsHtml(tool) +
+      '<div class="l19-metrics" data-metrics><div class="l19-empty">—</div></div>' +
+      '<div class="l19-gauge" aria-hidden="true"><i data-gauge style="width:0%"></i></div>' +
+      '<p class="l19-ins" data-ins>' + esc(t("l19.i.idle")) + "</p>" +
+      "</article>";
+  }
+
+  function buildGrids() {
+    for (var s = 0; s < 10; s += 1) {
+      var grid = $("l19Grid" + (s + 1));
+      var head = document.querySelector('[data-suite-title="' + s + '"]');
+      var desc = document.querySelector('[data-suite-desc="' + s + '"]');
+      if (head) head.textContent = L19.SUITES[s].icon + " " + t(L19.SUITES[s].name);
+      if (desc) desc.textContent = t(L19.SUITES[s].desc);
+      if (!grid) continue;
+      var tools = L19.TOOLS.filter(function (x) { return x.s === s; });
+      grid.innerHTML = tools.map(function (tool, i) { return cardHtml(tool, i); }).join("");
+    }
+  }
+
+  function buildTabs() {
+    var box = $("l19Tabs");
+    if (!box) return;
+    box.innerHTML = L19.SUITES.map(function (s, i) {
+      return '<button type="button" class="l19-tab" role="tab" id="l19Tab' + (i + 1) + '" data-suite="' + i +
+        '" aria-controls="live19Suite' + (i + 1) + '" aria-selected="' + (i === 0 ? "true" : "false") + '">' +
+        '<span class="l19-ticon">' + s.icon + "</span><span>" + esc(t(s.name)) + "</span><em>10</em></button>";
+    }).join("");
+  }
+
+  function showSuite(s) {
+    for (var i = 0; i < 10; i += 1) {
+      var p = $("live19Suite" + (i + 1)), b = $("l19Tab" + (i + 1));
+      if (p) p.hidden = i !== s;
+      if (b) b.setAttribute("aria-selected", i === s ? "true" : "false");
+    }
+  }
+
+  /* ---------- paint one card ---------- */
+  function argsOf(card) {
+    var a = {};
+    var els = card.querySelectorAll("[data-f]");
+    for (var i = 0; i < els.length; i += 1) {
+      var v = els[i].value;
+      a[els[i].getAttribute("data-f")] = v === "" ? null : (els[i].tagName === "SELECT" ? v : Number(v));
+    }
+    return a;
+  }
+
+  function paintCard(tool) {
+    var card = $("l19t-" + tool.id);
+    if (!card) return null;
+    var res = L19.run(tool.id, ctx, argsOf(card));
+    var met = card.querySelector("[data-metrics]");
+    var gd = card.querySelector("[data-grade]");
+    var sig = card.querySelector("[data-signal]");
+    var gauge = card.querySelector("[data-gauge]");
+    var ins = card.querySelector("[data-ins]");
+    if (!res || !res.ok) {
+      met.innerHTML = '<div class="l19-empty">' + esc(t(res && res.err ? res.err : "l19.e.nodata")) + "</div>";
+      gd.textContent = "—"; gd.className = "l19-grade";
+      sig.className = "l19-signal";
+      gauge.style.width = "0%";
+      ins.textContent = t("l19.i.idle");
+      card.setAttribute("data-state", "idle");
+      return res;
+    }
+    var sc = scoreOf(res);
+    met.innerHTML = res.rows.map(function (r) {
+      return '<div class="l19-m"' + (r.st ? ' data-st="' + esc(r.st) + '"' : "") + "><span>" + esc(t(r.k)) + "</span><b>" + esc(valOf(r.v)) + "</b></div>";
+    }).join("");
+    var g = letter(sc);
+    gd.textContent = g;
+    gd.className = "l19-grade g-" + (g === "—" ? "x" : g);
+    sig.className = "l19-signal is-" + (res.tone || "neutral");
+    gauge.style.width = (sc === null ? 0 : Math.max(3, sc)) + "%";
+    gauge.parentNode.className = "l19-gauge is-" + (res.tone || "neutral");
+    var pick = res.rows[0];
+    for (var ri = 0; ri < res.rows.length; ri += 1) {
+      if (res.rows[ri].st === "fail") { pick = res.rows[ri]; break; }
+      if (!pick.st && res.rows[ri].st === "warn") pick = res.rows[ri];
+    }
+    var first = pick ? t(pick.k) + " " + valOf(pick.v) : "";
+    ins.textContent = t("l19.i." + FAMILY[tool.s] + "." + (res.tone || "neutral"), { v: first });
+    card.setAttribute("data-state", res.tone || "neutral");
+    if (res.text) {
+      var bar = card.querySelector(".l19-copy");
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.className = "l19-copy";
+        bar.innerHTML = '<button type="button" class="btn btn-ghost btn-sm" data-copy="' + tool.id + '">' + esc(t("l19.copy")) + "</button>";
+        card.appendChild(bar);
+      }
+      bar.setAttribute("data-text", res.text);
+    }
+    return res;
+  }
+
+  function paintAll() {
+    L19.TOOLS.forEach(paintCard);
+    paintDashboard();
+  }
+
+  /* ---------- dashboard ---------- */
+  function subScores(c) { return K.deskScore(c).subs; }
+  function dashHtml(c) {
+    var S = subScores(c);
+    var keys = [["safety", "l19.l.safety"], ["liquidity", "l19.l.liq"], ["flow", "l19.l.flow"], ["value", "l19.l.value"], ["network", "l19.l.load"]];
+    var vals = [], total = 0;
+    keys.forEach(function (k) { var v = S[k[0]]; if (v !== null) { vals.push(v); total += v; } });
+    var overall = vals.length ? Math.round(total / vals.length) : null;
+    var g = letter(overall);
+    var meters = keys.map(function (k) {
+      var v = S[k[0]];
+      return '<div class="l19-dm"><div class="l19-dmt"><span>' + esc(t(k[1])) + "</span><b>" + (v === null ? "—" : v) + "</b></div>" +
+        '<div class="l19-gauge is-' + (v === null ? "neutral" : v >= 70 ? "safe" : v >= 50 ? "caution" : "danger") + '"><i style="width:' +
+        (v === null ? 0 : Math.max(3, v)) + '%"></i></div></div>';
+    }).join("");
+    return '<div class="l19-dhead">' +
+      '<div class="l19-dgrade g-' + (g === "—" ? "x" : g) + '"><b>' + g + '</b><span>' + esc(t("l19.dash.grade")) + "</span></div>" +
+      '<div class="l19-dtoken"><h3>' + esc(c.symbol || "—") + "</h3>" +
+      '<p>' + esc(K.price(c.price)) + " · " + esc(K.usd(c.mcap)) + " cap · " + esc(K.usd(c.liq)) + " liq · " + esc(K.pc(c.chg && c.chg.h24)) + " 24h</p>" +
+      '<span class="l19-dscore">' + (overall === null ? "—" : overall + "/100") + "</span></div>" +
+      '<div class="l19-dmeta">' + esc(t("l19.dash.read")) + "</div></div>" +
+      '<div class="l19-dmeters">' + meters + "</div>";
+  }
+  function paintDashboard() {
+    var box = $("l19Dash");
+    if (!box) return;
+    if (!ctx || !ctx.symbol) {
+      box.innerHTML = '<div class="l19-dempty"><b>—</b><p>' + esc(t("l19.dash.empty")) + "</p></div>";
+      return;
+    }
+    box.innerHTML = dashHtml(ctx);
+  }
+
+  /* ---------- search ---------- */
+  var filter = "all";
+  function renderResults(q) {
+    var box = $("l19Results"), panels = $("l19Panels");
+    if (!box) return;
+    var query = String(q || "").trim().toLowerCase();
+    var list = index.filter(function (it) {
+      if (filter === "cmd" && it.kind !== "cmd") return false;
+      if (filter === "classic" && it.kind !== "classic") return false;
+      if (filter === "new" && it.kind !== "tool") return false;
+      if (query && it.hay.indexOf(query) === -1) return false;
+      return true;
+    });
+    var open = !!query || filter !== "all";
+    box.hidden = !open;
+    if (panels) panels.hidden = open;
+    if (!open) return;
+    if (!list.length) {
+      box.innerHTML = '<p class="l19-nores">' + esc(t("l19.searchEmpty")) + "</p>";
+      return;
+    }
+    var shown = list.slice(0, 60);
+    box.innerHTML = '<div class="l19-rhead"><b>' + list.length + "</b> " + esc(t("l19.results")) + "</div>" +
+      '<div class="l19-rlist">' + shown.map(function (it) {
+        var tag = it.kind === "cmd" ? t("l19.commands") : it.kind === "classic" ? t("l19.classic") : t(L19.SUITES[L19.BY[it.id].s].name);
+        return '<a class="l19-r" href="' + esc(it.at) + '"' + (it.kind === "tool" ? ' data-open="' + esc(it.id) + '"' : "") + ">" +
+          '<span class="l19-ricon">' + it.icon + "</span>" +
+          '<span class="l19-rmain"><b>' + esc(it.name) + "</b><em>" + esc(it.sub || "") + "</em></span>" +
+          '<span class="l19-rtag">' + esc(tag) + "</span></a>";
+      }).join("") + "</div>" +
+      (list.length > shown.length ? '<p class="l19-nores">+' + (list.length - shown.length) + " · " + esc(t("l19.refine")) + "</p>" : "");
+  }
+
+  function openTool(id) {
+    var tool = L19.BY[id];
+    if (!tool) return;
+    var search = $("l19Search");
+    if (search) search.value = "";
+    filter = "all";
+    syncFilters();
+    renderResults("");
+    showSuite(tool.s);
+    var card = $("l19t-" + id);
+    if (card) {
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.add("is-flash");
+      setTimeout(function () { card.classList.remove("is-flash"); }, 1600);
+    }
+  }
+
+  /* ---------- filters ---------- */
+  var FILTERS = [["all", "l19.all"], ["cmd", "l19.commands"], ["classic", "l19.classic"], ["new", "l19.new"]];
+  function buildFilters() {
+    var box = $("l19Filters");
+    if (!box) return;
+    function count(k) {
+      if (k === "all") return index.length;
+      if (k === "cmd") return CMDS.length;
+      if (k === "classic") return CLASSIC.length;
+      return L19.TOOLS.length;
+    }
+    box.innerHTML = FILTERS.map(function (f) {
+      return '<button type="button" class="l19-chip" data-filter="' + f[0] + '" aria-pressed="' + (f[0] === "all" ? "true" : "false") + '">' +
+        esc(t(f[1])) + " <em>" + count(f[0]) + "</em></button>";
+    }).join("");
+  }
+  function syncFilters() {
+    var box = $("l19Filters");
+    if (!box) return;
+    var els = box.querySelectorAll("[data-filter]");
+    for (var i = 0; i < els.length; i += 1) {
+      els[i].setAttribute("aria-pressed", els[i].getAttribute("data-filter") === filter ? "true" : "false");
+    }
+  }
+
+  /* ---------- context & feeds ---------- */
+  var ctx = null, lastCa = "";
+  var DEX = "https://api.dexscreener.com/latest/dex/tokens/";
+  var SEARCH = "https://api.dexscreener.com/latest/dex/search?q=";
+  var RUG = "https://api.rugcheck.xyz/v1/tokens/";
+  var GT = "https://api.geckoterminal.com/api/v2";
+  var SOL = "So11111111111111111111111111111111111111112";
+  var PRESETS = [
+    ["SOL", "So11111111111111111111111111111111111111112"],
+    ["BONK", "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"],
+    ["WIF", "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"],
+    ["AUTOCAT", "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump"],
+    ["POPCAT", "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr"]
+  ];
+  var PEER = {
+    BONK: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    WIF: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+    POPCAT: "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr"
+  };
+  var B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+  function getJson(url, ms) {
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 12000);
+    return fetch(url, { headers: { accept: "application/json" }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .finally(function () { clearTimeout(timer); });
+  }
+  async function rpc(method, params) {
+    var urls = ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"];
+    var err = null;
+    for (var i = 0; i < urls.length; i += 1) {
+      try {
+        var r = await fetch(urls[i], {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: method, params: params || [] })
+        });
+        if (!r.ok) throw new Error("http " + r.status);
+        var d = await r.json();
+        if (d && d.error) throw new Error(d.error.message);
+        return d ? d.result : null;
+      } catch (e) { err = e; }
+    }
+    throw err || new Error("rpc");
+  }
+  function bestPair(dex) {
+    if (!dex || !Array.isArray(dex.pairs)) return null;
+    var best = null, bl = -1;
+    dex.pairs.forEach(function (p) {
+      if (!p || p.chainId !== "solana") return;
+      var l = p.liquidity ? n(p.liquidity.usd) : null;
+      if (!best || (l || 0) > bl) { best = p; bl = l || 0; }
+    });
+    return best;
+  }
+  function poolPair(a, ca) {
+    if (!a) return null;
+    var pcx = a.price_change_percentage || {}, vol = a.volume_usd || {}, tx = a.transactions || {};
+    var sym = String(a.name || "").split("/")[0].trim();
+    function side(w) { return { b: n(w && w.buys), s: n(w && w.sells) }; }
+    return {
+      chainId: "solana", dexId: "geckoterminal", pairAddress: a.address,
+      baseToken: { address: ca, symbol: sym, name: sym },
+      priceUsd: a.base_token_price_usd,
+      priceChange: { m5: n(pcx.m5), h1: n(pcx.h1), h6: n(pcx.h6), h24: n(pcx.h24) },
+      volume: { m5: n(vol.m5), h1: n(vol.h1), h6: n(vol.h6), h24: n(vol.h24) },
+      txns: { m5: side(tx.m5), h1: side(tx.h1), h6: side(tx.h6), h24: side(tx.h24) },
+      liquidity: { usd: n(a.reserve_in_usd) },
+      marketCap: n(a.market_cap_usd), fdv: n(a.fdv_usd),
+      pairCreatedAt: a.pool_created_at ? Date.parse(a.pool_created_at) : null
+    };
+  }
+  var gtCache = {};
+  function gtCached(url, ttl) {
+    var c = gtCache[url];
+    if (c && Date.now() - c.at < (ttl || 60000)) return Promise.resolve(c.data);
+    return getJson(url, 12000).then(function (d) {
+      gtCache[url] = { at: Date.now(), data: d };
+      return d;
+    }, function (e) {
+      return new Promise(function (r) { setTimeout(r, 1400); }).then(function () { return getJson(url, 12000); })
+        .then(function (d) { gtCache[url] = { at: Date.now(), data: d }; return d; });
+    });
+  }
+  async function gtPools(ca) {
+    var url = GT + "/networks/solana/tokens/" + encodeURIComponent(ca) + "/pools?page=1";
+    var feed = null;
+    try { feed = await gtCached(url); } catch (e) { feed = null; }
+    return feed && Array.isArray(feed.data) ? feed.data : [];
+  }
+  function poolAttrs(list) {
+    var out = [];
+    list.forEach(function (p) {
+      var a = p && p.attributes;
+      if (!a) return;
+      out.push({ pairAddress: a.address, dex: a.dex_id, liq: n(a.reserve_in_usd), name: a.name, createdAt: a.pool_created_at ? Date.parse(a.pool_created_at) : null });
+    });
+    out.sort(function (x, y) { return (y.liq || 0) - (x.liq || 0); });
+    return out;
+  }
+  async function gtTrades(addr) {
+    if (!addr) return null;
+    try {
+      var feed = await gtCached(GT + "/networks/solana/pools/" + encodeURIComponent(addr) + "/trades", 45000);
+      var list = feed && Array.isArray(feed.data) ? feed.data : [];
+      return list.map(function (tr) {
+        var a = tr && tr.attributes ? tr.attributes : {};
+        return { kind: a.kind, usd: n(a.volume_in_usd), ts: a.block_timestamp ? Date.parse(a.block_timestamp) / 1000 : null,
+          wallet: a.tx_from_address || a.from_address || null };
+      });
+    } catch (e) { return null; }
+  }
+  async function gtCandles(addr) {
+    if (!addr) return null;
+    try {
+      var feed = await gtCached(GT + "/networks/solana/pools/" + encodeURIComponent(addr) + "/ohlcv/hour?aggregate=1&limit=72", 300000);
+      var list = feed && feed.data && feed.data.attributes && Array.isArray(feed.data.attributes.ohlcv_list)
+        ? feed.data.attributes.ohlcv_list : [];
+      return list.map(function (r) { return { t: r[0] * 1000, o: n(r[1]), h: n(r[2]), l: n(r[3]), c: n(r[4]), v: n(r[5]) }; }).filter(function (x) { return x.c !== null; });
+    } catch (e) { return null; }
+  }
+  function tradesOk(t) { return Array.isArray(t) ? t : []; }
+  function candlesOk2(cs) { return Array.isArray(cs) ? cs : []; }
+  function returnsOf(candles) {
+    var out = [];
+    for (var i = 1; i < candles.length; i += 1) {
+      var a = candles[i - 1].c, b = candles[i].c;
+      if (a > 0 && b > 0) out.push((b - a) / a);
+    }
+    return out;
+  }
+  function atrOf(candles) {
+    if (!candles || candles.length < 8) return null;
+    var trs = [];
+    for (var i = 1; i < candles.length; i += 1) {
+      var c = candles[i], p = candles[i - 1];
+      if (c.h === null || c.l === null || p.c === null) continue;
+      trs.push(Math.max(c.h - c.l, Math.abs(c.h - p.c), Math.abs(c.l - p.c)) / p.c * 100);
+    }
+    return trs.length >= 5 ? K.round(K.mean(trs.slice(-24)), 2) : null;
+  }
+  function betaOf(a, b) {
+    var m = Math.min(a.length, b.length);
+    if (m < 8) return { beta: null, corr: null };
+    var x = a.slice(-m), y = b.slice(-m);
+    var mx = K.mean(x), my = K.mean(y), sxy = 0, sxx = 0, syy = 0;
+    for (var i = 0; i < m; i += 1) { var dx = x[i] - mx, dy = y[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+    if (sxx <= 0 || syy <= 0) return { beta: null, corr: null };
+    return { beta: sxy / sxx, corr: sxy / Math.sqrt(sxx * syy) };
+  }
+  function topOf(rug) {
+    if (!rug) return null;
+    var holders = Array.isArray(rug.topHolders) ? rug.topHolders : [];
+    if (!holders.length) return null;
+    var markets = {}, known = rug.knownAccounts || {};
+    (rug.markets || []).forEach(function (m) { if (m && m.pubkey) markets[m.pubkey] = 1; });
+    function isPool(h) {
+      var addr = h && h.address, owner = (h && (h.owner || h.address)) || "";
+      if (markets[owner] || markets[addr]) return true;
+      var k = known[owner] || known[addr];
+      return !!k && /amm|bonding|liquidity|pool|vault|market/i.test(String(k.type || "") + " " + String(k.name || ""));
+    }
+    var list = [], sum = 0;
+    holders.forEach(function (h) {
+      if (isPool(h)) return;
+      var p = n(h && h.pct);
+      if (p === null) return;
+      list.push({ pct: p, owner: h.owner || h.address, insider: !!h.insider });
+    });
+    list.sort(function (a, b) { return b.pct - a.pct; });
+    function top(k) { var s = 0, c = 0; for (var i = 0; i < list.length && c < k; i += 1) { s += list[i].pct; c += 1; } return c ? K.round(s, 2) : null; }
+    return { list: list, top1: top(1), top5: top(5), top20: top(20) };
+  }
+  function extOf(rug) {
+    var blob = "";
+    try { blob = JSON.stringify(rug && rug.token_extensions ? rug.token_extensions : []).toLowerCase(); } catch (e) { blob = ""; }
+    var out = [];
+    if (blob.indexOf("permanentdelegate") !== -1) out.push("permanentDelegate");
+    if (blob.indexOf("transferhook") !== -1) out.push("transferHook");
+    if (blob.indexOf("nontransferable") !== -1) out.push("nonTransferable");
+    if (blob.indexOf("defaultaccountstate") !== -1 || blob.indexOf("frozen") !== -1) out.push("defaultFrozen");
+    if (rug && rug.token && rug.token.closeAuthority !== undefined) out.push("closeAuthority");
+    return out;
+  }
+
+  async function buildCtx(ca) {
+    var started = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    var jobs = await Promise.allSettled([
+      getJson(DEX + encodeURIComponent(ca), 12000),
+      getJson(RUG + encodeURIComponent(ca) + "/report", 12000),
+      gtPools(ca),
+      getJson(DEX + encodeURIComponent(SOL), 12000),
+      getJson(DEX + "/" + encodeURIComponent(Object.keys(PEER).map(function (k) { return PEER[k]; }).join(",")), 12000),
+      rpc("getRecentPrioritizationFees", [[]]),
+      rpc("getRecentPerformanceSamples", [12]),
+      getJson("https://bundles.jito.wtf/api/v1/bundles/tip_floor", 9000).catch(function () { return null; })
+    ]);
+    var dex = jobs[0].status === "fulfilled" ? jobs[0].value : null;
+    var rug = jobs[1].status === "fulfilled" ? jobs[1].value : null;
+    var pools = jobs[2].status === "fulfilled" ? jobs[2].value : [];
+    var solDex = jobs[3].status === "fulfilled" ? jobs[3].value : null;
+    var peerDex = jobs[4].status === "fulfilled" ? jobs[4].value : null;
+    var fees = jobs[5].status === "fulfilled" && Array.isArray(jobs[5].value) ? jobs[5].value : [];
+    var samples = jobs[6].status === "fulfilled" && Array.isArray(jobs[6].value) ? jobs[6].value : [];
+    var jito = jobs[7] && jobs[7].status === "fulfilled" ? jobs[7].value : null;
+    var jitoTip = null;
+    if (Array.isArray(jito) && jito[0]) {
+      jitoTip = n(jito[0].landed_tips_50th_percentile);
+      if (jitoTip === null) jitoTip = n(jito[0].landed_tips_75th_percentile);
+    }
+
+    var pair = bestPair(dex);
+    var pa = poolAttrs(pools);
+    var src = "dexscreener";
+    if (!pair && pools.length) {
+      var raw = pools.map(function (p) { return p && p.attributes; }).filter(Boolean)
+        .sort(function (a, b) { return (n(b.reserve_in_usd) || 0) - (n(a.reserve_in_usd) || 0); })[0];
+      pair = poolPair(raw, ca); src = "geckoterminal";
+    }
+    if (!pair) return null;
+
+    var candles = await gtCandles(pair.pairAddress);
+    var solPair = bestPair(solDex);
+    var solCandles = null;
+    if (solPair) {
+      var nowMs = Date.now();
+      if (window.__l19sol && nowMs - window.__l19sol.at < 600000) solCandles = window.__l19sol.data;
+      else {
+        solCandles = await gtCandles(solPair.pairAddress);
+        if (Array.isArray(solCandles)) window.__l19sol = { at: nowMs, data: solCandles };
+      }
+    }
+    var trades = await gtTrades(pair.pairAddress);
+
+    var sym = pair.baseToken ? String(pair.baseToken.symbol || "") : "";
+    var created = n(pair.pairCreatedAt);
+    var dec = rug && rug.token ? n(rug.token.decimals) : null;
+    var supply = rug && rug.token ? n(rug.token.supply) : null;
+    var top = topOf(rug);
+    var burned = null;
+    if (top) {
+      var burn = top.list.filter(function (x) { return /1nc1nerator|burn|dead/i.test(String(x.owner || "")); })[0];
+      if (burn) burned = burn.pct;
+    }
+    var peers = {};
+    if (peerDex && Array.isArray(peerDex.pairs)) {
+      peerDex.pairs.forEach(function (p) {
+        if (!p || !p.baseToken) return;
+        var s = String(p.baseToken.symbol || "").toUpperCase();
+        if (!PEER[s]) return;
+        var mc = n(p.marketCap) !== null ? n(p.marketCap) : n(p.fdv);
+        if (mc === null) return;
+        if (!peers[s] || mc > peers[s]) {
+          peers[s] = mc;
+          peers[s + "_liq"] = p.liquidity ? n(p.liquidity.usd) : null;
+          peers[s + "_vol"] = p.volume ? n(p.volume.h24) : null;
+        }
+      });
+    }
+    var tps = null, slotMs = null, txPerSlot = null;
+    if (samples.length) {
+      var tx = 0, secs = 0, slots = 0;
+      samples.forEach(function (s) {
+        var a = n(s.numTransactions), b = n(s.numSlots), c = n(s.samplePeriodSecs);
+        if (a === null || b === null || c === null || b <= 0 || c <= 0) return;
+        tx += a; slots += b; secs += c;
+      });
+      if (secs > 0) tps = K.round(tx / secs, 0);
+      if (slots > 0) { slotMs = K.round(secs * 1000 / slots, 0); txPerSlot = K.round(tx / slots, 1); }
+    }
+    var feeVals = fees.map(function (f) { return n(f && f.prioritizationFee); }).filter(function (v) { return v !== null; }).sort(function (a, b) { return a - b; });
+    function q(p) { if (!feeVals.length) return null; var i = (feeVals.length - 1) * p; return feeVals[Math.floor(i)]; }
+    var rpcMs = Math.round(((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - started);
+    var tapeOk = Array.isArray(trades);
+    var candlesOk = Array.isArray(candles);
+    trades = tradesOk(trades);
+    candles = candlesOk2(candles);
+    solCandles = candlesOk2(solCandles);
+    var ret = returnsOf(candles), solRet = returnsOf(solCandles);
+    var bc = betaOf(ret, solRet);
+
+    var lids = pa.map(function (p) { return p.liq || 0; });
+    var poolSum = lids.length ? lids.reduce(function (a, b) { return a + b; }, 0) : null;
+    var pairLiq = pair.liquidity ? n(pair.liquidity.usd) : null;
+    var liqAll = Math.max(pairLiq || 0, poolSum || 0) || null;
+    var lp = null;
+    ((rug && rug.markets) || []).forEach(function (m) { var v = m && m.lp ? n(m.lp.lpLockedPct) : null; if (v !== null && (lp === null || v > lp)) lp = v; });
+    var baseUsd = null, quoteUsd = null;
+    ((rug && rug.markets) || []).forEach(function (m) {
+      if (!m || !m.lp) return;
+      if (baseUsd === null) baseUsd = n(m.lp.baseUSD);
+      if (quoteUsd === null) quoteUsd = n(m.lp.quoteUSD);
+    });
+
+    return {
+      ca: ca, symbol: sym, src: src, price: n(pair.priceUsd),
+      mcap: n(pair.marketCap) !== null ? n(pair.marketCap) : n(pair.fdv),
+      fdv: n(pair.fdv), liq: liqAll, pairLiq: pairLiq,
+      vol: { m5: n(pair.volume && pair.volume.m5), h1: n(pair.volume && pair.volume.h1), h6: n(pair.volume && pair.volume.h6), h24: n(pair.volume && pair.volume.h24) },
+      chg: { m5: n(pair.priceChange && pair.priceChange.m5), h1: n(pair.priceChange && pair.priceChange.h1), h6: n(pair.priceChange && pair.priceChange.h6), h24: n(pair.priceChange && pair.priceChange.h24) },
+      tx: {
+        m5: rx(pair, "m5"), h1: rx(pair, "h1"), h6: rx(pair, "h6"), h24: rx(pair, "h24")
+      },
+      createdAt: created, ageH: created ? (Date.now() - created) / 3600000 : null,
+      supply: supply, uiSupply: supply !== null && dec !== null ? supply / Math.pow(10, dec) : null, decimals: dec,
+      mintAuth: rug && rug.token ? !!rug.token.mintAuthority : null,
+      freezeAuth: rug && rug.token ? !!rug.token.freezeAuthority : null,
+      updateAuth: rug && rug.tokenMeta ? !!rug.tokenMeta.updateAuthority : null,
+      metaMutable: rug && rug.tokenMeta && rug.tokenMeta.mutable !== undefined ? !!rug.tokenMeta.mutable : null,
+      rugged: rug ? (rug.rugged === true ? true : rug.rugged === false ? false : null) : null,
+      riskScore: rug ? n(rug.score) : null,
+      top: top ? top.list : null, top1: top ? top.top1 : null, top5: top ? top.top5 : null, top20: top ? top.top20 : null,
+      holders: rug ? n(rug.totalHolders) : null,
+      t22: rug ? (/^Tokenz/.test(String(rug.tokenProgram || "")) || /2022/i.test(String(rug.tokenType || ""))) : null,
+      tfeeBps: rug && rug.transferFee && n(rug.transferFee.pct) !== null ? n(rug.transferFee.pct) * 100 : (rug ? 0 : null),
+      ext: rug ? extOf(rug) : null,
+      closeAuth: rug && rug.token && rug.token.closeAuthority !== undefined ? !!rug.token.closeAuthority : null,
+      t22Risk: rug ? (function () {
+        var r = 0, x = extOf(rug);
+        if (x.indexOf("permanentDelegate") !== -1) r += 40;
+        if (x.indexOf("transferHook") !== -1) r += 20;
+        if (x.indexOf("nonTransferable") !== -1) r += 30;
+        if (x.indexOf("defaultFrozen") !== -1) r += 10;
+        if (n(rug.transferFee && rug.transferFee.pct) > 0) r += 20;
+        return Math.min(100, r);
+      })() : null,
+      lpLockedPct: lp, burnedPct: burned,
+      pools: pa, poolSum: poolSum,
+      baseUsd: baseUsd, quoteUsd: quoteUsd,
+      trades: trades, tapeOk: tapeOk, candlesOk: candlesOk, candles: candles, returns: ret,
+      atrPct: atrOf(candles), beta: bc.beta, corr: bc.corr,
+      pump: /pump$/i.test(ca) || /pump/i.test(sym),
+      peers: peers,
+      solPrice: solPair ? n(solPair.priceUsd) : null,
+      net: {
+        tps: tps, slotMs: slotMs, txPerSlot: txPerSlot,
+        p50: q(0.5), p75: q(0.75), p90: q(0.9),
+        rpcMs: rpcMs, jitoTip: jitoTip
+      }
+    };
+  }
+  function rx(pair, w) {
+    var x = pair && pair.txns ? pair.txns[w] : null;
+    if (!x) return null;
+    var b = n(x.buys !== undefined ? x.buys : x.b), s = n(x.sells !== undefined ? x.sells : x.s);
+    if (b === null || s === null) return null;
+    return { b: b, s: s };
+  }
+
+  /* ---------- presets, recent, stars ---------- */
+  function renderPresets() {
+    var box = $("l19Presets");
+    if (!box) return;
+    var stars = store("autocat_l19_stars") || [];
+    var recent = store("autocat_l19_recent") || [];
+    var html = PRESETS.map(function (p) {
+      return '<button type="button" class="l19-chip l19-preset" data-ca="' + esc(p[1]) + '" data-sym="' + esc(p[0]) + '">' + esc(p[0]) + "</button>";
+    }).join("");
+    html += stars.map(function (s) {
+      return '<button type="button" class="l19-chip is-star" data-ca="' + esc(s.ca) + '" data-sym="' + esc(s.sym) + '">★ ' + esc(s.sym) + "</button>";
+    }).join("");
+    box.innerHTML = html;
+    var rb = $("l19Recent");
+    if (rb) {
+      rb.innerHTML = recent.length ? '<span class="l19-rlabel">' + esc(t("l19.recent")) + "</span>" + recent.slice(0, 6).map(function (r) {
+        return '<button type="button" class="l19-chip is-recent" data-ca="' + esc(r.ca) + '" data-sym="' + esc(r.sym) + '">' + esc(r.sym || "CA") + "</button>";
+      }).join("") : "";
+    }
+  }
+  function rememberToken(c) {
+    var recent = store("autocat_l19_recent") || [];
+    recent = recent.filter(function (r) { return r.ca !== c.ca; });
+    recent.unshift({ ca: c.ca, sym: c.symbol, at: Date.now() });
+    store("autocat_l19_recent", recent.slice(0, 8));
+    var star = $("l19Star");
+    if (star) star.setAttribute("data-ca", c.ca);
+    renderPresets();
+    syncStar();
+  }
+  function syncStar() {
+    var star = $("l19Star");
+    if (!star) return;
+    var ca = star.getAttribute("data-ca");
+    var stars = store("autocat_l19_stars") || [];
+    var on = stars.some(function (s) { return s.ca === ca; });
+    star.setAttribute("aria-pressed", on ? "true" : "false");
+    star.textContent = on ? "★" : "☆";
+    star.title = t(on ? "l19.unstar" : "l19.star");
+  }
+  function toggleStar() {
+    var star = $("l19Star");
+    if (!star) return;
+    var ca = star.getAttribute("data-ca");
+    if (!ca) return;
+    var stars = store("autocat_l19_stars") || [];
+    var has = stars.some(function (s) { return s.ca === ca; });
+    if (has) stars = stars.filter(function (s) { return s.ca !== ca; });
+    else if (ctx) stars.unshift({ ca: ca, sym: ctx.symbol });
+    store("autocat_l19_stars", stars.slice(0, 12));
+    renderPresets();
+    syncStar();
+  }
+
+  /* ---------- load ---------- */
+  var busy = false;
+  function setMsg(key, err, vars) {
+    var el = $("l19Msg");
+    if (!el) return;
+    el.textContent = t(key, vars);
+    el.className = "scan-msg" + (err ? " err" : "");
+  }
+  async function load(ca) {
+    ca = String(ca || "").trim();
+    if (!B58.test(ca)) { setMsg("x.badCa", true); return; }
+    if (busy) return;
+    busy = true;
+    setMsg("x.loading");
+    var box = $("l19Dash");
+    if (box) box.classList.add("is-loading");
+    try {
+      var c = await buildCtx(ca);
+      if (!c) { setMsg("l19.e.notoken", true); busy = false; if (box) box.classList.remove("is-loading"); return; }
+      ctx = c; lastCa = ca;
+      paintAll();
+      rememberToken(c);
+      try { if (window.AutoCatLive20 && window.AutoCatLive20.onCtx) window.AutoCatLive20.onCtx(c); } catch (e) { /* Live 20 never breaks a scan */ }
+      var input = $("l19Ca");
+      if (input) input.value = ca;
+      setMsg("l19.loaded", false, { sym: c.symbol || "—", src: c.src });
+    } catch (e) {
+      window.AutoCatLive19LastError = e && (e.stack || e.message);
+      setMsg("l19.e.feed", true);
+    }
+    busy = false;
+    if (box) box.classList.remove("is-loading");
+  }
+
+  /* ---------- wiring ---------- */
+  function onClick(e) {
+    var target = e.target && e.target.closest ? e.target : null;
+    if (!target) return;
+    var chip = target.closest("[data-ca]");
+    if (chip && chip.classList.contains("l19-chip")) {
+      e.preventDefault();
+      var ca = chip.getAttribute("data-ca");
+      var inp = $("l19Ca");
+      if (inp) inp.value = ca;
+      load(ca);
+      return;
+    }
+    var jump = target.closest("[data-l19-open-suite]");
+    if (jump) {
+      e.preventDefault();
+      showSuite(Number(jump.getAttribute("data-l19-open-suite")));
+      var desk = $("live19Kit");
+      if (desk) desk.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    var tab = target.closest("[data-suite]");
+    if (tab) {
+      var s = Number(tab.getAttribute("data-suite"));
+      showSuite(s);
+      var search = $("l19Search");
+      if (search) search.value = "";
+      filter = "all"; syncFilters(); renderResults("");
+      return;
+    }
+    var f = target.closest("[data-filter]");
+    if (f) {
+      filter = f.getAttribute("data-filter");
+      syncFilters();
+      renderResults($("l19Search") ? $("l19Search").value : "");
+      return;
+    }
+    var open = target.closest("[data-open]");
+    if (open) {
+      e.preventDefault();
+      openTool(open.getAttribute("data-open"));
+      return;
+    }
+    var cp = target.closest("[data-copy]");
+    if (cp) {
+      var card = cp.closest(".l19-card");
+      var bar = card ? card.querySelector(".l19-copy") : null;
+      var text = bar ? bar.getAttribute("data-text") : "";
+      if (text && navigator.clipboard) navigator.clipboard.writeText(text);
+      cp.textContent = t("l19.copied");
+      setTimeout(function () { cp.textContent = t("l19.copy"); }, 1500);
+      return;
+    }
+  }
+
+  function boot() {
+    readCmds();
+    buildIndex();
+    buildTabs();
+    buildGrids();
+    buildFilters();
+    buildIndexCount();
+    renderPresets();
+    showSuite(0);
+    renderResults("");
+    paintDashboard();
+    renderAllBtn();
+    var form = $("l19Form");
+    if (form) form.addEventListener("submit", function (e) { e.preventDefault(); load($("l19Ca") ? $("l19Ca").value : ""); });
+    var search = $("l19Search");
+    if (search) search.addEventListener("input", function () { renderResults(search.value); });
+    var clear = $("l19Clear");
+    if (clear) clear.addEventListener("click", function () { if (search) search.value = ""; filter = "all"; syncFilters(); renderResults(""); });
+    document.addEventListener("click", onClick);
+    var star = $("l19Star");
+    if (star) star.addEventListener("click", toggleStar);
+    document.addEventListener("input", function (e) {
+      var el = e.target;
+      if (!el || !el.getAttribute || !el.getAttribute("data-f")) return;
+      var card = el.closest(".l19-card");
+      if (!card) return;
+      paintCard(L19.BY[card.getAttribute("data-tool")]);
+    });
+    document.addEventListener("change", function (e) {
+      var el = e.target;
+      if (!el || !el.getAttribute || !el.getAttribute("data-f")) return;
+      var card = el.closest(".l19-card");
+      if (card) paintCard(L19.BY[card.getAttribute("data-tool")]);
+    });
+    if (window.AutoCatI18n && window.AutoCatI18n.onChange) {
+      window.AutoCatI18n.onChange(function () {
+        buildTabs(); buildFilters(); buildGrids(); renderPresets();
+        buildIndex(); renderResults($("l19Search") ? $("l19Search").value : "");
+        paintAll();
+      });
+    }
+    var tab = $("l19AllBtn");
+    if (tab) tab.addEventListener("click", function () {
+      filter = "new"; syncFilters(); renderResults("");
+      var box = $("l19Results");
+      if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+  function buildIndexCount() {
+    var els = document.querySelectorAll("[data-l19-count]");
+    for (var i = 0; i < els.length; i += 1) els[i].textContent = String(index.length);
+  }
+  function renderAllBtn() {
+    var b = $("l19AllBtn");
+    if (b) b.textContent = t("l19.browse") + " " + index.length;
+  }
+
+  window.AutoCatLive19State = function () { return ctx; };
+  if (window.AutoCatLive19) {
+    window.AutoCatLive19.onScan = function (ca) {
+      if (!ca) return;
+      var i = $("l19Ca");
+      if (i) i.value = ca;
+      load(ca);
+    };
+  }
+  window.AutoCatLive19Fetch = function (u) { return getJson(u, 10000); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+/* <<< live19-dom */
+

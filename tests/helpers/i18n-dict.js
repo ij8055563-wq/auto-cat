@@ -112,7 +112,30 @@ function attach(html) {
 }
 
 function readIndex(file) {
-  return attach(fs.readFileSync(file, "utf8"));
+  return attach(fs.readFileSync(file, "utf8")) + desks(file);
 }
 
-module.exports = { read, literal, attach, readIndex, load, LANGS };
+/* Wave D speed work (2026-12-08): the eight Live 12-19 desks moved out of
+   index.html into assets/js/, and the page loads each file the first time its
+   section comes near the viewport. The checks keep reading the code the site
+   serves, so the same marked blocks are spliced back here, in the same order,
+   under the same <script id="..."> tags they used to have inline. */
+const DESKS = [
+  "live10-features", "live11-features",
+  "live12-features", "live13-features", "live14-features", "live15-features",
+  "live16-features", "live17-features", "live18-features", "live19-features",
+  "live20-signals"
+];
+
+function desks(file) {
+  const root = path.dirname(path.resolve(file));
+  let out = "";
+  DESKS.forEach((id) => {
+    const f = path.join(root, "assets", "js", id + ".js");
+    if (!fs.existsSync(f)) return;
+    out += '<script id="' + id + '">' + fs.readFileSync(f, "utf8") + "</script>\n";
+  });
+  return out;
+}
+
+module.exports = { read, literal, attach, readIndex, load, LANGS, DESKS };
