@@ -688,6 +688,13 @@ function css() {
 .tldr-cta .btn{font-size:12px;padding:9px 14px}
 @media (max-width:560px){.tldr{padding:14px 14px}.tldr li{font-size:13.5px}}
 
+/* the terminal strip prints a value on the right; on a phone a localized
+   value ("radiografía de bundle + rastro de fondos") is wider than the row,
+   and compare.css keeps it on one line with white-space:nowrap, so it was
+   being clipped. Guides let it wrap and keep the right alignment. */
+.termstrip .row{flex-wrap:wrap}
+.termstrip .row b{white-space:normal;overflow-wrap:break-word;text-align:right;margin-left:auto}
+
 /* the popular-scan row closes the related section: a label, one line of
    context, then the same chip row the guide hero uses */
 .rel-h{margin:26px 0 0;font-size:15px;letter-spacing:-.02em}
