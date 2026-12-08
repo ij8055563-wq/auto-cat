@@ -148,6 +148,8 @@ The tools call public APIs from your browser, so they need an internet connectio
 The maths lives in marked blocks inside `index.html`; the test suite cuts those blocks out and feeds them the shapes the real APIs return.
 
 ```bash
+node tests/trust-pages.test.js   # about + contact: shape, channels, footer links on every page, sitemap rows
+node tests/privacy-page.test.js  # privacy page covers the Chrome extension and the ad networks; llms.txt/README entry points; hub answer blocks
 node tests/bookmarklet-page.test.js   # the 1-click bookmarklet: one line of JS run against seven page shapes
 node tests/live17.test.js        # priority fee, clusters, funding, pool split, Token-2022, velocity, hands, DCA, beta, report
 node tests/live16.test.js        # narrative heatmap, deployer history, LP lock, walls, exit planner
