@@ -68,7 +68,7 @@ const GUIDES_INTL2 = [
     eyebrow: "Panduan 01 · Pemeriksaan sebelum beli",
     h1: "Cara cek rug pull Solana sebelum membeli",
     lede: "Rug pull bukan satu kejadian, melainkan kumpulan cara: menarik likuiditas, mencetak pasokan baru, membekukan akun penjual, atau membiarkan pemegang awal menjual diam-diam. Tempat memeriksanya berbeda untuk masing-masing, dan urutannya menentukan apakah Anda menemukannya sebelum atau sesudah membeli.",
-    badges: ["7 pemeriksaan", "176 alat · gratis", "Data publik", "Tanpa wallet"],
+    badges: ["4 pemeriksaan", "176 alat · gratis", "Data publik", "Tanpa wallet"],
     quick: {
       head: "Kalau hanya satu yang dicek, periksa izin mint dan freeze",
       lines: [

@@ -121,11 +121,16 @@ table.flags td:nth-child(2) .bar{margin-top:0}
         <tr><td><b>Metadata can still change</b> — name and logo can be swapped</td><td>49.8% · 136/273</td></tr>
         <tr><td><b>Risk labels per token, mean</b></td><td>2.12</td></tr>
         <tr><td><b>24-hour volume, median</b> (tokens with a pair)</td><td>USD 57,892.6</td></tr>
-        <tr><td><b>Pairs created in the last 7 days</b></td><td>108</td></tr>
+        <tr><td><b>Tokens with a pool created in the last 7 days</b> — this token as the base asset; not a token launch count</td><td>68 tokens · 113 pools</td></tr>
         <tr><td><b>Flagged rugged by the vendor</b></td><td>0 tokens</td></tr>
       </tbody>
     </table>
     <p>For context on the right end of the list: 7 of the 273 tokens have fewer than 100 holders. They are kept in the sample, but they are why a single number like metric 4 can look alarming — a token with 31 holders can have one wallet above half the supply without anyone having done anything wrong.</p>
+
+    <div class="note">
+      <p><b>What "a pool created in the last 7 days" counts — and what it does not.</b> <code>pairCreatedAt</code> is the creation time of a DEX pool, not the date a token was launched. Two things inflate a naive count. First, established tokens keep getting new pools (Meteora DLMM, Orca whirlpools, the Pump.Fun curve, PumpSwap): <b>113 pools</b> with this token as the base asset were created in the last 7 days, touching <b>68 of the 273 tokens</b>, and 52 of those 68 already had a pool older than 90 days. Second, the data source also returns pairs where this token is only the <b>quote</b> asset — brand-new tokens launched against it — which is 214 pools across 67 tokens in the last 7 days (117 in the last 24 hours); those pools belong to other tokens, not to these. The source carries no launch dates, so this report publishes no new-token cohort and no "did it survive" figure.</p>
+    </div>
+    <p class="lg-meta"><b>Corrected 2026-12-09.</b> This row read "Pairs created in the last 7 days — 108" when issue 0 first went up. 108 counted every pair the endpoint returned whichever side this token sat on, and took the newest pool per token — so other tokens' launches were mixed into the total. The row now counts base-side pools only, as the method page defines it. The earlier value is kept in the JSON as <code>m11_legacy_any_role_token_7d</code>.</p>
 
     <h2 id="concentration">2. Read concentration with the custody rules</h2>
     <p>The 52.8% median and the count of 38 tokens are the two figures most likely to be quoted wrongly, so here is the rule in the same place as the number.</p>

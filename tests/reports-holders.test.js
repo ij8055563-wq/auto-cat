@@ -34,6 +34,7 @@ const SITE = "https://autocatsol.com";
 const pages = {
   report: "reports/2026-w50.html",
   method: "reports/methodology.html",
+  hub: "reports/index.html",
   holders: "holders/index.html"
 };
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -61,7 +62,7 @@ Object.keys(pages).forEach(key => {
   ok(f + " makes no plain-http request", !/(src|href)="http:\/\//.test(h));
   ok(f + " is noindex,follow", h.indexOf('<meta name="robots" content="noindex,follow">') !== -1);
   ok(f + " is self-canonical",
-    h.indexOf('<link rel="canonical" href="' + SITE + "/" + (key === "holders" ? "holders/" : f) + '">') !== -1);
+    h.indexOf('<link rel="canonical" href="' + SITE + "/" + (key === "holders" ? "holders/" : key === "hub" ? "reports/" : f) + '">') !== -1);
   ok(f + " carries the build stamp", h.indexOf('name="autocat-build" content="2026-12-09-reports1"') !== -1);
   ok(f + " states it is not financial advice", /not financial advice/i.test(h));
   ok(f + " is inside an English document", h.indexOf('<html lang="en">') !== -1);
@@ -87,7 +88,17 @@ if (html.report) {
   ok("mean risk labels: 2.12", h.indexOf("2.12") !== -1);
   ok("holders median: 84,113", h.indexOf("84,113") !== -1);
   ok("24h volume median: 57,892.6", h.indexOf("57,892.6") !== -1);
-  ok("new pairs last 7 days: 108", h.indexOf("108") !== -1);
+  ok("new pools in the last 7 days are counted base-side: 113 pools / 68 tokens",
+    /113 pools/.test(h) && /68 of the 273 tokens/.test(h));
+  ok("the report names the quote-side pools it leaves out: 214 pools / 67 tokens",
+    /214 pools/.test(h) && /67 tokens/.test(h));
+  ok("the report no longer calls a pool a new pair",
+    h.indexOf("Pairs created in the last 7 days</b>") === -1);
+  ok("the report says pairCreatedAt is a pool time, not a token launch date",
+    /pairCreatedAt<\/code> is the creation time of a DEX pool, not the date a token was launched/.test(h));
+  ok("the report publishes no new-token cohort or survival figure",
+    /publishes no new-token cohort/.test(h));
+  ok("the corrected row carries its date on the page", /Corrected 2026-12-09/.test(h));
   ok("the vendor rugged flag is reported as 0", /\b0 tokens\b/.test(h));
   /* numbers shown must be the summary's numbers, rounded only where the prose rounds them */
   const shown = v => [v, Number(v).toFixed(1), Number(v).toFixed(0)];
@@ -99,6 +110,21 @@ if (html.report) {
   ].every(appears));
   ok("the volume median is printed as the summary has it",
     h.indexOf(summary.m10_vol24_median_usd.toLocaleString("en-US", { minimumFractionDigits: 1 })) !== -1);
+
+  /* the pool count: base-side only, a pool is not a token launch, and the
+     earlier any-role number stays only as a dated correction */
+  ok("the JSON counts base-side pools 7 days out: 113 pools over 68 tokens",
+    summary.m11_pair_created_7d_base === 113 && summary.m11_token_with_pair_created_7d === 68);
+  ok("the JSON keeps the quote-side pools separately: 214 over 67",
+    summary.m11_quote_side_pair_created_7d === 214 && summary.m11_quote_side_token_created_7d === 67);
+  ok("the JSON publishes no new-token launch count",
+    !("m11_new_pairs_7d" in summary) && summary.m11_new_token_launch_count === null);
+  ok("the JSON records the correction with its date and the replaced field",
+    Array.isArray(summary.corrections) && summary.corrections.length === 1 &&
+    summary.corrections[0].date === "2026-12-09" && summary.corrections[0].was === 108 &&
+    summary.corrections[0].was_field === "m11_new_pairs_7d");
+  ok("the old any-role value is kept under a name that says what it was",
+    summary.m11_legacy_any_role_token_7d === 108);
 
   /* what the brief forbids in a citation */
   ok("the report never quotes a survival rate", !/survival/i.test(h));
@@ -132,6 +158,20 @@ if (html.method) {
   ok("the methodology has a CC BY 4.0 citation block", /CC BY 4\.0/.test(h));
   ok("the methodology links the report", h.indexOf('href="/reports/2026-w50.html"') !== -1);
   ok("the methodology links the public repository", h.indexOf("github.com/ij8055563-wq/auto-cat") !== -1);
+}
+
+/* ---------- 3b. the hub ---------- */
+if (html.hub) {
+  const h = html.hub;
+  ok("the hub links issue 0, the method and the JSON",
+    h.indexOf('href="/reports/2026-w50.html"') !== -1 &&
+    h.indexOf('href="/reports/methodology.html"') !== -1 &&
+    h.indexOf('href="/reports/2026-W50.json"') !== -1);
+  ok("the hub names the current issue", /2026-W50/.test(h) && /Issue 0/.test(h));
+  ok("the hub repeats the sample rule", /our scan list, not the market/i.test(h));
+  ok("the hub says it publishes no forecast or recommendation", /no forecast|not a forecast/i.test(h));
+  ok("the hub carries the licence", /CC BY 4\.0/.test(h));
+  ok("the hub offers a correction route", /issues/.test(h) && /autocat_ai/.test(h));
 }
 
 /* ---------- 4. the holder page ---------- */
@@ -173,7 +213,7 @@ if (html.holders) {
 const xml = read("sitemap.xml");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 ok("sitemap.xml still holds exactly 503 URLs", locs.length === 503, locs.length);
-["/reports/2026-w50.html", "/reports/methodology.html", "/holders/"].forEach(p => {
+["/reports/2026-w50.html", "/reports/methodology.html", "/reports/", "/holders/"].forEach(p => {
   ok("sitemap does not list " + p, locs.indexOf(SITE + p) === -1);
 });
 
@@ -186,4 +226,4 @@ if (failures) {
   console.error("\n" + failures + " report/holder check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll report and holder checks passed (3 clean noindex pages, measured figures only, sitemap at 503).");
+console.log("\nAll report and holder checks passed (4 clean noindex pages, measured figures only, sitemap at 503).");

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Solana token risk report — every issue, free and public | AutoCat</title>
+<meta name="description" content="Every issue of AutoCat's free weekly Solana token risk report, the JSON dataset behind it and the method used. Counts from public data, a denominator on every number, no score and no forecast.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-09-reports1">
+<link rel="canonical" href="https://autocatsol.com/reports/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Weekly Solana Token Risk Report — every issue">
+<meta property="og:description" content="Issue 0 (2026-W50) plus the JSON dataset and the method. 273 tokens, counted from public data, with a denominator on every number.">
+<meta property="og:url" content="https://autocatsol.com/reports/">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Weekly Solana Token Risk Report — every issue">
+<meta name="twitter:description" content="Counts of what the chain allows across our own scan list, published free with their denominators. Plus the JSON and the method.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<style>
+/* /reports/index.html — the hub. Static, no scripts, no pixels, no ads. */
+.wrap{max-width:980px}
+.hero{padding:30px 0 2px}
+.hero h1{max-width:840px}
+.hero .lg-lede{max-width:760px}
+table.issues{margin:22px 0 8px}
+table.issues td:first-child{width:150px}
+table.issues td:last-child{white-space:nowrap;font-family:var(--mono);font-size:12.5px}
+table.issues tr td{padding-top:14px;padding-bottom:14px;vertical-align:top}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8ef7c3;border:1px solid rgba(20,241,149,.4);border-radius:999px;padding:3px 9px;margin:0 0 6px}
+.tag.open{color:#C9A8FF;border-color:rgba(153,69,255,.5)}
+.cite{border:1px solid rgba(20,241,149,.35);background:rgba(20,241,149,.06);border-radius:14px;padding:14px 16px;margin:16px 0}
+.steps{counter-reset:step;list-style:none;padding:0;margin:16px 0}
+.steps li{counter-increment:step;position:relative;padding:13px 16px 13px 58px;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.steps li::before{content:counter(step);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:13px;color:#06040F;background:linear-gradient(135deg,#14F195,#9945FF)}
+.steps b{color:var(--text)}
+.cite code{display:block;white-space:pre-wrap;font-size:12.5px;line-height:1.6;background:transparent;padding:0;color:#D7F5E8}
+.kicker{font-family:var(--mono);font-size:11px;color:var(--muted-2);letter-spacing:.06em;margin:0 0 4px}
+.files{list-style:none;padding:0;margin:14px 0}
+.files li{padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:14.5px}
+.files li:last-child{border-bottom:0}
+.files a{font-weight:800}
+.files span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.next{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 4px}
+.next a{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.035);color:var(--text);font-weight:800;font-size:14px}
+.next a:hover{border-color:rgba(20,241,149,.5);text-decoration:none}
+</style>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/reports/methodology.html">Report method</a>
+      <a href="/bot.html">Telegram bot</a>
+      <a href="/holders/">Holders</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section class="hero">
+      <p class="lg-eyebrow">Weekly report · Every issue</p>
+      <h1>The same counts, taken the same way, published every week for free</h1>
+      <p class="lg-meta">Public on-chain data only · no wallet, no account, no API key · CC BY 4.0</p>
+      <p class="lg-lede">Once a week we measure our own scan list the same way and publish the totals: how many tokens can still mint supply, how many can still freeze a holder, how concentrated the supply is, and how much of it is a day old. This page holds every issue, the JSON each issue was built from, and the method that produced it. Nothing here is a score, a forecast or a recommendation.</p>
+    </section>
+
+    <div class="toc" aria-label="On this page">
+      <a href="#issues">Issues</a>
+      <a href="#dataset">The dataset</a>
+      <a href="#method">The method</a>
+      <a href="#rules">What we do and do not publish</a>
+      <a href="#cite">Cite &amp; correct</a>
+    </div>
+
+    <h2 id="issues">Issues</h2>
+    <p>Issue numbers count Monday-to-Sunday weeks. A new issue is added here on the day it is collected; earlier issues stay online unchanged, apart from corrections that are printed on the page with their date.</p>
+    <table class="issues">
+      <thead><tr><th>Issue</th><th>What it found</th><th>Files</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <span class="tag open">Latest</span><br>
+            <b>Issue 0</b><br>
+            <span class="lg-meta">2026-W50 · collected 2026-12-09<br>05:10–05:20 KST</span>
+          </td>
+          <td>
+            <a href="/reports/2026-w50.html"><b>77 of the 273 tokens we scanned this week can still mint new supply</b></a>
+            <span class="lg-meta" style="display:block;margin-top:6px">289 scan pages → 16 majors and stablecoins removed → 273 tokens. 28.2% can still mint, 12.5% can still freeze a holder's account, the median token keeps 52.8% of its supply in ten wallets, and 72.2% show an insider network in the vendor's wallet graph. Every figure carries its denominator.</span>
+          </td>
+          <td>
+            <a href="/reports/2026-w50.html">Report</a><br>
+            <a href="/reports/2026-W50.json">JSON</a><br>
+            <a href="/reports/methodology.html">Method</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="lg-meta">Issue 1 (2026-W51) will appear here when it is collected. There is no subscription and no email: this page is the index.</p>
+
+    <h2 id="dataset">The dataset</h2>
+    <p>Each issue publishes a small JSON file next to its page. It is the same file the page was rendered from, so a figure can be checked without scraping the HTML.</p>
+    <ul class="files">
+      <li><a href="/reports/2026-W50.json">2026-W50.json</a><span>The sample and its exclusions, the twelve measured figures with counts, the ten most frequent vendor risk labels, the highest-concentration rows with their mint addresses, the definition of each figure, and any correction with its date.</span></li>
+      <li><a href="/reports/methodology.html">Methodology (v1)</a><span>Sources, the exclusion list, the reading rules for concentration, all twelve formulas, what is never published, how to reproduce the numbers, and how to cite them.</span></li>
+    </ul>
+    <p>The fields are plain names (<code>sample</code>, <code>m1_mint_authority_pct</code>, <code>m4_single_wallet_gt50</code>, <code>m10_vol24_median_usd</code>), so a row on the page maps to one key in the file. Where a value is missing it is recorded as missing, never as zero — a token with no pool is not written down as "0% concentration".</p>
+
+    <h2 id="method">The method, in four lines</h2>
+    <ol class="steps">
+      <li><b>The sample is our scan list, not the market.</b> It is the token pages under <a href="/scan/">/scan/</a>, minus stablecoins, wrapped majors, liquid-staking receipts and four large caps whose supply sits with market makers. Issue 0: 289 pages, 16 symbols removed, 273 tokens.</li>
+      <li><b>Two public endpoints and nothing else.</b> The RugCheck report call and the DexScreener token call, one request at a time, no key, no account. A token whose calls all fail is dropped from the denominators and recorded as a failure.</li>
+      <li><b>The same twelve figures every issue.</b> Authority, concentration, metadata, liquidity, volume, pool age — each with its formula, its field and its caveat on the method page.</li>
+      <li><b>Denominators and caveats travel with the numbers.</b> A percentage is printed with the count it came from, and a structural cause (a staking pool's custody account, an ungraduated bonding curve) is named next to the figure rather than left to the reader.</li>
+    </ol>
+
+    <h2 id="rules">What we do and do not publish</h2>
+    <div class="card">
+      <ul>
+        <li><b>We publish counts, denominators and the raw JSON.</b> Anyone can recompute a row from the public endpoints and say where we are wrong.</li>
+        <li><b>We do not publish the vendor's score value or its percentage fields.</b> Their scale is undocumented, so a number we cannot explain stays off the page.</li>
+        <li><b>We do not publish a survival, failure or "how many rugged this week" rate.</b> The data source cannot tell a pair that died from a pair it stopped returning, so that gap is not turned into a percentage.</li>
+        <li><b>We do not publish a price, a forecast or a recommendation.</b> An authority figure describes what is possible on-chain, not what will happen, and not what anyone intends.</li>
+        <li><b>We do not correct quietly.</b> A changed figure keeps its change date on the issue page, and the reason is written next to it.</li>
+      </ul>
+    </div>
+    <div class="warn">
+      <p><b>One number is not a verdict on one token.</b> Every figure is a snapshot at collection time; authority can be renounced in the next block and concentration moves with every trade. For a single token, read its <a href="/scan/">scan page</a> and the mint account itself.</p>
+    </div>
+
+    <h2 id="cite">Cite &amp; correct</h2>
+    <div class="cite">
+      <p class="kicker">Suggested citation for the hub</p>
+      <code>AutoCat, "Weekly Solana token risk report — every issue", autocatsol.com/reports/, CC BY 4.0.</code>
+    </div>
+    <p>Quote the count with the percentage — "28.2% of the 273 tokens AutoCat scanned", never "28.2% of Solana tokens" — and name the issue you took it from. Corrections: open an issue on <a href="https://github.com/ij8055563-wq/auto-cat/issues" rel="noopener">GitHub</a> with the report URL and the figure you think is wrong, or say so on <a href="https://x.com/autocat_ai" rel="noopener">X</a>.</p>
+
+    <div class="next">
+      <a href="/reports/2026-w50.html">Read Issue 0 →</a>
+      <a href="/reports/methodology.html">Methodology →</a>
+      <a href="/reports/2026-W50.json">Dataset (JSON) →</a>
+    </div>
+
+    <a class="lg-back" href="/">← Back to the terminal</a>
+    <p class="lg-meta" style="margin-top:18px">Not financial advice. Public data, counted and published. No wallet, no sign-up.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/reports/methodology.html">Report method</a>
+      <a href="/reports/2026-w50.html">Week 50 report</a>
+      <a href="/holders/">Holders</a>
+      <a href="/badge/">Free badge</a>
+      <a href="/bookmarklet.html">1-click check</a>
+      <a href="/cli.html">CLI</a>
+      <a href="/embed.html">Embed</a>
+      <a href="/mcp.html">MCP server</a>
+      <a href="/bot.html">Telegram bot</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -145,7 +145,7 @@ table.metrics td:nth-child(2){min-width:190px}
         <tr><td>8</td><td><b>Metadata can still change</b></td><td class="formula">count("Mutable metadata" in risks) / sample</td><td>vendor risk list · name and logo can be swapped</td></tr>
         <tr><td>9</td><td><b>Risk labels per token, mean</b></td><td class="formula">mean( count(risks) )</td><td>vendor risk list · labels are the vendor's wording, not ours</td></tr>
         <tr><td>10</td><td><b>24-hour volume, median</b></td><td class="formula">median( Σ volume.h24 over pairs )</td><td>DexScreener · excludes tokens with no pair</td></tr>
-        <tr><td>11</td><td><b>Pairs created in the last 7 days</b></td><td class="formula">count(pairCreatedAt &gt; now − 7d)</td><td>DexScreener · a count only — we do not publish a survival or failure rate, because we cannot watch a pair disappear</td></tr>
+        <tr><td>11</td><td><b>Tokens with a pool created in the last 7 days</b></td><td class="formula">count(distinct token : base-side pool, pairCreatedAt &gt; now − 7d)</td><td>DexScreener · <code>pairCreatedAt</code> is a pool's creation time, not a token launch date; quote-side pools are counted separately and never added to the total</td></tr>
         <tr><td>12</td><td><b>Flagged rugged by the vendor</b></td><td class="formula">count(rugged = true)</td><td><code>rugged</code> · fires rarely; not a scam count</td></tr>
       </tbody>
     </table>
@@ -155,6 +155,7 @@ table.metrics td:nth-child(2){min-width:190px}
     <ul>
       <li><b>The vendor's <code>score</code> value.</b> Across our sample it came back as single-digit, three-digit and five-digit integers with no documented scale, and a token carrying no risk labels at all returned the same kind of number as tokens carrying several. Until that scale is documented, a number we cannot explain does not go on a page — and we do not quote it here either.</li>
       <li><b>The vendor's <code>pct</code> fields.</b> Same reason: the unit is not documented, and we compute our own percentages from supply anyway.</li>
+      <li><b>A count of new tokens launched.</b> The pool-creation time the endpoint returns is not a launch date, and the same call also returns pools where our token is only the quote asset. The report therefore counts base-side pools per token and publishes no "new tokens this week" or survival figure.</li>
       <li><b>Any survival, failure or "how many rugged this week" rate.</b> A pair that disappears from the vendor's response and a pair that still trades are not distinguishable to us, so we do not turn that gap into a percentage.</li>
       <li><b>Estimates, back-fills or "about" values in a table cell.</b> A missing value is printed as missing, with the denominator reduced.</li>
     </ul>

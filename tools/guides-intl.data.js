@@ -354,13 +354,13 @@ const GUIDES_INTL = [
   {
     lang: "ko",
     slug: "solana-rugpull-check",
-    title: "솔라나 러그풀 확인법: 매수 전 7가지 체크",
+    title: "솔라나 러그풀 확인법: 매수 전 4가지 체크",
     desc: "솔라나 밈코인을 사기 전에 민트·프리즈 권한, LP 소각과 락, 홀더 집중도, 매도 가능 여부를 무료 공개 데이터로 확인하는 순서와 한계.",
     keywords: "솔라나 러그풀 확인, 솔라나 러그 확인 방법, 밈코인 러그풀, 솔라나 민트 권한, LP 소각 확인, 솔라나 사기 토큰 구별",
     eyebrow: "가이드 01 · 매수 전 점검",
     h1: "솔라나 밈코인, 러그풀인지 어떻게 확인할까",
     lede: "러그풀은 한 가지 사건이 아니라 여러 수법의 총칭입니다. 유동성을 빼는 것, 민트 권한으로 수량을 찍어내는 것, 계정을 얼려 매도를 막는 것, 인사이더가 조용히 던지는 것 — 확인하는 곳이 각각 다릅니다. 이 글은 그 순서와, 각 확인이 무엇을 증명하고 무엇은 증명하지 못하는지 정리한 것입니다.",
-    badges: ["7가지 체크", "176개 도구 · 무료", "공개 데이터", "지갑 없음"],
+    badges: ["4가지 체크", "176개 도구 · 무료", "공개 데이터", "지갑 없음"],
     quick: {
       head: "하나만 본다면 민트 권한과 프라이즈 권한입니다",
       lines: [
@@ -608,13 +608,13 @@ const GUIDES_INTL = [
   {
     lang: "ja",
     slug: "solana-rugpull-check",
-    title: "ソラナのラグプル確認法：買う前の7つのチェック",
+    title: "ソラナのラグプル確認法：買う前の4つのチェック",
     desc: "ソラナのミームコインを買う前に、ミント権限・フリーズ権限、LPの焼却とロック、保有者の集中度、売却できるかを無料の公開データで確認する手順と限界。",
     keywords: "ソラナ ラグプル 確認, ソラナ ラグプル 見分け方, ミームコイン 詐欺, ソラナ ミント権限, LP 焼却 確認, ソラナ 売れない トークン",
     eyebrow: "ガイド01 · 買う前の点検",
     h1: "ソラナのミームコインがラグプルかどうか、どう確認するか",
     lede: "ラグプルは一つの事件ではなく、いくつもの手口の総称です。流動性を抜く、ミント権限で供給を増やす、アカウントを凍結して売却を止める、インサイダーが静かに売り抜ける——確認する場所はそれぞれ違います。この記事はその順番と、各チェックが何を証明し、何を証明しないのかを整理したものです。",
-    badges: ["7つのチェック", "176ツール・無料", "公開データ", "ウォレット不要"],
+    badges: ["4つのチェック", "176ツール・無料", "公開データ", "ウォレット不要"],
     quick: {
       head: "一つだけ見るなら、ミント権限とフリーズ権限です",
       lines: [
@@ -863,13 +863,13 @@ const GUIDES_INTL = [
   {
     lang: "zh",
     slug: "solana-rugpull-check",
-    title: "Solana 迷因币跑路盘自查：买入前的 7 项检查",
+    title: "Solana 迷因币跑路盘自查：买入前的 4 项检查",
     desc: "买入 Solana 迷因币之前，用免费公开数据检查铸造权限与冻结权限、LP 销毁还是锁定、持币集中度，以及这个币到底能不能卖出去。",
     keywords: "solana 跑路盘 检查, solana 貔貅盘, 迷因币 跑路, solana 铸造权限, LP 销毁 检查, solana 卖不出去",
     eyebrow: "指南 01 · 买入前检查",
     h1: "索拉纳迷因币是不是跑路盘，怎么查",
     lede: "跑路不是一件事，而是一类手法：撤走流动性、用铸造权限增发、冻结账户让你卖不掉、内部人悄悄砸盘。每一种在链上留下的痕迹都不同，要查的地方也不同。这篇按顺序讲清楚，以及每一项检查能证明什么、不能证明什么。",
-    badges: ["7 项检查", "176 个工具 · 免费", "公开数据", "不连钱包"],
+    badges: ["4 项检查", "176 个工具 · 免费", "公开数据", "不连钱包"],
     quick: {
       head: "只看一项的话，看铸造权限和冻结权限",
       lines: [
@@ -1121,9 +1121,9 @@ const GUIDES_INTL = [
     desc: "Avant d'acheter un memecoin Solana : autorités de mint et de freeze, LP brûlé ou verrouillé, concentration des détenteurs, et la seule question qui compte, peut-on vendre ?",
     keywords: "rug pull solana, verifier rug pull solana, memecoin arnaque, autorite mint solana, verifier lp burn, token solana invendable",
     eyebrow: "Guide 01 · Contrôle avant achat",
-    h1: "Ce token Solana est-il un rug pull ? Les 7 vérifications",
+    h1: "Ce token Solana est-il un rug pull ? Les 4 vérifications",
     lede: "Un rug pull n'est pas un événement unique mais une famille de méthodes : retirer la liquidité, créer de l'offre avec l'autorité de mint, geler le compte d'un détenteur pour l'empêcher de vendre, ou sortir discrètement quand on a acheté au premier slot. Chacune laisse une trace différente sur la chaîne, et se vérifie à un endroit différent. Voici l'ordre, et ce que chaque contrôle prouve — ou ne prouve pas.",
-    badges: ["7 contrôles", "176 outils · gratuit", "Données publiques", "Sans portefeuille"],
+    badges: ["4 contrôles", "176 outils · gratuit", "Données publiques", "Sans portefeuille"],
     quick: {
       head: "Si vous ne vérifiez qu'une chose : l'autorité de mint et celle de freeze",
       lines: [
@@ -1371,13 +1371,13 @@ const GUIDES_INTL = [
   {
     lang: "es",
     slug: "solana-rugpull-check",
-    title: "Cómo detectar un rug pull en Solana: 7 comprobaciones",
+    title: "Cómo detectar un rug pull en Solana: 4 comprobaciones",
     desc: "Las siete comprobaciones que separan una memecoin de Solana de un rug pull: autoridades de mint y freeze, LP quemada o bloqueada, reparto de carteras y si se puede vender.",
     keywords: "detectar rug pull solana, cómo saber si una memecoin es estafa, autoridad de mint solana, LP quemada, comprobar token solana gratis, memecoins solana",
     eyebrow: "Guía 01 · Revisión antes de comprar",
     h1: "Cómo saber si una memecoin de Solana es un rug pull",
     lede: "Un rug pull no es un solo golpe: son varias formas distintas de quitarle la salida a quien compró. Vaciar la liquidez, imprimir más tokens, congelar cuentas o vender una bolsa de los primeros minutos dejan rastros diferentes en la cadena. Esta guía recorre esas comprobaciones en el orden en que conviene hacerlas, con datos públicos y gratis, y añade lo que cada una no demuestra.",
-    badges: ["7 comprobaciones", "176 herramientas · gratis", "Datos públicos", "Sin cartera"],
+    badges: ["4 comprobaciones", "176 herramientas · gratis", "Datos públicos", "Sin cartera"],
     quick: {
       head: "Si solo vas a mirar una cosa, mira las autoridades de mint y de freeze",
       lines: [
@@ -1610,13 +1610,13 @@ const GUIDES_INTL = [
   {
     lang: "de",
     slug: "solana-rugpull-check",
-    title: "Solana Rug Pull erkennen: 7 Prüfungen vor dem Kauf",
+    title: "Solana Rug Pull erkennen: 4 Prüfungen vor dem Kauf",
     desc: "Die sieben Prüfungen, die eine Solana-Memecoin von einem Rug Pull trennen: Mint- und Freeze-Authority, verbrannte oder gesperrte LP, Wallet-Verteilung und ob der Verkauf geht.",
     keywords: "solana rug pull erkennen, memecoin betrug erkennen, mint authority prüfen, lp verbrannt, solana token prüfen kostenlos, honeypot erkennen",
     eyebrow: "Guide 01 · Prüfung vor dem Kauf",
     h1: "Ist diese Solana-Memecoin ein Rug Pull?",
     lede: "Ein Rug Pull ist kein einzelner Schlag, sondern eine Reihe von Wegen, einem Käufer den Ausstieg zu nehmen: Liquidität abziehen, Supply nachdrucken, Konten einfrieren, den Verkauf blockieren oder eine frühe Position still verkaufen. Jeder Weg hinterlässt eine andere Spur on-chain. Dieser Guide geht die Prüfungen in der Reihenfolge durch, in der sie sich lohnen — mit kostenlosen öffentlichen Daten — und sagt zu jeder, was sie nicht beweist.",
-    badges: ["7 Prüfungen", "176 Tools · kostenlos", "Öffentliche Daten", "Keine Wallet"],
+    badges: ["4 Prüfungen", "176 Tools · kostenlos", "Öffentliche Daten", "Keine Wallet"],
     quick: {
       head: "Wenn du nur eines prüfst, prüfe Mint- und Freeze-Authority",
       lines: [
@@ -1855,7 +1855,7 @@ const GUIDES_INTL = [
     eyebrow: "Guia 01 · Checagem antes da compra",
     h1: "Essa memecoin da Solana é um rug pull? Como verificar",
     lede: "Rug pull não é um evento único, é um conjunto de golpes diferentes: puxar a liquidez, cunhar supply novo com a autoridade de mint, congelar carteiras para ninguém vender, ou um insider despejando a posição aos poucos. Cada um deixa um rastro diferente na blockchain, e é por isso que a checagem precisa de ordem. Este guia mostra essa ordem e, em cada passo, o que ele prova e o que não prova.",
-    badges: ["7 checagens", "176 ferramentas · grátis", "Dados públicos", "Sem carteira"],
+    badges: ["4 checagens", "176 ferramentas · grátis", "Dados públicos", "Sem carteira"],
     quick: {
       head: "Se olhar só uma coisa, olhe as duas autoridades",
       lines: [
@@ -2088,7 +2088,7 @@ const GUIDES_INTL = [
     eyebrow: "Hướng dẫn 01 · Kiểm tra trước khi mua",
     h1: "Memecoin Solana này có phải rug pull? Cách kiểm tra",
     lede: "Rug pull không phải một sự kiện duy nhất mà là một nhóm cách lừa khác nhau: rút thanh khoản, dùng quyền mint để đúc thêm, đóng băng ví để không ai bán được, hoặc insider xả hàng từ từ. Mỗi cách để lại dấu vết khác nhau trên chuỗi, nên thứ tự kiểm tra rất quan trọng. Bài này đưa ra thứ tự đó và nói rõ mỗi bước chứng minh được gì, không chứng minh được gì.",
-    badges: ["7 bước kiểm tra", "176 công cụ · miễn phí", "Dữ liệu công khai", "Không cần ví"],
+    badges: ["4 bước kiểm tra", "176 công cụ · miễn phí", "Dữ liệu công khai", "Không cần ví"],
     quick: {
       head: "Nếu chỉ xem một thứ, hãy xem hai quyền của mint",
       lines: [
@@ -2314,7 +2314,7 @@ const GUIDES_INTL = [
   {
     lang: "tr",
     slug: "solana-rugpull-check",
-    title: "Solana rug pull kontrolü: satın almadan önce 7 adım",
+    title: "Solana rug pull kontrolü: satın almadan önce 4 adım",
     desc: "Bir Solana memecoin'ini rug pull'dan ayıran yedi kontrol: mint ve dondurma yetkisi, LP yakımı veya kilidi, sahiplik dağılımı ve satışın çalışıp çalışmadığı.",
     keywords: "solana rug pull kontrolü, rug pull nasıl anlaşılır, memecoin solana, mint yetkisi, dondurma yetkisi, lp yakıldı mı, token kontrol",
     eyebrow: "Rehber 01 · Almadan önce kontrol",
