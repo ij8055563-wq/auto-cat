@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON Formatter &amp; Validator — Free, Private, No Signup | AutoCat</title>
+<meta name="description" content="Format, minify, sort and validate JSON in your browser. Precise line and column for every error. Nothing is uploaded, no signup, no tracking, works offline.">
+<!-- AdSense review note: this page is kept out of the index while the AdSense
+     review is open (2026-12-09). /dev/ holds one tool so far; when the hub ships,
+     change the line below back to content="index,follow", add the page to
+     sitemap.xml and drop its entry from NON_INDEXED in tests/sitemap-300.test.js. -->
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/json-formatter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="JSON Formatter &amp; Validator — Free, Private, No Signup">
+<meta property="og:description" content="Format, minify, sort and validate JSON in your browser. Line and column for every error. Nothing is uploaded.">
+<meta property="og:url" content="https://autocatsol.com/dev/json-formatter.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free developer tools — JSON Formatter and Validator">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="JSON Formatter &amp; Validator — Free, Private, No Signup">
+<meta name="twitter:description" content="Format, minify, sort and validate JSON in your browser. Nothing is uploaded.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"JSON Formatter & Validator","url":"https://autocatsol.com/dev/json-formatter.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Format, minify, sort keys and validate JSON entirely in the browser. Reports the exact line and column of the first syntax error and never uploads the document.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Format JSON with 2-space, 4-space or tab indentation","Minify JSON","Sort object keys alphabetically at every level","Validate JSON with line and column of the error","Preserve number and string literals exactly"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my JSON uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The formatter is a single page that runs in your browser. Your text is never sent anywhere, there is no account, no analytics and no cookie. You can even save the page and use it offline."}},
+{"@type":"Question","name":"Does Format change my data?","acceptedAnswer":{"@type":"Answer","text":"No. Formatting only inserts whitespace. Every number and every string is re-emitted exactly as you wrote it, so a 20-digit ID or a literal 1.50 stays unchanged. The tool does not round numbers through JavaScript floats."}},
+{"@type":"Question","name":"Does Sort keys reorder arrays?","acceptedAnswer":{"@type":"Answer","text":"No. Only the properties of objects are sorted, at every level. Array items keep their original order, because their position is part of the data. Duplicate keys stay adjacent and keep their relative order."}},
+{"@type":"Question","name":"How large a file can it handle?","acceptedAnswer":{"@type":"Answer","text":"One megabyte of JSON formats in well under a second on a normal laptop; files up to 8 MB can be opened. Syntax colouring stops above 200 KB to keep typing smooth, and nesting is capped at 1,000 levels. Very large documents are still limited by your browser's memory, not by this page."}},
+{"@type":"Question","name":"Is it really free, with no signup?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is no account, no email, no usage limit and no paid tier. The page is part of the free tool set on autocatsol.com and is maintained as a static file."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"JSON Formatter","item":"https://autocatsol.com/dev/json-formatter.html"}]}
+</script>
+<style>
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:760px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+td:first-child{white-space:normal}
+#buttons td:first-child,#shortcuts td:first-child{white-space:nowrap}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:860px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,pre:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.indent{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:360px;min-width:0}
+.gutter{width:46px;flex:0 0 46px;overflow:hidden;padding:10px 8px 20px 0;text-align:right;font-family:var(--mono);font-size:13px;line-height:21px;color:#544d70;background:rgba(255,255,255,.02);border-right:1px solid var(--line-soft);white-space:pre;user-select:none}
+#in{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+#in::placeholder{color:#544d70}
+.result{height:360px;overflow:auto;padding:10px 12px;min-width:0}
+#out{margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2;outline:none}
+#outCode{background:none;border:0;padding:0;border-radius:0;color:inherit;font-family:inherit;font-size:inherit;white-space:pre}
+#out .ph{color:#544d70;font-family:var(--mono)}
+.j-k{color:#c9a8ff}
+.j-s{color:#8ef7c3}
+.j-n{color:#ffc46b}
+.j-b{color:#7fb2ff}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px;scroll-margin-top:84px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+#errLoc{font-family:var(--mono);font-size:11.5px;color:#ffb3b3;background:rgba(255,90,90,.12);border:1px solid rgba(255,110,110,.3);border-radius:999px;padding:2px 10px}
+#errMsg{color:#ffd7d7;margin:8px 0 2px;font-size:14.5px}
+#errHint{color:#e5b6b6;font-size:13px;margin:0 0 8px}
+.snippet{background:#0a0714;border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:#cfc8e6;overflow-x:auto;margin:6px 0 10px;tab-size:4;white-space:pre}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.result{height:280px}
+}
+@media (max-width:560px){
+  main{padding:18px 0 10px}
+  .wrap{padding:0 16px}
+  .lg-head .wrap{padding:10px 16px;gap:8px}
+  .lg-head nav{gap:12px;font-size:12px}
+  .lg-brand{font-size:15px}
+  .crumbs{margin-bottom:10px;font-size:10.5px}
+  .lg-eyebrow{font-size:10px;margin-bottom:6px;letter-spacing:.12em}
+  h1{font-size:clamp(24px,7vw,28px)}
+  .lg-lede{font-size:15.5px;line-height:1.55}
+  .chips{gap:8px;margin:14px 0 12px}
+  .chip{padding:8px 10px;font-size:11.5px}
+  .chip b{font-size:12.5px}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .btn{width:100%;text-align:center;padding:11px 8px;font-size:13.5px}
+  .indent{width:100%;justify-content:space-between}
+  .editor,.result{height:240px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/json-formatter.html" aria-current="page">JSON</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>JSON Formatter</p>
+  <p class="lg-eyebrow">Free developer tool · no signup</p>
+  <h1>JSON Formatter &amp; Validator</h1>
+  <p class="lg-lede">Paste JSON and get it formatted, minified or sorted — and when a document is broken, the exact line and column it breaks on. Every byte stays in this tab.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Runs locally</b>Nothing is uploaded</div>
+    <div class="chip"><b>Exact errors</b>Line, column and caret</div>
+    <div class="chip"><b>Lossless</b>Numbers and strings kept as written</div>
+    <div class="chip"><b>No signup</b>No email, no limit, free</div>
+  </div>
+
+  <noscript>
+    <p class="note"><span>The formatter runs entirely in your browser, so it needs JavaScript. With scripts disabled this page cannot format anything — but nothing you type here would be sent anywhere either way.</span></p>
+  </noscript>
+
+  <section class="tool" id="tool" aria-label="JSON formatter and validator">
+    <div class="tb">
+      <div class="btns" role="group" aria-label="Actions">
+        <button type="button" id="btnFormat" class="btn primary">Format</button>
+        <button type="button" id="btnMinify" class="btn">Minify</button>
+        <button type="button" id="btnSort" class="btn">Sort keys A–Z</button>
+        <button type="button" id="btnValidate" class="btn">Validate</button>
+      </div>
+      <label class="indent" for="indent">Indent
+        <select id="indent">
+          <option value="2" selected>2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="tab">Tab</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="panes">
+      <div class="pane" id="paneIn">
+        <div class="pane-head">
+          <span class="pane-title">Your JSON</span>
+          <span class="pane-hint" id="inMeta">0 B</span>
+        </div>
+        <div class="editor">
+          <div class="gutter" id="gutter" aria-hidden="true">1</div>
+          <textarea id="in" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="JSON input" placeholder="Paste JSON here…&#10;&#10;{&quot;hello&quot;:&quot;world&quot;}"></textarea>
+        </div>
+        <div class="pane-foot">
+          <button type="button" id="btnOpen" class="linkish">Open .json file</button>
+          <span class="dot">·</span>
+          <button type="button" id="btnSample" class="linkish">Sample</button>
+          <span class="dot">·</span>
+          <button type="button" id="btnClear" class="linkish">Clear</button>
+          <input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>
+        </div>
+      </div>
+
+      <div class="pane" id="paneOut">
+        <div class="pane-head">
+          <span class="pane-title">Result</span>
+          <span class="pane-hint" id="outMeta">—</span>
+        </div>
+        <div class="result">
+          <pre id="out" tabindex="0" aria-live="polite" aria-label="JSON output"><code id="outCode" class="ph">Formatted JSON appears here.</code></pre>
+        </div>
+        <div class="pane-foot">
+          <button type="button" id="btnCopy" class="linkish" disabled>Copy</button>
+          <span class="dot">·</span>
+          <button type="button" id="btnDownload" class="linkish" disabled>Download .json</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill idle" id="status"><span id="statusText">Ready</span></span>
+      <span class="stats">
+        <span><b id="stIn">0 B</b> in</span>
+        <span><b id="stOut">—</b> out</span>
+        <span><b id="stRatio">—</b> size</span>
+        <span><b id="stKeys">—</b> keys</span>
+        <span>depth <b id="stDepth">—</b></span>
+      </span>
+    </div>
+
+    <div class="err" id="err" hidden>
+      <div class="err-top"><b id="errTitle">Invalid JSON</b><span id="errLoc"></span></div>
+      <p id="errMsg"></p>
+      <p id="errHint"></p>
+      <pre class="snippet" id="errSnippet"></pre>
+      <button type="button" id="errJump" class="btn tiny">Select the error</button>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </section>
+
+  <h2 id="how">How to use this JSON formatter</h2>
+  <ol>
+    <li><b>Paste your document</b> into the left pane, press <b>Sample</b> to load an example, or drag a <code>.json</code> file onto the pane. A file you drop is read by your browser and never leaves the machine.</li>
+    <li><b>Pick an indent.</b> Two spaces is what most APIs, editors and linters default to; four spaces and a real tab are also there for projects that prefer them.</li>
+    <li><b>Press Format</b> (or Ctrl/⌘ + Enter). The right pane shows the result and the bar underneath reports input size, output size and how much the document grew.</li>
+    <li><b>Press Minify</b> to go the other way: every optional space and line break is removed, which is the form you send over the wire or paste into a log.</li>
+    <li><b>Press Sort keys A–Z</b> to rewrite each object with its properties in alphabetical order — useful when you diff two responses, or when a tool keeps reordering a config file in your commits.</li>
+    <li><b>Press Validate</b> when you only want a verdict. Nothing is rewritten; you get the line, the column and the character that stopped the parser.</li>
+  </ol>
+
+  <h2 id="buttons">What each button does</h2>
+  <table>
+    <thead><tr><th>Button</th><th>What changes</th><th>Typical use</th></tr></thead>
+    <tbody>
+      <tr><td><b>Format</b></td><td>Adds indentation and line breaks. Values are copied through untouched.</td><td>Reading a minified response from an API or a log line.</td></tr>
+      <tr><td><b>Minify</b></td><td>Removes every optional space, tab and newline.</td><td>The smallest payload; pasting JSON into a ticket without a wall of lines.</td></tr>
+      <tr><td><b>Sort keys</b></td><td>Sorts object properties at every level, then formats.</td><td>Comparing two responses, or keeping a config file stable in git.</td></tr>
+      <tr><td><b>Validate</b></td><td>Nothing. It only reports whether the text is JSON, and where it stops being JSON.</td><td>“Why is my JSON invalid?” before you reformat anything.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="lossless">Your numbers and strings come back exactly as written</h2>
+  <p>Many formatters work by running <code>JSON.parse()</code> and then <code>JSON.stringify()</code>. That round trip quietly rewrites your data: an ID such as <code>12345678901234567890</code> loses its last digits because JavaScript stores it as a 64-bit float, a literal <code>1.50</code> comes back as <code>1.5</code>, and an escaped emoji can change shape. You usually notice it weeks later, in a bug about a mismatched order number.</p>
+  <p>This tool parses the document and re-emits the literal text of every number and every string. Formatting only inserts whitespace between tokens. Sorting moves whole key and value pairs without decoding or re-encoding them. What you paste is what you get back — only the layout is different.</p>
+
+  <h2 id="errors">How to read an error message</h2>
+  <p>The panel under the editor names the first problem only, with the line, the column and a caret under the character. Fix it and press Format again; JSON parsers stop at the first error, so there may be more behind it. The usual causes:</p>
+  <table>
+    <thead><tr><th>Message</th><th>What it actually means</th></tr></thead>
+    <tbody>
+      <tr><td><b>Trailing comma before &quot;}&quot;</b></td><td>A comma sits after the last property. JSON has never allowed it, even though JavaScript objects do.</td></tr>
+      <tr><td><b>Single quotes are not valid JSON</b></td><td>Keys and strings must use double quotes. A copied Python dict or JS object often arrives this way.</td></tr>
+      <tr><td><b>Object keys must be wrapped in double quotes</b></td><td>A bare <code>{id: 1}</code> is JavaScript, not JSON.</td></tr>
+      <tr><td><b>Expected &quot;,&quot; or &quot;}&quot;</b></td><td>A comma is missing between two properties, or one property was split by a newline.</td></tr>
+      <tr><td><b>JSON does not support comments</b></td><td><code>//</code> and <code>/* */</code> are not part of the format. Strip them first.</td></tr>
+      <tr><td><b>Unexpected end of input</b></td><td>The document stops early: a brace, a bracket or a quote is missing, or a log line was truncated.</td></tr>
+      <tr><td><b>Unexpected data after the JSON value</b></td><td>Two documents in one box, often JSON Lines. Format one value at a time.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="local">Why nothing is uploaded</h2>
+  <p>The whole formatter is one static HTML file with no network calls: no upload endpoint, no analytics script, no cookie, no account. Your text is handled by the same JavaScript that draws the page, and it disappears when you close the tab. You can save the page to disk and keep using it with the network switched off.</p>
+  <p>That is not a marketing line — it is the reason this tool exists. The JSON people paste into a formatter is usually the most sensitive text they have open that day: customer records, an access token in a header, internal hostnames, a half-finished config. A formatter that uploads it is a data leak with a nice interface.</p>
+
+  <h2 id="tips">Debugging an API response: a five-step routine</h2>
+  <ol>
+    <li><b>Check the status code before the body.</b> A 500 page is HTML, and the formatter will correctly refuse it — that is not a JSON bug.</li>
+    <li><b>Validate before formatting.</b> If the error lands at the very end of the text, the response was probably cut off by a proxy, a log limit or a read timeout.</li>
+    <li><b>Format, then search for the field you expected.</b> If it is missing, look one level up: many APIs wrap the payload in <code>data</code>, <code>result</code> or <code>items</code>.</li>
+    <li><b>Minify before pasting into a ticket or a chat.</b> A 400-line response becomes one line, and the diff in the thread stays readable.</li>
+    <li><b>Redact values, not syntax.</b> Replace a token with <code>"***"</code> and keep the quotes — the JSON stays valid, and the shape of the bug is unchanged.</li>
+  </ol>
+
+  <h2 id="shortcuts">Keyboard shortcuts</h2>
+  <table>
+    <thead><tr><th>Keys</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td><code>Ctrl/⌘ + Enter</code></td><td>Format</td></tr>
+      <tr><td><code>Ctrl/⌘ + Shift + M</code></td><td>Minify</td></tr>
+      <tr><td><code>Ctrl/⌘ + Shift + S</code></td><td>Sort keys</td></tr>
+      <tr><td><code>Ctrl/⌘ + Shift + Enter</code></td><td>Validate only</td></tr>
+      <tr><td><code>Ctrl/⌘ + Shift + X</code></td><td>Clear both panes</td></tr>
+      <tr><td><code>Tab</code> inside the editor</td><td>Inserts two spaces instead of moving focus</td></tr>
+    </tbody>
+  </table>
+  <p class="note"><span>Tested size: 1 MB of JSON formats in well under a second in a desktop browser; dragging in a file up to 8 MB works, and the parser stops at 1,000 levels of nesting so the tab cannot be locked up by a pathological document.</span></p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Is my JSON uploaded to a server?</summary>
+    <p>No. The formatter is a single page that runs in your browser. Your text is never sent anywhere, there is no account, no analytics and no cookie. You can even save the page and use it offline.</p>
+  </details>
+  <details>
+    <summary>Does Format change my data?</summary>
+    <p>No. Formatting only inserts whitespace. Every number and every string is re-emitted exactly as you wrote it, so a 20-digit ID or a literal <code>1.50</code> stays unchanged — the tool never rounds values through JavaScript floats.</p>
+  </details>
+  <details>
+    <summary>Does Sort keys reorder arrays?</summary>
+    <p>No. Only the properties of objects are sorted, at every level. Array items keep their original order, because their position is part of the data. Duplicate keys stay adjacent and keep their relative order.</p>
+  </details>
+  <details>
+    <summary>How large a file can it handle?</summary>
+    <p>One megabyte formats in well under a second on a normal laptop, and files up to 8 MB can be opened. Syntax colouring stops above 200 KB so typing stays smooth, and nesting is capped at 1,000 levels. Beyond that, the limit is your browser’s memory, not this page.</p>
+  </details>
+  <details>
+    <summary>Is it really free, with no signup?</summary>
+    <p>Yes. No account, no email, no usage limit and no paid tier. The page is part of the free tool set on autocatsol.com and is maintained as a static file.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/ai.html"><b>🧰 AutoCat free tools</b><span>Scanners, converters and research tools for Solana — no wallet, no signup.</span></a>
+    <a class="tool-link" href="/guides/"><b>📚 Guides</b><span>Step-by-step explainers on reading on-chain data, in ten languages.</span></a>
+    <a class="tool-link" href="/glossary/"><b>📖 Glossary</b><span>Plain-language definitions for the terms that show up in API responses and on-chain data.</span></a>
+    <a class="tool-link" href="/cli.html"><b>💻 autocat-scan CLI</b><span>One terminal command for price, liquidity and authorities. MIT, zero dependencies.</span></a>
+  </div>
+  <p class="next">Next in this series: Base64 encode/decode · JWT decoder · Unix timestamp converter · Regex tester.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * AutoCat Dev Tools — JSON engine (format / minify / sort keys / validate)
+ * -----------------------------------------------------------------------
+ * Zero dependencies. No network. Runs in the browser and in a plain JS
+ * runtime (Node, QuickJS) so the exact code the page uses can be tested.
+ *
+ * Design note: this is NOT JSON.stringify(JSON.parse(text)).
+ * The parser keeps every number and string literal exactly as it was
+ * written (raw slices), so formatting never rounds big integers, never
+ * re-escapes unicode and never reorders keys unless you ask it to.
+ *
+ * MIT — https://autocatsol.com
+ */
+(function (root) {
+  'use strict';
+
+  var MAX_DEPTH = 1000;
+  var WS = ' \t\n\r';
+
+  /* ---------------------------------------------------------------- errors */
+
+  function jsonError(message, position, hint) {
+    var err = new Error(message);
+    err.name = 'JSONError';
+    err.position = position;
+    err.hint = hint || '';
+    return err;
+  }
+
+  function isDigit(c) { return c >= '0' && c <= '9'; }
+  function isHex(code) {
+    return (code >= 48 && code <= 57) || (code >= 65 && code <= 70) || (code >= 97 && code <= 102);
+  }
+  function isWordChar(c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || isDigit(c) || c === '_' || c === '$';
+  }
+  function hex4(code) {
+    return ('0000' + code.toString(16).toUpperCase()).slice(-4);
+  }
+
+  /* ---------------------------------------------------------------- parser */
+
+  /**
+   * Parse a JSON document into a lossless tree.
+   * Node shapes:
+   *   { t:'lit', raw:'true'|'false'|'null' }
+   *   { t:'num', raw:'-1.5e+3' }
+   *   { t:'str', raw:'"\\u0041"' }
+   *   { t:'arr', items:[node] }
+   *   { t:'obj', pairs:[{ k:decodedKey, kraw:'"key"', v:node }] }
+   * Throws Error{name:'JSONError', position, hint} with the exact index.
+   */
+  function parse(text) {
+    if (typeof text !== 'string') text = String(text == null ? '' : text);
+
+    var s = text;
+    var n = s.length;
+    var i = 0;
+
+    function fail(message, at, hint) {
+      throw jsonError(message, at == null ? i : at, hint);
+    }
+
+    function skip() {
+      while (i < n) {
+        var c = s.charCodeAt(i);
+        if (c === 32 || c === 9 || c === 10 || c === 13) i++; else break;
+      }
+    }
+
+    function unexpected(c) {
+      if (c === "'") {
+        fail('Single quotes are not valid JSON', i, 'Strings and keys need double quotes: "text".');
+      }
+      if (c === '/') {
+        fail('JSON does not support comments', i, 'Remove // and /* */ comments before formatting.');
+      }
+      if (c === '+' || c === '.') {
+        fail('This is not a valid number', i, c === '.' ? 'Write 0.5, not .5 — a number needs a digit first.' : 'Remove the leading + sign.');
+      }
+      if (c === '<') {
+        fail('This looks like HTML or XML, not JSON', i, 'Paste the JSON body of the response, not the page source.');
+      }
+      if (c === '}') fail('Unexpected "}"', i, 'There is no value before this closing brace.');
+      if (c === ']') fail('Unexpected "]"', i, 'There is no value before this closing bracket.');
+      if (c === ':') fail('Unexpected ":"', i, 'A value is missing before the colon.');
+      if (c === ',' ) fail('Unexpected ","', i, 'A value is missing before this comma.');
+      if (c === '=' ) fail('Unexpected "="', i, 'JSON uses ":" between a key and its value.');
+      if (c === '(' || c === ')') fail('This looks like a function call, not JSON', i, 'Only objects, arrays, strings, numbers, true, false and null are JSON.');
+      if (c === ';') fail('Unexpected ";"', i, 'JSON separates items with commas.');
+      if (c === 'N' || c === 'I') fail('NaN and Infinity are not JSON', i, 'Use a number, or null for "no value".');
+      if (c === 'u' && s.substr(i, 9) === 'undefined') fail('undefined is not valid JSON', i, 'Use null instead.');
+      if (c >= 'A' && c <= 'Z') fail('JSON literals are lowercase', i, 'Write true, false or null — all lowercase.');
+      if (c === undefined) fail('Unexpected end of input', i, 'The JSON ends early.');
+      fail('Unexpected character "' + c + '"', i, '');
+    }
+
+    function value(depth) {
+      if (depth > MAX_DEPTH) {
+        fail('This document is nested more than ' + MAX_DEPTH + ' levels deep', i,
+          'That is far past any real API response — this tool stops there to stay safe.');
+      }
+      skip();
+      if (i >= n) fail('Unexpected end of input', i, 'A value is missing at the end. Check braces, brackets and quotes.');
+      var c = s[i];
+      if (c === '{') return object(depth);
+      if (c === '[') return array(depth);
+      if (c === '"') return stringNode();
+      if (c === 't') { word('true'); return { t: 'lit', raw: 'true' }; }
+      if (c === 'f') { word('false'); return { t: 'lit', raw: 'false' }; }
+      if (c === 'n') { word('null'); return { t: 'lit', raw: 'null' }; }
+      if (c === '-' || isDigit(c)) return numberNode();
+      unexpected(c);
+    }
+
+    function word(w) {
+      var start = i;
+      for (var k = 0; k < w.length; k++) {
+        if (i + k >= n) fail('Expected "' + w + '"', start, 'The text ends inside the literal "' + w + '".');
+        var c = s[i + k];
+        if (c !== w[k]) {
+          if (c >= 'A' && c <= 'Z') fail('JSON literals are lowercase', start, 'Write ' + w + ', not ' + w.toUpperCase() + '.');
+          fail('Expected "' + w + '"', start, 'JSON literals are only true, false and null.');
+        }
+      }
+      i += w.length;
+      if (i < n && isWordChar(s[i])) {
+        fail('Unexpected character after "' + w + '"', i, 'A value must be followed by a comma, a closing brace or bracket, or the end of the text.');
+      }
+    }
+
+    function stringNode() {
+      var start = i;
+      i++; // opening quote
+      while (i < n) {
+        var code = s.charCodeAt(i);
+        if (code === 34) { i++; return { t: 'str', raw: s.slice(start, i) }; }
+        if (code === 92) {
+          var esc = s[i + 1];
+          if (i + 1 >= n) fail('Unexpected end of input inside a string', i, 'The string is not closed.');
+          if (esc === '"' || esc === '\\' || esc === '/' || esc === 'b' || esc === 'f' ||
+              esc === 'n' || esc === 'r' || esc === 't') {
+            i += 2;
+          } else if (esc === 'u') {
+            i += 2;
+            for (var k = 0; k < 4; k++) {
+              if (i >= n || !isHex(s.charCodeAt(i))) {
+                fail('Invalid \\u escape: four hex digits are required', i, 'Example: \\u00e9 is "é".');
+              }
+              i++;
+            }
+          } else {
+            fail('Invalid escape sequence "\\' + esc + '"', i,
+              'JSON allows \\" \\\\ \\/ \\b \\f \\n \\r \\t and \\uXXXX only.');
+          }
+          continue;
+        }
+        if (code < 32) {
+          fail('A raw control character (U+' + hex4(code) + ') appears inside a string', i,
+            'Escape it as \\n, \\t or \\u' + hex4(code) + '.');
+        }
+        i++;
+      }
+      fail('Unexpected end of input inside a string', i, 'A closing double quote is missing.');
+    }
+
+    function numberNode() {
+      var start = i;
+      if (s[i] === '-') {
+        i++;
+        if (i >= n) fail('Unexpected end of input', i, 'A number is missing after the minus sign.');
+        if (!isDigit(s[i]) && s[i] !== '.') fail('This is not a valid number', i, 'A minus sign must be followed by a digit.');
+      }
+      if (s[i] === '0') {
+        i++;
+        if (isDigit(s[i])) {
+          fail('Numbers cannot have leading zeros', start, 'Write 7, not 007.');
+        }
+      } else if (isDigit(s[i])) {
+        while (i < n && isDigit(s[i])) i++;
+      } else {
+        if (s[i] === '.') fail('This is not a valid number', i, 'Write 0.5, not .5 — a number needs a digit first.');
+        fail('Expected a digit', i, 'A number must start with a digit or a minus sign.');
+      }
+      if (s[i] === '.') {
+        i++;
+        if (!isDigit(s[i])) fail('Expected a digit after the decimal point', i, 'Write 1.0, not 1.');
+        while (i < n && isDigit(s[i])) i++;
+        if (s[i] === '.') fail('A number can have only one decimal point', i, '');
+      }
+      if (s[i] === 'e' || s[i] === 'E') {
+        i++;
+        if (s[i] === '+' || s[i] === '-') i++;
+        if (!isDigit(s[i])) fail('Expected a digit in the exponent', i, 'Write 1e10 or 1e-10.');
+        while (i < n && isDigit(s[i])) i++;
+      }
+      if (i < n && isWordChar(s[i])) {
+        fail('Unexpected character after a number', i, 'Separate values with a comma, or wrap text in quotes.');
+      }
+      return { t: 'num', raw: s.slice(start, i) };
+    }
+
+    function object(depth) {
+      i++; // {
+      var pairs = [];
+      skip();
+      if (i < n && s[i] === '}') { i++; return { t: 'obj', pairs: pairs }; }
+      for (;;) {
+        skip();
+        if (i >= n) fail('Unexpected end of input inside an object', i, 'A double-quoted key or "}" is missing.');
+        if (s[i] !== '"') {
+          if (s[i] === "'") fail('Single quotes are not valid JSON', i, 'Strings and keys need double quotes: "text".');
+          if (isWordChar(s[i])) fail('Object keys must be wrapped in double quotes', i, 'Write {"key": 1} instead of {key: 1}.');
+          if (s[i] === '}') fail('Unexpected "}"', i, 'This object has a stray comma or no properties.');
+          fail('Expected a property name in double quotes', i, 'Every key is a string, for example "id".');
+        }
+        var key = stringNode();
+        skip();
+        if (i >= n) fail('Unexpected end of input after a property name', i, 'A ":" is missing.');
+        if (s[i] !== ':') {
+          if (s[i] === '=') fail('JSON uses ":" between a key and its value', i, 'Write "key": 1, not "key" = 1.');
+          fail('Expected ":" after the property name', i, 'Write "key": value.');
+        }
+        i++;
+        var v = value(depth + 1);
+        pairs.push({ k: decodeString(key.raw), kraw: key.raw, v: v });
+        skip();
+        if (i >= n) fail('Unexpected end of input inside an object', i, 'This object never closes with "}".');
+        if (s[i] === '}') { i++; break; }
+        if (s[i] === ',') {
+          var commaAt = i;
+          i++;
+          skip();
+          if (i < n && s[i] === '}') {
+            fail('Trailing comma before "}"', commaAt, 'JSON does not allow a comma after the last property. Remove it.');
+          }
+          continue;
+        }
+        if (s[i] === ';') fail('JSON separates properties with commas, not semicolons', i, '');
+        fail('Expected "," or "}"', i, 'A comma is missing between two properties.');
+      }
+      return { t: 'obj', pairs: pairs };
+    }
+
+    function array(depth) {
+      i++; // [
+      var items = [];
+      skip();
+      if (i < n && s[i] === ']') { i++; return { t: 'arr', items: items }; }
+      for (;;) {
+        items.push(value(depth + 1));
+        skip();
+        if (i >= n) fail('Unexpected end of input inside an array', i, 'This array never closes with "]".');
+        if (s[i] === ']') { i++; break; }
+        if (s[i] === ',') {
+          var commaAt = i;
+          i++;
+          skip();
+          if (i < n && s[i] === ']') {
+            fail('Trailing comma before "]"', commaAt, 'JSON does not allow a comma after the last item. Remove it.');
+          }
+          continue;
+        }
+        if (s[i] === ';') fail('JSON separates items with commas, not semicolons', i, '');
+        if (s[i] === '"' || s[i] === '{' || s[i] === '[' || isDigit(s[i]) || s[i] === '-' || s[i] === 't' || s[i] === 'f' || s[i] === 'n') {
+          fail('Expected "," or "]"', i, 'Two items are next to each other without a comma.');
+        }
+        fail('Expected "," or "]"', i, '');
+      }
+      return { t: 'arr', items: items };
+    }
+
+    /* entry */
+    if (n && s.charCodeAt(0) === 0xfeff) {
+      fail('The text starts with an invisible byte-order mark (BOM)', 0,
+        'Save the file as UTF-8 without BOM, or delete the first character.');
+    }
+    skip();
+    if (i >= n) fail('The input is empty', 0, 'Paste a JSON document first — or press Sample to load one.');
+    var node = value(0);
+    skip();
+    if (i < n) {
+      var rest = s.slice(i);
+      var hint = 'Only one JSON value is allowed at the top level.';
+      if (s[i] === '{' || s[i] === '[') hint = 'This looks like several JSON values (JSON Lines). Format one line at a time.';
+      else if (/^\s*\}/.test(rest)) hint = 'There is one closing brace too many — check that every "{" has exactly one "}".';
+      fail('Unexpected data after the JSON value', i, hint);
+    }
+    return node;
+  }
+
+  /* -------------------------------------------------------------- decoding */
+
+  function decodeString(raw) {
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      // Defensive: parser already validated the literal, but never throw here.
+      return raw.slice(1, -1);
+    }
+  }
+
+  /* ------------------------------------------------------------ serializer */
+
+  function unitFor(indent) {
+    if (indent === 'tab' || indent === '\t') return '\t';
+    if (indent === 4 || indent === '4') return '    ';
+    if (indent === 0 || indent === '0' || indent === '' || indent === false) return '';
+    return '  ';
+  }
+
+  function sortedPairs(pairs) {
+    var copy = pairs.slice();
+    copy.sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : 0; });
+    return copy;
+  }
+
+  function writeNode(node, out, unit, sortKeys, depth) {
+    var k, pad;
+    switch (node.t) {
+      case 'lit':
+      case 'num':
+      case 'str':
+        out.push(node.raw);
+        return;
+      case 'arr':
+        if (!node.items.length) { out.push('[]'); return; }
+        if (!unit) {
+          out.push('[');
+          for (k = 0; k < node.items.length; k++) {
+            if (k) out.push(',');
+            writeNode(node.items[k], out, unit, sortKeys, depth + 1);
+          }
+          out.push(']');
+          return;
+        }
+        pad = repeat(unit, depth + 1);
+        out.push('[\n');
+        for (k = 0; k < node.items.length; k++) {
+          if (k) out.push(',\n');
+          out.push(pad);
+          writeNode(node.items[k], out, unit, sortKeys, depth + 1);
+        }
+        out.push('\n' + repeat(unit, depth) + ']');
+        return;
+      case 'obj':
+        var pairs = node.pairs;
+        if (!pairs.length) { out.push('{}'); return; }
+        if (sortKeys) pairs = sortedPairs(pairs);
+        if (!unit) {
+          out.push('{');
+          for (k = 0; k < pairs.length; k++) {
+            if (k) out.push(',');
+            out.push(pairs[k].kraw, ':');
+            writeNode(pairs[k].v, out, unit, sortKeys, depth + 1);
+          }
+          out.push('}');
+          return;
+        }
+        pad = repeat(unit, depth + 1);
+        out.push('{\n');
+        for (k = 0; k < pairs.length; k++) {
+          if (k) out.push(',\n');
+          out.push(pad, pairs[k].kraw, ': ');
+          writeNode(pairs[k].v, out, unit, sortKeys, depth + 1);
+        }
+        out.push('\n' + repeat(unit, depth) + '}');
+        return;
+      default:
+        throw new Error('Unknown node type: ' + node.t);
+    }
+  }
+
+  function repeat(unit, times) {
+    var out = '';
+    for (var k = 0; k < times; k++) out += unit;
+    return out;
+  }
+
+  function serialize(node, unit, sortKeys) {
+    var out = [];
+    writeNode(node, out, unit, sortKeys, 0);
+    return out.join('');
+  }
+
+  /* ----------------------------------------------------------------- stats */
+
+  function stats(node) {
+    var stack = [[node, 1]];
+    var keys = 0, objects = 0, arrays = 0, maxDepth = 0, values = 0;
+    while (stack.length) {
+      var item = stack.pop();
+      var cur = item[0], depth = item[1];
+      values++;
+      if (depth > maxDepth) maxDepth = depth;
+      if (cur.t === 'obj') {
+        objects++;
+        keys += cur.pairs.length;
+        for (var a = 0; a < cur.pairs.length; a++) stack.push([cur.pairs[a].v, depth + 1]);
+      } else if (cur.t === 'arr') {
+        arrays++;
+        for (var b = 0; b < cur.items.length; b++) stack.push([cur.items[b], depth + 1]);
+      }
+    }
+    return { keys: keys, objects: objects, arrays: arrays, values: values, depth: maxDepth };
+  }
+
+  /* ------------------------------------------------------------- positions */
+
+  function positionOf(text, index) {
+    if (index == null) index = 0;
+    if (index < 0) index = 0;
+    if (index > text.length) index = text.length;
+    var line = 1, lineStart = 0;
+    for (var k = 0; k < index; k++) {
+      if (text.charCodeAt(k) === 10) { line++; lineStart = k + 1; }
+    }
+    var lineEnd = text.indexOf('\n', index);
+    if (lineEnd === -1) lineEnd = text.length;
+    var lineText = text.slice(lineStart, lineEnd);
+    if (lineText.charCodeAt(lineText.length - 1) === 13) lineText = lineText.slice(0, -1);
+    return { line: line, column: index - lineStart + 1, lineStart: lineStart, lineText: lineText };
+  }
+
+  function caretFor(text, index) {
+    var p = positionOf(text, index);
+    var prefix = text.slice(p.lineStart, Math.max(p.lineStart, Math.min(index, text.length)));
+    var pad = '';
+    for (var k = 0; k < prefix.length; k++) pad += prefix.charAt(k) === '\t' ? '    ' : ' ';
+    return pad + '^';
+  }
+
+  function describeError(text, err) {
+    var p = positionOf(text, err.position);
+    return {
+      message: err.message,
+      hint: err.hint || '',
+      index: err.position,
+      line: p.line,
+      column: p.column,
+      lineText: p.lineText,
+      caret: caretFor(text, err.position)
+    };
+  }
+
+  /* ----------------------------------------------------------------- bytes */
+
+  function byteLength(str) {
+    var n = 0;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) n += 1;
+      else if (c < 0x800) n += 2;
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        var d = str.charCodeAt(i + 1);
+        if (d >= 0xdc00 && d <= 0xdfff) { n += 4; i++; } else n += 3;
+      } else n += 3;
+    }
+    return n;
+  }
+
+  /* -------------------------------------------------------------- top-level */
+
+  /**
+   * One call used by the page and by the tests.
+   * opts: { mode:'format'|'minify'|'sort'|'validate', indent:'2'|'4'|'tab' }
+   * -> { ok:true, output, stats:{keys,...,inBytes,outBytes,inLines,outLines} }
+   *  | { ok:false, error:{message,hint,index,line,column,lineText,caret},
+   *      stats:{inBytes,inLines} }
+   */
+  function run(text, opts) {
+    opts = opts || {};
+    var mode = opts.mode || 'format';
+    var unit = mode === 'minify' ? '' : unitFor(opts.indent);
+    var sortKeys = mode === 'sort' || !!opts.sortKeys;
+    var inBytes = byteLength(text);
+    var inLines = text ? text.split('\n').length : 0;
+
+    var node;
+    try {
+      node = parse(text);
+    } catch (err) {
+      if (err && err.name === 'JSONError') {
+        return { ok: false, error: describeError(text, err), stats: { inBytes: inBytes, inLines: inLines } };
+      }
+      throw err;
+    }
+
+    var st = stats(node);
+    st.inBytes = inBytes;
+    st.inLines = inLines;
+
+    if (mode === 'validate') {
+      return { ok: true, output: null, stats: st, mode: mode };
+    }
+
+    var output = serialize(node, unit, sortKeys);
+    st.outBytes = byteLength(output);
+    st.outLines = output.split('\n').length;
+    return { ok: true, output: output, stats: st, mode: mode };
+  }
+
+  var api = {
+    MAX_DEPTH: MAX_DEPTH,
+    parse: parse,
+    serialize: serialize,
+    format: function (text, opts) { return run(text, { mode: 'format', indent: (opts && opts.indent) || '2', sortKeys: !!(opts && opts.sortKeys) }).output; },
+    minify: function (text, opts) { return run(text, { mode: 'minify', sortKeys: !!(opts && opts.sortKeys) }).output; },
+    sort: function (text, opts) { return run(text, { mode: 'sort', indent: (opts && opts.indent) || '2' }).output; },
+    validate: function (text) { return run(text, { mode: 'validate' }); },
+    run: run,
+    stats: stats,
+    positionOf: positionOf,
+    describeError: describeError,
+    byteLength: byteLength,
+    decodeString: decodeString,
+    unitFor: unitFor
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.JSONEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/*!
+ * AutoCat Dev Tools — JSON Formatter UI
+ * Depends on window.JSONEngine (src/engine.js). No framework, no network.
+ *
+ * initJsonFormatter(document, window) is called once the DOM is ready.
+ * It is written against a small slice of the DOM so the wiring can also be
+ * driven by a stub document in tests (see tests/).
+ */
+(function (root) {
+  'use strict';
+
+  var SAMPLE =
+    '{"status":"ok","requestId":"req_8f21c3a7","generatedAt":"2025-11-14T09:21:07Z",' +
+    '"pagination":{"page":1,"perPage":25,"total":3,"hasMore":false},' +
+    '"items":[' +
+    '{"id":1024,"title":"Ceramic pour-over kettle","price":39.9,"currency":"USD","inStock":true,' +
+    '"tags":["kitchen","coffee","new"],"rating":4.6,"dimensions":{"width":21.5,"height":18,"unit":"cm"},"discontinuedAt":null},' +
+    '{"id":1025,"title":"Walnut desk tray — large","price":24,"currency":"USD","inStock":true,' +
+    '"tags":["desk","wood"],"rating":4.8,"dimensions":{"width":34,"height":2.5,"unit":"cm"},"discontinuedAt":null},' +
+    '{"id":1026,"title":"Café latte cup","price":12.5,"currency":"USD","inStock":false,' +
+    '"tags":["kitchen"],"rating":4.1,"dimensions":null,"discontinuedAt":"2025-09-30"}' +
+    ']}';
+
+  var MAX_HIGHLIGHT = 200000;
+  var MAX_FILE = 8 * 1024 * 1024;
+  var MAX_SNIPPET = 120;
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>]/g, function (c) {
+      return c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;';
+    });
+  }
+
+  /** Colour a JSON string (already serialized) without touching its text. */
+  function highlightJSON(text) {
+    var out = [];
+    var i = 0, n = text.length, plain = '';
+    function flush() { if (plain) { out.push(escapeHtml(plain)); plain = ''; } }
+    while (i < n) {
+      var c = text.charCodeAt(i);
+      if (c === 34) { // "
+        flush();
+        var j = i + 1;
+        while (j < n) {
+          var cc = text.charCodeAt(j);
+          if (cc === 92) { j += 2; continue; }
+          if (cc === 34) { j++; break; }
+          j++;
+        }
+        var k = j;
+        while (k < n) {
+          var kc = text.charCodeAt(k);
+          if (kc === 32 || kc === 9) k++; else break;
+        }
+        var isKey = k < n && text.charCodeAt(k) === 58;
+        out.push('<span class="j-' + (isKey ? 'k' : 's') + '">' + escapeHtml(text.slice(i, j)) + '</span>');
+        i = j;
+        continue;
+      }
+      if (c === 45 || (c >= 48 && c <= 57)) {
+        var m = i;
+        while (m < n) {
+          var mc = text.charCodeAt(m);
+          if ((mc >= 48 && mc <= 57) || mc === 45 || mc === 43 || mc === 46 || mc === 101 || mc === 69) m++; else break;
+        }
+        flush();
+        out.push('<span class="j-n">' + text.slice(i, m) + '</span>');
+        i = m;
+        continue;
+      }
+      if (c === 116 && text.substr(i, 4) === 'true') { flush(); out.push('<span class="j-b">true</span>'); i += 4; continue; }
+      if (c === 102 && text.substr(i, 5) === 'false') { flush(); out.push('<span class="j-b">false</span>'); i += 5; continue; }
+      if (c === 110 && text.substr(i, 4) === 'null') { flush(); out.push('<span class="j-b">null</span>'); i += 4; continue; }
+      plain += text.charAt(i);
+      i++;
+    }
+    flush();
+    return out.join('');
+  }
+
+  function initJsonFormatter(doc, win) {
+    var E = root.JSONEngine;
+    if (!E || !doc) return null;
+
+    function $(id) { return doc.getElementById(id); }
+
+    var el = {
+      input: $('in'),
+      gutter: $('gutter'),
+      out: $('out'),
+      outCode: $('outCode'),
+      indent: $('indent'),
+      inMeta: $('inMeta'),
+      outMeta: $('outMeta'),
+      status: $('status'),
+      statusText: $('statusText'),
+      stIn: $('stIn'),
+      stOut: $('stOut'),
+      stRatio: $('stRatio'),
+      stKeys: $('stKeys'),
+      stDepth: $('stDepth'),
+      err: $('err'),
+      errTitle: $('errTitle'),
+      errLoc: $('errLoc'),
+      errMsg: $('errMsg'),
+      errHint: $('errHint'),
+      errSnippet: $('errSnippet'),
+      errJump: $('errJump'),
+      live: $('live'),
+      file: $('file'),
+      btnFormat: $('btnFormat'),
+      btnMinify: $('btnMinify'),
+      btnSort: $('btnSort'),
+      btnValidate: $('btnValidate'),
+      btnSample: $('btnSample'),
+      btnClear: $('btnClear'),
+      btnCopy: $('btnCopy'),
+      btnDownload: $('btnDownload'),
+      btnOpen: $('btnOpen'),
+      paneIn: $('paneIn')
+    };
+    if (!el.input) return null;
+
+    var state = {
+      output: '',
+      mode: 'format',
+      hasOutput: false,
+      error: null,
+      timer: null,
+      copyTimer: null,
+      lastInput: null,
+      holdUntil: 0
+    };
+
+    var timers = {
+      set: function (fn, ms) { return (win && win.setTimeout ? win.setTimeout : setTimeout)(fn, ms); },
+      clear: function (id) { return (win && win.clearTimeout ? win.clearTimeout : clearTimeout)(id); }
+    };
+
+    /* ------------------------------------------------------------ formatting */
+
+    function int(n) {
+      var s = String(n), out = '', c = 0;
+      for (var i = s.length - 1; i >= 0; i--) {
+        out = s.charAt(i) + out;
+        if (++c % 3 === 0 && i > 0 && s.charAt(i - 1) !== '-') out = ',' + out;
+      }
+      return out;
+    }
+
+    function size(bytes) {
+      if (bytes == null) return '—';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(bytes < 10240 ? 2 : 1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function ratio(inB, outB) {
+      if (!inB) return '—';
+      var pct = Math.round(((outB - inB) / inB) * 100);
+      if (pct > 0) return '+' + pct + '%';
+      if (pct < 0) return '−' + Math.abs(pct) + '%';
+      return '0%';
+    }
+
+    function hold() { state.holdUntil = Date.now() + 1500; }
+
+    function setStatus(kind, text) {
+      if (!el.status) return;
+      el.status.className = 'pill ' + kind;
+      el.statusText.textContent = text;
+      if (el.live) el.live.textContent = text;
+    }
+
+    function setOutputButtons(on) {
+      if (el.btnCopy) el.btnCopy.disabled = !on;
+      if (el.btnDownload) el.btnDownload.disabled = !on;
+    }
+
+    function renderOutput(text) {
+      if (!el.outCode) return;
+      if (text == null) {
+        el.outCode.innerHTML = 'Formatted JSON appears here.';
+        el.outCode.className = 'ph';
+        return;
+      }
+      el.outCode.className = '';
+      el.outCode.innerHTML = text.length <= MAX_HIGHLIGHT ? highlightJSON(text) : escapeHtml(text);
+    }
+
+    function resetInputScroll() {
+      if (el.input.setSelectionRange) el.input.setSelectionRange(0, 0);
+      if (el.input.scrollLeft !== undefined) el.input.scrollLeft = 0;
+      if (el.input.scrollTop !== undefined) el.input.scrollTop = 0;
+      if (el.gutter) el.gutter.scrollTop = 0;
+    }
+
+    function clearError() {
+      state.error = null;
+      if (el.err) el.err.hidden = true;
+    }
+
+    function snippetFor(err) {
+      var text = err.lineText || '';
+      var col = err.column || 1;
+      var shift = 0;
+      if (text.length > MAX_SNIPPET) {
+        var start = Math.max(0, col - 1 - Math.floor(MAX_SNIPPET / 2));
+        var end = Math.min(text.length, start + MAX_SNIPPET);
+        shift = start;
+        text = (start > 0 ? '…' : '') + text.slice(start, end) + (end < err.lineText.length ? '…' : '');
+        if (start > 0) col += 1;
+      }
+      var lineNo = String(err.line);
+      var prefix = lineNo + ' | ';
+      var body = text;
+      var before = body.slice(0, Math.max(0, col - 1));
+      var caret = '';
+      for (var i = 0; i < before.length; i++) caret += before.charAt(i) === '\t' ? '    ' : ' ';
+      return prefix + body + '\n' + repeat(' ', prefix.length) + caret + '^';
+    }
+
+    function repeat(ch, n) {
+      var s = '';
+      for (var i = 0; i < n; i++) s += ch;
+      return s;
+    }
+
+    function showError(err) {
+      state.error = err;
+      if (!el.err) return;
+      el.err.hidden = false;
+      if (el.errTitle) el.errTitle.textContent = 'Invalid JSON';
+      if (el.errLoc) el.errLoc.textContent = 'Line ' + err.line + ', column ' + err.column;
+      if (el.errMsg) el.errMsg.textContent = err.message + '.';
+      if (el.errHint) {
+        el.errHint.textContent = err.hint || '';
+        el.errHint.hidden = !err.hint;
+      }
+      if (el.errSnippet) el.errSnippet.textContent = snippetFor(err);
+      if (el.errJump) el.errJump.hidden = false;
+      if (el.err && typeof el.err.scrollIntoView === 'function') {
+        el.err.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function updateInputMeta() {
+      var text = el.input.value || '';
+      if (el.inMeta) el.inMeta.textContent = size(E.byteLength(text));
+      updateGutter(text);
+    }
+
+    function updateGutter(text) {
+      if (!el.gutter) return;
+      var lines = 1;
+      for (var i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) lines++;
+      if (el.gutter.dataset && el.gutter.dataset.lines === String(lines)) return;
+      if (el.gutter.dataset) el.gutter.dataset.lines = String(lines);
+      var out = '';
+      for (var k = 1; k <= lines; k++) out += (k === 1 ? '' : '\n') + k;
+      el.gutter.textContent = out;
+      if (el.gutter.scrollTop !== undefined) el.gutter.scrollTop = el.input.scrollTop || 0;
+    }
+
+    function updateStats(res) {
+      var s = res.stats || {};
+      if (el.stIn) el.stIn.textContent = size(s.inBytes);
+      if (!res.ok) {
+        if (el.stOut) el.stOut.textContent = '—';
+        if (el.stRatio) el.stRatio.textContent = '—';
+        if (el.stKeys) el.stKeys.textContent = '—';
+        if (el.stDepth) el.stDepth.textContent = '—';
+        return;
+      }
+      if (el.stOut) el.stOut.textContent = s.outBytes == null ? size(s.inBytes) : size(s.outBytes);
+      if (el.stRatio) el.stRatio.textContent = s.outBytes == null ? '—' : ratio(s.inBytes, s.outBytes);
+      if (el.stKeys) el.stKeys.textContent = int(s.keys || 0);
+      if (el.stDepth) el.stDepth.textContent = String(s.depth || 0);
+    }
+
+    /* --------------------------------------------------------------- actions */
+
+    function act(mode) {
+      var text = el.input.value || '';
+      state.mode = mode === 'sort' ? 'sort' : mode;
+      clearError();
+
+      if (!text.trim()) {
+        setStatus('idle', 'Nothing to do yet');
+        renderOutput(null);
+        state.hasOutput = false;
+        state.output = '';
+        setOutputButtons(false);
+        if (el.outMeta) el.outMeta.textContent = '—';
+        updateStats({ ok: false, stats: {} });
+        return;
+      }
+
+      var res = E.run(text, { mode: mode, indent: el.indent ? el.indent.value : '2' });
+
+      if (!res.ok) {
+        var hadOutput = state.hasOutput;
+        state.hasOutput = false;
+        state.output = '';
+        setOutputButtons(false);
+        showError(res.error);
+        setStatus('bad', 'Error at line ' + res.error.line + ', column ' + res.error.column);
+        updateStats(res);
+        if (el.outMeta) el.outMeta.textContent = hadOutput ? 'Not reformatted — result is from the previous run' : 'Not reformatted';
+        return;
+      }
+
+      updateStats(res);
+
+      if (res.mode === 'validate') {
+        setStatus('ok', 'Valid JSON · ' + int(res.stats.keys) + ' keys · depth ' + res.stats.depth);
+        if (el.outMeta) el.outMeta.textContent = 'Input is valid';
+        if (state.hasOutput) setOutputButtons(true);
+        return;
+      }
+
+      state.output = res.output;
+      state.hasOutput = true;
+      state.lastInput = text;
+      renderOutput(res.output);
+      setOutputButtons(true);
+      if (el.outMeta) el.outMeta.textContent = size(res.stats.outBytes) + ' · ' + (res.mode === 'minify' ? 'minified' : res.mode === 'sort' ? 'keys sorted' : 'formatted');
+      var label = res.mode === 'minify' ? 'Minified' : res.mode === 'sort' ? 'Formatted, keys sorted' : 'Formatted';
+      setStatus('ok', label + ' · ' + int(res.stats.keys) + ' keys · depth ' + res.stats.depth);
+    }
+
+    function liveValidate() {
+      var text = el.input.value || '';
+      updateInputMeta();
+      if (state.hasOutput && text !== state.lastInput && el.outMeta) {
+        el.outMeta.textContent = 'Input changed — run again';
+      }
+      if (Date.now() < state.holdUntil) {
+        if (el.stIn) el.stIn.textContent = size(E.byteLength(text));
+        return;
+      }
+      if (!text.trim()) {
+        setStatus('idle', 'Ready');
+        clearError();
+        return;
+      }
+      var res = E.run(text, { mode: 'validate' });
+      if (res.ok) {
+        setStatus('ok', 'Valid JSON · ' + int(res.stats.keys) + ' keys · depth ' + res.stats.depth);
+        if (state.error) clearError();
+      } else {
+        setStatus('bad', 'Error at line ' + res.error.line + ', column ' + res.error.column);
+      }
+      if (el.stIn) el.stIn.textContent = size(res.stats.inBytes);
+    }
+
+    function scheduleLive() {
+      if (state.timer) timers.clear(state.timer);
+      state.timer = timers.set(function () {
+        state.timer = null;
+        liveValidate();
+      }, 350);
+    }
+
+    function whenEmpty(el2, fn) { if (el2) el2.addEventListener('click', fn); }
+
+    whenEmpty(el.btnFormat, function () { act('format'); });
+    whenEmpty(el.btnMinify, function () { act('minify'); });
+    whenEmpty(el.btnSort, function () { act('sort'); });
+    whenEmpty(el.btnValidate, function () { act('validate'); });
+
+    whenEmpty(el.btnSample, function () {
+      el.input.value = SAMPLE;
+      state.hasOutput = false;
+      renderOutput(null);
+      setOutputButtons(false);
+      if (el.outMeta) el.outMeta.textContent = '—';
+      updateInputMeta();
+      act('format');
+      resetInputScroll();
+      if (el.input.focus) el.input.focus();
+    });
+
+    function clearAll() {
+      hold();
+      el.input.value = '';
+      state.output = '';
+      state.hasOutput = false;
+      state.lastInput = null;
+      clearError();
+      renderOutput(null);
+      setOutputButtons(false);
+      updateStats({ ok: false, stats: {} });
+      if (el.inMeta) el.inMeta.textContent = '0 B';
+      if (el.outMeta) el.outMeta.textContent = '—';
+      setStatus('idle', 'Cleared');
+      updateGutter('');
+      if (el.input.focus) el.input.focus();
+    }
+
+    whenEmpty(el.btnClear, clearAll);
+
+    whenEmpty(el.btnCopy, function () {
+      if (!state.hasOutput) return;
+      var text = state.output;
+      var done = function (ok) {
+        hold();
+        if (!ok) {
+          if (selectOutput()) {
+            setStatus('bad', 'Copy is blocked here — the result is selected, press Ctrl/⌘ + C');
+          } else {
+            setStatus('bad', 'Copy failed — select the result and copy it manually');
+          }
+          return;
+        }
+        if (el.btnCopy) {
+          el.btnCopy.textContent = 'Copied ✓';
+          if (state.copyTimer) timers.clear(state.copyTimer);
+          state.copyTimer = timers.set(function () { el.btnCopy.textContent = 'Copy'; }, 1600);
+        }
+        setStatus('ok', 'Copied ' + size(E.byteLength(text)) + ' to the clipboard');
+      };
+      try {
+        if (win && win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+          win.navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        } else {
+          done(legacyCopy(text));
+        }
+      } catch (e) {
+        done(legacyCopy(text));
+      }
+    });
+
+    function selectOutput() {
+      try {
+        if (!el.out || !doc.createRange || !win.getSelection) return false;
+        var range = doc.createRange();
+        range.selectNodeContents(el.out);
+        var sel = win.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function legacyCopy(text) {
+      var ta = doc.createElement ? doc.createElement('textarea') : null;
+      if (!ta) return false;
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      doc.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = doc.execCommand ? doc.execCommand('copy') : false; } catch (e) { ok = false; }
+      doc.body.removeChild(ta);
+      return !!ok;
+    }
+
+    whenEmpty(el.btnDownload, function () {
+      if (!state.hasOutput) return;
+      if (typeof Blob === 'undefined' || !win || !win.URL || !win.URL.createObjectURL) {
+        setStatus('bad', 'Downloads are not available in this browser');
+        return;
+      }
+      hold();
+      var blob = new Blob([state.output], { type: 'application/json' });
+      var url = win.URL.createObjectURL(blob);
+      var a = doc.createElement('a');
+      a.href = url;
+      a.download = state.mode === 'minify' ? 'minified.json' : 'formatted.json';
+      doc.body.appendChild(a);
+      a.click();
+      doc.body.removeChild(a);
+      timers.set(function () { win.URL.revokeObjectURL(url); }, 2000);
+      setStatus('ok', 'Saved ' + a.download + ' (' + size(E.byteLength(state.output)) + ')');
+    });
+
+    whenEmpty(el.errJump, function () {
+      if (!state.error) return;
+      var at = state.error.index;
+      if (el.input.setSelectionRange) el.input.setSelectionRange(at, Math.min(at + 1, (el.input.value || '').length));
+      if (el.input.focus) el.input.focus();
+      var before = (el.input.value || '').slice(0, at);
+      var line = before.split('\n').length;
+      var lineHeight = 21;
+      if (el.input.scrollTop !== undefined) el.input.scrollTop = Math.max(0, (line - 3) * lineHeight);
+      if (el.gutter) el.gutter.scrollTop = el.input.scrollTop || 0;
+    });
+
+    if (el.input.addEventListener) {
+      el.input.addEventListener('input', function () {
+        updateInputMeta();
+        scheduleLive();
+      });
+      el.input.addEventListener('scroll', function () {
+        if (el.gutter && el.input.scrollTop !== undefined) el.gutter.scrollTop = el.input.scrollTop;
+      });
+      el.input.addEventListener('keydown', function (e) {
+        if (e.key === 'Tab' && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          if (e.preventDefault) e.preventDefault();
+          var at = el.input.selectionStart || 0;
+          if (el.input.setRangeText) {
+            el.input.setRangeText('  ', at, el.input.selectionEnd || at, 'end');
+          } else {
+            el.input.value = el.input.value.slice(0, at) + '  ' + el.input.value.slice(at);
+          }
+          scheduleLive();
+        }
+      });
+      el.input.addEventListener('paste', function () { scheduleLive(); });
+    }
+
+    if (el.indent && el.indent.addEventListener) {
+      el.indent.addEventListener('change', function () {
+        if (state.hasOutput && state.mode !== 'minify' && state.mode !== 'validate') act(state.mode);
+      });
+    }
+
+    if (el.btnOpen && el.file) {
+      el.btnOpen.addEventListener('click', function () { if (el.file.click) el.file.click(); });
+      el.file.addEventListener('change', function () {
+        var f = el.file.files && el.file.files[0];
+        if (f) readFile(f);
+      });
+    }
+
+    function readFile(file) {
+      if (file.size > MAX_FILE) {
+        setStatus('bad', 'That file is larger than 8 MB — open a smaller one');
+        return;
+      }
+      var apply = function (text) {
+        el.input.value = text;
+        state.hasOutput = false;
+        renderOutput(null);
+        setOutputButtons(false);
+        if (el.outMeta) el.outMeta.textContent = '—';
+        updateInputMeta();
+        act('format');
+        resetInputScroll();
+        hold();
+        setStatus('ok', 'Loaded ' + file.name + ' · ' + size(file.size));
+      };
+      try {
+        if (file.text) {
+          file.text().then(apply, function () { setStatus('bad', 'Could not read that file'); });
+        } else {
+          var reader = new win.FileReader();
+          reader.onload = function () { apply(String(reader.result)); };
+          reader.onerror = function () { setStatus('bad', 'Could not read that file'); };
+          reader.readAsText(file);
+        }
+      } catch (e) {
+        setStatus('bad', 'Could not read that file');
+      }
+    }
+
+    if (el.paneIn && el.paneIn.addEventListener) {
+      el.paneIn.addEventListener('dragover', function (e) {
+        if (e.preventDefault) e.preventDefault();
+        el.paneIn.className = 'pane drag';
+      });
+      el.paneIn.addEventListener('dragleave', function () { el.paneIn.className = 'pane'; });
+      el.paneIn.addEventListener('drop', function (e) {
+        if (e.preventDefault) e.preventDefault();
+        el.paneIn.className = 'pane';
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) readFile(f);
+      });
+    }
+
+    if (doc.addEventListener) {
+      doc.addEventListener('keydown', function (e) {
+        var mod = e.metaKey || e.ctrlKey;
+        if (!mod) return;
+        var key = (e.key || '').toLowerCase();
+        var handled = true;
+        if (key === 'enter' && e.shiftKey) act('validate');
+        else if (key === 'enter') act('format');
+        else if (e.shiftKey && key === 'm') act('minify');
+        else if (e.shiftKey && key === 's') act('sort');
+        else if (e.shiftKey && key === 'x') clearAll();
+        else handled = false;
+        if (handled && e.preventDefault) e.preventDefault();
+      });
+    }
+
+    /* ------------------------------------------------------------- first run */
+
+    updateInputMeta();
+    updateStats({ ok: false, stats: {} });
+    renderOutput(null);
+    setOutputButtons(false);
+    if (el.err) el.err.hidden = true;
+    if (el.errJump) el.errJump.hidden = true;
+    setStatus('idle', 'Ready');
+
+    return {
+      act: act,
+      state: state,
+      sample: SAMPLE,
+      highlight: highlightJSON
+    };
+  }
+
+  root.initJsonFormatter = initJsonFormatter;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { initJsonFormatter: initJsonFormatter };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+(function () {
+  function boot() {
+    if (typeof window.initJsonFormatter !== 'function') return;
+    window.jsonFormatter = window.initJsonFormatter(document, window);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

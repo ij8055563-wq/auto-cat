@@ -83,9 +83,14 @@ const listed = new Set(locs.map(fileFor));
    Desktop / Cursor / Windsurf server, noindex,follow: it is an install sheet,
    not an article), and the three pages added with the weekly report: the
    report itself, its methodology and the holder announcement. None may ever
-   be added to the sitemap, which stays at 503 URLs. */
+   be added to the sitemap, which stays at 503 URLs.
+   dev/json-formatter.html joins them on 2026-12-09: the first free dev tool is
+   live under /dev/ while the AdSense review is open, so it carries
+   noindex,follow and stays out of the 503. When the /dev/ hub ships, the page
+   goes into the sitemap and comes off this list. */
 const NON_INDEXED = new Set(["ai.html", "embed.html", "bot.html", "mcp.html",
-  "reports/2026-w50.html", "reports/methodology.html", "holders/index.html"]);
+  "reports/2026-w50.html", "reports/methodology.html", "holders/index.html",
+  "dev/json-formatter.html"]);
 const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
 ok("every HTML page except the deliberately unlisted ones is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
 ok("ai.html is deliberately not in the sitemap", locs.some(l => /\/ai\.html$/.test(l)) === false);
