@@ -259,7 +259,7 @@ ok("the old 171-tool label is gone", ai.indexOf("171-Tool") === -1 && ai.indexOf
 var heroLede = hero.indexOf('<p class="lede">');
 ok("the hand-off is above the paragraph", hubAt !== -1 && heroLede > hubAt, { hubAt: hubAt, lede: heroLede });
 ok("the hand-off is the primary button", /class="btn btn-primary btn-hub" href="https:\/\/autocatsol\.com\/"/.test(hero));
-check("the hand-off appears twice on the page (hero + closing CTA)", count(ai, "Open Full 176-Tool Terminal"), 2);
+check("the hand-off appears four times (hero, instant result, middle, closing CTA)", count(ai, "Open Full 176-Tool Terminal"), 4);
 
 var doors = (hero.match(/<a href="https:\/\/autocatsol\.com\/#[a-zA-Z0-9_-]+">/g) || []);
 check("three quick doors under the hand-off", doors.length, 3);
@@ -280,16 +280,18 @@ ok("the phone never gets a cut-off hand-off", /\.nav \.btn\{margin-left:auto;pad
 ok("the quick doors stack on a phone", /\.quick\{grid-template-columns:1fr/.test(ai));
 
 /* the click tag keeps a deep link's fragment behind the query */
-var tagger = (ai.match(/document\.addEventListener\("click", function \(ev\) \{[\s\S]*?\}, true\);/) || [])[0] || "";
+var tagStart = ai.indexOf("var VISIT_API");
+var tagEnd = ai.indexOf("/* expose a tiny handle");
+var tagger = tagStart === -1 || tagEnd <= tagStart ? "" : ai.slice(tagStart, tagEnd);
 ok("the click tagger is still on the page", tagger.length > 0);
 (function () {
   if (!tagger) return;
-  var code = tagger;
   var handlers = [];
   var doc = { addEventListener: function (t, fn) { if (t === "click") handlers.push(fn); } };
   var nav = { webdriver: true, sendBeacon: function () { return true; } };
-  new Function("document", "navigator", "window", "MAIN_SITE", "VISIT_API", code)(
-    doc, nav, {}, "https://autocatsol.com/", "https://autocat-tg-bot.ij8055563.workers.dev/api/visit");
+  var win = { sessionStorage: { getItem: function () { return "1"; }, setItem: function () {} } };
+  var noFetch = function () { return { catch: function () {} }; };
+  new Function("window", "document", "navigator", "fetch", tagger)(win, doc, nav, noFetch);
   function link(href) {
     var a = { href: href };
     return {

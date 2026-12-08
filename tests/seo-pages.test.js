@@ -46,6 +46,7 @@ var TOKENS = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2, DATA3.ADDED3, DATA4.
 });
 
 var BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+var POPULAR = ["sol", "bonk", "wif", "pengu", "usdc", "trump", "popcat"];
 var titles = {};
 var descs = {};
 
@@ -111,8 +112,11 @@ TOKENS.forEach(function (row) {
     ok(sym + " JSON-LD has a SoftwareApplication", types.indexOf("SoftwareApplication") !== -1, types);
     ok(sym + " JSON-LD has a BreadcrumbList", types.indexOf("BreadcrumbList") !== -1, types);
     var faq = graph.filter(function (n) { return n["@type"] === "FAQPage"; })[0];
-    ok(sym + " JSON-LD has a FAQPage with 4 questions",
-      !!faq && (faq.mainEntity || []).length === 4, faq && (faq.mainEntity || []).length);
+    /* the seven most-looked-up tokens carry one more question, the one that
+       links into /guides/ and /compare/ (playbook #176-200) */
+    var want = POPULAR.indexOf(slug) !== -1 ? 5 : 4;
+    ok(sym + " JSON-LD has a FAQPage with " + want + " questions",
+      !!faq && (faq.mainEntity || []).length === want, faq && (faq.mainEntity || []).length);
     var page = graph.filter(function (n) { return n["@type"] === "WebPage"; })[0];
     ok(sym + " WebPage url is its canonical", !!page && page.url === url, page && page.url);
     ok(sym + " WebPage mentions the mint", !!page && JSON.stringify(page.about).indexOf(mint) !== -1);

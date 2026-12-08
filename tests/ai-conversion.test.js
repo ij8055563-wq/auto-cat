@@ -84,7 +84,8 @@ ok("primary CTA label reads Open Full 176-Tool Terminal",
 ok("primary CTA carries the arrow", primary && /→/.test(primary[2]));
 
 var secondary = ctaBlock.match(/<a class="btn btn-ghost" href="([^"]+)">/);
-ok("secondary CTA stays on the page (#demo)", secondary && secondary[1] === "#demo", secondary && secondary[1]);
+ok("secondary CTA stays on the page (#instant, the 1-press read)",
+  secondary && secondary[1] === "#instant", secondary && secondary[1]);
 
 /* the one-line promise under the button still says 176, free, no signup */
 var note = (hero.match(/<p class="hero-cta-note">([\s\S]*?)<\/p>/) || [])[1] || "";
@@ -99,6 +100,39 @@ ok("375px block makes the hand-off full width (max 340px)",
 ok("375px block keeps the hero padding small", /\.hero\{padding-top:34px\}/.test(mobile));
 ok("the hero has no min-height that could push the button down",
   !/\.hero\{[^}]*min-height/.test(html));
+
+/* ------------------------------------------------------------------ */
+/* 1b. the instant preview and the three hand-off positions            */
+/*     Playbook #401-425: a pressable sample on the page, its CTA right */
+/*     under the result, and a hand-off at the top, the middle and the  */
+/*     bottom of the page.                                              */
+/* ------------------------------------------------------------------ */
+var inst = main.slice(main.indexOf('<section class="instant wrap" id="instant">'));
+inst = inst.slice(0, inst.indexOf("</section>"));
+ok("the instant preview section is inside <main>", inst.length > 800, inst.length);
+ok("it offers three sample tabs", (inst.match(/class="itab"/g) || []).length === 3,
+  (inst.match(/class="itab"/g) || []).length);
+ok("each tab names a record shape",
+  /data-sample="link"/.test(inst) && /data-sample="json"/.test(inst) && /data-sample="log"/.test(inst));
+ok("the box is a real textarea", /<textarea id="instantInput"/.test(inst));
+ok("the sample link is already in the box", /<textarea id="instantInput"[^>]*>http:\/\//.test(inst));
+ok("a Read it button runs the read", /id="instantRun"/.test(inst));
+ok("the result prints a score, a grade and one sentence",
+  /id="instantScore"/.test(inst) && /id="instantGrade"/.test(inst) && /id="instantSentence"/.test(inst));
+var instCta = inst.slice(inst.indexOf('class="icta"'));
+ok("the hand-off sits under the result",
+  /class="btn btn-primary btn-hub" href="https:\/\/autocatsol\.com\/">Open Full 176-Tool Terminal/.test(instCta));
+ok("the hand-off says the read is one of 176 tools", /one of 176 tools/.test(instCta));
+ok("the section says the read stays in the tab", /nothing you paste leaves this page/i.test(inst));
+
+var midStart = main.indexOf('class="midcta');
+ok("a mid-page hand-off exists", midStart !== -1);
+ok("the mid-page hand-off comes after the tool grid",
+  midStart > main.indexOf('id="toolsEmpty"'), [main.indexOf('id="toolsEmpty"'), midStart]);
+ok("it carries the same 176-tool button",
+  /<a class="btn btn-primary btn-hub" href="https:\/\/autocatsol\.com\/">Open Full 176-Tool Terminal/.test(main.slice(midStart, midStart + 900)));
+ok("the bottom CTA is still the last one", /<section class="cta-wrap wrap">/.test(main));
+ok("an in-page jump lands below the sticky header", /#instant,#demo,#tools,#how,#faq\{scroll-margin-top:84px\}/.test(html));
 
 /* ------------------------------------------------------------------ */
 /* 2. click tracking: every outbound link, once, and nothing else      */
@@ -143,7 +177,7 @@ var outbound = (body.match(/href="https:\/\/autocatsol\.com\/[^"]*"/g) || [])
 var plain = outbound.filter(function (h) { return h === "https://autocatsol.com/"; });
 var deep = outbound.filter(function (h) { return h !== "https://autocatsol.com/"; });
 
-ok("the page carries four plain hand-off buttons", plain.length === 4, plain.length);
+ok("the page carries six plain hand-off buttons", plain.length === 6, plain.length);
 ok("the page carries three deep doors", deep.length === 3, deep);
 ok("the primary hand-off is one of them",
   outbound.indexOf("https://autocatsol.com/") !== -1);

@@ -167,7 +167,7 @@ function head(t) {
         logo: "https://autocatsol.com/autocat_logo.png",
         sameAs: ["https://x.com/autocat_ai", "https://t.me/autocat_sol"]
       },
-      { "@type": "FAQPage", "@id": url + "#faq", mainEntity: faq(t).map(q => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.a } })) }
+      { "@type": "FAQPage", "@id": url + "#faq", mainEntity: faq(t).map(q => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.text || q.a } })) }
     ]
   };
   return `<!DOCTYPE html>
@@ -219,7 +219,7 @@ ${JSON.stringify(ld, null, 2)}
 
 /* ---------------- FAQ (four questions, one token-specific) ---------------- */
 function faq(t) {
-  return [
+  const list = [
     {
       q: "Is " + t.sym + " a rug pull?",
       a: "RugCheck's report on the mint is printed above, unedited, including its rugged flag and every risk it lists — this page does not repeat a verdict from anywhere else. What that answers is the contract question: whether supply can be printed, whether accounts can be frozen, whether the pool is what it claims. It does not answer the price question, and a token with a perfectly clean contract can still fall 60%."
@@ -234,7 +234,23 @@ function faq(t) {
       a: "Open the terminal with " + t.sym + " pre-filled at /?ca=" + t.mint + ". It runs the AI scan card — mint and freeze authority, LP, bundle X-ray, top holders — and the whale cluster map is one tap away at /#whale-cluster. No wallet and no sign-up; every figure comes from free public feeds."
     }
   ];
+  /* One page in the popular seven is generated rather than hand-written
+     (USDC). It gets the same extra question the hand-written ones carry
+     (tools/patch-popular-scan-faq.js): the answer links into /guides/ and
+     /compare/, so `html` is the rendered copy and `text` the plain one
+     that goes into the FAQPage graph. */
+  const extra = EXTRA_FAQ[t.slug];
+  if (extra) list.push({ q: extra.q, a: extra.text, html: extra.html });
+  return list;
 }
+
+const EXTRA_FAQ = {
+  usdc: {
+    q: "How do I check USDC's liquidity, not just its price?",
+    html: "Read the pool, not the peg. USDC quotes one dollar by design, so the useful numbers are the depth of the deepest pool, its 24h volume, and whether that liquidity is burned or locked. The <a href=\"/guides/solana-lp-burn-vs-lock-check.html\">LP burn vs lock guide</a> explains the difference, and the <a href=\"/compare/best-free-solana-rug-checker.html\">free checker comparison</a> says which fields each free read prints.",
+    text: "Read the pool, not the peg. USDC quotes one dollar by design, so the useful numbers are the depth of the deepest pool, its 24h volume, and whether that liquidity is burned or locked. The LP burn vs lock guide explains the difference, and the free checker comparison says which fields each free read prints."
+  }
+};
 
 /* ---------------- ⚡ fast trade & snipe (Trojan · GMGN · OKX · Bybit) ----------------
    Four referral desks that sit under every scan result and again in the
@@ -303,6 +319,77 @@ function relatedThree(t) {
       <ul class="scan-links">
 ${picks.map(x => `        <li><a href="${x.slug}.html"><b>${esc(x.sym)}</b><span>${esc(x.name)}</span></a></li>`).join("\n")}
       </ul>
+    </section>`;
+}
+
+/* ---------------- read next: guides + comparisons (playbook #176-200) --------------
+   The popular token pages had no link into the /guides/ or /compare/ cluster,
+   and those clusters only pointed at the /scan/ hub, so a visitor who landed
+   on one token page had nowhere to go but the next ticker. Every page now
+   offers two guides and two comparisons chosen by its category, rotating
+   with its position in ALL so two neighbouring pages do not carry the same
+   four links. Deterministic: a rebuild reproduces every line byte for byte. */
+const READS = {
+  meme: {
+    guides: [
+      ["how-to-check-solana-token-honeypot", "Honeypot check", "Can a sell go through at all? The four mechanisms, in the order they show up."],
+      ["how-to-spot-solana-bundler", "Bundler check", "Six on-chain signals that say one buyer took the first slots."],
+      ["read-solana-token-holder-distribution", "Holder distribution", "What a top-holder table does tell you, and what it cannot."],
+      ["how-to-spot-fake-solana-contract-address", "Fake address check", "The ticker is a label; the mint is the identity."]
+    ],
+    compares: [
+      ["best-free-solana-rug-checker", "Best free rug checker", "What the free checks cover, and where they stop."],
+      ["rugcheck-vs-autocat", "RugCheck vs AutoCat", "Two free reads of the same mint, side by side."],
+      ["dexscreener-tools-alternative", "DexScreener alternative", "The chart, the tape and the checks on one page."],
+      ["autocat-vs-bubblemaps", "AutoCat vs Bubblemaps", "Cluster maps, free and paid, on the same token."]
+    ]
+  },
+  ai: {
+    guides: [
+      ["solana-sniper-bot-detection", "Sniper bot detection", "Launch-slot buys and what they say about the first hour."],
+      ["read-solana-token-holder-distribution", "Holder distribution", "Top holders, linked wallets and the float you can actually buy."],
+      ["market-cap-vs-fdv-dilution-trap", "Market cap vs FDV", "The dilution that a headline market cap hides."],
+      ["solana-whale-wallet-tracking-free", "Whale tracking for free", "Following large wallets without a paid feed."]
+    ],
+    compares: [
+      ["dexscreener-tools-alternative", "DexScreener alternative", "The chart, the tape and the checks on one page."],
+      ["birdeye-free-alternative", "Birdeye alternative", "What the free read covers without a plan."],
+      ["best-free-solana-rug-checker", "Best free rug checker", "What the free checks cover, and where they stop."],
+      ["autocat-vs-dexscreener", "AutoCat vs DexScreener", "A chart beside a scan, on the same mint."]
+    ]
+  },
+  defi: {
+    guides: [
+      ["solana-lp-burn-vs-lock-check", "LP burned or locked", "How to read the liquidity a pool actually holds."],
+      ["calculate-amm-slippage-before-selling", "AMM slippage", "The number to work out before you sell into a pool."],
+      ["token-2022-freeze-authority-risks", "Freeze authority", "What a freeze switch can still do to a balance."],
+      ["solana-priority-fee-and-jito-tip", "Priority fees", "What a transaction actually costs to land."]
+    ],
+    compares: [
+      ["raydium-vs-jupiter-vs-orca", "Raydium vs Jupiter vs Orca", "Three routes to the same pool, side by side."],
+      ["best-free-solana-rug-checker", "Best free rug checker", "What the free checks cover, and where they stop."],
+      ["autocat-vs-dexscreener", "AutoCat vs DexScreener", "A chart beside a scan, on the same mint."],
+      ["birdeye-free-alternative", "Birdeye alternative", "What the free read covers without a plan."]
+    ]
+  }
+};
+READS.desci = READS.defi;
+
+function readNext(t) {
+  const set = READS[t.cat] || READS.defi;
+  const idx = ALL.indexOf(t);
+  const g = [0, 1].map(n => set.guides[(idx + n) % set.guides.length]);
+  const c = [0, 1].map(n => set.compares[(idx + 1 + n) % set.compares.length]);
+  const item = x => `        <li><a href="${x[2]}"><b>${esc(x[1])}</b><span>${esc(x[3])}</span></a></li>`;
+  return `    <!-- ======================= READ NEXT: GUIDES & COMPARISONS ======================= -->
+    <section class="related3 readnext" aria-label="Guides and comparisons for this scan">
+      <h2>Read next: guides and comparisons</h2>
+      <p class="fine">Two free guides and two tool comparisons that go with this page. All four are static reads from public data — no sign-up, no connection.</p>
+      <ul class="scan-links">
+${g.map(x => item([x[0], x[1], "/guides/" + x[0] + ".html", x[2]])).join("\n")}
+${c.map(x => item([x[0], x[1], "/compare/" + x[0] + ".html", x[2]])).join("\n")}
+      </ul>
+      <p class="fine">The <a href="/guides/">guide library</a> and the <a href="/compare/">comparison hub</a> hold every read, and the <a href="/glossary/">glossary</a> defines the terms used above.</p>
     </section>`;
 }
 
@@ -447,13 +534,15 @@ ${t.watch.map(w => `        <li><b>${w[0]}.</b> ${w[1]}</li>`).join("\n")}
       <p>Neither panel can tell you who is behind a wallet, why a cluster moved or what happens next. For ${esc(t.sym)} the questions worth taking to the terminal are the ones this page cannot answer: whether the early buyers are still holding, what the creator's own wallet did, and how much of the float sits in wallets that were funded from the same place. Open the scan above and read the panels that print their limits, because the honest answer to “is this safe?” is almost always “here is what public data shows, and here is what it cannot show”.</p>
 
       <h2>${esc(t.sym)} questions people ask</h2>
-${faq(t).map(q => `      <div class="qa"><b>${esc(q.q)}</b><p>${esc(q.a)}</p></div>`).join("\n")}
+${faq(t).map(q => `      <div class="qa"><b>${esc(q.q)}</b><p>${q.html || esc(q.a)}</p></div>`).join("\n")}
 
       <div class="cta-row">
         <a class="btn primary" href="${scanHref}">Scan ${esc(t.sym)} in the terminal →</a>
         <a class="btn" href="/#whale-cluster">Whale cluster map →</a>
       </div>
     </article>
+
+${readNext(t)}
 
 ${relatedThree(t)}
 
@@ -790,6 +879,27 @@ ALL.forEach(t => {
     return "\n" + relatedThree(t) + "\n\n    <!-- ======================= RELATED SCANS ======================= -->";
   });
   if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ related3: " + t.slug + ".html"); }
+});
+
+/* read next (guides + comparisons) above the three-scan row, the ten
+   hand-written pages included. The block is replaced in place when it is
+   already there, so a rebuild refreshes the picks and the copy instead of
+   leaving an old version behind; the anchor is the three-scan marker the
+   pass below already maintains. */
+ALL.forEach(t => {
+  const file = path.join(SCAN, t.slug + ".html");
+  if (!fs.existsSync(file)) return;
+  let html = fs.readFileSync(file, "utf8");
+  const re = /\n[ \t]*<!-- =+ READ NEXT: GUIDES & COMPARISONS =+ -->[\s\S]*?<\/section>/;
+  if (re.test(html)) {
+    const next = html.replace(re, "\n" + readNext(t));
+    if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ read-next refresh: " + t.slug + ".html"); }
+    return;
+  }
+  const anchor = /\n[ \t]*<!-- =+ RELATED SCANS \(3\) =+ -->/;
+  if (!anchor.test(html)) { console.log("  ! no read-next anchor in " + t.slug + ".html"); return; }
+  const next = html.replace(anchor, function (m) { return "\n" + readNext(t) + "\n" + m; });
+  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ read-next: " + t.slug + ".html"); }
 });
 
 writeIfChanged(path.join(SCAN, "index.html"), hub());

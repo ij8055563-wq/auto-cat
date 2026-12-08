@@ -32,6 +32,11 @@ const { GUIDES, TODAY, LAST_CHECKED } = require("./guides-pages.data.js");
 const { TERMS } = require("./glossary-pages.data.js");
 const { GUIDES_INTL, LANGS } = require("./guides-intl.data.js");
 
+/* the token pages people look up most (playbook #176-200): the guide and
+   comparison clusters point back at them, so the /scan/ cluster is part of
+   the same loop rather than a dead end reached only from the home page */
+const POPULAR_SCANS = ["sol", "bonk", "wif", "pengu", "usdc", "trump", "popcat"];
+
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-08-guides20a";
 let problems = 0;
@@ -426,6 +431,11 @@ ${seeAlso}
           <li><a href="/guides/"><b>All guides</b><span>Twenty long-tail reads on Solana risk and execution</span></a></li>
       </ul>
       <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+${POPULAR_SCANS.map(x => `        <a href="/scan/${x}.html">${x.toUpperCase()}</a>`).join("\n")}
+      </div>
     </section>
 
 ${disclaimer()}
@@ -651,6 +661,11 @@ function css() {
 .steps li[id]{
   scroll-margin-top:80px;
 }
+
+/* the popular-scan row closes the related section: a label, one line of
+   context, then the same chip row the guide hero uses */
+.rel-h{margin:26px 0 0;font-size:15px;letter-spacing:-.02em}
+.rel-h + .fine{margin-top:6px}
 
 @media (max-width:560px){
   .g-hero h1{max-width:none}

@@ -44,9 +44,10 @@ ok("hand-off uses sendBeacon", /navigator\.sendBeacon\(VISIT_API \+ "\?type=ai_c
 ok("hand-off falls back to keepalive fetch", /keepalive: true/.test(code));
 ok("the tag is added to the link, not written into the markup", /setAttribute\("href"/.test(code) && html.indexOf('href="https://autocatsol.com/?from=ai"') === -1);
 
-/* the static hand-off links are still the plain ones */
+/* the static hand-off links are still the plain ones: nav, hero, the CTA
+   under the instant preview, the mid-page band, the bottom CTA and the footer */
 var staticHrefs = (html.match(/href="https:\/\/autocatsol\.com\/"/g) || []).length;
-ok("static links to the main site are unchanged", staticHrefs === 4, staticHrefs);
+ok("static links to the main site are unchanged", staticHrefs === 6, staticHrefs);
 
 /* ---------- run the block against a tiny fake page ---------- */
 function pageLoad(store) {

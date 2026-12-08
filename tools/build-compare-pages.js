@@ -427,6 +427,11 @@ ${faqHtml}
 ${related}
           <li><a href="/compare/"><b>All comparisons</b><span>Free alternatives to paid Solana tools</span></a></li>
       </ul>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The same free read, on the tokens people look up most: price, tape, pool depth and the RugCheck summary for that mint, one page each.</p>
+      <div class="toc">
+${["sol", "bonk", "wif", "pengu", "usdc", "trump", "popcat"].map(x => `        <a href="/scan/${x}.html">${x.toUpperCase()}</a>`).join("\n")}
+      </div>
     </section>
 
 ${disclaimer()}

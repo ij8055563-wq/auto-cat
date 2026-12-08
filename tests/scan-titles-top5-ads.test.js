@@ -282,6 +282,21 @@ ok("the two units use different A-ADS hosts (300x250 + adaptive)",
   home.indexOf("//ad.a-ads.com/2464501/?size=300x250") !== -1 &&
   home.indexOf("//acceptable.a-ads.com/2464504/?size=Adaptive") !== -1);
 
+/* 375px (playbook #476-500): the banner has to fill the column, and it has
+   to keep a gap from the buttons around it. The adaptive unit used to carry
+   width:70% inline, and an inline width beats every media query — the phone
+   got a 70% banner with an empty third beside it. The width now lives in the
+   stylesheet rule, and the 560px rule takes it to 100%. */
+var adFrame = (home.match(/<iframe[^>]*data-aa='2464504'[^>]*>/) || [])[0] || "";
+ok("the adaptive banner takes its width from CSS, not an inline style",
+  adFrame.indexOf("width:") === -1, adFrame.slice(0, 130));
+ok("the phone rule gives the adaptive banner the full column",
+  /\.aads-adaptive iframe\{width:100%\}/.test(home));
+ok("the phone rule keeps the sponsor slot off its buttons",
+  /@media \(max-width:560px\)\{\.sp-ad\{flex:1 1 100%;padding:10px;margin-top:10px\}/.test(home));
+ok("the 300x250 unit keeps its own minimum height on a phone",
+  /\.aads-unit\{display:block;width:300px;max-width:100%;min-height:250px/.test(home));
+
 if (failures) {
   console.error("\n" + failures + " check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
