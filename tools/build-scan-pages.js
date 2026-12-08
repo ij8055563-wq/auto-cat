@@ -20,6 +20,13 @@
    scan-tokens.batch2.js through batch4.js. Every mint there was taken from
    Jupiter's verified list and then verified against DexScreener
    /latest/dex/tokens/<mint> and RugCheck /v1/tokens/<mint>/report.
+
+   Per-token head overrides (playbook #88): a token entry may carry
+   titleOverride, h1Override, descOverride and appNameOverride. A stablecoin
+   is not read for a sniper entry, so those eight entries name the reserve,
+   the freeze authority and the liquidity instead of "whale tracker, rug
+   check & sniper analysis". The override strings are inserted exactly as
+   written (title and h1 keep the &amp; entity the rest of this file uses).
    ===================================================================== */
 "use strict";
 
@@ -83,22 +90,39 @@ function esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-function titleFor(t) { return t.sym + " Whale Tracker, Rug Check &amp; Sniper Analysis | AutoCat"; }
+function titleFor(t) {
+  return t.titleOverride || (t.sym + " Whale Tracker, Rug Check &amp; Sniper Analysis | AutoCat");
+}
+function h1For(t) {
+  return t.h1Override || (t.sym + " whale tracker, rug check &amp; sniper analysis");
+}
+function appNameFor(t) {
+  return t.appNameOverride || ("AutoCat " + t.sym + " Whale Tracker & Rug Check");
+}
 function descFor(t) {
-  return "Live " + t.sym + " price, volume, liquidity and a RugCheck risk summary on one page, with one-click links to the AutoCat terminal scan, whale cluster map and bundle X-ray.";
+  return t.descOverride || ("Live " + t.sym + " price, volume, liquidity and a RugCheck risk summary on one page, with one-click links to the AutoCat terminal scan, whale cluster map and bundle X-ray.");
 }
 function catLabel(cat) { const c = CATS_ALL.find(x => x[0] === cat); return c ? c[1] : cat; }
+function keywordsFor(t) {
+  /* the head keywords follow the same split as the title: a dollar token is
+     searched as a reserve/supply monitor, a memecoin as a whale tracker. */
+  const s = t.sym.toLowerCase(), n = t.name.toLowerCase();
+  const lead = t.titleOverride
+    ? [s + " " + t.titleOverride.replace(t.sym + " ", "").split(",")[0].toLowerCase() + " monitor",
+       s + " freeze authority", s + " liquidity"]
+    : [s + " whale tracker", s + " rug check"];
+  return lead.concat([
+    s + " contract address", s + " price",
+    "solana " + n + " scanner", n + " analysis", "autocat"
+  ]).join(", ");
+}
 
 /* ---------------- the page head ---------------- */
 function head(t) {
   const url = "https://autocatsol.com/scan/" + t.slug + ".html";
   const title = titleFor(t);
   const desc = descFor(t);
-  const keywords = [
-    t.sym.toLowerCase() + " whale tracker", t.sym.toLowerCase() + " rug check",
-    t.sym.toLowerCase() + " contract address", t.sym.toLowerCase() + " price",
-    "solana " + t.name.toLowerCase() + " scanner", t.name.toLowerCase() + " analysis", "autocat"
-  ].join(", ");
+  const keywords = keywordsFor(t);
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -126,7 +150,7 @@ function head(t) {
       },
       {
         "@type": "SoftwareApplication",
-        name: "AutoCat " + t.sym + " Whale Tracker & Rug Check",
+        name: appNameFor(t),
         url: url,
         applicationCategory: "FinanceApplication",
         operatingSystem: "Any browser",
@@ -356,7 +380,7 @@ function page(t) {
     </nav>
 
     <p class="lg-eyebrow">Solana token scan · free public data</p>
-    <h1>${esc(t.sym)} whale tracker, rug check &amp; sniper analysis</h1>
+    <h1>${h1For(t)}</h1>
     <p class="lg-meta">Contract <code>${t.mint}</code> · verified against DexScreener and RugCheck on 8 December 2026 · <span data-updated>loading live numbers…</span></p>
     <p class="lg-lede">${t.lede}</p>
 
@@ -590,6 +614,18 @@ ${JSON.stringify(ld, null, 2)}
     <h1>Popular Solana token scans</h1>
     <p class="lg-meta">Updated 8 December 2026 · <span data-hub-updated>prices load in a moment</span></p>
     <p class="lg-lede">${ALL.length} tokens that get asked about most — memecoins, AI agents, DeFi and DePIN — each with its own page: live price and tape from DexScreener, a RugCheck risk summary, and a one-tap jump into the AutoCat terminal scan with the address already filled in. No wallet, no sign-up, nothing to install.</p>
+
+    <!-- 🔥 Popular scans today (playbook #86) — the five pages a returning
+         visitor is most likely to want, one tap from the top of the hub. -->
+    <div class="topscans" aria-label="Popular scans today">
+      <span class="topscans-k">🔥 Popular scans today</span>
+      <a href="sol.html">SOL <span>Solana</span></a>
+      <a href="bonk.html">BONK <span>Bonk</span></a>
+      <a href="wif.html">WIF <span>dogwifhat</span></a>
+      <a href="pengu.html">PENGU <span>Pudgy Penguins</span></a>
+      <a href="usdc.html">USDC <span>USD Coin</span></a>
+      <a class="all" href="/">Scan your own CA →</a>
+    </div>
 
 ${cards}
 ${fastTrade()}

@@ -335,10 +335,15 @@ check("version.json names the Live 19 build", ver.build, "2026-12-08-live20a");
    ?from=ai tag is written before a #fragment instead of after it. Still no
    coin words, still no popup, still the same two counters — the hash below
    was updated with that change.
+   2026-12-08 numbers pass (playbook #18): the closing CTA still said the old
+   terminal size — 171 tools in the paragraph and in the <small> line — while
+   its own button said 176, so both now read 176 and the two share-card
+   descriptions name the 176-tool terminal. No coin words, no layout change;
+   the hash below moved with it.
    Nothing else may move. */
 var crypto = require("crypto");
 var aiHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "..", "ai.html"))).digest("hex");
-check("ai.html is byte-for-byte unchanged", aiHash, "b59f9442e107f19816d88d6f8b0ae3f1f30a9aae50e4ba772e63d2a6a9b969f3");
+check("ai.html is byte-for-byte unchanged", aiHash, "d9ddc2dae952fefa97b7522f7c7bd3097ebd36445a2811cc97b7ae04ca80ddd9");
 
 /* ---------------- seven-language copy ---------------- */
 function readDict(name) {

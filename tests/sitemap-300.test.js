@@ -150,7 +150,7 @@ ok("robots.txt points at the sitemap", fs.readFileSync(path.join(ROOT, "robots.t
   .indexOf("Sitemap: https://autocatsol.com/sitemap.xml") !== -1);
 
 /* ---------- ai.html is untouched ---------- */
-const AI_HASH = "b59f9442e107f19816d88d6f8b0ae3f1f30a9aae50e4ba772e63d2a6a9b969f3";
+const AI_HASH = "d9ddc2dae952fefa97b7522f7c7bd3097ebd36445a2811cc97b7ae04ca80ddd9";
 const crypto = require("crypto");
 const aiNow = fs.readFileSync(path.join(ROOT, "ai.html"));
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
