@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Solana Token Scan CLI: 0.7s, No API Key, Zero Deps</title>
+<meta name="description" content="autocat-scan prints price, liquidity, mint and freeze authority, holders and RugCheck's score for any Solana mint in one command — 0.71s on SOL, no API key, MIT.">
+<meta name="keywords" content="solana token scan cli, solana rug check command line, solana token checker terminal, dexscreener cli, rugcheck cli, autocat-scan, solana token risk score cli, free solana cli tool">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-08-cli1a">
+<link rel="canonical" href="https://autocatsol.com/cli.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Free Solana Token Scan CLI: 0.7s, No API Key, Zero Deps">
+<meta property="og:description" content="Price, liquidity, authorities, holders and RugCheck's score for any Solana mint, printed in your terminal in one command — 0.71s measured, zero dependencies, MIT.">
+<meta property="og:url" content="https://autocatsol.com/cli.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:alt" content="AutoCat — free 176-tool Solana terminal">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Free Solana Token Scan CLI: 0.7s, No API Key, Zero Deps">
+<meta name="twitter:description" content="autocat-scan: price, liquidity, authorities, holders and RugCheck's score for any Solana mint, in one command. Zero dependencies, MIT, no API key.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="legal.css">
+<style>
+/* /cli.html — only what legal.css does not already give us. */
+.crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--mono);font-size:11px;color:var(--muted-2);margin:20px 0 14px}
+.crumb .sep{color:#3E3760}
+.crumb a{color:var(--muted)}
+
+.cli-tags{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 4px}
+.cli-tags span{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;border:1px solid rgba(20,241,149,.32);background:rgba(20,241,149,.08);color:#8DF7C0}
+
+.cli-cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.cli-cta a{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;font-weight:800;font-size:14px;
+  border:1px solid var(--line-soft);background:rgba(255,255,255,.04);color:var(--text)}
+.cli-cta a.primary{background:linear-gradient(180deg,#14F195,#0FC477);border-color:rgba(20,241,149,.9);color:#06040F;
+  box-shadow:0 18px 40px -26px rgba(20,241,149,.9),inset 0 1px 0 rgba(255,255,255,.35)}
+.cli-cta a:hover{text-decoration:none;filter:brightness(1.05)}
+
+.cli-card{border-color:rgba(153,69,255,.34);background:
+  radial-gradient(120% 180% at 0% 0%,rgba(20,241,149,.08),transparent 60%),
+  radial-gradient(120% 180% at 100% 0%,rgba(153,69,255,.14),transparent 62%),
+  var(--panel)}
+
+.cmd{margin:14px 0 18px}
+.cmd-k{display:block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);margin:0 0 6px}
+.cmd-row{display:flex;gap:10px;align-items:flex-start}
+.cmd-row pre{flex:1 1 auto;min-width:0;margin:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line-soft);background:#0B0916;
+  overflow:auto;font-family:var(--mono);font-size:12px;line-height:1.6;color:#DCD4F5;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd-row pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.copy{flex:0 0 auto;font-family:var(--mono);font-size:11px;font-weight:800;padding:9px 12px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(153,69,255,.5);background:rgba(153,69,255,.16);color:#E8E6F0}
+.copy:hover,.copy:focus-visible{border-color:var(--green);color:#fff}
+
+.term{margin:16px 0 8px;padding:16px;border-radius:14px;border:1px solid var(--line-soft);background:#0B0916;overflow:auto}
+.term pre{margin:0;font-family:var(--mono);font-size:11.5px;line-height:1.65;color:#CFC9E6;white-space:pre;min-width:520px}
+.term .dim{color:#7C749B}
+.term .ok{color:#8DF7C0}
+.term .warnline{color:#F3D8BC}
+.cap{font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--muted-2);margin:8px 0 0}
+.only-mobile{display:none}
+
+.fine{font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--muted-2);margin:10px 0 0}
+.disclaimer-box{border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px;margin:28px 0 10px;
+  font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.02)}
+.disclaimer-box b{color:var(--text)}
+
+/* A-ADS slot — same unit and wrapper as the home page's scanner banner. */
+.ad-scan{padding:14px 16px 16px;border:1px solid var(--line-soft);border-radius:16px;background:var(--panel);margin:26px 0}
+.sp-ad-tag{display:block;font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);margin:0 0 8px}
+.aads-adaptive{display:block;width:100%;min-height:150px;overflow:hidden}
+.aads-adaptive iframe{display:block;width:70%;max-width:100%;min-height:150px;margin:0 auto;border:0}
+
+table.cmp td:first-child{white-space:normal}
+@media (max-width:560px){
+  .cmd-row{flex-wrap:wrap}
+  .copy{width:100%;justify-content:center}
+  .aads-adaptive iframe{width:100%}
+  .cli-cta a{width:100%;justify-content:center}
+  .term{padding:12px}
+  .term pre{font-size:10.5px;min-width:482px}
+  .only-mobile{display:block}
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cli.html#webpage",
+      "url": "https://autocatsol.com/cli.html",
+      "name": "Free Solana Token Scan CLI: 0.7s, No API Key, Zero Deps",
+      "description": "autocat-scan prints price, liquidity, mint and freeze authority, holders and RugCheck's score for any Solana mint in one command, with no API key and no dependencies.",
+      "isPartOf": { "@id": "https://autocatsol.com/#website" },
+      "inLanguage": "en",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "breadcrumb": { "@id": "https://autocatsol.com/cli.html#breadcrumb" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cli.html#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "AutoCat", "item": "https://autocatsol.com/" },
+        { "@type": "ListItem", "position": 2, "name": "autocat-scan CLI", "item": "https://autocatsol.com/cli.html" }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/cli.html#app",
+      "name": "autocat-scan",
+      "softwareVersion": "1.0.0",
+      "url": "https://autocatsol.com/cli.html",
+      "downloadUrl": "https://github.com/ij8055563-wq/auto-cat/releases/download/cli-v1.0/autocat-scan-1.0.0.tgz",
+      "codeRepository": "https://github.com/ij8055563-wq/auto-cat/tree/main/cli",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Linux, Windows (Node 18.17 or later)",
+      "softwareRequirements": "Node.js 18.17 or later; no dependencies",
+      "license": "https://github.com/ij8055563-wq/auto-cat/blob/main/cli/LICENSE",
+      "description": "A zero-dependency command-line scanner for Solana tokens: price, market cap, 24h volume, liquidity, holder count, mint and freeze authority, LP lock, top-holder concentration and the RugCheck risk score, read from free public APIs with no key.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "isAccessibleForFree": true,
+      "publisher": { "@id": "https://autocatsol.com/#org" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cli.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is autocat-scan really free, and does it need an account?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It is free and MIT-licensed. There is no account, no API key, no wallet connection and no telemetry: the tool calls DexScreener, RugCheck and Jupiter, three public APIs that need no key, and prints what they return. The domain and the API limits are paid for by the advertising on this site and by the referral chips in the footer, not by the CLI." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is SOL scanned in 0.7 seconds and BONK in 1.5?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A ticker has to be resolved to a mint first, and then the RugCheck report decides the rest. On 8 December 2026 a SOL run took 0.71s and a BONK run 1.46s on the same machine: DexScreener answered both in about 40ms, but RugCheck's report was 1.6 KB for wrapped SOL and 2.5 MB for BONK, and that response alone took over a second. Both figures are network time — the tool holds no cache and sends no key, so the number moves with the feeds. The first npx run is slower still because it downloads the 14 KB tarball first." }
+        },
+        {
+          "@type": "Question",
+          "name": "What does exit code 2 mean?",
+          "acceptedAnswer": { "@type": "Answer", "text": "0 means the scan completed; 1 means the token was not found or the network failed; 2 means the scan completed but the token is high risk, meaning a RugCheck score of 70 or more or a report flagged as rugged. That makes the command usable as a filter in a shell pipeline without parsing any output." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a low risk score mean the token is safe?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The score is RugCheck's heuristic over public data, and this tool only prints it. A 7 out of 100 still comes with an open warning if the metadata can be changed, and a clean report cannot see an off-chain agreement, a future unlock or anyone's intent. Read the score as a first filter, not as a verdict." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use it in a script or a CI job?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. --json prints one machine-readable object with no banner and no colours, --no-color prints the report as plain text, and the exit codes separate a completed scan from a missing token and a high-risk one. It needs no key, writes nothing to disk and sends nothing anywhere except the mint to the three public APIs." }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": { "@type": "ImageObject", "@id": "https://autocatsol.com/#logo", "url": "https://autocatsol.com/autocat_logo.png" },
+      "sameAs": [ "https://x.com/autocat_ai", "https://t.me/autocat_sol" ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/badge/">Badge</a>
+      <a href="/bookmarklet.html">Bookmarklet</a>
+      <a href="/cli.html" aria-current="page">CLI</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><span>autocat-scan CLI</span>
+    </nav>
+
+    <p class="lg-eyebrow">Free · MIT · zero dependencies · no API key</p>
+    <h1>Scan any Solana mint in your terminal in 0.71s</h1>
+    <p class="lg-meta">Added 2026-12-08 · AutoCat research desk · autocat-scan v1.0.0 · Node 18.17+</p>
+    <p class="lg-lede"><code>autocat-scan</code> is the read the token pages on this site give you, printed where you already are: price, market cap, 24h volume, liquidity, holder count, mint and freeze authority, LP lock, top-holder share and RugCheck's score out of 100. One command, no key, no sign-up and no wallet — it asks three free public APIs and prints the answer. On 8 December 2026 a SOL run took 0.71s and a BONK run 1.46s.</p>
+    <div class="cli-tags">
+      <span>No API key</span>
+      <span>No sign-up</span>
+      <span>No wallet</span>
+      <span>0 dependencies</span>
+      <span>MIT</span>
+      <span>958 lines</span>
+    </div>
+    <p class="cli-cta">
+      <a class="primary" href="https://github.com/ij8055563-wq/auto-cat/releases/tag/cli-v1.0" target="_blank" rel="noopener noreferrer">Get v1.0.0 on GitHub ↗</a>
+      <a href="#run">Run it in one line ↓</a>
+    </p>
+
+    <!-- ======================= RUN IT ======================= -->
+    <section class="card cli-card" id="run" aria-labelledby="run-h">
+      <h2 id="run-h" style="margin-top:0">Run it</h2>
+      <p>Pick one line. The first downloads the 14 KB release tarball and runs it once; the second puts the command on your path for good; the third runs the same file straight out of the repository.</p>
+
+      <div class="cmd">
+        <span class="cmd-k">1 · one-off, nothing installed</span>
+        <div class="cmd-row">
+          <pre><code>npx https://github.com/ij8055563-wq/auto-cat/releases/download/cli-v1.0/autocat-scan-1.0.0.tgz BONK</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the one-off command">Copy</button>
+        </div>
+      </div>
+
+      <div class="cmd">
+        <span class="cmd-k">2 · install the autocat-scan command</span>
+        <div class="cmd-row">
+          <pre><code>npm i -g https://github.com/ij8055563-wq/auto-cat/releases/download/cli-v1.0/autocat-scan-1.0.0.tgz
+autocat-scan SOL</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the install commands">Copy</button>
+        </div>
+      </div>
+
+      <div class="cmd">
+        <span class="cmd-k">3 · straight from the repository — this folder is cli/</span>
+        <div class="cmd-row">
+          <pre><code>git clone https://github.com/ij8055563-wq/auto-cat.git
+node auto-cat/cli/bin/autocat-scan.js $WIF</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the source commands">Copy</button>
+        </div>
+      </div>
+
+      <p class="fine">It is not published to the npm registry — the package is the release tarball, 14 KB, with the file list and its SHA-256 on the <a href="https://github.com/ij8055563-wq/auto-cat/releases/tag/cli-v1.0" target="_blank" rel="noopener noreferrer">cli-v1.0 release page</a>. Node 18.17 or later is the only requirement: there is nothing to install beside it, and <code>node --test test/</code> runs the five offline tests in about 150ms.</p>
+    </section>
+
+    <!-- ======================= SAMPLE ======================= -->
+    <section class="article" id="sample" aria-labelledby="sample-h">
+      <h2 id="sample-h">What one run prints</h2>
+      <div class="term">
+<pre>  autocat-scan v1.0.0 · solana on-chain scan    1.46s
+  ──────────────────────────────────────────────────────────────
+  Bonk
+  DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
+
+  Price             $0.00000192   ▼ -0.08% 24h
+  Market cap        $169.3M
+  24h volume        $730.4K   30 pairs
+  Liquidity         $663.5K   orca · meteora · raydium
+  Holders           2,129,171
+
+  Mint authority    revoked ✓
+  Freeze authority  revoked ✓
+  LP locked         23.0%
+  Top holder        10.40%
+
+  Risk score        7 / 100  ■□□□□□□□□□□□□□□□□□□□   LOW RISK
+  ⚠ Mutable metadata — Token metadata can be changed by the owner
+
+  ──────────────────────────────────────────────────────────────
+  Full 176-tool report https://autocatsol.com/ai.html
+  Bonk scan page       https://autocatsol.com/scan/bonk.html
+  Sources              DexScreener · RugCheck — free public APIs, no key</pre>
+      </div>
+      <p class="cap">Printed by autocat-scan 1.0.0 on the evening of 8 December 2026, KST. The price, the tape and the holder count move every minute — that is why the tool reads them live and why nothing on this page quotes them as fact.</p>
+      <p class="fine only-mobile">The block is 72 characters wide: swipe it sideways to read the full line.</p>
+      <p>One screen answers the five questions that decide most memecoin outcomes: what it costs, how deep the pool goes, who can still mint or freeze it, how much of it one wallet holds, and what the risk checker sees. The same numbers, with the wallet-level forensics behind them, are on the free <a href="/scan/">288 token pages</a> and in the <a href="/ai.html">176-tool terminal</a>.</p>
+    </section>
+
+    <!-- ======================= AD ======================= -->
+    <div class="ad-scan" aria-label="Advertisement">
+      <span class="sp-ad-tag">Advertisement</span>
+      <!-- BEGIN AADS AD UNIT 2464504 (same adaptive unit the home page uses; delete this block to keep static pages ad-free like /bookmarklet.html) -->
+      <div id="aads-unit-2464504" class="aads-adaptive">
+        <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display: block;margin: auto' title="Sponsor banner" scrolling="no"></iframe>
+      </div>
+      <!-- END AADS AD UNIT 2464504 -->
+    </div>
+
+    <!-- ======================= FIELDS ======================= -->
+    <section class="article" id="fields" aria-labelledby="fields-h">
+      <h2 id="fields-h">Where each line comes from</h2>
+      <p>Three public APIs, no key, no proxy of ours in the middle. Tokens are resolved first, then the market and the risk report are fetched in parallel and merged.</p>
+      <table>
+        <thead><tr><th>Field</th><th>Source</th><th>What it is for</th></tr></thead>
+        <tbody>
+          <tr><td><b>Price, 24h change</b></td><td>DexScreener</td><td>the deepest pool, not the thinnest one that happens to quote</td></tr>
+          <tr><td><b>Market cap / FDV</b></td><td>DexScreener</td><td>deepest pool first, Jupiter as the fallback for a native asset</td></tr>
+          <tr><td><b>24h volume, liquidity</b></td><td>DexScreener</td><td>totalled across every Solana pair the mint trades in, with the DEX names printed</td></tr>
+          <tr><td><b>Holder count, top holder</b></td><td>RugCheck / Jupiter</td><td>concentration is where most rugs hide</td></tr>
+          <tr><td><b>Mint &amp; freeze authority</b></td><td>RugCheck</td><td>if either is still active, supply can be printed or a wallet frozen</td></tr>
+          <tr><td><b>LP locked %</b></td><td>RugCheck</td><td>weighted across the pools the mint touches, not one of them</td></tr>
+          <tr><td><b>Risk score 0–100</b></td><td>RugCheck</td><td>with the open risk list underneath, danger items first</td></tr>
+        </tbody>
+      </table>
+      <div class="warn">
+        <p><b>A ticker is not an address.</b> <code>BONK</code> has to be resolved to a mint, and several tokens share popular tickers. The tool cross-checks the search result against DexScreener and says so when more than one token claims the name — pass the mint itself when you need the exact one. A ticker that resolves to an impersonator scans honestly and answers about the wrong token.</p>
+      </div>
+    </section>
+
+    <!-- ======================= OPTIONS ======================= -->
+    <section class="article" id="options" aria-labelledby="options-h">
+      <h2 id="options-h">Options and exit codes</h2>
+      <table>
+        <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>-j</code>, <code>--json</code></td><td>one machine-readable object: no banner, no colours, every field named</td></tr>
+          <tr><td><code>--no-color</code></td><td>plain text output, also honoured through <code>NO_COLOR</code></td></tr>
+          <tr><td><code>--color</code></td><td>force colours even when the output is piped</td></tr>
+          <tr><td><code>-h</code>, <code>--help</code></td><td>usage, examples, options and exit codes</td></tr>
+          <tr><td><code>-v</code>, <code>--version</code></td><td>prints the version and nothing else</td></tr>
+        </tbody>
+      </table>
+      <p>Three exit codes, and the third one is the useful one:</p>
+      <ul>
+        <li><code>0</code> — the scan completed.</li>
+        <li><code>1</code> — the token was not found, or the network failed.</li>
+        <li><code>2</code> — the scan completed, but the token is high risk: a RugCheck score of 70 or more, or a report flagged as rugged.</li>
+      </ul>
+    </section>
+
+    <!-- ======================= PIPELINE ======================= -->
+    <section class="article" id="pipeline" aria-labelledby="pipeline-h">
+      <h2 id="pipeline-h">In a script or a cron job</h2>
+      <p>The JSON is the whole report, so a filter is one line. No key to export, no rate limit of ours to respect beyond what the public APIs apply to everyone.</p>
+
+      <div class="cmd">
+        <span class="cmd-k">read two fields with jq</span>
+        <div class="cmd-row">
+          <pre><code>autocat-scan "$MINT" --json | jq '.risk.score, .risk.holders, .authorities'</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the jq example">Copy</button>
+        </div>
+      </div>
+
+      <div class="cmd">
+        <span class="cmd-k">screen a list of mints, one score per line</span>
+        <div class="cmd-row">
+          <pre><code>while read -r m; do printf '%s ' "$m"; autocat-scan "$m" --json | jq -r '.risk.score'; done &lt; mints.txt</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the loop example">Copy</button>
+        </div>
+      </div>
+
+      <div class="cmd">
+        <span class="cmd-k">let the exit code decide</span>
+        <div class="cmd-row">
+          <pre><code>if autocat-scan "$MINT" >/dev/null; then echo "scan ok"; else echo "high risk or unknown token"; fi</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the exit-code example">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= SPEED ======================= -->
+    <section class="article" id="speed" aria-labelledby="speed-h">
+      <h2 id="speed-h">Why 0.7 seconds, and when it will not be</h2>
+      <p>There is no clever local database here. The speed comes from doing three cheap things at once: resolve the ticker, fetch the market from DexScreener and the report from RugCheck in parallel, and merge them in the order that answers the question. Nothing is cached between runs, because a cached price is the one thing a pre-trade check must not print.</p>
+      <p>Measured on 8 December 2026 on one machine, over several runs: <b>0.56s to 1.54s</b>, with SOL at 0.71s and BONK at 1.46s. The difference between those two is not the market call — DexScreener answered both in about 40ms with ~40 KB of pairs. It is RugCheck's report: <b>1.6 KB</b> for wrapped SOL, whose top-holder and insider lists are effectively empty, against <b>2.5 MB</b> for BONK, whose holder list is not. A feed that answers slowly sets the floor for that run, and that is the whole of the spread.</p>
+      <ul>
+        <li><b>The first <code>npx</code> run is slower</b>, because it downloads the tarball before it starts. After that the package sits in the npx cache.</li>
+        <li><b>One feed down does not fail the scan.</b> The report prints what the other source returned and names what is missing, rather than a plausible-looking number.</li>
+        <li><b>A slow RugCheck is the usual culprit.</b> Its report is the largest response of the three and the one that carries the risk rows.</li>
+      </ul>
+      <p class="fine">Re-measure it yourself instead of trusting this page: <code>autocat-scan SOL</code> prints its own elapsed time in the first line, every run.</p>
+    </section>
+
+    <!-- ======================= THREE ROUTES ======================= -->
+    <section class="article" id="routes" aria-labelledby="routes-h">
+      <h2 id="routes-h">Three ways into the same check</h2>
+      <p>All three read the same public data and all three are free. They differ in where they run, which is the only reason to pick one.</p>
+      <table class="cmp">
+        <thead><tr><th>Route</th><th>Runs</th><th>Needs</th><th>Gives you</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>autocat-scan</b><br><span class="fine">this page</span></td>
+            <td>your terminal — SSH, a tmux pane, a CI job, cron</td>
+            <td>Node 18.17+</td>
+            <td>the printed report, <code>--json</code> and exit codes</td>
+          </tr>
+          <tr>
+            <td><b><a href="/bookmarklet.html">1-click bookmarklet</a></b></td>
+            <td>the chart tab you are already on</td>
+            <td>a bookmarks bar</td>
+            <td>the terminal scan, opened with the mint from that page</td>
+          </tr>
+          <tr>
+            <td><b><a href="https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0" target="_blank" rel="noopener noreferrer">Quick Scan extension</a></b></td>
+            <td>the Chrome toolbar</td>
+            <td>one permission, <code>activeTab</code></td>
+            <td>the same, read from the address of the active tab</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>The extension is v1.0, asks for <code>activeTab</code> and nothing else, makes zero network requests of its own and stores nothing; the ZIP is on the <a href="https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0" target="_blank" rel="noopener noreferrer">ext-v1.0 release</a> while the Chrome Web Store listing is pending. The bookmarklet is a single line of JavaScript you can read on the page before you drag it — including why it is not an extension at all.</p>
+      <div class="toc">
+        <a href="/ai.html">Open the free 176-tool terminal ($0) →</a>
+        <a href="/scan/">288 token scans</a>
+        <a href="/bookmarklet.html">1-click check bookmarklet</a>
+        <a href="https://github.com/ij8055563-wq/auto-cat/tree/main/cli" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= LIMITS ======================= -->
+    <section class="article" id="limits" aria-labelledby="limits-h">
+      <h2 id="limits-h">What it cannot tell you</h2>
+      <p>The tool reads public on-chain and market data, and prints it without softening. It cannot see intent: a plan to mint, an off-chain promise, a team's tokens held in a wallet that is not yet funded, or a sell that will come from a different address tomorrow.</p>
+      <ul>
+        <li><b>A low score is a filter, not a green light.</b> BONK scores 7 out of 100 and still carries an open warning, because its metadata can be changed.</li>
+        <li><b>The pool address is not the mint.</b> A chart URL often carries the pool; pass the token's own contract address for an exact answer.</li>
+        <li><b>Heuristics are one opinion.</b> RugCheck's flags are a starting point, and every author of every checker has blind spots.</li>
+        <li><b>Solana only.</b> Other chains are not read, and a same-named token elsewhere is a different asset.</li>
+      </ul>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article" aria-labelledby="faq-h">
+      <h2 id="faq-h">Questions</h2>
+      <div class="qa"><b>Is autocat-scan really free, and does it need an account?</b><p>It is free and MIT-licensed. There is no account, no API key, no wallet connection and no telemetry: the tool calls DexScreener, RugCheck and Jupiter, three public APIs that need no key, and prints what they return. The domain and the API limits are paid for by the advertising on this site and by the referral chips in the footer, not by the CLI.</p></div>
+      <div class="qa"><b>Why is SOL scanned in 0.7 seconds and BONK in 1.5?</b><p>A ticker has to be resolved to a mint first, and then the RugCheck report decides the rest. On 8 December 2026 a SOL run took 0.71s and a BONK run 1.46s on the same machine: DexScreener answered both in about 40ms, but RugCheck's report was 1.6 KB for wrapped SOL and 2.5 MB for BONK, and that response alone took over a second. Both figures are network time — the tool holds no cache and sends no key, so the number moves with the feeds. The first npx run is slower still because it downloads the 14 KB tarball first.</p></div>
+      <div class="qa"><b>What does exit code 2 mean?</b><p>0 means the scan completed; 1 means the token was not found or the network failed; 2 means the scan completed but the token is high risk, meaning a RugCheck score of 70 or more or a report flagged as rugged. That makes the command usable as a filter in a shell pipeline without parsing any output.</p></div>
+      <div class="qa"><b>Does a low risk score mean the token is safe?</b><p>No. The score is RugCheck's heuristic over public data, and this tool only prints it. A 7 out of 100 still comes with an open warning if the metadata can be changed, and a clean report cannot see an off-chain agreement, a future unlock or anyone's intent. Read the score as a first filter, not as a verdict.</p></div>
+      <div class="qa"><b>Can I use it in a script or a CI job?</b><p>Yes. --json prints one machine-readable object with no banner and no colours, --no-color prints the report as plain text, and the exit codes separate a completed scan from a missing token and a high-risk one. It needs no key, writes nothing to disk and sends nothing anywhere except the mint to the three public APIs.</p></div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> autocat-scan prints public data for information only. It is not an audit and not a claim that any token is safe, and no scan can see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/badge/">Free badge</a>
+      <a href="/bookmarklet.html">1-click check</a>
+      <a href="/cli.html">CLI</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/* One control on this page: copy the command beside it. No libraries, no
+   network, and nothing is stored — the same pattern as /bookmarklet.html. */
+(function () {
+  "use strict";
+  var buttons = document.querySelectorAll("[data-copy]");
+  if (!buttons.length) return;
+
+  function fallback(text) {
+    try {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      document.body.appendChild(area);
+      area.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(area);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  Array.prototype.forEach.call(buttons, function (btn) {
+    btn.addEventListener("click", function () {
+      var row = btn.parentNode;
+      var code = row && row.querySelector("code");
+      if (!code) return;
+      var text = code.textContent;
+      var label = btn.textContent;
+      function say(ok) {
+        btn.textContent = ok ? "Copied" : "Select it";
+        setTimeout(function () { btn.textContent = label; }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { say(true); }, function () { say(fallback(text)); });
+      } else { say(fallback(text)); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

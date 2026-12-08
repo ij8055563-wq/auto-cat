@@ -806,6 +806,9 @@ function sitemap() {
   /* the 1-click bookmarklet page is written by tools/build-bookmarklet-page.js;
      keep its URL here too, so a scan rebuild never drops it. */
   rows.push(["https://autocatsol.com/bookmarklet.html", BOOKMARKLET_TODAY, "monthly", "0.6"]);
+  /* the /cli.html landing is hand-written like the trust pages; keep its URL
+     here too, so a scan rebuild never drops it. */
+  rows.push(["https://autocatsol.com/cli.html", "2026-12-08", "monthly", "0.6"]);
   rows.push(["https://autocatsol.com/whitepaper.html", "2026-12-05", "weekly", "0.7"]);
   /* the two trust pages have no builder of their own (they are hand-written),
      so their rows live here as well: a scan rebuild used to drop /about.html

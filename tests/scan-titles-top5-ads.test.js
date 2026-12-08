@@ -38,6 +38,8 @@ function count(hay, needle) { return hay.split(needle).length - 1; }
    1. #88 — the stablecoin head overrides
    ===================================================================== */
 var STABLE = ["usdc", "usdt", "pyusd", "usdg", "usd1", "usde", "usdy", "usds"];
+var STOCK = ["aaplx", "googlx", "qqqx", "gldx", "mstrx", "amznx", "metax", "msftx", "mcdx", "hoodx",
+  "spcx", "ttwo", "usdv", "openai", "anthropic", "neuralink", "higgsfield"];
 var DATA = require("../tools/scan-tokens.data.js");
 var DATA2 = require("../tools/scan-tokens.batch2.js");
 var DATA3 = require("../tools/scan-tokens.batch3.js");
@@ -176,9 +178,28 @@ ok("BONK keeps the whale-tracker h1",
   bonk.indexOf("<h1>BONK whale tracker, rug check &amp; sniper analysis</h1>") !== -1);
 
 ok("the token data rows count 288", ALL.length === 288, ALL.length);
-ok("only the sixteen dollar-token pages carry a title override",
-  ALL.filter(function (t) { return t.titleOverride; }).length === STABLE.length + STABLE6.length,
+ok("only the sixteen dollar-token pages and the seventeen stock pages carry a title override",
+  ALL.filter(function (t) { return t.titleOverride; }).length === STABLE.length + STABLE6.length + STOCK.length,
   ALL.filter(function (t) { return t.titleOverride; }).map(function (t) { return t.slug; }));
+
+/* the seventeen stock, pre-IPO and Solomon pages read their own product, not a
+   memecoin's whale tracker (Wave A-Plus) */
+STOCK.forEach(function (slug) {
+  var t = bySlug[slug];
+  ok(slug + " is a token in the data set", !!t);
+  if (!t) return;
+  ok(slug + " carries a title override", typeof t.titleOverride === "string" && t.titleOverride.length > 0);
+  ok(slug + " title names its own symbol", String(t.titleOverride || "").indexOf(t.sym + " ") === 0, t.titleOverride);
+  ok(slug + " title keeps no whale/sniper line", !/whale|sniper/i.test(String(t.titleOverride || "")));
+  ok(slug + " title is 40-75 chars", String(t.titleOverride || "").length >= 40 && String(t.titleOverride || "").length <= 75,
+    String(t.titleOverride || "").length);
+  var page = bySlug[slug] && read("scan/" + slug + ".html");
+  var headPage = page.slice(0, page.indexOf("</head>") + 7);
+  ok(slug + " page <title> is the override", headPage.indexOf("<title>" + t.titleOverride + "</title>") !== -1);
+  ok(slug + " page h1 is the override", page.indexOf("<h1>" + t.h1Override + "</h1>") !== -1);
+  ok(slug + " page no longer advertises a whale tracker in the head",
+    !/whale tracker/i.test(headPage) && !/sniper analysis/i.test(headPage));
+});
 
 /* the generator must still reproduce what is on disk */
 var check = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-scan-pages.js"), "--check"], { cwd: ROOT, encoding: "utf8" });
