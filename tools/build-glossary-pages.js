@@ -39,8 +39,9 @@ const SCAN_DATA = require("./scan-tokens.data.js");
 const SCAN_DATA2 = require("./scan-tokens.batch2.js");
 const SCAN_DATA3 = require("./scan-tokens.batch3.js");
 const SCAN_DATA4 = require("./scan-tokens.batch4.js");
+const SCAN_DATA5 = require("./scan-tokens.batch5.js");
 const SCAN_COUNT = SCAN_DATA.ORIGINAL.length + SCAN_DATA.ADDED.length + SCAN_DATA2.ADDED2.length +
-  SCAN_DATA3.ADDED3.length + SCAN_DATA4.ADDED4.length;
+  SCAN_DATA3.ADDED3.length + SCAN_DATA4.ADDED4.length + SCAN_DATA5.ADDED5.length;
 const fillScans = s => String(s).split("%SCANS%").join(String(SCAN_COUNT));
 
 const SITE = "https://autocatsol.com";

@@ -42,7 +42,8 @@ var DATA = require("../tools/scan-tokens.data.js");
 var DATA2 = require("../tools/scan-tokens.batch2.js");
 var DATA3 = require("../tools/scan-tokens.batch3.js");
 var DATA4 = require("../tools/scan-tokens.batch4.js");
-var ALL = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2, DATA3.ADDED3, DATA4.ADDED4);
+var DATA5 = require("../tools/scan-tokens.batch5.js");
+var ALL = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2, DATA3.ADDED3, DATA4.ADDED4, DATA5.ADDED5);
 
 var bySlug = {};
 ALL.forEach(function (t) { bySlug[t.slug] = t; });
@@ -123,7 +124,7 @@ ok("BONK keeps the whale-tracker title",
 ok("BONK keeps the whale-tracker h1",
   bonk.indexOf("<h1>BONK whale tracker, rug check &amp; sniper analysis</h1>") !== -1);
 
-ok("the untouched pages did not change count: 151 token data rows", ALL.length === 151, ALL.length);
+ok("the token data rows count 201", ALL.length === 201, ALL.length);
 ok("only the eight stablecoins carry a title override",
   ALL.filter(function (t) { return t.titleOverride; }).length === STABLE.length,
   ALL.filter(function (t) { return t.titleOverride; }).map(function (t) { return t.slug; }));
@@ -194,7 +195,7 @@ POPULAR.forEach(function (p) {
   ok("home links scan/" + p[0] + ".html from the top-5 row",
     home.indexOf('<a href="scan/' + p[0] + '.html">' + p[1] + " ") !== -1);
 });
-ok("the home block links the full list", home.indexOf('<a class="all" href="scan/">All 151 scans →') !== -1);
+ok("the home block links the full list", home.indexOf('<a class="all" href="scan/">All 201 scans →') !== -1);
 ok("the home block sits inside the scanner card",
   home.indexOf('class="topscans"') > home.indexOf('id="scanPanel"') &&
   home.indexOf('class="topscans"') < home.indexOf('class="scan-out" id="scanOut"'));

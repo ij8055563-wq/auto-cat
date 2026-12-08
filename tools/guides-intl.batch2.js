@@ -168,7 +168,7 @@ const GUIDES_INTL2 = [
       ["Panel RugCheck", "Izin mint dan freeze, status LP, dan konsentrasi holder dalam satu tampilan.", "/#scanPanel"],
       ["X-ray bundel", "Mengelompokkan pembeli awal menurut sumber dana dan slot, lalu menghitung sisa pasokan mereka.", "/#bubblePanel"],
       ["Simulator dampak jual", "Harga rata-rata dan biaya yang akan diterima penjualan Anda di pool itu.", "/#whale-cluster"],
-      ["Pemindaian token langsung", "151 contoh nyata, supaya Anda tahu seperti apa laporan yang buruk.", "/scan/"],
+      ["Pemindaian token langsung", "201 contoh nyata, supaya Anda tahu seperti apa laporan yang buruk.", "/scan/"],
     ],
     faq: [
       ["Apakah token dengan izin dicabut selalu aman?", "Tidak. Izin kosong hanya berarti tim tidak bisa mencetak pasokan atau membekukan akun. Pasokan bisa tetap terkonsentrasi di beberapa wallet, pool bisa dimiliki satu alamat, dan Token-2022 bisa membawa permanent delegate atau transfer hook. Keamanan adalah kumpulan pembacaan, bukan satu status."],

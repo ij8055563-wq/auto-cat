@@ -66,7 +66,7 @@ ok("the FAQ carries the real CA", faq.indexOf("D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8
 ok("the FAQ names the bot", faq.indexOf("@autocat_sol_ai_bot") !== -1);
 ok("the FAQ explains unknown", faq.indexOf("unknown") !== -1);
 ok("the FAQ warns about DMs", /will ever DM you first/.test(faq));
-ok("the FAQ links the 151 /scan pages", faq.indexOf("151 static pages") !== -1);
+ok("the FAQ links the 201 /scan pages", faq.indexOf("201 static pages") !== -1);
 ok("the FAQ has a copy-CA button", faq.indexOf("data-fc-copy") !== -1);
 ok("the FAQ has an ask-the-cat button", faq.indexOf("data-fc-ask") !== -1);
 ok("the footer links the FAQ", html.indexOf('<a href="#faqSection" data-i18n-key="foot.faq">FAQ</a>') !== -1);

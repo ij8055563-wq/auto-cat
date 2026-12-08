@@ -8,7 +8,7 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 313 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 363 unique <loc> entries, one per <url>
         (300 indexed pages plus the About and Contact trust pages of the
         AdSense / directory review pass).
      2. Every entry resolves to a file that exists in the repository, and
@@ -44,7 +44,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 313 URLs", locs.length === 313, locs.length);
+ok("sitemap has exactly 363 URLs", locs.length === 363, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -116,7 +116,7 @@ const count = prefix => locs.filter(l => l.indexOf(SITE + prefix) === 0).length;
 ok("the glossary cluster now holds 60 terms + hub", count("/glossary/") === 61, count("/glossary/"));
 ok("the guide cluster now holds 20 guides + hub", count("/guides/") === 21, count("/guides/"));
 ok("the comparison cluster now holds 20 pages + hub", count("/compare/") === 21, count("/compare/"));
-ok("the scan cluster still holds 151 tokens + hub", count("/scan/") === 152, count("/scan/"));
+ok("the scan cluster still holds 201 tokens + hub", count("/scan/") === 202, count("/scan/"));
 ok("the localized guide cluster holds 38 pages", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length === 38,
   locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length);
 
@@ -175,4 +175,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (313 unique URLs, 45 new in this wave, 45 files on disk, ai.html clean).");
+console.log("\nAll site-map checks passed (363 unique URLs, 45 new in the eighth wave, ai.html clean).");
