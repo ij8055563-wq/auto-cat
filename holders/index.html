@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holder Tools — Bulk Wallet Tracking and Whale Alerts, No Wallet Connection</title>
+<meta name="description" content="A separate door for $AUTOCAT holders: bulk wallet tracking and whale alerts built on a public address you paste — no wallet connection, no signature, no funds held. The 176 free tools stay free and wallet-free. Status: in development.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-09-reports1">
+<link rel="canonical" href="https://autocatsol.com/holders/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Holder Tools — bulk tracking and whale alerts, no wallet connection">
+<meta property="og:description" content="Watch up to 50 wallets and get an alert when a top holder moves — read from a public address you paste. No wallet connection, no signature, no funds held.">
+<meta property="og:url" content="https://autocatsol.com/holders/">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Holder Tools — no wallet connection, ever">
+<meta property="og:image:alt" content="AutoCat holder tools">
+<meta name="twitter:description" content="Bulk wallet tracking and whale alerts from a public address. No connect button, no signature, no funds held.">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<style>
+/* /holders/ — the announcement page for the holder door. Static: no scripts,
+   no forms, no input fields. The address box arrives when the API does. */
+.wrap{max-width:960px}
+h2[id]{scroll-margin-top:96px}
+@media (max-width:720px){h2[id]{scroll-margin-top:124px}}
+.hero{padding:30px 0 2px}
+.hero h1{max-width:800px}
+.hero .lg-lede{max-width:740px}
+.status{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 11px;margin:0 0 12px;color:#ffd08a;border:1px solid rgba(255,162,77,.45);background:rgba(255,162,77,.08)}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0 6px}
+@media (max-width:720px){.doors{grid-template-columns:1fr}}
+.door{border:1px solid var(--line-soft);background:var(--panel);border-radius:var(--radius);padding:18px 20px}
+.door h3{margin:0 0 6px;font-size:16px}
+.door p{margin:0;font-size:14px}
+.door.free{border-color:rgba(20,241,149,.32)}
+.door.hold{border-color:rgba(153,69,255,.32)}
+.door .tag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-radius:6px;padding:2px 7px;margin-bottom:9px}
+.door.free .tag{color:#8ef7c3;border:1px solid rgba(20,241,149,.4)}
+.door.hold .tag{color:#c9a8ff;border:1px solid rgba(153,69,255,.45)}
+.steps{counter-reset:step;list-style:none;padding:0;margin:16px 0}
+.steps li{counter-increment:step;position:relative;padding:14px 16px 14px 62px;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.steps li::before{content:counter(step);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:15px;color:#06040F;background:linear-gradient(135deg,#14F195,#9945FF)}
+.steps b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
+table.tiers th:nth-child(1){width:24%}
+table.tiers td b{white-space:nowrap}
+.nowrap{white-space:nowrap}
+.mint{font-family:var(--mono);font-size:12.5px;word-break:break-all;background:rgba(153,69,255,.14);border:1px solid rgba(153,69,255,.3);border-radius:10px;padding:11px 13px;color:#E4D9FF;display:block;margin:8px 0}
+.qa{border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px;margin:12px 0;background:rgba(255,255,255,.025)}
+.qa b{display:block;color:var(--text);margin-bottom:4px}
+.qa p{margin:0;font-size:14.5px}
+.live{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.live a{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.035);color:var(--text);font-weight:800;font-size:13.5px}
+.live a:hover{border-color:rgba(20,241,149,.5);text-decoration:none}
+.kicker{font-family:var(--mono);font-size:11px;color:var(--muted-2);letter-spacing:.06em;margin:0 0 4px}
+</style>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/reports/2026-w50.html">Week 50 report</a>
+      <a href="/bot.html">Telegram bot</a>
+      <a href="/holders/" aria-current="page">Holders</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section class="hero">
+      <p class="status">In development · not switched on yet</p>
+      <h1>Holder tools are coming: your address, never your wallet</h1>
+      <p class="lg-meta">Announced 2026-12-09 · nothing on this page is for sale · threshold quantities may change with 30 days' notice</p>
+      <p class="lg-lede">The 176 free tools stay free, wallet-free and sign-up-free — that does not change. The holder door is a second, separate entrance for the one job the free tools cannot do at scale: watching many wallets at once and telling you when a large holder moves. It will read a <b>public address you paste</b>. It will never ask you to connect a wallet or approve a transaction.</p>
+
+      <div class="doors">
+        <div class="door hold">
+          <span class="tag">The holder door · coming</span>
+          <h3>Bulk tracking and whale alerts</h3>
+          <p>Up to 50 addresses tracked on a schedule, a Telegram alert when a top-20 holder's balance moves, a CSV of daily balances, webhooks, and an API key at the top tier.</p>
+        </div>
+        <div class="door free">
+          <span class="tag">Always free · live today</span>
+          <h3>The 176 tools</h3>
+          <p>Every scan, guide, comparison and calculator works with no wallet and no account, and keeps working exactly as it does now. Nothing moves behind a wall.</p>
+        </div>
+      </div>
+      <p class="lg-meta">Status in one line: the pages and the counting are live, the holder door is not. This page changes the day it is, with the date at the top.</p>
+
+      <div class="toc">
+        <a href="#how">How it will work</a>
+        <a href="#never">What it will never have</a>
+        <a href="#tiers">Access tiers</a>
+        <a href="#live">What is live today</a>
+        <a href="#verify">Verify the mint</a>
+        <a href="#qa">Questions</a>
+      </div>
+    </section>
+
+    <h2 id="how">1. How it will work — three steps, no wallet button</h2>
+    <ol class="steps">
+      <li><b>You paste a public address.</b> Any Solana address. No "Connect wallet" button, no QR code, no browser extension, no mobile app handoff. The only thing the page will accept is a string that starts with letters and digits.</li>
+      <li><b>Our server reads the chain.</b> One read-only call asks the Solana network how much of the $AUTOCAT mint that address holds. It is the same public information anyone can look up. Nothing is signed, nothing is approved, and the page cannot move a token even if it wanted to.</li>
+      <li><b>The page shows what the address opens.</b> The tier that address qualifies for at the latest daily snapshot, what it unlocks, and when the next check runs. The address, its tier and its daily balances are what we store; a deletion request removes them.</li>
+    </ol>
+    <div class="note"><p><b>Why a pasted address and not a wallet connection?</b> A connect button asks your wallet for permissions, and every phishing page on Solana looks like one. If the tool never asks for a signature, a fake copy of it has nothing to steal and you never have to decide whether the button in front of you is real. It also means the tool works from a phone, a laptop or a borrowed browser with no extension installed.</p></div>
+
+    <h2 id="never">2. Three things this door will never have</h2>
+    <table>
+      <thead><tr><th>&nbsp;</th><th>Never</th><th>What that means in practice</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td><b>A wallet connection or signature</b></td><td>No approve, no sign, no "confirm in your wallet" step, and no field anywhere that asks for a recovery phrase. If a page asking for either claims to be us, it is not us.</td></tr>
+        <tr><td><b>2</b></td><td><b>Any hold on your tokens</b></td><td>Nothing you own ever leaves your wallet for us. There is no address on this page to send tokens to, and no mechanism inside the tool that can transfer anything.</td></tr>
+        <tr><td><b>3</b></td><td><b>A promise about price</b></td><td>What a tier gives you is access to software features. It is not a share of anything, it is not a product you are buying, and nothing here says the token's price will do a particular thing.</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><p><b>If someone offers you a "holder boost", a "holder airdrop" or anything that promises a payment in our name, it is not us.</b> We announce changes on this page and on <a href="https://x.com/autocat_ai" rel="noopener">@autocat_ai</a> only. Nobody from AutoCat will ever message you first asking for a transfer, and no page of ours will show you an address to fund.</p></div>
+
+    <h2 id="tiers">3. Access tiers — quantities, not dollar promises</h2>
+    <p>The thresholds are written as amounts of the token because a dollar figure would be out of date before the page loaded. What a threshold is worth in dollars moves with the market; we do not print one and you should not read one into this table.</p>
+    <table class="tiers">
+      <thead><tr><th>Tier</th><th>Holding at the daily snapshot</th><th>What it unlocks</th></tr></thead>
+      <tbody>
+        <tr><td><b>Free</b></td><td>0 — anyone</td><td>All 176 tools · a single 10-wallet check · one 24-hour-delayed whale alert as a sample. No account, nothing stored.</td></tr>
+        <tr><td><b>T1</b></td><td class="nowrap">100,000 $AUTOCAT</td><td>50 wallets tracked once a day · Telegram alerts to one chat · one CSV export a day.</td></tr>
+        <tr><td><b>T2</b></td><td class="nowrap">1,000,000 $AUTOCAT</td><td>Tracking every 30 minutes · one webhook · unlimited CSV · the wallet-cluster graph.</td></tr>
+        <tr><td><b>T3</b></td><td class="nowrap">10,000,000 $AUTOCAT<br><span class="lg-meta">about 1% of the 1B supply</span></td><td>Tracking every 5 minutes · API key with 3,000 calls a day · five webhooks · saved wallet labels.</td></tr>
+      </tbody>
+    </table>
+    <p>Tier is decided at a <b>daily snapshot</b>, not at the moment you open the page, so an address that moves in and out within a day does not flicker between tiers. If a balance drops below a threshold, the next snapshot reflects it and the page says so plainly — there is no follow-up message urging you to top up.</p>
+    <p class="lg-meta">Everything in this table is planned. Features and thresholds may change before launch, and a reduction in what a tier gives will be announced here 30 days ahead.</p>
+
+    <h2 id="live">4. What is live today</h2>
+    <div class="live">
+      <a href="/">The 176 free tools →</a>
+      <a href="/scan/">Token scans (289 tokens) →</a>
+      <a href="/reports/2026-w50.html">Week 50 risk report →</a>
+      <a href="/bot.html">Free Telegram bot →</a>
+      <a href="/cli.html">CLI →</a>
+      <a href="/mcp.html">MCP server →</a>
+    </div>
+    <p>None of these need a wallet, an account or a holder balance. If you came here to check a token rather than to wait for a holder feature, <a href="/scan/">the scan pages</a> are the same public data this tool is built on, one address at a time.</p>
+
+    <h2 id="verify">5. Verify the mint before you trust a link</h2>
+    <p>There is one $AUTOCAT mint address, and it is this one. Any page, bot or person quoting a different address is not us.</p>
+    <code class="mint">D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump</code>
+    <p>You can read that mint on our own <a href="/scan/">scan list</a> or on any public Solana explorer. Its mint authority and freeze authority are both renounced, and it is the pair CoinGecko, DexScreener and Jupiter list — check those too rather than trusting this page.</p>
+
+    <h2 id="qa">6. Questions people ask</h2>
+    <div class="qa"><b>Will you ever ask me to sign something?</b><p>No. Not to check a balance, not to unlock a tier, not to log in. If a signature request appears in our name, close the page.</p></div>
+    <div class="qa"><b>Do I have to hold anything to use AutoCat?</b><p>No. The 176 tools are free with no wallet and no account, and they stay that way. The holder door only adds tools that need a balance check.</p></div>
+    <div class="qa"><b>Is holding the token an investment?</b><p>No. This page describes access to software features. It is not an offer, not a share, and not a promise of any payment or price movement.</p></div>
+    <div class="qa"><b>Do you store my address?</b><p>Only the public address you submit, its tier and its daily snapshot, so the page can show the same answer next time. A deletion request removes the record. Wallet addresses are public by nature; we still keep the storage to that minimum.</p></div>
+    <div class="qa"><b>When does it open?</b><p>When the first piece (bulk tracking at the first tier) is tested end to end. We are not printing a date on this page — the status line at the top changes on the day it is true.</p></div>
+
+    <a class="lg-back" href="/">← Back to the terminal</a>
+    <p class="lg-meta" style="margin-top:18px">Not financial advice. Holder tiers describe access to software features only. No wallet connection, no signature, no funds held.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/reports/methodology.html">Report method</a>
+      <a href="/reports/2026-w50.html">Week 50 report</a>
+      <a href="/holders/">Holders</a>
+      <a href="/badge/">Free badge</a>
+      <a href="/bookmarklet.html">1-click check</a>
+      <a href="/cli.html">CLI</a>
+      <a href="/embed.html">Embed</a>
+      <a href="/mcp.html">MCP server</a>
+      <a href="/bot.html">Telegram bot</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

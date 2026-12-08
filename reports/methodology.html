@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Solana Token Risk Report — Methodology, Sources and Limits</title>
+<meta name="description" content="How AutoCat builds its free weekly Solana token risk report from public data: the scan list, the RugCheck and DexScreener endpoints, the exclusion rules, the twelve metrics and their formulas, and what the numbers do not say.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-09-reports1">
+<link rel="canonical" href="https://autocatsol.com/reports/methodology.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Weekly Solana Token Risk Report — Methodology and Limits">
+<meta property="og:description" content="The scan list, the public endpoints, the exclusion rules and the twelve metric formulas behind AutoCat's weekly Solana token risk numbers.">
+<meta property="og:url" content="https://autocatsol.com/reports/methodology.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Weekly Solana Token Risk Report — Methodology">
+<meta name="twitter:description" content="Every formula, endpoint, exclusion and limitation behind the weekly Solana token risk numbers.">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<style>
+/* /reports/methodology.html — a methods page. Static, no scripts, no pixels. */
+.wrap{max-width:980px}
+h2[id]{scroll-margin-top:96px}
+@media (max-width:720px){h2[id]{scroll-margin-top:124px}}
+.hero{padding:30px 0 2px}
+.hero h1{max-width:820px}
+.hero .lg-lede{max-width:760px}
+.m-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0 6px}
+.m-cell{border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:13px 14px}
+.m-cell b{display:block;font-family:var(--mono);font-size:18px;color:var(--text);letter-spacing:-.01em}
+.m-cell span{display:block;font-size:12px;color:var(--muted-2);line-height:1.45;margin-top:2px}
+@media (max-width:720px){.m-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.formula{font-family:var(--mono);font-size:12.5px;color:#DCD4F5}
+table.metrics td:first-child{width:30px;color:var(--muted-2);font-family:var(--mono)}
+table.metrics td:nth-child(2){min-width:190px}
+.steps{counter-reset:step;list-style:none;padding:0;margin:16px 0}
+.steps li{counter-increment:step;position:relative;padding:13px 16px 13px 60px;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.steps li::before{content:counter(step);position:absolute;left:16px;top:13px;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:14px;color:#06040F;background:linear-gradient(135deg,#14F195,#9945FF)}
+.steps b{color:var(--text)}
+.steps code{white-space:normal}
+.cite{border:1px solid rgba(20,241,149,.35);background:rgba(20,241,149,.06);border-radius:14px;padding:14px 16px;margin:16px 0}
+.cite code{display:block;white-space:pre-wrap;font-size:12.5px;line-height:1.6;background:transparent;padding:0;color:#D7F5E8}
+.kicker{font-family:var(--mono);font-size:11px;color:var(--muted-2);letter-spacing:.06em;margin:0 0 4px}
+</style>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/reports/2026-w50.html">Week 50 report</a>
+      <a href="/bot.html">Telegram bot</a>
+      <a href="/holders/">Holders</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section class="hero">
+      <p class="lg-eyebrow">Weekly report · Methodology</p>
+      <h1>How the weekly Solana token risk numbers are made</h1>
+      <p class="lg-meta">Method v1 · first used for issue 0 (2026-W50) · this page describes the method, not the results</p>
+      <p class="lg-lede">Once a week AutoCat counts the same handful of public on-chain facts across every token in our own scan list and publishes the totals for free. This page exists so anyone can check the numbers, reproduce them, or tell us where they are wrong. The results themselves are on <a href="/reports/2026-w50.html">the Week 50 report</a>.</p>
+
+      <div class="m-grid">
+        <div class="m-cell"><b>289</b><span>token pages in the scan list at collection time</span></div>
+        <div class="m-cell"><b>16</b><span>symbols removed before any median (majors, stables, three LSTs)</span></div>
+        <div class="m-cell"><b>273</b><span>tokens in the published sample</span></div>
+        <div class="m-cell"><b>$0</b><span>cost — public endpoints, no API key, no account</span></div>
+      </div>
+
+      <div class="toc">
+        <a href="#sources">Sources</a>
+        <a href="#sample">The sample</a>
+        <a href="#exclusions">Exclusion &amp; reading rules</a>
+        <a href="#metrics">The twelve metrics</a>
+        <a href="#not-used">What we never publish</a>
+        <a href="#limits">What the report does not say</a>
+        <a href="#reproduce">Reproduce it</a>
+        <a href="#cite">Cite &amp; correct</a>
+      </div>
+    </section>
+
+    <h2 id="sources">1. Sources — three public endpoints and our own list</h2>
+    <p>Nothing here needs a login, a key or a paid plan. The same three calls are open to anyone reading this page.</p>
+    <table>
+      <thead><tr><th>Source</th><th>What we read</th><th>Endpoint</th></tr></thead>
+      <tbody>
+        <tr><td><b>Our scan list</b></td><td>The token pages under <code>/scan/</code>. Each page carries its mint in the <code>?ca=</code> parameter, so the mint list comes from our own site — not from a market-wide ranking.</td><td><code>sitemap.xml → /scan/*.html → ?ca=</code></td></tr>
+        <tr><td><b>RugCheck</b></td><td>Mint and freeze authority, holder distribution, LP figure, vendor risk labels, the insider-graph count and the <code>rugged</code> flag.</td><td><code>GET api.rugcheck.xyz/v1/tokens/{mint}/report</code> (no key)</td></tr>
+        <tr><td><b>DexScreener</b></td><td>24-hour trading volume across a token's pairs, and pair creation time.</td><td><code>GET api.dexscreener.com/latest/dex/tokens/{mint}</code></td></tr>
+      </tbody>
+    </table>
+    <p>Requests go out one at a time, about 1.2 seconds apart, with up to three retries. A token whose calls all fail is recorded as a failure and dropped from every denominator — it is never filled in with a guess. The raw responses are kept untouched per mint so any figure on the report can be traced back to the exact response it came from.</p>
+
+    <h2 id="sample">2. The sample — why the number is 273, not "all of Solana"</h2>
+    <p>Issue 0 started from <b>289</b> token pages in our scan list and removed <b>16</b> symbols before any average or median was computed, leaving <b>273</b> tokens. The 16 are coloured below. The reason is arithmetic, not taste: a $100B stablecoin or a liquid-staking receipt in a basket of 289 tokens moves a median more than the 280 small tokens it is supposed to describe.</p>
+    <div class="card">
+      <h3>The 16 symbols held out</h3>
+      <p><b>Stablecoins (6):</b> USDC · USDT · USDe · USDG · USDS · PYUSD</p>
+      <p><b>Wrapped majors (3):</b> ETH · WBTC · cbBTC</p>
+      <p><b>Liquid staking receipts (3):</b> mSOL · jitoSOL · bSOL</p>
+      <p><b>Large-cap tokens whose supply is held by market makers and venues (4):</b> JUP · JTO · PYTH · BONK</p>
+    </div>
+    <p>Each metric on the report shows its own denominator. Where a value is missing (no holder list, no pair, no volume), that token is dropped for that metric only and the denominator in the row says so. Zero and missing are kept apart: a token with no liquidity pair is not written down as "0% concentration".</p>
+    <div class="warn"><p><b>The sample is our scan list, not the market.</b> Our list is built from tokens people asked us to check plus the tokens we chose to add. It over-represents small and new tokens and whatever was trending when the list grew. Nothing in the report is a market-wide rate, and none of it should be quoted as "X% of all Solana tokens".</p></div>
+
+    <h2 id="exclusions">3. Exclusion and reading rules for concentration numbers</h2>
+    <p>Two of the numbers — the top-10 median and the count of tokens where one wallet holds more than half the supply — are the ones most often misread, because on-chain custody is not the same as ownership. Read them with these three rules:</p>
+    <ul>
+      <li><b>Liquid staking tokens (LSTs) — six of them.</b> mSOL, jitoSOL and bSOL are already out of the sample. The rest of the family still appears in the list (bSOL variants, dSOL, vSOL, hSOL, jSOL, jupSOL, pSOL, stSOL and similar) and their top wallet is usually the staking pool's own custody account. A 90% top-1 reading there is a pool holding its users' stake, not one insider owning the token.</li>
+      <li><b>Pump.Fun bonding-curve tokens.</b> While a token is still on the curve, the curve account itself holds the unsold float and the creator's remainder. A launched-on-Pump.Fun token with 31 holders can show 99% in the top ten purely because the curve has not graduated. That is a stage, not a rug signal.</li>
+      <li><b>Tokenized equities and custodial wrappers.</b> Tokens like MSFTX, AAPLX or HOODX are backed assets held by an issuer; the issuer's wallet is the concentration. Their top-10 figure says nothing about insider dumping.</li>
+    </ul>
+    <p>So the report prints the raw counts and then says, in the same breath, which part of the count is structural. When we quote a concentration problem, it is at token level with the mint address attached — never as a total for "the market".</p>
+
+    <h2 id="metrics">4. The twelve metrics, with their formulas</h2>
+    <p>Holders are grouped by <b>owner wallet</b> before anything is summed: one wallet holding several token accounts counts once. All percentages use the mint's current supply as the denominator.</p>
+    <table class="metrics">
+      <thead><tr><th>#</th><th>Metric</th><th>Formula</th><th>Field · caveat</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><b>Mint authority still set</b></td><td class="formula">count(mintAuthority ≠ null) / sample</td><td><code>mintAuthority</code> · the token's supply can still be increased</td></tr>
+        <tr><td>2</td><td><b>Freeze authority still set</b></td><td class="formula">count(freezeAuthority ≠ null) / sample</td><td><code>freezeAuthority</code> · the issuer can freeze a holder's account</td></tr>
+        <tr><td>3</td><td><b>Top-10 concentration, median</b></td><td class="formula">median( Σ top 10 owners / supply )</td><td><code>topHolders</code> · vendor returns the top 20 only</td></tr>
+        <tr><td>4</td><td><b>One wallet above half the supply</b></td><td class="formula">count( top owner / supply &gt; 0.5 )</td><td><code>topHolders</code> · raw count; see the reading rules above</td></tr>
+        <tr><td>5</td><td><b>Insider network detected</b></td><td class="formula">count(graphInsidersDetected &gt; 0) / sample</td><td>vendor wallet graph · a detection, not a verdict</td></tr>
+        <tr><td>6</td><td><b>No liquidity recorded</b></td><td class="formula">count(totalMarketLiquidity null or 0)</td><td><code>totalMarketLiquidity</code> · includes bonding-curve tokens by design</td></tr>
+        <tr><td>7</td><td><b>Holders, median</b></td><td class="formula">median(totalHolders)</td><td><code>totalHolders</code> · tokens under 100 holders are also reported as their own cohort</td></tr>
+        <tr><td>8</td><td><b>Metadata can still change</b></td><td class="formula">count("Mutable metadata" in risks) / sample</td><td>vendor risk list · name and logo can be swapped</td></tr>
+        <tr><td>9</td><td><b>Risk labels per token, mean</b></td><td class="formula">mean( count(risks) )</td><td>vendor risk list · labels are the vendor's wording, not ours</td></tr>
+        <tr><td>10</td><td><b>24-hour volume, median</b></td><td class="formula">median( Σ volume.h24 over pairs )</td><td>DexScreener · excludes tokens with no pair</td></tr>
+        <tr><td>11</td><td><b>Pairs created in the last 7 days</b></td><td class="formula">count(pairCreatedAt &gt; now − 7d)</td><td>DexScreener · a count only — we do not publish a survival or failure rate, because we cannot watch a pair disappear</td></tr>
+        <tr><td>12</td><td><b>Flagged rugged by the vendor</b></td><td class="formula">count(rugged = true)</td><td><code>rugged</code> · fires rarely; not a scam count</td></tr>
+      </tbody>
+    </table>
+    <p>The report also lists the ten most frequent risk labels across the sample. Those counts come from the vendor's risk list and are <b>not</b> the same measurement as metrics 1, 2 and 8: the "Mint Authority still enabled" label fires more often than the <code>mintAuthority</code> field is set, because the vendor scores pairs and accounts that our field read does not see. We print both and do not merge them.</p>
+
+    <h2 id="not-used">5. What we never publish</h2>
+    <ul>
+      <li><b>The vendor's <code>score</code> value.</b> Across our sample it came back as single-digit, three-digit and five-digit integers with no documented scale, and a token carrying no risk labels at all returned the same kind of number as tokens carrying several. Until that scale is documented, a number we cannot explain does not go on a page — and we do not quote it here either.</li>
+      <li><b>The vendor's <code>pct</code> fields.</b> Same reason: the unit is not documented, and we compute our own percentages from supply anyway.</li>
+      <li><b>Any survival, failure or "how many rugged this week" rate.</b> A pair that disappears from the vendor's response and a pair that still trades are not distinguishable to us, so we do not turn that gap into a percentage.</li>
+      <li><b>Estimates, back-fills or "about" values in a table cell.</b> A missing value is printed as missing, with the denominator reduced.</li>
+    </ul>
+
+    <h2 id="limits">6. What the report does not say</h2>
+    <div class="card">
+      <ul>
+        <li><b>It is not an audit and not advice.</b> It counts public fields. It does not read the token's program, its vesting contract, its team or its off-chain agreements.</li>
+        <li><b>It cannot see intent.</b> A renounced mint can still be a scam; a token with a live mint authority can be honest. The numbers describe what is possible on-chain, not what will happen.</li>
+        <li><b>It is not market-wide.</b> See section 2: the sample is our scan list.</li>
+        <li><b>It is one snapshot.</b> Every figure is the state at collection time. Authority can be renounced the next block, and concentration changes with every trade.</li>
+        <li><b>Vendor labels are quoted, not endorsed.</b> "Insider network detected" is the vendor's graph result; we report how often it fires and name it as a vendor detection.</li>
+        <li><b>Nothing here is a statement about a token's price.</b> The report contains no forecast and no recommendation.</li>
+      </ul>
+    </div>
+
+    <h2 id="reproduce">7. Reproduce it</h2>
+    <ol class="steps">
+      <li><b>Collect the mints.</b> Read <code>sitemap.xml</code>, keep every <code>/scan/</code> URL, and pull the <code>?ca=</code> value from each page.</li>
+      <li><b>Fetch the reports.</b> For each mint, call the RugCheck report endpoint, then DexScreener, one request at a time, about 1.2s apart, three retries.</li>
+      <li><b>Keep the raw responses.</b> Store one file per mint, untouched, and record failures with their reason.</li>
+      <li><b>Drop the 16 symbols</b> in section 2, then compute the twelve metrics with owner-level grouping.</li>
+      <li><b>Publish the denominators.</b> Every row on the report carries the count it was computed over, and the collection window.</li>
+    </ol>
+    <p>The collection and aggregation scripts, the weekly JSON and the page builder are in the public repository: <a href="https://github.com/ij8055563-wq/auto-cat" rel="noopener">github.com/ij8055563-wq/auto-cat</a>.</p>
+
+    <h2 id="cite">8. Cite, reuse, correct</h2>
+    <div class="cite">
+      <p class="kicker">Suggested citation</p>
+      <code>AutoCat, "Week 50 2026 — Solana token risk, measured", autocatsol.com/reports/2026-w50.html, collected 2026-12-09 05:10–05:20 KST, CC BY 4.0.</code>
+    </div>
+    <p>The figures and tables are published under <b>CC BY 4.0</b>: reuse them, including commercially, with the credit line above and a link back. Please quote the denominator with the percentage — "28.2% of the 273 tokens we scanned", never "28.2% of Solana tokens".</p>
+    <p>Corrections: open an issue on <a href="https://github.com/ij8055563-wq/auto-cat/issues" rel="noopener">GitHub</a> with the report URL and the figure you think is wrong, or say so on <a href="https://x.com/autocat_ai" rel="noopener">X</a>. A corrected figure stays on the page with its change date.</p>
+
+    <a class="lg-back" href="/reports/2026-w50.html">← Read the Week 50 report</a>
+
+    <p class="lg-meta" style="margin-top:18px">Not financial advice. Public data, counted and published. No wallet, no sign-up.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/reports/methodology.html">Report method</a>
+      <a href="/reports/2026-w50.html">Week 50 report</a>
+      <a href="/holders/">Holders</a>
+      <a href="/badge/">Free badge</a>
+      <a href="/bookmarklet.html">1-click check</a>
+      <a href="/cli.html">CLI</a>
+      <a href="/embed.html">Embed</a>
+      <a href="/mcp.html">MCP server</a>
+      <a href="/bot.html">Telegram bot</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

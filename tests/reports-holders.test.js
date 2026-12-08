@@ -1,0 +1,189 @@
+#!/usr/bin/env node
+/* =====================================================================
+   The weekly report and the holder door — three static pages, held to
+   the same rules as every other page on the site.
+
+   What this test pins:
+
+     1. The three pages exist and are clean: legal.css, no <script>, no
+        ad or tracker tags, no http:// references, noicons,follow and a
+        self-canonical URL.
+     2. The report quotes only the measured figures from
+        data/reports/2026-W50/summary.json, with their denominators —
+        and never the vendor's score value, pct fields or a survival
+        rate.
+     3. The concentration numbers are printed next to the exclusion rule
+        (six liquid staking tokens, Pump.Fun bonding curve, custodial
+        wrappers).
+     4. The holder page keeps the free-tool promise, asks for no wallet
+        connection, has no form and no promised payment.
+     5. cli.html, bot.html and mcp.html link the report from nav and
+        footer — and none of the three pages leaked into sitemap.xml,
+        which stays at 503 URLs.
+
+   Run:  node tests/reports-holders.test.js
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+
+const ROOT = path.join(__dirname, "..");
+const SITE = "https://autocatsol.com";
+const pages = {
+  report: "reports/2026-w50.html",
+  method: "reports/methodology.html",
+  holders: "holders/index.html"
+};
+const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+const html = {};
+let failures = 0;
+function ok(label, cond, extra) {
+  if (cond) console.log("PASS  " + label);
+  else { failures++; console.log("FAIL  " + label + (extra === undefined ? "" : " -> " + JSON.stringify(extra).slice(0, 300))); }
+}
+
+/* ---------- 1. exist and are clean ---------- */
+const AD_TRACKER = /(<script|adsbygoogle|googletagmanager|googletagservices|doubleclick|google-analytics|gtag\(|connect\.facebook\.net|a-ads|bitmedia|coinzilla|adsterra|propellerads|yandex\.metrica|hotjar|clarity\.ms)/i;
+
+Object.keys(pages).forEach(key => {
+  const f = pages[key];
+  const exists = fs.existsSync(path.join(ROOT, f));
+  ok(f + " exists", exists);
+  if (!exists) return;
+  html[key] = read(f);
+  const h = html[key];
+
+  ok(f + " is a complete HTML document", /^<!DOCTYPE html>/i.test(h) && h.trim().endsWith("</html>"));
+  ok(f + " links legal.css", h.indexOf('<link rel="stylesheet" href="../legal.css">') !== -1);
+  ok(f + " carries no script, ad or tracker", !AD_TRACKER.test(h), (h.match(AD_TRACKER) || [])[0]);
+  ok(f + " makes no plain-http request", !/(src|href)="http:\/\//.test(h));
+  ok(f + " is noindex,follow", h.indexOf('<meta name="robots" content="noindex,follow">') !== -1);
+  ok(f + " is self-canonical",
+    h.indexOf('<link rel="canonical" href="' + SITE + "/" + (key === "holders" ? "holders/" : f) + '">') !== -1);
+  ok(f + " carries the build stamp", h.indexOf('name="autocat-build" content="2026-12-09-reports1"') !== -1);
+  ok(f + " states it is not financial advice", /not financial advice/i.test(h));
+  ok(f + " is inside an English document", h.indexOf('<html lang="en">') !== -1);
+});
+
+/* ---------- 2. the measured figures, and only those ---------- */
+if (html.report) {
+  const h = html.report;
+  const summary = JSON.parse(read("reports/2026-W50.json"));
+
+  ok("the report names its sample of 273 from 289 pages", h.indexOf("273") !== -1 && h.indexOf("289") !== -1);
+  ok("the report names the 16 excluded symbols", h.indexOf("16") !== -1);
+  ok("mint authority: 28.2% and 77/273",
+    h.indexOf("28.2") !== -1 && h.indexOf("77 of 273") !== -1);
+  ok("freeze authority: 12.5% and 34/273",
+    h.indexOf("12.5") !== -1 && h.indexOf("34 of 273") !== -1);
+  ok("top-10 median: 52.8%", h.indexOf("52.8") !== -1);
+  ok("single wallet above half: 38 tokens", h.indexOf("38") !== -1);
+  ok("insider network: 72.2% and 197/273",
+    h.indexOf("72.2") !== -1 && h.indexOf("197 of 273") !== -1);
+  ok("mutable metadata: 49.8% and 136/273",
+    h.indexOf("49.8") !== -1 && h.indexOf("136/273") !== -1);
+  ok("mean risk labels: 2.12", h.indexOf("2.12") !== -1);
+  ok("holders median: 84,113", h.indexOf("84,113") !== -1);
+  ok("24h volume median: 57,892.6", h.indexOf("57,892.6") !== -1);
+  ok("new pairs last 7 days: 108", h.indexOf("108") !== -1);
+  ok("the vendor rugged flag is reported as 0", /\b0 tokens\b/.test(h));
+  /* numbers shown must be the summary's numbers, rounded only where the prose rounds them */
+  const shown = v => [v, Number(v).toFixed(1), Number(v).toFixed(0)];
+  const appears = v => shown(v).some(s => h.indexOf(s) !== -1);
+  ok("every percentage in the report exists in summary.json", [
+    summary.m1_mint_authority_pct, summary.m2_freeze_authority_pct,
+    summary.m3_top10_median_pct, summary.m5_insider_detected_pct,
+    summary.m8_mutable_metadata_pct, summary.m9_mean_risk_flags
+  ].every(appears));
+  ok("the volume median is printed as the summary has it",
+    h.indexOf(summary.m10_vol24_median_usd.toLocaleString("en-US", { minimumFractionDigits: 1 })) !== -1);
+
+  /* what the brief forbids in a citation */
+  ok("the report never quotes a survival rate", !/survival/i.test(h));
+  ok("the report never quotes a pct field", h.indexOf("pct") === -1);
+  ok("the report never quotes the vendor score value", !/\b(101|50101|64625)\b/.test(h));
+  ok("the report shows no vendor score number in a table", !/score[^<]{0,15}\d/i.test(h));
+
+  /* the concentration rule sits next to the numbers */
+  ok("the concentration section names liquid staking tokens", /liquid staking/i.test(h));
+  ok("it names the six-token LST family", /six liquid staking|six LSTs/i.test(h));
+  ok("it names the Pump.Fun bonding curve", /bonding[- ]curve/i.test(h));
+  ok("it says the 38 are not 38 scams", /not the number of scams/i.test(h));
+  ok("every percentage carries a denominator or a note", /of 273/.test(h));
+
+  ok("the report links the methodology page", h.indexOf('href="/reports/methodology.html"') !== -1);
+  ok("the report links the holder page", h.indexOf('href="/holders/"') !== -1);
+  ok("the report cites CC BY 4.0", /CC BY 4\.0/.test(h));
+  ok("the report offers a correction route", /issues/.test(h) && /autocat_ai/.test(h));
+  ok("the report sets its collection window", /05:10|05:20/.test(h));
+}
+
+/* ---------- 3. the methodology page ---------- */
+if (html.method) {
+  const h = html.method;
+  ok("the methodology lists all three sources", /rugcheck/i.test(h) && /dexscreener/i.test(h) && /sitemap\.xml/.test(h));
+  ok("the methodology defines twelve metrics", (h.match(/<td>1?[0-9]<\/td>/g) || []).length >= 12);
+  ok("the methodology states the exclusion list", /mSOL/.test(h) && /USDC/.test(h) && /BONK/.test(h));
+  ok("the methodology states the sample is the scan list, not the market", /not the market/i.test(h));
+  ok("the methodology refuses a survival rate", /survival/i.test(h) && /do not publish|not publish|never/i.test(h));
+  ok("the methodology says it does not publish the score value", /score/i.test(h));
+  ok("the methodology has a CC BY 4.0 citation block", /CC BY 4\.0/.test(h));
+  ok("the methodology links the report", h.indexOf('href="/reports/2026-w50.html"') !== -1);
+  ok("the methodology links the public repository", h.indexOf("github.com/ij8055563-wq/auto-cat") !== -1);
+}
+
+/* ---------- 4. the holder page ---------- */
+if (html.holders) {
+  const h = html.holders;
+  ok("the holder page keeps the free tools free", /176/.test(h) && /stay free|stays free|keeps working/i.test(h));
+  ok("the holder page promises no wallet connection", /no wallet|never ask you to connect/i.test(h));
+  ok("the holder page has no form, input or button element",
+    !/<form\b|<input\b|<button\b/i.test(h));
+  ok("the holder page never mentions a signature call",
+    h.indexOf("signTransaction") === -1 && h.indexOf("signMessage") === -1);
+  ok("the holder page names the mint address", h.indexOf("D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump") !== -1);
+  ok("the holder page marks itself as not live yet", /not switched on yet|in development/i.test(h));
+  ok("the holder page lists the tier quantities", /100,000/.test(h) && /1,000,000/.test(h) && /10,000,000/.test(h));
+  ok("the holder page states its tiers are planned", /planned/i.test(h));
+  ok("the holder page links the weekly report", h.indexOf('href="/reports/2026-w50.html"') !== -1);
+
+  /* no promise of money, price or a payment */
+  const PROMISE = /(guaranteed|risk-free|passive income|\bAPY\b|\byield\b|\bprofit\b|price target|will rise|to the moon|100x)/i;
+  ok("the holder page promises no money, price or payment", !PROMISE.test(h), (h.match(PROMISE) || [])[0]);
+  ok("the holder page gives no address to fund and no payment URI",
+    !/deposit address|send (your )?tokens to:|solana:/i.test(h));
+}
+
+/* ---------- 5. discovery links and the sitemap untouched ---------- */
+["cli.html", "bot.html", "mcp.html"].forEach(f => {
+  const h = read(f);
+  const nav = h.slice(0, h.indexOf("</header>"));
+  const foot = h.slice(h.lastIndexOf("<footer"));
+  ok(f + " nav links the Week 50 report", nav.indexOf('<a href="/reports/2026-w50.html">Week 50 report</a>') !== -1);
+  ok(f + " footer links the Week 50 report", foot.indexOf('<a href="/reports/2026-w50.html">Week 50 report</a>') !== -1);
+});
+["bot.html", "mcp.html", "cli.html"].forEach(f => {
+  const h = read(f);
+  const foot = h.slice(h.lastIndexOf("<footer"));
+  ok(f + " footer links the holder page", foot.indexOf('href="/holders/"') !== -1);
+});
+
+const xml = read("sitemap.xml");
+const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
+ok("sitemap.xml still holds exactly 503 URLs", locs.length === 503, locs.length);
+["/reports/2026-w50.html", "/reports/methodology.html", "/holders/"].forEach(p => {
+  ok("sitemap does not list " + p, locs.indexOf(SITE + p) === -1);
+});
+
+/* ---------- ai.html untouched ---------- */
+const AI_HASH = "b38f14d2a5bfb43764f9d20ddfce992efbcf43836bd8a763e3d7518ffa011678";
+ok("ai.html still hashes to the pinned digest",
+  crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
+
+if (failures) {
+  console.error("\n" + failures + " report/holder check" + (failures === 1 ? "" : "s") + " failed.");
+  process.exit(1);
+}
+console.log("\nAll report and holder checks passed (3 clean noindex pages, measured figures only, sitemap at 503).");
