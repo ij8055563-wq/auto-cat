@@ -13,6 +13,7 @@ The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one com
 [![Bookmarklet](https://img.shields.io/badge/install-1%E2%80%91click%20bookmarklet-FFD66E?style=flat-square)](https://autocatsol.com/bookmarklet.html)
 [![CLI](https://img.shields.io/badge/cli-autocat--scan%20v1.0.0%20%C2%B7%200%20deps-2EA44F?style=flat-square)](https://autocatsol.com/cli.html)
 [![Chrome extension](https://img.shields.io/badge/chrome%20extension-v1.0%20%C2%B7%20activeTab%20only-4285F4?style=flat-square)](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0)
+[![GitHub Action](https://img.shields.io/badge/github%20action-solana--scan%20v1%20%C2%B7%200%20deps-2088FF?style=flat-square)](action)
 [![Chain](https://img.shields.io/badge/chain-Solana-9945FF?style=flat-square)](https://solscan.io/token/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump)
 [![Languages](https://img.shields.io/badge/languages-7-FFD66E?style=flat-square)](https://autocatsol.com/)
 [![Privacy](https://img.shields.io/badge/privacy-no%20account%20%C2%B7%20no%20wallet%20connect-7C749B?style=flat-square)](https://autocatsol.com/privacy.html)
@@ -37,6 +38,34 @@ Install line — the `mcp-v1.0` release tarball, no clone and no `npm install` (
 ```json
 { "mcpServers": { "autocat": { "command": "npx", "args": ["-y", "https://github.com/ij8055563-wq/auto-cat/releases/download/mcp-v1.0/autocat-mcp-1.0.0.tgz"] } } }
 ```
+
+## GitHub Action — catch the rug in the pull request that adds it
+
+`autocat-scan-action` is the same read wired into CI. Every Solana mint address a pull request or push
+adds — in the diff, the PR text or a commit message — is scanned with DexScreener and RugCheck, and
+the answer lands in the job summary as a table: price, liquidity, mint & freeze authority, LP locked,
+top holder and the RugCheck risk score. Zero dependencies, no API key, no wallet, read-only;
+`fail-on-mint-authority: "true"` turns an active mint authority into a red check.
+
+`.github/workflows/solana-check.yml` — ten lines, in any repository that touches a mint:
+
+```yaml
+name: Solana token check
+on: pull_request
+permissions: { contents: read, pull-requests: read }
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ij8055563-wq/auto-cat/action@action-v1
+        with: { fail-on-mint-authority: "true" }
+```
+
+The source is in [`action/`](action) with its own MIT LICENSE and its own tests; the tag is
+[`action-v1`](https://github.com/ij8055563-wq/auto-cat/releases/tag/action-v1) and `@main` always runs
+the latest commit. Inputs, outputs, the stablecoin allowlist and the diff fallbacks are in
+[`action/README.md`](action/README.md).
 
 ## The 176 tools, by category
 
@@ -160,6 +189,7 @@ cli.html            the autocat-scan CLI page
 cli/                autocat-scan v1.0.0 — bin, lib, tests, its own MIT LICENSE
 mcp.html            the autocat-mcp install sheet (Claude Desktop · Cursor · Windsurf)
 mcp/                autocat-mcp v1.0.0 — stdio server, three tools, its own MIT LICENSE
+action/             autocat-scan-action v1.0.0 — the GitHub Action (node20), its own MIT LICENSE
 bookmarklet.html    the free 1-click check bookmarklet (one line of JS, no extension)
 bookmarklet.css     the styles that page adds
 whitepaper.html     the project whitepaper
@@ -198,6 +228,9 @@ node tests/arena-chart.test.js   # one file on its own
 **45 test files.** They cover the tool maths (`live11`–`live20`, `whale-cluster`), the paper-trading mini chart (`arena-chart`), and every page family: `/scan/`, `/glossary/`, `/errors/`, `/compare/`, `/guides/` and the 38 translated guides, the trust pages, `/bot.html`, `/mcp.html`, the sitemap's 503 URLs, the i18n split, the WebP assets, the OG cards and the FAQ helper.
 
 No dependencies — plain `node`.
+
+`action/` carries its own suite: `node action/test.js` (11 tests, 100 assertions, one live BONK scan,
+~10 s).
 
 ## License
 

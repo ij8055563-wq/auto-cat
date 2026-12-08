@@ -1,0 +1,46 @@
+name: 'AutoCat Solana Token Scan'
+description: 'Free Solana token check for PRs: scans every mint address in the diff for price, liquidity, authorities and RugCheck risk.'
+author: 'AutoCat'
+branding:
+  icon: 'shield'
+  color: 'purple'
+
+inputs:
+  tokens:
+    description: 'Mint addresses to scan, separated by commas, spaces or newlines. Leave empty to scan only what the pull request or push changed.'
+    required: false
+    default: ''
+  fail-on-mint-authority:
+    description: 'false (default): never fail the job. true: fail when a scanned token still has an active mint authority. strict: also fail when the mint authority could not be read.'
+    required: false
+    default: 'false'
+  max-tokens:
+    description: 'Maximum number of distinct mint addresses to scan in one run (1-25). The rest are listed as skipped.'
+    required: false
+    default: '5'
+  diff:
+    description: 'An extra diff to scan: either a path to a .diff/.patch file in the workspace, or the diff text itself. Only added lines are scanned.'
+    required: false
+    default: ''
+  allowlist:
+    description: 'Mint addresses that are known and expected (USDC, USDT, wrapped SOL…). They are still scanned and reported, but never fail the run — stablecoins keep an active mint authority by design.'
+    required: false
+    default: ''
+  scan-changes:
+    description: 'Scan what triggered the workflow: the PR/push diff (GitHub API, then git), the PR title and body, and the commit messages.'
+    required: false
+    default: 'true'
+
+outputs:
+  scanned:
+    description: 'Number of mint addresses that were scanned.'
+  mints:
+    description: 'Comma-separated list of the mint addresses that were scanned.'
+  active-mint-authority:
+    description: 'Comma-separated list of scanned mints whose mint authority is still active.'
+  high-risk:
+    description: 'Comma-separated list of scanned mints graded high risk (RugCheck score >= 70 or flagged rugged).'
+
+runs:
+  using: 'node20'
+  main: 'index.js'
