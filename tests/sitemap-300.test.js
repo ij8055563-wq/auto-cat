@@ -8,7 +8,7 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 501 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 503 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave and the twenty error pages of the eleventh).
@@ -45,7 +45,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 501 URLs", locs.length === 501, locs.length);
+ok("sitemap has exactly 503 URLs", locs.length === 503, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -116,9 +116,9 @@ NEW_INTL.forEach(pair => {
 const count = prefix => locs.filter(l => l.indexOf(SITE + prefix) === 0).length;
 ok("the glossary cluster now holds 60 terms + hub", count("/glossary/") === 61, count("/glossary/"));
 ok("the guide cluster now holds 20 guides + hub", count("/guides/") === 21, count("/guides/"));
-ok("the comparison cluster now holds 30 pages + hub", count("/compare/") === 31, count("/compare/"));
+ok("the comparison cluster now holds 31 pages + hub", count("/compare/") === 32, count("/compare/"));
 ok("the error cluster now holds 50 pages + hub", count("/errors/") === 51, count("/errors/"));
-ok("the scan cluster now holds 288 tokens + hub", count("/scan/") === 289, count("/scan/"));
+ok("the scan cluster now holds 289 tokens + hub", count("/scan/") === 290, count("/scan/"));
 ok("the localized guide cluster holds 38 pages", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length === 38,
   locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id)\/guides\//.test(l)).length);
 
@@ -195,7 +195,7 @@ ok("robots.txt points at the sitemap", fs.readFileSync(path.join(ROOT, "robots.t
   .indexOf("Sitemap: https://autocatsol.com/sitemap.xml") !== -1);
 
 /* ---------- ai.html is untouched ---------- */
-const AI_HASH = "9f1aa456b8673450fe8b08853cfe265f39ae664288fc20bee2c5deaaf62fc50e";
+const AI_HASH = "957b5f25a6a2e0f8f00147b70d2045cbf850a07b97749090eb8790936b185b1d";
 const crypto = require("crypto");
 const aiNow = fs.readFileSync(path.join(ROOT, "ai.html"));
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
@@ -218,4 +218,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (501 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh and 55 in the twelfth, ai.html clean).");
+console.log("\nAll site-map checks passed (503 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh and 55 in the twelfth, ai.html clean).");

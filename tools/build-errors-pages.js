@@ -44,9 +44,10 @@ const SCAN_DATA4 = require("./scan-tokens.batch4.js");
 const SCAN_DATA5 = require("./scan-tokens.batch5.js");
 const SCAN_DATA6 = require("./scan-tokens.waveA.js");
 const SCAN_DATA7 = require("./scan-tokens.waveA2.js");
+const SCAN_DATA8 = require("./scan-tokens.autocat.js");
 const SCAN_COUNT = SCAN_DATA.ORIGINAL.length + SCAN_DATA.ADDED.length + SCAN_DATA2.ADDED2.length +
   SCAN_DATA3.ADDED3.length + SCAN_DATA4.ADDED4.length + SCAN_DATA5.ADDED5.length +
-  SCAN_DATA6.ADDED6.length + SCAN_DATA7.WAVEA2.length;
+  SCAN_DATA6.ADDED6.length + SCAN_DATA7.WAVEA2.length + SCAN_DATA8.AUTOCAT.length;
 const fillScans = s => String(s).split("%SCANS%").join(String(SCAN_COUNT));
 
 const SITE = "https://autocatsol.com";

@@ -1111,9 +1111,13 @@ const { PAGES3, SHORT3 } = require("./compare-pages.batch3.js");
    the wallet tracker, and two Telegram desks (Banana Gun, BONKbot). */
 const { PAGES4, SHORT4 } = require("./compare-pages.batch4.js");
 
+/* Batch 5 — page 31: DEXTools asked from the other direction, so the pair
+   with the "dextools-alternative" page of batch 4 is complete. */
+const { PAGES5, SHORT5 } = require("./compare-pages.batch5.js");
+
 module.exports = {
-  PAGES: PAGES.concat(PAGES2, PAGES3, PAGES4),
-  SHORT: Object.assign({}, SHORT, SHORT2, SHORT3, SHORT4),
+  PAGES: PAGES.concat(PAGES2, PAGES3, PAGES4, PAGES5),
+  SHORT: Object.assign({}, SHORT, SHORT2, SHORT3, SHORT4, SHORT5),
   LAST_CHECKED,
   TODAY
 };

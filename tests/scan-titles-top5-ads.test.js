@@ -267,7 +267,7 @@ POPULAR.forEach(function (p) {
   ok("home links scan/" + p[0] + ".html from the top-5 row",
     home.indexOf('<a href="scan/' + p[0] + '.html">' + p[1] + " ") !== -1);
 });
-ok("the home block links the full list", home.indexOf('<a class="all" href="scan/">All 288 scans →') !== -1);
+ok("the home block links the full list", home.indexOf('<a class="all" href="scan/">All 289 scans →') !== -1);
 ok("the home block sits inside the scanner card",
   home.indexOf('class="topscans"') > home.indexOf('id="scanPanel"') &&
   home.indexOf('class="topscans"') < home.indexOf('class="scan-out" id="scanOut"'));

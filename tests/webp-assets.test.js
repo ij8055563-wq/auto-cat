@@ -83,8 +83,8 @@ ok("every WebP source carries its own sizes", (html.match(/<source type="image\/
 check("the meme fallback stays a PNG", (html.match(/<img src="autocat_(?:meme|react)_[a-z0-9]+\.png"/g) || []).length, 15);
 
 /* ---------------- 3 · the social card keeps what crawlers need ---------------- */
-ok("og:image stays the PNG", html.indexOf('<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">') !== -1);
-ok("twitter:image stays the PNG", html.indexOf('<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">') !== -1);
+ok("og:image stays a PNG (the 1200x630 share card)", html.indexOf('<meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">') !== -1);
+ok("twitter:image stays a PNG (the 1200x630 share card)", html.indexOf('<meta name="twitter:image" content="https://autocatsol.com/og/autocat-og.png">') !== -1);
 ok("the JSON-LD logo stays the PNG", html.indexOf('"logo": "https://autocatsol.com/autocat_logo.png"') !== -1);
 ok("the original PNGs are still in the repo for og:image and downloads",
   MEMES.every((b) => size(b + ".png") > 0) && size("autocat_logo.png") > 0);

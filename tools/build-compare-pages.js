@@ -449,8 +449,8 @@ ${footerNav()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/compare/";
-  const title = "Free Solana Tool Alternatives: 30 Comparisons, No Wallet | AutoCat";
-  const desc = "Thirty side-by-side comparisons — RugCheck, Birdeye, DexScreener, Bubblemaps, DEXTools, GeckoTerminal, Solscan, Jupiter Terminal, SolSniffer, Nansen, Cielo, bot, wallet and launchpad pages — against AutoCat's 176 free tools. No sign-up, no wallet connection.";
+  const title = "Free Solana Tool Alternatives: 31 Comparisons, No Wallet | AutoCat";
+  const desc = "Thirty-one side-by-side comparisons — RugCheck, Birdeye, DexScreener, DEXTools, Bubblemaps, GeckoTerminal, Solscan, Jupiter Terminal, SolSniffer, Nansen, Cielo, bot, wallet and launchpad pages — against AutoCat's 176 free tools. No sign-up, no wallet connection.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -500,7 +500,7 @@ function hub() {
     "dexscreener-tools-alternative", "autocat-vs-dexscreener", "bubblemaps-alternative", "autocat-vs-bubblemaps",
     "gmgn-vs-autocat", "autocat-vs-photon", "autocat-vs-bullx", "autocat-vs-axiom",
     "autocat-vs-solscan", "autocat-vs-jupiter-terminal", "autocat-vs-solsniffer", "autocat-vs-nansen", "autocat-vs-trojan",
-    "dextools-alternative", "autocat-vs-geckoterminal", "autocat-vs-cielo", "autocat-vs-banana-gun", "autocat-vs-bonkbot"];
+    "dextools-alternative", "autocat-vs-dextools", "autocat-vs-geckoterminal", "autocat-vs-cielo", "autocat-vs-banana-gun", "autocat-vs-bonkbot"];
   const deskSlugs = ["trojan-vs-gmgn-vs-maestro", "okx-web3-vs-phantom-vs-solflare", "bybit-vs-okx-solana-fees",
     "trojan-vs-photon-vs-bullx", "phantom-vs-solflare-vs-backpack"];
   const venueSlugs = ["raydium-vs-jupiter-vs-orca", "best-free-solana-rug-checker", "pumpfun-vs-moonshot"];
@@ -580,7 +580,7 @@ ${headerNav()}
       <p class="lg-eyebrow">Comparisons · Free alternatives</p>
       <h1>Free alternatives to the paid Solana tool stack</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · every AutoCat column is a free tool on this site · no wallet, no sign-up</p>
-      <p class="lg-lede">RugCheck, Birdeye, DexScreener, Bubblemaps, DEXTools, GeckoTerminal, Solscan, Jupiter Terminal, SolSniffer, Nansen, Cielo, Raydium, Orca, five bots, three wallets and two launchpads — each does something well, and each stops somewhere. These thirty pages put the honest comparison in one place: what they are good at, what they do not cover, and which of AutoCat's 176 free tools picks up the rest — read-only, with nothing to connect.</p>
+      <p class="lg-lede">RugCheck, Birdeye, DexScreener, DEXTools, Bubblemaps, GeckoTerminal, Solscan, Jupiter Terminal, SolSniffer, Nansen, Cielo, Raydium, Orca, five bots, three wallets and two launchpads — each does something well, and each stops somewhere. These thirty-one pages put the honest comparison in one place: what they are good at, what they do not cover, and which of AutoCat's 176 free tools picks up the rest — read-only, with nothing to connect.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">176 tools · $0</span>
         <span class="cmp-badge free">No wallet</span>

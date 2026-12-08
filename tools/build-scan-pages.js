@@ -44,6 +44,9 @@ const { ADDED4 } = require("./scan-tokens.batch4.js");
 const { ADDED5 } = require("./scan-tokens.batch5.js");
 const { ADDED6 } = require("./scan-tokens.waveA.js");
 const { WAVEA2 } = require("./scan-tokens.waveA2.js");
+/* the site's own token — the page /scan/autocat.html was linked before it
+   existed, so it is generated like every other scan rather than hand-placed. */
+const { AUTOCAT } = require("./scan-tokens.autocat.js");
 const COMPARE = require("./compare-pages.data.js");
 const GUIDES_DATA = require("./guides-pages.data.js");
 const GLOSSARY_DATA = require("./glossary-pages.data.js");
@@ -53,10 +56,10 @@ const BOOKMARKLET_TODAY = "2026-12-08";
 const INTL_DATA = require("./guides-intl.data.js");
 
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
-const NEW = ADDED.concat(ADDED2, ADDED3, ADDED4, ADDED5, ADDED6, WAVEA2);
+const NEW = ADDED.concat(ADDED2, ADDED3, ADDED4, ADDED5, ADDED6, WAVEA2, AUTOCAT);
 const ALL = ORIGINAL.concat(NEW);
 const TODAY = "2026-12-08";
-const BUILD = "2026-12-08-scan288a";
+const BUILD = "2026-12-09-scan289a";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 let problems = 0;
@@ -482,7 +485,7 @@ function page(t) {
 
     <p class="lg-eyebrow">Solana token scan · free public data</p>
     <h1>${h1For(t)}</h1>
-    <p class="lg-meta">Contract <code>${t.mint}</code> · verified against DexScreener and RugCheck on 8 December 2026 · <span data-updated>loading live numbers…</span></p>
+    <p class="lg-meta">Contract <code>${t.mint}</code> · verified against DexScreener and RugCheck on ${t.verified || "8 December 2026"} · <span data-updated>loading live numbers…</span></p>
     <p class="lg-lede">${t.lede}</p>
 
     <!-- ======================= LIVE MARKET PANEL ======================= -->
