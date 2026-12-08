@@ -264,7 +264,11 @@ ok("the Live 13 section sits before the arena", html.indexOf('<section id="live1
 });
 var footStart = html.indexOf('<div class="foot-badges"');
 var foot = html.slice(footStart, html.indexOf("</div>", footStart));
-check("the footer still keeps fifty directory badges", (foot.match(/<a /g) || []).length, 50);
+/* 2026-12-08 (directories-40): nine more free directories keep a listing only while
+   their badge or a link back sits on our site — ToolPilot was already in the row, and
+   Awesome Tools, LaunchZone, Toolfio, DevPages, SaaSRow, SubmitHunt, IndieSignal and
+   Tulimoa joined it, so the floor moved from fifty badges to fifty-eight. */
+check("the footer still keeps fifty-eight directory badges", (foot.match(/<a /g) || []).length, 58);
 ok("the scan cluster still has 71 tokens", require("fs").readdirSync(path.join(__dirname, "..", "scan")).filter(function (f) {
   return /\.html$/.test(f) && f !== "index.html";
 }).length >= 71);

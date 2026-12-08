@@ -369,7 +369,11 @@ var foot = html.slice(footStart, html.indexOf("</div>", footStart));
    AI Finder, DevHub, CodeHype, BasedTools, 600.tools, AcidTools), so the floor
    moved from nineteen badges to fifty. Fazier was already in the row; Dang.ai
    stays out because it turned the free listing down. */
-check("the footer now keeps fifty directory badges", (foot.match(/<a /g) || []).length, 50);
+/* 2026-12-08 (directories-40): nine more free directories keep a listing only while
+   their badge or a link back sits on our site — ToolPilot was already in the row, and
+   Awesome Tools, LaunchZone, Toolfio, DevPages, SaaSRow, SubmitHunt, IndieSignal and
+   Tulimoa joined it, so the floor moved from fifty badges to fifty-eight. */
+check("the footer now keeps fifty-eight directory badges", (foot.match(/<a /g) || []).length, 58);
 ["scanPanel", "devExitPanel", "wxPanel", "hotmovers", "whale-cluster", "arena", "signal-scorecard", "watchlist"].forEach(function (id) {
   ok("the Live 11 " + id + " survived", html.indexOf('id="' + id + '"') !== -1);
 });
