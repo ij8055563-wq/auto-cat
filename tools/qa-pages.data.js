@@ -38,10 +38,10 @@
 const TODAY = "2026-12-10";
 
 const HUB = {
-  title: "Developer Q&A: Five Long-Tail Answers With the Code | AutoCat",
-  desc: "Five questions developers actually search — JSON.parse and 18-digit IDs, JWT decode vs verify, cron day-of-month OR day-of-week, Solana mint authority, bundled wallets — each answered in two sentences and backed with code.",
-  keywords: "json.parse 18 digit id, jwt decode vs verify, cron day of month day of week, solana mint authority revoked, solana bundled wallets",
-  lede: "Five questions that come up often enough to be worth a page of their own: the ID that changes after JSON.parse, the JWT that is decoded but never verified, the cron line that fires 627 times instead of 15, the mint authority that can be checked with no wallet, and the forty wallets that are really one buyer. Each answer opens with the short version, then shows the code or the numbers behind it, then hands you the free tool that does it on your machine."
+  title: "Developer Q&A: Ten Long-Tail Answers With the Code | AutoCat",
+  desc: "Ten questions developers actually search — JSON.parse and 18-digit IDs, JWT decode vs verify, cron day fields, Base64URL, Date.now() in seconds fields, UUID randomness, Solana authorities, freeze and transfer fees — answered with code.",
+  keywords: "json.parse 18 digit id, jwt decode vs verify, cron day of month day of week, base64url jwt padding, unix timestamp seconds vs milliseconds, math.random uuid, solana freeze authority, token-2022 transfer fee, solana mint authority revoked, solana bundled wallets",
+  lede: "Ten questions that come up often enough to be worth a page of their own: the ID that changes after JSON.parse, the JWT that is decoded but never verified, the cron line that fires 627 times instead of 15, the Base64 padding that breaks a token in a URL, the millisecond value sent to a seconds field, the UUID built from Math.random(), the mint authority and the freeze authority that can be read with no wallet, the transfer fee that taxes every swap, and the forty wallets that are really one buyer. Each answer opens with the short version, then shows the code or the numbers behind it, then hands you the free tool that does it on your machine."
 };
 
 const PAGES = [
@@ -532,6 +532,474 @@ const PAGES = [
       { h: "/guides/how-to-spot-solana-bundler.html", t: "Spot a Solana bundler: six on-chain checks", d: "The same six signals in long form, with what each one proves and where it stops." },
       { h: "/guides/check-solana-wallet-sybil-cluster.html", t: "Find a sybil cluster", d: "How wallets that look unrelated are grouped into one cluster, and how to read the group rather than the wallet." },
       { h: "/guides/read-solana-token-holder-distribution.html", t: "Read the holder distribution", d: "What a top-holder table tells you, what it hides, and how the float changes the answer." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 6 */
+  {
+    slug: "base64-vs-base64url-jwt-padding",
+    group: "developer",
+    tag: "Encoding · JWT",
+    question: "Why do JWTs use Base64URL without padding instead of standard Base64?",
+    shortQ: "Why a JWT is Base64URL, never Base64",
+    title: "Why JWTs Use Base64URL, Not Base64 (and Why the = Is Gone) | AutoCat",
+    desc: "A JWT is three Base64URL strings with the padding stripped. The two characters and the two equals signs that differ are not style: they are what keeps a token intact in a URL, a header and a log line.",
+    keywords: "base64 vs base64url, jwt padding, base64url no padding, jwt base64 decode error, atob invalid character, rfc 7515 base64url, base64 plus slash url",
+    lede: "A JWT looks like Base64 with a strange alphabet, and that is close to what it is: the same 6-bit encoding, with two characters swapped and the padding cut off. Both changes exist for one reason — a token has to pass through a URL, a header and a log line without being altered — and both are the source of the \"invalid character\" errors people hit when they decode one by hand.",
+    short: [
+      { b: "Two alphabets, four characters apart.", t: "Standard Base64 uses <code>+</code> and <code>/</code> and pads with <code>=</code>. Base64URL uses <code>-</code> and <code>_</code> and drops the padding." },
+      { b: "A JWT uses the URL one, always.", t: "RFC 7515 defines each segment as base64url with all trailing <code>=</code> removed, so a token can sit in a query string, a header or a file name unchanged." },
+      { b: "Mixing them corrupts the token before you see it.", t: "A <code>+</code> in a query string is read as a space, and <code>atob()</code> refuses <code>-</code> and <code>_</code> outright. The error arrives after the value has already changed." }
+    ],
+    blocks: [
+      { h: "The two alphabets, character for character", p: [
+        "Base64 exists to carry arbitrary bytes through a text channel. It has used the same 64 characters since RFC 4648 §4 — <code>A–Z</code>, <code>a–z</code>, <code>0–9</code>, <code>+</code>, <code>/</code> — with <code>=</code> appended to round the last group up to four characters. Those three characters are the only ones a URL, a cookie or a file name can disagree about."
+      ], table: {
+        head: ["", "Standard Base64 (RFC 4648 §4)", "Base64URL (RFC 4648 §5)"],
+        rows: [
+          ["characters 62 and 63", "<code>+</code> and <code>/</code>", "<code>-</code> and <code>_</code>"],
+          ["padding", "<code>=</code> to a multiple of four", "optional in the standard, omitted in a JWT"],
+          ["inside a query string", "<code>+</code> decodes to a space; both characters need percent-encoding", "nothing to escape"],
+          ["inside a path segment", "<code>/</code> reads as a new segment", "safe as it stands"],
+          ["what a JWT uses", "never", "always"]
+        ]
+      } },
+      { h: "What a JWT's three segments are", p: [
+        "A JWT is <code>header.payload.signature</code>. The first two segments are base64url of JSON bytes; the third is base64url of the signature bytes, or empty for <code>\"alg\": \"none\"</code>. Decode the first and you get the algorithm and the type, from 27 bytes:"
+      ], code: { lines: [
+        "Buffer.from('{\"alg\":\"HS256\",\"typ\":\"JWT\"}').toString('base64url')",
+        "// eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9        36 characters, no '=' needed"
+      ] } },
+      { p: [
+        "Thirty-six characters is 27 bytes: every three bytes become four characters, and 27 is a multiple of three, so this segment has no padding to remove. The padding question only appears when the bytes behind a segment are not a multiple of three — which is most of the time for a payload, and rare for a signature."
+      ] },
+      { h: "The two characters that decide whether a token survives a URL", p: [
+        "Take a payload whose bytes happen to produce the two characters Base64URL replaces. This one is 33 bytes, so the standard form pads it as well:"
+      ], code: { lines: [
+        "const payload = '{\"sub\":\"abc?~\",\"role\":\"admin\"}';",
+        "",
+        "Buffer.from(payload).toString('base64')",
+        "// eyJzdWIiOiJhYmM/fiIsInJvbGUiOiJhZG1pbiJ9       40 characters, one '/'",
+        "",
+        "Buffer.from(payload).toString('base64url')",
+        "// eyJzdWIiOiJhYmM_fiIsInJvbGUiOiJhZG1pbiJ9       40 characters, no '+' and no '/'",
+        "",
+        "encodeURIComponent('eyJzdWIiOiJhYmM/fiIsInJvbGUiOiJhZG1pbiJ9')",
+        "// eyJzdWIiOiJhYmM%2FfiIsInJvbGUiOiJhZG1pbiJ9        %2F: three characters where one was"
+      ] } },
+      { p: [
+        "Put the standard form into a query string unescaped and two things go wrong at once. A server that form-decodes the query turns <code>+</code> into a space — the <code>application/x-www-form-urlencoded</code> rule, not a base64 rule — and the decoder then meets a character that is not in its alphabet. A framework that treats <code>/</code> as a path separator splits the token in half before the route sees it. Percent-encoding fixes both and changes the length, so any code that compares the token to a stored copy, checks its length or splits it at a fixed offset is now looking at a different string."
+      ] },
+      { h: "Why the padding goes as well", p: [
+        "<code>=</code> carries no information. A decoder recovers the byte count from the segment's length modulo four: a remainder of two means one byte, three means two bytes, zero means three. RFC 7515 §2 states the rule for the compact serialization — base64url, all trailing <code>=</code> omitted — because the segments are joined with dots and passed through places where <code>=</code> is noise at best: the value of a query parameter, a cookie, a file name, a log line that is parsed on <code>=</code>. Dropping it is lossless; keeping it is one more character to escape."
+      ], code: { lines: [
+        "'a'             ->  'YQ=='      'YQ'",
+        "'ab'            ->  'YWI='      'YWI'",
+        "'abc'           ->  'YWJj'      'YWJj'",
+        "'{\"a\":\"~~~\"}'   ->  'eyJhIjoifn5+In0='   'eyJhIjoifn5-In0'"
+      ] } },
+      { p: [
+        "The last line is the whole argument in one value. The standard form is 16 characters and needs <code>%2B</code> and <code>%3D</code> to travel in a URL, which makes it 20; the URL form is 15 characters and travels as it stands."
+      ] },
+      { h: "What breaks when the two are mixed", ul: [
+        "<b><code>atob()</code> refuses both characters.</b> In a browser, <code>atob('eyJhIjoifn5-In0')</code> throws <code>InvalidCharacterError: Invalid character</code>. There is no lenient mode: swap <code>-</code> for <code>+</code>, <code>_</code> for <code>/</code>, restore the padding, then decode.",
+        "<b>Node accepts both, which hides the bug.</b> <code>Buffer.from(s, 'base64')</code> decodes Base64URL input without complaint, so a test written in Node passes while the same code in a browser throws. The alphabet is a browser problem first.",
+        "<b>Python wants the padding back.</b> <code>base64.b64decode</code> raises <code>binascii.Error: Incorrect padding</code> on a JWT segment; <code>base64.urlsafe_b64decode</code> still wants the length to be a multiple of four unless the value is padded by hand.",
+        "<b>Go has two encodings and only one matches a JWT.</b> <code>base64.URLEncoding</code> expects padding, <code>base64.RawURLEncoding</code> does not. Using the first is a <code>DecodeString</code> error on the first segment.",
+        "<b>Re-encoding breaks signatures.</b> A signature covers the exact ASCII of <code>header.payload</code>. A verifier that normalises padding or re-encodes before hashing is hashing bytes that were never signed, so a valid token fails and an invalid one can pass."
+      ] },
+      { h: "Converting in one line each", code: { lines: [
+        "// base64 -> base64url",
+        "const toUrl = s => s.replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
+        "",
+        "// base64url -> base64, padding restored",
+        "const toStd = s => s.replace(/-/g, '+').replace(/_/g, '/')",
+        "  .padEnd(Math.ceil(s.length / 4) * 4, '=');",
+        "",
+        "toUrl('eyJhIjoifn5+In0=')   // 'eyJhIjoifn5-In0'",
+        "toStd('eyJhIjoifn5-In0')     // 'eyJhIjoifn5+In0='"
+      ] }, p: [
+        "Both are pure string operations and both are lossless for well-formed input. Neither is a signature check: a token whose payload you re-encoded is a different byte string, and a verifier that compares signatures will reject it — correct behaviour, not a bug."
+      ] },
+      { h: "Checking one by hand", p: [
+        "The [[Base64 & URL encoder|/dev/base64-url.html]] does both alphabets in both directions and keeps UTF-8 intact, which is the part hand-rolled snippets usually lose; paste a segment and it prints the length and the bytes. The [[JWT decoder|/dev/jwt-decoder.html]] shows the same token as three segments with their lengths, so a segment that is not a multiple of four or that contains a character outside the URL alphabet is visible before the payload is."
+      ] }
+    ],
+    faq: [
+      { q: "Is Base64URL just Base64 with a find-and-replace?", a: "Almost: two characters swapped and the padding dropped. The mapping is exact because the alphabets differ only at positions 62 and 63, so a replacement plus a length check is a correct conversion. What it is not is a way to edit a signed token — the signature covers the exact ASCII, and a re-encoded segment is a different string." },
+      { q: "Why can't a JWT keep the = padding?", a: "Because the padding is redundant and costs escaping. A decoder knows from the length how many bytes the last group holds, so the equals signs add nothing; and RFC 7515 requires them to be omitted so the token can pass through query strings, cookies and file names untouched. A token with the padding added back is not the token that was issued, and a strict verifier rejects it." },
+      { q: "Is the payload encrypted?", a: "No. Both readable segments are plain JSON in a different alphabet, and anyone holding the token can decode them without a key. The signature proves who issued the claims, not who may read them. Encryption is the other format, JWE, which has five segments rather than three." },
+      { q: "Why do most tokens I see contain no = at all?", a: "Because the segments that tend to have zero padding are the signature ones: a 32-byte HMAC-SHA-256 signature is 43 base64url characters and a 64-byte Ed25519 signature is 86, and both fill their last group exactly. Padding shows up in the header and payload when their JSON happens to be one or two bytes over a multiple of three — which is common, and is exactly when a hand-written decoder breaks." }
+    ],
+    links: [
+      { h: "/dev/base64-url.html", t: "Base64 & URL Encoder / Decoder", d: "Both alphabets, both directions, UTF-8 safe: standard Base64, Base64URL without padding, and percent-encoding side by side." },
+      { h: "/dev/jwt-decoder.html", t: "JWT Decoder", d: "Header, payload and claims with the segment lengths, expiry times in UTC, and a note on the page that nothing has been verified." },
+      { h: "/qa/jwt-decode-vs-verify-security.html", t: "Decoding vs verifying a JWT", d: "Why the readable half of a token proves nothing, and what a verifier actually computes." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 7 */
+  {
+    slug: "unix-timestamp-seconds-vs-milliseconds-bug",
+    group: "developer",
+    tag: "Time · Unix epoch",
+    question: "Why does Date.now() break an API that expects a 10-digit Unix timestamp?",
+    shortQ: "Seconds vs milliseconds: the 13-digit bug",
+    title: "Why Date.now() Breaks a 10-Digit Unix Timestamp API | AutoCat",
+    desc: "Date.now() counts milliseconds, Unix time counts seconds, and JavaScript stores both as the same type. What a 13-digit value does to a 10-digit field, and the one-line fix.",
+    keywords: "date.now seconds, unix timestamp milliseconds vs seconds, 10 digit timestamp, javascript timestamp bug, jwt exp milliseconds, 2038 problem javascript, date.now()/1000",
+    lede: "Every timestamp bug of this kind is the same bug: a number that means one thing in milliseconds and another in seconds, sent to a field that cannot tell the difference. The value is not slightly wrong — it is off by a factor of a thousand, which puts it in the year 58910 or in January 1970. What makes it survive review is that both numbers are valid integers.",
+    short: [
+      { b: "The units differ by a thousand; the type does not.", t: "<code>Date.now()</code> is milliseconds since 1970 — thirteen digits today. Unix time is seconds — ten digits. Both are <code>number</code>, and nothing in a JSON body says which." },
+      { b: "The wrong one is not close.", t: "Milliseconds read as seconds land in the year 58910; seconds read as milliseconds land on 21 January 1970. There is no rounding that hides it." },
+      { b: "Divide once, floor, keep it an integer.", t: "<code>Math.floor(Date.now() / 1000)</code>. Not <code>| 0</code>: the bitwise operators cut to 32 bits and go negative on 19 January 2038." }
+    ],
+    blocks: [
+      { h: "The same moment, three ways", p: [
+        "These three lines were run in Node v22.14.0 on 10 December 2026 at 07:24 KST. They describe one instant, and the only thing between them is a division."
+      ], code: { lines: [
+        "Date.now()                     // 1796855089861   13 digits, milliseconds",
+        "Math.floor(Date.now() / 1000)  // 1796855089      10 digits, seconds",
+        "",
+        "new Date(1796855089861).toISOString()",
+        "// '2026-12-09T22:24:49.861Z'  the same instant, in UTC"
+      ] } },
+      { h: "What the wrong unit produces at each end", p: [
+        "There are four ways to get it wrong, and each has a signature that shows up in a log line long before anyone suspects the unit:"
+      ], table: {
+        head: ["The value", "The field expects", "What the other side gets"],
+        rows: [
+          ["<code>1796855089861</code>", "seconds", "26 January 58910. Most validators reject it as out of range; the ones that do not store a date fifty-seven thousand years away"],
+          ["<code>1796855089</code>", "milliseconds", "21 January 1970 — the epoch plus twenty days, which looks like a missing value rather than a wrong one"],
+          ["<code>1796855089.861</code>", "integer seconds", "a validation error: a payments API asked for an integer and was handed a float, so the request is refused rather than rounded"],
+          ["<code>1796855089861</code>", "a JWT <code>exp</code>", "a token that expires in the year 58910, so every <code>now &lt; exp</code> check passes and the token never expires at all"]
+        ]
+      } },
+      { p: [
+        "The last row is the expensive one. An expiry in milliseconds is not rejected by most JWT libraries — it is a number, it is in the future, and it is compared to a clock that counts seconds. The token works, which is why nobody looks, and it keeps working after it should have stopped."
+      ] },
+      { h: "Why JavaScript makes it easy to get wrong", p: [
+        "A timestamp is the one field whose unit is invisible in the value. <code>typeof</code> says <code>number</code> for both, <code>JSON.stringify</code> writes both as bare digits, and a schema of <code>type: integer</code> accepts both, because 1.7 billion and 1.7 trillion are both integers. Nothing fails at the boundary — the units only disagree later, in behaviour:",
+        "A column that mixes the two sorts with every millisecond value above every second value, so the newest rows are not at the top. A cache key built from seconds and compared against milliseconds never matches, so nothing is ever a hit. A range query on a seconds index and a millisecond bound returns nothing, and the empty result looks like a data problem."
+      ] },
+      { h: "Where the boundaries are", table: {
+        head: ["Boundary", "Value", "Date"],
+        rows: [
+          ["seconds leave ten digits", "10,000,000,000", "20 November 2286"],
+          ["milliseconds leave thirteen digits", "10,000,000,000,000", "20 November 2286"],
+          ["32-bit signed seconds end", "2,147,483,647", "19 January 2038, 03:14:07 UTC"],
+          ["<code>2147483648 | 0</code>", "<code>-2147483648</code>", "the day after that boundary, as a 32-bit integer, is in 1901"]
+        ]
+      }, p: [
+        "The last row is why <code>Date.now() / 1000 | 0</code> is a bug with a date on it. JavaScript's bitwise operators convert their operands to 32-bit signed integers, so the expression is correct until 3:14:07 on 19 January 2038 and then returns a negative number — a timestamp before the epoch. <code>Math.floor</code> has no such limit, and the two are the same length to type."
+      ] },
+      { h: "The conversions worth keeping", code: { lines: [
+        "const toSeconds = (ms = Date.now()) => Math.floor(ms / 1000);",
+        "const toMillis  = (s) => s * 1000;",
+        "",
+        "toSeconds(1796855089861)   // 1796855089",
+        "toMillis(1796855089)       // 1796855089000",
+        "new Date(toMillis(1796855089)).toISOString()",
+        "// '2026-12-09T22:24:49.000Z'"
+      ] }, p: [
+        "<code>Math.floor</code>, not <code>Math.round</code>: rounding up puts the value up to a second in the future, and an <code>iat</code> or <code>nbf</code> one second ahead is rejected by a verifier whose clock skew allowance is zero. For any instant after 1970 the two differ only in that last half second — which is the one a login can land in."
+      ] },
+      { h: "The fix that has no units at all", p: [
+        "If you control both ends, send a string. ISO 8601 — <code>2026-12-09T22:24:49Z</code> — carries its unit in its shape, sorts lexicographically, parses in every language, and cannot be confused for a different unit because there is no number to divide. It costs twenty bytes instead of ten and it gives up cheap arithmetic, which is the trade: a timestamp is usually stored and displayed, not added to.",
+        "For an API you do not control, convert at the boundary and name the unit in the field: <code>created_at_s</code> is ugly and unambiguous, and an unambiguous name has ended more of these bugs than any comment."
+      ] },
+      { h: "Reading a timestamp you were handed", p: [
+        "Paste it into the [[timestamp converter|/dev/timestamp-converter.html]]: ten digits are read as seconds, thirteen as milliseconds, and both interpretations are printed rather than one being guessed. When one reading is 1970 and the other is this year, the direction of the mistake is obvious from a single glance — which is usually all a log line gives you."
+      ] }
+    ],
+    faq: [
+      { q: "How many digits is a Unix timestamp?", a: "Ten for seconds until 20 November 2286, thirteen for milliseconds over the same period, and nineteen for nanoseconds, which some systems already store. Digit count is a heuristic and not a rule: 1,000,000,000 is a valid ten-digit second (September 2001) and a valid thirteen-digit millisecond (January 1970)." },
+      { q: "Does Date.now() ever return seconds?", a: "No. It is defined as milliseconds since the Unix epoch in every engine, and the behaviour does not vary by browser or Node version. What does vary is the system clock: a machine whose clock is wrong returns a wrong number of the same length, which is a different bug with the same symptom." },
+      { q: "Why is my token rejected as used before issued?", a: "Usually because iat or nbf is in milliseconds. The verifier compares seconds, the value is a thousand times larger, so it is in the future and the check fails. The same mistake on exp has the opposite symptom: the token is accepted long after it should have expired." },
+      { q: "What about performance.now()?", a: "A different clock entirely: milliseconds since the page loaded, monotonic, and unrelated to 1970. It is the right clock for measuring a duration and the wrong one for a timestamp, and mixing it into a stored date produces an offset that grows with uptime." }
+    ],
+    links: [
+      { h: "/dev/timestamp-converter.html", t: "Unix Timestamp Converter", d: "Seconds or milliseconds in either direction, in UTC or a named zone, with both readings printed when the unit is ambiguous." },
+      { h: "/dev/date-calculator.html", t: "Date Calculator", d: "Days between two dates and the weekday of a date — the arithmetic behind a run count or an expiry you are checking by hand." },
+      { h: "/qa/jwt-decode-vs-verify-security.html", t: "JWT decode vs verify", d: "Where exp, nbf and iat are read, what the verifier compares, and why a decoded claim is not a trusted one." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 8 */
+  {
+    slug: "uuid-v4-collision-and-crypto-randomuuid",
+    group: "developer",
+    tag: "Randomness · UUID",
+    question: "Is Math.random() safe for generating UUIDs, and what does crypto.randomUUID() do differently?",
+    shortQ: "Math.random() UUIDs vs crypto.randomUUID()",
+    title: "Math.random() vs crypto.randomUUID(): UUID Collisions | AutoCat",
+    desc: "A v4 UUID holds 122 random bits. Math.random() is not a source for them — it is predictable and seeded from little entropy. What crypto.randomUUID() uses, and when a collision is real.",
+    keywords: "math.random uuid, crypto.randomuuid, uuid v4 collision probability, uuid v4 bits, javascript uuid secure, randomuuid polyfill, uuid predictability",
+    lede: "A version 4 UUID is 122 random bits in a fixed costume, and every question about it is really a question about where those bits came from. Math.random() gives you a fast generator whose state can be worked out from its output; crypto.randomUUID() asks the operating system for bytes. The strings look identical, which is the whole difficulty.",
+    short: [
+      { b: "A v4 UUID is 122 random bits.", t: "128 bits with six fixed: four for the version, two for the variant. The other 122 are supposed to come from a cryptographic random source." },
+      { b: "Math.random() is not one.", t: "It is a fast PRNG — V8 uses xorshift128+ — whose state can be recovered from a handful of outputs, so the UUIDs it makes are predictable, not merely unlikely to collide." },
+      { b: "crypto.randomUUID() is the one right call.", t: "It fills 16 bytes from the operating system, sets the version and variant bits, and returns the string. In a browser it exists only in a secure context." }
+    ],
+    blocks: [
+      { h: "Which bits are actually random", table: {
+        head: ["Position", "Value", "What it is"],
+        rows: [
+          ["13th hex digit", "<code>4</code>", "the version — 4 bits fixed"],
+          ["17th hex digit", "<code>8</code>, <code>9</code>, <code>a</code> or <code>b</code>", "the variant, 10xx — 2 bits fixed"],
+          ["the other 120 hex bits", "anything", "122 bits of randomness, in 30 hex digits"]
+        ]
+      }, p: [
+        "The shape is <code>xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx</code>. A string with a <code>4</code> in the thirteenth digit and one of <code>8</code>–<code>b</code> in the seventeenth is at least shaped like a v4; a generator that puts anything else there is not producing one, and no amount of length-checking will notice."
+      ] },
+      { h: "The collision arithmetic, which is the easy part", code: { lines: [
+        "2^122                                  // 5.3169e36 possible values",
+        "P(collision) ~ n^2 / (2 * 2^122)",
+        "",
+        "n = 10^6 ids    ->  1 in 10^25",
+        "n = 10^9 ids    ->  1 in 10^19",
+        "n = 10^12 ids   ->  1 in 10^13",
+        "n = 10^15 ids   ->  1 in 10^7"
+      ] }, p: [
+        "For any table a person will fill, the answer is no. A billion rows in a 122-bit space is a one-in-ten-quintillion event; the number becomes worth a glance past a trillion, where the birthday bound brings it to one in ten trillion. The comparison that matters is with the alternative: a 64-bit random id has 1.8 × 10^19 values and meets the same bound at a few billion rows, which is why 64-bit ids need a uniqueness check and 122-bit ones do not."
+      ] },
+      { h: "What Math.random() actually gives you", p: [
+        "<code>Math.random()</code> returns a double in [0, 1) with 52 bits of mantissa, so one call is one 52-bit draw, and it is not seeded from the operating system's entropy the way a CSPRNG is: the engine seeds a small state at startup and runs a fast generator over it. V8 has used xorshift128+ since 2015, and that generator has been shown to be reconstructible from a handful of consecutive outputs, after which every future value follows.",
+        "So a UUID assembled from <code>Math.random()</code> has two problems at once. Its unpredictability is capped by the generator's seed rather than by 122 bits, and its output is a function of a state an attacker who has seen a few of your ids can continue. Collisions were never the risk here; guessing was."
+      ], code: { lines: [
+        "const hex = n => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');",
+        "const naiveId = () => [hex(8), hex(4), '4' + hex(3),",
+        "  '89ab'[Math.floor(Math.random() * 4)] + hex(3), hex(12)].join('-');"
+      ] }, p: [
+        "That function returns a string that passes every format check: version digit in place, variant correct, 36 characters. Nothing outside it can tell that the 122 bits behind those digits came from a generator with a 128-bit state and a predictable future."
+      ] },
+      { h: "What crypto.randomUUID() does instead", code: { lines: [
+        "const { randomUUID } = require('node:crypto');",
+        "",
+        "randomUUID()",
+        "// '06f0145c-aaa7-439a-9dc5-c83b1d2ecec2'   13th digit 4, 17th digit 9"
+      ] }, p: [
+        "It asks the platform for 16 random bytes — <code>getrandom(2)</code> on Linux, <code>BCryptGenRandom</code> on Windows, <code>SecRandomCopyBytes</code> on Apple platforms — then sets the version nibble to <code>4</code>, the two variant bits to <code>10</code>, and formats the result. In a page it is <code>crypto.randomUUID()</code>, defined only in a secure context: on plain <code>http://</code> it is <code>undefined</code>, as is <code>crypto.subtle</code>. It has shipped since Chrome 92, Firefox 95 and Safari 15.4, and in Node since 14.17.",
+        "Because it cannot be seeded, it also cannot be made reproducible. A test that asserts a fixed UUID is testing the wrong thing; inject the id, or stub the function."
+      ] },
+      { h: "Where randomUUID() is missing", ul: [
+        "<b>Older Node, or a page on http:</b> build the bytes yourself with <code>crypto.randomBytes(16)</code> or <code>crypto.getRandomValues(new Uint8Array(16))</code> — the second works in a non-secure context, which is why the polyfill still runs there — then set <code>b[6] = (b[6] &amp; 0x0f) | 0x40</code> and <code>b[8] = (b[8] &amp; 0x3f) | 0x80</code> and format the hex.",
+        "<b>A library:</b> the <code>uuid</code> package's <code>v4()</code> uses the same CSPRNG and is the usual polyfill. Read what it falls back to: a version that quietly uses <code>Math.random()</code> in an old browser hands you the weak id without a warning.",
+        "<b>Never:</b> a <code>Math.random()</code> fallback for anything a person can use to reach another person's data. A predictable session id or reset token is an account takeover, not a duplicate row.",
+        "<b>Not a UUID, but worth knowing:</b> v7 and ULID put a millisecond timestamp in the leading bits, so they sort by creation time and index better — at the cost of publishing when each row was made."
+      ] },
+      { h: "Checking the id you were handed", p: [
+        "Version and variant are two characters, and both are checks. If the thirteenth hex digit is not <code>4</code>, the string is not a v4; if the seventeenth is not one of <code>8 9 a b</code>, it did not come from a compliant generator. Either is worth a look before the value goes into a <code>UNIQUE</code> column or a session table. The [[UUID & hash tool|/dev/uuid-hash.html]] parses the string, names the version and variant and prints the bytes, and it will hash text or a file if you want to compare two ids by digest instead of by eye."
+      ] }
+    ],
+    faq: [
+      { q: "How likely is a UUID v4 collision?", a: "For a trillion ids, about one in ten trillion; for a billion, about one in ten quintillion. The birthday bound is n²/(2·2^122), and it applies per shared space — two services that generate ids independently and merge their tables are drawing from the same 122 bits." },
+      { q: "Is Math.random() good enough for a temporary id?", a: "For a value nobody gains anything from guessing — a cache key, a DOM id, a scratch filename — it is fine and fast. For anything that grants access, can be guessed from a neighbouring value, or becomes a primary key you rely on, use the CSPRNG. The distinction is what the value protects, not how long it lives." },
+      { q: "Why is crypto.randomUUID undefined on my page?", a: "Secure context. It is exposed only on https and on localhost; on plain http the property is missing rather than failing when called. crypto.getRandomValues is available in both contexts, which is why a polyfill built on it still works where randomUUID does not." },
+      { q: "Are UUIDs sortable?", a: "Not v4: the bits are random by design, so inserts scatter across the index and each new id sorts somewhere random. v7 and ULID put a timestamp in the front, so they sort by creation time; the trade is that anyone holding one can read when the row was created." }
+    ],
+    links: [
+      { h: "/dev/uuid-hash.html", t: "UUID & Hash Tool", d: "Generates UUIDs, reads the version and variant of one you paste, and hashes text or a file with SHA-1, SHA-256 or SHA-512." },
+      { h: "/dev/base64-url.html", t: "Base64 & URL Encoder / Decoder", d: "For the other half of an id problem: the bytes behind a token or a hash, both alphabets, without padding surprises." },
+      { h: "/qa/why-json-parse-breaks-18-digit-ids.html", t: "Why JSON.parse() corrupts 18-digit IDs", d: "The other way an identifier changes on the way through a JavaScript client, and why the fix belongs at the parse." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 9 */
+  {
+    slug: "solana-freeze-authority-honeypot-risk",
+    group: "solana",
+    tag: "Solana · authorities",
+    question: "What happens when a Solana token keeps its freeze authority enabled?",
+    shortQ: "A live freeze authority, and what it can do",
+    title: "Solana Freeze Authority Left On: What It Can Do | AutoCat",
+    desc: "A live freeze authority can freeze any token account of the mint — a buyer's, or the pool's vault — while the chart keeps printing buys. What the field means, who holds it, and how to read it free.",
+    keywords: "solana freeze authority, freeze authority honeypot, spl token frozen account, token-2022 freeze authority, check freeze authority solana, freezeAuthority null, default account state frozen",
+    lede: "On Solana a honeypot is not clever code. It is one field in the mint account, and the instruction that uses it is part of the token program every token already runs. A freeze authority that is still set can stop any account of that mint from moving its tokens, at any moment, without touching the price or the pool.",
+    short: [
+      { b: "One address can stop any account of the mint.", t: "The freeze authority calls <code>FreezeAccount</code> on any token account of that mint. The balance stays, and the owner can no longer send, receive or burn it." },
+      { b: "That is the cheapest honeypot on Solana.", t: "There is no contract to write: buys land normally, and a sell fails once the account is frozen. Freezing the pool's token vault stops every seller at once." },
+      { b: "A live authority is not proof of a scam.", t: "USDC keeps one on purpose. The question is who holds the address, what the token is for, and whether anyone still can revoke it." }
+    ],
+    blocks: [
+      { h: "The field, in the mint account", p: [
+        "The freeze authority is one field of the mint account: public, one request, no wallet. This is the USDC mint as a public RPC answered it on 10 December 2026:"
+      ], code: { lines: [
+        "curl -s https://api.mainnet-beta.solana.com -X POST \\",
+        "  -H 'Content-Type: application/json' \\",
+        "  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getAccountInfo\",",
+        "       \"params\":[\"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\",{\"encoding\":\"jsonParsed\"}]}'"
+      ] } },
+      { code: { lines: [
+        "\"info\": {",
+        "  \"decimals\": 6,",
+        "  \"freezeAuthority\": \"7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar\",",
+        "  \"isInitialized\": true,",
+        "  \"mintAuthority\": \"BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG\",",
+        "  \"supply\": \"8780395282135792\"",
+        "},",
+        "\"program\": \"spl-token\", \"space\": 82"
+      ] }, p: [
+        "Two fields decide the answer. Both are addresses here, because a regulated dollar needs to mint against deposits and to block an address its compliance policy names — that is the legitimate use, and it is why an authority alone is not a verdict. <code>space: 82</code> is the original SPL Token layout; a Token-2022 mint is several hundred bytes and carries an <code>extensions</code> array beside these fields."
+      ] },
+      { h: "What a frozen account can and cannot do", ul: [
+        "<b>The balance stays.</b> An explorer shows the same amount, the owner is unchanged, and nothing is burned or moved. The tokens are not taken; they are held in place.",
+        "<b>The owner cannot move them.</b> The token program refuses transfers out and burns, and the account cannot be closed unless its balance is already zero. The frozen state is enforced by the program, not advised by it.",
+        "<b>Only the authority can undo it.</b> <code>ThawAccount</code> must be signed by the freeze authority. If the field is <code>null</code>, a frozen account can never be thawed — which is why revocation is a one-way door and a frozen account under a revoked authority is a locked one.",
+        "<b>It is per account.</b> The authority freezes one token account at a time, so it can leave the market working for everyone except the wallets it picks."
+      ] },
+      { h: "The honeypot, step by step", ol: [
+        "<b>You buy.</b> Transfers in work, the price ticks and nothing in the chart looks wrong.",
+        "<b>The account is frozen.</b> One <code>FreezeAccount</code> instruction, and the tokens are still visible in the wallet but no longer movable.",
+        "<b>The sell fails.</b> The transfer out of your account returns a token-program error — <code>AccountFrozen</code> — and the only exit is a thaw the authority has no reason to sign."
+      ] },
+      { p: [
+        "Two versions are worth telling apart. Freezing individual buyers is targeted and quiet: it can be aimed at the wallets that bought the most, while the rest of the market keeps trading and the chart keeps confirming the story. Freezing the pool's own token vault is blunt and total: every sell through that pool fails for every holder at once, while the other side of the pool is untouched, because SOL and USDC in the vault are not accounts of this mint."
+      ] },
+      { h: "Who holds the address matters more than whether it exists", table: {
+        head: ["The authority is", "What that usually means"],
+        rows: [
+          ["a regulated issuer's wallet", "the compliance switch is real policy — USDC, USDT and PYUSD all keep one"],
+          ["an SPL Token multisig", "m-of-n governance, and revocation needs the same threshold — which is why it rarely happens"],
+          ["a program-derived address", "minting and freezing are done by code; read the program's rules, not the address"],
+          ["one wallet with no history or docs", "on a memecoin the exit is in someone's hand; price it as a sell risk"],
+          ["<code>null</code>", "nobody can freeze anything, ever again"]
+        ]
+      } },
+      { h: "Revocation is irreversible, and that is the point", p: [
+        "<code>SetAuthority</code> with <code>AuthorityType::FreezeAccount</code> and a <code>None</code> authority has to be signed by the current authority, and afterwards there is no key that can sign it back. A mint with a null freeze authority cannot have an account frozen — a guarantee that costs the issuer a compliance tool and buys every holder the certainty that nobody can lock them. That trade is why \"freeze authority: revoked\" appears in almost every rug report, and why a live one on a token with no regulated purpose is a red flag rather than a neutral fact."
+      ] },
+      { h: "The Token-2022 case where revoked is not enough", p: [
+        "A Token-2022 mint can carry a <code>defaultAccountState</code> extension. Set it to <code>frozen</code> and every new token account starts frozen; revoke the freeze authority afterwards and nobody can thaw them. That mint has a null authority, a fixed supply and no working exit for anyone who arrives after the change — the worst combination, because every field a checklist reads looks clean. The [[mint authority answer|/qa/solana-mint-authority-revoked-check.html]] walks the extension list, and the [[Token-2022 guide|/guides/token-2022-freeze-authority-risks.html]] gives each extension its own paragraph."
+      ] },
+      { h: "Reading it, then testing it", p: [
+        "The read is one RPC call and the interpretation is two lines:"
+      ], code: { lines: [
+        "const { value } = await rpc('getAccountInfo', [mint, { encoding: 'jsonParsed' }]);",
+        "const i = value?.data?.parsed?.info;",
+        "",
+        "console.log(i.freezeAuthority ?? 'revoked (null)');",
+        "console.log(value.owner === 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'",
+        "  ? 'SPL Token' : 'Token-2022 — read its extensions as well');"
+      ] }, p: [
+        "A field cannot prove an exit, though. The authority can be used selectively and later, after you have bought, and a token that has never frozen anyone is not a token that cannot. The [[honeypot guide|/guides/how-to-check-solana-token-honeypot.html]] puts this check first and then does the thing that settles it: a tiny buy and an immediate sell. On a token whose freeze authority is live, that round trip is the only evidence that means anything."
+      ] }
+    ],
+    faq: [
+      { q: "Can the freeze authority take my tokens?", a: "No. It cannot move or burn them; it can freeze the account so that nothing moves. Moving tokens out of an account that is not yours needs a different permission — a delegate you granted, or Token-2022's permanent delegate, which is a separate extension and a much larger risk." },
+      { q: "Can a frozen account still receive tokens?", a: "Treat it as closed in both directions. The token program rejects transfers out of a frozen account and the current Solana documentation says it cannot receive or burn either; older descriptions saying it can still receive predate that guidance. Either way, nothing you hold there can leave, which is the part that matters." },
+      { q: "Is a live freeze authority always a red flag?", a: "No. A regulated stablecoin or a tokenised fund keeps one because compliance requires the ability to block an address, and USDC, USDT and PYUSD all do. On a memecoin with no regulated purpose there is no reason for the switch to exist, and the holder's only protection is that the key is not used — which is not a protection." },
+      { q: "Can it be revoked later?", a: "Only by the current authority, whose signature is the last one it will ever need to give. If the authority is a multisig, revocation needs the threshold. If it is a program, the program's code decides, and a token whose authority is a program is only as safe as that program never calling FreezeAccount." }
+    ],
+    links: [
+      { h: "/guides/how-to-check-solana-token-honeypot.html", t: "Can a sell go through? The honeypot check", d: "The four mechanisms that stop a sale — freeze, transfer hook, transfer fee and a drained pool — and the round trip that proves an exit." },
+      { h: "/guides/token-2022-freeze-authority-risks.html", t: "Token-2022 freeze authority risks", d: "Every extension on a Token-2022 mint, what it can do to a holder, and which of them survives a revoked authority." },
+      { h: "/qa/solana-mint-authority-revoked-check.html", t: "Check a mint authority with no wallet", d: "The same one-call read for the other authority, and the extension list that changes what a null field means." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 10 */
+  {
+    slug: "solana-token-2022-transfer-fee-extension",
+    group: "solana",
+    tag: "Solana · Token-2022",
+    question: "How does a Token-2022 transfer fee take a cut out of every swap?",
+    shortQ: "The Token-2022 transfer fee, priced",
+    title: "Token-2022 Transfer Fee: The Tax on Every Swap | AutoCat",
+    desc: "A Token-2022 mint can withhold a fee from every transfer — 3% on each leg of a round trip is 5.91% gone, and there is no fee wallet on the chart. How to read the config and price it.",
+    keywords: "token-2022 transfer fee, solana transfer fee extension, transferFeeConfig, solana hidden fee token, token-2022 3% fee, withheld amount solana, token extensions fee",
+    lede: "A transfer fee is the one Token-2022 extension that takes money from a trade without ever looking like a fee: it is charged by the token program on every transfer, on both sides of a round trip, and it is withheld inside accounts rather than paid to an address you can watch. The mint can have every authority revoked and still charge it.",
+    short: [
+      { b: "The fee is taken by the token program.", t: "On every transfer of a mint with the <code>TransferFeeConfig</code> extension, a basis-point rate of the amount is withheld, capped by a maximum fee in raw token units." },
+      { b: "Both legs pay.", t: "Buying moves tokens to you and selling moves them out; at 3% each, a round trip loses 5.91% before slippage. A route through two pools pays the fee twice more." },
+      { b: "The cap can be no cap at all.", t: "On the mint read below the maximum fee is 1,000,000,000 tokens against a supply of 988,349,041 — so only the rate limits it, and the rate is 3%." }
+    ],
+    blocks: [
+      { h: "The extension, read from a live mint", p: [
+        "This is the NEARKAT mint, <code>6UtY9iTZMQQ5QZVrbzFnNaJntV7oySm9k97mvwnuZcxr</code>, as a public RPC returned it on 10 December 2026. Both authorities are revoked, which is the part most people stop reading at:"
+      ], code: { lines: [
+        "\"mintAuthority\": null,",
+        "\"freezeAuthority\": null,",
+        "\"decimals\": 6,",
+        "\"supply\": \"988349041240566\",",
+        "\"extensions\": [",
+        "  { \"extension\": \"metadataPointer\", \"state\": { ... } },",
+        "  { \"extension\": \"transferFeeConfig\", \"state\": {",
+        "      \"transferFeeConfigAuthority\": \"C4Ly47vCPNNyG24uMcAHhAWGCDyh7sAJAmKgRpj87Xfe\",",
+        "      \"withdrawWithheldAuthority\": \"5KXDF6QnqhBj72hDtJNkkpFaQVUfbFXNybMsp3DiK6tD\",",
+        "      \"withheldAmount\": 51092136133,",
+        "      \"olderTransferFee\": { \"epoch\": 1029, \"maximumFee\": 1000000000000000, \"transferFeeBasisPoints\": 300 },",
+        "      \"newerTransferFee\": { \"epoch\": 1029, \"maximumFee\": 1000000000000000, \"transferFeeBasisPoints\": 300 }",
+        "  } }",
+        "]",
+        "// program: spl-token-2022, space: 513"
+      ] } },
+      { p: [
+        "Two details on the same response are the first tell. <code>program: spl-token-2022</code> with <code>space: 513</code> says this is not the original token program — an SPL mint is 82 bytes and has no room for extensions. And <code>extensions</code> is an array of <code>{ extension, state }</code> objects, not an object keyed by name, so <code>Object.keys(info.extensions)</code> hands you indices: the entry has to be found by its <code>extension</code> field."
+      ] },
+      { h: "What each field decides", table: {
+        head: ["Field", "In this mint", "What it means"],
+        rows: [
+          ["<code>transferFeeBasisPoints</code>", "<code>300</code>", "3.00% of the transferred amount — the unit is 0.01%, and the ceiling is 10,000"] ,
+          ["<code>maximumFee</code>", "<code>1000000000000000</code>", "1,000,000,000 tokens at six decimals: a cap in raw units, not in dollars"],
+          ["<code>olderTransferFee</code> / <code>newerTransferFee</code>", "the same rate, epoch 1029", "a pending change is a second rate with a future epoch; the newer one applies once the chain reaches it"],
+          ["<code>transferFeeConfigAuthority</code>", "a wallet", "can change the rate, up to 100%"],
+          ["<code>withdrawWithheldAuthority</code>", "a wallet", "moves the withheld fees to a token account of its choosing"],
+          ["<code>withheldAmount</code>", "<code>51092136133</code>", "51,092.136133 tokens already taken and not yet withdrawn"]
+        ]
+      } },
+      { h: "The arithmetic, and why the cap is decoration", code: { lines: [
+        "supply          988,349,041.240566 tokens    (988349041240566 / 10^6)",
+        "maximum fee   1,000,000,000        tokens    (1000000000000000 / 10^6)",
+        "cap binds at 33,333,333,333        tokens    (max / 0.03) — 33x the supply",
+        "",
+        "3% of 10,000  =  300",
+        "round trip    0.97 x 0.97 = 0.9409        ->  5.91% gone",
+        "break even    1 / 0.9409  = 1.0628        ->  the price must rise 6.28%"
+      ] }, p: [
+        "The cap never binds here: at 3% you would have to move 33 billion tokens — thirty-three times the entire supply — to reach it. So the rate is the whole story and the maximum fee is decoration. That is the common shape on these mints: a cap set high enough to look like a protection and far too high to protect anything."
+      ] },
+      { h: "Why nothing on the chart shows it", p: [
+        "The fee is not sent to a wallet. It is withheld in the recipient's token account, tracked there as <code>TransferFeeAmount.withheldAmount</code>, and only later harvested to the mint and withdrawn by the authority. There is no recurring transfer to a fee address, no balance that grows on an explorer, no line on a price chart. The price you see is the price the pool traded at, not the amount that reached your account — and the difference is a percentage of every trade, invisible in the candle and visible in the balance."
+      ] },
+      { h: "How it changes an actual swap", ul: [
+        "<b>The buy delivers less than quoted.</b> A router that does not model the extension quotes the pool's output, and the token program deducts the fee from what arrives. The shortfall is reported as slippage, so the fee gets blamed on the market.",
+        "<b>A sell can fail outright.</b> The transfer into the pool is reduced by the fee, so a router that assumed the full amount lands under its minimum-out and the transaction fails — and the failure costs a priority fee.",
+        "<b>Every hop pays.</b> A route through two pools with this token is two transfers, and the fee is charged per transfer rather than per trade.",
+        "<b>Moving between your own accounts pays too.</b> Only a transfer to the same account is exempt; a transfer between two of your wallets is a transfer like any other.",
+        "<b>The rate can rise later.</b> The config authority can set a new rate at any time; it takes effect two epochs later, and the second <code>TransferFee</code> in the response is where a rate that has not started yet appears."
+      ] },
+      { h: "Reading it before you swap, in one script", code: { lines: [
+        "const { value } = await rpc('getAccountInfo', [mint, { encoding: 'jsonParsed' }]);",
+        "const info = value.data.parsed.info;",
+        "const ext = (info.extensions || []).find(e => e.extension === 'transferFeeConfig');",
+        "",
+        "if (!ext) console.log('no transfer fee');",
+        "else {",
+        "  const f = ext.state.newerTransferFee;",
+        "  const rate = f.transferFeeBasisPoints / 100;",
+        "  const cap = Number(f.maximumFee) / 10 ** info.decimals;",
+        "  console.log(rate + '% per transfer, capped at ' + cap + ' tokens');",
+        "  console.log('round trip: ' + ((1 - (1 - rate / 100) ** 2) * 100).toFixed(2) + '%');",
+        "}"
+      ] }, p: [
+        "Two lines of that matter more than the rest. Read <code>newerTransferFee</code> when the two rates differ, because that is the one that will apply at its epoch. And convert <code>maximumFee</code> with the mint's own decimals: the number in the response is raw units, and reading <code>1000000000000000</code> as tokens is off by a factor of a million."
+      ] },
+      { h: "Adding it to the cost of a trade", p: [
+        "A transfer fee belongs in the same sum as price impact, pool fee and priority fee, because it is charged whether or not the trade wins. Three percent each way is 5.91% for the round trip, and a 6.28% move is needed before the position is level. On a token with a 0.5% rate that is noise; at 3% it is the largest line in the sum; at the 100% ceiling the token is not transferable in any useful sense, whatever the chart says its price is.",
+        "The [[Token-2022 extension guide|/guides/token-2022-freeze-authority-risks.html]] gives each extension its own paragraph, and the [[honeypot guide|/guides/how-to-check-solana-token-honeypot.html]] treats a near-maximum fee as one of the four ways a sell is blocked — the same field, read for a different reason."
+      ] }
+    ],
+    faq: [
+      { q: "Is a transfer fee the same as a pool fee?", a: "No. A pool fee is charged by the AMM on the swap; the transfer fee is charged by the token program on the token transfer itself, so it also applies to a plain wallet-to-wallet send, and it is charged on top of the pool's fee rather than instead of it." },
+      { q: "Can I avoid it by routing differently?", a: "Only by not transferring the token. Every transfer of that mint withholds the fee, so another pool or a direct send does not avoid it. A router that models the extension quotes you an honest price, which changes what you see, not what you pay." },
+      { q: "Who gets the money?", a: "The withdraw authority moves it to a token account of its choosing. The mint's withheld total and each account's withheld balance are public, so how much has been taken is readable even when the destination wallet is not." },
+      { q: "Does revoking the mint and freeze authorities remove the fee?", a: "No. transferFeeConfigAuthority and withdrawWithheldAuthority are separate from the mint and freeze authorities, and the mint above has both of those revoked and still charges 3%. Only the fee config authority can change the rate, so revoking it freezes the rate where it stands — which is better than a live one and not the same as zero." }
+    ],
+    links: [
+      { h: "/guides/token-2022-freeze-authority-risks.html", t: "Token-2022 extensions and their risks", d: "Freeze authority, permanent delegate, transfer fee and transfer hook, each with what it can do and how much it should worry a buyer." },
+      { h: "/guides/how-to-check-solana-token-honeypot.html", t: "Can a sell go through? The honeypot check", d: "A fee near the maximum is one of the four ways a sell is blocked; this is the order to check them in." },
+      { h: "/qa/solana-mint-authority-revoked-check.html", t: "Check a mint authority with no wallet", d: "The one-call read of mint and freeze authority, and the extension table for the Token-2022 mints where they are not the whole story." }
     ]
   }
 ];

@@ -124,13 +124,13 @@ ok("the section promises no cookie or analytics", /no cookie, no storage, no ana
 
 /* ---------------- 7. the sitemap did not move ---------------- */
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("the sitemap still holds 558 URLs", (xml.match(/<loc>/g) || []).length === 558);
+ok("the sitemap still holds 563 URLs", (xml.match(/<loc>/g) || []).length === 563);
 ok("embed.html is not in the sitemap", xml.indexOf(SITE + "/embed.html") === -1);
 
 /* ---------------- 8. ai.html was not touched ---------------- */
 const crypto = require("crypto");
-const AI_HASH = "b38f14d2a5bfb43764f9d20ddfce992efbcf43836bd8a763e3d7518ffa011678";
-ok("ai.html still hashes to b38f14d2…",
+const AI_HASH = "130bf1d70d9a251899f74c5378b8433cf97cc9d7becd2fcd5e3a658af55cdbac";
+ok("ai.html still hashes to 130bf1d7…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 
 /* ---------------- 9. optional live check ---------------- */

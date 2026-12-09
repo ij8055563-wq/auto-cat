@@ -287,7 +287,10 @@ BANNED.forEach(function (w) {
 ok("ai.html has zero coin / finance words", hits.length === 0, hits.join(", "));
 ok("ai.html has no referral link", REF.every(function (r) { return ai.indexOf(r[1]) === -1; }));
 ok("ai.html has no ad unit or ad script",
-  ai.indexOf("a-ads.com") === -1 && ai.indexOf("adsbygoogle") === -1 && ai.indexOf("googletagmanager") === -1);
+  ai.indexOf("a-ads.com") === -1 && ai.indexOf("adsbygoogle") === -1);
+ok("ai.html carries the GA4 tag once, deferred",
+  (ai.split("G-HHENTPNWC8").length - 1) >= 2 && ai.indexOf("setTimeout(loadTag, 1200)") !== -1 &&
+  ai.indexOf("googletagmanager.com/gtag/js?id=G-HHENTPNWC8") !== -1);
 ok("ai.html hero hands off to the full terminal",
   /hero-cta[\s\S]{0,400}class="btn btn-primary btn-hub" href="https:\/\/autocatsol\.com\/">Open Full 176-Tool Terminal/.test(ai));
 ok("ai.html hands off from the hero, the instant result, the middle and the bottom",

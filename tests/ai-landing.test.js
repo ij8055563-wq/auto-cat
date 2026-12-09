@@ -206,7 +206,10 @@ ok("the stream picker offers three streams",
   count(html, "<option value=") === 3);
 
 var scripts = all(html, /<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)
-  .map(function (m) { return m[1]; });
+  .map(function (m) { return m[1]; })
+  /* the GA4 loader and its config line ride in the head since 2026-12-10, so
+     the page's own behaviour script is the one that is neither of those */
+  .filter(function (s) { return s.indexOf("googletagmanager") === -1 && s.indexOf("gtag('config'") === -1; });
 check("one inline behaviour script", scripts.length, 1);
 var js = scripts[0] || "";
 ok("the inline script compiles", (function () {
@@ -230,7 +233,7 @@ ok("the page respects reduced motion", /prefers-reduced-motion/.test(html));
 ok("a keyboard skip link is offered", /class="skip"/.test(html));
 
 /* ------------------------------------------------------------------ */
-/* 6. self-contained: no external JS/CSS, no banner, no tracking       */
+/* 6. self-contained: no external JS/CSS, no banner; the one tag is GA4 */
 /* ------------------------------------------------------------------ */
 check("no external script tags", count(html, "<script src="), 0);
 check("no external stylesheets", count(html, '<link rel="stylesheet"'), 0);

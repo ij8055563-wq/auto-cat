@@ -15,7 +15,7 @@
         zero ad or analytics code: no ad slot, no publisher id, no tag
         manager, no pixel.
      3. DEPLOYED WITH THE OTHER SIXTEEN TOOLS. robots is index,follow, the
-        page is listed in sitemap.xml (which holds 558 URLs), and
+        page is listed in sitemap.xml (which holds 563 URLs), and
         tests/sitemap-300.test.js no longer treats it as unindexed. Its
         header carries the /dev/ All Tools link, and it is also linked from
         the footer of cli.html, bot.html and mcp.html, once each.
@@ -133,7 +133,7 @@ ok("the header carries the /dev/ All Tools link",
 
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("the sitemap holds 558 URLs", locs.length === 558, locs.length);
+ok("the sitemap holds 563 URLs", locs.length === 563, locs.length);
 ok("the sitemap lists this page", locs.indexOf(SITE + "/" + REL) !== -1);
 const sitemapTest = fs.readFileSync(path.join(ROOT, "tests", "sitemap-300.test.js"), "utf8");
 ok("tests/sitemap-300.test.js no longer treats the page as unindexed",
@@ -258,7 +258,7 @@ ok("the UI script defines initJsonFormatter",
   scriptBlocks.some(b => b.indexOf("root.initJsonFormatter = initJsonFormatter") !== -1));
 
 /* ---------- 7. ai.html is not part of this deployment ---------- */
-const AI_HASH = "b38f14d2a5bfb43764f9d20ddfce992efbcf43836bd8a763e3d7518ffa011678";
+const AI_HASH = "130bf1d70d9a251899f74c5378b8433cf97cc9d7becd2fcd5e3a658af55cdbac";
 const crypto = require("crypto");
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);

@@ -23,7 +23,7 @@
         build the other pages carry the same plain brand, so a republish
         cannot bring the badge back.
      4. ai.html is not part of this and still hashes to its commit;
-        sitemap.xml still holds 558 URLs — this change adds and removes no
+        sitemap.xml still holds 563 URLs — this change adds and removes no
         page.
 
    Run:  node tests/dev-header-nocrypto.test.js
@@ -37,7 +37,7 @@ const crypto = require("crypto");
 const ROOT = path.join(__dirname, "..");
 const DEV = path.join(ROOT, "dev");
 const BRAND = '<a class="lg-brand" href="/">AutoCat</a>';
-const AI_HASH = "b38f14d2a5bfb43764f9d20ddfce992efbcf43836bd8a763e3d7518ffa011678";
+const AI_HASH = "130bf1d70d9a251899f74c5378b8433cf97cc9d7becd2fcd5e3a658af55cdbac";
 
 let failures = 0;
 function ok(label, cond, extra) {
@@ -114,8 +114,8 @@ if (!fs.existsSync(WORK)) {
 }
 
 /* ---------- 4. nothing else moved ---------- */
-ok("sitemap.xml still holds 558 URLs",
-  (fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").match(/<loc>/g) || []).length === 558);
+ok("sitemap.xml still holds 563 URLs",
+  (fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").match(/<loc>/g) || []).length === 563);
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 ok("the pages still point at their own canonical",

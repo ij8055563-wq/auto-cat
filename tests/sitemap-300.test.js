@@ -8,7 +8,7 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 558 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 563 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave, the twenty error pages of the eleventh, the
@@ -18,9 +18,10 @@
         /hi/guides/, which the four Hindi guides had been pointing past,
         and the four Hindi guides of playbook 141 on 2026-12-10 that take
         /hi/ from four to eight, the six of the fifteenth wave — the
-        /qa/ hub and its five long-tail answers — and the four of the
+        /qa/ hub and its five long-tail answers — the four of the
         sixteenth, the /cheatsheets/ hub and its three developer cheat
-        sheets, all opened 2026-12-10).
+        sheets, and the five new answers of the seventeenth, which take
+        /qa/ from six URLs to eleven, all opened 2026-12-10).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the two
         exceptions are ai.html, the ad landing page, which is deliberately
@@ -56,7 +57,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 558 URLs", locs.length === 558, locs.length);
+ok("sitemap has exactly 563 URLs", locs.length === 563, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -95,7 +96,7 @@ const listed = new Set(locs.map(fileFor));
    three pages added with the weekly report: the
    report itself, its methodology, the holder announcement and, from
    2026-12-09, the /reports/ hub that indexes every issue. None may ever
-   be added to the sitemap, which stays at 558 URLs.
+   be added to the sitemap, which stays at 563 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -210,20 +211,24 @@ ok("the /dev-tools/ page allows indexing",
     .indexOf('name="robots" content="index,follow') !== -1);
 ok("the dev cluster itself still holds 26 tools + hub", count("/dev/") === 27, count("/dev/"));
 
-/* ---------- /qa/ of the fifteenth wave ---------- */
-/* The five long-tail answers and their hub, written by
+/* ---------- /qa/ of the fifteenth and seventeenth waves ---------- */
+/* The ten long-tail answers and their hub, written by
    tools/build-qa-pages.js on 2026-12-10. The folder is read by
-   tools/build-scan-pages.js at build time, so these six rows survive any
+   tools/build-scan-pages.js at build time, so these eleven rows survive any
    rebuild of the scan cluster; tests/qa-pages.test.js holds the pages
    themselves. */
 const QA_DIR = path.join(ROOT, "qa");
 const qaOnDisk = fs.readdirSync(QA_DIR).filter(f => f.endsWith(".html")).sort();
-const QA_EXPECT = ["cron-day-of-month-day-of-week-or-rule.html", "index.html",
+const QA_EXPECT = ["base64-vs-base64url-jwt-padding.html",
+  "cron-day-of-month-day-of-week-or-rule.html", "index.html",
   "jwt-decode-vs-verify-security.html", "solana-bundle-wallets-vs-organic-buyers.html",
-  "solana-mint-authority-revoked-check.html", "why-json-parse-breaks-18-digit-ids.html"];
-ok("the /qa/ cluster is the hub and five answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
+  "solana-freeze-authority-honeypot-risk.html", "solana-mint-authority-revoked-check.html",
+  "solana-token-2022-transfer-fee-extension.html",
+  "unix-timestamp-seconds-vs-milliseconds-bug.html",
+  "uuid-v4-collision-and-crypto-randomuuid.html", "why-json-parse-breaks-18-digit-ids.html"];
+ok("the /qa/ cluster is the hub and ten answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
 ok("sitemap lists the /qa/ hub", locs.indexOf(SITE + "/qa/") !== -1);
-ok("the /qa/ cluster holds six URLs", count("/qa/") === 6, count("/qa/"));
+ok("the /qa/ cluster holds eleven URLs", count("/qa/") === 11, count("/qa/"));
 QA_EXPECT.filter(f => f !== "index.html").forEach(f => {
   ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f) !== -1);
 });
@@ -351,7 +356,7 @@ ok("robots.txt points at the sitemap", fs.readFileSync(path.join(ROOT, "robots.t
   .indexOf("Sitemap: https://autocatsol.com/sitemap.xml") !== -1);
 
 /* ---------- ai.html is untouched ---------- */
-const AI_HASH = "b38f14d2a5bfb43764f9d20ddfce992efbcf43836bd8a763e3d7518ffa011678";
+const AI_HASH = "130bf1d70d9a251899f74c5378b8433cf97cc9d7becd2fcd5e3a658af55cdbac";
 const crypto = require("crypto");
 const aiNow = fs.readFileSync(path.join(ROOT, "ai.html"));
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
@@ -374,4 +379,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (558 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, ai.html clean, bot.html outside the index on purpose).");
+console.log("\nAll site-map checks passed (563 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, ai.html clean, bot.html outside the index on purpose).");

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token-2022 Transfer Fee: The Tax on Every Swap | AutoCat</title>
+<meta name="description" content="A Token-2022 mint can withhold a fee from every transfer — 3% on each leg of a round trip is 5.91% gone, and there is no fee wallet on the chart. How to read the config and price it.">
+<meta name="keywords" content="token-2022 transfer fee, solana transfer fee extension, transferFeeConfig, solana hidden fee token, token-2022 3% fee, withheld amount solana, token extensions fee">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa10a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-token-2022-transfer-fee-extension.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Token-2022 Transfer Fee: The Tax on Every Swap | AutoCat">
+<meta property="og:description" content="A Token-2022 mint can withhold a fee from every transfer — 3% on each leg of a round trip is 5.91% gone, and there is no fee wallet on the chart. How to read the config and price it.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-token-2022-transfer-fee-extension.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Token-2022 Transfer Fee: The Tax on Every Swap | AutoCat">
+<meta name="twitter:description" content="A Token-2022 mint can withhold a fee from every transfer — 3% on each leg of a round trip is 5.91% gone, and there is no fee wallet on the chart. How to read the config and price it.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-token-2022-transfer-fee-extension.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-token-2022-transfer-fee-extension.html",
+      "name": "How does a Token-2022 transfer fee take a cut out of every swap?",
+      "description": "A Token-2022 mint can withhold a fee from every transfer — 3% on each leg of a round trip is 5.91% gone, and there is no fee wallet on the chart. How to read the config and price it.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-token-2022-transfer-fee-extension.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-token-2022-transfer-fee-extension.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How does a Token-2022 transfer fee take a cut out of every swap?",
+          "item": "https://autocatsol.com/qa/solana-token-2022-transfer-fee-extension.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-token-2022-transfer-fee-extension.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is a transfer fee the same as a pool fee?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A pool fee is charged by the AMM on the swap; the transfer fee is charged by the token program on the token transfer itself, so it also applies to a plain wallet-to-wallet send, and it is charged on top of the pool's fee rather than instead of it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I avoid it by routing differently?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only by not transferring the token. Every transfer of that mint withholds the fee, so another pool or a direct send does not avoid it. A router that models the extension quotes you an honest price, which changes what you see, not what you pay."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who gets the money?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The withdraw authority moves it to a token account of its choosing. The mint's withheld total and each account's withheld balance are public, so how much has been taken is readable even when the destination wallet is not."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does revoking the mint and freeze authorities remove the fee?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. transferFeeConfigAuthority and withdrawWithheldAuthority are separate from the mint and freeze authorities, and the mint above has both of those revoked and still charges 3%. Only the fee config authority can change the rate, so revoking it freezes the rate where it stands — which is better than a live one and not the same as zero."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>The Token-2022 transfer fee, priced</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · Token-2022</p>
+    <h1>How does a Token-2022 transfer fee take a cut out of every swap?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all ten answers</a></p>
+    <p class="lg-lede">A transfer fee is the one Token-2022 extension that takes money from a trade without ever looking like a fee: it is charged by the token program on every transfer, on both sides of a round trip, and it is withheld inside accounts rather than paid to an address you can watch. The mint can have every authority revoked and still charge it.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">The Token-2022 transfer fee, priced</h2>
+      <ul>
+        <li><b>The fee is taken by the token program.</b> On every transfer of a mint with the <code>TransferFeeConfig</code> extension, a basis-point rate of the amount is withheld, capped by a maximum fee in raw token units.</li>
+        <li><b>Both legs pay.</b> Buying moves tokens to you and selling moves them out; at 3% each, a round trip loses 5.91% before slippage. A route through two pools pays the fee twice more.</li>
+        <li><b>The cap can be no cap at all.</b> On the mint read below the maximum fee is 1,000,000,000 tokens against a supply of 988,349,041 — so only the rate limits it, and the rate is 3%.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The extension, read from a live mint</h2>
+      <p>This is the NEARKAT mint, <code>6UtY9iTZMQQ5QZVrbzFnNaJntV7oySm9k97mvwnuZcxr</code>, as a public RPC returned it on 10 December 2026. Both authorities are revoked, which is the part most people stop reading at:</p>
+      <pre><code>"mintAuthority": null,
+"freezeAuthority": null,
+"decimals": 6,
+"supply": "988349041240566",
+"extensions": [
+  { "extension": "metadataPointer", "state": { ... } },
+  { "extension": "transferFeeConfig", "state": {
+      "transferFeeConfigAuthority": "C4Ly47vCPNNyG24uMcAHhAWGCDyh7sAJAmKgRpj87Xfe",
+      "withdrawWithheldAuthority": "5KXDF6QnqhBj72hDtJNkkpFaQVUfbFXNybMsp3DiK6tD",
+      "withheldAmount": 51092136133,
+      "olderTransferFee": { "epoch": 1029, "maximumFee": 1000000000000000, "transferFeeBasisPoints": 300 },
+      "newerTransferFee": { "epoch": 1029, "maximumFee": 1000000000000000, "transferFeeBasisPoints": 300 }
+  } }
+]
+// program: spl-token-2022, space: 513</code></pre>
+
+      <p>Two details on the same response are the first tell. <code>program: spl-token-2022</code> with <code>space: 513</code> says this is not the original token program — an SPL mint is 82 bytes and has no room for extensions. And <code>extensions</code> is an array of <code>{ extension, state }</code> objects, not an object keyed by name, so <code>Object.keys(info.extensions)</code> hands you indices: the entry has to be found by its <code>extension</code> field.</p>
+
+      <h2>What each field decides</h2>
+      <table>
+        <thead><tr><th>Field</th><th>In this mint</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td><code>transferFeeBasisPoints</code></td><td><code>300</code></td><td>3.00% of the transferred amount — the unit is 0.01%, and the ceiling is 10,000</td></tr>
+          <tr><td><code>maximumFee</code></td><td><code>1000000000000000</code></td><td>1,000,000,000 tokens at six decimals: a cap in raw units, not in dollars</td></tr>
+          <tr><td><code>olderTransferFee</code> / <code>newerTransferFee</code></td><td>the same rate, epoch 1029</td><td>a pending change is a second rate with a future epoch; the newer one applies once the chain reaches it</td></tr>
+          <tr><td><code>transferFeeConfigAuthority</code></td><td>a wallet</td><td>can change the rate, up to 100%</td></tr>
+          <tr><td><code>withdrawWithheldAuthority</code></td><td>a wallet</td><td>moves the withheld fees to a token account of its choosing</td></tr>
+          <tr><td><code>withheldAmount</code></td><td><code>51092136133</code></td><td>51,092.136133 tokens already taken and not yet withdrawn</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The arithmetic, and why the cap is decoration</h2>
+      <p>The cap never binds here: at 3% you would have to move 33 billion tokens — thirty-three times the entire supply — to reach it. So the rate is the whole story and the maximum fee is decoration. That is the common shape on these mints: a cap set high enough to look like a protection and far too high to protect anything.</p>
+      <pre><code>supply          988,349,041.240566 tokens    (988349041240566 / 10^6)
+maximum fee   1,000,000,000        tokens    (1000000000000000 / 10^6)
+cap binds at 33,333,333,333        tokens    (max / 0.03) — 33x the supply
+
+3% of 10,000  =  300
+round trip    0.97 x 0.97 = 0.9409        -&gt;  5.91% gone
+break even    1 / 0.9409  = 1.0628        -&gt;  the price must rise 6.28%</code></pre>
+
+      <h2>Why nothing on the chart shows it</h2>
+      <p>The fee is not sent to a wallet. It is withheld in the recipient's token account, tracked there as <code>TransferFeeAmount.withheldAmount</code>, and only later harvested to the mint and withdrawn by the authority. There is no recurring transfer to a fee address, no balance that grows on an explorer, no line on a price chart. The price you see is the price the pool traded at, not the amount that reached your account — and the difference is a percentage of every trade, invisible in the candle and visible in the balance.</p>
+
+      <h2>How it changes an actual swap</h2>
+      <ul>
+        <li><b>The buy delivers less than quoted.</b> A router that does not model the extension quotes the pool's output, and the token program deducts the fee from what arrives. The shortfall is reported as slippage, so the fee gets blamed on the market.</li>
+        <li><b>A sell can fail outright.</b> The transfer into the pool is reduced by the fee, so a router that assumed the full amount lands under its minimum-out and the transaction fails — and the failure costs a priority fee.</li>
+        <li><b>Every hop pays.</b> A route through two pools with this token is two transfers, and the fee is charged per transfer rather than per trade.</li>
+        <li><b>Moving between your own accounts pays too.</b> Only a transfer to the same account is exempt; a transfer between two of your wallets is a transfer like any other.</li>
+        <li><b>The rate can rise later.</b> The config authority can set a new rate at any time; it takes effect two epochs later, and the second <code>TransferFee</code> in the response is where a rate that has not started yet appears.</li>
+      </ul>
+
+      <h2>Reading it before you swap, in one script</h2>
+      <p>Two lines of that matter more than the rest. Read <code>newerTransferFee</code> when the two rates differ, because that is the one that will apply at its epoch. And convert <code>maximumFee</code> with the mint's own decimals: the number in the response is raw units, and reading <code>1000000000000000</code> as tokens is off by a factor of a million.</p>
+      <pre><code>const { value } = await rpc('getAccountInfo', [mint, { encoding: 'jsonParsed' }]);
+const info = value.data.parsed.info;
+const ext = (info.extensions || []).find(e =&gt; e.extension === 'transferFeeConfig');
+
+if (!ext) console.log('no transfer fee');
+else {
+  const f = ext.state.newerTransferFee;
+  const rate = f.transferFeeBasisPoints / 100;
+  const cap = Number(f.maximumFee) / 10 ** info.decimals;
+  console.log(rate + '% per transfer, capped at ' + cap + ' tokens');
+  console.log('round trip: ' + ((1 - (1 - rate / 100) ** 2) * 100).toFixed(2) + '%');
+}</code></pre>
+
+      <h2>Adding it to the cost of a trade</h2>
+      <p>A transfer fee belongs in the same sum as price impact, pool fee and priority fee, because it is charged whether or not the trade wins. Three percent each way is 5.91% for the round trip, and a 6.28% move is needed before the position is level. On a token with a 0.5% rate that is noise; at 3% it is the largest line in the sum; at the 100% ceiling the token is not transferable in any useful sense, whatever the chart says its price is.</p>
+      <p>The <a href="/guides/token-2022-freeze-authority-risks.html">Token-2022 extension guide</a> gives each extension its own paragraph, and the <a href="/guides/how-to-check-solana-token-honeypot.html">honeypot guide</a> treats a near-maximum fee as one of the four ways a sell is blocked — the same field, read for a different reason.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/guides/token-2022-freeze-authority-risks.html"><b>Token-2022 extensions and their risks</b><span>Freeze authority, permanent delegate, transfer fee and transfer hook, each with what it can do and how much it should worry a buyer.</span></a>
+        <a class="rel" href="/guides/how-to-check-solana-token-honeypot.html"><b>Can a sell go through? The honeypot check</b><span>A fee near the maximum is one of the four ways a sell is blocked; this is the order to check them in.</span></a>
+        <a class="rel" href="/qa/solana-mint-authority-revoked-check.html"><b>Check a mint authority with no wallet</b><span>The one-call read of mint and freeze authority, and the extension table for the Token-2022 mints where they are not the whole story.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is a transfer fee the same as a pool fee?</summary>
+        <p>No. A pool fee is charged by the AMM on the swap; the transfer fee is charged by the token program on the token transfer itself, so it also applies to a plain wallet-to-wallet send, and it is charged on top of the pool's fee rather than instead of it.</p>
+      </details>
+      <details>
+        <summary>Can I avoid it by routing differently?</summary>
+        <p>Only by not transferring the token. Every transfer of that mint withholds the fee, so another pool or a direct send does not avoid it. A router that models the extension quotes you an honest price, which changes what you see, not what you pay.</p>
+      </details>
+      <details>
+        <summary>Who gets the money?</summary>
+        <p>The withdraw authority moves it to a token account of its choosing. The mint's withheld total and each account's withheld balance are public, so how much has been taken is readable even when the destination wallet is not.</p>
+      </details>
+      <details>
+        <summary>Does revoking the mint and freeze authorities remove the fee?</summary>
+        <p>No. transferFeeConfigAuthority and withdrawWithheldAuthority are separate from the mint and freeze authorities, and the mint above has both of those revoked and still charges 3%. Only the fee config authority can change the rate, so revoking it freezes the rate where it stands — which is better than a live one and not the same as zero.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/">All ten, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

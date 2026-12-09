@@ -25,7 +25,7 @@
      6. The line is links only: no script, no image, no referral chip,
         no target="_blank", and it fits on one line.
      7. ai.html is still byte-identical to its commit and sitemap.xml
-        still holds 558 URLs — this work adds links, not pages.
+        still holds 563 URLs — this work adds links, not pages.
      8. Every builder behind the families still reproduces its pages
         with `--check`, so the line cannot silently drift back out.
 
@@ -40,7 +40,7 @@ const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const { TARGETS, LABELS } = require("../tools/footer-more.js");
-const AI_HASH = "b38f14d2a5bfb43764f9d20ddfce992efbcf43836bd8a763e3d7518ffa011678";
+const AI_HASH = "130bf1d70d9a251899f74c5378b8433cf97cc9d7becd2fcd5e3a658af55cdbac";
 
 let failures = 0;
 function ok(label, cond, extra) {
@@ -154,7 +154,7 @@ ok("legal.css styles the line", read("legal.css").indexOf("footer.lg-foot .ft-mo
 
 /* ---------- 7. no page was added, ai.html untouched ---------- */
 const sm = read("sitemap.xml");
-ok("sitemap.xml still holds 558 URLs", (sm.match(/<loc>/g) || []).length === 558, (sm.match(/<loc>/g) || []).length);
+ok("sitemap.xml still holds 563 URLs", (sm.match(/<loc>/g) || []).length === 563, (sm.match(/<loc>/g) || []).length);
 ok("ai.html is byte-identical to its commit",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

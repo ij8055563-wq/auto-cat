@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why JWTs Use Base64URL, Not Base64 (and Why the = Is Gone) | AutoCat</title>
+<meta name="description" content="A JWT is three Base64URL strings with the padding stripped. The two characters and the two equals signs that differ are not style: they are what keeps a token intact in a URL, a header and a log line.">
+<meta name="keywords" content="base64 vs base64url, jwt padding, base64url no padding, jwt base64 decode error, atob invalid character, rfc 7515 base64url, base64 plus slash url">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa10a">
+<link rel="canonical" href="https://autocatsol.com/qa/base64-vs-base64url-jwt-padding.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why JWTs Use Base64URL, Not Base64 (and Why the = Is Gone) | AutoCat">
+<meta property="og:description" content="A JWT is three Base64URL strings with the padding stripped. The two characters and the two equals signs that differ are not style: they are what keeps a token intact in a URL, a header and a log line.">
+<meta property="og:url" content="https://autocatsol.com/qa/base64-vs-base64url-jwt-padding.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why JWTs Use Base64URL, Not Base64 (and Why the = Is Gone) | AutoCat">
+<meta name="twitter:description" content="A JWT is three Base64URL strings with the padding stripped. The two characters and the two equals signs that differ are not style: they are what keeps a token intact in a URL, a header and a log line.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/base64-vs-base64url-jwt-padding.html#webpage",
+      "url": "https://autocatsol.com/qa/base64-vs-base64url-jwt-padding.html",
+      "name": "Why do JWTs use Base64URL without padding instead of standard Base64?",
+      "description": "A JWT is three Base64URL strings with the padding stripped. The two characters and the two equals signs that differ are not style: they are what keeps a token intact in a URL, a header and a log line.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/base64-vs-base64url-jwt-padding.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/base64-vs-base64url-jwt-padding.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why do JWTs use Base64URL without padding instead of standard Base64?",
+          "item": "https://autocatsol.com/qa/base64-vs-base64url-jwt-padding.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/base64-vs-base64url-jwt-padding.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Base64URL just Base64 with a find-and-replace?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Almost: two characters swapped and the padding dropped. The mapping is exact because the alphabets differ only at positions 62 and 63, so a replacement plus a length check is a correct conversion. What it is not is a way to edit a signed token — the signature covers the exact ASCII, and a re-encoded segment is a different string."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why can't a JWT keep the = padding?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the padding is redundant and costs escaping. A decoder knows from the length how many bytes the last group holds, so the equals signs add nothing; and RFC 7515 requires them to be omitted so the token can pass through query strings, cookies and file names untouched. A token with the padding added back is not the token that was issued, and a strict verifier rejects it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the payload encrypted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Both readable segments are plain JSON in a different alphabet, and anyone holding the token can decode them without a key. The signature proves who issued the claims, not who may read them. Encryption is the other format, JWE, which has five segments rather than three."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do most tokens I see contain no = at all?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the segments that tend to have zero padding are the signature ones: a 32-byte HMAC-SHA-256 signature is 43 base64url characters and a 64-byte Ed25519 signature is 86, and both fill their last group exactly. Padding shows up in the header and payload when their JSON happens to be one or two bytes over a multiple of three — which is common, and is exactly when a hand-written decoder breaks."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why a JWT is Base64URL, never Base64</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Encoding · JWT</p>
+    <h1>Why do JWTs use Base64URL without padding instead of standard Base64?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all ten answers</a></p>
+    <p class="lg-lede">A JWT looks like Base64 with a strange alphabet, and that is close to what it is: the same 6-bit encoding, with two characters swapped and the padding cut off. Both changes exist for one reason — a token has to pass through a URL, a header and a log line without being altered — and both are the source of the "invalid character" errors people hit when they decode one by hand.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why a JWT is Base64URL, never Base64</h2>
+      <ul>
+        <li><b>Two alphabets, four characters apart.</b> Standard Base64 uses <code>+</code> and <code>/</code> and pads with <code>=</code>. Base64URL uses <code>-</code> and <code>_</code> and drops the padding.</li>
+        <li><b>A JWT uses the URL one, always.</b> RFC 7515 defines each segment as base64url with all trailing <code>=</code> removed, so a token can sit in a query string, a header or a file name unchanged.</li>
+        <li><b>Mixing them corrupts the token before you see it.</b> A <code>+</code> in a query string is read as a space, and <code>atob()</code> refuses <code>-</code> and <code>_</code> outright. The error arrives after the value has already changed.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The two alphabets, character for character</h2>
+      <p>Base64 exists to carry arbitrary bytes through a text channel. It has used the same 64 characters since RFC 4648 §4 — <code>A–Z</code>, <code>a–z</code>, <code>0–9</code>, <code>+</code>, <code>/</code> — with <code>=</code> appended to round the last group up to four characters. Those three characters are the only ones a URL, a cookie or a file name can disagree about.</p>
+      <table>
+        <thead><tr><th></th><th>Standard Base64 (RFC 4648 §4)</th><th>Base64URL (RFC 4648 §5)</th></tr></thead>
+        <tbody>
+          <tr><td>characters 62 and 63</td><td><code>+</code> and <code>/</code></td><td><code>-</code> and <code>_</code></td></tr>
+          <tr><td>padding</td><td><code>=</code> to a multiple of four</td><td>optional in the standard, omitted in a JWT</td></tr>
+          <tr><td>inside a query string</td><td><code>+</code> decodes to a space; both characters need percent-encoding</td><td>nothing to escape</td></tr>
+          <tr><td>inside a path segment</td><td><code>/</code> reads as a new segment</td><td>safe as it stands</td></tr>
+          <tr><td>what a JWT uses</td><td>never</td><td>always</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What a JWT's three segments are</h2>
+      <p>A JWT is <code>header.payload.signature</code>. The first two segments are base64url of JSON bytes; the third is base64url of the signature bytes, or empty for <code>"alg": "none"</code>. Decode the first and you get the algorithm and the type, from 27 bytes:</p>
+      <pre><code>Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url')
+// eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9        36 characters, no '=' needed</code></pre>
+
+      <p>Thirty-six characters is 27 bytes: every three bytes become four characters, and 27 is a multiple of three, so this segment has no padding to remove. The padding question only appears when the bytes behind a segment are not a multiple of three — which is most of the time for a payload, and rare for a signature.</p>
+
+      <h2>The two characters that decide whether a token survives a URL</h2>
+      <p>Take a payload whose bytes happen to produce the two characters Base64URL replaces. This one is 33 bytes, so the standard form pads it as well:</p>
+      <pre><code>const payload = '{"sub":"abc?~","role":"admin"}';
+
+Buffer.from(payload).toString('base64')
+// eyJzdWIiOiJhYmM/fiIsInJvbGUiOiJhZG1pbiJ9       40 characters, one '/'
+
+Buffer.from(payload).toString('base64url')
+// eyJzdWIiOiJhYmM_fiIsInJvbGUiOiJhZG1pbiJ9       40 characters, no '+' and no '/'
+
+encodeURIComponent('eyJzdWIiOiJhYmM/fiIsInJvbGUiOiJhZG1pbiJ9')
+// eyJzdWIiOiJhYmM%2FfiIsInJvbGUiOiJhZG1pbiJ9        %2F: three characters where one was</code></pre>
+
+      <p>Put the standard form into a query string unescaped and two things go wrong at once. A server that form-decodes the query turns <code>+</code> into a space — the <code>application/x-www-form-urlencoded</code> rule, not a base64 rule — and the decoder then meets a character that is not in its alphabet. A framework that treats <code>/</code> as a path separator splits the token in half before the route sees it. Percent-encoding fixes both and changes the length, so any code that compares the token to a stored copy, checks its length or splits it at a fixed offset is now looking at a different string.</p>
+
+      <h2>Why the padding goes as well</h2>
+      <p><code>=</code> carries no information. A decoder recovers the byte count from the segment's length modulo four: a remainder of two means one byte, three means two bytes, zero means three. RFC 7515 §2 states the rule for the compact serialization — base64url, all trailing <code>=</code> omitted — because the segments are joined with dots and passed through places where <code>=</code> is noise at best: the value of a query parameter, a cookie, a file name, a log line that is parsed on <code>=</code>. Dropping it is lossless; keeping it is one more character to escape.</p>
+      <pre><code>'a'             -&gt;  'YQ=='      'YQ'
+'ab'            -&gt;  'YWI='      'YWI'
+'abc'           -&gt;  'YWJj'      'YWJj'
+'{"a":"~~~"}'   -&gt;  'eyJhIjoifn5+In0='   'eyJhIjoifn5-In0'</code></pre>
+
+      <p>The last line is the whole argument in one value. The standard form is 16 characters and needs <code>%2B</code> and <code>%3D</code> to travel in a URL, which makes it 20; the URL form is 15 characters and travels as it stands.</p>
+
+      <h2>What breaks when the two are mixed</h2>
+      <ul>
+        <li><b><code>atob()</code> refuses both characters.</b> In a browser, <code>atob('eyJhIjoifn5-In0')</code> throws <code>InvalidCharacterError: Invalid character</code>. There is no lenient mode: swap <code>-</code> for <code>+</code>, <code>_</code> for <code>/</code>, restore the padding, then decode.</li>
+        <li><b>Node accepts both, which hides the bug.</b> <code>Buffer.from(s, 'base64')</code> decodes Base64URL input without complaint, so a test written in Node passes while the same code in a browser throws. The alphabet is a browser problem first.</li>
+        <li><b>Python wants the padding back.</b> <code>base64.b64decode</code> raises <code>binascii.Error: Incorrect padding</code> on a JWT segment; <code>base64.urlsafe_b64decode</code> still wants the length to be a multiple of four unless the value is padded by hand.</li>
+        <li><b>Go has two encodings and only one matches a JWT.</b> <code>base64.URLEncoding</code> expects padding, <code>base64.RawURLEncoding</code> does not. Using the first is a <code>DecodeString</code> error on the first segment.</li>
+        <li><b>Re-encoding breaks signatures.</b> A signature covers the exact ASCII of <code>header.payload</code>. A verifier that normalises padding or re-encodes before hashing is hashing bytes that were never signed, so a valid token fails and an invalid one can pass.</li>
+      </ul>
+
+      <h2>Converting in one line each</h2>
+      <p>Both are pure string operations and both are lossless for well-formed input. Neither is a signature check: a token whose payload you re-encoded is a different byte string, and a verifier that compares signatures will reject it — correct behaviour, not a bug.</p>
+      <pre><code>// base64 -&gt; base64url
+const toUrl = s =&gt; s.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+// base64url -&gt; base64, padding restored
+const toStd = s =&gt; s.replace(/-/g, '+').replace(/_/g, '/')
+  .padEnd(Math.ceil(s.length / 4) * 4, '=');
+
+toUrl('eyJhIjoifn5+In0=')   // 'eyJhIjoifn5-In0'
+toStd('eyJhIjoifn5-In0')     // 'eyJhIjoifn5+In0='</code></pre>
+
+      <h2>Checking one by hand</h2>
+      <p>The <a href="/dev/base64-url.html">Base64 & URL encoder</a> does both alphabets in both directions and keeps UTF-8 intact, which is the part hand-rolled snippets usually lose; paste a segment and it prints the length and the bytes. The <a href="/dev/jwt-decoder.html">JWT decoder</a> shows the same token as three segments with their lengths, so a segment that is not a multiple of four or that contains a character outside the URL alphabet is visible before the payload is.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/base64-url.html"><b>Base64 & URL Encoder / Decoder</b><span>Both alphabets, both directions, UTF-8 safe: standard Base64, Base64URL without padding, and percent-encoding side by side.</span></a>
+        <a class="rel" href="/dev/jwt-decoder.html"><b>JWT Decoder</b><span>Header, payload and claims with the segment lengths, expiry times in UTC, and a note on the page that nothing has been verified.</span></a>
+        <a class="rel" href="/qa/jwt-decode-vs-verify-security.html"><b>Decoding vs verifying a JWT</b><span>Why the readable half of a token proves nothing, and what a verifier actually computes.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is Base64URL just Base64 with a find-and-replace?</summary>
+        <p>Almost: two characters swapped and the padding dropped. The mapping is exact because the alphabets differ only at positions 62 and 63, so a replacement plus a length check is a correct conversion. What it is not is a way to edit a signed token — the signature covers the exact ASCII, and a re-encoded segment is a different string.</p>
+      </details>
+      <details>
+        <summary>Why can't a JWT keep the = padding?</summary>
+        <p>Because the padding is redundant and costs escaping. A decoder knows from the length how many bytes the last group holds, so the equals signs add nothing; and RFC 7515 requires them to be omitted so the token can pass through query strings, cookies and file names untouched. A token with the padding added back is not the token that was issued, and a strict verifier rejects it.</p>
+      </details>
+      <details>
+        <summary>Is the payload encrypted?</summary>
+        <p>No. Both readable segments are plain JSON in a different alphabet, and anyone holding the token can decode them without a key. The signature proves who issued the claims, not who may read them. Encryption is the other format, JWE, which has five segments rather than three.</p>
+      </details>
+      <details>
+        <summary>Why do most tokens I see contain no = at all?</summary>
+        <p>Because the segments that tend to have zero padding are the signature ones: a 32-byte HMAC-SHA-256 signature is 43 base64url characters and a 64-byte Ed25519 signature is 86, and both fill their last group exactly. Padding shows up in the header and payload when their JSON happens to be one or two bytes over a multiple of three — which is common, and is exactly when a hand-written decoder breaks.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/">All ten, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

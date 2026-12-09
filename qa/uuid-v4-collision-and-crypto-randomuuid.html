@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math.random() vs crypto.randomUUID(): UUID Collisions | AutoCat</title>
+<meta name="description" content="A v4 UUID holds 122 random bits. Math.random() is not a source for them — it is predictable and seeded from little entropy. What crypto.randomUUID() uses, and when a collision is real.">
+<meta name="keywords" content="math.random uuid, crypto.randomuuid, uuid v4 collision probability, uuid v4 bits, javascript uuid secure, randomuuid polyfill, uuid predictability">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa10a">
+<link rel="canonical" href="https://autocatsol.com/qa/uuid-v4-collision-and-crypto-randomuuid.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Math.random() vs crypto.randomUUID(): UUID Collisions | AutoCat">
+<meta property="og:description" content="A v4 UUID holds 122 random bits. Math.random() is not a source for them — it is predictable and seeded from little entropy. What crypto.randomUUID() uses, and when a collision is real.">
+<meta property="og:url" content="https://autocatsol.com/qa/uuid-v4-collision-and-crypto-randomuuid.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Math.random() vs crypto.randomUUID(): UUID Collisions | AutoCat">
+<meta name="twitter:description" content="A v4 UUID holds 122 random bits. Math.random() is not a source for them — it is predictable and seeded from little entropy. What crypto.randomUUID() uses, and when a collision is real.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/uuid-v4-collision-and-crypto-randomuuid.html#webpage",
+      "url": "https://autocatsol.com/qa/uuid-v4-collision-and-crypto-randomuuid.html",
+      "name": "Is Math.random() safe for generating UUIDs, and what does crypto.randomUUID() do differently?",
+      "description": "A v4 UUID holds 122 random bits. Math.random() is not a source for them — it is predictable and seeded from little entropy. What crypto.randomUUID() uses, and when a collision is real.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/uuid-v4-collision-and-crypto-randomuuid.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/uuid-v4-collision-and-crypto-randomuuid.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Is Math.random() safe for generating UUIDs, and what does crypto.randomUUID() do differently?",
+          "item": "https://autocatsol.com/qa/uuid-v4-collision-and-crypto-randomuuid.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/uuid-v4-collision-and-crypto-randomuuid.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How likely is a UUID v4 collision?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For a trillion ids, about one in ten trillion; for a billion, about one in ten quintillion. The birthday bound is n²/(2·2^122), and it applies per shared space — two services that generate ids independently and merge their tables are drawing from the same 122 bits."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Math.random() good enough for a temporary id?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For a value nobody gains anything from guessing — a cache key, a DOM id, a scratch filename — it is fine and fast. For anything that grants access, can be guessed from a neighbouring value, or becomes a primary key you rely on, use the CSPRNG. The distinction is what the value protects, not how long it lives."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is crypto.randomUUID undefined on my page?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Secure context. It is exposed only on https and on localhost; on plain http the property is missing rather than failing when called. crypto.getRandomValues is available in both contexts, which is why a polyfill built on it still works where randomUUID does not."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are UUIDs sortable?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not v4: the bits are random by design, so inserts scatter across the index and each new id sorts somewhere random. v7 and ULID put a timestamp in the front, so they sort by creation time; the trade is that anyone holding one can read when the row was created."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Math.random() UUIDs vs crypto.randomUUID()</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Randomness · UUID</p>
+    <h1>Is Math.random() safe for generating UUIDs, and what does crypto.randomUUID() do differently?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all ten answers</a></p>
+    <p class="lg-lede">A version 4 UUID is 122 random bits in a fixed costume, and every question about it is really a question about where those bits came from. Math.random() gives you a fast generator whose state can be worked out from its output; crypto.randomUUID() asks the operating system for bytes. The strings look identical, which is the whole difficulty.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Math.random() UUIDs vs crypto.randomUUID()</h2>
+      <ul>
+        <li><b>A v4 UUID is 122 random bits.</b> 128 bits with six fixed: four for the version, two for the variant. The other 122 are supposed to come from a cryptographic random source.</li>
+        <li><b>Math.random() is not one.</b> It is a fast PRNG — V8 uses xorshift128+ — whose state can be recovered from a handful of outputs, so the UUIDs it makes are predictable, not merely unlikely to collide.</li>
+        <li><b>crypto.randomUUID() is the one right call.</b> It fills 16 bytes from the operating system, sets the version and variant bits, and returns the string. In a browser it exists only in a secure context.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Which bits are actually random</h2>
+      <p>The shape is <code>xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx</code>. A string with a <code>4</code> in the thirteenth digit and one of <code>8</code>–<code>b</code> in the seventeenth is at least shaped like a v4; a generator that puts anything else there is not producing one, and no amount of length-checking will notice.</p>
+      <table>
+        <thead><tr><th>Position</th><th>Value</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td>13th hex digit</td><td><code>4</code></td><td>the version — 4 bits fixed</td></tr>
+          <tr><td>17th hex digit</td><td><code>8</code>, <code>9</code>, <code>a</code> or <code>b</code></td><td>the variant, 10xx — 2 bits fixed</td></tr>
+          <tr><td>the other 120 hex bits</td><td>anything</td><td>122 bits of randomness, in 30 hex digits</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The collision arithmetic, which is the easy part</h2>
+      <p>For any table a person will fill, the answer is no. A billion rows in a 122-bit space is a one-in-ten-quintillion event; the number becomes worth a glance past a trillion, where the birthday bound brings it to one in ten trillion. The comparison that matters is with the alternative: a 64-bit random id has 1.8 × 10^19 values and meets the same bound at a few billion rows, which is why 64-bit ids need a uniqueness check and 122-bit ones do not.</p>
+      <pre><code>2^122                                  // 5.3169e36 possible values
+P(collision) ~ n^2 / (2 * 2^122)
+
+n = 10^6 ids    -&gt;  1 in 10^25
+n = 10^9 ids    -&gt;  1 in 10^19
+n = 10^12 ids   -&gt;  1 in 10^13
+n = 10^15 ids   -&gt;  1 in 10^7</code></pre>
+
+      <h2>What Math.random() actually gives you</h2>
+      <p>That function returns a string that passes every format check: version digit in place, variant correct, 36 characters. Nothing outside it can tell that the 122 bits behind those digits came from a generator with a 128-bit state and a predictable future.</p>
+      <pre><code>const hex = n =&gt; Array.from({ length: n }, () =&gt; Math.floor(Math.random() * 16).toString(16)).join('');
+const naiveId = () =&gt; [hex(8), hex(4), '4' + hex(3),
+  '89ab'[Math.floor(Math.random() * 4)] + hex(3), hex(12)].join('-');</code></pre>
+
+      <h2>What crypto.randomUUID() does instead</h2>
+      <p>It asks the platform for 16 random bytes — <code>getrandom(2)</code> on Linux, <code>BCryptGenRandom</code> on Windows, <code>SecRandomCopyBytes</code> on Apple platforms — then sets the version nibble to <code>4</code>, the two variant bits to <code>10</code>, and formats the result. In a page it is <code>crypto.randomUUID()</code>, defined only in a secure context: on plain <code>http://</code> it is <code>undefined</code>, as is <code>crypto.subtle</code>. It has shipped since Chrome 92, Firefox 95 and Safari 15.4, and in Node since 14.17.</p>
+      <p>Because it cannot be seeded, it also cannot be made reproducible. A test that asserts a fixed UUID is testing the wrong thing; inject the id, or stub the function.</p>
+      <pre><code>const { randomUUID } = require('node:crypto');
+
+randomUUID()
+// '06f0145c-aaa7-439a-9dc5-c83b1d2ecec2'   13th digit 4, 17th digit 9</code></pre>
+
+      <h2>Where randomUUID() is missing</h2>
+      <ul>
+        <li><b>Older Node, or a page on http:</b> build the bytes yourself with <code>crypto.randomBytes(16)</code> or <code>crypto.getRandomValues(new Uint8Array(16))</code> — the second works in a non-secure context, which is why the polyfill still runs there — then set <code>b[6] = (b[6] &amp; 0x0f) | 0x40</code> and <code>b[8] = (b[8] &amp; 0x3f) | 0x80</code> and format the hex.</li>
+        <li><b>A library:</b> the <code>uuid</code> package's <code>v4()</code> uses the same CSPRNG and is the usual polyfill. Read what it falls back to: a version that quietly uses <code>Math.random()</code> in an old browser hands you the weak id without a warning.</li>
+        <li><b>Never:</b> a <code>Math.random()</code> fallback for anything a person can use to reach another person's data. A predictable session id or reset token is an account takeover, not a duplicate row.</li>
+        <li><b>Not a UUID, but worth knowing:</b> v7 and ULID put a millisecond timestamp in the leading bits, so they sort by creation time and index better — at the cost of publishing when each row was made.</li>
+      </ul>
+
+      <h2>Checking the id you were handed</h2>
+      <p>Version and variant are two characters, and both are checks. If the thirteenth hex digit is not <code>4</code>, the string is not a v4; if the seventeenth is not one of <code>8 9 a b</code>, it did not come from a compliant generator. Either is worth a look before the value goes into a <code>UNIQUE</code> column or a session table. The <a href="/dev/uuid-hash.html">UUID & hash tool</a> parses the string, names the version and variant and prints the bytes, and it will hash text or a file if you want to compare two ids by digest instead of by eye.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/uuid-hash.html"><b>UUID & Hash Tool</b><span>Generates UUIDs, reads the version and variant of one you paste, and hashes text or a file with SHA-1, SHA-256 or SHA-512.</span></a>
+        <a class="rel" href="/dev/base64-url.html"><b>Base64 & URL Encoder / Decoder</b><span>For the other half of an id problem: the bytes behind a token or a hash, both alphabets, without padding surprises.</span></a>
+        <a class="rel" href="/qa/why-json-parse-breaks-18-digit-ids.html"><b>Why JSON.parse() corrupts 18-digit IDs</b><span>The other way an identifier changes on the way through a JavaScript client, and why the fix belongs at the parse.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>How likely is a UUID v4 collision?</summary>
+        <p>For a trillion ids, about one in ten trillion; for a billion, about one in ten quintillion. The birthday bound is n²/(2·2^122), and it applies per shared space — two services that generate ids independently and merge their tables are drawing from the same 122 bits.</p>
+      </details>
+      <details>
+        <summary>Is Math.random() good enough for a temporary id?</summary>
+        <p>For a value nobody gains anything from guessing — a cache key, a DOM id, a scratch filename — it is fine and fast. For anything that grants access, can be guessed from a neighbouring value, or becomes a primary key you rely on, use the CSPRNG. The distinction is what the value protects, not how long it lives.</p>
+      </details>
+      <details>
+        <summary>Why is crypto.randomUUID undefined on my page?</summary>
+        <p>Secure context. It is exposed only on https and on localhost; on plain http the property is missing rather than failing when called. crypto.getRandomValues is available in both contexts, which is why a polyfill built on it still works where randomUUID does not.</p>
+      </details>
+      <details>
+        <summary>Are UUIDs sortable?</summary>
+        <p>Not v4: the bits are random by design, so inserts scatter across the index and each new id sorts somewhere random. v7 and ULID put a timestamp in the front, so they sort by creation time; the trade is that anyone holding one can read when the row was created.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/">All ten, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /qa/ cluster: one hub and five long-tail answer pages.
+   Builds the /qa/ cluster: one hub and one page per long-tail answer.
 
      node tools/build-qa-pages.js            # write pages
      node tools/build-qa-pages.js --check    # validate only, no writes
@@ -37,6 +37,13 @@ const { ftMore } = require("./footer-more.js");
 
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
+
+/* "ten", not "10": the hub's copy counts the answers in words, and adding an
+   answer should not leave a hard-coded five behind in six places. */
+const NUMWORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven",
+  "eight", "nine", "ten", "eleven", "twelve"];
+const COUNT = NUMWORDS[PAGES.length] || String(PAGES.length);
+const COUNT_CAP = COUNT.charAt(0).toUpperCase() + COUNT.slice(1);
 
 /* ---------------- validation ---------------- */
 const seenSlug = {};
@@ -137,7 +144,7 @@ function head(p) {
 <meta name="keywords" content="${esc(p.keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-10-qa6a">
+<meta name="autocat-build" content="2026-12-10-qa10a">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AutoCat">
@@ -243,7 +250,7 @@ function crossLinks(p) {
       <h2>The other answers</h2>
       <ul>
 ${others.map(x => `        <li><a href="/qa/${x.slug}.html">${esc(x.shortQ)}<em>${esc(x.tag)}</em></a></li>`).join("\n")}
-        <li><a href="/qa/">All five, on the Q&amp;A hub<em>One page per question</em></a></li>
+        <li><a href="/qa/">All ${COUNT}, on the Q&amp;A hub<em>One page per question</em></a></li>
       </ul>
     </section>`;
 }
@@ -289,7 +296,7 @@ ${header("/qa/")}
 
     <p class="lg-eyebrow">Q&amp;A · ${esc(p.tag)}</p>
     <h1>${inline(p.question)}</h1>
-    <p class="lg-meta">Answered 10 December 2026 · ${p.group === "solana" ? "free public data · no wallet, no sign-up" : "every example run, not remembered · nothing uploaded"} · <a href="/qa/">all five answers</a></p>
+    <p class="lg-meta">Answered 10 December 2026 · ${p.group === "solana" ? "free public data · no wallet, no sign-up" : "every example run, not remembered · nothing uploaded"} · <a href="/qa/">all ${COUNT} answers</a></p>
     <p class="lg-lede">${inline(p.lede)}</p>
 
     <!-- ======================= THE SHORT ANSWER ======================= -->
@@ -353,7 +360,7 @@ function hub() {
       {
         "@type": "ItemList",
         "@id": url + "#list",
-        name: "Five long-tail answers",
+        name: COUNT_CAP + " long-tail answers",
         numberOfItems: PAGES.length,
         itemListElement: PAGES.map((p, i) => ({
           "@type": "ListItem", position: i + 1, name: p.question, url: url + p.slug + ".html"
@@ -371,7 +378,7 @@ function hub() {
         "@type": "FAQPage",
         "@id": url + "#faq",
         mainEntity: [
-          { "@type": "Question", name: "What is this Q&A page?", acceptedAnswer: { "@type": "Answer", text: "Five questions developers search often enough that an answer deserves a page rather than a comment: a JSON ID that changes after parsing, a JWT that is decoded but never verified, a cron line that runs on either day field, a Solana mint authority that can be read without a wallet, and a set of bundled wallets that looks like forty buyers. Each answer opens with the short version, then shows the code or the numbers behind it." } },
+          { "@type": "Question", name: "What is this Q&A page?", acceptedAnswer: { "@type": "Answer", text: COUNT_CAP + " questions developers search often enough that an answer deserves a page rather than a comment: a JSON ID that changes after parsing, a JWT that is decoded but never verified, a cron line that runs on either day field, a Base64 padding rule, a millisecond value in a seconds field, a UUID built from Math.random(), a Solana mint authority and freeze authority that can be read without a wallet, a Token-2022 transfer fee, and a set of bundled wallets that looks like forty buyers. Each answer opens with the short version, then shows the code or the numbers behind it." } },
           { "@type": "Question", name: "Are the tools on these pages free?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every tool linked from an answer is a static HTML file on autocatsol.com that runs in your tab: no account, no key, no usage limit, and nothing pasted into it is uploaded. The Solana reads use public JSON-RPC and public APIs, so they need a network connection but no wallet." } },
           { "@type": "Question", name: "How were the answers checked?", acceptedAnswer: { "@type": "Answer", text: "Each answer was run or read on 10 December 2026 and says where the evidence came from: node output for the JSON and JWT examples, a walk of the calendar for the cron counts, and real getAccountInfo and getTokenLargestAccounts responses from a public Solana RPC for the two on-chain answers. If something has changed since, the contact page is the way to say so." } },
           { "@type": "Question", name: "Can I quote an answer?", acceptedAnswer: { "@type": "Answer", text: "Yes, with a link to the page. The short answer at the top of each page is written to be quoted as it stands; the code blocks are short enough to paste. Attribution to AutoCat with the URL is all that is asked." } }
@@ -407,7 +414,7 @@ ${PAGES.filter(p => p.group === g).map(p => `      <li>
 <meta name="keywords" content="${esc(HUB.keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-10-qa6a">
+<meta name="autocat-build" content="2026-12-10-qa10a">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
@@ -472,7 +479,7 @@ ${header("/qa/")}
     </nav>
 
     <p class="lg-eyebrow">Q&amp;A · ${PAGES.length} answers · checked ${TODAY}</p>
-    <h1>Five developer questions, one page each</h1>
+    <h1>${COUNT_CAP} developer questions, one page each</h1>
     <p class="lg-meta">Updated 10 December 2026 · free · no wallet, no sign-up · every answer links the tool that does the work</p>
     <p class="lg-lede">${inline(HUB.lede)}</p>
 
@@ -481,9 +488,9 @@ ${groups.map(([g, label, line]) => `    <h2 class="group-h">${label} <span>${PAG
 ${cardsFor(g)}`).join("\n\n")}
 
     <article>
-      <h2>Why these five sit on their own pages</h2>
-      <p>Short-form Q&amp;A sites are a good idea with a bad failure mode: an account answers eight questions, gets flagged as promotional and stops being shown, and the answers go with it. The questions themselves do not go away — a search for why a JSON ID changes after parsing, or why a cron line fires forty times too often, is asked every day. Putting the answer on a page we control keeps it readable, citable and stable, and lets the answer carry the code that a comment box can never hold.</p>
-      <p>The shape is the same on all five: the direct answer in two or three sentences, then the evidence — real parser output, real calendar counts, a real RPC response — then the free tool or guide that applies it. Nothing is asked for in return: no email, no account, no wallet.</p>
+      <h2>Why these ${COUNT} sit on their own pages</h2>
+      <p>Short-form Q&amp;A sites are a good idea with a bad failure mode: an account answers a few questions, gets flagged as promotional and stops being shown, and the answers go with it. The questions themselves do not go away — a search for why a JSON ID changes after parsing, or why a cron line fires forty times too often, is asked every day. Putting the answer on a page we control keeps it readable, citable and stable, and lets the answer carry the code that a comment box can never hold.</p>
+      <p>The shape is the same on all ${COUNT}: the direct answer in two or three sentences, then the evidence — real parser output, real calendar counts, a real RPC response — then the free tool or guide that applies it. Nothing is asked for in return: no email, no account, no wallet.</p>
 
       <h2>How the evidence was gathered</h2>
       <ul>

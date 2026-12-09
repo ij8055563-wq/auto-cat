@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Date.now() Breaks a 10-Digit Unix Timestamp API | AutoCat</title>
+<meta name="description" content="Date.now() counts milliseconds, Unix time counts seconds, and JavaScript stores both as the same type. What a 13-digit value does to a 10-digit field, and the one-line fix.">
+<meta name="keywords" content="date.now seconds, unix timestamp milliseconds vs seconds, 10 digit timestamp, javascript timestamp bug, jwt exp milliseconds, 2038 problem javascript, date.now()/1000">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa10a">
+<link rel="canonical" href="https://autocatsol.com/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why Date.now() Breaks a 10-Digit Unix Timestamp API | AutoCat">
+<meta property="og:description" content="Date.now() counts milliseconds, Unix time counts seconds, and JavaScript stores both as the same type. What a 13-digit value does to a 10-digit field, and the one-line fix.">
+<meta property="og:url" content="https://autocatsol.com/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why Date.now() Breaks a 10-Digit Unix Timestamp API | AutoCat">
+<meta name="twitter:description" content="Date.now() counts milliseconds, Unix time counts seconds, and JavaScript stores both as the same type. What a 13-digit value does to a 10-digit field, and the one-line fix.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/unix-timestamp-seconds-vs-milliseconds-bug.html#webpage",
+      "url": "https://autocatsol.com/qa/unix-timestamp-seconds-vs-milliseconds-bug.html",
+      "name": "Why does Date.now() break an API that expects a 10-digit Unix timestamp?",
+      "description": "Date.now() counts milliseconds, Unix time counts seconds, and JavaScript stores both as the same type. What a 13-digit value does to a 10-digit field, and the one-line fix.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/unix-timestamp-seconds-vs-milliseconds-bug.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/unix-timestamp-seconds-vs-milliseconds-bug.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does Date.now() break an API that expects a 10-digit Unix timestamp?",
+          "item": "https://autocatsol.com/qa/unix-timestamp-seconds-vs-milliseconds-bug.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/unix-timestamp-seconds-vs-milliseconds-bug.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many digits is a Unix timestamp?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ten for seconds until 20 November 2286, thirteen for milliseconds over the same period, and nineteen for nanoseconds, which some systems already store. Digit count is a heuristic and not a rule: 1,000,000,000 is a valid ten-digit second (September 2001) and a valid thirteen-digit millisecond (January 1970)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Date.now() ever return seconds?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is defined as milliseconds since the Unix epoch in every engine, and the behaviour does not vary by browser or Node version. What does vary is the system clock: a machine whose clock is wrong returns a wrong number of the same length, which is a different bug with the same symptom."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my token rejected as used before issued?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually because iat or nbf is in milliseconds. The verifier compares seconds, the value is a thousand times larger, so it is in the future and the check fails. The same mistake on exp has the opposite symptom: the token is accepted long after it should have expired."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What about performance.now()?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A different clock entirely: milliseconds since the page loaded, monotonic, and unrelated to 1970. It is the right clock for measuring a duration and the wrong one for a timestamp, and mixing it into a stored date produces an offset that grows with uptime."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Seconds vs milliseconds: the 13-digit bug</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Time · Unix epoch</p>
+    <h1>Why does Date.now() break an API that expects a 10-digit Unix timestamp?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all ten answers</a></p>
+    <p class="lg-lede">Every timestamp bug of this kind is the same bug: a number that means one thing in milliseconds and another in seconds, sent to a field that cannot tell the difference. The value is not slightly wrong — it is off by a factor of a thousand, which puts it in the year 58910 or in January 1970. What makes it survive review is that both numbers are valid integers.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Seconds vs milliseconds: the 13-digit bug</h2>
+      <ul>
+        <li><b>The units differ by a thousand; the type does not.</b> <code>Date.now()</code> is milliseconds since 1970 — thirteen digits today. Unix time is seconds — ten digits. Both are <code>number</code>, and nothing in a JSON body says which.</li>
+        <li><b>The wrong one is not close.</b> Milliseconds read as seconds land in the year 58910; seconds read as milliseconds land on 21 January 1970. There is no rounding that hides it.</li>
+        <li><b>Divide once, floor, keep it an integer.</b> <code>Math.floor(Date.now() / 1000)</code>. Not <code>| 0</code>: the bitwise operators cut to 32 bits and go negative on 19 January 2038.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The same moment, three ways</h2>
+      <p>These three lines were run in Node v22.14.0 on 10 December 2026 at 07:24 KST. They describe one instant, and the only thing between them is a division.</p>
+      <pre><code>Date.now()                     // 1796855089861   13 digits, milliseconds
+Math.floor(Date.now() / 1000)  // 1796855089      10 digits, seconds
+
+new Date(1796855089861).toISOString()
+// '2026-12-09T22:24:49.861Z'  the same instant, in UTC</code></pre>
+
+      <h2>What the wrong unit produces at each end</h2>
+      <p>There are four ways to get it wrong, and each has a signature that shows up in a log line long before anyone suspects the unit:</p>
+      <table>
+        <thead><tr><th>The value</th><th>The field expects</th><th>What the other side gets</th></tr></thead>
+        <tbody>
+          <tr><td><code>1796855089861</code></td><td>seconds</td><td>26 January 58910. Most validators reject it as out of range; the ones that do not store a date fifty-seven thousand years away</td></tr>
+          <tr><td><code>1796855089</code></td><td>milliseconds</td><td>21 January 1970 — the epoch plus twenty days, which looks like a missing value rather than a wrong one</td></tr>
+          <tr><td><code>1796855089.861</code></td><td>integer seconds</td><td>a validation error: a payments API asked for an integer and was handed a float, so the request is refused rather than rounded</td></tr>
+          <tr><td><code>1796855089861</code></td><td>a JWT <code>exp</code></td><td>a token that expires in the year 58910, so every <code>now &lt; exp</code> check passes and the token never expires at all</td></tr>
+        </tbody>
+      </table>
+
+      <p>The last row is the expensive one. An expiry in milliseconds is not rejected by most JWT libraries — it is a number, it is in the future, and it is compared to a clock that counts seconds. The token works, which is why nobody looks, and it keeps working after it should have stopped.</p>
+
+      <h2>Why JavaScript makes it easy to get wrong</h2>
+      <p>A timestamp is the one field whose unit is invisible in the value. <code>typeof</code> says <code>number</code> for both, <code>JSON.stringify</code> writes both as bare digits, and a schema of <code>type: integer</code> accepts both, because 1.7 billion and 1.7 trillion are both integers. Nothing fails at the boundary — the units only disagree later, in behaviour:</p>
+      <p>A column that mixes the two sorts with every millisecond value above every second value, so the newest rows are not at the top. A cache key built from seconds and compared against milliseconds never matches, so nothing is ever a hit. A range query on a seconds index and a millisecond bound returns nothing, and the empty result looks like a data problem.</p>
+
+      <h2>Where the boundaries are</h2>
+      <p>The last row is why <code>Date.now() / 1000 | 0</code> is a bug with a date on it. JavaScript's bitwise operators convert their operands to 32-bit signed integers, so the expression is correct until 3:14:07 on 19 January 2038 and then returns a negative number — a timestamp before the epoch. <code>Math.floor</code> has no such limit, and the two are the same length to type.</p>
+      <table>
+        <thead><tr><th>Boundary</th><th>Value</th><th>Date</th></tr></thead>
+        <tbody>
+          <tr><td>seconds leave ten digits</td><td>10,000,000,000</td><td>20 November 2286</td></tr>
+          <tr><td>milliseconds leave thirteen digits</td><td>10,000,000,000,000</td><td>20 November 2286</td></tr>
+          <tr><td>32-bit signed seconds end</td><td>2,147,483,647</td><td>19 January 2038, 03:14:07 UTC</td></tr>
+          <tr><td><code>2147483648 | 0</code></td><td><code>-2147483648</code></td><td>the day after that boundary, as a 32-bit integer, is in 1901</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The conversions worth keeping</h2>
+      <p><code>Math.floor</code>, not <code>Math.round</code>: rounding up puts the value up to a second in the future, and an <code>iat</code> or <code>nbf</code> one second ahead is rejected by a verifier whose clock skew allowance is zero. For any instant after 1970 the two differ only in that last half second — which is the one a login can land in.</p>
+      <pre><code>const toSeconds = (ms = Date.now()) =&gt; Math.floor(ms / 1000);
+const toMillis  = (s) =&gt; s * 1000;
+
+toSeconds(1796855089861)   // 1796855089
+toMillis(1796855089)       // 1796855089000
+new Date(toMillis(1796855089)).toISOString()
+// '2026-12-09T22:24:49.000Z'</code></pre>
+
+      <h2>The fix that has no units at all</h2>
+      <p>If you control both ends, send a string. ISO 8601 — <code>2026-12-09T22:24:49Z</code> — carries its unit in its shape, sorts lexicographically, parses in every language, and cannot be confused for a different unit because there is no number to divide. It costs twenty bytes instead of ten and it gives up cheap arithmetic, which is the trade: a timestamp is usually stored and displayed, not added to.</p>
+      <p>For an API you do not control, convert at the boundary and name the unit in the field: <code>created_at_s</code> is ugly and unambiguous, and an unambiguous name has ended more of these bugs than any comment.</p>
+
+      <h2>Reading a timestamp you were handed</h2>
+      <p>Paste it into the <a href="/dev/timestamp-converter.html">timestamp converter</a>: ten digits are read as seconds, thirteen as milliseconds, and both interpretations are printed rather than one being guessed. When one reading is 1970 and the other is this year, the direction of the mistake is obvious from a single glance — which is usually all a log line gives you.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/timestamp-converter.html"><b>Unix Timestamp Converter</b><span>Seconds or milliseconds in either direction, in UTC or a named zone, with both readings printed when the unit is ambiguous.</span></a>
+        <a class="rel" href="/dev/date-calculator.html"><b>Date Calculator</b><span>Days between two dates and the weekday of a date — the arithmetic behind a run count or an expiry you are checking by hand.</span></a>
+        <a class="rel" href="/qa/jwt-decode-vs-verify-security.html"><b>JWT decode vs verify</b><span>Where exp, nbf and iat are read, what the verifier compares, and why a decoded claim is not a trusted one.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>How many digits is a Unix timestamp?</summary>
+        <p>Ten for seconds until 20 November 2286, thirteen for milliseconds over the same period, and nineteen for nanoseconds, which some systems already store. Digit count is a heuristic and not a rule: 1,000,000,000 is a valid ten-digit second (September 2001) and a valid thirteen-digit millisecond (January 1970).</p>
+      </details>
+      <details>
+        <summary>Does Date.now() ever return seconds?</summary>
+        <p>No. It is defined as milliseconds since the Unix epoch in every engine, and the behaviour does not vary by browser or Node version. What does vary is the system clock: a machine whose clock is wrong returns a wrong number of the same length, which is a different bug with the same symptom.</p>
+      </details>
+      <details>
+        <summary>Why is my token rejected as used before issued?</summary>
+        <p>Usually because iat or nbf is in milliseconds. The verifier compares seconds, the value is a thousand times larger, so it is in the future and the check fails. The same mistake on exp has the opposite symptom: the token is accepted long after it should have expired.</p>
+      </details>
+      <details>
+        <summary>What about performance.now()?</summary>
+        <p>A different clock entirely: milliseconds since the page loaded, monotonic, and unrelated to 1970. It is the right clock for measuring a duration and the wrong one for a timestamp, and mixing it into a stored date produces an offset that grows with uptime.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/">All ten, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

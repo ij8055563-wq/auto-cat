@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   /qa/ — the five long-tail answer pages and their hub.
+   /qa/ — the ten long-tail answer pages and their hub.
 
    What this cluster is for (playbook 1209 #107): Quora was answered eight
    times, then blocked the account and showed the answers to nobody. The
@@ -10,8 +10,9 @@
 
    This test holds down what makes those pages safe to publish:
 
-     1. Six files, and only six: the hub and the five questions the brief
-        named (three developer, two Solana). qa.css is the only other file.
+     1. Eleven files, and only eleven: the hub and the ten questions the
+        two briefs named (six developer, four Solana). qa.css is the only
+        other file.
      2. The head a search result and a link preview read: title, a
         description of the right length, self canonical, index,follow, an
         Open Graph card whose image exists in the repo, a Twitter card,
@@ -27,9 +28,9 @@
         claim, no referral chip, no external link off autocatsol.com.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 558 URLs, the six /qa/ URLs once each with
-        2026-12-10 as lastmod, the hub listing all five, and each answer
-        linking the hub and the other four.
+     7. Sitemap and hub agree: 563 URLs, the eleven /qa/ URLs once each
+        with 2026-12-10 as lastmod, the hub listing all ten, and each
+        answer linking the hub and the other nine.
      8. The builders are reproducible and the scan builder owns the rows:
         build-qa-pages.js --check passes, and build-scan-pages.js reads
         qa/ at build time and prints its block before the /dev/ blocks so
@@ -64,10 +65,15 @@ const SLUGS = [
   "jwt-decode-vs-verify-security",
   "cron-day-of-month-day-of-week-or-rule",
   "solana-mint-authority-revoked-check",
-  "solana-bundle-wallets-vs-organic-buyers"
+  "solana-bundle-wallets-vs-organic-buyers",
+  "base64-vs-base64url-jwt-padding",
+  "unix-timestamp-seconds-vs-milliseconds-bug",
+  "uuid-v4-collision-and-crypto-randomuuid",
+  "solana-freeze-authority-honeypot-risk",
+  "solana-token-2022-transfer-fee-extension"
 ];
-ok("qa/ holds the hub and five answer pages", htmls.length === 6, htmls);
-ok("the five answers are the ones the brief named",
+ok("qa/ holds the hub and ten answer pages", htmls.length === 11, htmls);
+ok("the ten answers are the ones the briefs named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("qa/ holds one stylesheet and nothing else",
@@ -79,7 +85,12 @@ const TARGET = {
   "jwt-decode-vs-verify-security": "/dev/jwt-decoder.html",
   "cron-day-of-month-day-of-week-or-rule": "/dev/cron-parser.html",
   "solana-mint-authority-revoked-check": "/guides/how-to-check-solana-token-honeypot.html",
-  "solana-bundle-wallets-vs-organic-buyers": "/guides/how-to-spot-solana-bundler.html"
+  "solana-bundle-wallets-vs-organic-buyers": "/guides/how-to-spot-solana-bundler.html",
+  "base64-vs-base64url-jwt-padding": "/dev/base64-url.html",
+  "unix-timestamp-seconds-vs-milliseconds-bug": "/dev/timestamp-converter.html",
+  "uuid-v4-collision-and-crypto-randomuuid": "/dev/uuid-hash.html",
+  "solana-freeze-authority-honeypot-risk": "/guides/how-to-check-solana-token-honeypot.html",
+  "solana-token-2022-transfer-fee-extension": "/guides/token-2022-freeze-authority-risks.html"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -204,7 +215,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/qa/' + s + '.html"') !== -1);
-  ok(slug + ": the page links the other four answers", sisters.length === 4, sisters);
+  ok(slug + ": the page links the other nine answers", sisters.length === 9, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about.html", "/contact.html", "/privacy.html", "/terms.html"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -217,14 +228,14 @@ const hub = readHtml("index.html");
 const hubHead = headOf(hub);
 ok("the hub is self-canonical", hubHead.indexOf('<link rel="canonical" href="' + SITE + "/qa/\">") !== -1);
 ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,follow') !== -1);
-ok("the hub names the five answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Five|5/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
+ok("the hub names the ten answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Ten|10/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)\.html"/g)).map(m => m[1]);
-ok("the hub carries one card per answer", hubCards.length === 5, hubCards);
-ok("the hub's cards are the five answers",
+ok("the hub carries one card per answer", hubCards.length === 10, hubCards);
+ok("the hub's cards are the ten answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 5 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
+  cardDescs.length === 10 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
@@ -232,22 +243,22 @@ try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts five", !!list && list.numberOfItems === 5, list && list.numberOfItems);
-ok("the hub's ItemList lists the same five URLs",
+ok("the hub's ItemList counts ten", !!list && list.numberOfItems === 10, list && list.numberOfItems);
+ok("the hub's ItemList lists the same ten URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s + ".html").sort()), list && list.itemListElement.map(i => i.url));
 ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] === "CollectionPage"));
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 558 URLs", locs.length === 558, locs.length);
+ok("sitemap.xml holds 563 URLs", locs.length === 563, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
-ok("the sitemap lists the six /qa/ URLs", qaUrls.length === 6, qaUrls);
-ok("each /qa/ URL is listed once", new Set(qaUrls).size === 6, qaUrls.length - new Set(qaUrls).size);
+ok("the sitemap lists the eleven /qa/ URLs", qaUrls.length === 11, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 11, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + "/qa/" + s + ".html") !== -1));
 ok("every /qa/ row carries the 2026-12-10 lastmod",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 6);
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 11);
 
 /* ---------- 8. the builders ---------- */
 const build = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-qa-pages.js"), "--check"],
@@ -277,4 +288,4 @@ if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /qa/ checks passed (hub + 5 answers, FAQPage matches the page, 6 sitemap URLs, links resolve).");
+console.log("\nAll /qa/ checks passed (hub + 10 answers, FAQPage matches the page, 11 sitemap URLs, links resolve).");

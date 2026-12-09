@@ -21,9 +21,11 @@ var GA4 = "G-HHENTPNWC8";
 var AW = "AW-1861737372";
 
 /* these pages a test keeps script-free or tracker-free, so the GA4 tag
-   must not appear on them either */
+   must not appear on them either. ai.html came off this list on 2026-12-10:
+   it is the landing page the Meta campaign points at, and its sessions have
+   to reach GA4 or the paid traffic is invisible. It carries the deferred
+   loader and the config line, like every other content page. */
 var CLEAN = [
-  "ai.html",
   "bot.html",
   "dev/json-formatter.html",
   "embed.html",
