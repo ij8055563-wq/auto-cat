@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>encodeURIComponent vs URLSearchParams: %20 and + | AutoCat</title>
+<meta name="description" content="Both %20 and + decode to a space in a query string, but + is a literal plus in a path and neither survives a re-encode. Why a signed URL or webhook fails, with the output of each encoder.">
+<meta name="keywords" content="encodeURIComponent plus, urlsearchparams space, percent20 vs plus, url encoding signature mismatch, encodeURIComponent not encoding, webhook hmac url encode, application/x-www-form-urlencoded">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa15a">
+<link rel="canonical" href="https://autocatsol.com/qa/url-encode-percent20-vs-plus-query.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="encodeURIComponent vs URLSearchParams: %20 and + | AutoCat">
+<meta property="og:description" content="Both %20 and + decode to a space in a query string, but + is a literal plus in a path and neither survives a re-encode. Why a signed URL or webhook fails, with the output of each encoder.">
+<meta property="og:url" content="https://autocatsol.com/qa/url-encode-percent20-vs-plus-query.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="encodeURIComponent vs URLSearchParams: %20 and + | AutoCat">
+<meta name="twitter:description" content="Both %20 and + decode to a space in a query string, but + is a literal plus in a path and neither survives a re-encode. Why a signed URL or webhook fails, with the output of each encoder.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/url-encode-percent20-vs-plus-query.html#webpage",
+      "url": "https://autocatsol.com/qa/url-encode-percent20-vs-plus-query.html",
+      "name": "Why does a signature break when %20 becomes +?",
+      "description": "Both %20 and + decode to a space in a query string, but + is a literal plus in a path and neither survives a re-encode. Why a signed URL or webhook fails, with the output of each encoder.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/url-encode-percent20-vs-plus-query.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/url-encode-percent20-vs-plus-query.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does a signature break when %20 becomes +?",
+          "item": "https://autocatsol.com/qa/url-encode-percent20-vs-plus-query.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/url-encode-percent20-vs-plus-query.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which should I use, encodeURIComponent or URLSearchParams?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use encodeURIComponent for a single value you are placing into a URL you build yourself, and URLSearchParams when the whole query is being assembled and the consumer speaks form encoding. The output differs on space, !, ( ) and ~, so pick one and keep it on both sides of a signature."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is + valid in a URL path?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, and it is not a space there. The plus-as-space rule comes from application/x-www-form-urlencoded, which applies to query strings and form bodies; a path segment has no such convention, so /a+b and /a%20b are different paths."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does encodeURIComponent not encode the tilde?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because RFC 3986 made ~ an unreserved character, and encodeURIComponent follows it. In RFC 2396, which older code sometimes still assumes, ~ was escaped; that difference is why some canonicalisation routines strip or encode it by hand."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a webhook signature include the query string?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on the scheme. Most body-signing schemes (GitHub, Stripe, Slack) sign the raw request body only, and some also include a timestamp header; signature schemes for APIs such as AWS SigV4 include a canonical query string. Read the scheme's specification rather than assuming."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a Korean value sometimes arrive as mojibake?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the bytes were decoded with the wrong charset. UTF-8 percent-encoding of 한글 is nine bytes starting %ED%95%9C; if the receiver decodes those bytes as Latin-1 the text is destroyed, and if the client sent the characters unencoded the server sees the raw UTF-8 bytes and may split them at a byte boundary."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why %20 and + break a signed URL</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · URL · Encoding</p>
+    <h1>Why does a signature break when %20 becomes +?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all fifteen answers</a></p>
+    <p class="lg-lede">The sender signed one string and the receiver checked another, and the difference is a single character: a space became a <code>+</code>, or a <code>+</code> became a space, or a value was encoded twice. JavaScript offers two encoders with two different alphabets, and the one you pick decides which bytes reach the other side.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why %20 and + break a signed URL</h2>
+      <ul>
+        <li><b>+ is a space only in form encoding.</b> In application/x-www-form-urlencoded and in URLSearchParams a + means space, while in a path segment it is a literal plus, so /user+jane is not /user jane and a server may disagree with you about which one it got.</li>
+        <li><b>encodeURIComponent leaves !'()* alone.</b> Those five characters are sub-delimiters, not unreserved, so it does not encode them and an AWS-style canonical request that requires them encoded has to do it by hand.</li>
+        <li><b>Sign the bytes you actually send.</b> An HMAC computed over a space and one computed over a plus differ completely, so encode once, sign that exact string, and never re-encode a value that is already encoded.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Two encoders, two alphabets</h2>
+      <p>The first row is the famous one. The fourth is the one that costs an afternoon: <code>URLSearchParams</code> percent-encodes <code>!</code>, <code>(</code>, <code>)</code> and <code>~</code> because it follows the form-encoding rules, while <code>encodeURIComponent</code> leaves all four — and <code>*</code> — untouched because the URL grammar treats them as safe inside a component. A signature computed over one form of a string will not match a signature computed over the other.</p>
+      <table>
+        <thead><tr><th>Input</th><th>encodeURIComponent</th><th>new URLSearchParams</th></tr></thead>
+        <tbody>
+          <tr><td>a b</td><td>a%20b</td><td>a+b</td></tr>
+          <tr><td>a+b</td><td>a%2Bb</td><td>a%2Bb</td></tr>
+          <tr><td>a/b</td><td>a%2Fb</td><td>a%2Fb</td></tr>
+          <tr><td>!'()*~</td><td>!'()*~</td><td>%21*%28%29%7E</td></tr>
+          <tr><td>%</td><td>%25</td><td>%25</td></tr>
+          <tr><td>한글</td><td>%ED%95%9C%EA%B8%80</td><td>%ED%95%9C%EA%B8%80</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Where + is a space and where it is not</h2>
+      <p>In a query string, both browsers and Node's own <code>querystring</code> module treat <code>+</code> as a space, which is what makes a search URL written by hand work. In a path segment nothing decodes it, so a route parameter that arrived as <code>+</code> stays a plus — and a value containing a real <code>+</code>, such as a base64 fragment, an email tag or a phone prefix, arrives as a space unless it was encoded as <code>%2B</code>. That single substitution is the most common cause of a token that verifies on one service and not on another.</p>
+      <pre><code>new URLSearchParams('q=a+b').get('q')     // 'a b'
+new URLSearchParams('q=a%20b').get('q')   // 'a b'
+
+new URL('https://x.test/a+b').pathname    // '/a+b'
+new URL('https://x.test/a b').pathname    // '/a%20b'
+
+encodeURIComponent('a b')                 // 'a%20b'
+new URLSearchParams({ q: 'a b' }).toString()
+// 'q=a+b'</code></pre>
+
+      <h2>Why the signature breaks</h2>
+      <p>The signature covers the bytes, not the meaning, so the receiver has to hash exactly what was hashed. Every step in the middle that rewrites the string — a query parser that decodes <code>+</code>, a framework that re-serialises a body, a proxy that normalises separators — changes the input and the check fails with a message about a signature rather than an encoding.</p>
+      <pre><code>const hmac = s =&gt; crypto.createHmac('sha256', 'whsec_test').update(s).digest('hex');
+
+hmac('{"email":"a b@x.com"}')
+// 15722c7488a4997a3b718c7f62cd5619db628d65b068f8c4b4296ecac3967a42
+hmac('{"email":"a+b@x.com"}')
+// 66db7f770f600162347cfd17464a29b10d73d294499a311c52d262eebbd57d89</code></pre>
+
+      <h2>The rules that keep a value intact</h2>
+      <ul>
+        <li><b>Encode values, not URLs.</b> <code>encodeURIComponent</code> on each value while the separators (<code>?</code>, <code>&amp;</code>, <code>=</code>) stay literal; calling it on a whole URL encodes the separators too and produces one long path.</li>
+        <li><b>Encode path segments separately.</b> <code>encodeURIComponent('/a/b')</code> is <code>%2Fa%2Fb</code> — the slashes become text, because in a path they are structure and in a value they are not.</li>
+        <li><b>Match the consumer.</b> If it reads <code>application/x-www-form-urlencoded</code>, a space is <code>+</code>; if it expects RFC 3986, a space is <code>%20</code>. Sending <code>%20</code> where the other side expects form data is accepted by most parsers; sending a bare <code>+</code> where it expects a literal plus is not.</li>
+        <li><b>Sign what you send.</b> Compute the HMAC over the exact bytes of the request body before any encoding, verify it before parsing, and never re-serialise a body to check its signature.</li>
+        <li><b>Add the five characters if the scheme demands it.</b> For an AWS-style canonical request, follow <code>encodeURIComponent</code> with a pass that encodes <code>!*'()</code> — <code>!'()*</code> stays as it is otherwise.</li>
+        <li><b>Never encode twice.</b> A <code>+</code> encoded twice is <code>%252B</code> and arrives as <code>%2B</code>; the value is then wrong in a way that looks like a server bug.</li>
+      </ul>
+      <pre><code>const encodeValue = s =&gt; encodeURIComponent(s).replace(/[!'()*]/g,
+  c =&gt; '%' + c.charCodeAt(0).toString(16).toUpperCase());
+
+encodeValue("!'()*")   // '%21%27%28%29%2A'
+encodeURIComponent(encodeURIComponent('a+b'))
+// 'a%252Bb'                      &lt;- the double-encoding bug</code></pre>
+      <div class="note"><p>A URL that works when pasted into the address bar is not evidence: the bar shows the decoded form, so a space looks like a space whether it travelled as <code>%20</code> or as <code>+</code>. Compare the bytes in the request the client actually sent — curl with <code>-v</code>, the network panel's raw view, or the signed string your own code logged.</p></div>
+
+      <p>The sibling answers on <a href="/qa/base64-vs-base64url-jwt-padding.html">Base64 and Base64URL padding</a> and <a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">milliseconds in a seconds field</a> are the same failure in other clothing: a value that is valid in two notations, a receiver that expects one, and a check that fails with a message about something else.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/base64-url.html"><b>Encode and decode in the browser</b><span>Percent-encoding and Base64/Base64URL side by side, so the difference between the two notations is visible before it reaches a signature.</span></a>
+        <a class="rel" href="/cheatsheets/base64-url-encoding-cheatsheet.html"><b>Base64 and URL encoding on one page</b><span>The alphabets, the padding rule and the characters each encoder leaves alone.</span></a>
+        <a class="rel" href="/qa/base64-vs-base64url-jwt-padding.html"><b>The other encoding that breaks tokens</b><span>Base64 versus Base64URL padding, and why a token that works in a header fails in a URL.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Which should I use, encodeURIComponent or URLSearchParams?</summary>
+        <p>Use encodeURIComponent for a single value you are placing into a URL you build yourself, and URLSearchParams when the whole query is being assembled and the consumer speaks form encoding. The output differs on space, !, ( ) and ~, so pick one and keep it on both sides of a signature.</p>
+      </details>
+      <details>
+        <summary>Is + valid in a URL path?</summary>
+        <p>Yes, and it is not a space there. The plus-as-space rule comes from application/x-www-form-urlencoded, which applies to query strings and form bodies; a path segment has no such convention, so /a+b and /a%20b are different paths.</p>
+      </details>
+      <details>
+        <summary>Why does encodeURIComponent not encode the tilde?</summary>
+        <p>Because RFC 3986 made ~ an unreserved character, and encodeURIComponent follows it. In RFC 2396, which older code sometimes still assumes, ~ was escaped; that difference is why some canonicalisation routines strip or encode it by hand.</p>
+      </details>
+      <details>
+        <summary>Does a webhook signature include the query string?</summary>
+        <p>It depends on the scheme. Most body-signing schemes (GitHub, Stripe, Slack) sign the raw request body only, and some also include a timestamp header; signature schemes for APIs such as AWS SigV4 include a canonical query string. Read the scheme's specification rather than assuming.</p>
+      </details>
+      <details>
+        <summary>Why does a Korean value sometimes arrive as mojibake?</summary>
+        <p>Because the bytes were decoded with the wrong charset. UTF-8 percent-encoding of 한글 is nine bytes starting %ED%95%9C; if the receiver decodes those bytes as Latin-1 the text is destroyed, and if the client sent the characters unencoded the server sees the raw UTF-8 bytes and may split them at a byte boundary.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/">All fifteen, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

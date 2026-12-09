@@ -928,6 +928,17 @@ function sitemap() {
   /* the /cli.html landing is hand-written like the trust pages; keep its URL
      here too, so a scan rebuild never drops it. */
   rows.push(["https://autocatsol.com/cli.html", "2026-12-08", "monthly", "0.6"]);
+  /* Five landing pages came out of noindex on 2026-12-10 (playbook 251): an
+     outside article that names its canonical as one of these pages was
+     handing its ranking to a page Google could not index. They are real
+     pages with their own copy, so they are listed here from now on; the
+     reports hub, the methodology page and the holder announcement stay
+     noindex,follow and out of the sitemap. */
+  rows.push(["https://autocatsol.com/action.html", "2026-12-10", "monthly", "0.6"]);
+  rows.push(["https://autocatsol.com/mcp.html", "2026-12-10", "monthly", "0.7"]);
+  rows.push(["https://autocatsol.com/bot.html", "2026-12-10", "monthly", "0.6"]);
+  rows.push(["https://autocatsol.com/embed.html", "2026-12-10", "monthly", "0.5"]);
+  rows.push(["https://autocatsol.com/reports/2026-w50.html", "2026-12-10", "monthly", "0.7"]);
   rows.push(["https://autocatsol.com/whitepaper.html", "2026-12-05", "weekly", "0.7"]);
   /* the two trust pages have no builder of their own (they are hand-written),
      so their rows live here as well: a scan rebuild used to drop /about.html

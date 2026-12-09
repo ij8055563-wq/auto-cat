@@ -38,10 +38,10 @@
 const TODAY = "2026-12-10";
 
 const HUB = {
-  title: "Developer Q&A: Ten Long-Tail Answers With the Code | AutoCat",
-  desc: "Ten questions developers actually search — JSON.parse and 18-digit IDs, JWT decode vs verify, cron day fields, Base64URL, Date.now() in seconds fields, UUID randomness, Solana authorities, freeze and transfer fees — answered with code.",
-  keywords: "json.parse 18 digit id, jwt decode vs verify, cron day of month day of week, base64url jwt padding, unix timestamp seconds vs milliseconds, math.random uuid, solana freeze authority, token-2022 transfer fee, solana mint authority revoked, solana bundled wallets",
-  lede: "Ten questions that come up often enough to be worth a page of their own: the ID that changes after JSON.parse, the JWT that is decoded but never verified, the cron line that fires 627 times instead of 15, the Base64 padding that breaks a token in a URL, the millisecond value sent to a seconds field, the UUID built from Math.random(), the mint authority and the freeze authority that can be read with no wallet, the transfer fee that taxes every swap, and the forty wallets that are really one buyer. Each answer opens with the short version, then shows the code or the numbers behind it, then hands you the free tool that does it on your machine."
+  title: "Developer Q&A: Fifteen Long-Tail Answers With the Code | AutoCat",
+  desc: "Fifteen questions developers actually search — JSON.parse digits, token amounts, JWT exp in UTC, cron day fields, CORS preflight, percent-encoding, UUID randomness, Solana authorities, priority fees and transfer fees — answered with code.",
+  keywords: "json.parse 18 digit id, javascript precision loss, jwt exp milliseconds, jwt exp timezone, cron day of month day of week, cors preflight 404, options 403, percent20 vs plus, base64url jwt padding, unix timestamp seconds vs milliseconds, math.random uuid, solana priority fee, compute unit limit, solana freeze authority, token-2022 transfer fee, solana mint authority revoked, solana bundled wallets",
+  lede: "Fifteen questions that come up often enough to be worth a page of their own: the ID that changes after JSON.parse, the token amount that loses its last digits, the JWT whose exp was written in milliseconds or in local time, the cron line that fires 627 times instead of 15, the OPTIONS preflight that comes back 404, the %20 that arrives as a plus, the Base64 padding that breaks a token in a URL, the millisecond value sent to a seconds field, the UUID built from Math.random(), the mint authority and the freeze authority that can be read with no wallet, the priority fee charged on a limit rather than on the compute used, the transfer fee that taxes every swap, and the forty wallets that are really one buyer. Each answer opens with the short version, then shows the code or the numbers behind it, then hands you the free tool that does it on your machine."
 };
 
 const PAGES = [
@@ -1000,6 +1000,476 @@ const PAGES = [
       { h: "/guides/token-2022-freeze-authority-risks.html", t: "Token-2022 extensions and their risks", d: "Freeze authority, permanent delegate, transfer fee and transfer hook, each with what it can do and how much it should worry a buyer." },
       { h: "/guides/how-to-check-solana-token-honeypot.html", t: "Can a sell go through? The honeypot check", d: "A fee near the maximum is one of the four ways a sell is blocked; this is the order to check them in." },
       { h: "/qa/solana-mint-authority-revoked-check.html", t: "Check a mint authority with no wallet", d: "The one-call read of mint and freeze authority, and the extension table for the Token-2022 mints where they are not the whole story." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 11 */
+  {
+    slug: "jwt-exp-nbf-timezone-utc-bug",
+    group: "developer",
+    tag: "JWT · NumericDate",
+    question: "Why does a JWT expire the instant it is issued?",
+    shortQ: "Why a JWT expires the moment it is issued",
+    title: "Why a JWT Expires at Once: exp, nbf and UTC | AutoCat",
+    desc: "JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail, with the output of each.",
+    keywords: "jwt exp milliseconds, jwt nbf not active, jwt exp timezone, jsonwebtoken clockTolerance, jwt clock skew leeway, token expires immediately, numericdate seconds, jwt iat utc",
+    lede: "A token signed a second ago comes back as <code>jwt expired</code> or <code>jwt not active</code>, and the signature was never the problem. Nearly always the claim is a number in the wrong unit, or the code that built it read the clock in local time — because a JWT carries no timezone to lose: <code>exp</code>, <code>nbf</code> and <code>iat</code> are NumericDate values, integer seconds since 1970-01-01T00:00:00Z, and every verifier compares them against UTC.",
+    short: [
+      { b: "The claims are seconds, not milliseconds.", t: "RFC 7519 NumericDate is an integer count of seconds since 1970-01-01T00:00:00Z, so a value taken from Date.now() is a thousand times larger and is read as an expiry tens of thousands of years away." },
+      { b: "There is no timezone field.", t: "exp, nbf and iat are UTC by definition, so a value computed from local midnight is the instant you computed and not the day boundary you meant; in Seoul that gap is nine hours." },
+      { b: "A two-second clock difference is a real failure.", t: "jsonwebtoken's clockTolerance defaults to 0, so an nbf two seconds in the future is refused as not active yet even when both machines are set correctly." }
+    ],
+    blocks: [
+      { h: "What a time claim actually holds", p: [
+        "The three claims are the whole of a token's notion of time, and they are plain numbers. There is no offset field in the header, no zone in the payload, and nothing in the signature that a verifier could use to shift them — a JWT states instants in UTC and leaves the reader's local time out of it entirely."
+      ], code: { lines: [
+        "// a token signed just now, payload decoded",
+        "{\"sub\":\"1\",\"iat\":1796858291,\"nbf\":1796858293,\"exp\":1796858351}",
+        "",
+        "new Date(1796858291 * 1000).toISOString()",
+        "// '2026-12-09T23:18:11.000Z'     iat: issued at",
+        "new Date(1796858293 * 1000).toISOString()",
+        "// '2026-12-09T23:18:13.000Z'     nbf: not valid before, 2 s later",
+        "new Date(1796858351 * 1000).toISOString()",
+        "// '2026-12-09T23:19:11.000Z'     exp: expires, 60 s after iat"
+      ] } },
+      { p: [
+        "<code>exp</code> is the instant after which the token is refused, <code>nbf</code> the instant before which it is refused, and <code>iat</code> is informational — some servers also use it to reject a token older than a maximum age. All three are optional except where a rule needs them, and all three are compared to a clock read in seconds. A verifier does one subtraction; the language, the framework and the server's timezone do not enter it."
+      ] },
+      { h: "Mistake 1: a millisecond value in a seconds field", p: [
+        "<code>Date.now()</code> is the value every JavaScript date hands you, and it is 1,000 times too large for any of the three claims:"
+      ], code: { lines: [
+        "Date.now()",
+        "// 1796858284990        <- milliseconds",
+        "Math.floor(Date.now() / 1000)",
+        "// 1796858284           <- seconds, what a NumericDate wants",
+        "",
+        "const exp = Date.now() + 15 * 60 * 1000;   // 1796859184997",
+        "new Date(exp * 1000).toISOString()",
+        "// '+058910-03-15T07:23:17.000Z'  <- what a verifier reads it as"
+      ] }, warn: "A millisecond <code>exp</code> does not look broken. The field is a number, it is larger than <code>iat</code>, the signature verifies, and the login works — the token simply never expires, which is the opposite of the symptom you were chasing. The same mistake with <code>nbf</code> locks every client out until the year 58910." },
+      { h: "Mistake 2: local midnight where UTC was meant", p: [
+        "The second mistake is not a unit but a clock. A timestamp built with the local-time constructor is a real instant, correctly encoded — it is just not the instant the code meant:"
+      ], code: { lines: [
+        "process.env.TZ                       // 'Asia/Seoul'",
+        "new Date(2026, 11, 10).getTime() / 1000",
+        "// 1796828400                        <- 2026-12-09T15:00:00Z",
+        "Date.parse('2026-12-10T00:00:00Z') / 1000",
+        "// 1796860800                        <- the UTC day boundary",
+        "(1796860800 - 1796828400) / 3600",
+        "// 9                                 <- hours of gap"
+      ] }, note: "Both numbers read as \"10 December\" to the person who wrote them. The first is midnight in Seoul, which is still the afternoon of 9 December in UTC, so a token meant to last until the end of the day dies nine hours before the UTC day ends. Nothing records where the number came from, so there is nothing to correct on the verifying side." },
+      { h: "Mistake 3: nbf, and two clocks a couple of seconds apart", p: [
+        "Issuer and verifier read different clocks, and <code>nbf</code> is the one claim that fails in the future. A token signed with <code>nbf</code> two seconds ahead is refused by a verifier with no tolerance at all, while the same token is accepted once a few seconds of leeway are allowed:"
+      ], code: { lines: [
+        "const t = Math.floor(Date.now() / 1000);",
+        "const payload = { sub: '1', iat: t, nbf: t + 2, exp: t + 60 };",
+        "",
+        "verify(token, secret);                          // clockTolerance 0",
+        "// JsonWebTokenError: jwt not active     (nbf - now = 2)",
+        "",
+        "verify(token, secret, { clockTolerance: 5 });",
+        "// { sub: '1', iat: 1796858291, nbf: 1796858293, exp: 1796858351 }"
+      ] }, p: [
+        "The order of the checks matters when you read the error: a token with both a future <code>nbf</code> and a past <code>exp</code> reports whichever the library tests first, so <code>jwt not active</code> can be printed for a token that is also expired. Fix the clock and the second error appears."
+      ] },
+      { h: "The version that holds", ul: [
+        "<b>Sign in seconds.</b> <code>Math.floor(Date.now() / 1000)</code> and never a <code>Date</code> or a <code>getTime()</code> value. Write one helper and call it everywhere rather than typing the division at each site.",
+        "<b>Pick the instant, then convert once.</b> If the rule is \"until midnight in Seoul\", compute that instant explicitly and convert it; do not build a date from parts and hope the runtime's zone matches the intent.",
+        "<b>Allow a few seconds of skew.</b> <code>clockTolerance: 5</code> in jsonwebtoken, <code>clockTolerance</code> in jose, <code>leeway=5</code> in PyJWT — enough for machines that drift, negligible against a fifteen-minute token.",
+        "<b>Test with a fixture, not a sleep.</b> Sign a token with <code>nbf</code> one second in the future, assert the verifier refuses it, then assert the tolerance accepts it. A <code>setTimeout</code> in the test is the same bug with a timer.",
+        "<b>Print in ISO only for people.</b> <code>toISOString()</code> is for logs and debugging; the value you compare is the integer."
+      ] },
+      { p: [
+        "None of this is a library problem. Every verifier implements the same three comparisons, and the sibling answer on [[decoding versus verifying a JWT|/qa/jwt-decode-vs-verify-security.html]] covers the other half — a token whose signature was never checked at all. The [[JWT claims cheat sheet|/cheatsheets/jwt-claims-and-headers-cheatsheet.html]] lists the fields and their types on one page."
+      ] }
+    ],
+    faq: [
+      { q: "Is exp local time or UTC?", a: "UTC, always. exp is a NumericDate: integer seconds since 1970-01-01T00:00:00Z. Two clients in different timezones that write the same instant write the same number, and a verifier never applies a local offset to it." },
+      { q: "Why does my token expire nine hours early in Korea?", a: "Because the value was built from local midnight. new Date(2026, 11, 10) in Asia/Seoul is 2026-12-09T15:00:00Z, nine hours before the UTC day boundary the code had in mind; the token and the verifier are both correct, and the number is the wrong instant." },
+      { q: "Does clockTolerance make verification weaker?", a: "It widens the window in which a token is accepted by the tolerance in both directions. Five seconds against a fifteen-minute lifetime is a fraction of a percent and removes a failure mode unrelated to security; a tolerance longer than the token's lifetime is where it starts to matter." },
+      { q: "Should I send nbf at all?", a: "Only if something needs a not-before rule, such as a scheduled access window. It is optional in RFC 7519, it adds a second clock to the verification, and most access tokens do not use it." },
+      { q: "Why does the library say invalid instead of expired?", a: "Because a non-numeric exp fails a type check before any comparison runs. jsonwebtoken answers \"invalid exp value\" for a string or a Date, while a token whose number is in the past answers \"jwt expired\"." }
+    ],
+    links: [
+      { h: "/dev/jwt-decoder.html", t: "Decode a JWT in the browser", d: "Paste a token and see the header, the payload and the three time claims as both the raw seconds and the UTC instant, with nothing uploaded." },
+      { h: "/cheatsheets/jwt-claims-and-headers-cheatsheet.html", t: "JWT claims and headers on one page", d: "Every registered claim with its type, and the header fields that decide how the token is verified." },
+      { h: "/qa/jwt-decode-vs-verify-security.html", t: "Decoding is not verifying", d: "Why a decoded payload proves nothing, and the one call that actually checks the signature and the times." },
+      { h: "/dev/timezone-converter.html", t: "Convert the instant, not the string", d: "Turn a wall-clock time in one zone into the UTC instant a NumericDate has to hold." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 12 */
+  {
+    slug: "json-bigint-precision-loss-javascript",
+    group: "developer",
+    tag: "JavaScript · Numbers",
+    question: "Why do token amounts and cents drift in JavaScript?",
+    shortQ: "Why token amounts drift in JavaScript",
+    title: "JSON and Token Amount Precision Loss in JavaScript | AutoCat",
+    desc: "A JavaScript number holds 15 to 17 significant digits, so an 18-decimal token amount, a cent-level fee or a u64 supply drifts once it is added or multiplied. The integer-unit fix, measured.",
+    keywords: "javascript precision loss, json bigint, 0.1+0.2, token decimals, lamports number, big integer json parse, float money javascript, json-bigint storeAsString",
+    lede: "The API sent the exact amount and the screen shows a different one. A JavaScript <code>Number</code> is a 64-bit float with 15 to 17 significant decimal digits, so anything longer — an 18-decimal token amount, a u64 supply, a price with cents — loses its last digits the moment it is parsed or multiplied, and the wrong value still looks plausible.",
+    short: [
+      { b: "Every number is a float.", t: "Number is an IEEE-754 double, so 0.1 + 0.2 is 0.30000000000000004, 1e18 + 1 is exactly 1e18, and the largest integer that survives intact is 2^53 - 1, sixteen digits." },
+      { b: "Token amounts need more digits than that.", t: "An 18-decimal token amount is an integer of up to 19 digits and a 9-decimal one has 16, so both are past the safe range as soon as they are large, and the RPC quotes them as strings for that reason." },
+      { b: "Do the arithmetic in integers.", t: "Keep the smallest unit — lamports, wei, cents — as BigInt or a decimal string, convert to a human number only when printing, and round exactly once." }
+    ],
+    blocks: [
+      { h: "Where the digits go", p: [
+        "Two lines in any JavaScript engine show the whole problem, and they show it on values a wallet handles every day:"
+      ], code: { lines: [
+        "JSON.parse('{\"amount\": 1000000000000000001}').amount",
+        "// 1000000000000000000     <- one unit vanished in the parse",
+        "",
+        "Number('8799425826482722773')",
+        "// 8799425826482723000     <- a u64 supply, rounded at 16 digits",
+        "",
+        "1e18 + 1 === 1e18",
+        "// true                    <- adding one wei changes nothing",
+        "",
+        "Number.MAX_SAFE_INTEGER",
+        "// 9007199254740991        <- 2^53 - 1, sixteen digits"
+      ] }, p: [
+        "The first line is the one that is easy to miss: the document said <code>…001</code> and the object holds <code>…000</code>, with no error and no warning. The third is the same defect expressed as arithmetic — above 2^53 the spacing between representable integers doubles in steps, so adding 1 to a value that large lands back on the value itself."
+      ] },
+      { h: "Decimals are the same problem seen from the other end", p: [
+        "A decimal like 0.1 has no exact binary representation, so a float stores the nearest value it can and every operation carries the difference forward. Measured in Node v22.14.0:"
+      ], code: { lines: [
+        "0.1 + 0.2                 // 0.30000000000000004",
+        "0.1 * 3                   // 0.30000000000000004",
+        "let s = 0; for (let i = 0; i < 10; i++) s += 0.1;",
+        "s                         // 0.9999999999999999",
+        "let c = 0; for (let i = 0; i < 100; i++) c += 0.01;",
+        "c                         // 1.0000000000000007",
+        "",
+        "1.005 * 100               // 100.49999999999999",
+        "4.35  * 100               // 434.99999999999994",
+        "0.07  * 100               // 7.000000000000001"
+      ] }, p: [
+        "The last three are the ones that cost money. A price of 1.005 dollars rounded through <code>Math.round(1.005 * 100) / 100</code> comes back as 1.00, because the product is 100.49999999999999 and the rounding sees a value below the halfway point. A 0.07 fee becomes 7.000000000000001, which fails an equality check against 7. None of these are bugs in the language: they are what a binary float does with a decimal fraction, and they are invisible until a total has to match to the cent."
+      ] },
+      { h: "Why token amounts hit it first", p: [
+        "A token with 9 decimals stores its supply as a whole number of base units — lamports for SOL — and the human amount is that integer divided by 10<sup>9</sup>. The integer is 19 digits wide, so it cannot be a JavaScript number at all; treating it as one rounds it, and then dividing the rounded value by 10<sup>9</sup> hides the damage in the digits nobody reads:"
+      ], code: { lines: [
+        "const raw = 8799425826482722773n;          // u64 supply, 9 decimals",
+        "const base = 10n ** 9n;",
+        "const whole = raw / base;                  // 8799425826n",
+        "const frac  = (raw % base).toString().padStart(9, '0');",
+        "whole + '.' + frac",
+        "// '8799425826.482722773'                  <- every digit kept",
+        "",
+        "Number('8799425826482722773') / 1e9",
+        "// 8799425826.482723                       <- the last three digits are gone"
+      ] }, p: [
+        "Both lines print something that looks like a balance. Only one of them is the balance, and the difference is not a rounding preference — the second value can no longer be turned back into the original integer, so any check that rebuilds the raw amount from it will disagree with the chain."
+      ] },
+      { h: "The fix: integers at the edges, strings in between", ul: [
+        "<b>Quote 64-bit integers in JSON.</b> An amount is a quantity, but it is stored as an integer count, so it travels as a string — Solana's RPC returns <code>\"supply\": \"8799425826482722773\"</code> for exactly this reason, and so does every exchange API that has been bitten once.",
+        "<b>Parse with a reader that keeps big integers.</b> <code>json-bigint</code> with <code>storeAsString</code>, Python's <code>json.loads</code> (arbitrary-precision <code>int</code>), Go's <code>json.Decoder</code> with <code>UseNumber</code>: each hands you the digits, not a double.",
+        "<b>Keep the base unit in BigInt.</b> Add, subtract and compare in <code>BigInt</code>; scale by the mint's decimals only when formatting. <code>BigInt</code> has no decimals, which is the point — it refuses to hold a fraction, so the mistake cannot be silent.",
+        "<b>For money, use cents or a decimal library.</b> Integer minor units, or a decimal type, for anything that has to add up: a per-item fee, a discount, a total. Round once, at the end, with a stated rule.",
+        "<b>Format at the edge.</b> The screen, the CSV and the invoice are the only places a decimal point belongs."
+      ], code: { lines: [
+        "const JSONbig = require('json-bigint')({ storeAsString: true });",
+        "JSONbig.parse('{\"supply\": 8799425826482722773}').supply",
+        "// '8799425826482722773'",
+        "",
+        "BigInt('1.5')",
+        "// TypeError: Cannot convert 1.5 to a BigInt   <- scale it yourself first",
+        "",
+        "const fee = (amount, bps) => (amount * BigInt(bps) + 9999n) / 10000n;  // ceil",
+        "fee(10000n, 1n)          // 1n lamport, never 0.0something"
+      ] }, warn: "A <code>String()</code> or <code>BigInt()</code> applied after <code>JSON.parse</code> is the most common wrong fix: it converts a damaged value into an exact-looking one, and from then on the balance is a string that matches its own regex and belongs to nobody. The repair has to happen before the digits are lost, not after." },
+      { p: [
+        "The sibling answer on [[18-digit IDs that change after parsing|/qa/why-json-parse-breaks-18-digit-ids.html]] covers the identifier half of this: same 2^53 limit, different consequence, because an ID that rounds points at a different row while an amount that rounds merely lies. The [[glossary entry on token decimals|/glossary/token-decimals.html]] explains why 9 and 18 are the two numbers you meet most often."
+      ] }
+    ],
+    faq: [
+      { q: "Is 0.1 + 0.2 really wrong, or just printed oddly?", a: "The stored value is wrong: it is the double nearest to 0.30000000000000004, not to 0.3, and it is what every later comparison and addition uses. Parsing it back to a decimal with enough digits prints the stored value, not a display artefact." },
+      { q: "Which numbers are safe as JavaScript numbers?", a: "Integers up to 2^53 - 1 = 9,007,199,254,740,991 (sixteen digits), and even then only if the value was not built by arithmetic that introduced a fraction. Decimals such as 0.1 are never exact, whatever their size." },
+      { q: "Does BigInt fix decimals?", a: "No. BigInt holds integers only, and it throws on '1.5' rather than rounding. That is why the fix scales first: store 1,500,000,000 wei, do the arithmetic in BigInt, and place the decimal point when formatting." },
+      { q: "Why does Solana return u64 values as strings?", a: "Because JSON has no integer type — RFC 8259 numbers are doubles — so a 19-digit lamport balance cannot travel as a JSON number without being rounded by any JavaScript client. The string is the protocol refusing to send a value the client cannot hold." },
+      { q: "Is Number.isSafeInteger enough to detect the problem?", a: "It tells you whether a value is in the safe range, not whether it arrived intact. A rounded amount is usually still a safe integer, so the check passes on a value that already lost its last digits; validate at the parse, where the string is available." }
+    ],
+    links: [
+      { h: "/dev/json-formatter.html", t: "Format and inspect the JSON in the browser", d: "Paste a response and see the numbers with their full digits quoted, so a 19-digit amount is visible before it reaches your code." },
+      { h: "/qa/why-json-parse-breaks-18-digit-ids.html", t: "The same limit, on identifiers", d: "Why an 18-digit ID changes after JSON.parse, and the three places the fix belongs." },
+      { h: "/glossary/token-decimals.html", t: "What token decimals mean", d: "The base unit, the display amount and the scaling between them, in plain language." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 13 */
+  {
+    slug: "cors-preflight-options-403-404-fix",
+    group: "developer",
+    tag: "HTTP · CORS",
+    question: "Why does a CORS preflight come back 404 or 403?",
+    shortQ: "Why the OPTIONS preflight returns 404 or 403",
+    title: "CORS Preflight 404 or 403: the OPTIONS Checklist | AutoCat",
+    desc: "A browser sends OPTIONS before a cross-origin JSON POST, so a route that only answers POST returns 404 to the preflight and the real request never leaves. The checklist, measured.",
+    keywords: "cors preflight 404, options 403, access-control-allow-origin, preflight request failed, cors allow headers, options method 405, browser cors error, cors credentials wildcard",
+    lede: "The request works in Postman and fails in the browser, with no server log line for the call you made — because the browser sent a different request first. A cross-origin <code>POST</code> with a JSON body or an <code>Authorization</code> header is preceded by an <code>OPTIONS</code> preflight, and if that preflight lands on a route that only answers <code>POST</code>, the developer sees a CORS error and the server sees a 404.",
+    short: [
+      { b: "The browser sends OPTIONS before your request.", t: "A JSON content type or an Authorization header makes the request non-simple, so the browser first asks the server whether the real request may be sent, and it sends the real one only after an allowed answer." },
+      { b: "404 means nothing routes OPTIONS.", t: "The framework registered POST on that path, so the preflight falls through to the not-found handler and the CORS headers are never attached to anything." },
+      { b: "403 means a gate ran before CORS.", t: "The preflight carries no credentials — by design — so an auth filter, a WAF or a CSRF rule in front of the CORS middleware rejects a request that was never going to have a token." }
+    ],
+    blocks: [
+      { h: "What the browser sends first", p: [
+        "The preflight is a request in its own right, with its own method and headers, and it is the one that fails:"
+      ], code: { lines: [
+        "OPTIONS /api/orders HTTP/1.1",
+        "Host: api.example.com",
+        "Origin: https://app.example.com",
+        "Access-Control-Request-Method: POST",
+        "Access-Control-Request-Headers: authorization,content-type"
+      ] }, p: [
+        "A <code>GET</code> with no custom headers, or a <code>POST</code> with a form content type, is a simple request and goes out directly. Add <code>Content-Type: application/json</code> or an <code>Authorization</code> header and it becomes non-simple: the browser asks first, and the answer decides whether the real request is ever sent. The preflight never carries the body, the token or the cookies — it asks about them."
+      ] },
+      { h: "A 404 is a routing answer", p: [
+        "This is what a server that routes only <code>POST</code> returns to the preflight. Measured against a local Node server with one route:"
+      ], code: { lines: [
+        "$ curl -i -X OPTIONS http://127.0.0.1:8099/api \\",
+        "    -H 'Origin: https://app.example.com' \\",
+        "    -H 'Access-Control-Request-Method: POST'",
+        "HTTP/1.1 404 Not Found",
+        "Content-Type: text/plain",
+        "",
+        "Not Found"
+      ] }, p: [
+        "No CORS header is present, because no handler ran that would set one. The browser reports that the response to the preflight did not pass the access-control check and that the requested resource has no <code>Access-Control-Allow-Origin</code> header, the network panel shows a single failed <code>OPTIONS</code>, and the server's access log shows a 404 for a path the developer believes exists. It does exist — for <code>POST</code>."
+      ] },
+      { h: "A 403 is a gate that ran first", p: [
+        "The other half of the same mistake is order. Every layer in front of the route can answer the preflight before CORS does: an authentication filter, a CSRF rule, a rate limiter that counts unauthenticated calls, a CDN or WAF rule that treats <code>OPTIONS</code> as suspicious, or a proxy that only forwards the methods in its allow list. The preflight has no <code>Authorization</code> header to present — the browser withholds credentials from it — so a rule that requires one answers 403 to a request whose whole purpose was to ask permission."
+      ], ul: [
+        "<b>Put CORS first.</b> The middleware that answers <code>OPTIONS</code> belongs before auth, CSRF and rate limiting, so the preflight is answered and the real request still goes through the full gate.",
+        "<b>Answer OPTIONS explicitly.</b> A dedicated route for the path that returns 204 with the three headers, or a framework option that does the same, rather than a fallthrough.",
+        "<b>Keep the gate for the real request.</b> Answering the preflight is not authentication; the <code>POST</code> behind it must still check the token."
+      ] },
+      { h: "The answer that works", p: [
+        "A 204 with the origin echoed, the method and headers named, and a cache lifetime is enough — measured on the same local server after the fix, and on a public JSON-RPC endpoint that does the same in production:"
+      ], code: { lines: [
+        "$ curl -i -X OPTIONS http://127.0.0.1:8099/api -H 'Origin: https://app.example.com' \\",
+        "    -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization'",
+        "HTTP/1.1 204 No Content",
+        "Access-Control-Allow-Origin: https://app.example.com",
+        "Vary: Origin",
+        "Access-Control-Allow-Methods: POST, OPTIONS",
+        "Access-Control-Allow-Headers: content-type, authorization",
+        "Access-Control-Max-Age: 600",
+        "",
+        "// https://api.mainnet-beta.solana.com, same request, production headers:",
+        "HTTP/2 200",
+        "access-control-allow-origin: https://app.example.com",
+        "access-control-allow-methods: OPTIONS, POST, GET",
+        "access-control-allow-headers: authorization, content-type",
+        "access-control-max-age: 86400"
+      ] }, table: {
+        head: ["Header", "What the answer must contain", "What the browser says when it is missing"],
+        rows: [
+          ["Access-Control-Allow-Origin", "the exact origin, or * when there are no credentials", "No 'Access-Control-Allow-Origin' header is present on the requested resource"],
+          ["Access-Control-Allow-Methods", "the method the request asks for, plus OPTIONS", "Method POST is not allowed by Access-Control-Allow-Methods in preflight response"],
+          ["Access-Control-Allow-Headers", "every header named in Access-Control-Request-Headers, lower case", "Request header field authorization is not allowed by Access-Control-Allow-Headers in preflight response"],
+          ["Access-Control-Max-Age", "seconds the answer may be reused", "no error — the preflight is simply sent again on the next call"],
+          ["Vary", "Origin, when the origin is echoed", "no error — but a cache can serve one origin's answer to another"]
+        ]
+      } },
+      { h: "The checklist, in the order that finds it fastest", ol: [
+        "Open the network panel and look at the request that failed: if the method is <code>OPTIONS</code>, this is a preflight problem and not an auth problem.",
+        "Check the status. 404 or 405 is routing; 403 is a gate; 500 is the handler crashing on a request with no body.",
+        "Check whether <code>Access-Control-Allow-Origin</code> is on that OPTIONS response at all. Headers set only on the POST response do nothing.",
+        "Compare <code>Access-Control-Allow-Headers</code> with the <code>Access-Control-Request-Headers</code> the browser sent, item by item and case-insensitively.",
+        "If cookies are involved, confirm the answer names a single origin rather than <code>*</code>, and that credentials are allowed on the real request too.",
+        "Confirm the header is also present on error responses — a 401 or 422 without it reads as a CORS failure in the console and hides the real cause.",
+        "Only then look at the framework: express <code>cors()</code> mounted after the router, a Spring <code>CorsConfiguration</code> on the wrong path, an Nginx <code>add_header</code> that is only applied to 2xx."
+      ], warn: "With credentials — cookies or an <code>Authorization</code> header set by the page — an <code>Access-Control-Allow-Origin: *</code> is refused by the browser, and the fix is to echo the requesting origin and send <code>Vary: Origin</code> so a shared cache cannot mix them up. The failure looks identical to a missing header." }
+    ],
+    faq: [
+      { q: "Why does the same request work in Postman and fail in the browser?", a: "Postman is not a browser and does not implement CORS: it sends the request with whatever headers you typed and shows you the response. The browser enforces the policy, adds the preflight and hides the response when the policy fails, so the server may be answering the same in both cases." },
+      { q: "Is 204 required for a preflight response?", a: "No. Any 2xx works, and a 200 with a body is accepted; 204 is the conventional choice because there is nothing to return and it avoids sending bytes. What matters is the headers, not the code." },
+      { q: "Why does my GET work while the POST fails?", a: "A GET with no custom headers is a simple request and is never preflighted. The POST with a JSON body is non-simple, so it is the first request in the app that needs an OPTIONS answer, and it exposes a route that was never added." },
+      { q: "Is the preflight sent on every call?", a: "No. The browser caches the answer for the lifetime in Access-Control-Max-Age, capped by its own limit, per origin and per URL. Changing the allowed headers or the origin means a new preflight, which is why a 600-second value is common." },
+      { q: "Does fixing CORS make my API less secure?", a: "It does not weaken authentication: the preflight carries no credentials and the real request is still checked. The risk is in what Allow-Origin permits — echoing any origin while accepting cookies lets any site read authenticated responses, so echo only origins you know." }
+    ],
+    links: [
+      { h: "/cheatsheets/http-status-codes-cheatsheet.html", t: "The status code behind the failure", d: "404, 403, 405 and 204 on one page, with what each one is actually telling you about the request." },
+      { h: "/qa/jwt-exp-nbf-timezone-utc-bug.html", t: "The token in that Authorization header", d: "Why a token that was just issued can be rejected as expired, and how its time claims are meant to be read." },
+      { h: "/dev/json-formatter.html", t: "Check the body you are about to POST", d: "Format the JSON payload in the browser, so a malformed body is not mistaken for a CORS failure." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 14 */
+  {
+    slug: "solana-priority-fee-cu-limit-explained",
+    group: "solana",
+    tag: "Solana · Fees",
+    question: "How is a Solana priority fee calculated, and why does a high CU limit overpay?",
+    shortQ: "How a Solana priority fee is calculated",
+    title: "Solana Priority Fee and Compute Unit Limit Explained | AutoCat",
+    desc: "A Solana priority fee is ceil(price x compute unit limit / 1,000,000) lamports, charged on the limit you request rather than the compute you use, plus 5,000 lamports per signature.",
+    keywords: "solana priority fee, compute unit limit, setComputeUnitPrice, setComputeUnitLimit, getRecentPrioritizationFees, units consumed, overpay priority fee, solana transaction fee",
+    lede: "Two numbers decide what a Solana transaction costs beyond the base fee, and only one of them describes the work done. The priority fee is charged on the compute unit limit you ask for — multiplied by a price in micro-lamports — so a transaction that sets a generous limit pays for compute it never uses, every time, whether it succeeds or fails.",
+    short: [
+      { b: "The fee is price times limit, not usage.", t: "The network charges ceil(compute unit price in micro-lamports x compute unit limit / 1,000,000) lamports, so the limit is a spending decision and the consumed compute is only a report." },
+      { b: "The default limit is 200,000 CU per instruction.", t: "A transaction may set up to 1,400,000 CU in total, so a program that needs 60,000 CU pays about twenty-three times as much at the same price if it asks for the maximum." },
+      { b: "The base fee is separate and fixed.", t: "5,000 lamports per signature is charged whatever the priority fee is, and both parts are charged whether the transaction lands successfully or fails." }
+    ],
+    blocks: [
+      { h: "The two numbers and the formula", p: [
+        "Every transaction pays the base fee of 5,000 lamports per signature plus an optional prioritization fee, calculated by the runtime from the two <code>ComputeBudget</code> instructions a transaction may carry — a price per compute unit in micro-lamports, and a ceiling on compute units:"
+      ], code: { lines: [
+        "priority fee (lamports) = ceil(cu_price_micro_lamports * cu_limit / 1_000_000)",
+        "total fee               = 5_000 * signatures + priority fee",
+        "",
+        "// 200,000 CU at 10,000 micro-lamports per CU",
+        "200000 * 10000 / 1_000_000   // 2,000 lamports = 0.000002 SOL"
+      ] }, p: [
+        "The limits that bound it are fixed by the runtime: 200,000 compute units per instruction by default, 1,400,000 for a whole transaction, and 1,000,000 micro-lamports to the lamport. Nothing in the formula looks at how much compute the program actually used, which is the part that surprises people."
+      ] },
+      { h: "What the network is asking for today", p: [
+        "A window of 150 slots from <code>getRecentPrioritizationFees</code> for the wrapped-SOL mint, read on 10 December 2026, shows how thin the distribution usually is — the fee is a bid, and most slots clear at nothing:"
+      ], code: { lines: [
+        "// getRecentPrioritizationFees([So111...1112]), 150 slots",
+        "{ slots: 150, nonZero: 20, median: 0, p75: 0,",
+        "  p90: 10000, p99: 143554, max: 166674 }",
+        "// slots 479578375 .. 479578524, micro-lamports per CU"
+      ] }, p: [
+        "Twenty of the 150 slots paid anything at all, and the median across the window is zero. The 90th percentile — the value that would have been competitive in the busiest tenth of those slots — is 10,000 micro-lamports per compute unit, and the p99 is 143,554. A client that reads this, picks a percentile and computes the lamport cost before signing is making a decision with numbers rather than a guess."
+      ] },
+      { h: "A real transaction, split into its parts", p: [
+        "The network reports the fee and the compute consumed for every landed transaction, and the two together show what was paid for:"
+      ], code: { lines: [
+        "// getTransaction, slot 479578535, one signature",
+        "fee                   7108 lamports",
+        "computeUnitsConsumed  4805 CU",
+        "",
+        "7108 - 5000 = 2108     // the priority part of the fee"
+      ] }, p: [
+        "Five thousand lamports is the base fee for the single signature; the other 2,108 went to the leader as a priority fee. The 4,805 is what the transaction consumed, not what it was charged for — the charge came from the limit the transaction requested, and the RPC does not print that limit back to you. To know your own cost before sending, keep the number you set.",
+        "The same transaction also shows a detail worth knowing when you read fees back: it is a version 1 transaction, and asking for it with <code>maxSupportedTransactionVersion: 0</code> answers an error rather than a transaction — <i>Transaction version (1) is not supported by the requesting client</i>."
+      ] },
+      { h: "Why the limit is the expensive half", p: [
+        "At one price, the limit alone sets the cost, and the gap between what a program needs and what a transaction asks for can be more than an order of magnitude:"
+      ], table: {
+        head: ["CU limit set", "Price (micro-lamports/CU)", "Priority fee", "In SOL"],
+        rows: [
+          ["60,000 (measured need)", "10,000", "600 lamports", "0.0000006"],
+          ["200,000 (default)", "10,000", "2,000 lamports", "0.000002"],
+          ["1,400,000 (protocol max)", "10,000", "14,000 lamports", "0.000014"]
+        ]
+      }, p: [
+        "The maximum limit costs 23 times the 60,000-CU row at the same price, and 7 times the default. On one trade that is negligible; on ten thousand calls it is the difference between 0.006 and 0.14 SOL, all of it paid for compute that was never used. The limit is not a safety margin to fill in generously — it is the quantity being billed."
+      ] },
+      { h: "How to set it without guessing", ol: [
+        "Simulate first. <code>simulateTransaction</code> returns the compute a transaction actually consumes, and <code>getTransaction</code> returns <code>computeUnitsConsumed</code> for one that already landed.",
+        "Set the limit just above the need — the measured consumption plus 10 to 20 percent — so a small change in path does not push it over, and no more.",
+        "Pick the price from data. <code>getRecentPrioritizationFees</code> for the writable accounts you touch gives the distribution; the median when time does not matter, the p75 or p90 when it does.",
+        "Compute the lamport cost in your own code before signing and log it next to the transaction signature, so a price change is visible in your own numbers rather than on an explorer later.",
+        "Remember the tip is not this. A Jito tip is a separate transfer to a tip account that buys a bundle's position; it is not the priority fee and does not replace it."
+      ], warn: "Priority fees are charged on failed transactions too. A retry loop that re-signs with a high price until something lands pays the fee on every attempt, including the ones that abort, so a limit set too low and a price set too high is the most expensive combination there is." }
+    ],
+    faq: [
+      { q: "Is the compute unit limit a cap on my program's work?", a: "Yes. Exceeding it aborts the instruction with a compute budget error, and the transaction fails after paying its fee. The limit is both the ceiling on work and the quantity the priority fee is calculated from, which is why it should be close to the measured need." },
+      { q: "Does a lower limit risk failure?", a: "It can: a transaction whose path takes a different branch may need more compute than the simulation showed. The usual practice is the measured consumption plus 10 to 20 percent, which keeps the failure margin small without paying for compute ten times larger than the need." },
+      { q: "Why is my fee 5,000 lamports when the price is zero?", a: "Because 5,000 lamports per signature is the base fee, charged regardless of priority. A transaction with no ComputeBudget instructions and one signature costs exactly that, and the priority part is the number above it." },
+      { q: "Where can I see the compute a transaction used?", a: "getTransaction returns it as meta.computeUnitsConsumed, and simulateTransaction returns unitsConsumed before you send. Neither reports the limit that was requested, so the only reliable record of what you will be charged is the ComputeBudget instruction your own client built." },
+      { q: "Is a priority fee the same as a Jito tip?", a: "No. The priority fee goes to whichever leader schedules the transaction, is calculated from limit and price, and applies to every transaction. A Jito tip is a separate SOL transfer to a tip account that enters the transaction into a bundle, and it is paid on top." }
+    ],
+    links: [
+      { h: "/guides/solana-priority-fee-and-jito-tip.html", t: "Priority fee and Jito tip in practice", d: "When a higher priority fee changes the outcome, when a tip does, and how the two are paid in a swap." },
+      { h: "/qa/solana-token-2022-transfer-fee-extension.html", t: "The other fee on a token trade", d: "A Token-2022 transfer fee is charged by the token program on every transfer, on top of the network fee." },
+      { h: "/scan/", t: "Read a token's on-chain state free", d: "The scan pages read public data in your browser — supply, authorities and holders — with no wallet and no sign-up." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 15 */
+  {
+    slug: "url-encode-percent20-vs-plus-query",
+    group: "developer",
+    tag: "URL · Encoding",
+    question: "Why does a signature break when %20 becomes +?",
+    shortQ: "Why %20 and + break a signed URL",
+    title: "encodeURIComponent vs URLSearchParams: %20 and + | AutoCat",
+    desc: "Both %20 and + decode to a space in a query string, but + is a literal plus in a path and neither survives a re-encode. Why a signed URL or webhook fails, with the output of each encoder.",
+    keywords: "encodeURIComponent plus, urlsearchparams space, percent20 vs plus, url encoding signature mismatch, encodeURIComponent not encoding, webhook hmac url encode, application/x-www-form-urlencoded",
+    lede: "The sender signed one string and the receiver checked another, and the difference is a single character: a space became a <code>+</code>, or a <code>+</code> became a space, or a value was encoded twice. JavaScript offers two encoders with two different alphabets, and the one you pick decides which bytes reach the other side.",
+    short: [
+      { b: "+ is a space only in form encoding.", t: "In application/x-www-form-urlencoded and in URLSearchParams a + means space, while in a path segment it is a literal plus, so /user+jane is not /user jane and a server may disagree with you about which one it got." },
+      { b: "encodeURIComponent leaves !'()* alone.", t: "Those five characters are sub-delimiters, not unreserved, so it does not encode them and an AWS-style canonical request that requires them encoded has to do it by hand." },
+      { b: "Sign the bytes you actually send.", t: "An HMAC computed over a space and one computed over a plus differ completely, so encode once, sign that exact string, and never re-encode a value that is already encoded." }
+    ],
+    blocks: [
+      { h: "Two encoders, two alphabets", p: [
+        "Both functions live in every browser and in Node, and they disagree on four things that matter. Measured in Node v22.14.0:"
+      ], table: {
+        head: ["Input", "encodeURIComponent", "new URLSearchParams"],
+        rows: [
+          ["a b", "a%20b", "a+b"],
+          ["a+b", "a%2Bb", "a%2Bb"],
+          ["a/b", "a%2Fb", "a%2Fb"],
+          ["!'()*~", "!'()*~", "%21*%28%29%7E"],
+          ["%", "%25", "%25"],
+          ["한글", "%ED%95%9C%EA%B8%80", "%ED%95%9C%EA%B8%80"]
+        ]
+      }, p: [
+        "The first row is the famous one. The fourth is the one that costs an afternoon: <code>URLSearchParams</code> percent-encodes <code>!</code>, <code>(</code>, <code>)</code> and <code>~</code> because it follows the form-encoding rules, while <code>encodeURIComponent</code> leaves all four — and <code>*</code> — untouched because the URL grammar treats them as safe inside a component. A signature computed over one form of a string will not match a signature computed over the other."
+      ] },
+      { h: "Where + is a space and where it is not", code: { lines: [
+        "new URLSearchParams('q=a+b').get('q')     // 'a b'",
+        "new URLSearchParams('q=a%20b').get('q')   // 'a b'",
+        "",
+        "new URL('https://x.test/a+b').pathname    // '/a+b'",
+        "new URL('https://x.test/a b').pathname    // '/a%20b'",
+        "",
+        "encodeURIComponent('a b')                 // 'a%20b'",
+        "new URLSearchParams({ q: 'a b' }).toString()",
+        "// 'q=a+b'"
+      ] }, p: [
+        "In a query string, both browsers and Node's own <code>querystring</code> module treat <code>+</code> as a space, which is what makes a search URL written by hand work. In a path segment nothing decodes it, so a route parameter that arrived as <code>+</code> stays a plus — and a value containing a real <code>+</code>, such as a base64 fragment, an email tag or a phone prefix, arrives as a space unless it was encoded as <code>%2B</code>. That single substitution is the most common cause of a token that verifies on one service and not on another."
+      ] },
+      { h: "Why the signature breaks", p: [
+        "An HMAC over two strings that differ by one character shares no bytes with the original. Signing the space form and sending the plus form is enough to fail the check completely:"
+      ], code: { lines: [
+        "const hmac = s => crypto.createHmac('sha256', 'whsec_test').update(s).digest('hex');",
+        "",
+        "hmac('{\"email\":\"a b@x.com\"}')",
+        "// 15722c7488a4997a3b718c7f62cd5619db628d65b068f8c4b4296ecac3967a42",
+        "hmac('{\"email\":\"a+b@x.com\"}')",
+        "// 66db7f770f600162347cfd17464a29b10d73d294499a311c52d262eebbd57d89"
+      ] }, p: [
+        "The signature covers the bytes, not the meaning, so the receiver has to hash exactly what was hashed. Every step in the middle that rewrites the string — a query parser that decodes <code>+</code>, a framework that re-serialises a body, a proxy that normalises separators — changes the input and the check fails with a message about a signature rather than an encoding."
+      ] },
+      { h: "The rules that keep a value intact", ul: [
+        "<b>Encode values, not URLs.</b> <code>encodeURIComponent</code> on each value while the separators (<code>?</code>, <code>&amp;</code>, <code>=</code>) stay literal; calling it on a whole URL encodes the separators too and produces one long path.",
+        "<b>Encode path segments separately.</b> <code>encodeURIComponent('/a/b')</code> is <code>%2Fa%2Fb</code> — the slashes become text, because in a path they are structure and in a value they are not.",
+        "<b>Match the consumer.</b> If it reads <code>application/x-www-form-urlencoded</code>, a space is <code>+</code>; if it expects RFC 3986, a space is <code>%20</code>. Sending <code>%20</code> where the other side expects form data is accepted by most parsers; sending a bare <code>+</code> where it expects a literal plus is not.",
+        "<b>Sign what you send.</b> Compute the HMAC over the exact bytes of the request body before any encoding, verify it before parsing, and never re-serialise a body to check its signature.",
+        "<b>Add the five characters if the scheme demands it.</b> For an AWS-style canonical request, follow <code>encodeURIComponent</code> with a pass that encodes <code>!*'()</code> — <code>!'()*</code> stays as it is otherwise.",
+        "<b>Never encode twice.</b> A <code>+</code> encoded twice is <code>%252B</code> and arrives as <code>%2B</code>; the value is then wrong in a way that looks like a server bug."
+      ], code: { lines: [
+        "const encodeValue = s => encodeURIComponent(s).replace(/[!'()*]/g,",
+        "  c => '%' + c.charCodeAt(0).toString(16).toUpperCase());",
+        "",
+        "encodeValue(\"!'()*\")   // '%21%27%28%29%2A'",
+        "encodeURIComponent(encodeURIComponent('a+b'))",
+        "// 'a%252Bb'                      <- the double-encoding bug"
+      ] }, note: "A URL that works when pasted into the address bar is not evidence: the bar shows the decoded form, so a space looks like a space whether it travelled as <code>%20</code> or as <code>+</code>. Compare the bytes in the request the client actually sent — curl with <code>-v</code>, the network panel's raw view, or the signed string your own code logged." },
+      { p: [
+        "The sibling answers on [[Base64 and Base64URL padding|/qa/base64-vs-base64url-jwt-padding.html]] and [[milliseconds in a seconds field|/qa/unix-timestamp-seconds-vs-milliseconds-bug.html]] are the same failure in other clothing: a value that is valid in two notations, a receiver that expects one, and a check that fails with a message about something else."
+      ] }
+    ],
+    faq: [
+      { q: "Which should I use, encodeURIComponent or URLSearchParams?", a: "Use encodeURIComponent for a single value you are placing into a URL you build yourself, and URLSearchParams when the whole query is being assembled and the consumer speaks form encoding. The output differs on space, !, ( ) and ~, so pick one and keep it on both sides of a signature." },
+      { q: "Is + valid in a URL path?", a: "Yes, and it is not a space there. The plus-as-space rule comes from application/x-www-form-urlencoded, which applies to query strings and form bodies; a path segment has no such convention, so /a+b and /a%20b are different paths." },
+      { q: "Why does encodeURIComponent not encode the tilde?", a: "Because RFC 3986 made ~ an unreserved character, and encodeURIComponent follows it. In RFC 2396, which older code sometimes still assumes, ~ was escaped; that difference is why some canonicalisation routines strip or encode it by hand." },
+      { q: "Does a webhook signature include the query string?", a: "It depends on the scheme. Most body-signing schemes (GitHub, Stripe, Slack) sign the raw request body only, and some also include a timestamp header; signature schemes for APIs such as AWS SigV4 include a canonical query string. Read the scheme's specification rather than assuming." },
+      { q: "Why does a Korean value sometimes arrive as mojibake?", a: "Because the bytes were decoded with the wrong charset. UTF-8 percent-encoding of 한글 is nine bytes starting %ED%95%9C; if the receiver decodes those bytes as Latin-1 the text is destroyed, and if the client sent the characters unencoded the server sees the raw UTF-8 bytes and may split them at a byte boundary." }
+    ],
+    links: [
+      { h: "/dev/base64-url.html", t: "Encode and decode in the browser", d: "Percent-encoding and Base64/Base64URL side by side, so the difference between the two notations is visible before it reaches a signature." },
+      { h: "/cheatsheets/base64-url-encoding-cheatsheet.html", t: "Base64 and URL encoding on one page", d: "The alphabets, the padding rule and the characters each encoder leaves alone." },
+      { h: "/qa/base64-vs-base64url-jwt-padding.html", t: "The other encoding that breaks tokens", d: "Base64 versus Base64URL padding, and why a token that works in a header fails in a URL." }
     ]
   }
 ];

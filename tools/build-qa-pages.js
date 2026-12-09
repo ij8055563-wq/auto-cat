@@ -41,7 +41,8 @@ function bad(msg) { problems++; console.log("  FAIL " + msg); }
 /* "ten", not "10": the hub's copy counts the answers in words, and adding an
    answer should not leave a hard-coded five behind in six places. */
 const NUMWORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven",
-  "eight", "nine", "ten", "eleven", "twelve"];
+  "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+  "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 const COUNT = NUMWORDS[PAGES.length] || String(PAGES.length);
 const COUNT_CAP = COUNT.charAt(0).toUpperCase() + COUNT.slice(1);
 
@@ -58,7 +59,10 @@ PAGES.forEach(p => {
   (p.links || []).forEach(l => {
     const file = l.h.replace(/^\//, "");
     const target = l.h.endsWith("/") ? path.join(ROOT, file, "index.html") : path.join(ROOT, file);
-    if (!fs.existsSync(target)) bad(p.slug + ": link target missing " + l.h);
+    /* an answer may link a sister answer that this same run writes, so a
+       /qa/ page in PAGES counts as a target even before it is on disk. */
+    const sister = PAGES.some(q => l.h === "/qa/" + q.slug + ".html");
+    if (!fs.existsSync(target) && !sister) bad(p.slug + ": link target missing " + l.h);
     if (!l.t || !l.d) bad(p.slug + ": link needs a title and a description (" + l.h + ")");
   });
   /* the ticker and holder counts stay off these pages (see the data header) */
@@ -144,7 +148,7 @@ function head(p) {
 <meta name="keywords" content="${esc(p.keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-10-qa10a">
+<meta name="autocat-build" content="2026-12-10-qa15a">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AutoCat">
@@ -378,7 +382,7 @@ function hub() {
         "@type": "FAQPage",
         "@id": url + "#faq",
         mainEntity: [
-          { "@type": "Question", name: "What is this Q&A page?", acceptedAnswer: { "@type": "Answer", text: COUNT_CAP + " questions developers search often enough that an answer deserves a page rather than a comment: a JSON ID that changes after parsing, a JWT that is decoded but never verified, a cron line that runs on either day field, a Base64 padding rule, a millisecond value in a seconds field, a UUID built from Math.random(), a Solana mint authority and freeze authority that can be read without a wallet, a Token-2022 transfer fee, and a set of bundled wallets that looks like forty buyers. Each answer opens with the short version, then shows the code or the numbers behind it." } },
+          { "@type": "Question", name: "What is this Q&A page?", acceptedAnswer: { "@type": "Answer", text: COUNT_CAP + " questions developers search often enough that an answer deserves a page rather than a comment: a JSON ID that changes after parsing and a token amount that loses its last digits, a JWT whose time claims are in milliseconds or in local time, a cron line that runs on either day field, a CORS preflight that comes back 404, a space that travels as %20 in one place and as + in another, a Base64 padding rule, a millisecond value in a seconds field, a UUID built from Math.random(), a Solana mint authority and freeze authority that can be read without a wallet, a priority fee charged on the compute limit rather than on the compute used, a Token-2022 transfer fee, and a set of bundled wallets that looks like forty buyers. Each answer opens with the short version, then shows the code or the numbers behind it." } },
           { "@type": "Question", name: "Are the tools on these pages free?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every tool linked from an answer is a static HTML file on autocatsol.com that runs in your tab: no account, no key, no usage limit, and nothing pasted into it is uploaded. The Solana reads use public JSON-RPC and public APIs, so they need a network connection but no wallet." } },
           { "@type": "Question", name: "How were the answers checked?", acceptedAnswer: { "@type": "Answer", text: "Each answer was run or read on 10 December 2026 and says where the evidence came from: node output for the JSON and JWT examples, a walk of the calendar for the cron counts, and real getAccountInfo and getTokenLargestAccounts responses from a public Solana RPC for the two on-chain answers. If something has changed since, the contact page is the way to say so." } },
           { "@type": "Question", name: "Can I quote an answer?", acceptedAnswer: { "@type": "Answer", text: "Yes, with a link to the page. The short answer at the top of each page is written to be quoted as it stands; the code blocks are short enough to paste. Attribution to AutoCat with the URL is all that is asked." } }
@@ -414,7 +418,7 @@ ${PAGES.filter(p => p.group === g).map(p => `      <li>
 <meta name="keywords" content="${esc(HUB.keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-10-qa10a">
+<meta name="autocat-build" content="2026-12-10-qa15a">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">

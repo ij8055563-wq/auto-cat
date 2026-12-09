@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why a JWT Expires at Once: exp, nbf and UTC | AutoCat</title>
+<meta name="description" content="JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail, with the output of each.">
+<meta name="keywords" content="jwt exp milliseconds, jwt nbf not active, jwt exp timezone, jsonwebtoken clockTolerance, jwt clock skew leeway, token expires immediately, numericdate seconds, jwt iat utc">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa15a">
+<link rel="canonical" href="https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why a JWT Expires at Once: exp, nbf and UTC | AutoCat">
+<meta property="og:description" content="JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail, with the output of each.">
+<meta property="og:url" content="https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why a JWT Expires at Once: exp, nbf and UTC | AutoCat">
+<meta name="twitter:description" content="JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail, with the output of each.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug.html#webpage",
+      "url": "https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug.html",
+      "name": "Why does a JWT expire the instant it is issued?",
+      "description": "JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail, with the output of each.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does a JWT expire the instant it is issued?",
+          "item": "https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is exp local time or UTC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UTC, always. exp is a NumericDate: integer seconds since 1970-01-01T00:00:00Z. Two clients in different timezones that write the same instant write the same number, and a verifier never applies a local offset to it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my token expire nine hours early in Korea?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the value was built from local midnight. new Date(2026, 11, 10) in Asia/Seoul is 2026-12-09T15:00:00Z, nine hours before the UTC day boundary the code had in mind; the token and the verifier are both correct, and the number is the wrong instant."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does clockTolerance make verification weaker?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It widens the window in which a token is accepted by the tolerance in both directions. Five seconds against a fifteen-minute lifetime is a fraction of a percent and removes a failure mode unrelated to security; a tolerance longer than the token's lifetime is where it starts to matter."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I send nbf at all?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if something needs a not-before rule, such as a scheduled access window. It is optional in RFC 7519, it adds a second clock to the verification, and most access tokens do not use it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the library say invalid instead of expired?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a non-numeric exp fails a type check before any comparison runs. jsonwebtoken answers \"invalid exp value\" for a string or a Date, while a token whose number is in the past answers \"jwt expired\"."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why a JWT expires the moment it is issued</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · JWT · NumericDate</p>
+    <h1>Why does a JWT expire the instant it is issued?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all fifteen answers</a></p>
+    <p class="lg-lede">A token signed a second ago comes back as <code>jwt expired</code> or <code>jwt not active</code>, and the signature was never the problem. Nearly always the claim is a number in the wrong unit, or the code that built it read the clock in local time — because a JWT carries no timezone to lose: <code>exp</code>, <code>nbf</code> and <code>iat</code> are NumericDate values, integer seconds since 1970-01-01T00:00:00Z, and every verifier compares them against UTC.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why a JWT expires the moment it is issued</h2>
+      <ul>
+        <li><b>The claims are seconds, not milliseconds.</b> RFC 7519 NumericDate is an integer count of seconds since 1970-01-01T00:00:00Z, so a value taken from Date.now() is a thousand times larger and is read as an expiry tens of thousands of years away.</li>
+        <li><b>There is no timezone field.</b> exp, nbf and iat are UTC by definition, so a value computed from local midnight is the instant you computed and not the day boundary you meant; in Seoul that gap is nine hours.</li>
+        <li><b>A two-second clock difference is a real failure.</b> jsonwebtoken's clockTolerance defaults to 0, so an nbf two seconds in the future is refused as not active yet even when both machines are set correctly.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What a time claim actually holds</h2>
+      <p>The three claims are the whole of a token's notion of time, and they are plain numbers. There is no offset field in the header, no zone in the payload, and nothing in the signature that a verifier could use to shift them — a JWT states instants in UTC and leaves the reader's local time out of it entirely.</p>
+      <pre><code>// a token signed just now, payload decoded
+{"sub":"1","iat":1796858291,"nbf":1796858293,"exp":1796858351}
+
+new Date(1796858291 * 1000).toISOString()
+// '2026-12-09T23:18:11.000Z'     iat: issued at
+new Date(1796858293 * 1000).toISOString()
+// '2026-12-09T23:18:13.000Z'     nbf: not valid before, 2 s later
+new Date(1796858351 * 1000).toISOString()
+// '2026-12-09T23:19:11.000Z'     exp: expires, 60 s after iat</code></pre>
+
+      <p><code>exp</code> is the instant after which the token is refused, <code>nbf</code> the instant before which it is refused, and <code>iat</code> is informational — some servers also use it to reject a token older than a maximum age. All three are optional except where a rule needs them, and all three are compared to a clock read in seconds. A verifier does one subtraction; the language, the framework and the server's timezone do not enter it.</p>
+
+      <h2>Mistake 1: a millisecond value in a seconds field</h2>
+      <p><code>Date.now()</code> is the value every JavaScript date hands you, and it is 1,000 times too large for any of the three claims:</p>
+      <pre><code>Date.now()
+// 1796858284990        &lt;- milliseconds
+Math.floor(Date.now() / 1000)
+// 1796858284           &lt;- seconds, what a NumericDate wants
+
+const exp = Date.now() + 15 * 60 * 1000;   // 1796859184997
+new Date(exp * 1000).toISOString()
+// '+058910-03-15T07:23:17.000Z'  &lt;- what a verifier reads it as</code></pre>
+      <div class="warn"><p><b>Careful.</b> A millisecond <code>exp</code> does not look broken. The field is a number, it is larger than <code>iat</code>, the signature verifies, and the login works — the token simply never expires, which is the opposite of the symptom you were chasing. The same mistake with <code>nbf</code> locks every client out until the year 58910.</p></div>
+
+      <h2>Mistake 2: local midnight where UTC was meant</h2>
+      <p>The second mistake is not a unit but a clock. A timestamp built with the local-time constructor is a real instant, correctly encoded — it is just not the instant the code meant:</p>
+      <pre><code>process.env.TZ                       // 'Asia/Seoul'
+new Date(2026, 11, 10).getTime() / 1000
+// 1796828400                        &lt;- 2026-12-09T15:00:00Z
+Date.parse('2026-12-10T00:00:00Z') / 1000
+// 1796860800                        &lt;- the UTC day boundary
+(1796860800 - 1796828400) / 3600
+// 9                                 &lt;- hours of gap</code></pre>
+      <div class="note"><p>Both numbers read as "10 December" to the person who wrote them. The first is midnight in Seoul, which is still the afternoon of 9 December in UTC, so a token meant to last until the end of the day dies nine hours before the UTC day ends. Nothing records where the number came from, so there is nothing to correct on the verifying side.</p></div>
+
+      <h2>Mistake 3: nbf, and two clocks a couple of seconds apart</h2>
+      <p>The order of the checks matters when you read the error: a token with both a future <code>nbf</code> and a past <code>exp</code> reports whichever the library tests first, so <code>jwt not active</code> can be printed for a token that is also expired. Fix the clock and the second error appears.</p>
+      <pre><code>const t = Math.floor(Date.now() / 1000);
+const payload = { sub: '1', iat: t, nbf: t + 2, exp: t + 60 };
+
+verify(token, secret);                          // clockTolerance 0
+// JsonWebTokenError: jwt not active     (nbf - now = 2)
+
+verify(token, secret, { clockTolerance: 5 });
+// { sub: '1', iat: 1796858291, nbf: 1796858293, exp: 1796858351 }</code></pre>
+
+      <h2>The version that holds</h2>
+      <ul>
+        <li><b>Sign in seconds.</b> <code>Math.floor(Date.now() / 1000)</code> and never a <code>Date</code> or a <code>getTime()</code> value. Write one helper and call it everywhere rather than typing the division at each site.</li>
+        <li><b>Pick the instant, then convert once.</b> If the rule is "until midnight in Seoul", compute that instant explicitly and convert it; do not build a date from parts and hope the runtime's zone matches the intent.</li>
+        <li><b>Allow a few seconds of skew.</b> <code>clockTolerance: 5</code> in jsonwebtoken, <code>clockTolerance</code> in jose, <code>leeway=5</code> in PyJWT — enough for machines that drift, negligible against a fifteen-minute token.</li>
+        <li><b>Test with a fixture, not a sleep.</b> Sign a token with <code>nbf</code> one second in the future, assert the verifier refuses it, then assert the tolerance accepts it. A <code>setTimeout</code> in the test is the same bug with a timer.</li>
+        <li><b>Print in ISO only for people.</b> <code>toISOString()</code> is for logs and debugging; the value you compare is the integer.</li>
+      </ul>
+
+      <p>None of this is a library problem. Every verifier implements the same three comparisons, and the sibling answer on <a href="/qa/jwt-decode-vs-verify-security.html">decoding versus verifying a JWT</a> covers the other half — a token whose signature was never checked at all. The <a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">JWT claims cheat sheet</a> lists the fields and their types on one page.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/jwt-decoder.html"><b>Decode a JWT in the browser</b><span>Paste a token and see the header, the payload and the three time claims as both the raw seconds and the UTC instant, with nothing uploaded.</span></a>
+        <a class="rel" href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html"><b>JWT claims and headers on one page</b><span>Every registered claim with its type, and the header fields that decide how the token is verified.</span></a>
+        <a class="rel" href="/qa/jwt-decode-vs-verify-security.html"><b>Decoding is not verifying</b><span>Why a decoded payload proves nothing, and the one call that actually checks the signature and the times.</span></a>
+        <a class="rel" href="/dev/timezone-converter.html"><b>Convert the instant, not the string</b><span>Turn a wall-clock time in one zone into the UTC instant a NumericDate has to hold.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is exp local time or UTC?</summary>
+        <p>UTC, always. exp is a NumericDate: integer seconds since 1970-01-01T00:00:00Z. Two clients in different timezones that write the same instant write the same number, and a verifier never applies a local offset to it.</p>
+      </details>
+      <details>
+        <summary>Why does my token expire nine hours early in Korea?</summary>
+        <p>Because the value was built from local midnight. new Date(2026, 11, 10) in Asia/Seoul is 2026-12-09T15:00:00Z, nine hours before the UTC day boundary the code had in mind; the token and the verifier are both correct, and the number is the wrong instant.</p>
+      </details>
+      <details>
+        <summary>Does clockTolerance make verification weaker?</summary>
+        <p>It widens the window in which a token is accepted by the tolerance in both directions. Five seconds against a fifteen-minute lifetime is a fraction of a percent and removes a failure mode unrelated to security; a tolerance longer than the token's lifetime is where it starts to matter.</p>
+      </details>
+      <details>
+        <summary>Should I send nbf at all?</summary>
+        <p>Only if something needs a not-before rule, such as a scheduled access window. It is optional in RFC 7519, it adds a second clock to the verification, and most access tokens do not use it.</p>
+      </details>
+      <details>
+        <summary>Why does the library say invalid instead of expired?</summary>
+        <p>Because a non-numeric exp fails a type check before any comparison runs. jsonwebtoken answers "invalid exp value" for a string or a Date, while a token whose number is in the past answers "jwt expired".</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/">All fifteen, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

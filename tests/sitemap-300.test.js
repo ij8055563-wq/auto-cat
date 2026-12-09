@@ -8,7 +8,7 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 569 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 579 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave, the twenty error pages of the eleventh, the
@@ -24,13 +24,15 @@
         /qa/ from six URLs to eleven, and the three cheat sheets of the
         eighteenth — Base64 vs Base64URL, the Unix timestamp and the
         HTTP status codes — which take /cheatsheets/ from four URLs to
-        seven, all opened 2026-12-10).
+        seven, and the ten of the nineteenth — the five /qa/ answers of
+        playbook 206 that take /qa/ from eleven URLs to sixteen, and the
+        five landing pages that left noindex for playbook 251 — all
+        opened 2026-12-10).
      2. Every entry resolves to a file that exists in the repository, and
-        every indexable HTML page on disk is in the sitemap — the two
-        exceptions are ai.html, the ad landing page, which is deliberately
-        out of the index and must stay byte-identical to its commit, and
-        embed.html, the free iframe widget, which is noindex by design and
-        carries no content of its own beyond the widget.
+        every indexable HTML page on disk is in the sitemap — the one
+        exception is ai.html, the ad landing page, which is deliberately
+        out of the index and must stay byte-identical to its commit, plus
+        the three report-support pages that are noindex,follow on purpose.
      3. The forty-five URLs added in the eighth wave are all present, in
         the four groups the brief named: 20 glossary, 10 guides,
         5 comparisons, 10 localized guides.
@@ -60,7 +62,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 569 URLs", locs.length === 569, locs.length);
+ok("sitemap has exactly 579 URLs", locs.length === 579, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -88,42 +90,37 @@ const htmlFiles = [];
   });
 })(ROOT);
 const listed = new Set(locs.map(fileFor));
-/* Three pages are deliberately outside the index and so outside the sitemap:
-   ai.html (the ad landing, pinned byte-for-byte below), embed.html (the free
-   iframe widget, noindex on purpose — a widget host is not a page),
-   bot.html (the Telegram-group landing, noindex,follow: it is a door into the
-   bot, not a search result), mcp.html (the setup page for the Claude
-   Desktop / Cursor / Windsurf server, noindex,follow: it is an install sheet,
-   not an article), action.html (the GitHub Action landing, noindex,follow: a
-   door into the action the way bot.html is a door into the bot), and the
-   three pages added with the weekly report: the
-   report itself, its methodology, the holder announcement and, from
-   2026-12-09, the /reports/ hub that indexes every issue. None may ever
-   be added to the sitemap, which stays at 569 URLs.
+/* Five pages were opened to the index on 2026-12-10 (playbook 251) and are
+   listed from that commit on: action.html, mcp.html, bot.html, embed.html and
+   reports/2026-w50.html. They had been noindex,follow because each one is a
+   door rather than an article, but an outside article that names one of them
+   as its canonical gains nothing when the target cannot be indexed — so the
+   door is now a page, and it is in the sitemap.
+
+   What is still deliberately outside the index and so outside the sitemap:
+   ai.html (the ad landing, pinned byte-for-byte below), the three pages of the
+   weekly report that support it — the methodology, the /reports/ hub and the
+   holder announcement — none of which is a search result. None of those may
+   ever be added to the sitemap, which stays at 579 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
    its URL from sitemap.xml. */
-const NON_INDEXED = new Set(["ai.html", "embed.html", "bot.html", "mcp.html", "action.html",
-  "reports/2026-w50.html", "reports/methodology.html", "reports/index.html",
-  "holders/index.html"]);
+const NON_INDEXED = new Set(["ai.html",
+  "reports/methodology.html", "reports/index.html", "holders/index.html"]);
 const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
 ok("every HTML page except the deliberately unlisted ones is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
 ok("ai.html is deliberately not in the sitemap", locs.some(l => /\/ai\.html$/.test(l)) === false);
-ok("embed.html is deliberately not in the sitemap", locs.some(l => /\/embed\.html$/.test(l)) === false);
-ok("bot.html is deliberately not in the sitemap", locs.some(l => /\/bot\.html$/.test(l)) === false);
-ok("mcp.html is deliberately not in the sitemap", locs.some(l => /\/mcp\.html$/.test(l)) === false);
-ok("action.html is deliberately not in the sitemap", locs.some(l => /\/action\.html$/.test(l)) === false);
-ok("the bot page declares noindex,follow",
-  /<meta name="robots" content="noindex,follow">/.test(fs.readFileSync(path.join(ROOT, "bot.html"), "utf8")));
-ok("the MCP page declares noindex,follow",
-  /<meta name="robots" content="noindex,follow">/.test(fs.readFileSync(path.join(ROOT, "mcp.html"), "utf8")));
-ok("the action landing declares noindex,follow",
-  /<meta name="robots" content="noindex,follow">/.test(fs.readFileSync(path.join(ROOT, "action.html"), "utf8")));
+ok("the three report-support pages are deliberately not in the sitemap",
+  ["reports/methodology.html", "reports/index.html", "holders/index.html"]
+    .every(f => locs.some(l => l === SITE + "/" + f) === false));
+const FLIPPED = ["action.html", "mcp.html", "bot.html", "embed.html", "reports/2026-w50.html"];
+FLIPPED.forEach(f => ok(f + " is listed in the sitemap once",
+  (xml.split("<loc>" + SITE + "/" + f + "</loc>").length - 1) === 1));
+FLIPPED.forEach(f => ok(f + " is index,follow",
+  /<meta name="robots" content="index,follow,max-image-preview:large">/.test(fs.readFileSync(path.join(ROOT, f), "utf8"))));
 ok("the reports hub declares noindex,follow",
   /<meta name="robots" content="noindex,follow">/.test(fs.readFileSync(path.join(ROOT, "reports", "index.html"), "utf8")));
-ok("the widget page declares noindex",
-  /<meta name="robots" content="noindex/.test(fs.readFileSync(path.join(ROOT, "embed.html"), "utf8")));
 
 /* ---------- the 45 new URLs of the eighth wave ---------- */
 const NEW_GLOSSARY = ["total-value-locked", "impermanent-loss", "concentrated-liquidity", "liquidity-pool",
@@ -215,23 +212,28 @@ ok("the /dev-tools/ page allows indexing",
 ok("the dev cluster itself still holds 26 tools + hub", count("/dev/") === 27, count("/dev/"));
 
 /* ---------- /qa/ of the fifteenth and seventeenth waves ---------- */
-/* The ten long-tail answers and their hub, written by
+/* The fifteen long-tail answers and their hub, written by
    tools/build-qa-pages.js on 2026-12-10. The folder is read by
-   tools/build-scan-pages.js at build time, so these eleven rows survive any
+   tools/build-scan-pages.js at build time, so these sixteen rows survive any
    rebuild of the scan cluster; tests/qa-pages.test.js holds the pages
    themselves. */
 const QA_DIR = path.join(ROOT, "qa");
 const qaOnDisk = fs.readdirSync(QA_DIR).filter(f => f.endsWith(".html")).sort();
 const QA_EXPECT = ["base64-vs-base64url-jwt-padding.html",
+  "cors-preflight-options-403-404-fix.html",
   "cron-day-of-month-day-of-week-or-rule.html", "index.html",
-  "jwt-decode-vs-verify-security.html", "solana-bundle-wallets-vs-organic-buyers.html",
+  "json-bigint-precision-loss-javascript.html",
+  "jwt-decode-vs-verify-security.html", "jwt-exp-nbf-timezone-utc-bug.html",
+  "solana-bundle-wallets-vs-organic-buyers.html",
   "solana-freeze-authority-honeypot-risk.html", "solana-mint-authority-revoked-check.html",
+  "solana-priority-fee-cu-limit-explained.html",
   "solana-token-2022-transfer-fee-extension.html",
   "unix-timestamp-seconds-vs-milliseconds-bug.html",
+  "url-encode-percent20-vs-plus-query.html",
   "uuid-v4-collision-and-crypto-randomuuid.html", "why-json-parse-breaks-18-digit-ids.html"];
-ok("the /qa/ cluster is the hub and ten answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
+ok("the /qa/ cluster is the hub and fifteen answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
 ok("sitemap lists the /qa/ hub", locs.indexOf(SITE + "/qa/") !== -1);
-ok("the /qa/ cluster holds eleven URLs", count("/qa/") === 11, count("/qa/"));
+ok("the /qa/ cluster holds sixteen URLs", count("/qa/") === 16, count("/qa/"));
 QA_EXPECT.filter(f => f !== "index.html").forEach(f => {
   ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f) !== -1);
 });
@@ -382,4 +384,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (569 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, ai.html clean, bot.html outside the index on purpose).");
+console.log("\nAll site-map checks passed (579 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, ai.html clean, the three report-support pages outside the index on purpose).");

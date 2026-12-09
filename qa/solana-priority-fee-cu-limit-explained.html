@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Priority Fee and Compute Unit Limit Explained | AutoCat</title>
+<meta name="description" content="A Solana priority fee is ceil(price x compute unit limit / 1,000,000) lamports, charged on the limit you request rather than the compute you use, plus 5,000 lamports per signature.">
+<meta name="keywords" content="solana priority fee, compute unit limit, setComputeUnitPrice, setComputeUnitLimit, getRecentPrioritizationFees, units consumed, overpay priority fee, solana transaction fee">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa15a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-priority-fee-cu-limit-explained.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Solana Priority Fee and Compute Unit Limit Explained | AutoCat">
+<meta property="og:description" content="A Solana priority fee is ceil(price x compute unit limit / 1,000,000) lamports, charged on the limit you request rather than the compute you use, plus 5,000 lamports per signature.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-priority-fee-cu-limit-explained.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Solana Priority Fee and Compute Unit Limit Explained | AutoCat">
+<meta name="twitter:description" content="A Solana priority fee is ceil(price x compute unit limit / 1,000,000) lamports, charged on the limit you request rather than the compute you use, plus 5,000 lamports per signature.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-priority-fee-cu-limit-explained.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-priority-fee-cu-limit-explained.html",
+      "name": "How is a Solana priority fee calculated, and why does a high CU limit overpay?",
+      "description": "A Solana priority fee is ceil(price x compute unit limit / 1,000,000) lamports, charged on the limit you request rather than the compute you use, plus 5,000 lamports per signature.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-priority-fee-cu-limit-explained.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-priority-fee-cu-limit-explained.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How is a Solana priority fee calculated, and why does a high CU limit overpay?",
+          "item": "https://autocatsol.com/qa/solana-priority-fee-cu-limit-explained.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-priority-fee-cu-limit-explained.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is the compute unit limit a cap on my program's work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Exceeding it aborts the instruction with a compute budget error, and the transaction fails after paying its fee. The limit is both the ceiling on work and the quantity the priority fee is calculated from, which is why it should be close to the measured need."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a lower limit risk failure?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It can: a transaction whose path takes a different branch may need more compute than the simulation showed. The usual practice is the measured consumption plus 10 to 20 percent, which keeps the failure margin small without paying for compute ten times larger than the need."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my fee 5,000 lamports when the price is zero?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because 5,000 lamports per signature is the base fee, charged regardless of priority. A transaction with no ComputeBudget instructions and one signature costs exactly that, and the priority part is the number above it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where can I see the compute a transaction used?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "getTransaction returns it as meta.computeUnitsConsumed, and simulateTransaction returns unitsConsumed before you send. Neither reports the limit that was requested, so the only reliable record of what you will be charged is the ComputeBudget instruction your own client built."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a priority fee the same as a Jito tip?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The priority fee goes to whichever leader schedules the transaction, is calculated from limit and price, and applies to every transaction. A Jito tip is a separate SOL transfer to a tip account that enters the transaction into a bundle, and it is paid on top."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>How a Solana priority fee is calculated</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · Fees</p>
+    <h1>How is a Solana priority fee calculated, and why does a high CU limit overpay?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all fifteen answers</a></p>
+    <p class="lg-lede">Two numbers decide what a Solana transaction costs beyond the base fee, and only one of them describes the work done. The priority fee is charged on the compute unit limit you ask for — multiplied by a price in micro-lamports — so a transaction that sets a generous limit pays for compute it never uses, every time, whether it succeeds or fails.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">How a Solana priority fee is calculated</h2>
+      <ul>
+        <li><b>The fee is price times limit, not usage.</b> The network charges ceil(compute unit price in micro-lamports x compute unit limit / 1,000,000) lamports, so the limit is a spending decision and the consumed compute is only a report.</li>
+        <li><b>The default limit is 200,000 CU per instruction.</b> A transaction may set up to 1,400,000 CU in total, so a program that needs 60,000 CU pays about twenty-three times as much at the same price if it asks for the maximum.</li>
+        <li><b>The base fee is separate and fixed.</b> 5,000 lamports per signature is charged whatever the priority fee is, and both parts are charged whether the transaction lands successfully or fails.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The two numbers and the formula</h2>
+      <p>The limits that bound it are fixed by the runtime: 200,000 compute units per instruction by default, 1,400,000 for a whole transaction, and 1,000,000 micro-lamports to the lamport. Nothing in the formula looks at how much compute the program actually used, which is the part that surprises people.</p>
+      <pre><code>priority fee (lamports) = ceil(cu_price_micro_lamports * cu_limit / 1_000_000)
+total fee               = 5_000 * signatures + priority fee
+
+// 200,000 CU at 10,000 micro-lamports per CU
+200000 * 10000 / 1_000_000   // 2,000 lamports = 0.000002 SOL</code></pre>
+
+      <h2>What the network is asking for today</h2>
+      <p>Twenty of the 150 slots paid anything at all, and the median across the window is zero. The 90th percentile — the value that would have been competitive in the busiest tenth of those slots — is 10,000 micro-lamports per compute unit, and the p99 is 143,554. A client that reads this, picks a percentile and computes the lamport cost before signing is making a decision with numbers rather than a guess.</p>
+      <pre><code>// getRecentPrioritizationFees([So111...1112]), 150 slots
+{ slots: 150, nonZero: 20, median: 0, p75: 0,
+  p90: 10000, p99: 143554, max: 166674 }
+// slots 479578375 .. 479578524, micro-lamports per CU</code></pre>
+
+      <h2>A real transaction, split into its parts</h2>
+      <p>Five thousand lamports is the base fee for the single signature; the other 2,108 went to the leader as a priority fee. The 4,805 is what the transaction consumed, not what it was charged for — the charge came from the limit the transaction requested, and the RPC does not print that limit back to you. To know your own cost before sending, keep the number you set.</p>
+      <p>The same transaction also shows a detail worth knowing when you read fees back: it is a version 1 transaction, and asking for it with <code>maxSupportedTransactionVersion: 0</code> answers an error rather than a transaction — <i>Transaction version (1) is not supported by the requesting client</i>.</p>
+      <pre><code>// getTransaction, slot 479578535, one signature
+fee                   7108 lamports
+computeUnitsConsumed  4805 CU
+
+7108 - 5000 = 2108     // the priority part of the fee</code></pre>
+
+      <h2>Why the limit is the expensive half</h2>
+      <p>The maximum limit costs 23 times the 60,000-CU row at the same price, and 7 times the default. On one trade that is negligible; on ten thousand calls it is the difference between 0.006 and 0.14 SOL, all of it paid for compute that was never used. The limit is not a safety margin to fill in generously — it is the quantity being billed.</p>
+      <table>
+        <thead><tr><th>CU limit set</th><th>Price (micro-lamports/CU)</th><th>Priority fee</th><th>In SOL</th></tr></thead>
+        <tbody>
+          <tr><td>60,000 (measured need)</td><td>10,000</td><td>600 lamports</td><td>0.0000006</td></tr>
+          <tr><td>200,000 (default)</td><td>10,000</td><td>2,000 lamports</td><td>0.000002</td></tr>
+          <tr><td>1,400,000 (protocol max)</td><td>10,000</td><td>14,000 lamports</td><td>0.000014</td></tr>
+        </tbody>
+      </table>
+
+      <h2>How to set it without guessing</h2>
+      <ol>
+        <li>Simulate first. <code>simulateTransaction</code> returns the compute a transaction actually consumes, and <code>getTransaction</code> returns <code>computeUnitsConsumed</code> for one that already landed.</li>
+        <li>Set the limit just above the need — the measured consumption plus 10 to 20 percent — so a small change in path does not push it over, and no more.</li>
+        <li>Pick the price from data. <code>getRecentPrioritizationFees</code> for the writable accounts you touch gives the distribution; the median when time does not matter, the p75 or p90 when it does.</li>
+        <li>Compute the lamport cost in your own code before signing and log it next to the transaction signature, so a price change is visible in your own numbers rather than on an explorer later.</li>
+        <li>Remember the tip is not this. A Jito tip is a separate transfer to a tip account that buys a bundle's position; it is not the priority fee and does not replace it.</li>
+      </ol>
+      <div class="warn"><p><b>Careful.</b> Priority fees are charged on failed transactions too. A retry loop that re-signs with a high price until something lands pays the fee on every attempt, including the ones that abort, so a limit set too low and a price set too high is the most expensive combination there is.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/guides/solana-priority-fee-and-jito-tip.html"><b>Priority fee and Jito tip in practice</b><span>When a higher priority fee changes the outcome, when a tip does, and how the two are paid in a swap.</span></a>
+        <a class="rel" href="/qa/solana-token-2022-transfer-fee-extension.html"><b>The other fee on a token trade</b><span>A Token-2022 transfer fee is charged by the token program on every transfer, on top of the network fee.</span></a>
+        <a class="rel" href="/scan/"><b>Read a token's on-chain state free</b><span>The scan pages read public data in your browser — supply, authorities and holders — with no wallet and no sign-up.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is the compute unit limit a cap on my program's work?</summary>
+        <p>Yes. Exceeding it aborts the instruction with a compute budget error, and the transaction fails after paying its fee. The limit is both the ceiling on work and the quantity the priority fee is calculated from, which is why it should be close to the measured need.</p>
+      </details>
+      <details>
+        <summary>Does a lower limit risk failure?</summary>
+        <p>It can: a transaction whose path takes a different branch may need more compute than the simulation showed. The usual practice is the measured consumption plus 10 to 20 percent, which keeps the failure margin small without paying for compute ten times larger than the need.</p>
+      </details>
+      <details>
+        <summary>Why is my fee 5,000 lamports when the price is zero?</summary>
+        <p>Because 5,000 lamports per signature is the base fee, charged regardless of priority. A transaction with no ComputeBudget instructions and one signature costs exactly that, and the priority part is the number above it.</p>
+      </details>
+      <details>
+        <summary>Where can I see the compute a transaction used?</summary>
+        <p>getTransaction returns it as meta.computeUnitsConsumed, and simulateTransaction returns unitsConsumed before you send. Neither reports the limit that was requested, so the only reliable record of what you will be charged is the ComputeBudget instruction your own client built.</p>
+      </details>
+      <details>
+        <summary>Is a priority fee the same as a Jito tip?</summary>
+        <p>No. The priority fee goes to whichever leader schedules the transaction, is calculated from limit and price, and applies to every transaction. A Jito tip is a separate SOL transfer to a tip account that enters the transaction into a bundle, and it is paid on top.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/">All fifteen, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

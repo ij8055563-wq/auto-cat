@@ -5,11 +5,13 @@
    The page has one job: a group owner who has never heard of us lands,
    sees a real reply, believes it is free and safe, and taps "Add".
 
-   It is deliberately outside the index (noindex,follow) so the 503-URL
-   sitemap does not move, so this test is the one place that holds the
-   page honest: every one of the bot's 26 menu commands must be described,
-   the one-click group link must be exact, and the page must stay clean —
-   no scripts, no trackers, no third-party assets.
+   It was outside the index (noindex,follow) until 2026-12-10, when the
+   playbook 251 work found an outside article pointing its canonical here;
+   it is index,follow now and listed in the 579-URL sitemap, so this test
+   is the one place that holds the page honest: every one of the bot's 26
+   menu commands must be described, the one-click group link must be
+   exact, and the page must stay clean — no scripts, no trackers, no
+   third-party assets.
 
    Run:  node tests/bot-page.test.js
    ===================================================================== */
@@ -40,8 +42,9 @@ ok("the DM link is offered as the low-commitment option", html.indexOf("https://
 ok("the headline names the job", /Add a free Solana security &amp; AI bot to your Telegram group/.test(html));
 ok("the page says who runs it", html.indexOf("Powered by") !== -1 && html.indexOf('href="/">autocatsol.com</a>') !== -1);
 
-/* ---- outside the index, on purpose ---- */
-ok("noindex,follow so the 503-URL sitemap does not move", html.indexOf('<meta name="robots" content="noindex,follow">') !== -1);
+/* ---- in the index since 2026-12-10 (playbook 251) ---- */
+ok("index,follow so an outside article can point its canonical here",
+  html.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1);
 ok("self-canonical", html.indexOf('<link rel="canonical" href="https://autocatsol.com/bot.html">') !== -1);
 ok("no <script> at all", html.indexOf("<script") === -1);
 ok("no iframe", html.indexOf("<iframe") === -1);

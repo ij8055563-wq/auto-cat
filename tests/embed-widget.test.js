@@ -6,8 +6,9 @@
    Why a separate page and not ?embed=1 on ai.html: ai.html is the
    ad-review landing and tests/sitemap-300.test.js pins it byte for byte,
    and index.html runs AdSense, which may not be served inside someone
-   else's iframe. So the widget is its own small, ad-free, noindex file,
-   and this test holds the shape that makes it safe to hand to a blogger:
+   else's iframe. So the widget is its own small, ad-free file — noindex
+   until 2026-12-10, indexable since, and never canonical — and this test
+   holds the shape that makes it safe to hand to a blogger:
 
      1. It is light and self-contained: one file, no external script, no
         ad tag, no analytics, no font request.
@@ -76,7 +77,11 @@ ok("the RugCheck report is the one used", html.indexOf("https://api.rugcheck.xyz
 ok("the scan has a deadline", html.indexOf("AbortController") !== -1 && /TIMEOUT\s*=\s*\d+/.test(html));
 
 /* ---------------- 2. index policy ---------------- */
-ok("declares noindex", /<meta name="robots" content="noindex,follow">/.test(html));
+/* Opened to the index on 2026-12-10 (playbook 251): people search for an
+   embeddable scanner, and the page is its own landing. It still carries no
+   canonical — an iframe document must not compete with the page that
+   embeds it — and no ad tag, so it stays safe to hand to a blogger. */
+ok("allows indexing", /<meta name="robots" content="index,follow,max-image-preview:large">/.test(html));
 ok("no canonical fighting the host page", html.indexOf('rel="canonical"') === -1);
 
 /* ---------------- 3. behaves like the scanner it claims to be -------- */
@@ -122,10 +127,11 @@ ok("the nav links the section", cli.indexOf('<a href="#embed">Embed</a>') !== -1
 ok("the section explains the request cost", /two requests, DexScreener and RugCheck/.test(cli));
 ok("the section promises no cookie or analytics", /no cookie, no storage, no analytics/.test(cli));
 
-/* ---------------- 7. the sitemap did not move ---------------- */
+/* ---------------- 7. the sitemap and the listing ---------------- */
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("the sitemap still holds 569 URLs", (xml.match(/<loc>/g) || []).length === 569);
-ok("embed.html is not in the sitemap", xml.indexOf(SITE + "/embed.html") === -1);
+ok("the sitemap still holds 579 URLs", (xml.match(/<loc>/g) || []).length === 579);
+ok("embed.html is listed in the sitemap once",
+  (xml.split(SITE + "/embed.html</loc>").length - 1) === 1);
 
 /* ---------------- 8. ai.html was not touched ---------------- */
 const crypto = require("crypto");

@@ -13,10 +13,11 @@
      2. All three config blocks are exact: the release tarball URL that
         works today, the local node entry point with the five client
         paths, and the Deno one-liner plus the .mcp.json it belongs in.
-     3. The page stays clean and outside the index (noindex,follow, no
-        scripts, no trackers, no third-party assets) so the 569-URL
-        sitemap and ai.html do not move — and the bot and CLI pages now
-        point here from their nav and footer.
+     3. The page stays clean and is open to the index since 2026-12-10
+        (index,follow, listed in sitemap.xml, no scripts, no trackers, no
+        third-party assets) — an outside article names it as its
+        canonical — and the bot and CLI pages now point here from their
+        nav and footer.
 
    Run:  node tests/mcp-page.test.js
    ===================================================================== */
@@ -51,8 +52,8 @@ ok("the hero says it is free, MIT and wallet-free",
   html.indexOf("Free · MIT · zero dependencies · no wallet") !== -1);
 
 /* ---- outside the index, on purpose ---- */
-ok("noindex,follow so the 569-URL sitemap does not move",
-  html.indexOf('<meta name="robots" content="noindex,follow">') !== -1);
+ok("index,follow so an outside article can point its canonical here",
+  html.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1);
 ok("self-canonical",
   html.indexOf('<link rel="canonical" href="https://autocatsol.com/mcp.html">') !== -1);
 ok("no <script> at all", html.indexOf("<script") === -1);
@@ -142,10 +143,10 @@ ok("bot.html footer links the MCP page", bot.indexOf('<a href="/mcp.html">MCP se
 ok("cli.html nav links the MCP page", cli.indexOf('<a href="/mcp.html">MCP</a>') !== -1);
 ok("cli.html footer links the MCP page", cli.indexOf('<a href="/mcp.html">MCP server</a>') !== -1);
 
-/* ---- the sitemap stays where it was ---- */
+/* ---- in the sitemap since 2026-12-10 ---- */
 var xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-check("the sitemap still holds 569 URLs", (xml.match(/<loc>/g) || []).length, 569);
-ok("mcp.html is not in the sitemap", xml.indexOf("/mcp.html<") === -1);
+check("the sitemap still holds 579 URLs", (xml.match(/<loc>/g) || []).length, 579);
+ok("mcp.html is listed in the sitemap once", xml.split("<loc>https://autocatsol.com/mcp.html</loc>").length - 1 === 1);
 
 if (failures) {
   console.error("\n" + failures + " MCP-page check" + (failures === 1 ? "" : "s") + " failed.");

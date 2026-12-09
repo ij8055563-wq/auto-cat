@@ -27,7 +27,8 @@
         nightly watch writes its five mints down instead of scanning a diff;
         the comment recipe replies with `gh`, and only it asks for a write.
      5. Nothing else on the page moved: the ten-line starter block, its copy
-        button, the noindex meta and the TOC all still hold.
+        button, the robots meta (index,follow since 2026-12-10) and the TOC
+        all still hold.
 
    Run:  node tests/action-workflows.test.js
    ===================================================================== */
@@ -157,7 +158,8 @@ ok("the recipes sit between the workflow and the real-run section",
   html.indexOf('id="recipes"') > html.indexOf('id="workflow"') && html.indexOf('id="recipes"') < html.indexOf('id="run"'));
 ok("the table of contents points at the recipes",
   html.indexOf('<a href="#recipes">Three more workflows</a>') !== -1);
-ok("the page is still noindex,follow", /<meta name="robots" content="noindex,follow">/.test(html));
+ok("the page is index,follow since 2026-12-10, so its canonical can be pointed at from outside",
+  /<meta name="robots" content="index,follow,max-image-preview:large">/.test(html));
 ok("the page still loads no third-party script", !/<script[^>]+src="https?:\/\//.test(html));
 ok("the page still states it is not financial advice", /Not financial advice/.test(html));
 
