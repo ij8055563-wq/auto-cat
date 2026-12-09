@@ -51,6 +51,46 @@ function hubUrl(lang) { return SITE + hubPath(lang); }
 const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi", tl: "tl" };
 const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia", hi: "हिन्दी", tl: "Filipino" };
 
+/* ---------------- one-tap share (playbook 222) ----------------
+   WhatsApp is the group chat of the five markets the Meta ads run in
+   (India, Indonesia, Brazil, Vietnam, the Philippines), and a forwarded
+   link there is free reach that X cannot buy. The row is two plain
+   anchors — wa.me and the X intent — so it needs no script, sets no
+   cookie and works with the page's own CSP straight off the markup.
+   [head, WhatsApp label, X label, note, the one line that travels with
+   the link] per language; the URL is the page's own canonical. */
+const SHARE = {
+  ko: ["이 가이드 공유", "WhatsApp 공유", "X로 공유", "가이드 제목과 링크가 채워진 메시지가 열립니다. 추적도, 앱 설치도 없습니다.", "지갑 없이 5분이면 되는 무료 솔라나 토큰 점검"],
+  ja: ["このガイドを共有", "WhatsAppで共有", "Xで共有", "ガイドのタイトルとリンクが入ったメッセージが開きます。追跡もアプリのインストールもありません。", "ウォレットなし・5分でできる無料のSolanaトークン検査"],
+  zh: ["分享本指南", "分享到 WhatsApp", "分享到 X", "打开时消息里已经写好了标题和链接，不做任何追踪，也不用安装应用。", "无需钱包、5 分钟就能完成的免费 Solana 代币检查"],
+  fr: ["Partagez ce guide", "Partager sur WhatsApp", "Partager sur X", "Le message s'ouvre avec le titre et le lien du guide. Aucun suivi, aucune application à installer.", "Vérification de jeton Solana gratuite, sans portefeuille, en 5 minutes"],
+  es: ["Comparte esta guía", "Compartir en WhatsApp", "Compartir en X", "El mensaje se abre con el título y el enlace de la guía. Sin seguimiento y sin instalar nada.", "Revisión gratuita de tokens de Solana sin cartera, en 5 minutos"],
+  de: ["Diesen Leitfaden teilen", "Auf WhatsApp teilen", "Auf X teilen", "Die Nachricht öffnet sich mit Titel und Link des Leitfadens. Kein Tracking, keine App nötig.", "Kostenloser Solana-Token-Check ohne Wallet, in 5 Minuten"],
+  pt: ["Compartilhe este guia", "Compartilhar no WhatsApp", "Compartilhar no X", "A mensagem abre com o título e o link do guia. Nada é rastreado e não precisa instalar nada.", "Checagem gratuita de token Solana, sem carteira, em 5 minutos"],
+  vi: ["Chia sẻ hướng dẫn này", "Chia sẻ qua WhatsApp", "Chia sẻ trên X", "Tin nhắn mở ra với tiêu đề và liên kết của hướng dẫn. Không theo dõi, không cần cài ứng dụng.", "Kiểm tra token Solana miễn phí, không cần ví, trong 5 phút"],
+  tr: ["Bu rehberi paylaş", "WhatsApp'ta paylaş", "X'te paylaş", "Mesaj, rehberin başlığı ve bağlantısıyla açılır. İzleme yok, uygulama kurmak gerekmez.", "Cüzdan gerekmeden 5 dakikada ücretsiz Solana token kontrolü"],
+  id: ["Bagikan panduan ini", "Bagikan di WhatsApp", "Bagikan di X", "Pesan terbuka dengan judul dan tautan panduan ini. Tanpa pelacakan dan tanpa memasang aplikasi.", "Cek token Solana gratis tanpa wallet, dalam 5 menit"],
+  hi: ["यह गाइड शेयर करें", "WhatsApp पर शेयर करें", "X पर शेयर करें", "गाइड का शीर्षक और लिंक भरा हुआ संदेश खुलता है। कोई ट्रैकिंग नहीं, कुछ इंस्टॉल नहीं करना है।", "बिना वॉलेट, 5 मिनट में मुफ़्त Solana टोकन जाँच"],
+  tl: ["I-share ang gabay na ito", "I-share sa WhatsApp", "I-share sa X", "Bubukas ang mensahe na may pamagat at link ng gabay. Walang tracking at walang i-install.", "Libreng Solana token check, walang wallet, 5 minuto"]
+};
+function shareRow(g) {
+  const s = SHARE[g.lang];
+  if (!s) { bad(g.lang + "/" + g.slug + ": no share copy for this language"); return ""; }
+  const url = urlFor(g.lang, g.slug);
+  const text = encodeURIComponent(g.h1 + " — " + s[4] + "\n" + url);
+  const wa = "https://wa.me/?text=" + text;
+  const x = "https://twitter.com/intent/tweet?text=" + text;
+  return `    <!-- ======================= SHARE THIS GUIDE ======================= -->
+    <div class="scan-share guide-share" role="group" aria-label="${esc(s[0])}">
+      <p class="ss-k"><span class="dot" aria-hidden="true"></span>${esc(s[0])}</p>
+      <div class="ss-row">
+        <a class="ss-btn ss-wa" data-share-wa href="${esc(wa)}" target="_blank" rel="noopener noreferrer">${esc(s[1])}</a>
+        <a class="ss-btn ss-x" data-share-x href="${esc(x)}" target="_blank" rel="noopener noreferrer">${esc(s[2])}</a>
+      </div>
+      <p class="ss-note">${esc(s[3])}</p>
+    </div>`;
+}
+
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -129,6 +169,9 @@ Object.keys(TOPIC_LANGS).forEach(slug => {
 });
 GUIDES_INTL.forEach(g => {
   if ((TOPIC_LANGS[g.slug] || []).indexOf(g.lang) === -1) bad(g.lang + "/" + g.slug + ": not declared in TOPIC_LANGS");
+});
+LANGS.forEach(lang => {
+  if (!SHARE[lang] || SHARE[lang].length !== 5 || SHARE[lang].some(v => !v)) bad("share copy missing for " + lang);
 });
 Object.keys(TOPIC_LANGS).forEach(slug => {
   LANGS.forEach(lang => {
@@ -479,6 +522,8 @@ ${langRow}
 ${g.quick.lines.map(v => `        <li>${v}</li>`).join("\n")}
       </ul>
     </section>
+
+${shareRow(g)}
 
 ${sections}
 
