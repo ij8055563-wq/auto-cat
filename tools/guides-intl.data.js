@@ -3173,7 +3173,8 @@ const HUBS = [
   { lang: "hi", today: "2026-12-10" },
   { lang: "vi", today: "2026-12-10" },
   { lang: "id", today: "2026-12-10" },
-  { lang: "tl", today: "2026-12-10" }
+  { lang: "tl", today: "2026-12-10" },
+  { lang: "pt", today: "2026-12-10" }
 ];
 
 module.exports = {

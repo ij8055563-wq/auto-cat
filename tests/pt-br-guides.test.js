@@ -45,7 +45,9 @@ function textOf(html) {
     .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-const PAGES = fs.readdirSync(path.join(ROOT, "pt", "guides")).filter(f => f.endsWith(".html")).sort();
+/* the four article pages; /pt/guides/index.html is the hub that opens them and
+   has its own test (tests/pt-guides-hub.test.js), so it is not an "article" */
+const PAGES = fs.readdirSync(path.join(ROOT, "pt", "guides")).filter(f => f.endsWith(".html") && f !== "index.html").sort();
 ok("the /pt/ cluster has four guides", PAGES.length === 4, PAGES);
 
 const EU_WORDS = ["utilizador", "utilizadores", "ecrã", "ecrãs", "ficheiro", "ficheiros",
