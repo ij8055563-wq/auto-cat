@@ -51,6 +51,10 @@ function esc(s) {
 }
 function urlFor(lang, slug) { return SITE + "/" + lang + "/guides/" + slug + ".html"; }
 function pagePath(lang, slug) { return path.join(ROOT, lang, "guides", slug + ".html"); }
+/* A guide can carry its own publication date; without one it takes the
+   cluster date. The Indonesian pages of 2026-12-10 should not print the
+   date the earlier batches were written. */
+function guideDate(g) { return g.date || TODAY; }
 
 /* ---------------- validation ---------------- */
 /* Which languages carry which topic. A topic does not have to exist in
@@ -66,7 +70,10 @@ const TOPIC_LANGS = {
   "solana-lp-burn-vs-lock-check": ["ko", "vi"],
   "solana-slippage-mev-protection": ["es", "tr"],
   "read-solana-token-holder-distribution": ["de", "id"],
-  "solana-sniper-bot-detection": ["fr", "zh", "hi"]
+  "solana-sniper-bot-detection": ["fr", "zh", "hi"],
+  /* batch 5 — the two Indonesian pages playbook 143 asked for */
+  "solana-token-check-before-buying": ["id"],
+  "what-is-mint-authority": ["id"]
 };
 function langsFor(slug) {
   return LANGS.filter(l => (TOPIC_LANGS[slug] || []).indexOf(l) !== -1);
@@ -189,8 +196,8 @@ function ldFor(g) {
         inLanguage: ui.htmlLang,
         isPartOf: { "@id": SITE + "/#website" },
         about: { "@type": "Thing", name: g.h1 },
-        datePublished: TODAY,
-        dateModified: TODAY,
+        datePublished: guideDate(g),
+        dateModified: guideDate(g),
         breadcrumb: { "@id": url + "#breadcrumb" },
         primaryImageOfPage: { "@id": SITE + "/#logo" },
         significantLink: alternates
@@ -351,13 +358,14 @@ ${ui.foot.map((n, i) => `      <a href="${href[i]}">${esc(n)}</a>`).join("\n")}
 }
 /* The date a reader sees. Brazil reads dd/mm, so the /pt/ pages print
    08/12/2026 where the ISO stamp would say 2026-12-08; JSON-LD keeps ISO. */
-function displayDate(lang) {
-  if (lang !== "pt") return TODAY;
-  const p = TODAY.split("-");
+function displayDate(lang, d) {
+  d = d || TODAY;
+  if (lang !== "pt") return d;
+  const p = d.split("-");
   return p[2] + "/" + p[1] + "/" + p[0];
 }
-function disclaimer(lang) {
-  return `    <p class="disclaimer-box">${UI[lang].disclaimer(displayDate(lang))}</p>`;
+function disclaimer(lang, d) {
+  return `    <p class="disclaimer-box">${UI[lang].disclaimer(displayDate(lang, d))}</p>`;
 }
 
 /* ---------------- blocks ---------------- */
@@ -438,7 +446,7 @@ ${headerNav(g.lang)}
     <div class="cmp-hero g-hero">
       <p class="lg-eyebrow">${esc(g.eyebrow)}</p>
       <h1>${esc(g.h1)}</h1>
-      <p class="lg-meta">${esc(ui.meta(displayDate(g.lang)))}</p>
+      <p class="lg-meta">${esc(ui.meta(displayDate(g.lang, guideDate(g))))}</p>
       <p class="lg-lede">${esc(g.lede)}</p>
       <div class="cmp-badges">
 ${g.badges.map(b => `        <span class="cmp-badge free">${esc(b)}</span>`).join("\n")}
@@ -513,7 +521,7 @@ ${siblings}
       <p class="fine"><a href="/guides/">AutoCat guides (English)</a> · <a href="/glossary/">Glossary</a> · <a href="/compare/">Tool comparisons</a> · <a href="/scan/">Token scans</a></p>
     </section>
 
-${disclaimer(g.lang)}
+${disclaimer(g.lang, guideDate(g))}
   </div>
 </main>
 

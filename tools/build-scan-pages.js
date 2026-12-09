@@ -868,7 +868,7 @@ function sitemap() {
   GLOSSARY_DATA.TERMS.forEach(g => rows.push(["https://autocatsol.com/glossary/" + g.slug + ".html", GLOSSARY_DATA.TODAY, "monthly", "0.7"]));
   /* the localized guides are written by tools/build-guides-intl.js; keep their
      URLs here too, so a scan rebuild never drops /ko/ /ja/ /zh/ /fr/ /es/ /de/. */
-  INTL_DATA.GUIDES_INTL.forEach(g => rows.push(["https://autocatsol.com/" + g.lang + "/guides/" + g.slug + ".html", INTL_DATA.TODAY, "monthly", "0.8"]));
+  INTL_DATA.GUIDES_INTL.forEach(g => rows.push(["https://autocatsol.com/" + g.lang + "/guides/" + g.slug + ".html", g.date || INTL_DATA.TODAY, "monthly", "0.8"]));
   /* a localized hub page (/hi/guides/) is the door to its guide cluster, so
      its row sits right after that language's guides. INTL_DATA.HUBS lists
      the languages whose hub exists; the hub itself is hand-written. */

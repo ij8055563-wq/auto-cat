@@ -2596,6 +2596,11 @@ const { GUIDES_INTL3 } = require("./guides-intl.batch3.js");
    both halves of the ten-language cluster carry them. */
 const { GUIDES_INTL4 } = require("./guides-intl.batch4.js");
 
+/* Batch 5 — the two Indonesian pages playbook 143 asked for and the
+   three /id/ pages did not yet carry: the eight-step pre-buy check and
+   the mint authority explainer. */
+const { GUIDES_INTL_ID } = require("./guides-intl.idbatch.js");
+
 /* ---------- HI (Hindi) ---------- */
 const GUIDES_INTL_HI = [
 
@@ -3114,12 +3119,13 @@ const GUIDES_INTL_HI = [
    a scan rebuild never drops it from sitemap.xml. */
 const HUBS = [
   { lang: "hi", today: "2026-12-09" },
-  { lang: "vi", today: "2026-12-10" }
+  { lang: "vi", today: "2026-12-10" },
+  { lang: "id", today: "2026-12-10" }
 ];
 
 module.exports = {
   UI,
-  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_HI),
+  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID, GUIDES_INTL_HI),
   TODAY,
   LAST_CHECKED,
   HUBS,

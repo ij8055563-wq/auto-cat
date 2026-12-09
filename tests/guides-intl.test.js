@@ -172,8 +172,8 @@ GUIDES_INTL.forEach(g => {
 
 /* ---------- coverage: every declared page exists, and the switcher agrees ---------- */
 const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
-ok("forty-two localized pages in total", GUIDES_INTL.length === 42, GUIDES_INTL.length);
-ok("eight topics across eleven languages", slugs.length === 8 && LANGS.length === 11, slugs.length + "/" + LANGS.length);
+ok("forty-four localized pages in total", GUIDES_INTL.length === 44, GUIDES_INTL.length);
+ok("ten topics across eleven languages", slugs.length === 10 && LANGS.length === 11, slugs.length + "/" + LANGS.length);
 ok("Indonesian carries both base topics", ["solana-rugpull-check", "solana-bundle-wallet-check"].every(slug =>
   GUIDES_INTL.some(g => g.lang === "id" && g.slug === slug)));
 ok("the honeypot topic is in the eight declared languages",
@@ -216,7 +216,11 @@ BATCH3.forEach(g => {
 
 /* ---------- batch 4: the same five topics, one per remaining market ---------- */
 const BATCH4_LANGS = ["pt", "vi", "tr", "id", "zh"];
-const BATCH4 = GUIDES_INTL.filter(g => !!g.utm && BATCH4_LANGS.indexOf(g.lang) !== -1);
+/* batch 5 adds two Indonesian-only topics; they carry a utm tag too, so the
+   batch-4 selection has to name them out rather than count everything
+   tagged in those five languages. */
+const BATCH5_SLUGS = ["solana-token-check-before-buying", "what-is-mint-authority"];
+const BATCH4 = GUIDES_INTL.filter(g => !!g.utm && BATCH4_LANGS.indexOf(g.lang) !== -1 && BATCH5_SLUGS.indexOf(g.slug) === -1);
 ok("five tagged batch-4 pages", BATCH4.length === 5, BATCH4.length);
 ok("one batch-4 page per remaining market", BATCH4_LANGS.every(l => BATCH4.filter(g => g.lang === l).length === 1),
   BATCH4.map(g => g.lang));
@@ -246,6 +250,26 @@ ok("the five batch topics now exist in at least two languages each",
   ["token-2022-freeze-authority-risks", "solana-lp-burn-vs-lock-check", "solana-slippage-mev-protection",
     "read-solana-token-holder-distribution", "solana-sniper-bot-detection"]
     .map(s => s + ":" + GUIDES_INTL.filter(g => g.slug === s).length));
+
+/* ---------- batch 5: the two Indonesian pages of playbook 143 ---------- */
+const BATCH5 = GUIDES_INTL.filter(g => BATCH5_SLUGS.indexOf(g.slug) !== -1);
+ok("two batch-5 pages", BATCH5.length === 2, BATCH5.length);
+ok("both batch-5 pages are Indonesian", BATCH5.every(g => g.lang === "id"), BATCH5.map(g => g.lang));
+ok("batch-5 topics exist in exactly one language", BATCH5.every(g =>
+  GUIDES_INTL.filter(x => x.slug === g.slug).length === 1));
+BATCH5.forEach(g => {
+  const rel = g.lang + "/guides/" + g.slug + ".html";
+  const html = fs.readFileSync(path.join(ROOT, g.lang, "guides", g.slug + ".html"), "utf8");
+  const tldr = html.indexOf('<aside class="tldr"');
+  ok(rel + " carries a TL;DR box under the hero", tldr !== -1 && tldr < html.indexOf('<section class="cmp-section">'));
+  ok(rel + " TL;DR is exactly three lines", count(html.slice(tldr, html.indexOf("</aside>", tldr)), "<li>") === 3);
+  ok(rel + " TL;DR links the tagged terminal", html.indexOf('href="' + SITE + '/?utm_source=' + g.utm + '"') !== -1);
+  ok(rel + " utm tag is unique", GUIDES_INTL.filter(x => x.utm === g.utm).length === 1);
+  ok(rel + " keeps the plain terminal CTA in the tools section", html.indexOf('class="btn primary" href="' + SITE + '/"') !== -1);
+  ok(rel + " links its own language's other guides",
+    GUIDES_INTL.filter(x => x.lang === g.lang && x.slug !== g.slug).some(x =>
+      html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '.html"') !== -1));
+});
 
 /* ---------- sitemap ---------- */
 const sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
