@@ -1476,7 +1476,7 @@
     .ac-head{font-size:10px}
   }
 
-  /* ============ 13k. BACK TO TOP + LIVE VISITORS ============ */
+  /* ============ 13k. BACK TO TOP + FOOTER VISITOR LINE ============ */
   .to-top{
     position:fixed;right:18px;bottom:18px;z-index:60;
     display:inline-flex;align-items:center;gap:6px;
@@ -1488,8 +1488,21 @@
   }
   .to-top.is-on{opacity:1;transform:none;pointer-events:auto}
   .to-top:hover{border-color:rgba(20,241,149,.7);color:var(--green)}
+  /* The visitor line: 11px grey under the copyright, no pill, nothing to
+     click. It is hidden until the endpoint answers, so a slow or missing
+     API leaves the footer exactly as it is. */
+  .visit-count{
+    margin:12px 0 0;font-size:11px;line-height:1.5;letter-spacing:.01em;
+    color:var(--muted-2);font-weight:500;opacity:.85;
+  }
+  .visit-count[hidden]{display:none}
+  .visit-count .vh{
+    position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+  }
   @media (max-width:620px){
     .to-top{right:12px;bottom:12px;padding:9px 12px;font-size:11px}
+    .visit-count{font-size:10.5px}
   }
 
   /* ============ 13j. WEEKLY ARENA HALL OF FAME ============ */
@@ -7317,6 +7330,7 @@
       <span>© 2026 AutoCat. Built by a cat. Obviously.</span>
       <span>Solana · pump.fun · 24/7</span>
     </div>
+    <p class="visit-count" id="visitCount" hidden><span class="vh">AutoCat visitors:</span> <span data-visit>—</span></p>
   </div>
 </footer>
 
@@ -11669,8 +11683,11 @@ window.AutoCatGraduating = (function () {
 
 <script>
 /* =====================================================================
-   Back-to-top. The footer visitor counter used to live in this block;
-   it was taken off the screen, and its /api/visit hit with it.
+   Back-to-top. Plus the footer visitor line: the number is asked for once
+   per reader per KST day (localStorage holds the day), and repainted only
+   when the endpoint answers ok. Anything else — a slow worker, the free
+   KV write budget spent, an offline reader — leaves the line hidden: no
+   error, no console noise, no layout jump.
    ===================================================================== */
 (function () {
   "use strict";
@@ -11691,6 +11708,75 @@ window.AutoCatGraduating = (function () {
   });
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+})();
+
+/* ---------------- the footer visitor line ---------------- */
+/* One request per reader per KST day. The day is kept in localStorage, so a
+   reader who comes back today asks for the number (GET) instead of being
+   counted again (POST); the counter itself lives on the AutoCat worker and
+   stores no address. The line is hidden in the markup and only painted on an
+   ok answer: a failing endpoint costs the reader nothing. */
+(function () {
+  "use strict";
+  var el = document.getElementById("visitCount");
+  if (!el) return;
+  var slot = el.querySelector("[data-visit]");
+  if (!slot) return;
+  var API = "https://autocat-tg-bot.ij8055563.workers.dev/api/visit";
+  var DAY_KEY = "autocat_visit_day";
+
+  function kstDay() {
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  function count(n) {
+    try {
+      return Number(n).toLocaleString("en-US");
+    } catch (err) {
+      return String(n);
+    }
+  }
+  function paint(d) {
+    if (!d || d.ok !== true || typeof d.today !== "number" || typeof d.total !== "number") return;
+    slot.textContent = count(d.today) + " today · " + count(d.total) + " all time";
+    el.hidden = false;
+  }
+  function load() {
+    if (navigator.webdriver) return; // a bot that announces itself is not a reader
+    var day = kstDay();
+    var seen = false;
+    try {
+      seen = localStorage.getItem(DAY_KEY) === day;
+    } catch (err) {
+      seen = false;
+    }
+    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (ctl) {
+        try {
+          ctl.abort();
+        } catch (err) {}
+      }
+    }, 6000);
+    var opts = { method: seen ? "GET" : "POST", headers: { accept: "application/json" } };
+    if (ctl) opts.signal = ctl.signal;
+    fetch(API, opts)
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (d) {
+        clearTimeout(timer);
+        if (!seen) {
+          try {
+            localStorage.setItem(DAY_KEY, day);
+          } catch (err) {}
+        }
+        paint(d);
+      })
+      .catch(function () {
+        clearTimeout(timer);
+      });
+  }
+  load();
 })();
 </script>
 <script>
