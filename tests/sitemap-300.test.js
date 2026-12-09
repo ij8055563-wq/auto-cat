@@ -8,12 +8,13 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 534 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 535 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
-        of the tenth wave, the twenty error pages of the eleventh and the
+        of the tenth wave, the twenty error pages of the eleventh, the
         twenty-four /dev/ urls of the thirteenth: the hub and its twenty-six
-        free tools).
+        free tools, and /dev-tools/ of the fourteenth, the developer-only
+        view of those tools).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the two
         exceptions are ai.html, the ad landing page, which is deliberately
@@ -49,7 +50,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 534 URLs", locs.length === 534, locs.length);
+ok("sitemap has exactly 535 URLs", locs.length === 535, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -88,7 +89,7 @@ const listed = new Set(locs.map(fileFor));
    three pages added with the weekly report: the
    report itself, its methodology, the holder announcement and, from
    2026-12-09, the /reports/ hub that indexes every issue. None may ever
-   be added to the sitemap, which stays at 534 URLs.
+   be added to the sitemap, which stays at 535 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -180,6 +181,25 @@ ok("the dev hub allows indexing",
   fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8")
     .indexOf('name="robots" content="index,follow') !== -1);
 
+/* ---------- /dev-tools/ of the fourteenth wave ---------- */
+/* One page, the developer-only view of the /dev/ cluster, opened 2026-12-09
+   when a developer directory asked for a page without the everyday
+   calculators. Its row is written by the same builder that reads dev/. */
+ok("sitemap lists /dev-tools/", locs.indexOf(SITE + "/dev-tools/") !== -1);
+ok("the sitemap lists no dev-tools/ page the folder does not have",
+  locs.filter(l => l.indexOf(SITE + "/dev-tools/") === 0)
+    .filter(l => fs.existsSync(path.join(ROOT, fileFor(l)))).length ===
+    locs.filter(l => l.indexOf(SITE + "/dev-tools/") === 0).length,
+  locs.filter(l => l.indexOf(SITE + "/dev-tools/") === 0));
+const devToolsOnDisk = fs.readdirSync(path.join(ROOT, "dev-tools")).filter(f => f.endsWith(".html"));
+ok("every page in dev-tools/ is in the sitemap",
+  devToolsOnDisk.every(f => locs.indexOf(SITE + "/dev-tools/" + (f === "index.html" ? "" : f)) !== -1),
+  devToolsOnDisk);
+ok("the /dev-tools/ page allows indexing",
+  fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "utf8")
+    .indexOf('name="robots" content="index,follow') !== -1);
+ok("the dev cluster itself still holds 26 tools + hub", count("/dev/") === 27, count("/dev/"));
+
 /* ---------- /dev/ is read from the folder and survives a rebuild ---------- */
 /* These rows used to be pasted into sitemap.xml by hand, so the first rebuild
    of the scan cluster wrote a sitemap without them (521 -> 503 URLs) and the
@@ -199,6 +219,7 @@ const sandbox = fs.mkdtempSync(path.join(require("os").tmpdir(), "autocat-dev-re
 try {
   fs.cpSync(path.join(ROOT, "tools"), path.join(sandbox, "tools"), { recursive: true });
   fs.cpSync(path.join(ROOT, "dev"), path.join(sandbox, "dev"), { recursive: true });
+  fs.cpSync(path.join(ROOT, "dev-tools"), path.join(sandbox, "dev-tools"), { recursive: true });
   fs.mkdirSync(path.join(sandbox, "scan"));
   ["index.html", "guides.html", "sitemap.xml"].forEach(f =>
     fs.copyFileSync(path.join(ROOT, f), path.join(sandbox, f)));
@@ -308,4 +329,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (534 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, ai.html clean, bot.html outside the index on purpose).");
+console.log("\nAll site-map checks passed (535 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, ai.html clean, bot.html outside the index on purpose).");

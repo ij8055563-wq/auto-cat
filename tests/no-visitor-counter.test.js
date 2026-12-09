@@ -22,7 +22,7 @@
      3. privacy.html no longer promises a badge that is not there.
      4. ai.html is not part of this and still carries its own quiet
         ai_view / ai_cta hits (tests/ai-cta-tracking.test.js pins those);
-        sitemap.xml still holds 534 URLs — this change adds and removes
+        sitemap.xml still holds 535 URLs — this change adds and removes
         no page.
 
    Run:  node tests/no-visitor-counter.test.js
@@ -75,7 +75,7 @@ ok("privacy.html still lists its other automatic data",
 /* ---------- 4. the pages this change does not touch ---------- */
 const ai = fs.readFileSync(path.join(ROOT, "ai.html"), "utf8");
 ok("ai.html keeps its own quiet ai_view hit", ai.indexOf('VISIT_API + "?type=ai_view"') !== -1);
-ok("sitemap.xml still holds 534 URLs", (sitemap.match(/<loc>/g) || []).length === 534,
+ok("sitemap.xml still holds 535 URLs", (sitemap.match(/<loc>/g) || []).length === 535,
   (sitemap.match(/<loc>/g) || []).length);
 
 if (failures) {

@@ -63,9 +63,14 @@ const INTL_DATA = require("./guides-intl.data.js");
    every tool page that exists is listed, and a page added to the folder later
    is picked up without touching this file. */
 const DEV = path.join(ROOT, "dev");
+/* the /dev-tools/ page is the developer-only view of that cluster (opened
+   2026-12-09): one hand-written hub, read from its folder like dev/ so the
+   row can never drift out of the sitemap. */
+const DEV_TOOLS = path.join(ROOT, "dev-tools");
 /* one date for the cluster: bump it here when a /dev/ page changes (none of
    them carries a date of its own that this builder could read). */
 const DEV_TODAY = "2026-12-09";
+const DEV_TOOLS_TODAY = "2026-12-09";
 const DEV_ORDER = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url", "password-generator",
   "qr-generator", "timestamp-converter", "uuid-hash", "image-compressor", "word-counter", "diff-checker",
   "utm-builder", "color-converter", "markdown-preview", "date-calculator", "unit-converter",
@@ -831,6 +836,18 @@ function devBlock() {
   return `\n  <!-- /dev/ hub and its ${tools.length} free tools, opened to the index 2026-12-09 -->\n` + rows.join("\n");
 }
 
+/* The developer-only page that /dev/ now points at. Like dev/, the folder is
+   read at build time: the index is the hub URL and any other page is listed
+   beside it, so a page added there later is picked up without an edit. */
+function devToolsBlock() {
+  if (!fs.existsSync(DEV_TOOLS)) return "";
+  const pages = fs.readdirSync(DEV_TOOLS).filter(f => f.endsWith(".html")).sort();
+  const row = (loc, freq, pri) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${DEV_TOOLS_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  const rows = pages.map(f => row("https://autocatsol.com/dev-tools/" + (f === "index.html" ? "" : f),
+    "monthly", f === "index.html" ? "0.8" : "0.6"));
+  return `\n  <!-- /dev-tools/ developer-only hub, opened to the index 2026-12-09 -->\n` + rows.join("\n");
+}
+
 function sitemap() {
   const rows = [];
   rows.push(["https://autocatsol.com/", TODAY, "daily", "1.0"]);
@@ -880,7 +897,7 @@ ${rows.map(r => `  <url>
     <lastmod>${r[1]}</lastmod>
     <changefreq>${r[2]}</changefreq>
     <priority>${r[3]}</priority>
-  </url>`).join("\n")}${devBlock()}
+  </url>`).join("\n")}${devBlock()}${devToolsBlock()}
 </urlset>
 `;
 }
