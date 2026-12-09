@@ -1066,7 +1066,7 @@ const PAGES = [
         "const payload = { sub: '1', iat: t, nbf: t + 2, exp: t + 60 };",
         "",
         "verify(token, secret);                          // clockTolerance 0",
-        "// JsonWebTokenError: jwt not active     (nbf - now = 2)",
+        "// NotBeforeError: jwt not active        (nbf - now = 2)",
         "",
         "verify(token, secret, { clockTolerance: 5 });",
         "// { sub: '1', iat: 1796858291, nbf: 1796858293, exp: 1796858351 }"
@@ -1464,7 +1464,7 @@ const PAGES = [
       { q: "Is + valid in a URL path?", a: "Yes, and it is not a space there. The plus-as-space rule comes from application/x-www-form-urlencoded, which applies to query strings and form bodies; a path segment has no such convention, so /a+b and /a%20b are different paths." },
       { q: "Why does encodeURIComponent not encode the tilde?", a: "Because RFC 3986 made ~ an unreserved character, and encodeURIComponent follows it. In RFC 2396, which older code sometimes still assumes, ~ was escaped; that difference is why some canonicalisation routines strip or encode it by hand." },
       { q: "Does a webhook signature include the query string?", a: "It depends on the scheme. Most body-signing schemes (GitHub, Stripe, Slack) sign the raw request body only, and some also include a timestamp header; signature schemes for APIs such as AWS SigV4 include a canonical query string. Read the scheme's specification rather than assuming." },
-      { q: "Why does a Korean value sometimes arrive as mojibake?", a: "Because the bytes were decoded with the wrong charset. UTF-8 percent-encoding of 한글 is nine bytes starting %ED%95%9C; if the receiver decodes those bytes as Latin-1 the text is destroyed, and if the client sent the characters unencoded the server sees the raw UTF-8 bytes and may split them at a byte boundary." }
+      { q: "Why does a Korean value sometimes arrive as mojibake?", a: "Because the bytes were decoded with the wrong charset. UTF-8 percent-encoding of 한글 is six bytes, starting %ED%95%9C; if the receiver decodes those bytes as Latin-1 the text is destroyed, and if the client sent the characters unencoded the server sees the raw UTF-8 bytes and may split them at a byte boundary." }
     ],
     links: [
       { h: "/dev/base64-url.html", t: "Encode and decode in the browser", d: "Percent-encoding and Base64/Base64URL side by side, so the difference between the two notations is visible before it reaches a signature." },
