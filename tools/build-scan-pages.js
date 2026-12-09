@@ -71,6 +71,15 @@ const DEV_TOOLS = path.join(ROOT, "dev-tools");
    them carries a date of its own that this builder could read). */
 const DEV_TODAY = "2026-12-09";
 const DEV_TOOLS_TODAY = "2026-12-09";
+/* the /qa/ cluster — the five long-tail answers and their hub, opened
+   2026-12-10 — is written by tools/build-qa-pages.js. Like dev/ and
+   dev-tools/, its folder is read here at build time, so the six rows
+   survive every scan rebuild and a page added to qa/ later is listed
+   without an edit. The block is printed before devBlock() so that
+   /dev-tools/ keeps its place as the last row, which
+   tests/dev-tools-page.test.js pins. */
+const QA = path.join(ROOT, "qa");
+const QA_TODAY = "2026-12-10";
 const DEV_ORDER = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url", "password-generator",
   "qr-generator", "timestamp-converter", "uuid-hash", "image-compressor", "word-counter", "diff-checker",
   "utm-builder", "color-converter", "markdown-preview", "date-calculator", "unit-converter",
@@ -836,6 +845,19 @@ function devBlock() {
   return `\n  <!-- /dev/ hub and its ${tools.length} free tools, opened to the index 2026-12-09 -->\n` + rows.join("\n");
 }
 
+/* The five answers and their hub. The hub keeps the first row and the higher
+   priority; every other page in qa/ follows it, alphabetically. */
+function qaBlock() {
+  if (!fs.existsSync(QA)) return "";
+  const pages = fs.readdirSync(QA).filter(f => f.endsWith(".html")).sort();
+  if (!pages.length) return "";
+  const row = (loc, freq, pri) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${QA_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  const rows = [];
+  if (pages.indexOf("index.html") !== -1) rows.push(row("https://autocatsol.com/qa/", "monthly", "0.8"));
+  pages.filter(f => f !== "index.html").forEach(f => rows.push(row("https://autocatsol.com/qa/" + f, "monthly", "0.7")));
+  return `\n  <!-- /qa/ hub and its ${pages.length - 1} long-tail answers, opened to the index ${QA_TODAY} -->\n` + rows.join("\n");
+}
+
 /* The developer-only page that /dev/ now points at. Like dev/, the folder is
    read at build time: the index is the hub URL and any other page is listed
    beside it, so a page added there later is picked up without an edit. */
@@ -901,7 +923,7 @@ ${rows.map(r => `  <url>
     <lastmod>${r[1]}</lastmod>
     <changefreq>${r[2]}</changefreq>
     <priority>${r[3]}</priority>
-  </url>`).join("\n")}${devBlock()}${devToolsBlock()}
+  </url>`).join("\n")}${qaBlock()}${devBlock()}${devToolsBlock()}
 </urlset>
 `;
 }

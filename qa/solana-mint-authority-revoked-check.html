@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a Solana Mint Authority Is Revoked — No Wallet | AutoCat</title>
+<meta name="description" content="One getAccountInfo call to a public RPC prints mintAuthority, freezeAuthority, supply and decimals. If mintAuthority is null nobody can mint more. What that does and does not prove.">
+<meta name="keywords" content="solana mint authority revoked, check mint authority solana, freeze authority null, getAccountInfo jsonParsed mint, verify token without wallet, token-2022 permanent delegate">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa6a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-mint-authority-revoked-check.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Check a Solana Mint Authority Is Revoked — No Wallet | AutoCat">
+<meta property="og:description" content="One getAccountInfo call to a public RPC prints mintAuthority, freezeAuthority, supply and decimals. If mintAuthority is null nobody can mint more. What that does and does not prove.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-mint-authority-revoked-check.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Check a Solana Mint Authority Is Revoked — No Wallet | AutoCat">
+<meta name="twitter:description" content="One getAccountInfo call to a public RPC prints mintAuthority, freezeAuthority, supply and decimals. If mintAuthority is null nobody can mint more. What that does and does not prove.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-mint-authority-revoked-check.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-mint-authority-revoked-check.html",
+      "name": "How do I verify a Solana mint authority is revoked without connecting a wallet?",
+      "description": "One getAccountInfo call to a public RPC prints mintAuthority, freezeAuthority, supply and decimals. If mintAuthority is null nobody can mint more. What that does and does not prove.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-mint-authority-revoked-check.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-mint-authority-revoked-check.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How do I verify a Solana mint authority is revoked without connecting a wallet?",
+          "item": "https://autocatsol.com/qa/solana-mint-authority-revoked-check.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-mint-authority-revoked-check.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can a revoked mint authority ever be restored?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. SPL Token's setAuthority requires the current authority to sign, and a null authority has no key to sign with, so the field is final. The address cannot be re-created at the same mint either, which is why a null mint authority is treated as a one-way door."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does checking the authority require a wallet or a connection?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. getAccountInfo is a read against public state; there is no signature, no wallet and no approval. Any RPC endpoint, any language, one HTTP request — and the same response shape from a browser, a script or a terminal."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a token with both authorities revoked safe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It has no minting and no freeze switch, which are two real hazards removed. It can still have a concentrated supply, a pool nobody locked, a transfer tax, a permanent delegate on Token-2022, or simply no buyers. Revoked authorities answer the contract question and only the contract question."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my response have no parsed info?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Three common reasons: the address is a pool or a wallet rather than a mint, the account was closed (a Token-2022 mint can be, with a mint close authority), or the endpoint rejected jsonParsed. Ask for the raw account first — an 82-byte SPL mint with owner Tokenkeg confirms you have the right kind of address."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Check a Solana mint authority with no wallet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · authorities</p>
+    <h1>How do I verify a Solana mint authority is revoked without connecting a wallet?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all five answers</a></p>
+    <p class="lg-lede">The mint account is a small piece of public state, and reading it needs no wallet, no signature and no connection — one JSON-RPC call returns the two authorities that decide whether supply can grow and whether your balance can be frozen. The check takes a second; interpreting it honestly takes a little longer.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Check a Solana mint authority with no wallet</h2>
+      <ul>
+        <li><b>Read the mint account, not a tweet.</b> <code>getAccountInfo</code> with <code>jsonParsed</code> returns <code>mintAuthority</code> and <code>freezeAuthority</code>. <code>null</code> means the authority has been renounced.</li>
+        <li><b>A null mint authority is final.</b> Setting an authority to null requires the current authority's signature, so once it is null no one can sign it back. Supply can never increase again.</li>
+        <li><b>It is not a safety verdict.</b> No new supply and no freeze does not tell you who holds the supply, whether the pool is locked, or what Token-2022 extensions the mint carries.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The call</h2>
+      <p>Every public Solana RPC answers this, and the answer is read-only. Replace the address with the mint you are checking — the mint address, not a pool, not a wallet:</p>
+      <p>The <code>jsonParsed</code> encoding is what makes this readable. Without it you get 82 bytes of base64 and have to decode the layout yourself; with it, the RPC hands back named fields.</p>
+      <pre><code>curl -s https://api.mainnet-beta.solana.com -X POST \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"getAccountInfo",
+       "params":["&lt;MINT_ADDRESS&gt;",{"encoding":"jsonParsed"}]}'</code></pre>
+
+      <h2>What comes back</h2>
+      <p>Trimmed from a real response on 10 December 2026, with the address replaced by a placeholder. The fields that matter are the five inside <code>info</code>:</p>
+      <pre><code>{
+  "value": {
+    "data": { "parsed": { "info": {
+        "decimals": 5,
+        "freezeAuthority": null,      &lt;- nobody can freeze an account
+        "isInitialized": true,
+        "mintAuthority": null,        &lt;- nobody can mint more supply
+        "supply": "8799425826482722773"
+      }, "type": "mint" }, "program": "spl-token", "space": 82 },
+    "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "lamports": 1092343898134
+  }
+}</code></pre>
+
+      <p>Three details in that response are worth naming. <code>owner</code> says which token program the mint belongs to — <code>Tokenkeg…</code> is SPL Token, <code>Tokenz…</code> is Token-2022 with all of its extensions. <code>supply</code> is a string on purpose: it is a <code>u64</code> in raw units, so the human supply is <code>supply ÷ 10^decimals</code>. And <code>rentEpoch</code> at 18446744073709551615 is the RPC's way of writing <code>u64::MAX</code>, meaning the account is rent-exempt.</p>
+
+      <h2>What a non-null authority is</h2>
+      <p>If the field holds a base58 address instead of <code>null</code>, that address can still mint — right now. Read it further before you decide what it means, because three different things look the same in this field:</p>
+      <ul>
+        <li><b>A person's wallet</b> can mint on demand. Ask who, and whether anything on chain says they will not.</li>
+        <li><b>A program-owned address</b> (a PDA) is minted by code, not by a person: the program's own rules decide when new supply appears. Read the program, not the address.</li>
+        <li><b>An SPL Token multisig</b> needs m of n signatures, which is governance rather than a single hand — but it is still an authority, and a null one is still safer by comparison.</li>
+      </ul>
+
+      <h2>Token-2022: the mint authority is not the whole story</h2>
+      <p>A mint with a null mint authority, a permanent delegate and a 5% transfer fee is a token whose supply is fixed and whose holders can still be emptied or taxed. Reading one field and stopping there is how people arrive at the wrong conclusion confidently.</p>
+      <table>
+        <thead><tr><th>Extension</th><th>What it can still do with the authorities revoked</th></tr></thead>
+        <tbody>
+          <tr><td><code>permanentDelegate</code></td><td>a named address can transfer or burn the tokens out of any holder's account, with no signature from the holder</td></tr>
+          <tr><td><code>transferFeeConfig</code></td><td>a fee is taken on every transfer, and the fee authority can change the rate up to the cap</td></tr>
+          <tr><td><code>transferHook</code></td><td>a program runs on every transfer and can reject it</td></tr>
+          <tr><td><code>mintCloseAuthority</code></td><td>the mint account itself can be closed — not a minting power, but a live switch on the token's identity</td></tr>
+          <tr><td><code>defaultAccountState</code></td><td>if it is <code>frozen</code>, new token accounts start frozen — and with <code>freezeAuthority</code> null nobody can ever thaw them</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What the check cannot tell you</h2>
+      <ul>
+        <li><b>Who holds the supply.</b> A fixed supply sitting in nine wallets is fixed and concentrated; that is a separate read (<code>getTokenLargestAccounts</code>, or a holder table).</li>
+        <li><b>Where the liquidity is.</b> Whether the pool is burned or locked is an LP question, not a mint question.</li>
+        <li><b>Whether it is worth anything.</b> Authority state says nothing about price, product or intent, and a clean mint cannot stop a 70% drawdown.</li>
+        <li><b>Whether the mint address you pasted is the one on the chart.</b> Tickers are not unique; compare the full address, character by character, before reading anything into the result.</li>
+      </ul>
+
+      <h2>The same check in one script</h2>
+      <p>If you want the three facts without opening a browser, this prints them for any mint. Node 18+ has <code>fetch</code>; nothing else is installed and nothing is signed.</p>
+      <pre><code>const rpc = async (method, params) =&gt; {
+  const r = await fetch('https://api.mainnet-beta.solana.com', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+  });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j.result;
+};
+
+const mint = process.argv[2];
+const { value } = await rpc('getAccountInfo', [mint, { encoding: 'jsonParsed' }]);
+if (!value) throw new Error('no account at that address');
+const i = value.data.parsed.info;
+
+console.log('program  ', value.owner === 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
+  ? 'SPL Token' : 'Token-2022 or another program');
+console.log('mint     ', i.mintAuthority ?? 'revoked (null)');
+console.log('freeze   ', i.freezeAuthority ?? 'revoked (null)');
+console.log('supply   ', Number(i.supply) / 10 ** i.decimals, 'tokens');
+console.log('ext      ', Object.keys(i.extensions || {}).join(', ') || 'none');</code></pre>
+
+      <p>The public endpoint is rate-limited; for production, point the same body at your own RPC provider's URL. The check itself is one request and costs nothing.</p>
+
+      <h2>Reading the same state in a page</h2>
+      <p>The <a href="/scan/">token scans</a> print mint authority, freeze authority, LP and the RugCheck flags for a mint in one place, straight from the public feeds, with the source named under each field. The <a href="/guides/how-to-check-solana-token-honeypot.html">honeypot guide</a> walks the four mechanisms in the order they show up, and the glossary entry for <a href="/glossary/authority-renounced.html">authority renounced</a> says what the renunciation does and does not remove.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/guides/how-to-check-solana-token-honeypot.html"><b>Can a sell go through? The honeypot check</b><span>The four mechanisms that stop a sale — freeze, transfer hook, transfer tax and a drained pool — and how to read each one free.</span></a>
+        <a class="rel" href="/glossary/authority-renounced.html"><b>Glossary: authority renounced</b><span>What renouncing a mint or freeze authority removes, and what it leaves in place.</span></a>
+        <a class="rel" href="/scan/"><b>Token scans: the authorities beside the risk table</b><span>289 tokens with mint authority, freeze authority, holder count and RugCheck's flags on one page each, from public feeds.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Can a revoked mint authority ever be restored?</summary>
+        <p>No. SPL Token's setAuthority requires the current authority to sign, and a null authority has no key to sign with, so the field is final. The address cannot be re-created at the same mint either, which is why a null mint authority is treated as a one-way door.</p>
+      </details>
+      <details>
+        <summary>Does checking the authority require a wallet or a connection?</summary>
+        <p>No. getAccountInfo is a read against public state; there is no signature, no wallet and no approval. Any RPC endpoint, any language, one HTTP request — and the same response shape from a browser, a script or a terminal.</p>
+      </details>
+      <details>
+        <summary>Is a token with both authorities revoked safe?</summary>
+        <p>It has no minting and no freeze switch, which are two real hazards removed. It can still have a concentrated supply, a pool nobody locked, a transfer tax, a permanent delegate on Token-2022, or simply no buyers. Revoked authorities answer the contract question and only the contract question.</p>
+      </details>
+      <details>
+        <summary>Why does my response have no parsed info?</summary>
+        <p>Three common reasons: the address is a pool or a wallet rather than a mint, the account was closed (a Token-2022 mint can be, with a mint close authority), or the endpoint rejected jsonParsed. Ask for the raw account first — an 82-byte SPL mint with owner Tokenkeg confirms you have the right kind of address.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/">All five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

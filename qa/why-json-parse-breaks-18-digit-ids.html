@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why JSON.parse() Corrupts 18-Digit IDs (and the Fix) | AutoCat</title>
+<meta name="description" content="JavaScript reads every JSON number as a 64-bit float, exact only to 2^53-1, so an 18-digit ID is rounded by JSON.parse before your code sees it. The three fixes, with real outputs.">
+<meta name="keywords" content="json.parse 18 digit id, javascript big integer json, 9007199254740991, snowflake id json, json bigint parse, json id loses digits">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa6a">
+<link rel="canonical" href="https://autocatsol.com/qa/why-json-parse-breaks-18-digit-ids.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why JSON.parse() Corrupts 18-Digit IDs (and the Fix) | AutoCat">
+<meta property="og:description" content="JavaScript reads every JSON number as a 64-bit float, exact only to 2^53-1, so an 18-digit ID is rounded by JSON.parse before your code sees it. The three fixes, with real outputs.">
+<meta property="og:url" content="https://autocatsol.com/qa/why-json-parse-breaks-18-digit-ids.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why JSON.parse() Corrupts 18-Digit IDs (and the Fix) | AutoCat">
+<meta name="twitter:description" content="JavaScript reads every JSON number as a 64-bit float, exact only to 2^53-1, so an 18-digit ID is rounded by JSON.parse before your code sees it. The three fixes, with real outputs.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/why-json-parse-breaks-18-digit-ids.html#webpage",
+      "url": "https://autocatsol.com/qa/why-json-parse-breaks-18-digit-ids.html",
+      "name": "Why does JSON.parse() corrupt 18-digit IDs?",
+      "description": "JavaScript reads every JSON number as a 64-bit float, exact only to 2^53-1, so an 18-digit ID is rounded by JSON.parse before your code sees it. The three fixes, with real outputs.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/why-json-parse-breaks-18-digit-ids.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/why-json-parse-breaks-18-digit-ids.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does JSON.parse() corrupt 18-digit IDs?",
+          "item": "https://autocatsol.com/qa/why-json-parse-breaks-18-digit-ids.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/why-json-parse-breaks-18-digit-ids.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is every 18-digit ID corrupted by JSON.parse?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most are. An integer survives only if it happens to be a multiple of the spacing at its magnitude — 16 at 1.2 × 10^17 — and IDs are not chosen for that. You cannot tell by looking at a returned number whether it was damaged, so treat every integer above 9,007,199,254,740,991 as unsafe and read it as a string."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does JSON.stringify() break the ID as well?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It writes whatever number you give it, so if the value came from JSON.parse it writes the rounded one. A full round trip — parse, then stringify — is already lossy. If the field was a string on the way in, the round trip keeps every digit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the browser or the Node version matter?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. JSON.parse is defined by ECMA-262 and every engine implements it with IEEE-754 doubles, so Chrome, Safari, Firefox and Node return the same rounded value. A newer engine does not fix it and an older one does not make it worse."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I just add the quotes by hand in the JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "At the source, yes, and that is the durable fix. In a copy you are debugging, it also works, but the next response from the server will arrive unquoted again, so the parse is what has to change — at the producer, or with one of the two client-side options above."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why JSON.parse() corrupts 18-digit IDs</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · JavaScript · JSON</p>
+    <h1>Why does JSON.parse() corrupt 18-digit IDs?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all five answers</a></p>
+    <p class="lg-lede">The number in the response is exact. The parser is not. Everything that reads an 18-digit ID as a JavaScript number — a Twitter or Discord snowflake, a BIGINT primary key, an order reference — is working with a rounded value from the moment JSON.parse returns, and the rounded value still looks valid.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why JSON.parse() corrupts 18-digit IDs</h2>
+      <ul>
+        <li><b>JSON has no integer type.</b> RFC 8259 numbers are IEEE-754 doubles, so the largest exact integer a JavaScript parser can hold is 2^53 − 1 = 9,007,199,254,740,991 — sixteen digits.</li>
+        <li><b>An 18-digit ID is past that.</b> JSON.parse('{"id":123456789012345678}') returns 123456789012345680. The last two digits are gone before your code runs.</li>
+        <li><b>The fix is at the parse, not after it.</b> Keep the ID as a string in the JSON, or parse with a reader that returns big integers as strings. String() or BigInt() on the parsed value converts the damage instead of undoing it.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What the parser does to the last digits</h2>
+      <p>Run three lines in any JavaScript engine — browser, Node, Deno — and the answers are the same, because <code>JSON.parse</code> is specified by ECMA-262 and every engine stores its numbers as doubles:</p>
+      <pre><code>JSON.parse('{"id": 123456789012345678}').id
+// 123456789012345680      &lt;- the document said ...678
+
+JSON.parse('{"id": 9007199254740993}').id
+// 9007199254740992        &lt;- the first unsafe integer, off by one
+
+Number.MAX_SAFE_INTEGER
+// 9007199254740991        &lt;- 2^53 - 1, sixteen digits</code></pre>
+
+      <p>The first result is the whole problem in one line. The document said <code>…678</code> and the object says <code>…680</code>. The second is the boundary: 9,007,199,254,740,993 is the smallest integer a double cannot tell apart from its neighbour, so it becomes 9,007,199,254,740,992. Above that, the spacing between representable integers doubles in steps — 2, then 4, then 8 — and at 1.2 × 10<sup>17</sup> the spacing is 16, so the parser rounds to the nearest multiple of 16.</p>
+
+      <h2>Why no conversion afterwards can repair it</h2>
+      <p>The rounded number is all that is left; the original digits were never kept. Converting it later only changes the type of the damaged value:</p>
+      <pre><code>const id = JSON.parse('{"id": 123456789012345678}').id;
+
+BigInt(id)   // 123456789012345680n   &lt;- exact, and wrong
+String(id)   // "123456789012345680"   &lt;- same digits, now trusted because it is a string</code></pre>
+      <div class="warn"><p><b>Careful.</b> A <code>String()</code> or <code>BigInt()</code> after the parse is the most common wrong fix. It produces a value that is exactly representable and exactly wrong, and from then on the bug is invisible: the ID is a string, it matches its own regex, and it points at a row that does not exist.</p></div>
+
+      <h2>Where this actually bites</h2>
+      <ul>
+        <li><b>Snowflake IDs.</b> X/Twitter, Discord and several Korean and Japanese services issue 18–19 digit IDs built from a millisecond timestamp plus a machine and sequence number. They are never safe as JSON numbers.</li>
+        <li><b>Database keys.</b> A PostgreSQL <code>BIGINT</code> or MySQL <code>BIGINT UNSIGNED</code> primary key can hold up to 18,446,744,073,709,551,615; anything above 9,007,199,254,740,991 loses digits in JavaScript.</li>
+        <li><b>Payment and order references.</b> Services written in Java, Go or Rust hand out 64-bit references that a JavaScript client reads as a number by default.</li>
+        <li><b>On-chain amounts.</b> A Solana lamport balance or a token's raw supply is a <code>u64</code>. The JSON-RPC returns those as <i>strings</i> for precisely this reason — <code>"supply": "8799425826482722773"</code> is not a formatting quirk, it is the protocol refusing to hand you a number you cannot hold.</li>
+      </ul>
+
+      <h2>Fix 1: quote the ID where the JSON is produced</h2>
+      <p>If you control the API, the field is a string. An ID is a label, not a quantity: nobody adds two order numbers together. Write it quoted, say so in the schema (<code>type: string</code>, <code>format: int64</code>), and the client has nothing to round.</p>
+      <pre><code>{"id": "123456789012345678", "amount": 42}
+//        ^ quoted: every digit survives every parser</code></pre>
+
+      <p>This is the only fix that survives every client. It costs one change on the producing side and no change on the consuming side, and it makes the mistake visible early — a client that sends the field back unquoted will fail validation instead of silently writing the wrong row.</p>
+
+      <h2>Fix 2: quote the long integers before parsing</h2>
+      <p>When the payload comes from somewhere you cannot change, a pre-pass can turn bare 16-digit-or-longer integers into strings before the parser ever sees them:</p>
+      <pre><code>const keepIds = text =&gt;
+  text.replace(/([:\[,]\s*)(-?\d{16,})(?=\s*[,\]}])/g, '$1"$2"');
+
+JSON.parse(keepIds(raw))
+// { id: '123456789012345678', amount: 42 }</code></pre>
+
+      <p>The regex only touches a number that sits after a colon, a comma or a bracket and is followed by a comma, a bracket or the end of the object, so digits inside a quoted string are left alone — a closing quote fails the lookahead. It is still a text patch, not a parser: it will also quote a genuine 18-digit measurement that should stay a number, and it does nothing about exponent notation. For an unknown payload, prefer the next option.</p>
+
+      <h2>Fix 3: a parser that reads big integers as strings</h2>
+      <p>On the server, use a parser that never converts an integer to a double. <code>json-bigint</code> with <code>storeAsString</code>, Python's <code>json.loads</code> (which returns arbitrary-precision <code>int</code>, so 18 digits are exact) and Go's <code>json.Decoder</code> with <code>UseNumber</code> all keep every digit.</p>
+      <p>JavaScript is the platform with the trap, because <code>JSON.parse</code> returns <code>Number</code> and nothing in its signature admits that a value may have been changed.</p>
+      <pre><code>const JSONbig = require('json-bigint')({ storeAsString: true });
+
+JSONbig.parse('{"id": 123456789012345678}').id
+// '123456789012345678'</code></pre>
+
+      <h2>The five values worth memorising</h2>
+      <table>
+        <thead><tr><th>In the document</th><th>JSON.parse() returns</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>42</code></td><td><code>42</code></td><td>small integers are exact</td></tr>
+          <tr><td><code>9007199254740991</code></td><td><code>9007199254740991</code></td><td>2^53 − 1, the last safe integer</td></tr>
+          <tr><td><code>9007199254740993</code></td><td><code>9007199254740992</code></td><td>first integer that rounds to its neighbour</td></tr>
+          <tr><td><code>123456789012345678</code></td><td><code>123456789012345680</code></td><td>18 digits: nearest multiple of 16</td></tr>
+          <tr><td><code>"123456789012345678"</code></td><td><code>"123456789012345678"</code></td><td>a string is a string</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Checking a payload before it reaches your code</h2>
+      <p>Paste the response into the <a href="/dev/json-formatter.html">JSON formatter</a> and it prints the number exactly as written, because it does not do <code>JSON.stringify(JSON.parse(text))</code> — the round trip that would rewrite the digits before you could see them. If the ID in the editor and the ID in your database disagree in the last two digits, this is the reason.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON Formatter & Validator</b><span>Format, minify and validate a payload without rewriting a single number. It reports the line and column of a syntax error and prints big integers as written.</span></a>
+        <a class="rel" href="/dev/csv-json-converter.html"><b>CSV ⇄ JSON Converter</b><span>The other direction of the same problem: a spreadsheet export to JSON that keeps leading zeros and long ID columns as text.</span></a>
+        <a class="rel" href="/glossary/address-lookup-table.html"><b>Glossary: the terms in an API response</b><span>Short definitions for the fields that turn up in Solana and JSON responses, in plain language.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is every 18-digit ID corrupted by JSON.parse?</summary>
+        <p>Most are. An integer survives only if it happens to be a multiple of the spacing at its magnitude — 16 at 1.2 × 10^17 — and IDs are not chosen for that. You cannot tell by looking at a returned number whether it was damaged, so treat every integer above 9,007,199,254,740,991 as unsafe and read it as a string.</p>
+      </details>
+      <details>
+        <summary>Does JSON.stringify() break the ID as well?</summary>
+        <p>It writes whatever number you give it, so if the value came from JSON.parse it writes the rounded one. A full round trip — parse, then stringify — is already lossy. If the field was a string on the way in, the round trip keeps every digit.</p>
+      </details>
+      <details>
+        <summary>Does the browser or the Node version matter?</summary>
+        <p>No. JSON.parse is defined by ECMA-262 and every engine implements it with IEEE-754 doubles, so Chrome, Safari, Firefox and Node return the same rounded value. A newer engine does not fix it and an older one does not make it worse.</p>
+      </details>
+      <details>
+        <summary>Can I just add the quotes by hand in the JSON?</summary>
+        <p>At the source, yes, and that is the durable fix. In a copy you are debugging, it also works, but the next response from the server will arrive unquoted again, so the parse is what has to change — at the producer, or with one of the two client-side options above.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/">All five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

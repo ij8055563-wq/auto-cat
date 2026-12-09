@@ -1,0 +1,521 @@
+#!/usr/bin/env node
+/* =====================================================================
+   Builds the /qa/ cluster: one hub and five long-tail answer pages.
+
+     node tools/build-qa-pages.js            # write pages
+     node tools/build-qa-pages.js --check    # validate only, no writes
+
+   What it writes:
+     qa/index.html                    the hub, a card per answer
+     qa/<slug>.html                   one page per question
+     (qa/qa.css is hand-written and not touched here)
+
+   It does NOT write sitemap.xml. tools/build-scan-pages.js reads the qa/
+   folder at build time (its qaBlock()) and lists the hub and every page,
+   the same way it lists dev/ and dev-tools/, so a rebuild of the scan
+   cluster can never drop these six URLs.
+
+   The copy lives in tools/qa-pages.data.js. Every page is static HTML:
+   the only scripts are the GA4 loader and its config line, and the only
+   third-party request besides those is the AdSense library — the same
+   pair every content page on the site carries.
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const QA = path.join(ROOT, "qa");
+const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
+const SITE = "https://autocatsol.com";
+const GA4 = "G-HHENTPNWC8";
+const ADSENSE = "ca-pub-5516996710274122";
+
+const { TODAY, HUB, PAGES } = require("./qa-pages.data.js");
+const { ftMore } = require("./footer-more.js");
+
+let problems = 0;
+function bad(msg) { problems++; console.log("  FAIL " + msg); }
+
+/* ---------------- validation ---------------- */
+const seenSlug = {};
+PAGES.forEach(p => {
+  if (seenSlug[p.slug]) bad("duplicate slug " + p.slug);
+  seenSlug[p.slug] = 1;
+  if (!p.title || p.title.length > 75) bad(p.slug + ": title length " + (p.title || "").length);
+  if (!p.desc || p.desc.length < 90 || p.desc.length > 200) bad(p.slug + ": description length " + (p.desc || "").length);
+  if (!p.short || p.short.length !== 3) bad(p.slug + ": needs three short-answer lines");
+  if (!p.faq || p.faq.length < 3) bad(p.slug + ": needs at least three FAQ rows");
+  if (!p.links || p.links.length < 2) bad(p.slug + ": needs at least two related links");
+  (p.links || []).forEach(l => {
+    const file = l.h.replace(/^\//, "");
+    const target = l.h.endsWith("/") ? path.join(ROOT, file, "index.html") : path.join(ROOT, file);
+    if (!fs.existsSync(target)) bad(p.slug + ": link target missing " + l.h);
+    if (!l.t || !l.d) bad(p.slug + ": link needs a title and a description (" + l.h + ")");
+  });
+  /* the ticker and holder counts stay off these pages (see the data header) */
+  const whole = JSON.stringify(p);
+  if (whole.indexOf("$AUTOCAT") !== -1) bad(p.slug + ": carries the $AUTOCAT ticker");
+});
+if (problems) { console.log("\n" + problems + " problem(s); nothing written."); process.exit(1); }
+console.log("data ok: " + PAGES.length + " answers");
+
+/* ---------------- helpers ---------------- */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+/* [[label|/path/]] becomes an anchor; everything else in a paragraph is
+   already the small set of inline tags the data file writes (<code>, <b>,
+   <i>, <sup>, <em>). */
+function inline(s) {
+  return String(s).replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,
+    (m, label, href) => '<a href="' + href + '">' + label + "</a>");
+}
+function codeBlock(code) {
+  if (!code || !code.lines) return "";
+  const escCode = l => String(l).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return "      <pre><code>" + code.lines.map(escCode).join("\n") + "</code></pre>";
+}
+function head(p) {
+  const url = SITE + "/qa/" + p.slug + ".html";
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": url + "#webpage",
+        url: url,
+        name: p.question,
+        description: p.desc,
+        isPartOf: { "@id": SITE + "/#website" },
+        inLanguage: "en",
+        datePublished: TODAY,
+        dateModified: TODAY,
+        breadcrumb: { "@id": url + "#breadcrumb" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": url + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "AutoCat", item: SITE + "/" },
+          { "@type": "ListItem", position: 2, name: "Q&A", item: SITE + "/qa/" },
+          { "@type": "ListItem", position: 3, name: p.question, item: url }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": url + "#faq",
+        mainEntity: p.faq.map(f => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a }
+        }))
+      },
+      {
+        "@type": "Organization",
+        "@id": SITE + "/#org",
+        name: "AutoCat",
+        url: SITE + "/",
+        logo: SITE + "/autocat_logo.png"
+      }
+    ]
+  };
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.desc)}">
+<meta name="keywords" content="${esc(p.keywords)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa6a">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${esc(p.title)}">
+<meta property="og:description" content="${esc(p.desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="${esc(p.title)}">
+<meta name="twitter:description" content="${esc(p.desc)}">
+<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+${JSON.stringify(ld, null, 2)}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=${GA4}";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${GA4}');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>
+</head>`;
+}
+
+function header(current) {
+  const on = h => (h === current ? ' aria-current="page"' : "");
+  return `<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/"${on("/qa/")}>Q&amp;A</a>
+      <a href="/dev/"${on("/dev/")}>Free tools</a>
+      <a href="/guides/"${on("/guides/")}>Guides</a>
+      <a href="/scan/"${on("/scan/")}>Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>`;
+}
+
+function footer() {
+  return `<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+${ftMore()}
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>`;
+}
+
+function disclaimer(p) {
+  if (p.group === "solana") {
+    return `<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>`;
+  }
+  return `<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>`;
+}
+
+function crossLinks(p) {
+  const others = PAGES.filter(x => x.slug !== p.slug);
+  return `<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+${others.map(x => `        <li><a href="/qa/${x.slug}.html">${esc(x.shortQ)}<em>${esc(x.tag)}</em></a></li>`).join("\n")}
+        <li><a href="/qa/">All five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>`;
+}
+
+function relatedBlock(p) {
+  return `<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+${p.links.map(l => `        <a class="rel" href="${l.h}"><b>${inline(l.t)}</b><span>${inline(l.d)}</span></a>`).join("\n")}
+      </div>
+    </section>`;
+}
+
+function blockHtml(b) {
+  let out = "";
+  if (b.h) out += `      <h2>${inline(b.h)}</h2>\n`;
+  (b.p || []).forEach(t => { out += `      <p>${inline(t)}</p>\n`; });
+  if (b.ul && b.ul.length) out += `      <ul>\n${b.ul.map(li => `        <li>${inline(li)}</li>`).join("\n")}\n      </ul>\n`;
+  if (b.ol && b.ol.length) out += `      <ol>\n${b.ol.map(li => `        <li>${inline(li)}</li>`).join("\n")}\n      </ol>\n`;
+  if (b.code) out += codeBlock(b.code) + "\n";
+  if (b.table) {
+    out += `      <table>\n        <thead><tr>${b.table.head.map(h => `<th>${inline(h)}</th>`).join("")}</tr></thead>\n        <tbody>\n`;
+    b.table.rows.forEach(r => { out += `          <tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>\n`; });
+    out += `        </tbody>\n      </table>\n`;
+  }
+  if (b.note) out += `      <div class="note"><p>${inline(b.note)}</p></div>\n`;
+  if (b.warn) out += `      <div class="warn"><p><b>Careful.</b> ${inline(b.warn)}</p></div>\n`;
+  return out;
+}
+
+function page(p) {
+  const url = SITE + "/qa/" + p.slug + ".html";
+  return `${head(p)}
+<body>
+
+${header("/qa/")}
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>${esc(p.shortQ)}</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · ${esc(p.tag)}</p>
+    <h1>${inline(p.question)}</h1>
+    <p class="lg-meta">Answered 10 December 2026 · ${p.group === "solana" ? "free public data · no wallet, no sign-up" : "every example run, not remembered · nothing uploaded"} · <a href="/qa/">all five answers</a></p>
+    <p class="lg-lede">${inline(p.lede)}</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">${inline(p.shortQ)}</h2>
+      <ul>
+${p.short.map(s => `        <li><b>${inline(s.b)}</b> ${inline(s.t)}</li>`).join("\n")}
+      </ul>
+    </section>
+
+    <article>
+${p.blocks.map(blockHtml).join("\n")}
+    </article>
+
+${relatedBlock(p)}
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+${p.faq.map((f, i) => `      <details${i === 0 ? " open" : ""}>
+        <summary>${esc(f.q)}</summary>
+        <p>${inline(f.a)}</p>
+      </details>`).join("\n")}
+    </section>
+
+${crossLinks(p)}
+
+${disclaimer(p)}
+  </div>
+</main>
+
+${footer()}
+</body>
+</html>
+`;
+}
+
+/* ---------------- the hub ---------------- */
+function hub() {
+  const url = SITE + "/qa/";
+  const groups = [
+    ["developer", "Developer long tail", "Questions about a standard that behaves differently from what its name suggests."],
+    ["solana", "Solana in practice", "Questions about public on-chain state, answered from the RPC rather than from a chart."]
+  ];
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": url + "#page",
+        url: url,
+        name: "Developer Q&A",
+        description: HUB.desc,
+        isPartOf: { "@id": SITE + "/#website" },
+        inLanguage: "en",
+        datePublished: TODAY,
+        dateModified: TODAY,
+        breadcrumb: { "@id": url + "#breadcrumb" }
+      },
+      {
+        "@type": "ItemList",
+        "@id": url + "#list",
+        name: "Five long-tail answers",
+        numberOfItems: PAGES.length,
+        itemListElement: PAGES.map((p, i) => ({
+          "@type": "ListItem", position: i + 1, name: p.question, url: url + p.slug + ".html"
+        }))
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": url + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "AutoCat", item: SITE + "/" },
+          { "@type": "ListItem", position: 2, name: "Q&A", item: url }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": url + "#faq",
+        mainEntity: [
+          { "@type": "Question", name: "What is this Q&A page?", acceptedAnswer: { "@type": "Answer", text: "Five questions developers search often enough that an answer deserves a page rather than a comment: a JSON ID that changes after parsing, a JWT that is decoded but never verified, a cron line that runs on either day field, a Solana mint authority that can be read without a wallet, and a set of bundled wallets that looks like forty buyers. Each answer opens with the short version, then shows the code or the numbers behind it." } },
+          { "@type": "Question", name: "Are the tools on these pages free?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every tool linked from an answer is a static HTML file on autocatsol.com that runs in your tab: no account, no key, no usage limit, and nothing pasted into it is uploaded. The Solana reads use public JSON-RPC and public APIs, so they need a network connection but no wallet." } },
+          { "@type": "Question", name: "How were the answers checked?", acceptedAnswer: { "@type": "Answer", text: "Each answer was run or read on 10 December 2026 and says where the evidence came from: node output for the JSON and JWT examples, a walk of the calendar for the cron counts, and real getAccountInfo and getTokenLargestAccounts responses from a public Solana RPC for the two on-chain answers. If something has changed since, the contact page is the way to say so." } },
+          { "@type": "Question", name: "Can I quote an answer?", acceptedAnswer: { "@type": "Answer", text: "Yes, with a link to the page. The short answer at the top of each page is written to be quoted as it stands; the code blocks are short enough to paste. Attribution to AutoCat with the URL is all that is asked." } }
+        ]
+      },
+      {
+        "@type": "Organization",
+        "@id": SITE + "/#org",
+        name: "AutoCat",
+        url: SITE + "/",
+        logo: SITE + "/autocat_logo.png"
+      }
+    ]
+  };
+  const cardsFor = g => `    <ul class="qa-grid">
+${PAGES.filter(p => p.group === g).map(p => `      <li>
+        <a class="qa-card" href="/qa/${p.slug}.html">
+          <span class="tag">${esc(p.tag)}</span>
+          <b>${esc(p.question)}</b>
+          <span class="desc">${esc(p.short[0].t)}</span>
+          <span class="go">Read the answer →</span>
+        </a>
+      </li>`).join("\n")}
+    </ul>`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(HUB.title)}</title>
+<meta name="description" content="${esc(HUB.desc)}">
+<meta name="keywords" content="${esc(HUB.keywords)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa6a">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${esc(HUB.title)}">
+<meta property="og:description" content="${esc(HUB.desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="${esc(HUB.title)}">
+<meta name="twitter:description" content="${esc(HUB.desc)}">
+<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+${JSON.stringify(ld, null, 2)}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=${GA4}";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${GA4}');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>
+</head>
+<body>
+
+${header("/qa/")}
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><span>Q&amp;A</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · ${PAGES.length} answers · checked ${TODAY}</p>
+    <h1>Five developer questions, one page each</h1>
+    <p class="lg-meta">Updated 10 December 2026 · free · no wallet, no sign-up · every answer links the tool that does the work</p>
+    <p class="lg-lede">${inline(HUB.lede)}</p>
+
+${groups.map(([g, label, line]) => `    <h2 class="group-h">${label} <span>${PAGES.filter(p => p.group === g).length}</span></h2>
+    <p class="fine">${line}</p>
+${cardsFor(g)}`).join("\n\n")}
+
+    <article>
+      <h2>Why these five sit on their own pages</h2>
+      <p>Short-form Q&amp;A sites are a good idea with a bad failure mode: an account answers eight questions, gets flagged as promotional and stops being shown, and the answers go with it. The questions themselves do not go away — a search for why a JSON ID changes after parsing, or why a cron line fires forty times too often, is asked every day. Putting the answer on a page we control keeps it readable, citable and stable, and lets the answer carry the code that a comment box can never hold.</p>
+      <p>The shape is the same on all five: the direct answer in two or three sentences, then the evidence — real parser output, real calendar counts, a real RPC response — then the free tool or guide that applies it. Nothing is asked for in return: no email, no account, no wallet.</p>
+
+      <h2>How the evidence was gathered</h2>
+      <ul>
+        <li><b>Run, not remembered.</b> The JSON and JWT outputs were produced by Node v22.14.0 on 10 December 2026; the cron run counts are a walk of every date from 2027-01-01 to 2036-12-31.</li>
+        <li><b>Read from the source.</b> The Solana answers quote <code>getAccountInfo</code> with <code>jsonParsed</code>, <code>getTokenLargestAccounts</code> and <code>getSignaturesForAddress</code> against a public mainnet RPC, and the rent deposit is that RPC's own <code>getMinimumBalanceForRentExemption</code> answer for a 165-byte account.</li>
+        <li><b>Named, with its limits.</b> Each page says what its check cannot prove. A null mint authority is not a verdict on a token; a bundle is not a rug by itself; a decoded token is not a trusted one.</li>
+      </ul>
+
+      <h2>Where to go next</h2>
+      <div class="related">
+        <a class="rel" href="/dev/json-formatter.html"><b>The tools these answers use</b><span>JSON formatter, JWT decoder, cron parser, Base64/URL, SQL, diff and Markdown — one HTML file each, nothing uploaded.</span></a>
+        <a class="rel" href="/guides/"><b>Guides</b><span>Twenty step-by-step reads on Solana data: bundles, honeypots, authorities, holder distribution, slippage and MEV.</span></a>
+        <a class="rel" href="/glossary/"><b>Glossary</b><span>Sixty terms in plain language, from authority renounced to token decimals.</span></a>
+      </div>
+    </article>
+
+    <p class="disclaimer-box"><b>Scope.</b> These answers explain how a standard or a public API behaves, and each one names the date its evidence was read. Another implementation, version or RPC provider can differ. Nothing here is financial advice, and nothing here is a security review of a token. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+${footer()}
+</body>
+</html>
+`;
+}
+
+/* ---------------- write ---------------- */
+function writeIfChanged(file, content) {
+  const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+  if (old === content) { console.log("  = " + path.relative(ROOT, file)); return; }
+  if (CHECK_ONLY) { console.log("  ~ " + path.relative(ROOT, file) + " would change"); return; }
+  fs.writeFileSync(file, content);
+  console.log("  + " + path.relative(ROOT, file));
+}
+
+if (!fs.existsSync(QA)) fs.mkdirSync(QA);
+PAGES.forEach(p => writeIfChanged(path.join(QA, p.slug + ".html"), page(p)));
+writeIfChanged(path.join(QA, "index.html"), hub());
+
+console.log("\ndone: " + PAGES.length + " answer pages + hub (" + (CHECK_ONLY ? "check only" : "written") + ")");

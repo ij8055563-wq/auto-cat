@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT Decode vs Verify: What Is Safe in a Browser | AutoCat</title>
+<meta name="description" content="Decoding a JWT only base64url-decodes two JSON objects and proves nothing. Verification recomputes the signature with the key. What that means for a browser tool, and the three attacks it stops.">
+<meta name="keywords" content="jwt decode vs verify, is jwt decoder safe, jwt signature verification, alg none attack, rs256 hs256 confusion, browser jwt decode">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa6a">
+<link rel="canonical" href="https://autocatsol.com/qa/jwt-decode-vs-verify-security.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="JWT Decode vs Verify: What Is Safe in a Browser | AutoCat">
+<meta property="og:description" content="Decoding a JWT only base64url-decodes two JSON objects and proves nothing. Verification recomputes the signature with the key. What that means for a browser tool, and the three attacks it stops.">
+<meta property="og:url" content="https://autocatsol.com/qa/jwt-decode-vs-verify-security.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="JWT Decode vs Verify: What Is Safe in a Browser | AutoCat">
+<meta name="twitter:description" content="Decoding a JWT only base64url-decodes two JSON objects and proves nothing. Verification recomputes the signature with the key. What that means for a browser tool, and the three attacks it stops.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/jwt-decode-vs-verify-security.html#webpage",
+      "url": "https://autocatsol.com/qa/jwt-decode-vs-verify-security.html",
+      "name": "Is decoding a JWT in the browser safe, and why is decode not verify?",
+      "description": "Decoding a JWT only base64url-decodes two JSON objects and proves nothing. Verification recomputes the signature with the key. What that means for a browser tool, and the three attacks it stops.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/jwt-decode-vs-verify-security.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/jwt-decode-vs-verify-security.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Is decoding a JWT in the browser safe, and why is decode not verify?",
+          "item": "https://autocatsol.com/qa/jwt-decode-vs-verify-security.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/jwt-decode-vs-verify-security.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is decoding a JWT in the browser safe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The decoding itself is: base64url is a pure function with no key and no network. It is safe when the page does the work locally and sends nothing, and unsafe when the token goes to a server you do not control — a JWT is a credential, so the decoder's operator can use it. Read the page's network activity, not its privacy sentence."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a decoded JWT be trusted at all?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not for a decision. The claims are only as trustworthy as the signature check that follows them, and a client-side decoder cannot perform that check for an HS256 token without the secret. Use the decoded claim to explain a failure; use a verified claim on the server to grant something."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my library accept a token that another library rejects?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually the algorithm. Libraries differ on whether they read <code>alg</code> from the token, whether they accept <code>none</code>, and whether they allow a key of the wrong type. Pin the algorithm and the key type explicitly in both, and compare with a test token rather than with the documentation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the signature protect the header too?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — the signature covers the exact ASCII of <code>header.payload</code>, so editing <code>alg</code>, <code>typ</code> or <code>kid</code> breaks it just as editing a claim does. That is why an attack on the header has to be paired with a verifier that does not check the signature properly."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>JWT: why decoding is not verifying</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Auth · JWT</p>
+    <h1>Is decoding a JWT in the browser safe, and why is decode not verify?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all five answers</a></p>
+    <p class="lg-lede">A JWT looks like proof because it is signed, but the part you can read is readable by anyone — the signature sits in the third segment, untouched, whether or not it matches. Decoding tells you what the token claims. Verifying is the separate step that decides whether the claim is genuine, and only one of the two belongs in a browser.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">JWT: why decoding is not verifying</h2>
+      <ul>
+        <li><b>Decoding is maths with no key.</b> base64url-decode the header and the payload and you have two JSON objects. Anyone can write those objects and put any signature after them.</li>
+        <li><b>Verifying recomputes the signature.</b> The verifier hashes the exact ASCII of <code>header.payload</code> with the secret or the public key and compares it, in constant time, to the signature segment.</li>
+        <li><b>Safe in a browser: the decoding.</b> A local decoder sends nothing anywhere and is fine for reading your own token. Safe to trust: nothing, until the server has verified it.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What the three segments are</h2>
+      <p>A JWT is <code>header.payload.signature</code>, each segment base64url-encoded (RFC 4648 §5: <code>-</code> and <code>_</code> instead of <code>+</code> and <code>/</code>, padding dropped). Decode the first two and you get plain JSON: the header names the algorithm, the payload carries the claims.</p>
+      <p>The example below is the token every JWT tutorial uses. Its third segment is 43 characters because an HS256 signature is 256 bits, and 256 bits in base64url is 43 characters — a length you can check by eye.</p>
+      <pre><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+
+header   {"alg":"HS256","typ":"JWT"}
+payload  {"sub":"1234567890","name":"John Doe","iat":1516239022}
+signature 43 chars  &lt;- never touched by a decoder</code></pre>
+
+      <h2>Why decode proves nothing: forge one in three lines</h2>
+      <p>Change one claim, keep the old signature, and the token still decodes perfectly — every JSON field is intact. This is not a rare edge: it is what an attacker does first.</p>
+      <pre><code>const [h, p, s] = token.split('.');
+const claims = JSON.parse(Buffer.from(p, 'base64url').toString('utf8'));
+claims.name = 'Admin';
+
+const forged = h + '.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.' + s;
+// decodes to name: "Admin"; the signature is the old one, so any verifier rejects it</code></pre>
+
+      <p>A token built that way is a valid JWT by grammar and an invalid token by signature. A decoder prints <code>"name": "Admin"</code> and says nothing about the third segment, because checking it requires the key, and a decoder does not have the key.</p>
+
+      <h2>What verification actually computes</h2>
+      <p>A verifier takes the token's algorithm (or, correctly, the algorithm <i>it</i> expects for that key), hashes the ASCII of <code>header.payload</code> with the key, and compares its output with the signature segment in constant time. HS256 is HMAC-SHA-256 with a shared secret; RS256 and ES256 are asymmetric, so the verifier only needs the public key.</p>
+      <p>The same check in Node, without a library:</p>
+      <pre><code>const crypto = require('crypto');
+const [h, p, s] = token.split('.');
+
+const expected = crypto.createHmac('sha256', secret)
+  .update(h + '.' + p).digest('base64url');
+
+crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(s));  // true / false</code></pre>
+
+      <h2>The same check in a browser, for an RS256 token</h2>
+      <p>When the page holds only the public key, WebCrypto can verify without the private key ever being present — the shape any client-side check has to take:</p>
+      <pre><code>const der = pem =&gt; Uint8Array.from(atob(pem.split('\n').filter(l =&gt; !l.startsWith('---')).join('')),
+  c =&gt; c.charCodeAt(0));
+
+const key = await crypto.subtle.importKey('spki', der(publicPem),
+  { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+
+const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key,
+  Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c =&gt; c.charCodeAt(0)),
+  new TextEncoder().encode(h + '.' + p));</code></pre>
+
+      <h2>The three attacks verification exists to stop</h2>
+      <table>
+        <thead><tr><th>Attack</th><th>How it works</th><th>Stopped by</th></tr></thead>
+        <tbody>
+          <tr><td><code>alg: none</code></td><td>The attacker sets the header to <code>"alg":"none"</code>, empties the signature, and a server that trusts the header accepts it</td><td>verifying only with the algorithm the server expects, and rejecting <code>none</code></td></tr>
+          <tr><td>RS256 → HS256 confusion</td><td>The server publishes an RSA public key. The attacker signs with HS256 using that public key as the HMAC secret; a verifier that reads the algorithm from the token then computes the same HMAC</td><td>pinning the algorithm to the key, never reading <code>alg</code> to choose it</td></tr>
+          <tr><td>Edited claims</td><td>Change <code>sub</code>, <code>role</code> or <code>exp</code> and keep the signature</td><td>the signature comparison itself</td></tr>
+        </tbody>
+      </table>
+
+      <h2>So what is safe in a browser?</h2>
+      <ul>
+        <li><b>Paste it into a decoder that runs locally.</b> Reading your own token's claims to see why a login failed is safe when nothing leaves the tab — the AutoCat <a href="/dev/jwt-decoder.html">JWT decoder</a> is one HTML file with no upload endpoint, no font, no image and no third-party script.</li>
+        <li><b>Do not paste a production token into an online decoder that posts it to a server.</b> A token is a bearer credential: whoever sees it can use it until it expires, and a decoder's server is somebody else's machine.</li>
+        <li><b>Do not hide an HS256 secret in JavaScript.</b> A shared secret in page source is a shared secret with every visitor. If the browser must verify, use an asymmetric algorithm and ship only the public key.</li>
+        <li><b>Do not authorise anything on the client from decoded claims.</b> Menus and views may be shaped by them; a permission decision belongs on the server, after verification.</li>
+      </ul>
+
+      <h2>What a decoder does show you, usefully</h2>
+      <p><code>exp</code>, <code>nbf</code> and <code>iat</code> are seconds since the Unix epoch, and a decoder can turn them into readable UTC times — enough to see that the token expired four minutes ago and the 401 is not a bug in your code. It displays them; it does not enforce them, and a token with no <code>exp</code> at all is accepted by plenty of servers. Clock skew between the issuer and the verifier is usually allowed at 30–120 seconds, which is why a token can pass verification a moment after it should have failed.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/jwt-decoder.html"><b>JWT Decoder</b><span>Reads header, payload and claims, turns exp / nbf / iat into UTC times, and says on the page that it has not verified anything.</span></a>
+        <a class="rel" href="/dev/base64-url.html"><b>Base64 & URL Encoder / Decoder</b><span>The encoding underneath a JWT, both ways, UTF-8 safe — including the base64url variant without padding.</span></a>
+        <a class="rel" href="/dev/uuid-hash.html"><b>UUID & Hash Tool</b><span>SHA-1, SHA-256 and SHA-512 of text or a file, if you want to check a signature by hand.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is decoding a JWT in the browser safe?</summary>
+        <p>The decoding itself is: base64url is a pure function with no key and no network. It is safe when the page does the work locally and sends nothing, and unsafe when the token goes to a server you do not control — a JWT is a credential, so the decoder's operator can use it. Read the page's network activity, not its privacy sentence.</p>
+      </details>
+      <details>
+        <summary>Can a decoded JWT be trusted at all?</summary>
+        <p>Not for a decision. The claims are only as trustworthy as the signature check that follows them, and a client-side decoder cannot perform that check for an HS256 token without the secret. Use the decoded claim to explain a failure; use a verified claim on the server to grant something.</p>
+      </details>
+      <details>
+        <summary>Why does my library accept a token that another library rejects?</summary>
+        <p>Usually the algorithm. Libraries differ on whether they read <code>alg</code> from the token, whether they accept <code>none</code>, and whether they allow a key of the wrong type. Pin the algorithm and the key type explicitly in both, and compare with a test token rather than with the documentation.</p>
+      </details>
+      <details>
+        <summary>Does the signature protect the header too?</summary>
+        <p>Yes — the signature covers the exact ASCII of <code>header.payload</code>, so editing <code>alg</code>, <code>typ</code> or <code>kid</code> breaks it just as editing a claim does. That is why an attack on the header has to be paired with a verifier that does not check the signature properly.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/">All five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cron: Day-of-Month and Day-of-Week Are ORed, Not ANDed | AutoCat</title>
+<meta name="description" content="In Vixie-style cron, a line that restricts both day fields fires when either matches. 0 0 13 * 5 is not Friday the 13th: it is every Friday plus every 13th — 627 runs in ten years instead of 15.">
+<meta name="keywords" content="cron day of month day of week, cron or rule, crontab 13 * 5, friday the 13th cron, cron and condition, systemd OnCalendar friday 13">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa6a">
+<link rel="canonical" href="https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Cron: Day-of-Month and Day-of-Week Are ORed, Not ANDed | AutoCat">
+<meta property="og:description" content="In Vixie-style cron, a line that restricts both day fields fires when either matches. 0 0 13 * 5 is not Friday the 13th: it is every Friday plus every 13th — 627 runs in ten years instead of 15.">
+<meta property="og:url" content="https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Cron: Day-of-Month and Day-of-Week Are ORed, Not ANDed | AutoCat">
+<meta name="twitter:description" content="In Vixie-style cron, a line that restricts both day fields fires when either matches. 0 0 13 * 5 is not Friday the 13th: it is every Friday plus every 13th — 627 runs in ten years instead of 15.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule.html#webpage",
+      "url": "https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule.html",
+      "name": "Why does cron run when either day-of-month or day-of-week matches?",
+      "description": "In Vixie-style cron, a line that restricts both day fields fires when either matches. 0 0 13 * 5 is not Friday the 13th: it is every Friday plus every 13th — 627 runs in ten years instead of 15.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does cron run when either day-of-month or day-of-week matches?",
+          "item": "https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is the OR rule the same in every cron?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, and that is the danger. Vixie-derived cron (Debian/Ubuntu cron, cronie on RHEL, most BSDs, and BusyBox in many containers) uses OR; Quartz requires '?' in one of the day fields and throws on a line that sets both. Check the implementation the host actually runs, then check the line with a next-run listing rather than with an assumption."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I run a job only on the first Monday of the month?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "cron cannot express it in the schedule. Run it on Mondays, and let the job check that the date is 1–7 before doing the work: [ \"$(date +\\%d)\" -le 7 ] || exit 0. In systemd, OnCalendar=Mon *-*-01..07 says it directly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my job run twice?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Three usual causes, in order: the OR rule above, the same line present in two files under /etc/cron.d and also in a user crontab, or a job that overran its minute and started again while the first copy was still running. The first two show in a next-run listing; the third needs a lock file or a oneshot unit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the day-of-month OR rule apply when one field is an asterisk?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. If either day field is unrestricted — an asterisk, and in Vixie a field beginning with one such as */2 — the line follows the restricted field alone, which is why 0 0 * * 5 is simply every Friday."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Cron: why day-of-month OR day-of-week</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · cron · scheduling</p>
+    <h1>Why does cron run when either day-of-month or day-of-week matches?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all five answers</a></p>
+    <p class="lg-lede">A cron line that names both a day of the month and a day of the week does not mean "both". It means "either", and the schedule you wrote as Friday the 13th fires about forty times more often than you intended. The rule is older than the surprise.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Cron: why day-of-month OR day-of-week</h2>
+      <ul>
+        <li><b>The man page says either.</b> Vixie cron (what Linux crond, cronie and most BSDs run): "If both fields are restricted (i.e., aren't *), the command will be run when either field matches the current time."</li>
+        <li><b>So <code>0 0 13 * 5</code> is a union.</b> It runs on every 13th, and on every Friday. In the ten years from 2027 that is 627 runs where 15 were meant.</li>
+        <li><b>Get the AND elsewhere.</b> Put the day-of-week check inside the job, or use a systemd timer, where <code>OnCalendar=Fri *-*-13</code> means what it reads.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The rule, in the words of the man page</h2>
+      <p>From <code>crontab(5)</code> as shipped by Vixie cron and inherited by cronie on RHEL and by the cron most containers carry:</p>
+      <pre><code>Note: The day of a command's execution can be specified by two fields —
+day of month, and day of week. If both fields are restricted (i.e., aren't *),
+the command will be run when either field matches the current time.</code></pre>
+
+      <p>That is the whole explanation. The two day fields are alternatives, not conditions, and a field that begins with <code>*</code> — including <code>*/2</code> — counts as unrestricted in Vixie's implementation, so the OR only bites when both fields name concrete days. A Quartz <code>CronTrigger</code> refuses that line outright: it requires <code>?</code> in one of the two day fields, precisely to avoid the ambiguity.</p>
+
+      <h2>What that costs, counted on a calendar</h2>
+      <p>Take a line that looks like it means Friday the 13th:</p>
+      <pre><code>0 0 13 * 5  /usr/local/bin/payroll.sh
+// every 13th  +  every Friday   (627 runs in 2027-2036)
+// not: the 13th that is a Friday (15 runs)</code></pre>
+
+      <p>Walk the calendar from 2027-01-01 to 2036-12-31 and count what it actually does. There are 522 Fridays in those ten years and 120 thirteenths; 15 dates are both, so the union is 522 + 120 − 15 = <b>627 runs</b>. The intersection the author meant is <b>15 runs</b>. The job fires 41.8 times for every one intended — a backup, a report, a billing run, with no error message to say so.</p>
+      <p>The same arithmetic with a weekly line is why this bites quietly: <code>0 3 1 * 1</code> is not "the first Monday of the month". It is every Monday, plus the first of every month, and if the job is idempotent nobody notices until the load shows up.</p>
+
+      <h2>Three ways to get the AND</h2>
+      <table>
+        <thead><tr><th>Where</th><th>Line</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>crontab, guard inside</td><td><code>0 0 13 * * [ "$(date +\%u)" = "5" ] &amp;&amp; /usr/local/bin/payroll.sh</code></td><td>runs on the 13th, exits unless it is Friday (ISO weekday 5)</td></tr>
+          <tr><td>systemd timer</td><td><code>OnCalendar=Fri *-*-13</code></td><td>the 13th that falls on a Friday — both parts must match</td></tr>
+          <tr><td>script itself</td><td>cron on one field, check the other in code</td><td>works with any cron, and is testable outside cron</td></tr>
+        </tbody>
+      </table>
+
+      <p>The guard in a crontab needs <code>%</code> escaped as <code>\%</code>, because an unescaped percent in a crontab line is turned into a newline before the shell sees it — the second classic cron mistake, sitting right next to the first.</p>
+      <p>The systemd form is the one to prefer on a new machine: <code>OnCalendar=</code> combines the day-of-month and day-of-week parts with AND, supports <code>Fri</code> and <code>*-*-13</code> in the same expression, and <code>systemd-analyze calendar 'Fri *-*-13'</code> prints the next runs so the answer is checked rather than assumed.</p>
+
+      <h2>Checking a line before it ships</h2>
+      <p>Paste the expression into the <a href="/dev/cron-parser.html">cron parser</a>: it reads the five fields in plain English and prints the next ten run times. For <code>0 0 13 * 5</code> the list alternates between Fridays and the 13th, which is the fastest possible way to see the OR rule with your own schedule. It refuses Quartz's seconds, <code>L</code>, <code>W</code> and <code>#</code> instead of guessing at them, because those mean different things per implementation.</p>
+
+      <h2>The other four lines that do not mean what they read</h2>
+      <ul>
+        <li><b><code>*/5</code> in minutes</b> is every five minutes; <code>*/5</code> in the hour field is every five hours, not five past.</li>
+        <li><b><code>0 0 * * 0</code></b> is Sunday in Vixie cron; some crons count Monday as 1 and others as 0, so <code>0</code> and <code>7</code> are both Sunday in Vixie but not everywhere.</li>
+        <li><b>No timezone in the line</b>: cron uses the system's zone, so a job that moved with a container image can run at a different hour than it did on the old host.</li>
+        <li><b>No seconds</b>: five fields cannot express a run per second, and the shortest interval is one minute — a job that overruns the minute silently overlaps itself.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/cron-parser.html"><b>Cron Expression Parser</b><span>Five fields in plain English, the next ten run times, and a button builder. Quartz extensions are refused rather than guessed.</span></a>
+        <a class="rel" href="/dev/timestamp-converter.html"><b>Unix Timestamp Converter</b><span>For the other half of a scheduling bug: an epoch number in a log line turned into a date, in UTC or a named zone.</span></a>
+        <a class="rel" href="/dev/date-calculator.html"><b>Date Calculator</b><span>Days between two dates, and the weekday of a date — the arithmetic behind a run count like the one above.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is the OR rule the same in every cron?</summary>
+        <p>No, and that is the danger. Vixie-derived cron (Debian/Ubuntu cron, cronie on RHEL, most BSDs, and BusyBox in many containers) uses OR; Quartz requires '?' in one of the day fields and throws on a line that sets both. Check the implementation the host actually runs, then check the line with a next-run listing rather than with an assumption.</p>
+      </details>
+      <details>
+        <summary>How do I run a job only on the first Monday of the month?</summary>
+        <p>cron cannot express it in the schedule. Run it on Mondays, and let the job check that the date is 1–7 before doing the work: [ "$(date +\%d)" -le 7 ] || exit 0. In systemd, OnCalendar=Mon *-*-01..07 says it directly.</p>
+      </details>
+      <details>
+        <summary>Why did my job run twice?</summary>
+        <p>Three usual causes, in order: the OR rule above, the same line present in two files under /etc/cron.d and also in a user crontab, or a job that overran its minute and started again while the first copy was still running. The first two show in a next-run listing; the third needs a lock file or a oneshot unit.</p>
+      </details>
+      <details>
+        <summary>Does the day-of-month OR rule apply when one field is an asterisk?</summary>
+        <p>No. If either day field is unrestricted — an asterisk, and in Vixie a field beginning with one such as */2 — the line follows the restricted field alone, which is why 0 0 * * 5 is simply every Friday.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/">All five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

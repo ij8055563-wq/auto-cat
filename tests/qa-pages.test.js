@@ -1,0 +1,277 @@
+#!/usr/bin/env node
+/* =====================================================================
+   /qa/ — the five long-tail answer pages and their hub.
+
+   What this cluster is for (playbook 1209 #107): Quora was answered eight
+   times, then blocked the account and showed the answers to nobody. The
+   questions were real, so each one moved onto a page the site owns: a
+   direct answer in two or three sentences, the code or the numbers that
+   back it, and a link into the free tool that does the work.
+
+   This test holds down what makes those pages safe to publish:
+
+     1. Six files, and only six: the hub and the five questions the brief
+        named (three developer, two Solana). qa.css is the only other file.
+     2. The head a search result and a link preview read: title, a
+        description of the right length, self canonical, index,follow, an
+        Open Graph card whose image exists in the repo, a Twitter card,
+        the GA4 measurement exactly once with its deferred loader, and the
+        AdSense site code once.
+     3. The body holds up as an answer: one h1, a short-answer block with
+        three lines, at least four section headings, a FAQ with the
+        questions printed on the page, and a disclaimer.
+     4. The structured data matches the page: every JSON-LD block parses,
+        the FAQPage asks exactly the questions the <summary> rows ask, and
+        the BreadcrumbList ends at the page's own URL.
+     5. The page is not a coin page: no "$AUTOCAT" ticker, no holder-count
+        claim, no referral chip, no external link off autocatsol.com.
+     6. Every internal link resolves to a file in this repository — the
+        tool the answer points at is really there.
+     7. Sitemap and hub agree: 553 URLs, the six /qa/ URLs once each with
+        2026-12-10 as lastmod, the hub listing all five, and each answer
+        linking the hub and the other four.
+     8. The builders are reproducible and the scan builder owns the rows:
+        build-qa-pages.js --check passes, and build-scan-pages.js reads
+        qa/ at build time and prints its block before the /dev/ blocks so
+        /dev-tools/ stays last. llms.txt is under its 12,288-byte cap.
+
+   Run:  node tests/qa-pages.test.js
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const cp = require("child_process");
+
+const ROOT = path.join(__dirname, "..");
+const QA = path.join(ROOT, "qa");
+const SITE = "https://autocatsol.com";
+const GA4 = "G-HHENTPNWC8";
+const ADSENSE = "ca-pub-5516996710274122";
+const TODAY = "2026-12-10";
+
+let failures = 0;
+function ok(label, cond, extra) {
+  if (cond) console.log("PASS  " + label);
+  else { failures++; console.log("FAIL  " + label + (extra === undefined ? "" : " -> " + JSON.stringify(extra).slice(0, 400))); }
+}
+
+/* ---------- 0. the files ---------- */
+const files = fs.readdirSync(QA).sort();
+const htmls = files.filter(f => f.endsWith(".html")).sort();
+const SLUGS = [
+  "why-json-parse-breaks-18-digit-ids",
+  "jwt-decode-vs-verify-security",
+  "cron-day-of-month-day-of-week-or-rule",
+  "solana-mint-authority-revoked-check",
+  "solana-bundle-wallets-vs-organic-buyers"
+];
+ok("qa/ holds the hub and five answer pages", htmls.length === 6, htmls);
+ok("the five answers are the ones the brief named",
+  JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
+  JSON.stringify(SLUGS.slice().sort()), htmls);
+ok("qa/ holds one stylesheet and nothing else",
+  JSON.stringify(files.filter(f => !f.endsWith(".html"))) === JSON.stringify(["qa.css"]), files);
+
+/* each answer points at the free tool or guide the brief paired it with */
+const TARGET = {
+  "why-json-parse-breaks-18-digit-ids": "/dev/json-formatter.html",
+  "jwt-decode-vs-verify-security": "/dev/jwt-decoder.html",
+  "cron-day-of-month-day-of-week-or-rule": "/dev/cron-parser.html",
+  "solana-mint-authority-revoked-check": "/guides/how-to-check-solana-token-honeypot.html",
+  "solana-bundle-wallets-vs-organic-buyers": "/guides/how-to-spot-solana-bundler.html"
+};
+
+function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
+function headOf(html) { return html.slice(0, html.indexOf("</head>")); }
+function metaProp(head, key) {
+  const m = head.match(new RegExp('<meta\\s+property="' + key + '"\\s+content="([^"]*)"'));
+  return m ? m[1] : "";
+}
+function metaName(head, key) {
+  const m = head.match(new RegExp('<meta\\s+name="' + key + '"\\s+content="([^"]*)"'));
+  return m ? m[1] : "";
+}
+
+const titles = [];
+
+SLUGS.forEach(slug => {
+  const rel = slug + ".html";
+  const html = readHtml(rel);
+  const head = headOf(html);
+  const url = SITE + "/qa/" + rel;
+
+  /* ---------- 1. the head ---------- */
+  const title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "";
+  titles.push(title);
+  const desc = metaName(head, "description");
+  ok(slug + ": title is set and fits a result", title.length > 25 && title.length <= 75, title.length);
+  ok(slug + ": description is 90-200 characters", desc.length >= 90 && desc.length <= 200, desc.length);
+  ok(slug + ": the page is self-canonical",
+    head.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
+  ok(slug + ": the page allows indexing",
+    head.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1);
+  ok(slug + ": og:url is the page itself", metaProp(head, "og:url") === url, metaProp(head, "og:url"));
+  ok(slug + ": og:image is absolute and exists in the repo",
+    metaProp(head, "og:image") === SITE + "/autocat_logo.png" &&
+    fs.existsSync(path.join(ROOT, "autocat_logo.png")), metaProp(head, "og:image"));
+  ok(slug + ": og:title and og:description are set",
+    metaProp(head, "og:title").length > 10 && metaProp(head, "og:description").length > 80);
+  ok(slug + ": the twitter card is a large image",
+    metaName(head, "twitter:card") === "summary_large_image" &&
+    metaName(head, "twitter:image") === metaProp(head, "og:image"));
+  ok(slug + ": GA4 appears exactly once and is configured once",
+    (head.split(GA4).length - 1) >= 2 && (html.split("gtag('config', '" + GA4 + "')").length - 1) === 1,
+    html.split("gtag('config', '" + GA4 + "')").length - 1);
+  ok(slug + ": the GA4 loader is deferred rather than blocking the first paint",
+    head.indexOf("setTimeout(loadTag, 1200)") !== -1 && head.indexOf('document.createElement("script")') !== -1);
+  ok(slug + ": the AdSense site code is on the page once",
+    (html.split(ADSENSE).length - 1) === 1, html.split(ADSENSE).length - 1);
+  ok(slug + ": the stylesheet is local", head.indexOf('href="qa.css"') !== -1 && head.indexOf("../legal.css") !== -1);
+  ok(slug + ": no third-party font or image", !/fonts\.googleapis|fonts\.gstatic|<img/i.test(html));
+
+  /* ---------- 2. the answer itself ---------- */
+  const h1s = (html.match(/<h1[\s>]/g) || []).length;
+  ok(slug + ": exactly one h1", h1s === 1, h1s);
+  ok(slug + ": the h1 is a question", /\?<\/h1>/.test(html), (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]);
+  const answer = (html.match(/<section class="answer"[\s\S]*?<\/section>/) || [""])[0];
+  ok(slug + ": the short answer sits on the page", answer.length > 200);
+  const shortLines = answer.split("<li>").length - 1;
+  ok(slug + ": the short answer is three lines", shortLines === 3, shortLines);
+  ok(slug + ": every short line is a finished sentence",
+    (answer.match(/<li>/g) || []).length === 3 &&
+    answer.split("<li>").slice(1).every(l => /\.(?:&quot;|"|”)?\s*<\/li>/.test(l)));
+  const h2s = (html.match(/<h2[ >]/g) || []).length;
+  ok(slug + ": the page has at least four sections", h2s >= 4, h2s);
+  ok(slug + ": the page carries evidence, not just prose",
+    html.indexOf("<pre><code>") !== -1 || html.indexOf("<table>") !== -1);
+  ok(slug + ": a disclaimer is printed", /class="disclaimer-box"/.test(html));
+  ok(slug + ": the page is long enough to answer the question",
+    html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length > 450,
+    html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length);
+
+  /* ---------- 3. the structured data matches the page ---------- */
+  const blocks = Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
+  ok(slug + ": one JSON-LD block", blocks.length === 1, blocks.length);
+  let graph = null;
+  try { graph = JSON.parse(blocks[0]); } catch (e) { graph = null; }
+  ok(slug + ": the JSON-LD block parses", graph !== null);
+  const nodes = graph && graph["@graph"] ? graph["@graph"] : [];
+  const faq = nodes.find(n => n["@type"] === "FAQPage");
+  const crumbs = nodes.find(n => n["@type"] === "BreadcrumbList");
+  const web = nodes.find(n => n["@type"] === "WebPage");
+  ok(slug + ": a FAQPage is in the graph", !!faq);
+  ok(slug + ": a BreadcrumbList is in the graph", !!crumbs);
+  ok(slug + ": a WebPage names the question", !!web && web.name === (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]);
+  ok(slug + ": the page is dated " + TODAY, !!web && web.dateModified === TODAY, web && web.dateModified);
+
+  const summaries = Array.from(html.matchAll(/<summary>([\s\S]*?)<\/summary>/g)).map(m => m[1]);
+  const questions = faq ? faq.mainEntity.map(q => q.name) : [];
+  ok(slug + ": the FAQPage asks at least three questions", questions.length >= 3, questions.length);
+  ok(slug + ": the FAQPage asks exactly the questions printed on the page",
+    JSON.stringify(questions) === JSON.stringify(summaries), { questions, summaries });
+  ok(slug + ": every answer in the graph has text",
+    faq ? faq.mainEntity.every(q => q.acceptedAnswer && q.acceptedAnswer.text.length > 60) : false);
+
+  ok(slug + ": the breadcrumb ends at this page",
+    !!crumbs && crumbs.itemListElement[crumbs.itemListElement.length - 1].item === url,
+    crumbs && crumbs.itemListElement.map(i => i.item));
+  ok(slug + ": the breadcrumb has three steps through /qa/",
+    !!crumbs && crumbs.itemListElement.length === 3 && crumbs.itemListElement[1].item === SITE + "/qa/");
+
+  /* ---------- 4. not a coin page ---------- */
+  ok(slug + ": no $AUTOCAT ticker", html.indexOf("$AUTOCAT") === -1);
+  ok(slug + ": no holder-count claim", !/\b\d[\d,]*\s+(?:real\s+|actual\s+)?holders\b/i.test(html),
+    (html.match(/\b\d[\d,]*\s+(?:real\s+|actual\s+)?holders\b/i) || [])[0]);
+  ok(slug + ": no referral chip and no sponsor box",
+    !/class="ft-(?!more)|class="fasttrade"|Referral links/.test(html));
+  const external = Array.from(html.matchAll(/<a\s[^>]*href="(https?:[^"]+)"/g)).map(m => m[1])
+    .filter(h => h.indexOf(SITE + "/") !== 0);
+  ok(slug + ": every outbound link stays on autocatsol.com", external.length === 0, external);
+
+  /* ---------- 5. the links resolve ---------- */
+  const hrefs = Array.from(html.matchAll(/href="(\/[^"#?]*)"/g)).map(m => m[1]);
+  const dead = hrefs.filter(h => {
+    const p = h.replace(/^\//, "");
+    return h.endsWith("/") ? !fs.existsSync(path.join(ROOT, p, "index.html"))
+      : !fs.existsSync(path.join(ROOT, p));
+  });
+  ok(slug + ": every internal link resolves to a file", dead.length === 0, dead.slice(0, 6));
+  ok(slug + ": the answer links the tool the brief paired it with (" + TARGET[slug] + ")",
+    html.indexOf('href="' + TARGET[slug] + '"') !== -1);
+
+  /* ---------- 6. circulation ---------- */
+  ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
+  const sisters = SLUGS.filter(s => s !== slug)
+    .filter(s => html.indexOf('href="/qa/' + s + '.html"') !== -1);
+  ok(slug + ": the page links the other four answers", sisters.length === 4, sisters);
+  ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
+    ["/about.html", "/contact.html", "/privacy.html", "/terms.html"].every(h => html.indexOf('href="' + h + '"') !== -1));
+  ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
+});
+
+ok("no two answers share a title", new Set(titles).size === titles.length, titles);
+
+/* ---------- 7. the hub ---------- */
+const hub = readHtml("index.html");
+const hubHead = headOf(hub);
+ok("the hub is self-canonical", hubHead.indexOf('<link rel="canonical" href="' + SITE + "/qa/\">") !== -1);
+ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,follow') !== -1);
+ok("the hub names the five answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Five|5/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
+const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)\.html"/g)).map(m => m[1]);
+ok("the hub carries one card per answer", hubCards.length === 5, hubCards);
+ok("the hub's cards are the five answers",
+  JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
+ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
+const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
+let hubGraph = null;
+try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
+ok("the hub's JSON-LD parses", hubGraph !== null);
+const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
+const list = hubNodes.find(n => n["@type"] === "ItemList");
+ok("the hub's ItemList counts five", !!list && list.numberOfItems === 5, list && list.numberOfItems);
+ok("the hub's ItemList lists the same five URLs",
+  !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
+  JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s + ".html").sort()), list && list.itemListElement.map(i => i.url));
+ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] === "CollectionPage"));
+
+const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
+ok("sitemap.xml holds 553 URLs", locs.length === 553, locs.length);
+const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
+ok("the sitemap lists the six /qa/ URLs", qaUrls.length === 6, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 6, qaUrls.length - new Set(qaUrls).size);
+ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
+SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + "/qa/" + s + ".html") !== -1));
+ok("every /qa/ row carries the 2026-12-10 lastmod",
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 6);
+
+/* ---------- 8. the builders ---------- */
+const build = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-qa-pages.js"), "--check"],
+  { cwd: ROOT, encoding: "utf8" });
+ok("tools/build-qa-pages.js --check passes", build.status === 0,
+  (build.stdout || "").split("\n").filter(l => /FAIL/.test(l)).slice(0, 4));
+ok("the qa builder writes nothing in --check mode", !/ would change/.test(build.stdout || ""),
+  (build.stdout || "").split("\n").filter(l => /would change/.test(l)));
+
+const scanBuilder = fs.readFileSync(path.join(ROOT, "tools", "build-scan-pages.js"), "utf8");
+ok("the scan builder reads qa/ at build time",
+  scanBuilder.indexOf('path.join(ROOT, "qa")') !== -1 && scanBuilder.indexOf("qaBlock()") !== -1);
+ok("the qa block is printed before the /dev/ blocks, so /dev-tools/ stays last",
+  scanBuilder.indexOf("${qaBlock()}${devBlock()}${devToolsBlock()}") !== -1);
+ok("the sitemap's last URL is still /dev-tools/",
+  /<loc>https:\/\/autocatsol\.com\/dev-tools\/<\/loc>[\s\S]*<\/urlset>$/.test(sitemap.trim()));
+
+/* the /dev-tools/ hub is the one existing page that links the Q&A hub, so the
+   cluster has an inbound link from an indexed page and not only the sitemap */
+const devTools = fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "utf8");
+ok("the developer-tools hub links /qa/", devTools.indexOf('href="/qa/"') !== -1);
+
+const llmsSize = fs.statSync(path.join(ROOT, "llms.txt")).size;
+ok("llms.txt stays under its 12,288-byte cap", llmsSize < 12288, llmsSize);
+
+if (failures) {
+  console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
+  process.exit(1);
+}
+console.log("\nAll /qa/ checks passed (hub + 5 answers, FAQPage matches the page, 6 sitemap URLs, links resolve).");
