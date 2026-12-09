@@ -73,6 +73,11 @@ function inline(s) {
   return String(s).replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,
     (m, label, href) => '<a href="' + href + '">' + label + "</a>");
 }
+/* a card on the hub carries one plain sentence: the inline tags the answer
+   pages use (<code>, <b>) would print as text there, so they come off. */
+function plain(s) {
+  return esc(String(s).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"'));
+}
 function codeBlock(code) {
   if (!code || !code.lines) return "";
   const escCode = l => String(l).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -386,7 +391,7 @@ ${PAGES.filter(p => p.group === g).map(p => `      <li>
         <a class="qa-card" href="/qa/${p.slug}.html">
           <span class="tag">${esc(p.tag)}</span>
           <b>${esc(p.question)}</b>
-          <span class="desc">${esc(p.short[0].t)}</span>
+          <span class="desc">${plain(p.short[0].t)}</span>
           <span class="go">Read the answer →</span>
         </a>
       </li>`).join("\n")}

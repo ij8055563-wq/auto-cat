@@ -222,6 +222,9 @@ const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-
 ok("the hub carries one card per answer", hubCards.length === 5, hubCards);
 ok("the hub's cards are the five answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
+const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
+ok("every hub card carries one plain sentence",
+  cardDescs.length === 5 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
