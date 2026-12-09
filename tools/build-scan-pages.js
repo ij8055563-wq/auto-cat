@@ -869,6 +869,10 @@ function sitemap() {
   /* the localized guides are written by tools/build-guides-intl.js; keep their
      URLs here too, so a scan rebuild never drops /ko/ /ja/ /zh/ /fr/ /es/ /de/. */
   INTL_DATA.GUIDES_INTL.forEach(g => rows.push(["https://autocatsol.com/" + g.lang + "/guides/" + g.slug + ".html", INTL_DATA.TODAY, "monthly", "0.8"]));
+  /* a localized hub page (/hi/guides/) is the door to its guide cluster, so
+     its row sits right after that language's guides. INTL_DATA.HUBS lists
+     the languages whose hub exists; the hub itself is hand-written. */
+  (INTL_DATA.HUBS || []).forEach(h => rows.push(["https://autocatsol.com/" + h.lang + "/guides/", h.today, "monthly", "0.9"]));
   /* the error dictionary is written by tools/build-errors-pages.js; keep its
      URLs here too, so a scan rebuild never drops /errors/. */
   rows.push(["https://autocatsol.com/errors/", ERRORS_DATA.TODAY, "monthly", "0.9"]);

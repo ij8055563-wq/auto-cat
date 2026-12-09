@@ -3106,10 +3106,21 @@ const GUIDES_INTL_HI = [
   }
 ];
 
+/* Localized guide hubs. A language that grows past a couple of pages gets
+   a door of its own — /hi/guides/ was linked and reached in GSC as a URL
+   while the folder had only the four article pages, so the hub answered
+   404. One entry per language whose hub page exists on disk; the page
+   itself is hand-written, and tools/build-scan-pages.js writes the row so
+   a scan rebuild never drops it from sitemap.xml. */
+const HUBS = [
+  { lang: "hi", today: "2026-12-09" }
+];
+
 module.exports = {
   UI,
   GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_HI),
   TODAY,
   LAST_CHECKED,
+  HUBS,
   LANGS: ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi"]
 };

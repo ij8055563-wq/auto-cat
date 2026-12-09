@@ -23,7 +23,7 @@
         build the other pages carry the same plain brand, so a republish
         cannot bring the badge back.
      4. ai.html is not part of this and still hashes to its commit;
-        sitemap.xml still holds 535 URLs — this change adds and removes no
+        sitemap.xml still holds 536 URLs — this change adds and removes no
         page.
 
    Run:  node tests/dev-header-nocrypto.test.js
@@ -114,8 +114,8 @@ if (!fs.existsSync(WORK)) {
 }
 
 /* ---------- 4. nothing else moved ---------- */
-ok("sitemap.xml still holds 535 URLs",
-  (fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").match(/<loc>/g) || []).length === 535);
+ok("sitemap.xml still holds 536 URLs",
+  (fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").match(/<loc>/g) || []).length === 536);
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 ok("the pages still point at their own canonical",
