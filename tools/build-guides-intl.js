@@ -30,11 +30,21 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
-const { UI, GUIDES_INTL, TODAY, LANGS } = require("./guides-intl.data.js");
+const { UI, GUIDES_INTL, TODAY, LANGS, HUBS } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-10-guides-intl8";
+const BUILD = "2026-12-10-guides-intl9";
+/* Languages whose hand-written hub exists at /<lang>/guides/. A guide in one
+   of these languages walks its breadcrumb through its own door instead of
+   the English /guides/: the hub is where that reader's cluster starts, and
+   every article pointing back at it is the link that keeps the hub from
+   standing as an orphan beside forty-nine pages. The other six languages
+   have no hub of their own yet, so their crumb stays on /guides/. */
+const HUB_LANG = {};
+(HUBS || []).forEach(h => { HUB_LANG[h.lang] = true; });
+function hubPath(lang) { return HUB_LANG[lang] ? "/" + lang + "/guides/" : "/guides/"; }
+function hubUrl(lang) { return SITE + hubPath(lang); }
 /* pt-BR, not pt: the /pt/ cluster is written for Brazil — Brazilian
    vocabulary, dd/mm dates, og:locale pt_BR — and a bare "pt" let the
    Portuguese pages compete with Portugal's own results. */
@@ -211,7 +221,7 @@ function ldFor(g) {
         "@id": url + "#breadcrumb",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "AutoCat", item: SITE + "/" },
-          { "@type": "ListItem", position: 2, name: ui.crumbGuides, item: SITE + "/guides/" },
+          { "@type": "ListItem", position: 2, name: ui.crumbGuides, item: hubUrl(g.lang) },
           { "@type": "ListItem", position: 3, name: g.h1, item: url }
         ]
       },
@@ -444,7 +454,7 @@ ${headerNav(g.lang)}
 <main>
   <div class="wrap">
     <nav class="crumb" aria-label="Breadcrumb">
-      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">${esc(ui.crumbGuides)}</a><span class="sep">/</span><span>${esc(g.h1)}</span>
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="${hubPath(g.lang)}">${esc(ui.crumbGuides)}</a><span class="sep">/</span><span>${esc(g.h1)}</span>
     </nav>
 
     <div class="cmp-hero g-hero">
