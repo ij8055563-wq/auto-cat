@@ -35,8 +35,8 @@ const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-08-guides-intl5";
-const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id" };
-const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia" };
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id", hi: "hi" };
+const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia", hi: "हिन्दी" };
 
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
@@ -55,15 +55,15 @@ function pagePath(lang, slug) { return path.join(ROOT, lang, "guides", slug + ".
    this coverage, so no alternate ever points at a page that is not there.
    Adding a page means adding its language here. */
 const TOPIC_LANGS = {
-  "solana-rugpull-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"],
-  "solana-bundle-wallet-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"],
-  "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr"],
+  "solana-rugpull-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi"],
+  "solana-bundle-wallet-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi"],
+  "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr", "hi"],
   /* batch 3 — one high-intent topic per market */
   "token-2022-freeze-authority-risks": ["ja", "pt"],
   "solana-lp-burn-vs-lock-check": ["ko", "vi"],
   "solana-slippage-mev-protection": ["es", "tr"],
   "read-solana-token-holder-distribution": ["de", "id"],
-  "solana-sniper-bot-detection": ["fr", "zh"]
+  "solana-sniper-bot-detection": ["fr", "zh", "hi"]
 };
 function langsFor(slug) {
   return LANGS.filter(l => (TOPIC_LANGS[slug] || []).indexOf(l) !== -1);
@@ -136,7 +136,8 @@ const FT_TAG = {
   pt: ["10% de desconto na taxa", "Smart money e gráfico", "5% de desconto na taxa", "$100 de boas-vindas"],
   vi: ["Giảm 10% phí", "Smart money &amp; biểu đồ", "Giảm 5% phí", "$100 quà chào mừng"],
   tr: ["%10 komisyon indirimi", "Akıllı para ve grafik", "%5 komisyon indirimi", "$100 hoş geldin hediyesi"],
-  id: ["Diskon biaya 10%", "Smart money &amp; grafik", "Diskon biaya 5%", "Bonus $100 untuk pengguna baru"]
+  id: ["Diskon biaya 10%", "Smart money &amp; grafik", "Diskon biaya 5%", "Bonus $100 untuk pengguna baru"],
+  hi: ["10% कम फ़ीस", "स्मार्ट मनी और चार्ट", "5% कम फ़ीस", "$100 वेलकम गिफ़्ट"]
 };
 function links(lang) {
   return REF.map((r, i) => Object.assign({}, r, { tag: FT_TAG[lang][i] }));

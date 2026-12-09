@@ -44,8 +44,8 @@ function textOf(html) {
     .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id" };
-const LANG_ATTR = { ko: "ko", ja: "ja", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id" };
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id", hi: "hi" };
+const LANG_ATTR = { ko: "ko", ja: "ja", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id", hi: "hi" };
 const REF = [
   ["Trojan Bot", "https://t.me/solana_trojanbot?start=r-00junjne4u5"],
   ["GMGN.AI", "https://gmgn.ai/?ref=jE7Ondch"],
@@ -172,8 +172,8 @@ GUIDES_INTL.forEach(g => {
 
 /* ---------- coverage: every declared page exists, and the switcher agrees ---------- */
 const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
-ok("thirty-eight localized pages in total", GUIDES_INTL.length === 38, GUIDES_INTL.length);
-ok("eight topics across ten languages", slugs.length === 8 && LANGS.length === 10, slugs.length + "/" + LANGS.length);
+ok("forty-two localized pages in total", GUIDES_INTL.length === 42, GUIDES_INTL.length);
+ok("eight topics across eleven languages", slugs.length === 8 && LANGS.length === 11, slugs.length + "/" + LANGS.length);
 ok("Indonesian carries both base topics", ["solana-rugpull-check", "solana-bundle-wallet-check"].every(slug =>
   GUIDES_INTL.some(g => g.lang === "id" && g.slug === slug)));
 ok("the honeypot topic is in the eight declared languages",
@@ -239,9 +239,13 @@ BATCH4.forEach(g => {
     GUIDES_INTL.filter(x => x.lang === g.lang && x.slug !== g.slug).some(x =>
       html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '.html"') !== -1));
 });
-ok("the five batch topics now exist in exactly two languages each", Array.from(new Set(GUIDES_INTL.map(g => g.slug)))
-  .filter(s => GUIDES_INTL.filter(g => g.slug === s).length === 2).length === 5,
-  Array.from(new Set(GUIDES_INTL.map(g => g.slug))).filter(s => GUIDES_INTL.filter(g => g.slug === s).length === 2));
+ok("the five batch topics now exist in at least two languages each",
+  ["token-2022-freeze-authority-risks", "solana-lp-burn-vs-lock-check", "solana-slippage-mev-protection",
+    "read-solana-token-holder-distribution", "solana-sniper-bot-detection"]
+    .every(s => GUIDES_INTL.filter(g => g.slug === s).length >= 2),
+  ["token-2022-freeze-authority-risks", "solana-lp-burn-vs-lock-check", "solana-slippage-mev-protection",
+    "read-solana-token-holder-distribution", "solana-sniper-bot-detection"]
+    .map(s => s + ":" + GUIDES_INTL.filter(g => g.slug === s).length));
 
 /* ---------- sitemap ---------- */
 const sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");

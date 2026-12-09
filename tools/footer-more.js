@@ -152,6 +152,16 @@ const LABELS = {
     action: "GitHub Action",
     holders: "alat holder",
     dev: "26 alat dev"
+  },
+  hi: {
+    lead: "AutoCat के और मुफ़्त टूल:",
+    report: "साप्ताहिक सिक्योरिटी रिपोर्ट (2026-W50)",
+    bot: "Telegram बॉट",
+    cli: "CLI",
+    mcp: "MCP सर्वर",
+    action: "GitHub Action",
+    holders: "होल्डर टूल",
+    dev: "26 डेव टूल्स"
   }
 };
 

@@ -25,7 +25,7 @@
      6. The line is links only: no script, no image, no referral chip,
         no target="_blank", and it fits on one line.
      7. ai.html is still byte-identical to its commit and sitemap.xml
-        still holds 530 URLs — this work adds links, not pages.
+        still holds 534 URLs — this work adds links, not pages.
      8. Every builder behind the families still reproduces its pages
         with `--check`, so the line cannot silently drift back out.
 
@@ -68,7 +68,7 @@ ok("English labels cover all seven targets",
   TARGETS.every(t => typeof LABELS.en[t[1]] === "string" && LABELS.en[t[1]].length > 2));
 
 /* ---------- 2. every generated family carries the line ---------- */
-const LANGS = ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id"];
+const LANGS = ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi"];
 const FAMILIES = {
   guides: { dir: "guides", label: "en" },
   glossary: { dir: "glossary", label: "en" },
@@ -91,7 +91,7 @@ LANGS.forEach(lang => {
   });
 });
 ok("the families hold more than 450 pages", pages.length > 450, pages.length);
-ok("all ten languages are covered", LANGS.every(l => pages.some(p => p.label === l)),
+ok("all eleven languages are covered", LANGS.every(l => pages.some(p => p.label === l)),
   LANGS.filter(l => !pages.some(p => p.label === l)));
 
 const missingLine = [], missingLink = [], englishOnIntl = [], outsideFooter = [];
@@ -154,7 +154,7 @@ ok("legal.css styles the line", read("legal.css").indexOf("footer.lg-foot .ft-mo
 
 /* ---------- 7. no page was added, ai.html untouched ---------- */
 const sm = read("sitemap.xml");
-ok("sitemap.xml still holds 530 URLs", (sm.match(/<loc>/g) || []).length === 530, (sm.match(/<loc>/g) || []).length);
+ok("sitemap.xml still holds 534 URLs", (sm.match(/<loc>/g) || []).length === 534, (sm.match(/<loc>/g) || []).length);
 ok("ai.html is byte-identical to its commit",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

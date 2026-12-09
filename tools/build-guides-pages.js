@@ -454,8 +454,8 @@ ${footerNav()}
 }
 
 /* ---------------- localized guide cards (hub) ---------------- */
-const INTL_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia" };
-const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id" };
+const INTL_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia", hi: "हिन्दी" };
+const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id", hi: "hi" };
 const INTL_TOPIC = { "solana-rugpull-check": "rug check", "solana-bundle-wallet-check": "bundle check", "solana-honeypot-check": "honeypot check", "token-2022-freeze-authority-risks": "Token-2022 authority", "solana-lp-burn-vs-lock-check": "LP burn vs lock", "solana-slippage-mev-protection": "slippage & MEV", "read-solana-token-holder-distribution": "holder distribution", "solana-sniper-bot-detection": "sniper bots" };
 function intlCards() {
   return GUIDES_INTL.map(g => `        <li><a class="hub-card" href="/${g.lang}/guides/${g.slug}.html" hreflang="${INTL_HREF[g.lang]}" lang="${g.lang === "zh" ? "zh-Hans" : g.lang}">
@@ -630,8 +630,8 @@ ${TERMS.map(t => `        <a href="/glossary/${t.slug}.html">${esc(t.short)}</a>
 
     <!-- ======================= LOCALIZED GUIDES ======================= -->
     <section class="cmp-section" aria-label="Guides in other languages">
-      <h2>The same checks in 한국어, 日本語, 中文, Français, Español, Deutsch, Português, Tiếng Việt, Türkçe and Bahasa Indonesia</h2>
-      <p>These checks are also written in ten other languages, because the questions they answer are asked in every market: is this token a rug, are these wallets one hand, and can this token be sold at all. Five of the pages go deeper on one topic per market — Token-2022 authorities in Japanese, LP burned or locked in Korean, slippage and MEV in Spanish, the holder distribution in German and sniper bots at launch in French. Each localized page is a full guide rather than a summary, carries the same free-tool links and its own <code>hreflang</code> set for the languages that actually have that topic, so a search in Korean, Japanese, Chinese, French, Spanish, German, Portuguese, Vietnamese, Turkish or Indonesian lands on a page written in that language rather than on a translated widget.</p>
+      <h2>The same checks in 한국어, 日本語, 中文, Français, Español, Deutsch, Português, Tiếng Việt, Türkçe, Bahasa Indonesia and हिन्दी</h2>
+      <p>These checks are also written in eleven other languages, because the questions they answer are asked in every market: is this token a rug, are these wallets one hand, and can this token be sold at all. Five of the pages go deeper on one topic per market — Token-2022 authorities in Japanese, LP burned or locked in Korean, slippage and MEV in Spanish, the holder distribution in German, sniper bots at launch in French, and the same sniper checklist in Hindi for India's launch traders. Each localized page is a full guide rather than a summary, carries the same free-tool links and its own <code>hreflang</code> set for the languages that actually have that topic, so a search in Korean, Japanese, Chinese, French, Spanish, German, Portuguese, Vietnamese, Turkish, Indonesian or Hindi lands on a page written in that language rather than on a translated widget.</p>
       <ul class="hub-grid">
 ${intlCards()}
       </ul>
