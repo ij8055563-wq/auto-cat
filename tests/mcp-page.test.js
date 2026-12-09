@@ -10,10 +10,11 @@
 
      1. The three tool names and the one real BONK reply are the ones in
         mcp/lib/tools.js and mcp/test/evidence — not invented numbers.
-     2. Both config blocks are exact: the release tarball URL that works
-        today, and the local node entry point, with the five client paths.
+     2. All three config blocks are exact: the release tarball URL that
+        works today, the local node entry point with the five client
+        paths, and the Deno one-liner plus the .mcp.json it belongs in.
      3. The page stays clean and outside the index (noindex,follow, no
-        scripts, no trackers, no third-party assets) so the 563-URL
+        scripts, no trackers, no third-party assets) so the 566-URL
         sitemap and ai.html do not move — and the bot and CLI pages now
         point here from their nav and footer.
 
@@ -50,7 +51,7 @@ ok("the hero says it is free, MIT and wallet-free",
   html.indexOf("Free · MIT · zero dependencies · no wallet") !== -1);
 
 /* ---- outside the index, on purpose ---- */
-ok("noindex,follow so the 563-URL sitemap does not move",
+ok("noindex,follow so the 566-URL sitemap does not move",
   html.indexOf('<meta name="robots" content="noindex,follow">') !== -1);
 ok("self-canonical",
   html.indexOf('<link rel="canonical" href="https://autocatsol.com/mcp.html">') !== -1);
@@ -99,7 +100,21 @@ ok("the local form launches node on mcp/index.js",
   html.indexOf('<span class="k">"command"</span>: <span class="s">"node"</span>') !== -1 &&
   html.indexOf("/absolute/path/to/auto-cat/mcp/index.js") !== -1);
 ok("the server really is at mcp/index.js", fs.existsSync(path.join(ROOT, "mcp", "index.js")));
-check("both config blocks use the mcpServers shape", count(html, '"mcpServers"'), 2);
+check("the three config blocks use the mcpServers shape", count(html, '"mcpServers"'), 3);
+
+/* ---- config block ③ : the Deno URL, one line and no checkout ---- */
+var DENO_URL = "https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js";
+var DENO_FLAGS = "--allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag";
+ok("the Deno one-liner is on the page",
+  html.indexOf("deno run " + DENO_FLAGS + " " + DENO_URL) !== -1);
+ok("the Deno block names deno as the command",
+  html.indexOf('<span class="k">"command"</span>: <span class="s">"deno"</span>') !== -1);
+check("the four-host allow-net flag appears in the one-liner, the args and the verify line", count(html, DENO_FLAGS), 3);
+ok("the Deno block is a complete .mcp.json object",
+  /<pre>\{\s*<span class="k">"mcpServers"<\/span>/.test(html));
+ok("the .mcp.json shape is named as a file to save", html.indexOf("<code>.mcp.json</code>") !== -1);
+ok("the page points at the plain-Node URL form as an alternative",
+  html.indexOf("github:ij8055563-wq/Autocat-mec") !== -1);
 
 /* ---- where each client keeps the file ---- */
 [["Claude Desktop macOS", "~/Library/Application Support/Claude/claude_desktop_config.json"],
@@ -129,11 +144,11 @@ ok("cli.html footer links the MCP page", cli.indexOf('<a href="/mcp.html">MCP se
 
 /* ---- the sitemap stays where it was ---- */
 var xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-check("the sitemap still holds 563 URLs", (xml.match(/<loc>/g) || []).length, 563);
+check("the sitemap still holds 566 URLs", (xml.match(/<loc>/g) || []).length, 566);
 ok("mcp.html is not in the sitemap", xml.indexOf("/mcp.html<") === -1);
 
 if (failures) {
   console.error("\n" + failures + " MCP-page check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll MCP-page checks passed (three tools, two exact configs, five client paths, zero scripts).");
+console.log("\nAll MCP-page checks passed (three tools, three exact configs, five client paths, zero scripts).");

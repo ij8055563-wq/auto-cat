@@ -23,7 +23,7 @@
      4. GA4 is still on the page once, and the neighbours in the footer
         block (back-to-top, contract address, disclaimer) are untouched.
      5. privacy.html says what the line collects, and sitemap.xml still
-        holds 563 URLs — this change adds and removes no page.
+        holds 566 URLs — this change adds and removes no page.
 
    Run:  node tests/visitor-counter.test.js
    ===================================================================== */
@@ -92,7 +92,7 @@ ok("GA4 is configured exactly once", count(home, "gtag('config', 'G-HHENTPNWC8')
 ok("privacy.html describes the visitor count", privacy.indexOf("anonymous visitor count") !== -1);
 ok("privacy.html says it stores no address", /stores no IP address, no cookie and no identifier/.test(privacy));
 ok("privacy.html mentions the localStorage day", privacy.indexOf("localStorage") !== -1);
-ok("sitemap.xml still holds 563 URLs", (sitemap.match(/<loc>/g) || []).length === 563,
+ok("sitemap.xml still holds 566 URLs", (sitemap.match(/<loc>/g) || []).length === 566,
   (sitemap.match(/<loc>/g) || []).length);
 
 if (failures) {

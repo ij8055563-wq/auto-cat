@@ -73,17 +73,17 @@ function guideDate(g) { return g.date || TODAY; }
    Adding a page means adding its language here. */
 const TOPIC_LANGS = {
   "solana-rugpull-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi", "tl"],
-  "solana-bundle-wallet-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi"],
+  "solana-bundle-wallet-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi", "tl"],
   "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr", "hi"],
   /* batch 3 — one high-intent topic per market */
   "token-2022-freeze-authority-risks": ["ja", "pt"],
-  "solana-lp-burn-vs-lock-check": ["ko", "vi", "hi"],
+  "solana-lp-burn-vs-lock-check": ["ko", "vi", "hi", "tl"],
   "solana-slippage-mev-protection": ["es", "tr"],
   "read-solana-token-holder-distribution": ["de", "id"],
   "solana-sniper-bot-detection": ["fr", "zh", "hi"],
   /* batch 5 — the two Indonesian pages playbook 143 asked for */
   "solana-token-check-before-buying": ["id", "tl", "hi"],
-  "what-is-mint-authority": ["id", "hi"],
+  "what-is-mint-authority": ["id", "hi", "tl"],
   /* batch 7 — the four pages that take /hi/ from four to eight: the two
      above plus LP burned-or-locked and the wallet-drainer signatures. */
   "solana-wallet-drainer-signatures": ["hi"]

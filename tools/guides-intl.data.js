@@ -2648,6 +2648,13 @@ const { GUIDES_INTL_ID } = require("./guides-intl.idbatch.js");
    terms kept in English, because that is how the market reads them. */
 const { GUIDES_INTL_TL } = require("./guides-intl.tlbatch.js");
 
+/* Batch 8 — the three Filipino pages that take /tl/ from two to five: the
+   mint authority explainer, the bundle-wallet check and LP burn versus
+   lock. Each topic already lives in another market, so the new pages are
+   the Filipino half of an hreflang pair rather than a Filipino-only
+   invention. */
+const { GUIDES_INTL_TL2 } = require("./guides-intl.tlbatch2.js");
+
 /* Batch 7 — the four Hindi pages that take /hi/ from four to eight:
    the pre-buy order, the mint authority, LP burn versus lock, and the
    wallet-drainer signatures. Playbook 141 names the expansion. */
@@ -3179,7 +3186,7 @@ const HUBS = [
 
 module.exports = {
   UI,
-  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID, GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2),
+  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID, GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2),
   TODAY,
   LAST_CHECKED,
   HUBS,

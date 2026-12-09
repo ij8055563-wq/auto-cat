@@ -127,7 +127,7 @@ h2[id]{scroll-margin-top:96px}
         <a class="btn" href="#setup">Copy the config ↓</a>
         <a class="btn ghost" href="https://github.com/ij8055563-wq/auto-cat/releases/tag/mcp-v1.0">Release mcp-v1.0 →</a>
       </div>
-      <p class="cta-note">Node 18.17+ · the whole install is one JSON block · read-only, it cannot sign or send</p>
+      <p class="cta-note">Node 18.17+, Deno 2 or Bun · the whole install is one JSON block · read-only, it cannot sign or send</p>
 
       <div class="chips">
         <div class="chip"><b>$0 forever</b><span>No key, no credits, no paid tier.</span></div>
@@ -246,7 +246,7 @@ LINKS
     </div>
 
     <h2 id="setup">Copy the config</h2>
-    <p>One block, pasted into the client's config file. Two forms — the first needs nothing on your disk, the second is for a clone of this repository.</p>
+    <p>One block, pasted into the client's config file. Three forms — the first needs nothing on your disk, the second is for a clone of this repository, and the third is one URL when Deno is what you already run.</p>
 
     <div class="cfg">
       <h3>① Release tarball <span class="tag">works today</span></h3>
@@ -276,6 +276,24 @@ LINKS
       <p class="why">Windows example path: <code>C:\\Users\\you\\auto-cat\\mcp\\index.js</code> (double the backslashes inside JSON).</p>
     </div>
 
+    <div class="cfg">
+      <h3>③ Deno, one URL <span class="tag alt">no checkout, no npm</span></h3>
+      <p>With <a href="https://deno.land">Deno 2</a> installed there is nothing to unpack and no path to edit: Deno fetches <code>index.js</code> and its <code>lib/*.js</code> modules over https and runs the server. This is the whole command — it starts the MCP server on stdio, which is what a client launches.</p>
+      <pre>deno run --allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js</pre>
+      <p class="why">Add <code>--version</code> at the end and the same line prints <code>autocat-mcp 1.0.0</code> and exits — a one-second check that the URL resolves before a client tries it.</p>
+      <p>Point the client at it with this block. The same four hosts are the only permission the server needs: three for the live feeds and <code>raw.githubusercontent.com</code> for the <code>data/*.json</code> catalogues, so nothing is read from your disk.</p>
+      <pre>{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"autocat"</span>: {
+      <span class="k">"type"</span>: <span class="s">"stdio"</span>,
+      <span class="k">"command"</span>: <span class="s">"deno"</span>,
+      <span class="k">"args"</span>: [<span class="s">"run"</span>, <span class="s">"--allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag"</span>, <span class="s">"https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js"</span>]
+    }
+  }
+}</pre>
+      <p class="why">Save it as <code>.mcp.json</code> at the project root for Claude Code and current VS Code (project scope); Cursor and Windsurf take the same block in their own config. On 2026-12-10 this exact block answered <code>initialize</code> → <code>tools/list</code> → <code>tools/call</code> with live BONK data. Prefer npm over Deno? The repository's own <code>.mcp.json</code> runs <code>npx -y github:ij8055563-wq/Autocat-mec</code> instead of the Deno line.</p>
+    </div>
+
     <h2 id="where">Where the config lives</h2>
     <p>Same JSON shape everywhere — only the folder differs. Save the file, then restart the client (Claude Desktop) or toggle the server on (Cursor, Windsurf).</p>
     <table>
@@ -285,6 +303,8 @@ LINKS
         <tr><td><b>Claude Desktop</b> · Windows</td><td><code>%APPDATA%\Claude\claude_desktop_config.json</code></td><td>Quit from the tray and reopen it.</td></tr>
         <tr><td><b>Claude Desktop</b> · Linux</td><td><code>~/.config/Claude/claude_desktop_config.json</code></td><td>Quit and reopen it.</td></tr>
         <tr><td><b>Cursor</b></td><td><code>~/.cursor/mcp.json</code> (global) or <code>.cursor/mcp.json</code> (one project)</td><td>Settings → MCP → enable <code>autocat</code>; the tools appear in Agent mode.</td></tr>
+        <tr><td><b>Claude Code</b></td><td><code>.mcp.json</code> at the project root</td><td>Restart the session; the server shows in <code>/mcp</code>.</td></tr>
+        <tr><td><b>VS Code</b> (Copilot)</td><td><code>.mcp.json</code> at the workspace root</td><td>Reload the window and start the server from the MCP view.</td></tr>
         <tr><td><b>Windsurf</b></td><td><code>~/.codeium/windsurf/mcp_config.json</code></td><td>Cascade → MCP → refresh; <code>autocat</code> shows three tools.</td></tr>
       </tbody>
     </table>
@@ -305,6 +325,9 @@ printf '%s\n' \
 '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
 '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"scan_solana_token","arguments":{"token":"BONK"}}}' \
 | npx -y https://github.com/ij8055563-wq/auto-cat/releases/download/mcp-v1.0/autocat-mcp-1.0.0.tgz
+
+<span class="dim"># or one URL, with Deno — --version prints autocat-mcp 1.0.0 and exits</span>
+deno run --allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js --version
 
 <span class="dim"># or against a clone, with the server's own helpers</span>
 node mcp/test/pipe.js BONK          <span class="dim"># initialize → tools/list → tools/call, readable</span>

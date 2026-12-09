@@ -115,10 +115,10 @@ ok("every llms.txt link resolves to a file", missing.length === 0, missing);
 ok("llms.txt stays small (< 12 KB)", Buffer.byteLength(llms, "utf8") < 12288, Buffer.byteLength(llms, "utf8"));
 
 /* ------------------------------------------------------------------ */
-/* 3. the sitemap keeps its 563 URLs and llms.txt out           */
+/* 3. the sitemap keeps its 566 URLs and llms.txt out           */
 /* ------------------------------------------------------------------ */
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("sitemap still holds 563 URLs", (sm.match(/<loc>/g) || []).length === 563, (sm.match(/<loc>/g) || []).length);
+ok("sitemap still holds 566 URLs", (sm.match(/<loc>/g) || []).length === 566, (sm.match(/<loc>/g) || []).length);
 ok("llms.txt is not a sitemap URL", sm.indexOf("llms.txt") === -1);
 
 console.log("\n" + (failures ? failures + " FAILED" : "All AI crawler checks passed."));

@@ -6,21 +6,23 @@
    solana token check" and "paano i-check ang rugpull", plus the door to
    them. The Philippines is the fifth mixed market in the plan — a search
    there mixes Tagalog and English, so an English page answers the second
-   half of a query and misses the first. Both pages are written in
-   Filipino, in the cluster's English-slug convention, and /tl/guides/ is
-   the hub a reader or a crawler shortens the folder to.
+   half of a query and misses the first. The same door now holds five
+   pages: the two above plus the mint authority, the bundle at launch and
+   LP burned or locked, each an hreflang twin of a page another market
+   already carries.
 
    This test holds the cluster down:
 
      1. The hub head: lang="tl", self canonical, index,follow, og:url and
         og:locale tl_PH, hreflang to the English hub as x-default and to
         itself, the shared stylesheets, GA4 exactly once, AdSense.
-     2. Two cards, each pointing at a Filipino guide that exists on disk
-        and in sitemap.xml, with CollectionPage + ItemList of 2 +
+     2. Five cards, each pointing at a Filipino guide that exists on disk
+        and in sitemap.xml, with CollectionPage + ItemList of 5 +
         BreadcrumbList + Organization agreeing with them.
      3. The two queries of playbook 146 each land on a page in the
-        cluster (token check, rug pull).
-     4. The two pages carry the same head rules as the other markets.
+        cluster (token check, rug pull), and the three added topics each
+        have a page of their own.
+     4. The five pages carry the same head rules as the other markets.
      5. The shared footer line in Filipino, and a localized
         not-financial-advice box.
      6. sitemap.xml lists /tl/guides/ once and the row survives a scan
@@ -84,10 +86,11 @@ ok("the AdSense site code is on the page", head.indexOf("ca-pub-5516996710274122
 ok("it has one ft card and one footer row",
   count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
 
-/* ---------- 2. the two cards ---------- */
-const GUIDES = ["solana-token-check-before-buying", "solana-rugpull-check"];
+/* ---------- 2. the five cards ---------- */
+const GUIDES = ["solana-token-check-before-buying", "solana-rugpull-check",
+  "what-is-mint-authority", "solana-bundle-wallet-check", "solana-lp-burn-vs-lock-check"];
 const cards = Array.from(html.matchAll(/<a class="hub-card" href="([^"]+)">([\s\S]*?)<\/a>/g));
-ok("the hub carries two cards", cards.length === 2, cards.length);
+ok("the hub carries five cards", cards.length === 5, cards.length);
 const cardHrefs = cards.map(c => c[1]);
 ok("every card points at a Filipino guide",
   cardHrefs.every(h => GUIDES.some(s => h === "/tl/guides/" + s + ".html")), cardHrefs);
@@ -114,7 +117,7 @@ if (graph) {
   ok("CollectionPage points at the canonical", page && page.url === URL_SELF, page && page.url);
   ok("CollectionPage declares inLanguage tl", page && page.inLanguage === "tl", page && page.inLanguage);
   const list = graph.filter(n => n["@type"] === "ItemList")[0];
-  ok("the ItemList lists the two guides", list && list.numberOfItems === 2 && list.itemListElement.length === 2,
+  ok("the ItemList lists the five guides", list && list.numberOfItems === 5 && list.itemListElement.length === 5,
     list && list.itemListElement && list.itemListElement.length);
   ok("the ItemList holds the same URLs as the cards",
     list && list.itemListElement.map(i => i.url).sort().join(",") === GUIDES.map(s => URL_SELF + s + ".html").sort().join(","),
@@ -128,7 +131,7 @@ ok("the page links the comparisons", html.indexOf('href="/compare/"') !== -1);
 /* ---------- 3. playbook 146's two queries each land on a page ---------- */
 const data = require("../tools/guides-intl.data.js");
 const tlGuides = data.GUIDES_INTL.filter(g => g.lang === "tl");
-ok("the cluster carries two Filipino guides", tlGuides.length === 2, tlGuides.length);
+ok("the cluster carries five Filipino guides", tlGuides.length === 5, tlGuides.length);
 ok("Filipino is a declared language of the cluster", data.LANGS.indexOf("tl") !== -1, data.LANGS);
 ok("the data has Filipino interface strings", !!data.UI.tl && data.UI.tl.locale === "tl_PH", data.UI.tl && data.UI.tl.locale);
 function tlPageFor(slug) { return fs.readFileSync(path.join(ROOT, "tl", "guides", slug + ".html"), "utf8"); }
@@ -138,8 +141,17 @@ ok("the token-check page targets 'libreng solana token check'",
 const r = tlPageFor("solana-rugpull-check");
 ok("the rug pull page targets 'paano i-check ang rugpull'",
   /<title>[^<]*rugpull/i.test(r) && /name="keywords" content="[^"]*paano i-check ang rugpull/.test(r));
+const m = tlPageFor("what-is-mint-authority");
+ok("the mint authority page targets 'ano ang mint authority'",
+  /<title>[^<]*mint authority/i.test(m) && /name="keywords" content="[^"]*ano ang mint authority/.test(m));
+const b = tlPageFor("solana-bundle-wallet-check");
+ok("the bundle page targets 'paano tingnan ang bundle'",
+  /<title>[^<]*bundle/i.test(b) && /name="keywords" content="[^"]*bundle wallet check/.test(b));
+const lp = tlPageFor("solana-lp-burn-vs-lock-check");
+ok("the LP page targets 'lp burn vs lp lock'",
+  /<title>[^<]*lp burn vs lp lock/i.test(lp) && /name="keywords" content="[^"]*lp burn vs lp lock/.test(lp));
 
-/* ---------- 4. the two pages carry the head rules ---------- */
+/* ---------- 4. the five pages carry the head rules ---------- */
 GUIDES.forEach(slug => {
   const page = tlPageFor(slug);
   const h = page.slice(0, page.indexOf("</head>") + 7);
@@ -221,4 +233,4 @@ if (failures) {
   console.error("\n" + failures + " Filipino-cluster check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll Filipino-cluster checks passed (two cards, one sitemap row, the two queries of 146).");
+console.log("\nAll Filipino-cluster checks passed (five cards, one sitemap row, the two queries of 146 plus the three added topics).");
