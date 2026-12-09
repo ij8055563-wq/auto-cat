@@ -7,9 +7,9 @@
 
      1. The four pages exist and are clean: legal.css, no <script>, no
         ad or tracker tags, no http:// references, a robots meta and a
-        self-canonical URL — the report is index,follow and listed in
-        sitemap.xml since 2026-12-10, while the methodology, the hub and
-        the holder page stay noindex,follow.
+        self-canonical URL — the report, the /reports/ hub and the
+        methodology page are index,follow and listed in sitemap.xml since
+        2026-12-10, while the holder page stays noindex,follow.
      2. The report quotes only the measured figures from
         data/reports/2026-W50/summary.json, with their denominators —
         and never the vendor's score value, pct fields or a survival
@@ -20,8 +20,8 @@
      4. The holder page keeps the free-tool promise, asks for no wallet
         connection, has no form and no promised payment.
      5. cli.html, bot.html and mcp.html link the report from nav and
-        footer — and the three support pages are still outside the
-        sitemap, which now holds 579 URLs.
+        footer — and the holder page is still outside the sitemap, which
+        now holds 581 URLs.
 
    Run:  node tests/reports-holders.test.js
    ===================================================================== */
@@ -62,10 +62,10 @@ Object.keys(pages).forEach(key => {
   ok(f + " links legal.css", h.indexOf('<link rel="stylesheet" href="../legal.css">') !== -1);
   ok(f + " carries no script, ad or tracker", !AD_TRACKER.test(h), (h.match(AD_TRACKER) || [])[0]);
   ok(f + " makes no plain-http request", !/(src|href)="http:\/\//.test(h));
-  ok(f + " is " + (f === pages.report ? "index,follow since 2026-12-10" : "noindex,follow"),
-    f === pages.report
-      ? h.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1
-      : h.indexOf('<meta name="robots" content="noindex,follow">') !== -1);
+  ok(f + " is " + (f === pages.holders ? "noindex,follow" : "index,follow since 2026-12-10"),
+    f === pages.holders
+      ? h.indexOf('<meta name="robots" content="noindex,follow">') !== -1
+      : h.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1);
   ok(f + " is self-canonical",
     h.indexOf('<link rel="canonical" href="' + SITE + "/" + (key === "holders" ? "holders/" : key === "hub" ? "reports/" : f) + '">') !== -1);
   ok(f + " carries the build stamp", h.indexOf('name="autocat-build" content="2026-12-09-reports1"') !== -1);
@@ -217,12 +217,14 @@ if (html.holders) {
 
 const xml = read("sitemap.xml");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml still holds exactly 579 URLs", locs.length === 579, locs.length);
+ok("sitemap.xml still holds exactly 581 URLs", locs.length === 581, locs.length);
 ok("sitemap lists the Week 50 report once now that it is indexable",
   (xml.split("<loc>" + SITE + "/reports/2026-w50.html</loc>").length - 1) === 1);
-["/reports/methodology.html", "/reports/", "/holders/"].forEach(p => {
-  ok("sitemap does not list " + p, locs.indexOf(SITE + p) === -1);
+["/reports/methodology.html", "/reports/"].forEach(p => {
+  ok("sitemap lists " + p + " now that it is indexable", locs.indexOf(SITE + p) !== -1);
 });
+ok("sitemap does not list the holder page", locs.indexOf(SITE + "/holders/") === -1 &&
+  locs.indexOf(SITE + "/holders/index.html") === -1);
 
 /* ---------- ai.html untouched ---------- */
 const AI_HASH = "130bf1d70d9a251899f74c5378b8433cf97cc9d7becd2fcd5e3a658af55cdbac";
@@ -233,4 +235,4 @@ if (failures) {
   console.error("\n" + failures + " report/holder check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll report and holder checks passed (the report indexable and listed, three support pages noindex, measured figures only, sitemap at 579).");
+console.log("\nAll report and holder checks passed (the report, its hub and its method indexable and listed, the holder page noindex, measured figures only, sitemap at 581).");

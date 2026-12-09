@@ -115,11 +115,29 @@ ok("every llms.txt link resolves to a file", missing.length === 0, missing);
 ok("llms.txt stays small (< 12 KB)", Buffer.byteLength(llms, "utf8") < 12288, Buffer.byteLength(llms, "utf8"));
 
 /* ------------------------------------------------------------------ */
-/* 3. the sitemap keeps its 579 URLs and llms.txt out           */
+/* 3. the sitemap keeps its 581 URLs and llms.txt out           */
 /* ------------------------------------------------------------------ */
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("sitemap still holds 579 URLs", (sm.match(/<loc>/g) || []).length === 579, (sm.match(/<loc>/g) || []).length);
+ok("sitemap still holds 581 URLs", (sm.match(/<loc>/g) || []).length === 581, (sm.match(/<loc>/g) || []).length);
 ok("llms.txt is not a sitemap URL", sm.indexOf("llms.txt") === -1);
+
+/* ------------------------------------------------------------------ */
+/* 4. the home page proves the site to Naver                           */
+/* ------------------------------------------------------------------ */
+/* Naver Search Advisor verifies a site by reading one meta tag on the
+   home page (playbook 202). The token is Naver's, not ours, so it is
+   pinned here: a head rewrite that drops the line would quietly take
+   the site out of Naver's ownership check. One tag, in the <head>, no
+   second copy and no key-file variant (the verification also accepts an
+   HTML file at the root, and the brief asked for the meta tag alone). */
+var home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+var homeHead = home.slice(0, home.indexOf("</head>"));
+var NAVER = '<meta name="naver-site-verification" content="750b02b5734114a58ccc028f239e6845d52ba8e3" />';
+ok("index.html carries the Naver ownership tag once",
+  (home.split(NAVER).length - 1) === 1, (home.split(NAVER).length - 1));
+ok("the Naver ownership tag sits in the head", homeHead.indexOf(NAVER) !== -1);
+ok("no Naver ownership key file is shipped alongside",
+  !fs.readdirSync(ROOT).some(function (f) { return /^naver.*\.html$/.test(f); }));
 
 console.log("\n" + (failures ? failures + " FAILED" : "All AI crawler checks passed."));
 process.exit(failures ? 1 : 0);

@@ -933,14 +933,21 @@ function sitemap() {
   /* Five landing pages came out of noindex on 2026-12-10 (playbook 251): an
      outside article that names its canonical as one of these pages was
      handing its ranking to a page Google could not index. They are real
-     pages with their own copy, so they are listed here from now on; the
-     reports hub, the methodology page and the holder announcement stay
-     noindex,follow and out of the sitemap. */
+     pages with their own copy, so they are listed here from now on. */
   rows.push(["https://autocatsol.com/action.html", "2026-12-10", "monthly", "0.6"]);
   rows.push(["https://autocatsol.com/mcp.html", "2026-12-10", "monthly", "0.7"]);
   rows.push(["https://autocatsol.com/bot.html", "2026-12-10", "monthly", "0.6"]);
   rows.push(["https://autocatsol.com/embed.html", "2026-12-10", "monthly", "0.5"]);
   rows.push(["https://autocatsol.com/reports/2026-w50.html", "2026-12-10", "monthly", "0.7"]);
+  /* The weekly report's own hub and its methodology page followed on the same
+     day (playbook 202): the report is index,follow and the two pages that
+     explain it were the only doors a reader arriving from search could not
+     get indexed. Both are hand-written with no builder of their own, so their
+     rows live here too and a scan rebuild never drops them. The holder
+     announcement stays noindex,follow and out of the sitemap — it is a
+     planned feature, not a page to search for. */
+  rows.push(["https://autocatsol.com/reports/", "2026-12-10", "monthly", "0.7"]);
+  rows.push(["https://autocatsol.com/reports/methodology.html", "2026-12-10", "monthly", "0.6"]);
   rows.push(["https://autocatsol.com/whitepaper.html", "2026-12-05", "weekly", "0.7"]);
   /* the two trust pages have no builder of their own (they are hand-written),
      so their rows live here as well: a scan rebuild used to drop /about.html
