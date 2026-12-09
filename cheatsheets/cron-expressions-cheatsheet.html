@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cron Expressions Cheat Sheet: 20 Lines and the OR Trap | AutoCat</title>
+<meta name="description" content="Twenty cron expressions you actually need, each with what it really runs — plus the day-of-month OR day-of-week rule that turns one line into 627 runs, and what changes in Quartz.">
+<meta name="keywords" content="cron expressions cheat sheet, crontab examples, cron every 5 minutes, cron day of week, cron */15, crontab percent, quartz cron expression, crontab friday the 13th">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets3a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/cron-expressions-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Cron Expressions Cheat Sheet: 20 Lines and the OR Trap | AutoCat">
+<meta property="og:description" content="Twenty cron expressions you actually need, each with what it really runs — plus the day-of-month OR day-of-week rule that turns one line into 627 runs, and what changes in Quartz.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/cron-expressions-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Cron Expressions Cheat Sheet: 20 Lines and the OR Trap | AutoCat">
+<meta name="twitter:description" content="Twenty cron expressions you actually need, each with what it really runs — plus the day-of-month OR day-of-week rule that turns one line into 627 runs, and what changes in Quartz.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/cron-expressions-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/cron-expressions-cheatsheet.html",
+      "name": "Cron expressions cheat sheet: 20 lines and what each one really does",
+      "description": "Twenty cron expressions you actually need, each with what it really runs — plus the day-of-month OR day-of-week rule that turns one line into 627 runs, and what changes in Quartz.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/cron-expressions-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/cron-expressions-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Cron expressions cheat sheet: 20 lines and what each one really does",
+          "item": "https://autocatsol.com/cheatsheets/cron-expressions-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/cron-expressions-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does my cron line run on days I did not name?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because both day fields are restricted and cron ORs them. If day-of-month is 13 and day-of-week is 5, the command runs on every 13th and every Friday — 627 times in the ten years from 2027, where the 15 Fridays that fall on the 13th are all you wanted. Put the second condition inside the job, or move the schedule to a systemd timer where OnCalendar= ANDs the two parts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does */5 in the hour field mean five past the hour?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A step in a field means every fifth value of that field, starting from its minimum: */5 in the hour field is 00:00, 05:00, 10:00, 15:00 and 20:00 — five runs a day, not one at :05. Five past the hour is 5 in the minute field."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the command work in my shell and fail in cron?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Four usual reasons, in order: cron runs /bin/sh with a minimal PATH, so a binary that is in your interactive PATH is not on cron's; an unescaped % truncates the line; the working directory is the user's home, not where you tested; and cron has no terminal, so anything that asks a question or reads stdin hangs or gets nothing. Put absolute paths in the line and let a script hold the rest."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the day-of-week number the same in every cron?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Vixie cron, cronie and BusyBox count 0 and 7 as Sunday and 1 as Monday; Quartz counts 1 as Sunday and 7 as Saturday and rejects 0. A schedule copied from a Java or .NET project into a crontab therefore runs on the wrong day, silently. Check which implementation the host runs before you trust the number."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I run a job every 30 seconds with cron?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You cannot: five fields have a one-minute minimum, and a line with seconds is either rejected or read as a different field. Use a systemd timer with OnUnitActiveSec=30s, or a long-running process that sleeps — and if you keep cron, make the job take a lock so a run that overruns the minute does not start a second copy."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The cron expressions cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · cron · scheduling</p>
+    <h1>Cron expressions cheat sheet: 20 lines and what each one really does</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all three sheets</a></p>
+    <p class="lg-lede">A crontab is five fields and a command, and twenty lines cover most of what anyone ever needs. The trouble is that three of those lines do not mean what they read: a line naming both day fields fires on either, a percent sign becomes a newline before the shell sees it, and the same six numbers mean something else in Quartz. Here is each line with what it actually runs, counted on a calendar.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The cron expressions cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Five fields, in this order.</b> minute, hour, day-of-month, month, day-of-week. <code>*</code> is every value, <code>,</code> lists, <code>-</code> ranges, <code>/</code> steps — so <code>*/15</code> in the minute field is 0, 15, 30 and 45.</li>
+        <li><b>Both day fields are ORed.</b> When day-of-month and day-of-week both name days, the line fires on either one. <code>0 0 13 * 5</code> runs every 13th and every Friday — 627 runs in ten years, not the 15 it looks like.</li>
+        <li><b>Quartz is a different language.</b> A Quartz CronTrigger has six or seven fields with seconds first, counts Sunday as 1, and needs <code>?</code> in one day field. <code>L</code>, <code>W</code> and <code>#</code> do not exist in Vixie cron, and <code>0</code> is not a weekday there.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The five fields</h2>
+      <p>Vixie cron — the implementation behind Debian and Ubuntu's cron, cronie on RHEL and most BSDs, and BusyBox in a lot of containers — reads five fields and a command. Month and weekday names are accepted in the three-letter form, and case does not matter.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Field</th><th>Values</th><th>Special characters</th></tr></thead>
+        <tbody>
+          <tr><td>minute</td><td>0–59</td><td><code>*</code> <code>,</code> <code>-</code> <code>/</code></td></tr>
+          <tr><td>hour</td><td>0–23</td><td><code>*</code> <code>,</code> <code>-</code> <code>/</code></td></tr>
+          <tr><td>day of month</td><td>1–31</td><td><code>*</code> <code>,</code> <code>-</code> <code>/</code></td></tr>
+          <tr><td>month</td><td>1–12 or JAN–DEC</td><td><code>*</code> <code>,</code> <code>-</code> <code>/</code></td></tr>
+          <tr><td>day of week</td><td>0–7 or SUN–SAT (0 and 7 are Sunday)</td><td><code>*</code> <code>,</code> <code>-</code> <code>/</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>A step starts at the field's own minimum, not at zero. That is why <code>*/3</code> in the month field is January, April, July and October, and <code>*/2</code> in the day-of-week field is Sunday, Tuesday, Thursday and Saturday.</p>
+
+      <h2>Twenty lines, and the catch in each</h2>
+      <p>Every line below is a full schedule. The last column is the part that costs an afternoon if nobody says it out loud.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Expression</th><th>What it runs</th><th>The catch</th></tr></thead>
+        <tbody>
+          <tr><td><code>* * * * *</code></td><td>every minute</td><td>1,440 runs a day — a health check at this rate is a load test</td></tr>
+          <tr><td><code>*/5 * * * *</code></td><td>every five minutes, on the 0s</td><td>:00 :05 :10 … :55, twelve an hour, all on the edge of the clock</td></tr>
+          <tr><td><code>0 * * * *</code></td><td>top of every hour</td><td>a job that takes 61 minutes overlaps itself every hour</td></tr>
+          <tr><td><code>30 2 * * *</code></td><td>02:30 every day</td><td>the hour a spring DST change skips: on that day it may not run at all</td></tr>
+          <tr><td><code>0 9 * * 1-5</code></td><td>09:00 Monday to Friday</td><td>1 is Monday here — a cron that reads 1 as Sunday is not this one</td></tr>
+          <tr><td><code>0 0 * * 0</code></td><td>Sunday at midnight</td><td>7 is also Sunday, so two people write the same line two ways</td></tr>
+          <tr><td><code>0 0 1 * *</code></td><td>the first of every month</td><td>midnight in the host's timezone, not UTC unless TZ says so</td></tr>
+          <tr><td><code>0 0 1,15 * *</code></td><td>the 1st and the 15th</td><td>comma lists values, and a space after the comma breaks the line</td></tr>
+          <tr><td><code>0 4 * * 6</code></td><td>04:00 on Saturday</td><td>6 is Saturday, not Sunday</td></tr>
+          <tr><td><code>0 22 * * 1-5</code></td><td>22:00 on weekdays</td><td>261 weekdays in 2027: a nightly report is 261 emails, not 365</td></tr>
+          <tr><td><code>0 6,18 * * *</code></td><td>06:00 and 18:00 every day</td><td>two runs from one line; the 18:00 half is not repeated</td></tr>
+          <tr><td><code>*/15 9-17 * * 1-5</code></td><td>every 15 minutes, 09:00–17:45</td><td>36 runs a weekday, 9,396 in 2027 — check what that costs</td></tr>
+          <tr><td><code>0 9-17/2 * * *</code></td><td>09, 11, 13, 15 and 17 o'clock</td><td>a step inside a range starts at the range's start, not at 0</td></tr>
+          <tr><td><code>0 0 1 */3 *</code></td><td>1 January, April, July, October</td><td><code>*/3</code> on months starts at 1; call it quarterly only if that is what you meant</td></tr>
+          <tr><td><code>0 0 29 2 *</code></td><td>29 February</td><td>three runs in 2027–2036 — a leap-year-only job, silently</td></tr>
+          <tr><td><code>0 0 13 * 5</code></td><td>every 13th, plus every Friday</td><td>the OR rule: 627 runs in ten years where Friday the 13th is 15</td></tr>
+          <tr><td><code>0 0 * * 1#1</code></td><td>the first Monday (Quartz)</td><td>Vixie cron has no <code>#</code>; the line is rejected or misread</td></tr>
+          <tr><td><code>0 0 L * ?</code></td><td>the last day of the month (Quartz)</td><td><code>L</code> and <code>?</code> are Quartz; Vixie needs a guard instead</td></tr>
+          <tr><td><code>@daily</code> <code>@reboot</code></td><td>00:00 daily; when the daemon starts</td><td>nicknames are Vixie/cronie, not POSIX — and <code>@reboot</code> is daemon start, not boot</td></tr>
+          <tr><td><code>0 0 1 1 *</code></td><td>New Year's midnight, host time</td><td>a container on UTC celebrates in Seoul at 09:00</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>The line that is not Friday the 13th</h2>
+      <p>The rule is in the man page, word for word: <i>"The day of a command's execution can be specified by two fields — day of month, and day of week. If both fields are restricted (i.e., aren't *), the command will be run when either field matches the current time."</i></p>
+      <p>Walk the calendar from 2027 to 2036 and the cost is visible:</p>
+      <pre><code>0 0 13 * 5  /usr/local/bin/payroll.sh
+
+# every 13th of the month      -&gt; 120 runs
+# every Friday                 -&gt; 522 runs
+# both (a Friday the 13th)     -&gt;  15 of those days
+# what this line actually runs -&gt; 627
+# what the author meant        -&gt;  15</code></pre>
+      <p>The same arithmetic on <code>0 3 1 * 1</code> — "the first Monday", as most people read it — is 522 Mondays plus 120 firsts of the month, minus the 18 days that are both: <b>624 runs</b> where 18 were meant. No error, no warning, no line in a log that says the schedule is wrong; the job simply runs thirty-five times more often than it was written to.</p>
+      <div class="warn"><p><b>Careful.</b> A field that begins with an asterisk counts as unrestricted in Vixie's implementation — <code>*/2</code> in the day-of-week field does not trigger the OR rule. The union only happens when both day fields name concrete days.</p></div>
+
+      <h2>Day-of-week numbering, side by side</h2>
+      <p>This is the second most common reason a line runs on the wrong day. The number 1 means Monday in one implementation and Sunday in the other, and neither will tell you which one you are running.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Day</th><th>Vixie cron (5 fields)</th><th>Quartz CronTrigger (6 or 7 fields)</th></tr></thead>
+        <tbody>
+          <tr><td>Sunday</td><td><code>0</code> or <code>7</code></td><td><code>1</code></td></tr>
+          <tr><td>Monday</td><td><code>1</code></td><td><code>2</code></td></tr>
+          <tr><td>Friday</td><td><code>5</code></td><td><code>6</code></td></tr>
+          <tr><td>Saturday</td><td><code>6</code></td><td><code>7</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>Quartz also has no weekday <code>0</code> at all, so <code>0 0 0 ? * 0</code> fails to parse while <code>0 0 0 ? * 1</code> quietly means Sunday. When a schedule lives in a framework, read the framework's cron parser, not the host's man page.</p>
+
+      <h2>Three ways to ask for the first Monday</h2>
+      <ul>
+        <li><b>crontab with a guard.</b> Run it every Monday and let the job decide: <code>0 0 * * 1 [ "$(date +\%d)" -le 7 ] &amp;&amp; /usr/local/bin/report.sh</code>. The guard is a shell test, so it needs <code>sh</code>, and the percent must be escaped.</li>
+        <li><b>systemd timer.</b> <code>OnCalendar=Mon *-*-01..07</code> says both parts in one expression and ANDs them. <code>systemd-analyze calendar 'Mon *-*-01..07'</code> prints the next runs, so the answer is checked, not assumed.</li>
+        <li><b>Quartz.</b> <code>0 0 0 ? * 2#1</code> — <code>#1</code> is the first occurrence of that weekday in the month. It is Quartz-only syntax and does not survive a copy into a crontab.</li>
+      </ul>
+
+      <h2>The percent sign eats the rest of the line</h2>
+      <p>In a crontab, an unescaped <code>%</code> is replaced with a newline before the shell sees the line, and everything after the first one becomes the command's standard input. A command that uses <code>date</code>'s format characters works in the terminal and truncates in cron:</p>
+      <pre><code>0 0 * * * echo "run at $(date +%Y-%m-%d)" &gt;&gt; /var/log/job.log
+#                     ^ the command ends here; %Y-%m-%d becomes stdin
+
+0 0 * * * echo "run at $(date +\%Y-\%m-\%d)" &gt;&gt; /var/log/job.log
+#                       ^ escaped: the shell receives the format string</code></pre>
+      <p>The same escaping rule applies inside a backtick or <code>$( )</code>, which is where people forget it. If the line is long enough to need a script, put it in a script — a crontab is five fields plus one command, not a place for logic.</p>
+
+      <h2>Quartz: the same job, written correctly</h2>
+      <p>Quartz takes seconds first, then minute, hour, day-of-month, month, day-of-week and an optional year. It requires <code>?</code> in one of the two day fields, so the ambiguity above cannot be written — but that also means Quartz cannot AND a day of month with a day of week in one expression, so "Friday the 13th" still needs a check inside the job.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Want</th><th>Quartz expression</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>09:00 on weekdays</td><td><code>0 0 9 ? * MON-FRI</code></td><td><code>?</code> in day-of-month, names in day-of-week</td></tr>
+          <tr><td>last day of the month</td><td><code>0 0 0 L * ?</code></td><td><code>L</code> is 28, 29, 30 or 31 as the month requires</td></tr>
+          <tr><td>the third Friday</td><td><code>0 0 0 ? * FRI#3</code></td><td>no run in a month without a third Friday</td></tr>
+          <tr><td>nearest weekday to the 15th</td><td><code>0 0 0 15W * ?</code></td><td><code>15W</code> moves to Friday or Monday, never across a month</td></tr>
+          <tr><td>Friday the 13th</td><td>not expressible</td><td>Quartz does not AND the two day fields; guard inside the job</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Before it ships, print the next ten runs</h2>
+      <p>Every one of the mistakes above is visible in a next-run list, and invisible in the line itself. Paste the expression into the <a href="/dev/cron-parser.html">cron parser</a>: it reads the five fields in plain English and prints the next ten runs. For <code>0 0 13 * 5</code> the list alternates between Fridays and the 13th, which is the fastest way to see the OR rule on your own schedule. It refuses Quartz's <code>L</code>, <code>W</code>, <code>#</code> and seconds field instead of guessing, because those mean different things depending on the implementation.</p>
+      <p>The long-form version of the OR rule, with the same calendar counts, is the Q&amp;A answer <a href="/qa/cron-day-of-month-day-of-week-or-rule.html">why cron day-of-month and day-of-week are ORed</a>.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/cron-parser.html"><b>Cron Expression Parser</b><span>Five fields in plain English, the next ten run times and a field-by-field builder — in the tab, nothing sent anywhere.</span></a>
+        <a class="rel" href="/qa/cron-day-of-month-day-of-week-or-rule.html"><b>Q&A: why the two day fields are ORed</b><span>The same rule with the man-page wording, the calendar arithmetic and the three ways to get an AND.</span></a>
+        <a class="rel" href="/dev/date-calculator.html"><b>Date Calculator</b><span>Weekday of a date and the days between two — the arithmetic behind a run count like the ones above.</span></a>
+        <a class="rel" href="/dev/timestamp-converter.html"><b>Unix Timestamp Converter</b><span>The other half of a scheduling bug: an epoch number in a log line turned into a date in UTC or a named zone.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why does my cron line run on days I did not name?</summary>
+        <p>Because both day fields are restricted and cron ORs them. If day-of-month is 13 and day-of-week is 5, the command runs on every 13th and every Friday — 627 times in the ten years from 2027, where the 15 Fridays that fall on the 13th are all you wanted. Put the second condition inside the job, or move the schedule to a systemd timer where OnCalendar= ANDs the two parts.</p>
+      </details>
+      <details>
+        <summary>Does */5 in the hour field mean five past the hour?</summary>
+        <p>No. A step in a field means every fifth value of that field, starting from its minimum: */5 in the hour field is 00:00, 05:00, 10:00, 15:00 and 20:00 — five runs a day, not one at :05. Five past the hour is 5 in the minute field.</p>
+      </details>
+      <details>
+        <summary>Why does the command work in my shell and fail in cron?</summary>
+        <p>Four usual reasons, in order: cron runs /bin/sh with a minimal PATH, so a binary that is in your interactive PATH is not on cron's; an unescaped % truncates the line; the working directory is the user's home, not where you tested; and cron has no terminal, so anything that asks a question or reads stdin hangs or gets nothing. Put absolute paths in the line and let a script hold the rest.</p>
+      </details>
+      <details>
+        <summary>Is the day-of-week number the same in every cron?</summary>
+        <p>No. Vixie cron, cronie and BusyBox count 0 and 7 as Sunday and 1 as Monday; Quartz counts 1 as Sunday and 7 as Saturday and rejects 0. A schedule copied from a Java or .NET project into a crontab therefore runs on the wrong day, silently. Check which implementation the host runs before you trust the number.</p>
+      </details>
+      <details>
+        <summary>How do I run a job every 30 seconds with cron?</summary>
+        <p>You cannot: five fields have a one-minute minimum, and a line with seconds is either rejected or read as a different field. Use a systemd timer with OnUnitActiveSec=30s, or a long-running process that sleeps — and if you keep cron, make the job take a lock so a run that overruns the minute does not start a second copy.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/">All three, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

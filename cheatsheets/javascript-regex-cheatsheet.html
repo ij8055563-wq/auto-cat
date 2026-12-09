@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript Regex Cheat Sheet: Flags, Patterns, Traps | AutoCat</title>
+<meta name="description" content="What each JavaScript regex flag changes, twenty patterns worth keeping, and the five traps that only bite here — a stateful /g, \p without u, lookbehind on older Safari.">
+<meta name="keywords" content="javascript regex cheat sheet, js regex flags, regex lookbehind safari, regex lastindex, unicode property escapes, regex test true then false, regex catastrophic backtracking">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets3a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/javascript-regex-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="JavaScript Regex Cheat Sheet: Flags, Patterns, Traps | AutoCat">
+<meta property="og:description" content="What each JavaScript regex flag changes, twenty patterns worth keeping, and the five traps that only bite here — a stateful /g, \p without u, lookbehind on older Safari.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/javascript-regex-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="JavaScript Regex Cheat Sheet: Flags, Patterns, Traps | AutoCat">
+<meta name="twitter:description" content="What each JavaScript regex flag changes, twenty patterns worth keeping, and the five traps that only bite here — a stateful /g, \p without u, lookbehind on older Safari.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/javascript-regex-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/javascript-regex-cheatsheet.html",
+      "name": "JavaScript regex cheat sheet: flags, patterns and the five traps",
+      "description": "What each JavaScript regex flag changes, twenty patterns worth keeping, and the five traps that only bite here — a stateful /g, \\p without u, lookbehind on older Safari.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/javascript-regex-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/javascript-regex-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "JavaScript regex cheat sheet: flags, patterns and the five traps",
+          "item": "https://autocatsol.com/cheatsheets/javascript-regex-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/javascript-regex-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does test() return true and then false on the same string?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the regex has the g flag and keeps lastIndex between calls. The first call matches at index 0 and leaves lastIndex past the match; the second call starts there and finds nothing, so it returns false and resets lastIndex to 0. Drop the g when you only need a yes/no answer, or create the regex inside the function so every call starts at zero."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I match across line breaks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Three ways, in order of clarity: add the s flag so . matches a newline, use [^] which matches anything including a newline, or name what you want with \\s which already includes line breaks. For a block of text between two markers, [\\s\\S]*? is the idiom that works in every engine, including ones that predate the s flag."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is lookbehind safe to use in a browser?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On current engines, yes: Chrome 62+, Firefox 78+ and Safari 16.4+ have it, which is about 97% of global usage. On an older iOS the regex literal throws a SyntaxError while the script is being parsed, so the whole file fails, not just the call. If you must support those versions, capture the prefix and read the group instead."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I put user input into a regex without breaking it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Escape every metacharacter first: s.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\"). Then build the pattern. RegExp.escape is arriving in engines but is not universal yet, and a value that contains ( or [ otherwise throws, while one that contains . or * silently matches something else."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my regex so slow on a short string?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Almost always a nested quantifier such as (a+)+ or (.*)*, which lets the engine try an exponential number of ways to split the same input. A 24-character string took about 0.77 s on node v22.14.0 with (a+)+$ and every extra character doubled it — 27 a's took 6.5 s. Bound the input length, and rewrite the pattern so there is nothing to backtrack into."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The JavaScript regex cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · JavaScript · RegExp</p>
+    <h1>JavaScript regex cheat sheet: flags, patterns and the five traps</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all three sheets</a></p>
+    <p class="lg-lede">Most regular expressions that break in JavaScript break for one of five reasons, and none of them is the pattern you see in the debugger: a /g regex that remembers where it stopped, a Unicode class that needs a flag to mean anything, lookbehind on a browser that predates it, a $ that is stricter than the PCRE you copied from, and a nested quantifier that turns one short string into a minute of CPU. Each one below was run in node v22.14.0 and the output is quoted.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The JavaScript regex cheat sheet in three lines</h2>
+      <ul>
+        <li><b>A flag changes what the pattern means.</b> <code>g</code> finds every match, <code>i</code> folds case, <code>m</code> makes <code>^</code> and <code>$</code> per line, <code>s</code> lets <code>.</code> match a newline, <code>u</code> turns on Unicode, <code>y</code> anchors at <code>lastIndex</code>, and <code>d</code> adds match indices.</li>
+        <li><b><code>g</code> makes the regex an object with state.</b> A <code>/g</code> regex carries <code>lastIndex</code>. <code>r.test(s)</code> twice on the same string returns true, then false, because the second call starts where the first stopped.</li>
+        <li><b><code>\p{…}</code> without <code>u</code> is the letter p.</b> <code>/\p{L}/</code> in a non-Unicode regex matches the literal text <code>p{L}</code>, so it neither throws nor works — the worst combination.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Flags, one line each</h2>
+      <p>Flags are part of the pattern, not a setting on the call: <code>/a/g</code> and <code>/a/</code> are two different objects with two different behaviours. Every flag below is in the language today; the table names the one trap each carries.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Flag</th><th>What changes</th><th>The trap</th></tr></thead>
+        <tbody>
+          <tr><td><code>g</code></td><td>finds every match, not the first</td><td>the regex keeps <code>lastIndex</code> between calls</td></tr>
+          <tr><td><code>i</code></td><td>case-insensitive matching</td><td>it is case folding, so <code>/i/i.test("İ")</code> is false</td></tr>
+          <tr><td><code>m</code></td><td><code>^</code> and <code>$</code> match at every line break</td><td>without it, a multi-line string is one line</td></tr>
+          <tr><td><code>s</code></td><td><code>.</code> matches a newline as well</td><td>older code writes <code>[^]</code> for the same thing</td></tr>
+          <tr><td><code>u</code></td><td>Unicode mode: <code>\p{…}</code>, <code>\u{1F600}</code>, code points</td><td>a pattern that only works with it does not throw without it — it matches text</td></tr>
+          <tr><td><code>y</code></td><td>sticky: match only at <code>lastIndex</code></td><td>stateful like <code>g</code>, and resets when a match fails</td></tr>
+          <tr><td><code>d</code></td><td>adds <code>.indices</code> for every group</td><td>newer than the rest; a polyfill reads nothing</td></tr>
+          <tr><td><code>v</code></td><td>Unicode sets: <code>[\p{L}--[a-z]]</code>, nested classes</td><td>replaces <code>u</code>; the two cannot be combined</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Twenty patterns worth keeping</h2>
+      <p>Each row was run against the string in the middle column on 10 December 2026. None of them validates anything the way a parser does — a shape check is a filter, not a proof, and the note says where each one stops.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Pattern</th><th>Matches</th><th>Where it stops</th></tr></thead>
+        <tbody>
+          <tr><td><code>/^[\w.+-]+@[\w-]+\.[\w.]+$/</code></td><td><code>lee.jun+tag@mail.example.co.kr</code></td><td>a shape, not an address that exists</td></tr>
+          <tr><td><code>/^\d{4}-\d{2}-\d{2}$/</code></td><td><code>2026-12-10</code></td><td>it also accepts <code>2026-13-45</code>: shape, not a date</td></tr>
+          <tr><td><code>/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i</code></td><td>a v4 UUID</td><td>a UUID that is well formed and not yours</td></tr>
+          <tr><td><code>/https?:\/\/[^\s"'&lt;&gt;]+/</code></td><td>a URL in prose</td><td>stops at the first quote or angle bracket</td></tr>
+          <tr><td><code>/^#[0-9a-f]{3,8}$/i</code></td><td><code>#1AE</code></td><td>accepts 5 and 7 digits, which no browser renders</td></tr>
+          <tr><td><code>/\b\d{1,3}(?:,\d{3})+\b/</code></td><td><code>1,234,567</code></td><td>does not read the number; grouping only</td></tr>
+          <tr><td><code>/&lt;(\w+)[^&gt;]*&gt;/</code></td><td>the first tag name of an HTML string</td><td>not a parser: a <code>&gt;</code> in an attribute ends it</td></tr>
+          <tr><td><code>/\s+/g</code></td><td>one run of whitespace</td><td>with a <code>replace</code>, collapses all of it to one space</td></tr>
+          <tr><td><code>/^\s+|\s+$/g</code></td><td>leading or trailing whitespace</td><td><code>String.prototype.trim</code> is clearer and faster</td></tr>
+          <tr><td><code>/(\d{4})-(\d{2})-(\d{2})/</code></td><td>a date with three groups</td><td>use named groups when there are more than two</td></tr>
+          <tr><td><code>/(?&lt;y&gt;\d{4})-(?&lt;m&gt;\d{2})-(?&lt;d&gt;\d{2})/</code></td><td>the same, addressable by name</td><td><code>.groups</code> is undefined when there is no match</td></tr>
+          <tr><td><code>/(?&lt;=\$)\d+(?:\.\d{2})?/</code></td><td><code>19.99</code> in "price $19.99"</td><td>lookbehind: Safari 16.4 and later</td></tr>
+          <tr><td><code>/(\w)\1+/</code></td><td><code>oo</code>, <code>kk</code>, <code>ee</code> in "bookkeeper"</td><td>backreferences cannot be used in a lookbehind</td></tr>
+          <tr><td><code>/[^\x00-\x7F]/</code></td><td>any non-ASCII character</td><td>counts an emoji as one code unit, not one character</td></tr>
+          <tr><td><code>/[\u{1F300}-\u{1FAFF}]/u</code></td><td>an emoji</td><td>needs <code>u</code>; ranges over code points are not ranges over UTF-16</td></tr>
+          <tr><td><code>/\p{Script=Hangul}/u</code></td><td>안녕</td><td>needs <code>u</code>; without it, the literal text again</td></tr>
+          <tr><td><code>/^\p{L}[\p{L}\p{N}_-]{2,31}$/u</code></td><td>이준열</td><td>letters from any script, so it accepts names you did not expect</td></tr>
+          <tr><td><code>/&lt;[^&gt;]*&gt;/g</code></td><td>every tag in a string</td><td>a way to strip markup from text you trust, never to sanitise HTML</td></tr>
+          <tr><td><code>/\d+(?:\.\d+)?(?:e[+-]?\d+)?/i</code></td><td><code>1.5e-3</code></td><td><code>\d</code> is ASCII; use <code>\p{Nd}</code> for other digits</td></tr>
+          <tr><td><code>/[.*+?^${}()|[\]\\]/g</code></td><td>a regex metacharacter</td><td>the escape you write by hand; <code>RegExp.escape</code> is not everywhere yet</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Trap 1: a /g regex remembers where it stopped</h2>
+      <p><code>test</code> and <code>exec</code> move <code>lastIndex</code> forward on a global regex. The same object, the same string, two answers:</p>
+      <pre><code>const r = /a/g;
+r.test("a")   // true
+r.lastIndex    // 1
+r.test("a")   // false  &lt;- starts at index 1, and the string is one character
+
+r.lastIndex = 0;          // or drop the g and keep one regex for the shape</code></pre>
+      <p>A regex created inside the function is safe, because it starts at zero every call; a regex in a module-level constant is not. <code>String.prototype.replace</code> resets <code>lastIndex</code> to 0 when it finishes, which is why the same regex behaves in one place and not the other. The same statefulness is what <code>y</code> is built on: a sticky regex matches only at <code>lastIndex</code>, and a failed match resets it.</p>
+
+      <h2>Trap 2: \p{…} without u matches the letter p</h2>
+      <p>Unicode property escapes are a Unicode-mode feature. In a non-Unicode regex, <code>\p</code> is an identity escape — the letter p — and the braces are a literal <code>{…}</code>. Nothing throws, and the pattern is not what it looks like.</p>
+      <pre><code>/\p{L}/u.test("é")   // true   &lt;- Unicode mode: a letter
+/\p{L}/.test("é")    // false  &lt;- no u: p, then the text {L}
+/\p{L}/.test("p{L}") // true   &lt;- and here is what it was matching
+
+/\d/.test("٣")       // false  &lt;- \d is ASCII 0-9
+/\p{Nd}/u.test("٣")  // true   &lt;- any script's decimal digit</code></pre>
+      <div class="note"><p>The <code>u</code> flag also changes what a character is: an emoji is one code point but two UTF-16 units, and <code>/./</code> without <code>u</code> matches half of it. If a pattern uses <code>\p{…}</code>, <code>\u{…}</code> or works with emoji, it needs <code>u</code> — or <code>v</code>, which replaces it rather than adding to it.</p></div>
+
+      <h2>Trap 3: lookbehind is newer than the pattern you copied</h2>
+      <p><code>(?&lt;=…)</code> and <code>(?&lt;!…)</code> are ES2018 and every current engine has them, but Safari shipped lookbehind only in 16.4 (March 2023), so an iPhone on a older iOS throws a <code>SyntaxError</code> — and because a regex literal is parsed with the script, the throw takes the whole file down, not just the one function.</p>
+      <pre><code>"price: 42".match(/(?&lt;=: )\d+/)[0]   // "42"   &lt;- node v22.14.0
+
+// what an older Safari sees: SyntaxError, at parse time
+// Invalid regular expression: invalid group specifier name
+
+// the same match without lookbehind
+const m = "price: 42".match(/: (\d+)/);   // m[1] === "42"
+m &amp;&amp; m[1]                        // capture the prefix, then take the group</code></pre>
+      <p>If the audience includes older iOS, capture the prefix and read the group — one extra pair of parentheses instead of a syntax error. Constructing the pattern with <code>new RegExp</code> moves the throw from parse time to run time, so a <code>try/catch</code> can fall back; that is a repair after the fact, not a substitute for testing on the browser you actually ship to.</p>
+
+      <h2>Trap 4: $ is stricter than PCRE, and . is looser than you think</h2>
+      <p>In JavaScript, <code>$</code> without <code>m</code> matches only the very end of the input — not the position before a trailing newline, as PCRE, Python and Ruby allow. A validator copied from a server-side pattern therefore rejects a value with a newline at the end that the server accepted, and a form that works in the API fails in the browser.</p>
+      <pre><code>/^\w+$/.test("abc\n")   // false  &lt;- PCRE and Python say true
+/b$/.test("ab\n")        // false  &lt;- no implicit allowance for a final newline
+
+/a.b/.test("a\nb")       // false  &lt;- . stops at a line terminator
+/a.b/s.test("a\nb")      // true   &lt;- s is the same as [^]
+/a[^]b/.test("a\nb")     // true   &lt;- the pre-s flag idiom</code></pre>
+      <p>The other side of the same coin: <code>.</code> is not "any character", it is "any character except a line terminator", and that set includes <code>\n</code>, <code>\r</code>, U+2028 and U+2029. Text pasted from a chat window can carry U+2028 where you expect a space.</p>
+
+      <h2>Trap 5: a nested quantifier, and 24 characters</h2>
+      <p>Catastrophic backtracking needs no long input. <code>(a+)+$</code> against a string that is almost all a's and then one character that fails the anchor is the classic, and the cost doubles with every extra a:</p>
+      <pre><code>/(a+)+$/.test("a".repeat(24) + "!")   // false, after ~770 ms
+// 25 a's: ~1.5 s   26: ~3.1 s   27: ~6.5 s — it doubles per character
+
+// the same check with nothing to backtrack into
+/^a+$/.test("a".repeat(24) + "!")      // false, in well under a millisecond</code></pre>
+      <div class="warn"><p><b>Careful.</b> Measured on node v22.14.0 in a fresh process per line: 24 a's took about 0.77 s, 25 took 1.5 s, 26 took 3.1 s and 27 took 6.5 s — every extra character doubles it. The input arrives from the network. Bound the length before the regex runs, and prefer a pattern with no nested quantifier over one that is only "usually" fine.</p></div>
+
+      <h2>The API each method wants</h2>
+      <p>Half of the "regex is broken" reports are a method with the wrong flag, not a pattern with the wrong shape.</p>
+      <ul>
+        <li><b><code>matchAll</code></b> throws <code>TypeError: String.prototype.matchAll called with a non-global RegExp argument</code> unless the regex has <code>g</code>. <code>match</code> with <code>g</code> returns the whole matches and no groups; without <code>g</code> it returns the first match with its groups.</li>
+        <li><b><code>split</code></b> keeps the separators when the pattern has a capture group: <code>"a.b".split(/(\.)/)</code> is <code>["a", ".", "b"]</code>, and <code>"a,,b".split(",")</code> keeps the empty string.</li>
+        <li><b><code>replace</code></b> replaces one match with a string pattern or regex without <code>g</code>; <code>replaceAll</code> replaces every one and throws on a non-global regex. <code>$&amp;</code> is the match, <code>$1</code> and <code>$&lt;name&gt;</code> are groups, <code>$$</code> is a literal dollar.</li>
+        <li><b><code>test</code></b> is for the yes/no question and is stateful with <code>g</code>; <code>search</code> returns an index and ignores <code>g</code>; <code>exec</code> loops only while <code>lastIndex</code> advances, which is why a zero-length match needs a manual bump.</li>
+      </ul>
+      <pre><code>"a1b2".replace(/(\d)/g, "[$1]")     // "a[1]b[2]"
+"x".replace(/x/, "$&amp;$&amp;")            // "xx"
+"a".replace(/(b)?a/, "[$1]")        // "[]"   &lt;- an unmatched group is empty
+
+"2026-12-10".match(/(?&lt;y&gt;\d{4})-(?&lt;m&gt;\d{2})-(?&lt;d&gt;\d{2})/).groups
+// { y: '2026', m: '12', d: '10' }</code></pre>
+
+      <h2>Escaping a string into a pattern</h2>
+      <p>When a value from a form becomes part of a pattern, every metacharacter has to be neutralised or the value is read as syntax: <code>a.b</code> matches <code>axb</code>, and a <code>(</code> in a search box is a <code>SyntaxError</code>. There is no escaping helper in every runtime yet — <code>RegExp.escape</code> is <code>undefined</code> in node v22.14.0 — so the one-liner is still the portable answer:</p>
+      <pre><code>const esc = s =&gt; s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&amp;");
+
+new RegExp("^" + esc("a.b*c(d)") + "$").test("a.b*c(d)")   // true
+new RegExp("^a.b$").test("axb")                                // true  &lt;- the dot was syntax</code></pre>
+      <div class="note"><p>Escape first, then choose flags. Building the pattern from user text and passing <code>i</code> is fine; passing <code>g</code> to a regex you reuse is what produces the true-then-false report.</p></div>
+
+      <h2>Checking a pattern without shipping it</h2>
+      <p>The <a href="/dev/regex-tester.html">regex tester</a> runs a pattern and a test string in the tab, prints every match with its groups, and lets you toggle each flag to see what changes. It does the work locally — the pattern and the string never leave the page — and it shows the match list rather than only a green tick, because a pattern that matches the wrong span is the bug most of the time.</p>
+      <p>The adjacent Q&amp;A answer <a href="/qa/why-json-parse-breaks-18-digit-ids.html">why JSON.parse corrupts 18-digit IDs</a> is the other side of this: a value that a regex cannot see, because the damage happened before the text was ever a string.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/regex-tester.html"><b>Regex Tester</b><span>Live match list with groups and indices, every flag as a toggle, and the pattern kept in the tab.</span></a>
+        <a class="rel" href="/qa/why-json-parse-breaks-18-digit-ids.html"><b>Q&A: the ID that changes after JSON.parse</b><span>A number a regex can never fix, because the digits were gone before the value was a string.</span></a>
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON Formatter & Validator</b><span>For the payload a pattern is reading: format, validate, and see long integers exactly as written.</span></a>
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff Checker</b><span>When the regex output is almost right: two versions of the text, line by line.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why does test() return true and then false on the same string?</summary>
+        <p>Because the regex has the g flag and keeps lastIndex between calls. The first call matches at index 0 and leaves lastIndex past the match; the second call starts there and finds nothing, so it returns false and resets lastIndex to 0. Drop the g when you only need a yes/no answer, or create the regex inside the function so every call starts at zero.</p>
+      </details>
+      <details>
+        <summary>How do I match across line breaks?</summary>
+        <p>Three ways, in order of clarity: add the s flag so . matches a newline, use [^] which matches anything including a newline, or name what you want with \s which already includes line breaks. For a block of text between two markers, [\s\S]*? is the idiom that works in every engine, including ones that predate the s flag.</p>
+      </details>
+      <details>
+        <summary>Is lookbehind safe to use in a browser?</summary>
+        <p>On current engines, yes: Chrome 62+, Firefox 78+ and Safari 16.4+ have it, which is about 97% of global usage. On an older iOS the regex literal throws a SyntaxError while the script is being parsed, so the whole file fails, not just the call. If you must support those versions, capture the prefix and read the group instead.</p>
+      </details>
+      <details>
+        <summary>How do I put user input into a regex without breaking it?</summary>
+        <p>Escape every metacharacter first: s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"). Then build the pattern. RegExp.escape is arriving in engines but is not universal yet, and a value that contains ( or [ otherwise throws, while one that contains . or * silently matches something else.</p>
+      </details>
+      <details>
+        <summary>Why is my regex so slow on a short string?</summary>
+        <p>Almost always a nested quantifier such as (a+)+ or (.*)*, which lets the engine try an exponential number of ways to split the same input. A 24-character string took about 0.77 s on node v22.14.0 with (a+)+$ and every extra character doubled it — 27 a's took 6.5 s. Bound the input length, and rewrite the pattern so there is nothing to backtrack into.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/">All three, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,528 @@
+#!/usr/bin/env node
+/* =====================================================================
+   Builds the /cheatsheets/ cluster: one hub and three cheat sheets.
+
+     node tools/build-cheatsheets-pages.js            # write pages
+     node tools/build-cheatsheets-pages.js --check    # validate only, no writes
+
+   What it writes:
+     cheatsheets/index.html                     the hub, a card per sheet
+     cheatsheets/<slug>.html                    one page per sheet
+     (cheatsheets/cheatsheets.css is hand-written and not touched here)
+
+   It does NOT write sitemap.xml. tools/build-scan-pages.js reads the
+   cheatsheets/ folder at build time (its cheatsheetsBlock()) and lists the
+   hub and every page, the same way it lists qa/, dev/ and dev-tools/, so a
+   rebuild of the scan cluster can never drop these four URLs.
+
+   The copy lives in tools/cheatsheets-pages.data.js. Every page is static
+   HTML: the only scripts are the GA4 loader and its config line, and the
+   only third-party request besides those is the AdSense library — the same
+   pair every content page on the site carries.
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const SHEETS = path.join(ROOT, "cheatsheets");
+const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
+const SITE = "https://autocatsol.com";
+const GA4 = "G-HHENTPNWC8";
+const ADSENSE = "ca-pub-5516996710274122";
+const BUILD = "2026-12-10-sheets3a";
+
+const { TODAY, HUB, PAGES } = require("./cheatsheets-pages.data.js");
+const { ftMore } = require("./footer-more.js");
+
+let problems = 0;
+function bad(msg) { problems++; console.log("  FAIL " + msg); }
+
+/* ---------------- validation ---------------- */
+const seenSlug = {};
+PAGES.forEach(p => {
+  if (seenSlug[p.slug]) bad("duplicate slug " + p.slug);
+  seenSlug[p.slug] = 1;
+  if (!p.title || p.title.length > 75) bad(p.slug + ": title length " + (p.title || "").length);
+  if (!p.desc || p.desc.length < 90 || p.desc.length > 200) bad(p.slug + ": description length " + (p.desc || "").length);
+  if (!p.question || !p.shortQ) bad(p.slug + ": needs a question and a short question");
+  if (!p.card || p.card.length < 60) bad(p.slug + ": needs a card sentence of at least 60 characters");
+  if (!p.short || p.short.length !== 3) bad(p.slug + ": needs three short-answer lines");
+  if (!p.faq || p.faq.length < 3) bad(p.slug + ": needs at least three FAQ rows");
+  if (!p.links || p.links.length < 2) bad(p.slug + ": needs at least two related links");
+  const h2 = (p.blocks || []).filter(b => b.h).length;
+  if (h2 < 4) bad(p.slug + ": needs at least four section headings (" + h2 + ")");
+  if (!(p.blocks || []).some(b => b.code || b.table)) bad(p.slug + ": needs a code block or a table");
+  (p.links || []).forEach(l => {
+    const file = l.h.replace(/^\//, "");
+    const target = l.h.endsWith("/") ? path.join(ROOT, file, "index.html") : path.join(ROOT, file);
+    if (!fs.existsSync(target)) bad(p.slug + ": link target missing " + l.h);
+    if (!l.t || !l.d) bad(p.slug + ": link needs a title and a description (" + l.h + ")");
+  });
+  /* the ticker, holder counts and coin vocabulary stay off these pages */
+  const whole = JSON.stringify(p);
+  if (whole.indexOf("$AUTOCAT") !== -1) bad(p.slug + ": carries the $AUTOCAT ticker");
+  if (/\b\d[\d,]*\s+(?:real\s+|actual\s+)?holders\b/i.test(whole)) bad(p.slug + ": carries a holder count");
+});
+if (problems) { console.log("\n" + problems + " problem(s); nothing written."); process.exit(1); }
+console.log("data ok: " + PAGES.length + " cheat sheets");
+
+/* ---------------- helpers ---------------- */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+/* [[label|/path/]] becomes an anchor and `code` becomes <code>; everything
+   else in a paragraph is already the small set of inline tags the data file
+   writes (<code>, <b>, <i>, <sup>, <em>). */
+function inline(s) {
+  return String(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,
+      (m, label, href) => '<a href="' + href + '">' + label + "</a>");
+}
+/* a card on the hub carries one plain sentence: the inline tags the sheet
+   pages use would print as text there, so they come off. */
+function plain(s) {
+  return esc(String(s).replace(/`/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"'));
+}
+function codeBlock(code) {
+  if (!code || !code.lines) return "";
+  const escCode = l => String(l).replace(/&(?![a-z]+;|#\d+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return "      <pre><code>" + code.lines.map(escCode).join("\n") + "</code></pre>";
+}
+function head(p) {
+  const url = SITE + "/cheatsheets/" + p.slug + ".html";
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": url + "#webpage",
+        url: url,
+        name: p.question,
+        description: p.desc,
+        isPartOf: { "@id": SITE + "/#website" },
+        inLanguage: "en",
+        datePublished: TODAY,
+        dateModified: TODAY,
+        breadcrumb: { "@id": url + "#breadcrumb" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": url + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "AutoCat", item: SITE + "/" },
+          { "@type": "ListItem", position: 2, name: "Cheat sheets", item: SITE + "/cheatsheets/" },
+          { "@type": "ListItem", position: 3, name: p.question, item: url }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": url + "#faq",
+        mainEntity: p.faq.map(f => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a }
+        }))
+      },
+      {
+        "@type": "Organization",
+        "@id": SITE + "/#org",
+        name: "AutoCat",
+        url: SITE + "/",
+        logo: SITE + "/autocat_logo.png"
+      }
+    ]
+  };
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.desc)}">
+<meta name="keywords" content="${esc(p.keywords)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="${BUILD}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${esc(p.title)}">
+<meta property="og:description" content="${esc(p.desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="${esc(p.title)}">
+<meta name="twitter:description" content="${esc(p.desc)}">
+<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+${JSON.stringify(ld, null, 2)}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=${GA4}";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${GA4}');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>
+</head>`;
+}
+
+function header(current) {
+  const on = h => (h === current ? ' aria-current="page"' : "");
+  return `<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/"${on("/cheatsheets/")}>Cheat sheets</a>
+      <a href="/dev/"${on("/dev/")}>Free tools</a>
+      <a href="/qa/"${on("/qa/")}>Q&amp;A</a>
+      <a href="/guides/"${on("/guides/")}>Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>`;
+}
+
+function footer() {
+  return `<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+${ftMore()}
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>`;
+}
+
+function disclaimer() {
+  return `<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>`;
+}
+
+function crossLinks(p) {
+  const others = PAGES.filter(x => x.slug !== p.slug);
+  return `<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+${others.map(x => `        <li><a href="/cheatsheets/${x.slug}.html">${esc(x.shortQ)}<em>${esc(x.tag)}</em></a></li>`).join("\n")}
+        <li><a href="/cheatsheets/">All three, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>`;
+}
+
+function relatedBlock(p) {
+  return `<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+${p.links.map(l => `        <a class="rel" href="${l.h}"><b>${inline(l.t)}</b><span>${inline(l.d)}</span></a>`).join("\n")}
+      </div>
+    </section>`;
+}
+
+function blockHtml(b) {
+  let out = "";
+  if (b.h) out += `      <h2>${inline(b.h)}</h2>\n`;
+  (b.p || []).forEach(t => { out += `      <p>${inline(t)}</p>\n`; });
+  if (b.ul && b.ul.length) out += `      <ul>\n${b.ul.map(li => `        <li>${inline(li)}</li>`).join("\n")}\n      </ul>\n`;
+  if (b.ol && b.ol.length) out += `      <ol>\n${b.ol.map(li => `        <li>${inline(li)}</li>`).join("\n")}\n      </ol>\n`;
+  if (b.code) out += codeBlock(b.code) + "\n";
+  if (b.table) {
+    out += `      <div class="tbl"><table>\n        <thead><tr>${b.table.head.map(h => `<th>${inline(h)}</th>`).join("")}</tr></thead>\n        <tbody>\n`;
+    b.table.rows.forEach(r => { out += `          <tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>\n`; });
+    out += `        </tbody>\n      </table></div>\n`;
+  }
+  (b.after || []).forEach(t => { out += `      <p>${inline(t)}</p>\n`; });
+  if (b.note) out += `      <div class="note"><p>${inline(b.note)}</p></div>\n`;
+  if (b.warn) out += `      <div class="warn"><p><b>Careful.</b> ${inline(b.warn)}</p></div>\n`;
+  return out;
+}
+
+function page(p) {
+  return `${head(p)}
+<body>
+
+${header("/cheatsheets/")}
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>${esc(p.shortQ)}</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · ${esc(p.tag)}</p>
+    <h1>${inline(p.question)}</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all three sheets</a></p>
+    <p class="lg-lede">${inline(p.lede)}</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">${esc(p.shortQ)} in three lines</h2>
+      <ul>
+${p.short.map(s => `        <li><b>${inline(s.b)}</b> ${inline(s.t)}</li>`).join("\n")}
+      </ul>
+    </section>
+
+    <article>
+${p.blocks.map(blockHtml).join("\n")}
+    </article>
+
+${relatedBlock(p)}
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+${p.faq.map((f, i) => `      <details${i === 0 ? " open" : ""}>
+        <summary>${esc(f.q)}</summary>
+        <p>${inline(f.a)}</p>
+      </details>`).join("\n")}
+    </section>
+
+${crossLinks(p)}
+
+${disclaimer()}
+  </div>
+</main>
+
+${footer()}
+</body>
+</html>
+`;
+}
+
+/* ---------------- the hub ---------------- */
+function hub() {
+  const url = SITE + "/cheatsheets/";
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": url + "#page",
+        url: url,
+        name: "Developer cheat sheets",
+        description: HUB.desc,
+        isPartOf: { "@id": SITE + "/#website" },
+        inLanguage: "en",
+        datePublished: TODAY,
+        dateModified: TODAY,
+        breadcrumb: { "@id": url + "#breadcrumb" }
+      },
+      {
+        "@type": "ItemList",
+        "@id": url + "#list",
+        name: "Three developer cheat sheets",
+        numberOfItems: PAGES.length,
+        itemListElement: PAGES.map((p, i) => ({
+          "@type": "ListItem", position: i + 1, name: p.question, url: url + p.slug + ".html"
+        }))
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": url + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "AutoCat", item: SITE + "/" },
+          { "@type": "ListItem", position: 2, name: "Cheat sheets", item: url }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": url + "#faq",
+        mainEntity: [
+          { "@type": "Question", name: "What is on these cheat sheets?", acceptedAnswer: { "@type": "Answer", text: "Three pages, each one a table plus the traps: twenty cron expressions with what each one actually runs, the JavaScript regex flags and patterns worth keeping, and every registered JWT claim and header field with the check a verifier owes it. Each page quotes output from a runtime on 10 December 2026 rather than a remembered example." } },
+          { "@type": "Question", name: "Are the cheat sheets free to use and quote?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every page is a static HTML file with no account, no email and no usage limit, and the tables are written to be quoted with a link back to the page. The tools each sheet links are free browser tools that do their work in the tab and upload nothing." } },
+          { "@type": "Question", name: "Do the examples run anywhere, or only in one version?", acceptedAnswer: { "@type": "Answer", text: "Each page names the runtime its output came from — node v22.14.0 for the JavaScript and JWT examples, and a walk of every date from 2027-01-01 to 2036-12-31 for the cron counts. Where an engine differs, the page says so: Safari's lookbehind arrived in 16.4, and Quartz numbers weekdays from Sunday." } },
+          { "@type": "Question", name: "Where is the tool behind each sheet?", acceptedAnswer: { "@type": "Answer", text: "The cron sheet opens the cron parser, the regex sheet opens the regex tester and the JWT sheet opens the JWT decoder — one HTML file each under /dev/, with no upload endpoint, no account and no third-party script beyond the two tags every content page carries." } }
+        ]
+      },
+      {
+        "@type": "Organization",
+        "@id": SITE + "/#org",
+        name: "AutoCat",
+        url: SITE + "/",
+        logo: SITE + "/autocat_logo.png"
+      }
+    ]
+  };
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(HUB.title)}</title>
+<meta name="description" content="${esc(HUB.desc)}">
+<meta name="keywords" content="${esc(HUB.keywords)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="${BUILD}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${esc(HUB.title)}">
+<meta property="og:description" content="${esc(HUB.desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="${esc(HUB.title)}">
+<meta name="twitter:description" content="${esc(HUB.desc)}">
+<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+${JSON.stringify(ld, null, 2)}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=${GA4}";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${GA4}');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>
+</head>
+<body>
+
+${header("/cheatsheets/")}
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><span>Cheat sheets</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheets · ${PAGES.length} sheets · checked ${TODAY}</p>
+    <h1>Developer cheat sheets: cron, JavaScript regex and JWT</h1>
+    <p class="lg-meta">Updated 10 December 2026 · free · no account, no email, nothing uploaded</p>
+    <p class="lg-lede">${inline(HUB.lede)}</p>
+
+    <ul class="qa-grid">
+${PAGES.map(p => `      <li>
+        <a class="qa-card" href="/cheatsheets/${p.slug}.html">
+          <span class="tag">${esc(p.tag)}</span>
+          <b>${esc(p.question)}</b>
+          <span class="desc">${plain(p.card)}</span>
+          <span class="go">Open the sheet →</span>
+        </a>
+      </li>`).join("\n")}
+    </ul>
+
+    <article>
+      <h2>Why a page instead of a bookmark folder</h2>
+      <p>Every developer keeps the same three things somewhere: a cron line that ran when it should not have, a regex that passed in one browser, and a JWT that decoded perfectly and verified to nothing. A cheat sheet here is the version of that note that carries the evidence — the output a runtime actually printed, the date it was read, and the line that explains why the obvious reading of the syntax is wrong.</p>
+      <p>Each page is built the same way: three lines at the top for the reader who needs the answer now, then the tables, then the traps that cost the afternoon, then the free tool that does the work in the tab. Nothing is asked for in return — no email, no account, no install.</p>
+
+      <h2>What the evidence is, and what it is not</h2>
+      <ul>
+        <li><b>Run, not remembered.</b> The regex outputs and the JWT token with its verification came from node v22.14.0 on 10 December 2026; the cron run counts are a walk of every date from 2027-01-01 to 2036-12-31.</li>
+        <li><b>Named where engines differ.</b> Safari's lookbehind, Quartz's weekday numbering and the change in <code>$</code> between JavaScript and PCRE are all written down as differences rather than smoothed over.</li>
+        <li><b>Bounded by what it can prove.</b> A shape check is not a parser, a decoded token is not a verified one, and a cron line that fires is not a cron line that was intended. Each sheet says where its own subject stops.</li>
+      </ul>
+
+      <h2>Where to go next</h2>
+      <div class="related">
+        <a class="rel" href="/dev/"><b>The tools these sheets use</b><span>Cron parser, regex tester, JWT decoder, JSON formatter, Base64 and URL, diff — one HTML file each, nothing uploaded.</span></a>
+        <a class="rel" href="/qa/"><b>Q&amp;A</b><span>Five longer answers with the code behind them: 18-digit JSON IDs, JWT decode vs verify, the cron OR rule and two Solana reads.</span></a>
+        <a class="rel" href="/glossary/"><b>Glossary</b><span>Plain-language definitions for the terms that turn up in API responses and on-chain data.</span></a>
+      </div>
+    </article>
+
+${disclaimer()}
+  </div>
+</main>
+
+${footer()}
+</body>
+</html>
+`;
+}
+
+/* ---------------- write ---------------- */
+function writeIfChanged(file, content) {
+  const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+  if (old === content) { console.log("  = " + path.relative(ROOT, file)); return; }
+  if (CHECK_ONLY) { console.log("  ~ " + path.relative(ROOT, file) + " would change"); return; }
+  fs.writeFileSync(file, content);
+  console.log("  + " + path.relative(ROOT, file));
+}
+
+if (!fs.existsSync(SHEETS)) {
+  if (CHECK_ONLY) { console.log("  ! cheatsheets/ does not exist"); process.exit(1); }
+  fs.mkdirSync(SHEETS);
+}
+PAGES.forEach(p => writeIfChanged(path.join(SHEETS, p.slug + ".html"), page(p)));
+writeIfChanged(path.join(SHEETS, "index.html"), hub());
+
+console.log("\ndone: " + PAGES.length + " cheat sheets + hub (" + (CHECK_ONLY ? "check only" : "written") + ")");

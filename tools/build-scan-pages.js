@@ -80,6 +80,13 @@ const DEV_TOOLS_TODAY = "2026-12-09";
    tests/dev-tools-page.test.js pins. */
 const QA = path.join(ROOT, "qa");
 const QA_TODAY = "2026-12-10";
+/* the /cheatsheets/ cluster — three developer cheat sheets and their hub,
+   opened 2026-12-10 and written by tools/build-cheatsheets-pages.js. Read
+   from its folder at build time like qa/, dev/ and dev-tools/, so the four
+   rows survive every scan rebuild. Printed before qaBlock() so that
+   /dev-tools/ keeps its place as the last row. */
+const SHEETS = path.join(ROOT, "cheatsheets");
+const SHEETS_TODAY = "2026-12-10";
 const DEV_ORDER = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url", "password-generator",
   "qr-generator", "timestamp-converter", "uuid-hash", "image-compressor", "word-counter", "diff-checker",
   "utm-builder", "color-converter", "markdown-preview", "date-calculator", "unit-converter",
@@ -858,6 +865,19 @@ function qaBlock() {
   return `\n  <!-- /qa/ hub and its ${pages.length - 1} long-tail answers, opened to the index ${QA_TODAY} -->\n` + rows.join("\n");
 }
 
+/* The three cheat sheets and their hub. The hub keeps the first row and the
+   higher priority; every other page in cheatsheets/ follows it, alphabetically. */
+function cheatsheetsBlock() {
+  if (!fs.existsSync(SHEETS)) return "";
+  const pages = fs.readdirSync(SHEETS).filter(f => f.endsWith(".html")).sort();
+  if (!pages.length) return "";
+  const row = (loc, freq, pri) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${SHEETS_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  const rows = [];
+  if (pages.indexOf("index.html") !== -1) rows.push(row("https://autocatsol.com/cheatsheets/", "monthly", "0.8"));
+  pages.filter(f => f !== "index.html").forEach(f => rows.push(row("https://autocatsol.com/cheatsheets/" + f, "monthly", "0.7")));
+  return `\n  <!-- /cheatsheets/ hub and its ${pages.length - 1} developer cheat sheets, opened to the index ${SHEETS_TODAY} -->\n` + rows.join("\n");
+}
+
 /* The developer-only page that /dev/ now points at. Like dev/, the folder is
    read at build time: the index is the hub URL and any other page is listed
    beside it, so a page added there later is picked up without an edit. */
@@ -923,7 +943,7 @@ ${rows.map(r => `  <url>
     <lastmod>${r[1]}</lastmod>
     <changefreq>${r[2]}</changefreq>
     <priority>${r[3]}</priority>
-  </url>`).join("\n")}${qaBlock()}${devBlock()}${devToolsBlock()}
+  </url>`).join("\n")}${cheatsheetsBlock()}${qaBlock()}${devBlock()}${devToolsBlock()}
 </urlset>
 `;
 }

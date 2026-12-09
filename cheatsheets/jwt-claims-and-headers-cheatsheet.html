@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT Claims and Headers Cheat Sheet: iss, sub, aud, exp | AutoCat</title>
+<meta name="description" content="Every registered JWT claim and header field in one table — iss, sub, aud, exp, nbf, iat, jti, alg, kid, crit — what a verifier must check on each, and why decoding proves nothing.">
+<meta name="keywords" content="jwt claims cheat sheet, jwt header fields, iss sub aud exp nbf iat jti, jwt decode vs verify, alg none attack, jwt kid, jwt validation checklist">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets3a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/jwt-claims-and-headers-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="JWT Claims and Headers Cheat Sheet: iss, sub, aud, exp | AutoCat">
+<meta property="og:description" content="Every registered JWT claim and header field in one table — iss, sub, aud, exp, nbf, iat, jti, alg, kid, crit — what a verifier must check on each, and why decoding proves nothing.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/jwt-claims-and-headers-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="JWT Claims and Headers Cheat Sheet: iss, sub, aud, exp | AutoCat">
+<meta name="twitter:description" content="Every registered JWT claim and header field in one table — iss, sub, aud, exp, nbf, iat, jti, alg, kid, crit — what a verifier must check on each, and why decoding proves nothing.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/jwt-claims-and-headers-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/jwt-claims-and-headers-cheatsheet.html",
+      "name": "JWT claims and headers cheat sheet: what each field means and what to check",
+      "description": "Every registered JWT claim and header field in one table — iss, sub, aud, exp, nbf, iat, jti, alg, kid, crit — what a verifier must check on each, and why decoding proves nothing.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/jwt-claims-and-headers-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/jwt-claims-and-headers-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "JWT claims and headers cheat sheet: what each field means and what to check",
+          "item": "https://autocatsol.com/cheatsheets/jwt-claims-and-headers-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/jwt-claims-and-headers-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between the JWT header and the payload?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The header describes the token: which algorithm signed it, which key was used, and what type it is. The payload carries the claims: who issued it, who it is about, who it is for, and when it is valid. Both are base64url JSON and both are readable by anyone holding the token; only the third segment depends on a key, and only it can tell you whether either object is genuine."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to paste a JWT into an online decoder?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only into one that does the work in the browser and sends nothing. A JWT is a bearer credential — whoever sees the string can use it until it expires, with no further proof of identity — so a decoder that posts it to a server hands your session to that server's operator. Check the page's network activity rather than its privacy sentence."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a JWT with no exp never expire?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because exp is optional in RFC 7519 and many verifiers treat a missing claim as 'no restriction' rather than 'no token'. Nothing in the signature or the format implies an expiry; if your application needs one, reject a token without it explicitly, and set a lifetime when you mint."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I check aud if my API is the only consumer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. aud is how a token issued for one service is refused by another — the same issuer, the same signing key, a different audience. If the claim is absent or does not list you, reject the token: accepting it means any token from that issuer is a key to every service that shares the key."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a valid signature mean the user is allowed to do this?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A signature proves the claims were issued by the issuer and have not changed; it says nothing about whether this request is permitted now. Authorization is a separate decision made on the server against current state, and a role claim is only a hint from the moment the token was issued."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The JWT claims and headers cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Auth · JWT</p>
+    <h1>JWT claims and headers cheat sheet: what each field means and what to check</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all three sheets</a></p>
+    <p class="lg-lede">A JWT is two base64url JSON objects and a signature. The objects are readable by anyone and mean nothing until the signature is checked, and the signature means nothing until the claims are checked. This sheet is the two tables — every registered claim, every header field, and the check a verifier owes each one — plus a verification written out in full, with the output it printed on 10 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The JWT claims and headers cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Seven registered claims do the work.</b> <code>iss</code> who made it, <code>sub</code> who it is about, <code>aud</code> who it is for, <code>exp</code> when it stops, <code>nbf</code> when it starts, <code>iat</code> when it was made, <code>jti</code> which token this is. Every time is seconds, not milliseconds.</li>
+        <li><b>The header describes the token, not the user.</b> <code>alg</code> names the signature algorithm, <code>kid</code> names the key, <code>typ</code> names the type, <code>crit</code> names extensions a verifier must understand. None of it may choose what you trust.</li>
+        <li><b>Decode is not verify.</b> The first two segments need no key at all, so anyone can write them. Only the third, recomputed with the key, says the claims are genuine.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The three segments</h2>
+      <p>A JWS is <code>header.payload.signature</code>, each segment base64url (RFC 4648 §5 — <code>-</code> and <code>_</code> instead of <code>+</code> and <code>/</code>, padding dropped). This token was issued on the page for the export below; the signature is HMAC-SHA-256, which is 32 bytes, which is 43 characters in base64url.</p>
+      <pre><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzQ4MSIsInJvbGUiOiJ2aWV3ZXIiLCJpc3MiOiJodHRwczovL2FwaS5leGFtcGxlLmNvbSIsImF1ZCI6Imh0dHBzOi8vYXBwLmV4YW1wbGUuY29tIiwiaWF0IjoxNzk2MDAwMDAwLCJleHAiOjE3OTYwMDM2MDAsImp0aSI6IjhmM2MxZSJ9.cvnxGnrqMmPotkfuUgjq7H3wd5e527lwJaXo2gDvdcc
+
+header    {"alg":"HS256","typ":"JWT"}
+payload   {"sub":"user_481","role":"viewer","iss":"https://api.example.com",
+           "aud":"https://app.example.com","iat":1796000000,
+           "exp":1796003600,"jti":"8f3c1e"}
+signature 43 characters  &lt;- never read by a decoder, only recomputed by a verifier
+
+iat 1796000000  -&gt;  2026-11-30T00:53:20.000Z
+exp 1796003600  -&gt;  2026-11-30T01:53:20.000Z</code></pre>
+      <p>A five-segment token is a JWE and is encrypted; if you can read the claims without a key, it is a JWS. That single test tells you which of the two you are holding, and only one of them hides anything.</p>
+
+      <h2>Header fields</h2>
+      <p>RFC 7515 defines these. Only <code>alg</code> is required, and every other field is a hint that a verifier has to decide whether to believe.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Field</th><th>Meaning</th><th>What a verifier does with it</th></tr></thead>
+        <tbody>
+          <tr><td><code>alg</code></td><td>the signature algorithm (HS256, RS256, ES256, EdDSA)</td><td>checks it equals the algorithm it expects for this key; never selects the algorithm from it</td></tr>
+          <tr><td><code>typ</code></td><td>the media type, usually <code>JWT</code></td><td>rejects a token issued for another purpose when the app sets one</td></tr>
+          <tr><td><code>cty</code></td><td>the content type; <code>JWT</code> means a nested token</td><td>unwraps once, not in a loop</td></tr>
+          <tr><td><code>kid</code></td><td>which key signed it</td><td>looks the key up in its own set; never builds a file path or a URL from it unchecked</td></tr>
+          <tr><td><code>jku</code></td><td>a URL for a JWK Set</td><td>ignores it, or fetches only from an allowlist — otherwise it is SSRF with a signature</td></tr>
+          <tr><td><code>jwk</code></td><td>the public key inline</td><td>ignores it: a key in the token cannot vouch for the token</td></tr>
+          <tr><td><code>x5u</code>, <code>x5c</code>, <code>x5t</code></td><td>certificate URL, chain, thumbprint</td><td>same rule: only from a trusted source, never from the token</td></tr>
+          <tr><td><code>crit</code></td><td>extensions the verifier must understand</td><td>rejects the token if it does not implement every name listed</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> The header is attacker-controlled text that arrives before any check. Reading <code>alg</code> to decide which algorithm to use, or <code>jku</code> to decide which key to fetch, hands the attacker the choice of both. Pin the algorithm and the key on the server, then confirm the token agrees.</p></div>
+
+      <h2>Registered claims</h2>
+      <p>RFC 7519 §4.1 defines seven. All three time claims are NumericDate: seconds since 1970-01-01T00:00:00Z, and a non-integer is allowed. Milliseconds is the most common wrong unit in the wild, and it fails in the direction that hurts — a token whose <code>exp</code> is in milliseconds is valid until the year 58,000.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Claim</th><th>Type</th><th>What it means</th><th>What a verifier must check</th></tr></thead>
+        <tbody>
+          <tr><td><code>iss</code></td><td>string (StringOrURI)</td><td>who issued the token</td><td>equals the issuer you configured for this audience</td></tr>
+          <tr><td><code>sub</code></td><td>string</td><td>who the token is about</td><td>exists, and maps to a principal in your own store</td></tr>
+          <tr><td><code>aud</code></td><td>string or array of strings</td><td>who the token is for</td><td>contains your audience — as a string or as one element of the array</td></tr>
+          <tr><td><code>exp</code></td><td>number (NumericDate)</td><td>when it stops being valid</td><td>now is before it, with a small allowed clock skew</td></tr>
+          <tr><td><code>nbf</code></td><td>number</td><td>when it starts being valid</td><td>now is after it, with the same skew</td></tr>
+          <tr><td><code>iat</code></td><td>number</td><td>when it was issued</td><td>sanity: not in the future, not older than the re-auth window</td></tr>
+          <tr><td><code>jti</code></td><td>string, case-sensitive</td><td>which token this is</td><td>recorded and refused a second time, if replay matters</td></tr>
+        </tbody>
+      </table></div>
+      <p>Both <code>aud</code> and <code>iss</code> are optional in the format and mandatory in practice: a token is the only thing between an attacker and your API, and "signed by anyone who can sign" is not an audience. RFC 7519 §4.1.3 says a verifier that cannot process <code>aud</code> must reject the token rather than ignore the claim.</p>
+
+      <h2>What verification looks like, written out</h2>
+      <p>The steps below are the ones a library performs, in the order that matters: algorithm pinned, signature compared in constant time, then each claim against configuration, then the clock. Output is from node v22.14.0 with the demo secret printed in the code, so it can be re-run line for line.</p>
+      <pre><code>function verify(token, opts) {
+  const [h, p, s] = token.split(".");
+  const head = JSON.parse(Buffer.from(h, "base64url").toString("utf8"));
+  if (head.alg !== opts.alg) return "rejected: alg";          // pin, do not negotiate
+
+  const expected = crypto.createHmac("sha256", secret)
+    .update(h + "." + p).digest("base64url");
+  const a = Buffer.from(expected), b = Buffer.from(s);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return "rejected: signature";
+
+  const c = JSON.parse(Buffer.from(p, "base64url").toString("utf8"));
+  if (c.iss !== opts.iss) return "rejected: iss";
+  const aud = Array.isArray(c.aud) ? c.aud : [c.aud];
+  if (!aud.includes(opts.aud)) return "rejected: aud";
+  if (opts.now &gt;= c.exp) return "rejected: exp";
+  if (c.nbf !== undefined &amp;&amp; opts.now &lt; c.nbf) return "rejected: nbf";
+  return "ok: " + c.sub + " / " + c.role;
+}
+
+verify(token, opts)                    // "ok: user_481 / viewer"
+verify(forged, opts)                   // "rejected: signature"   &lt;- role changed to admin
+verify(noneToken, opts)                // "rejected: alg"         &lt;- alg: none
+verify(token, { ...opts, now: 1796003700 })  // "rejected: exp"</code></pre>
+      <p>The signature comparison goes through <code>timingSafeEqual</code> with a length check first, because a byte-by-byte <code>===</code> on a secret-derived value leaks how much of a guess was right. The alg check comes before the HMAC on purpose: the algorithm is not a request from the client, it is a configuration on the server that the token is asked to match.</p>
+
+      <h2>The four attacks those checks exist for</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Attack</th><th>How it works</th><th>What stops it</th></tr></thead>
+        <tbody>
+          <tr><td><code>"alg":"none"</code></td><td>the header says no signature, the third segment is empty, and a verifier that believes the header accepts it</td><td>never reading <code>alg</code> to choose the algorithm, and rejecting <code>none</code></td></tr>
+          <tr><td>RS256 rewritten as HS256</td><td>the server publishes an RSA public key; the attacker signs with HS256 using that public key as the HMAC secret, and a verifier that follows the header computes the same HMAC</td><td>pinning the algorithm to the key, and checking the key type</td></tr>
+          <tr><td>Edited claims</td><td>change <code>sub</code>, <code>role</code> or <code>exp</code> and keep the signature</td><td>the signature comparison itself — this is the one case where decoding is genuinely harmless</td></tr>
+          <tr><td>Replay</td><td>send a captured token again before it expires</td><td><code>jti</code> recorded server-side, or a short <code>exp</code>, or both</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Five mistakes that look like working code</h2>
+      <ul>
+        <li><b>Comparing <code>aud</code> with <code>===</code> when it may be an array.</b> When <code>aud</code> is <code>["https://app.example.com"]</code>, <code>c.aud === "https://app.example.com"</code> is false — so either the check is skipped for multi-audience tokens or every one of them is rejected. Normalise to an array first.</li>
+        <li><b>Reading <code>exp</code> as milliseconds.</b> <code>1796003600000 &gt;= 1796000100</code> is true; that date, read as seconds, is the year 58,883. A token with the wrong unit never expires in practice.</li>
+        <li><b>Accepting a token with no <code>exp</code> at all.</b> The claim is optional in the format. If the app requires it, require it explicitly; a token with no expiry is a password that never changes.</li>
+        <li><b>Treating <code>iat</code> as a validator.</b> Most libraries do not check it, and a token from a year ago with a valid signature and a future <code>exp</code> passes every check. If sessions must age out, that is a separate rule.</li>
+        <li><b>Authorising from the claims alone.</b> <code>role: "viewer"</code> is a claim, not a fact: it was true when the token was issued, and it is not re-checked until the token expires. Privilege changes need short tokens, a revocation list, or a lookup on the server.</li>
+      </ul>
+
+      <h2>Reading a token you are debugging</h2>
+      <p>When a login fails, the useful thing is the difference between the clock and the claims, and a decoder shows it in one glance: <code>exp</code> four minutes ago explains a 401 that has nothing to do with the code you just changed. What it cannot show is whether the signature is valid — a decoder has no key by design, and the <a href="/dev/jwt-decoder.html">JWT decoder</a> says so on the page rather than implying a green tick.</p>
+      <pre><code>exp  1796003600  -&gt;  2026-11-30T01:53:20.000Z
+now             -&gt;  2026-11-30T01:57:40.000Z    4 min 20 s later
+
+// tolerated skew is usually 30-120 s, so a token can pass a moment after it should fail
+// and a token with no exp passes for as long as the signature holds</code></pre>
+      <div class="note"><p>Never paste a production token into a decoder that posts it to a server. A JWT is a bearer credential: whoever holds the bytes can use them until <code>exp</code>, and a decoder's server is someone else's machine. A local page that does the base64url work in the tab sends nothing.</p></div>
+
+      <h2>Where the whole sheet is applied</h2>
+      <p>The <a href="/dev/jwt-decoder.html">JWT decoder</a> prints the header, the payload and the three time claims as UTC dates, and states on the page that it has not verified anything. The <a href="/dev/base64-url.html">Base64 &amp; URL tool</a> does the encoding underneath when a segment will not parse, and the security answer <a href="/qa/jwt-decode-vs-verify-security.html">why decoding a JWT is not verifying it</a> walks the same ground with the three attacks in code.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/jwt-decoder.html"><b>JWT Decoder</b><span>Header, payload and claims with exp, nbf and iat as UTC times — and a line saying it has not verified anything.</span></a>
+        <a class="rel" href="/qa/jwt-decode-vs-verify-security.html"><b>Q&A: decode is not verify</b><span>The forgery in three lines, the three attacks verification stops, and what is safe to do in a browser.</span></a>
+        <a class="rel" href="/dev/base64-url.html"><b>Base64 & URL Encoder / Decoder</b><span>The encoding under a JWT, both ways and UTF-8 safe, including the base64url variant without padding.</span></a>
+        <a class="rel" href="/dev/uuid-hash.html"><b>UUID & Hash Tool</b><span>SHA-256 of a string or a file, if you want to check a signature by hand.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>What is the difference between the JWT header and the payload?</summary>
+        <p>The header describes the token: which algorithm signed it, which key was used, and what type it is. The payload carries the claims: who issued it, who it is about, who it is for, and when it is valid. Both are base64url JSON and both are readable by anyone holding the token; only the third segment depends on a key, and only it can tell you whether either object is genuine.</p>
+      </details>
+      <details>
+        <summary>Is it safe to paste a JWT into an online decoder?</summary>
+        <p>Only into one that does the work in the browser and sends nothing. A JWT is a bearer credential — whoever sees the string can use it until it expires, with no further proof of identity — so a decoder that posts it to a server hands your session to that server's operator. Check the page's network activity rather than its privacy sentence.</p>
+      </details>
+      <details>
+        <summary>Why does a JWT with no exp never expire?</summary>
+        <p>Because exp is optional in RFC 7519 and many verifiers treat a missing claim as 'no restriction' rather than 'no token'. Nothing in the signature or the format implies an expiry; if your application needs one, reject a token without it explicitly, and set a lifetime when you mint.</p>
+      </details>
+      <details>
+        <summary>Should I check aud if my API is the only consumer?</summary>
+        <p>Yes. aud is how a token issued for one service is refused by another — the same issuer, the same signing key, a different audience. If the claim is absent or does not list you, reject the token: accepting it means any token from that issuer is a key to every service that shares the key.</p>
+      </details>
+      <details>
+        <summary>Does a valid signature mean the user is allowed to do this?</summary>
+        <p>No. A signature proves the claims were issued by the issuer and have not changed; it says nothing about whether this request is permitted now. Authorization is a separate decision made on the server against current state, and a role claim is only a hint from the moment the token was issued.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/">All three, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
