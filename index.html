@@ -1488,17 +1488,8 @@
   }
   .to-top.is-on{opacity:1;transform:none;pointer-events:auto}
   .to-top:hover{border-color:rgba(20,241,149,.7);color:var(--green)}
-  .visit-badge{
-    display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;
-    border:1px solid var(--line-soft);background:rgba(255,255,255,.03);
-    font-family:var(--mono);font-size:10.5px;color:var(--muted);
-  }
-  .visit-badge[hidden]{display:none}
-  .visit-badge i{width:6px;height:6px;border-radius:999px;background:var(--green);box-shadow:0 0 8px rgba(20,241,149,.8);flex:0 0 auto}
-  .visit-badge b{color:var(--text)}
   @media (max-width:620px){
     .to-top{right:12px;bottom:12px;padding:9px 12px;font-size:11px}
-    .visit-badge{font-size:10px;padding:4px 9px}
   }
 
   /* ============ 13j. WEEKLY ARENA HALL OF FAME ============ */
@@ -2682,7 +2673,7 @@
           <button type="button" role="menuitemradio" data-lang="id" aria-selected="false">Bahasa Indonesia <em>ID</em></button>
         </div>
       </div>
-      <button class="live-toggle" id="liveToggle" type="button" aria-pressed="true" title="Auto-refresh price, radar and visitors every 20 seconds — no reload">
+      <button class="live-toggle" id="liveToggle" type="button" aria-pressed="true" title="Auto-refresh price and radar every 20 seconds — no reload">
         <span class="dot" aria-hidden="true"></span><b>LIVE</b><em>· Auto 20s</em>
       </button>
       <a class="icon-btn" data-x href="https://x.com/autocat_ai" target="_blank" rel="noopener noreferrer" aria-label="AutoCat on X">
@@ -7322,7 +7313,6 @@
     <p class="disclaimer">$AUTOCAT is a meme coin created for entertainment. It has no intrinsic value, no expectation of financial return, and no promise of utility or roadmap delivery. Crypto assets are extremely volatile and you can lose everything you put in. Nothing on this page is financial advice. Always verify the contract address and do your own research.</p>
     <div class="copyright">
       <span>© 2026 AutoCat. Built by a cat. Obviously.</span>
-      <span class="visit-badge" id="visitBadge" hidden></span>
       <span>Solana · pump.fun · 24/7</span>
     </div>
   </div>
@@ -11677,99 +11667,28 @@ window.AutoCatGraduating = (function () {
 
 <script>
 /* =====================================================================
-   Back-to-top + the free visitor counter (GET/POST /api/visit on the same
-   serverless worker). Counts only: no IP, no cookie, one hit per tab
-   session, bots that announce themselves (navigator.webdriver) skipped.
-   If the API is not live yet the badge simply stays hidden.
-   The badge reads compact (999 · 1.2K · 3.4M · 1.2B) so it never grows wide;
-   the exact number stays in the tooltip and the screen-reader label.
+   Back-to-top. The footer visitor counter used to live in this block;
+   it was taken off the screen, and its /api/visit hit with it.
    ===================================================================== */
 (function () {
   "use strict";
-  var VISIT_API = "https://autocat-tg-bot.ij8055563.workers.dev/api/visit";
   var top = document.getElementById("toTop");
-  var badge = document.getElementById("visitBadge");
+  if (!top) return;
 
   function onScroll() {
-    if (!top) return;
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
     top.classList.toggle("is-on", y > 640);
   }
-  if (top) {
-    top.addEventListener("click", function (e) {
-      e.preventDefault();
-      try {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch (err) {
-        window.scrollTo(0, 0);
-      }
-    });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-  }
-
-  /* >>> compact-count: extracted and tested by tests/visitor-format.test.js */
-  function compactCount(n) {
-    n = Number(n);
-    if (!isFinite(n)) return "0";
-    var sign = n < 0 ? "-" : "";
-    n = Math.abs(n);
-    if (n < 1000) return sign + String(Math.round(n));
-    var units = ["", "K", "M", "B", "T"];
-    var u = 0, v = n;
-    while (v >= 1000 && u < units.length - 1) { v = v / 1000; u++; }
-    var r = Math.round(v * 10) / 10;
-    /* 999,960 rounds up to 1,000K — carry it into the next unit instead. */
-    if (r >= 1000 && u < units.length - 1) { r = Math.round((r / 1000) * 10) / 10; u++; }
-    return sign + (Number.isInteger(r) ? String(r) : r.toFixed(1)) + units[u];
-  }
-  function visitBadgeModel(d) {
-    var today = Number(d.today) || 0;
-    var total = Number(d.total) || 0;
-    var exact = function (n) { return n.toLocaleString("en-US"); };
-    return {
-      html: "<i></i>Live visitors · <b>" + compactCount(today) + "</b> today · <b>" +
-        compactCount(total) + "</b> all time",
-      title: "Live visitors — " + exact(today) + " today · " + exact(total) + " all time (exact)",
-      label: "Live visitors: " + exact(today) + " today, " + exact(total) + " all time"
-    };
-  }
-  window.AutoCatCount = { compact: compactCount, visitBadge: visitBadgeModel };
-  /* <<< compact-count */
-
-  function paint(d) {
-    if (!badge || !d || d.ok !== true || typeof d.total !== "number") return;
-    var model = window.AutoCatCount.visitBadge(d);
-    badge.innerHTML = model.html;
-    badge.title = model.title;
-    badge.setAttribute("aria-label", model.label);
-    badge.hidden = false;
-  }
-
-  function loadVisits(method) {
-    if (!badge || navigator.webdriver) return Promise.resolve(null);
-    var ctl = new AbortController();
-    var timer = setTimeout(function () { ctl.abort(); }, 6000);
-    return fetch(VISIT_API, {
-      method: method || "GET",
-      headers: { accept: "application/json" },
-      signal: ctl.signal,
-      keepalive: method !== "GET"
-    })
-      .then(function (res) { return res.json(); })
-      .then(function (d) { clearTimeout(timer); paint(d); return d; })
-      .catch(function () { clearTimeout(timer); return null; });
-  }
-
-  if (badge && !navigator.webdriver) {
-    var seen = false;
-    try { seen = sessionStorage.getItem("autocat_visit") === "1"; } catch (e) { seen = false; }
-    loadVisits(seen ? "GET" : "POST").then(function () {
-      if (!seen) { try { sessionStorage.setItem("autocat_visit", "1"); } catch (e) {} }
-    });
-  }
-  /* The 🟢 LIVE toggle keeps the public counter current without a reload. */
-  if (window.AutoCatLive) window.AutoCatLive.add("visit", function () { loadVisits("GET"); }, 20);
+  top.addEventListener("click", function (e) {
+    e.preventDefault();
+    try {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      window.scrollTo(0, 0);
+    }
+  });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 })();
 </script>
 <script>
