@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unix Timestamp Cheat Sheet: Seconds, Milliseconds, 2038 | AutoCat</title>
+<meta name="description" content="The same moment as 10 digits and as 13, the 2038 wall in three numbers, the 2106 one, JavaScript's own limits, and what a date string without an offset means.">
+<meta name="keywords" content="unix timestamp cheat sheet, epoch seconds vs milliseconds, 2038 problem, unix time 2038, timestamp to date, iso 8601 format, date now milliseconds, 2106 problem">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets6a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/unix-timestamp-epoch-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Unix Timestamp Cheat Sheet: Seconds, Milliseconds, 2038 | AutoCat">
+<meta property="og:description" content="The same moment as 10 digits and as 13, the 2038 wall in three numbers, the 2106 one, JavaScript's own limits, and what a date string without an offset means.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/unix-timestamp-epoch-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Unix Timestamp Cheat Sheet: Seconds, Milliseconds, 2038 | AutoCat">
+<meta name="twitter:description" content="The same moment as 10 digits and as 13, the 2038 wall in three numbers, the 2106 one, JavaScript's own limits, and what a date string without an offset means.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/unix-timestamp-epoch-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/unix-timestamp-epoch-cheatsheet.html",
+      "name": "Unix timestamp cheat sheet: seconds, milliseconds and the 2038 wall",
+      "description": "The same moment as 10 digits and as 13, the 2038 wall in three numbers, the 2106 one, JavaScript's own limits, and what a date string without an offset means.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/unix-timestamp-epoch-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/unix-timestamp-epoch-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Unix timestamp cheat sheet: seconds, milliseconds and the 2038 wall",
+          "item": "https://autocatsol.com/cheatsheets/unix-timestamp-epoch-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/unix-timestamp-epoch-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I tell whether a timestamp is seconds or milliseconds?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Count the digits: 10 is seconds and 13 is milliseconds for every date between 2001 and 2286. Outside that range, do not guess — 1e11 seconds is already the year 5138, so the common heuristic treats anything below 1e11 as seconds. A schema, a column type or the API's documentation is better evidence than the digit count."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my timestamp show 1970?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A seconds value read as milliseconds, or a missing value defaulted to zero. new Date(1796860800) is 1970-01-21, while new Date(1796860800000) is 2026-12-10; the wrong one parses without an error and is simply a different date. Multiply by 1000 once, at the boundary where the unit changes, and name the variable so the next reader knows which unit it holds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What actually happens in 2038?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A 32-bit signed seconds counter reaches 2,147,483,647 at 2038-01-19T03:14:07Z and wraps to −2,147,483,648, which formats as 1901-12-13T20:45:52Z. Code that stores time in 64 bits, including current 64-bit Linux and JavaScript's Date, is unaffected; the exposure is 32-bit systems, older file formats and databases, and casts that narrow a 64-bit value."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a Unix timestamp a count of real seconds?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It counts seconds on a calendar that ignores leap seconds, so two timestamps 86,400 apart always describe the next day even when a leap second was inserted between them. That is why it is stable for arithmetic and why it is not the value to measure elapsed physical time with — performance.now() is monotonic and is."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does new Date('2026-12-10') differ from new Date('2026-12-10T00:00:00')?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The date-only form is defined as UTC midnight; the date-time form without an offset is defined as local time. In Asia/Seoul they are nine hours apart, enough to show the wrong day in a report. Include the offset, or the Z, or build the date from numbers when the zone matters."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The Unix timestamp cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Time · Unix epoch</p>
+    <h1>Unix timestamp cheat sheet: seconds, milliseconds and the 2038 wall</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all six sheets</a></p>
+    <p class="lg-lede">A Unix timestamp is a count of seconds from 1970-01-01T00:00:00Z, and almost every bug about it is one of three: the value was milliseconds, the value was seconds and the counter is 32 bits, or the value was a string and the string had no offset. Each one produces a date rather than an error, which is what makes them survive review. Every number below was computed on node v22.14.0 on 10 December 2026, in Asia/Seoul (UTC+9) where the local examples are concerned.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The Unix timestamp cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Seconds and milliseconds differ by three digits.</b> <code>2026-12-10T00:00:00Z</code> is <code>1796860800</code> in seconds and <code>1796860800000</code> in milliseconds; hand the wrong one to <code>new Date()</code> and the date moves to 1970 or to the year 58,910.</li>
+        <li><b>The signed 32-bit wall is 19 January 2038.</b> <code>2147483647</code> seconds is <code>2038-01-19T03:14:07Z</code>; one second later overflows a 32-bit <code>time_t</code> and lands in 1901.</li>
+        <li><b>A date string with no offset is local time.</b> <code>2026-12-10T00:00:00</code> is parsed in the machine's own zone, while <code>2026-12-10</code> alone is UTC midnight — a nine-hour difference in Seoul.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The epoch, and the two units measured from it</h2>
+      <p>Unix time counts from 1970-01-01T00:00:00Z, in seconds, and it ignores leap seconds: POSIX defines a day as exactly 86,400 seconds, so the count is of nominal seconds rather than SI seconds elapsed. That single decision is why a timestamp is a plain integer and why it is not quite the elapsed time a physicist would expect.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Unit</th><th>Digits for a 2026 date</th><th>2026-12-10T00:00:00Z</th><th>Where it turns up</th></tr></thead>
+        <tbody>
+          <tr><td>seconds</td><td>10</td><td><code>1796860800</code></td><td>C <code>time_t</code>, JWT <code>exp</code> and <code>iat</code>, Unix <code>date +%s</code>, most REST APIs</td></tr>
+          <tr><td>milliseconds</td><td>13</td><td><code>1796860800000</code></td><td><code>Date.now()</code>, Java <code>currentTimeMillis()</code>, many JSON APIs</td></tr>
+          <tr><td>microseconds</td><td>16</td><td><code>1796860800000000</code></td><td>Go <code>UnixMicro</code>, some database drivers</td></tr>
+          <tr><td>nanoseconds</td><td>19</td><td><code>1796860800000000000</code></td><td>Go <code>UnixNano</code>, container and tracing timestamps</td></tr>
+        </tbody>
+      </table></div>
+      <p>The digit count is the fastest sanity check there is. Ten digits covers 2001-09-09 to 2286-11-20 as seconds, and thirteen digits covers the same span as milliseconds, a thousand times finer — so both windows end on the same day in 2286. A 10-digit value is almost always seconds and a 13-digit value is almost always milliseconds, which is why the heuristic below works on real data and why it is still a guess.</p>
+
+      <h2>The same number in two units</h2>
+      <p>Both are integers and neither carries its unit, so nothing throws when one is read as the other. The value simply becomes a different date — in range, plausible-looking, and wrong.</p>
+      <pre><code>new Date(1796860800000).toISOString()    // "2026-12-10T00:00:00.000Z"   milliseconds
+new Date(1796860800).toISOString()       // "1970-01-21T19:07:40.800Z"   the same number as ms
+
+1796860800 * 1000                         // 1796860800000    seconds -&gt; milliseconds
+Math.floor(1796860800000 / 1000)          // 1796860800       milliseconds -&gt; seconds
+new Date(1796860800 * 1000).toISOString() // "2026-12-10T00:00:00.000Z"</code></pre>
+      <p>The first two lines are the whole bug. A 13-digit value from an API is milliseconds and <code>new Date()</code> reads it correctly; the same value divided by a thousand once too often is seconds, and <code>new Date()</code> reads it as milliseconds and lands in January 1970 — where the date is wrong but always parses.</p>
+
+      <h2>The 2038 wall, in three numbers</h2>
+      <p>A signed 32-bit integer holding seconds runs out at 2^31 − 1. That is the wall: not a date anyone chose, just the top of the type. The numbers around it are worth knowing because the failure looks like a date, not like an error.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Value</th><th>As seconds (UTC)</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td><code>2147483647</code></td><td><code>2038-01-19T03:14:07Z</code></td><td>the last second a signed 32-bit <code>time_t</code> can hold</td></tr>
+          <tr><td><code>2147483648</code></td><td><code>2038-01-19T03:14:08Z</code></td><td>fine unsigned; as a signed value it overflows to −2147483648</td></tr>
+          <tr><td><code>−2147483648</code></td><td><code>1901-12-13T20:45:52Z</code></td><td>where the wrapped value lands — a date in the past that passes most checks</td></tr>
+          <tr><td><code>4294967295</code></td><td><code>2106-02-07T06:28:15Z</code></td><td>the top of an unsigned 32-bit count</td></tr>
+        </tbody>
+      </table></div>
+      <p>Measured, including the wrap: <code>2147483648 | 0</code> is <code>−2147483648</code>, which formats as 1901-12-13. A C program storing seconds in an <code>int</code> behind a 32-bit <code>time_t</code> does the same thing, and the record it writes is a valid date 136 years in the past rather than an error anyone notices.</p>
+      <p>The wall is 24,855 days after the epoch — about 68 years. Everything that stores 64-bit seconds, current 64-bit Linux included, is unaffected; the exposure is 32-bit embedded targets, older file formats and databases with a 32-bit field, and code that narrows a 64-bit value because the column was defined decades ago.</p>
+
+      <h2>JavaScript is not 32-bit, and has a different wall</h2>
+      <p>A JavaScript <code>Date</code> is a double holding milliseconds. That makes 2038 a non-event here and moves the wall to ±100,000,000 days from the epoch, which is ±8.64e15 milliseconds. A different limit, not the absence of one.</p>
+      <pre><code>new Date(8.64e15).toISOString()        // "+275760-09-13T00:00:00.000Z"
+new Date(-8.64e15).toISOString()       // "-271821-04-20T00:00:00.000Z"
+new Date(8640000000000001).toString()  // "Invalid Date"
+new Date("x").toISOString()           // RangeError: Invalid time value
+
+Number.MAX_SAFE_INTEGER                // 9007199254740991
+Number(1796860800123456789n)           // 1796860800123456800, last digits gone</code></pre>
+      <p>Two limits, both easy to mistake for 2038. The first is the <code>Date</code> range above. The second is exact integer arithmetic, which stops at 2^53 − 1 — about 104 days if the unit is nanoseconds, so every nanosecond timestamp after April 1970 is past it and has to travel as a string or a <code>BigInt</code>. The last three digits are lost the moment it becomes a <code>Number</code>, silently.</p>
+
+      <h2>ISO-8601: what a string without an offset means</h2>
+      <p><code>Date.parse</code> accepts ISO 8601 and one rule decides the rest: a date-only form is UTC, a date-time form with no offset is local. The same two strings therefore describe two different instants, and on a machine in Seoul the difference is nine hours — enough to move the date.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>String</th><th>Read as</th><th>Resulting instant (Asia/Seoul, UTC+9)</th></tr></thead>
+        <tbody>
+          <tr><td><code>2026-12-10</code></td><td>UTC midnight</td><td><code>2026-12-10T00:00:00.000Z</code></td></tr>
+          <tr><td><code>2026-12-10T00:00:00</code></td><td>local midnight</td><td><code>2026-12-09T15:00:00.000Z</code></td></tr>
+          <tr><td><code>2026-12-10T00:00:00Z</code></td><td>UTC</td><td><code>2026-12-10T00:00:00.000Z</code></td></tr>
+          <tr><td><code>2026-12-10T00:00:00+09:00</code></td><td>the stated offset</td><td><code>2026-12-09T15:00:00.000Z</code></td></tr>
+          <tr><td><code>12/10/2026</code></td><td>implementation-defined</td><td><code>2026-12-09T15:00:00.000Z</code> in V8, not in the specification</td></tr>
+        </tbody>
+      </table></div>
+      <p>Measured in that zone: <code>Date.parse("2026-12-10")</code> is <code>1796860800000</code> and <code>Date.parse("2026-12-10T00:00:00")</code> is <code>1796828400000</code>, nine hours apart. The last row is the one to avoid — a non-ISO string is parsed by heuristics the language does not define, so the same text means December in one engine and October in another. Write the offset, write the <code>Z</code>, or pass the numbers.</p>
+      <div class="warn"><p><b>Careful.</b> An out-of-range day is not always an error: <code>new Date("2026-02-29")</code> returns 1 March 2026 in V8, because the parser normalises instead of rejecting. Validate the shape before parsing, and compare the components after.</p></div>
+
+      <h2>Conversions worth keeping at hand</h2>
+      <pre><code>// now
+Math.floor(Date.now() / 1000)              // seconds, 10 digits
+Date.now()                                 // milliseconds, 13 digits
+
+// seconds -&gt; the string a log wants
+new Date(1796860800 * 1000).toISOString()  // "2026-12-10T00:00:00.000Z", always UTC
+
+// a string -&gt; seconds
+Math.round(Date.parse("2026-12-10T00:00:00Z") / 1000)   // 1796860800
+
+// a value whose unit is not known
+const toMs = n =&gt; (Math.abs(n) &lt; 1e11 ? n * 1000 : n);   // 1e11 s is the year 5138
+
+// show it in a zone without moving the instant
+new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", dateStyle: "medium", timeStyle: "medium" }).format(1796860800000)</code></pre>
+      <p>The threshold is not a law, it is where the two ranges stop overlapping: 1e11 seconds is 5138-11-16, so any value below it is far more likely to be seconds than milliseconds. Where the unit is known from a schema — a JWT <code>exp</code>, a <code>time_t</code>, a column comment — read the schema instead of counting digits.</p>
+
+      <h2>Wall clock, monotonic clock, and the second that repeats</h2>
+      <p>Three different things get called "the time". A Unix timestamp is a wall clock: it counts calendar seconds and can move backwards when the host's clock is corrected. <code>performance.now()</code> is monotonic — milliseconds since the page's time origin, unaffected by an NTP step — and is the right input for measuring how long something took.</p>
+      <pre><code>performance.timeOrigin      // 1796857084829.707, the epoch time this page loaded
+performance.now()           // milliseconds since then, fractional and monotonic
+
+// elapsed time: the second version cannot go negative
+const t0 = Date.now();   /* work */   Date.now() - t0
+const p0 = performance.now();   /* work */   performance.now() - p0</code></pre>
+      <p>And the second that repeats: Unix time does not count leap seconds, so a UTC day is defined as 86,400 seconds even when one is inserted. Two events a leap second apart can carry the same timestamp, and a duration computed from timestamps can be a second short of the clock on the wall. That is a deliberate trade — every day keeps the same length — and 27 leap seconds have been inserted under it since 1972.</p>
+
+      <h2>The same idea, six different zeros</h2>
+      <p>An epoch is only where counting started, and each platform picked its own. A value that looks like a Unix timestamp can therefore be seconds since a different origin, which reads as a plausible date that is wrong by centuries.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Epoch</th><th>Origin (UTC)</th><th>Unit</th></tr></thead>
+        <tbody>
+          <tr><td>Unix / POSIX</td><td>1970-01-01T00:00:00Z</td><td>seconds, or milliseconds by convention</td></tr>
+          <tr><td>NTP</td><td>1900-01-01T00:00:00Z</td><td>32-bit seconds plus a fraction</td></tr>
+          <tr><td>Windows FILETIME</td><td>1601-01-01T00:00:00Z</td><td>100-nanosecond intervals</td></tr>
+          <tr><td>.NET DateTime ticks</td><td>0001-01-01T00:00:00Z</td><td>100-nanosecond intervals</td></tr>
+          <tr><td>GPS time</td><td>1980-01-06T00:00:00Z</td><td>seconds, with no leap seconds</td></tr>
+          <tr><td>Apple CF absolute time</td><td>2001-01-01T00:00:00Z</td><td>seconds since 2001</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Reading one without guessing</h2>
+      <p>The <a href="/dev/timestamp-converter.html">timestamp converter</a> takes the same number as seconds, milliseconds, microseconds or nanoseconds — the unit you choose, not one it guesses — and prints the instant in UTC and in a named zone. The value never leaves the tab.</p>
+      <p>The longer answer <a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">why Date.now() breaks a 10-digit timestamp API</a> takes the 1970 date apart line by line, and the <a href="/dev/date-calculator.html">date calculator</a> is for the other question — how many days sit between two dates, which is not a timestamp problem at all.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/timestamp-converter.html"><b>Unix Timestamp Converter</b><span>Seconds, milliseconds, microseconds and nanoseconds to a date in UTC or a named zone — in the tab.</span></a>
+        <a class="rel" href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html"><b>Q&A: Date.now() and the 10-digit timestamp</b><span>Why the same integer is 2026 in one call and 1970 in another, and where to multiply.</span></a>
+        <a class="rel" href="/dev/date-calculator.html"><b>Date Calculator</b><span>Days between two dates, a date plus N days, and the weekday a date falls on.</span></a>
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON Formatter &amp; Validator</b><span>For the payload the timestamp arrived in: long integers shown exactly as written.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>How do I tell whether a timestamp is seconds or milliseconds?</summary>
+        <p>Count the digits: 10 is seconds and 13 is milliseconds for every date between 2001 and 2286. Outside that range, do not guess — 1e11 seconds is already the year 5138, so the common heuristic treats anything below 1e11 as seconds. A schema, a column type or the API's documentation is better evidence than the digit count.</p>
+      </details>
+      <details>
+        <summary>Why does my timestamp show 1970?</summary>
+        <p>A seconds value read as milliseconds, or a missing value defaulted to zero. new Date(1796860800) is 1970-01-21, while new Date(1796860800000) is 2026-12-10; the wrong one parses without an error and is simply a different date. Multiply by 1000 once, at the boundary where the unit changes, and name the variable so the next reader knows which unit it holds.</p>
+      </details>
+      <details>
+        <summary>What actually happens in 2038?</summary>
+        <p>A 32-bit signed seconds counter reaches 2,147,483,647 at 2038-01-19T03:14:07Z and wraps to −2,147,483,648, which formats as 1901-12-13T20:45:52Z. Code that stores time in 64 bits, including current 64-bit Linux and JavaScript's Date, is unaffected; the exposure is 32-bit systems, older file formats and databases, and casts that narrow a 64-bit value.</p>
+      </details>
+      <details>
+        <summary>Is a Unix timestamp a count of real seconds?</summary>
+        <p>No. It counts seconds on a calendar that ignores leap seconds, so two timestamps 86,400 apart always describe the next day even when a leap second was inserted between them. That is why it is stable for arithmetic and why it is not the value to measure elapsed physical time with — performance.now() is monotonic and is.</p>
+      </details>
+      <details>
+        <summary>Why does new Date('2026-12-10') differ from new Date('2026-12-10T00:00:00')?</summary>
+        <p>The date-only form is defined as UTC midnight; the date-time form without an offset is defined as local time. In Asia/Seoul they are nine hours apart, enough to show the wrong day in a report. Include the offset, or the Z, or build the date from numbers when the zone matters.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/">All six, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

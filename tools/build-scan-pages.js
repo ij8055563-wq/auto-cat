@@ -865,7 +865,7 @@ function qaBlock() {
   return `\n  <!-- /qa/ hub and its ${pages.length - 1} long-tail answers, opened to the index ${QA_TODAY} -->\n` + rows.join("\n");
 }
 
-/* The three cheat sheets and their hub. The hub keeps the first row and the
+/* The cheat sheets and their hub. The hub keeps the first row and the
    higher priority; every other page in cheatsheets/ follows it, alphabetically. */
 function cheatsheetsBlock() {
   if (!fs.existsSync(SHEETS)) return "";

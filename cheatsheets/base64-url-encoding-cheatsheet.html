@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base64 vs Base64URL Cheat Sheet: Alphabet, Padding, URLs | AutoCat</title>
+<meta name="description" content="Base64 and Base64URL differ by two characters and two equals signs: + and / become - and _, padding is dropped, and a plus sign in a query decodes to a space.">
+<meta name="keywords" content="base64 vs base64url, base64url padding, base64 url safe alphabet, base64 in query string, jwt base64url, pkce code challenge, base64 size increase, btoa utf-8">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets6a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/base64-url-encoding-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Base64 vs Base64URL Cheat Sheet: Alphabet, Padding, URLs | AutoCat">
+<meta property="og:description" content="Base64 and Base64URL differ by two characters and two equals signs: + and / become - and _, padding is dropped, and a plus sign in a query decodes to a space.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/base64-url-encoding-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Base64 vs Base64URL Cheat Sheet: Alphabet, Padding, URLs | AutoCat">
+<meta name="twitter:description" content="Base64 and Base64URL differ by two characters and two equals signs: + and / become - and _, padding is dropped, and a plus sign in a query decodes to a space.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/base64-url-encoding-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/base64-url-encoding-cheatsheet.html",
+      "name": "Base64 vs Base64URL cheat sheet: two alphabets, one padding rule",
+      "description": "Base64 and Base64URL differ by two characters and two equals signs: + and / become - and _, padding is dropped, and a plus sign in a query decodes to a space.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/base64-url-encoding-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/base64-url-encoding-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Base64 vs Base64URL cheat sheet: two alphabets, one padding rule",
+          "item": "https://autocatsol.com/cheatsheets/base64-url-encoding-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/base64-url-encoding-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "When should I use base64url instead of base64?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Whenever the string will be read as part of a URL, a filename, a cookie value or a JWT segment. Base64's plus and slash mean something else in a URL, and the equals sign has to be escaped in some positions; base64url replaces all three, so nothing needs encoding. For a body, a data URI or a database column, standard base64 with padding is the usual choice, and it is what most decoders outside JOSE expect."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I have to strip the = padding?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only where the specification says the length is known or the recipient accepts unpadded input: JWT and JWK require it stripped, PKCE requires the 43-character unpadded challenge, and many URL-safe uses skip it. A general-purpose decoder expects padding, so keep it or restore it — atob happens to tolerate a missing pad, which is not a promise every decoder makes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my base64 decode to different bytes after a URL round trip?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a plus sign in a query string is defined to mean a space. If the encoded value contains a plus and is concatenated into a URL without escaping, the server receives a space in that position and decodes different bytes, or fails outright. Use base64url, or percent-encode + / and = as %2B %2F %3D."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does btoa throw on Korean or an emoji?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "btoa converts a binary string, one character per byte, so any code point above 255 throws InvalidCharacterError. Encode the text to UTF-8 bytes first with new TextEncoder().encode(text), turn those bytes into a binary string, and pass that; to decode, atob to bytes and run TextDecoder. Buffer.from(text, 'utf8').toString('base64') does the same in Node."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is base64url encryption?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is an encoding with a public algorithm and no key: anyone holding the string can decode it in one line, and every example on this page was decoded here without a secret. It exists so binary data can travel through text channels, not to protect it."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The Base64 vs Base64URL cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Encoding · Base64</p>
+    <h1>Base64 vs Base64URL cheat sheet: two alphabets, one padding rule</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all six sheets</a></p>
+    <p class="lg-lede">Base64 turns three bytes into four characters. Base64URL turns two of those characters into something a URL will not eat, and drops the padding. That is the whole difference, and it sits behind three bugs that look unrelated: a JWT segment that will not parse, a signed link that works in one client and not another, and a token that decodes to different bytes after a round trip through a query string. Every byte below was encoded on node v22.14.0 on 10 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The Base64 vs Base64URL cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Both alphabets are 64 characters.</b> <code>A</code>–<code>Z</code>, <code>a</code>–<code>z</code> and <code>0</code>–<code>9</code> are the same in both; the last two are <code>+</code> and <code>/</code> in base64 and <code>-</code> and <code>_</code> in base64url.</li>
+        <li><b>Padding is a length rule.</b> One byte left over becomes <code>==</code>, two become <code>=</code>, none stays bare — so <code>a</code> is <code>YQ==</code> while <code>abc</code> is <code>YWJj</code>.</li>
+        <li><b>A URL is where base64 breaks.</b> <code>+</code> in a query string decodes as a space, so <code>Pz8+</code> arrives as <code>Pz8 </code> and decodes to other bytes; base64url spells the same bytes <code>Pz8-</code>.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>One encoding, two alphabets</h2>
+      <p>Both alphabets write six bits per character from a set of 64. RFC 4648 §4 defines the first; §5 swaps the two characters that mean something in a URL or a filename and calls the result base64url. Everything else — bit order, grouping, the four-for-three ratio — is identical, which is why a string can move from one to the other with two replacements and no re-encoding.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Value</th><th>Base64 (RFC 4648 §4)</th><th>Base64URL (§5)</th></tr></thead>
+        <tbody>
+          <tr><td>0–25</td><td><code>A</code> to <code>Z</code></td><td>same</td></tr>
+          <tr><td>26–51</td><td><code>a</code> to <code>z</code></td><td>same</td></tr>
+          <tr><td>52–61</td><td><code>0</code> to <code>9</code></td><td>same</td></tr>
+          <tr><td>62</td><td><code>+</code> (plus)</td><td><code>-</code> (hyphen)</td></tr>
+          <tr><td>63</td><td><code>/</code> (slash)</td><td><code>_</code> (underscore)</td></tr>
+          <tr><td>pad</td><td><code>=</code></td><td>omitted where the length is known</td></tr>
+        </tbody>
+      </table></div>
+      <p>Encode the byte values 0 to 63 in one string and the difference appears in the last block: base64 ends <code>PD0+Pw==</code>, base64url ends <code>PD0-Pw</code>. Same bits, same decoder loop, two characters of difference — and those two characters are the entire reason the variant exists.</p>
+
+      <h2>Padding is arithmetic, not style</h2>
+      <p>The encoder works on groups of three bytes and writes each group as four characters. When the input does not divide by three, it writes the characters the remaining bits fill and marks the rest with <code>=</code>. The number of pads is decided by the input length modulo three, and by nothing else.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Input length mod 3</th><th>Characters in the last group</th><th>Padding</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>4</td><td>none</td><td><code>abc</code> → <code>YWJj</code></td></tr>
+          <tr><td>1</td><td>2</td><td><code>==</code></td><td><code>a</code> → <code>YQ==</code></td></tr>
+          <tr><td>2</td><td>3</td><td><code>=</code></td><td><code>ab</code> → <code>YWI=</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>Measured on node v22.14.0: <code>M</code> is <code>TQ==</code>, <code>Ma</code> is <code>TWE=</code>, <code>Man</code> is <code>TWFu</code> — the three canonical examples, and the only three shapes a group can take. The rule then repeats per group: <code>abcd</code> is four bytes, one full group plus one, so it is <code>YWJjZA==</code>. Two consequences follow: the encoded length is always <code>4 × ceil(n / 3)</code>, and a pad character can never appear anywhere but at the end. A decoder that finds <code>=</code> in the middle is reading something that is not base64.</p>
+
+      <h2>A third larger, every time</h2>
+      <p>Three bytes become four characters, so encoded text is a third larger than the bytes it carries. A 1 MiB buffer becomes 1,398,104 characters — and it is that number, not the original 1,048,576 bytes, that overflows the column, the cookie or the header.</p>
+      <pre><code>Buffer.alloc(1048576).toString("base64").length   // 1398104
+Math.ceil(1048576 / 3) * 4                          // 1398104
+
+// a small payload, same rule
+Buffer.byteLength("한", "utf8")                      // 3 bytes
+Buffer.from("한", "utf8").toString("base64")        // "7ZWc", 4 characters</code></pre>
+      <div class="warn"><p><b>Careful.</b> Base64 is an encoding, not encryption. It has no key and hides nothing: every decoder in this sheet read the plaintext back, and <code>atob</code> needs no secret. Text that was base64-encoded to protect it was only made unreadable at a glance.</p></div>
+
+      <h2>Base64URL is the one that survives a URL</h2>
+      <p>URLs reserve characters of their own. In a query string <code>+</code> is defined to mean a space, <code>/</code> separates path segments, and <code>=</code> separates a key from its value — the characters base64 produces most often in binary data. RFC 4648 §5 says it plainly: the pad character <i>"is typically percent-encoded when used in an URI, but if the data length is known implicitly, this can be avoided by skipping the padding"</i>.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Character</th><th>In base64</th><th>What a URL does with it</th><th>Base64URL</th></tr></thead>
+        <tbody>
+          <tr><td><code>+</code></td><td>value 62</td><td>decodes as a space in a query string</td><td><code>-</code></td></tr>
+          <tr><td><code>/</code></td><td>value 63</td><td>ends or starts a path segment</td><td><code>_</code></td></tr>
+          <tr><td><code>=</code></td><td>padding</td><td>must be escaped in some positions</td><td>dropped</td></tr>
+        </tbody>
+      </table></div>
+      <p>The same three bytes have a different string in each alphabet: <code>??&gt;</code> is <code>Pz8+</code> in base64, <code>Pz8-</code> in base64url, and <code>Pz8%2B</code> if base64 is percent-encoded instead. All three decode to the bytes <code>3f 3f 3e</code>; only the last two can be pasted into a URL without some client on the way mangling them.</p>
+
+      <h2>Where the plus sign becomes a space</h2>
+      <p>The bug is rarely in the encoder. It is in whatever reads the string afterwards: a query parser applies the rule that <code>+</code> means space, and the signature check or the JSON decode then runs over bytes nobody sent.</p>
+      <pre><code>const b64 = Buffer.from("??&gt;").toString("base64");   // "Pz8+"
+
+// string concatenation: the plus travels as a plus
+"https://example.com/verify?t=" + b64
+// and the server's query parser reads  t=Pz8   &lt;- the plus became a space
+
+// base64url: nothing to mangle
+Buffer.from("??&gt;").toString("base64url")             // "Pz8-"
+
+// measured: two parsers, one input
+new URLSearchParams("t=a+b&amp;u=a%2Bb").get("t")        // "a b"
+new URLSearchParams("t=a+b&amp;u=a%2Bb").get("u")        // "a+b"
+encodeURIComponent("+/=")                            // "%2B%2F%3D"</code></pre>
+      <p>A client that builds the query from a parameter object escapes the plus for you — <code>URLSearchParams</code> writes <code>%2B</code> — and a client that concatenates a string does not. That is why the same signed link opens from one app and returns a signature error from another, with the text on the screen identical in both.</p>
+
+      <h2>JWT: base64url with the padding cut</h2>
+      <p>JOSE fixes the variant in one sentence. RFC 7515 §2 defines base64url as <i>"Base64 encoding using the URL- and filename-safe character set defined in Section 5 of RFC 4648, with all trailing '=' characters omitted (as permitted by Section 3.2) and without the inclusion of any line breaks, whitespace, or other additional characters"</i>, and adds that the encoding of an empty octet sequence is the empty string. A JWT is three such strings joined by dots.</p>
+      <pre><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzQ4MSIsInJvbGUiOiJ2aWV3ZXIiLCJpc3MiOiJodHRwczovL2FwaS5leGFtcGxlLmNvbSIsImF1ZCI6Imh0dHBzOi8vYXBwLmV4YW1wbGUuY29tIiwiaWF0IjoxNzk2MDAwMDAwLCJleHAiOjE3OTYwMDM2MDAsImp0aSI6IjhmM2MxZSJ9.cvnxGnrqMmPotkfuUgjq7H3wd5e527lwJaXo2gDvdcc
+
+header     36 characters   {"alg":"HS256","typ":"JWT"}
+payload   196 characters   seven claims in UTF-8 JSON
+signature  43 characters   32 bytes of HMAC-SHA-256, 44 characters minus one pad</code></pre>
+      <p>The lengths are a checksum in themselves. 32 bytes is 2 modulo 3, so its unpadded encoding is 43 characters: an HS256 token whose third segment is 44 characters ends in <code>=</code> and was produced by something that did not read RFC 7515. A payload segment containing <code>+</code> or <code>/</code> is not base64url either, whatever a forgiving decoder does with it.</p>
+
+      <h2>PKCE: base64url over a SHA-256 digest</h2>
+      <p>OAuth's PKCE uses the same encoding with rules exact enough to check. RFC 7636 §4.1: the <code>code_verifier</code> is a random string of unreserved characters (<code>A–Z a–z 0–9 - . _ ~</code>), 43 to 128 of them. §4.2: for the S256 method the <code>code_challenge</code> is <code>BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))</code>, always 43 characters because the digest is 32 bytes. The RFC's own Appendix B vector reproduces on node v22.14.0 exactly:</p>
+      <pre><code>const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";   // 43 chars
+crypto.createHash("sha256").update(verifier).digest("base64url")
+// "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"             // 43 chars
+
+// the same digest in standard base64 always ends in one '='
+// and may carry + or /, which the token endpoint will reject</code></pre>
+      <p>A challenge that ends in <code>=</code>, or carries <code>+</code> or <code>/</code>, is a standard base64 encode where base64url was required. The authorization server rejects it at the token endpoint — after the user has signed in and the redirect has already happened, which is the most expensive place to find a two-character mistake.</p>
+
+      <h2>The five decoding traps</h2>
+      <ul>
+        <li><b><code>btoa</code> takes bytes, not text.</b> <code>btoa("한")</code> throws <code>InvalidCharacterError: Invalid character</code>, because the argument is a binary string and the code point is above 255. Encode to UTF-8 bytes first and decode back through <code>TextDecoder</code>; that step is yours to do, not <code>btoa</code>'s.</li>
+        <li><b><code>atob</code> forgives missing padding and rejects the other alphabet.</b> Measured: <code>atob("YQ")</code> returns <code>a</code>, while <code>atob("-_8")</code> throws <code>InvalidCharacterError</code> — the forgiving-base64 decoder knows <code>+</code> and <code>/</code> only. Restore both padding and alphabet before handing it a base64url string.</li>
+        <li><b>Node's decoder is more forgiving than the RFC.</b> RFC 4648 §3.3 says implementations must reject characters outside the alphabet; <code>Buffer.from("YQ!!", "base64")</code> returns <code>a</code> and reports nothing. Corruption that would stop a strict decoder passes through this one silently.</li>
+        <li><b>One payload, several valid strings.</b> The last character of an unpadded group carries bits that are not data. RFC 4648 §3.5 requires encoders to set them to zero and allows decoders to reject a string where they are not; <code>YR==</code> and <code>YQ==</code> both decode to <code>a</code>, so a signature or a dedupe key over the text sees two values for one payload.</li>
+        <li><b>A decoder that accepts both alphabets hides the bug.</b> <code>Buffer.from("Pz8+", "base64url")</code> decodes here, because Node accepts <code>+</code> in both modes, while a strict server reads the same string as invalid. Local success is not a test of the wire format.</li>
+      </ul>
+
+      <h2>Rules worth keeping</h2>
+      <ul>
+        <li>Use base64url wherever the string becomes a URL, a filename, a cookie value or a JWT segment; use base64 for bodies and data URIs, which expect the standard alphabet.</li>
+        <li>Drop the padding only where the length is known or can be derived, and put it back before a decoder that requires it.</li>
+        <li>If base64 has to travel in a URL, escape it: <code>+</code> becomes <code>%2B</code>, <code>/</code> becomes <code>%2F</code>, <code>=</code> becomes <code>%3D</code>.</li>
+        <li>Encode bytes, not characters: UTF-8 first, then base64, and the reverse order on the way back.</li>
+        <li>Do not treat a base64 string as proof of anything. It is reversible without a key and readable by anyone who receives it.</li>
+      </ul>
+
+      <h2>Encoding and decoding in the tab</h2>
+      <p>The <a href="/dev/base64-url.html">Base64 &amp; URL tool</a> handles both alphabets and all three escapes in one page, UTF-8 safe, with the string never leaving the browser — it shows the padded and unpadded forms side by side, which is the quickest way to see why a JWT segment has no <code>=</code>.</p>
+      <p>The long-form answer <a href="/qa/base64-vs-base64url-jwt-padding.html">why JWTs use base64url and where the padding went</a> starts from a token that failed a signature check and takes the same two characters apart.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/base64-url.html"><b>Base64 &amp; URL Encoder / Decoder</b><span>Both alphabets, padding on or off, and percent-encoding — UTF-8 safe, in the tab, nothing uploaded.</span></a>
+        <a class="rel" href="/qa/base64-vs-base64url-jwt-padding.html"><b>Q&A: why a JWT is base64url without the equals</b><span>The two characters and the two pads, starting from a token whose signature check failed.</span></a>
+        <a class="rel" href="/dev/jwt-decoder.html"><b>JWT Decoder</b><span>The header, payload and time claims of a token, with a line saying it has verified nothing.</span></a>
+        <a class="rel" href="/dev/uuid-hash.html"><b>UUID & Hash Tool</b><span>SHA-256 of text or a file in hex and base64url — the digest PKCE encodes.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>When should I use base64url instead of base64?</summary>
+        <p>Whenever the string will be read as part of a URL, a filename, a cookie value or a JWT segment. Base64's plus and slash mean something else in a URL, and the equals sign has to be escaped in some positions; base64url replaces all three, so nothing needs encoding. For a body, a data URI or a database column, standard base64 with padding is the usual choice, and it is what most decoders outside JOSE expect.</p>
+      </details>
+      <details>
+        <summary>Do I have to strip the = padding?</summary>
+        <p>Only where the specification says the length is known or the recipient accepts unpadded input: JWT and JWK require it stripped, PKCE requires the 43-character unpadded challenge, and many URL-safe uses skip it. A general-purpose decoder expects padding, so keep it or restore it — atob happens to tolerate a missing pad, which is not a promise every decoder makes.</p>
+      </details>
+      <details>
+        <summary>Why does my base64 decode to different bytes after a URL round trip?</summary>
+        <p>Because a plus sign in a query string is defined to mean a space. If the encoded value contains a plus and is concatenated into a URL without escaping, the server receives a space in that position and decodes different bytes, or fails outright. Use base64url, or percent-encode + / and = as %2B %2F %3D.</p>
+      </details>
+      <details>
+        <summary>Why does btoa throw on Korean or an emoji?</summary>
+        <p>btoa converts a binary string, one character per byte, so any code point above 255 throws InvalidCharacterError. Encode the text to UTF-8 bytes first with new TextEncoder().encode(text), turn those bytes into a binary string, and pass that; to decode, atob to bytes and run TextDecoder. Buffer.from(text, 'utf8').toString('base64') does the same in Node.</p>
+      </details>
+      <details>
+        <summary>Is base64url encryption?</summary>
+        <p>No. It is an encoding with a public algorithm and no key: anyone holding the string can decode it in one line, and every example on this page was decoded here without a secret. It exists so binary data can travel through text channels, not to protect it.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/">All six, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/reports/2026-w50.html">Weekly Security Report (2026-W50)</a> · <a href="/bot.html">Telegram bot</a> · <a href="/cli.html">CLI</a> · <a href="/mcp.html">MCP server</a> · <a href="/action.html">GitHub Action</a> · <a href="/holders/">holder tools</a> · <a href="/dev/">26 Dev Tools</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
