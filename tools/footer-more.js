@@ -162,6 +162,16 @@ const LABELS = {
     action: "GitHub Action",
     holders: "होल्डर टूल",
     dev: "26 डेव टूल्स"
+  },
+  tl: {
+    lead: "Higit pang libre mula sa AutoCat:",
+    report: "lingguhang security report (2026-W50)",
+    bot: "Telegram bot",
+    cli: "CLI",
+    mcp: "MCP server",
+    action: "GitHub Action",
+    holders: "mga holder tool",
+    dev: "26 dev tool"
   }
 };
 

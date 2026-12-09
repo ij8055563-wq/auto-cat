@@ -34,12 +34,12 @@ const { UI, GUIDES_INTL, TODAY, LANGS } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-10-guides-intl6";
+const BUILD = "2026-12-10-guides-intl7";
 /* pt-BR, not pt: the /pt/ cluster is written for Brazil — Brazilian
    vocabulary, dd/mm dates, og:locale pt_BR — and a bare "pt" let the
    Portuguese pages compete with Portugal's own results. */
-const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi" };
-const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia", hi: "हिन्दी" };
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi", tl: "tl" };
+const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia", hi: "हिन्दी", tl: "Filipino" };
 
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
@@ -62,7 +62,7 @@ function guideDate(g) { return g.date || TODAY; }
    this coverage, so no alternate ever points at a page that is not there.
    Adding a page means adding its language here. */
 const TOPIC_LANGS = {
-  "solana-rugpull-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi"],
+  "solana-rugpull-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi", "tl"],
   "solana-bundle-wallet-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi"],
   "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr", "hi"],
   /* batch 3 — one high-intent topic per market */
@@ -72,7 +72,7 @@ const TOPIC_LANGS = {
   "read-solana-token-holder-distribution": ["de", "id"],
   "solana-sniper-bot-detection": ["fr", "zh", "hi"],
   /* batch 5 — the two Indonesian pages playbook 143 asked for */
-  "solana-token-check-before-buying": ["id"],
+  "solana-token-check-before-buying": ["id", "tl"],
   "what-is-mint-authority": ["id"]
 };
 function langsFor(slug) {
@@ -147,7 +147,8 @@ const FT_TAG = {
   vi: ["Giảm 10% phí", "Smart money &amp; biểu đồ", "Giảm 5% phí", "$100 quà chào mừng"],
   tr: ["%10 komisyon indirimi", "Akıllı para ve grafik", "%5 komisyon indirimi", "$100 hoş geldin hediyesi"],
   id: ["Diskon biaya 10%", "Smart money &amp; grafik", "Diskon biaya 5%", "Bonus $100 untuk pengguna baru"],
-  hi: ["10% कम फ़ीस", "स्मार्ट मनी और चार्ट", "5% कम फ़ीस", "$100 वेलकम गिफ़्ट"]
+  hi: ["10% कम फ़ीस", "स्मार्ट मनी और चार्ट", "5% कम फ़ीस", "$100 वेलकम गिफ़्ट"],
+  tl: ["10% diskwento sa fee", "Smart money at chart", "5% diskwento sa fee", "$100 welcome gift"]
 };
 function links(lang) {
   return REF.map((r, i) => Object.assign({}, r, { tag: FT_TAG[lang][i] }));

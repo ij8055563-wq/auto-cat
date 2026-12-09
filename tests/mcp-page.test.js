@@ -13,7 +13,7 @@
      2. Both config blocks are exact: the release tarball URL that works
         today, and the local node entry point, with the five client paths.
      3. The page stays clean and outside the index (noindex,follow, no
-        scripts, no trackers, no third-party assets) so the 540-URL
+        scripts, no trackers, no third-party assets) so the 543-URL
         sitemap and ai.html do not move — and the bot and CLI pages now
         point here from their nav and footer.
 
@@ -50,7 +50,7 @@ ok("the hero says it is free, MIT and wallet-free",
   html.indexOf("Free · MIT · zero dependencies · no wallet") !== -1);
 
 /* ---- outside the index, on purpose ---- */
-ok("noindex,follow so the 540-URL sitemap does not move",
+ok("noindex,follow so the 543-URL sitemap does not move",
   html.indexOf('<meta name="robots" content="noindex,follow">') !== -1);
 ok("self-canonical",
   html.indexOf('<link rel="canonical" href="https://autocatsol.com/mcp.html">') !== -1);
@@ -129,7 +129,7 @@ ok("cli.html footer links the MCP page", cli.indexOf('<a href="/mcp.html">MCP se
 
 /* ---- the sitemap stays where it was ---- */
 var xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-check("the sitemap still holds 540 URLs", (xml.match(/<loc>/g) || []).length, 540);
+check("the sitemap still holds 543 URLs", (xml.match(/<loc>/g) || []).length, 543);
 ok("mcp.html is not in the sitemap", xml.indexOf("/mcp.html<") === -1);
 
 if (failures) {

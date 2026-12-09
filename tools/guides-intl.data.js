@@ -380,6 +380,47 @@ const UI = {
     ],
     disclaimer: (d) => `<b>यह निवेश सलाह नहीं है।</b> यह लेख सिर्फ़ पढ़ाई के लिए है और केवल मुफ़्त सार्वजनिक डेटा पढ़ता है। यह खरीदने, बेचने या रखने की सलाह नहीं देता, और चेन के बाहर के वादे, आगे के अनलॉक या किसी इंसान का इरादा नहीं देख सकता। क्रिप्टो संपत्तियों में बहुत उतार-चढ़ाव होता है और आप अपना पूरा पैसा खो सकते हैं। लेख के आंकड़े सिर्फ़ समझाने के लिए हैं और ${d} तक के हैं, इसलिए असली पूल और मिंट खुद जाँचें।`,
     foot: ["टर्मिनल", "टोकन स्कैन", "तुलना", "गाइड", "शब्दावली", "रिसर्च लाइब्रेरी", "परिचय", "संपर्क", "प्राइवेसी", "शर्तें", "व्हाइटपेपर"]
+  },
+  /* Filipino. The Philippine market reads English and Tagalog side by side,
+     so the interface labels are Filipino and the on-chain terms (mint
+     authority, freeze authority, LP lock, slippage) stay in English — that
+     is how a Filipino trader reads a chart. htmlLang is "tl" and og:locale
+     is tl_PH, which is the pair Google serves for Tagalog queries. */
+  tl: {
+    htmlLang: "tl",
+    locale: "tl_PH",
+    label: "Filipino",
+    nav: ["Terminal", "Token scan", "Paghahambing", "Mga gabay", "Glosaryo", "Privacy"],
+    crumbGuides: "Mga gabay",
+    meta: (d) => `Nailathala ${d} · AutoCat research desk · libre at publikong datos lang · walang wallet, walang sign-up`,
+    shortAnswer: "Maikling sagot",
+    fiveMin: "Mga limang minuto lang, at wala kang kailangang i-install.",
+    ctaPrimary: "Buksan ang libreng 176 na tool na terminal →",
+    ctaScans: "Live na token scan →",
+    ctaTg: "26 na command sa Telegram ↗",
+    faqTitle: (t) => `${t} — mga madalas itanong`,
+    ctaRun: "Patakbuhin ang libreng check →",
+    ctaAll: "Tingnan ang lahat ng gabay sa Ingles →",
+    readNext: "Basahin ang susunod",
+    langHead: "Basahin sa ibang wika",
+    sameLang: "Iba pang gabay sa parehong wika",
+    allInLang: "Hub ng mga gabay sa Ingles",
+    ftK: "⚡ Mabilis na trade at snipe",
+    ftSub: "Pagkatapos basahin ang gabay, gawin ito sa desk na gamit mo na.",
+    ftTag: "Referral",
+    ftNote: "Referral link ito · hindi nagbabago ang bayad mo, at ang kita ay para sa libreng pagpapatakbo ng AutoCat.",
+    ftFootK: "⚡ Mabilis na trade at snipe",
+    stripHead: "autocat · libreng terminal · mga tinitignan bago pumasok",
+    strip: [
+      ["Koneksyon ng wallet", "hindi hinihingi", "ok"],
+      ["Account / sign-up", "hindi hinihingi", "ok"],
+      ["Panganib sa kontrata", "RugCheck score + flags", ""],
+      ["Bundle at sniper wallet", "bundle X-ray + fund trace", ""],
+      ["Lalim ng pool sa benta mo", "depth ladder + slippage", ""],
+      ["Order sa loob ng AutoCat", "wala — read-only", "off"]
+    ],
+    disclaimer: (d) => `<b>Hindi ito payo sa pamumuhunan.</b> Pang-edukasyon ang gabay na ito at publikong datos lang ang binabasa nito. Hindi ito nag-uudyok na bumili, magbenta, o maghawak ng anuman, at hindi nito nakikita ang mga usapan sa labas ng chain, ang mga unlock sa hinaharap, o ang intensyon ng kahit sino. Sobrang pabagu-bago ang crypto at maaari mong mawala ang lahat ng inilagay mo. Halimbawa lang ang mga numero sa teksto at nakabase sa ${d}, kaya sarili mong tiyakin ang bawat pool at mint bago kumilos.`,
+    foot: ["Terminal", "Token scan", "Paghahambing", "Mga gabay", "Glosaryo", "Library", "Tungkol", "Kontak", "Privacy", "Terms", "Whitepaper"]
   }
 };
 
@@ -2601,6 +2642,12 @@ const { GUIDES_INTL4 } = require("./guides-intl.batch4.js");
    the mint authority explainer. */
 const { GUIDES_INTL_ID } = require("./guides-intl.idbatch.js");
 
+/* Batch 6 — the first two Filipino pages, and the twelfth language in the
+   cluster. Playbook 146 names the Philippine queries: the pre-buy token
+   check and the rug pull check, both written in Filipino with the on-chain
+   terms kept in English, because that is how the market reads them. */
+const { GUIDES_INTL_TL } = require("./guides-intl.tlbatch.js");
+
 /* ---------- HI (Hindi) ---------- */
 const GUIDES_INTL_HI = [
 
@@ -3120,14 +3167,15 @@ const GUIDES_INTL_HI = [
 const HUBS = [
   { lang: "hi", today: "2026-12-09" },
   { lang: "vi", today: "2026-12-10" },
-  { lang: "id", today: "2026-12-10" }
+  { lang: "id", today: "2026-12-10" },
+  { lang: "tl", today: "2026-12-10" }
 ];
 
 module.exports = {
   UI,
-  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID, GUIDES_INTL_HI),
+  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID, GUIDES_INTL_HI, GUIDES_INTL_TL),
   TODAY,
   LAST_CHECKED,
   HUBS,
-  LANGS: ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi"]
+  LANGS: ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi", "tl"]
 };

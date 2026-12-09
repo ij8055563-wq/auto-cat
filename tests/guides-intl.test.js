@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the localized guide cluster: /ko/ /ja/ /zh/ /fr/ /es/ /de/ /pt/ /vi/ /tr/ /id/ guides.
+   Tests for the localized guide cluster: /ko/ /ja/ /zh/ /fr/ /es/ /de/ /pt/ /vi/ /tr/ /id/ /hi/ /tl/ guides.
 
    What the brief asks of each page: natural copy in its own language, a
    self-canonical plus an hreflang set that points at the same topic in
@@ -44,8 +44,8 @@ function textOf(html) {
     .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi" };
-const LANG_ATTR = { ko: "ko", ja: "ja", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id", hi: "hi" };
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi", tl: "tl" };
+const LANG_ATTR = { ko: "ko", ja: "ja", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id", hi: "hi", tl: "tl" };
 const REF = [
   ["Trojan Bot", "https://t.me/solana_trojanbot?start=r-00junjne4u5"],
   ["GMGN.AI", "https://gmgn.ai/?ref=jE7Ondch"],
@@ -172,8 +172,8 @@ GUIDES_INTL.forEach(g => {
 
 /* ---------- coverage: every declared page exists, and the switcher agrees ---------- */
 const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
-ok("forty-four localized pages in total", GUIDES_INTL.length === 44, GUIDES_INTL.length);
-ok("ten topics across eleven languages", slugs.length === 10 && LANGS.length === 11, slugs.length + "/" + LANGS.length);
+ok("forty-six localized pages in total", GUIDES_INTL.length === 46, GUIDES_INTL.length);
+ok("ten topics across twelve languages", slugs.length === 10 && LANGS.length === 12, slugs.length + "/" + LANGS.length);
 ok("Indonesian carries both base topics", ["solana-rugpull-check", "solana-bundle-wallet-check"].every(slug =>
   GUIDES_INTL.some(g => g.lang === "id" && g.slug === slug)));
 ok("the honeypot topic is in the eight declared languages",
@@ -252,11 +252,14 @@ ok("the five batch topics now exist in at least two languages each",
     .map(s => s + ":" + GUIDES_INTL.filter(g => g.slug === s).length));
 
 /* ---------- batch 5: the two Indonesian pages of playbook 143 ---------- */
-const BATCH5 = GUIDES_INTL.filter(g => BATCH5_SLUGS.indexOf(g.slug) !== -1);
+const BATCH5 = GUIDES_INTL.filter(g => BATCH5_SLUGS.indexOf(g.slug) !== -1 && g.lang === "id");
 ok("two batch-5 pages", BATCH5.length === 2, BATCH5.length);
 ok("both batch-5 pages are Indonesian", BATCH5.every(g => g.lang === "id"), BATCH5.map(g => g.lang));
-ok("batch-5 topics exist in exactly one language", BATCH5.every(g =>
-  GUIDES_INTL.filter(x => x.slug === g.slug).length === 1));
+ok("the mint-authority topic stays in one language", GUIDES_INTL.filter(g => g.slug === "what-is-mint-authority").length === 1);
+/* batch 6 — the Filipino pages of playbook 146 — carries the same pre-buy
+   topic, so that slug now lives in two languages and the hreflang pair is
+   id <-> tl. */
+ok("the pre-buy topic also lives in Filipino", GUIDES_INTL.some(g => g.lang === "tl" && g.slug === "solana-token-check-before-buying"));
 BATCH5.forEach(g => {
   const rel = g.lang + "/guides/" + g.slug + ".html";
   const html = fs.readFileSync(path.join(ROOT, g.lang, "guides", g.slug + ".html"), "utf8");
