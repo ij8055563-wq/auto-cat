@@ -172,8 +172,8 @@ GUIDES_INTL.forEach(g => {
 
 /* ---------- coverage: every declared page exists, and the switcher agrees ---------- */
 const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
-ok("forty-six localized pages in total", GUIDES_INTL.length === 46, GUIDES_INTL.length);
-ok("ten topics across twelve languages", slugs.length === 10 && LANGS.length === 12, slugs.length + "/" + LANGS.length);
+ok("fifty localized pages in total", GUIDES_INTL.length === 50, GUIDES_INTL.length);
+ok("eleven topics across twelve languages", slugs.length === 11 && LANGS.length === 12, slugs.length + "/" + LANGS.length);
 ok("Indonesian carries both base topics", ["solana-rugpull-check", "solana-bundle-wallet-check"].every(slug =>
   GUIDES_INTL.some(g => g.lang === "id" && g.slug === slug)));
 ok("the honeypot topic is in the eight declared languages",
@@ -255,7 +255,8 @@ ok("the five batch topics now exist in at least two languages each",
 const BATCH5 = GUIDES_INTL.filter(g => BATCH5_SLUGS.indexOf(g.slug) !== -1 && g.lang === "id");
 ok("two batch-5 pages", BATCH5.length === 2, BATCH5.length);
 ok("both batch-5 pages are Indonesian", BATCH5.every(g => g.lang === "id"), BATCH5.map(g => g.lang));
-ok("the mint-authority topic stays in one language", GUIDES_INTL.filter(g => g.slug === "what-is-mint-authority").length === 1);
+ok("the mint-authority topic now lives in Indonesian and Hindi",
+  ["id", "hi"].every(lang => GUIDES_INTL.some(g => g.lang === lang && g.slug === "what-is-mint-authority")));
 /* batch 6 — the Filipino pages of playbook 146 — carries the same pre-buy
    topic, so that slug now lives in two languages and the hreflang pair is
    id <-> tl. */

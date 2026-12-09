@@ -34,7 +34,7 @@ const { UI, GUIDES_INTL, TODAY, LANGS } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-10-guides-intl7";
+const BUILD = "2026-12-10-guides-intl8";
 /* pt-BR, not pt: the /pt/ cluster is written for Brazil — Brazilian
    vocabulary, dd/mm dates, og:locale pt_BR — and a bare "pt" let the
    Portuguese pages compete with Portugal's own results. */
@@ -67,13 +67,16 @@ const TOPIC_LANGS = {
   "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr", "hi"],
   /* batch 3 — one high-intent topic per market */
   "token-2022-freeze-authority-risks": ["ja", "pt"],
-  "solana-lp-burn-vs-lock-check": ["ko", "vi"],
+  "solana-lp-burn-vs-lock-check": ["ko", "vi", "hi"],
   "solana-slippage-mev-protection": ["es", "tr"],
   "read-solana-token-holder-distribution": ["de", "id"],
   "solana-sniper-bot-detection": ["fr", "zh", "hi"],
   /* batch 5 — the two Indonesian pages playbook 143 asked for */
-  "solana-token-check-before-buying": ["id", "tl"],
-  "what-is-mint-authority": ["id"]
+  "solana-token-check-before-buying": ["id", "tl", "hi"],
+  "what-is-mint-authority": ["id", "hi"],
+  /* batch 7 — the four pages that take /hi/ from four to eight: the two
+     above plus LP burned-or-locked and the wallet-drainer signatures. */
+  "solana-wallet-drainer-signatures": ["hi"]
 };
 function langsFor(slug) {
   return LANGS.filter(l => (TOPIC_LANGS[slug] || []).indexOf(l) !== -1);

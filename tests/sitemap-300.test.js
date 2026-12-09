@@ -8,14 +8,16 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 543 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 547 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave, the twenty error pages of the eleventh, the
         twenty-four /dev/ urls of the thirteenth: the hub and its twenty-six
         free tools, and /dev-tools/ of the fourteenth, the developer-only
-        view of those tools, and the Hindi guide hub of 2026-12-09,
-        /hi/guides/, which the four Hindi guides had been pointing past).
+        view of those tools, the Hindi guide hub of 2026-12-09,
+        /hi/guides/, which the four Hindi guides had been pointing past,
+        and the four Hindi guides of playbook 141 on 2026-12-10 that take
+        /hi/ from four to eight).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the two
         exceptions are ai.html, the ad landing page, which is deliberately
@@ -51,7 +53,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 543 URLs", locs.length === 543, locs.length);
+ok("sitemap has exactly 547 URLs", locs.length === 547, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -90,7 +92,7 @@ const listed = new Set(locs.map(fileFor));
    three pages added with the weekly report: the
    report itself, its methodology, the holder announcement and, from
    2026-12-09, the /reports/ hub that indexes every issue. None may ever
-   be added to the sitemap, which stays at 543 URLs.
+   be added to the sitemap, which stays at 547 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -158,7 +160,7 @@ ok("the guide cluster now holds 20 guides + hub", count("/guides/") === 21, coun
 ok("the comparison cluster now holds 31 pages + hub", count("/compare/") === 32, count("/compare/"));
 ok("the error cluster now holds 50 pages + hub", count("/errors/") === 51, count("/errors/"));
 ok("the scan cluster now holds 289 tokens + hub", count("/scan/") === 290, count("/scan/"));
-ok("the localized guide cluster holds 44 pages + the Hindi, Vietnamese and Indonesian hubs", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi)\/guides\//.test(l)).length === 47,
+ok("the localized guide cluster holds 48 pages + the Hindi, Vietnamese and Indonesian hubs", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi)\/guides\//.test(l)).length === 51,
   locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi)\/guides\//.test(l)).length);
 ok("the Hindi guides have a hub at /hi/guides/", locs.indexOf(SITE + "/hi/guides/") !== -1);
 ok("the Vietnamese guides have a hub at /vi/guides/", locs.indexOf(SITE + "/vi/guides/") !== -1);
@@ -333,4 +335,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (543 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, ai.html clean, bot.html outside the index on purpose).");
+console.log("\nAll site-map checks passed (547 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, ai.html clean, bot.html outside the index on purpose).");

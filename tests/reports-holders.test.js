@@ -19,7 +19,7 @@
         connection, has no form and no promised payment.
      5. cli.html, bot.html and mcp.html link the report from nav and
         footer — and none of the three pages leaked into sitemap.xml,
-        which stays at 543 URLs.
+        which stays at 547 URLs.
 
    Run:  node tests/reports-holders.test.js
    ===================================================================== */
@@ -212,7 +212,7 @@ if (html.holders) {
 
 const xml = read("sitemap.xml");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml still holds exactly 543 URLs", locs.length === 543, locs.length);
+ok("sitemap.xml still holds exactly 547 URLs", locs.length === 547, locs.length);
 ["/reports/2026-w50.html", "/reports/methodology.html", "/reports/", "/holders/"].forEach(p => {
   ok("sitemap does not list " + p, locs.indexOf(SITE + p) === -1);
 });
@@ -226,4 +226,4 @@ if (failures) {
   console.error("\n" + failures + " report/holder check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll report and holder checks passed (4 clean noindex pages, measured figures only, sitemap at 543).");
+console.log("\nAll report and holder checks passed (4 clean noindex pages, measured figures only, sitemap at 547).");

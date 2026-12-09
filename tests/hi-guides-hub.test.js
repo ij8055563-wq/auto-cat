@@ -9,14 +9,15 @@
    answered with nothing.
 
    So the hub now exists, modelled on /guides/index.html and written in
-   Hindi. This test holds it down:
+   Hindi. On 2026-12-10 playbook 141's expansion took the cluster to eight
+   guides and the hub grew to eight cards. This test holds it down:
 
      1. The head a search result and a link preview read: lang="hi", a
         self canonical, index,follow, og:url and og:locale, hreflang to
         the English hub as x-default, the shared stylesheets, the GA4
         measurement exactly once, and the AdSense site code.
-     2. The four cards, each pointing at a Hindi guide that exists on
-        disk, with the collection data (CollectionPage + ItemList of 4 +
+     2. The eight cards, each pointing at a Hindi guide that exists on
+        disk, with the collection data (CollectionPage + ItemList of 8 +
         BreadcrumbList + Organization) agreeing with them.
      3. The footer line the whole site shares, in Hindi, with all seven
         doors — the hub sits inside hi/guides/, so the internal-
@@ -66,7 +67,7 @@ const desc = (head.match(/<meta name="description" content="([^"]*)">/) || [])[1
 ok("the title names Hindi guides", /गाइड/.test(title) && /Solana/.test(title), title);
 ok("the title is a sane length", title.length >= 15 && title.length <= 80, title.length);
 ok("the description is a sane length", desc.length >= 40 && desc.length <= 220, desc.length);
-ok("the description names the four checks", /रग पुल/.test(desc) && /हनीपॉट/.test(desc), desc.slice(0, 60));
+ok("the description names the risk checks", /रग पुल/.test(desc) && /हनीपॉट/.test(desc) && /वॉलेट ड्रेनर/.test(desc), desc.slice(0, 60));
 ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF + '">') !== -1);
 ok("the page allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
 ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF + '">') !== -1);
@@ -82,10 +83,11 @@ ok("the AdSense site code is on the page", head.indexOf("ca-pub-5516996710274122
 ok("it has one ft card and one footer row",
   count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
 
-/* ---------- 2. the four cards ---------- */
-const GUIDES = ["solana-rugpull-check", "solana-bundle-wallet-check", "solana-honeypot-check", "solana-sniper-bot-detection"];
+/* ---------- 2. the eight cards ---------- */
+const GUIDES = ["solana-rugpull-check", "solana-bundle-wallet-check", "solana-honeypot-check", "solana-sniper-bot-detection",
+  "solana-token-check-before-buying", "what-is-mint-authority", "solana-lp-burn-vs-lock-check", "solana-wallet-drainer-signatures"];
 const cards = Array.from(html.matchAll(/<a class="hub-card" href="([^"]+)">([\s\S]*?)<\/a>/g));
-ok("the hub carries four cards", cards.length === 4, cards.length);
+ok("the hub carries eight cards", cards.length === 8, cards.length);
 const cardHrefs = cards.map(c => c[1]);
 ok("every card points at a Hindi guide",
   cardHrefs.every(h => GUIDES.some(s => h === "/hi/guides/" + s + ".html")), cardHrefs);
@@ -112,7 +114,7 @@ if (graph) {
   ok("CollectionPage points at the canonical", page && page.url === URL_SELF, page && page.url);
   ok("CollectionPage declares inLanguage hi", page && page.inLanguage === "hi", page && page.inLanguage);
   const list = graph.filter(n => n["@type"] === "ItemList")[0];
-  ok("the ItemList lists the four guides", list && list.numberOfItems === 4 && list.itemListElement.length === 4,
+  ok("the ItemList lists the eight guides", list && list.numberOfItems === 8 && list.itemListElement.length === 8,
     list && list.itemListElement && list.itemListElement.length);
   ok("the ItemList holds the same URLs as the cards",
     list && list.itemListElement.map(i => i.url).sort().join(",") === GUIDES.map(s => URL_SELF + s + ".html").sort().join(","),
@@ -139,7 +141,7 @@ ok("the footer links the privacy page", html.indexOf('href="/privacy.html"') !==
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok("sitemap.xml lists /hi/guides/ once", count(xml, "<loc>" + URL_SELF + "</loc>") === 1, count(xml, "<loc>" + URL_SELF + "</loc>"));
 ok("the hub row is the door to its cluster (priority 0.9)",
-  new RegExp("<loc>" + URL_SELF + "</loc>\\s*<lastmod>2026-12-09</lastmod>\\s*<changefreq>monthly</changefreq>\\s*<priority>0.9</priority>").test(xml));
+  new RegExp("<loc>" + URL_SELF + "</loc>\\s*<lastmod>2026-12-10</lastmod>\\s*<changefreq>monthly</changefreq>\\s*<priority>0.9</priority>").test(xml));
 const data = require("../tools/guides-intl.data.js");
 ok("INTL_DATA.HUBS names the Hindi hub", (data.HUBS || []).some(h => h.lang === "hi"), data.HUBS);
 const scanBuild = fs.readFileSync(path.join(ROOT, "tools", "build-scan-pages.js"), "utf8");
@@ -162,4 +164,4 @@ if (failures) {
   console.error("\n" + failures + " Hindi-hub check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll Hindi-hub checks passed (four cards, one sitemap row, the shared footer line).");
+console.log("\nAll Hindi-hub checks passed (eight cards, one sitemap row, the shared footer line).");

@@ -2648,6 +2648,11 @@ const { GUIDES_INTL_ID } = require("./guides-intl.idbatch.js");
    terms kept in English, because that is how the market reads them. */
 const { GUIDES_INTL_TL } = require("./guides-intl.tlbatch.js");
 
+/* Batch 7 — the four Hindi pages that take /hi/ from four to eight:
+   the pre-buy order, the mint authority, LP burn versus lock, and the
+   wallet-drainer signatures. Playbook 141 names the expansion. */
+const { GUIDES_INTL_HI2 } = require("./guides-intl.hibatch2.js");
+
 /* ---------- HI (Hindi) ---------- */
 const GUIDES_INTL_HI = [
 
@@ -3165,7 +3170,7 @@ const GUIDES_INTL_HI = [
    itself is hand-written, and tools/build-scan-pages.js writes the row so
    a scan rebuild never drops it from sitemap.xml. */
 const HUBS = [
-  { lang: "hi", today: "2026-12-09" },
+  { lang: "hi", today: "2026-12-10" },
   { lang: "vi", today: "2026-12-10" },
   { lang: "id", today: "2026-12-10" },
   { lang: "tl", today: "2026-12-10" }
@@ -3173,7 +3178,7 @@ const HUBS = [
 
 module.exports = {
   UI,
-  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID, GUIDES_INTL_HI, GUIDES_INTL_TL),
+  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID, GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2),
   TODAY,
   LAST_CHECKED,
   HUBS,
