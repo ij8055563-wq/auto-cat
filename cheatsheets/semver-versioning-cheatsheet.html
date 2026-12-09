@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SemVer Cheat Sheet: ^ vs ~, 0.x Ranges, Prerelease | AutoCat</title>
+<meta name="description" content="What ^1.2.3, ~1.2.3 and the 0.x forms resolve to, why every ceiling ends in -0, and the prerelease rule that keeps 1.2.4-beta out.">
+<meta name="keywords" content="semver cheat sheet, caret vs tilde, semver ranges, npm caret range, semver 0.x, prerelease version ordering, semver build metadata, npm version range">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets6a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/semver-versioning-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="SemVer Cheat Sheet: ^ vs ~, 0.x Ranges, Prerelease | AutoCat">
+<meta property="og:description" content="What ^1.2.3, ~1.2.3 and the 0.x forms resolve to, why every ceiling ends in -0, and the prerelease rule that keeps 1.2.4-beta out.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/semver-versioning-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="SemVer Cheat Sheet: ^ vs ~, 0.x Ranges, Prerelease | AutoCat">
+<meta name="twitter:description" content="What ^1.2.3, ~1.2.3 and the 0.x forms resolve to, why every ceiling ends in -0, and the prerelease rule that keeps 1.2.4-beta out.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/semver-versioning-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/semver-versioning-cheatsheet.html",
+      "name": "SemVer ranges cheat sheet: what ^ and ~ install, and the 0.x rule",
+      "description": "What ^1.2.3, ~1.2.3 and the 0.x forms resolve to, why every ceiling ends in -0, and the prerelease rule that keeps 1.2.4-beta out.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/semver-versioning-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/semver-versioning-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SemVer ranges cheat sheet: what ^ and ~ install, and the 0.x rule",
+          "item": "https://autocatsol.com/cheatsheets/semver-versioning-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/semver-versioning-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does ^1.2.3 install 1.3.0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, and 1.9.9 too. The caret allows any release up to but not including 2.0.0, which is what node-semver prints as >=1.2.3 &lt;2.0.0-0. It does not install 2.0.0, and it does not install any prerelease such as 1.3.0-beta unless the range itself names a prerelease."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does ^0.2.3 stop at 0.3.0 instead of 1.0.0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because below 1.0.0 the caret protects the leftmost non-zero number, which is the minor. semver.validRange('^0.2.3') is >=0.2.3 &lt;0.3.0-0, so 0.2.9 installs and 0.3.0 does not. The same range on a 1.x version would allow a minor bump, which is why a 0.x dependency behaves like a tilde."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is ~1.2.3 the same as 1.2.x?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They resolve to the same ceiling, >=1.2.0 &lt;1.3.0-0 for 1.2.x and >=1.2.3 &lt;1.3.0-0 for ~1.2.3, so they differ only in the floor: the tilde refuses 1.2.0 and 1.2.1 while 1.2.x accepts them. Measured with semver.subset: ~1.2.3 is a subset of 1.2.x, and the reverse is false."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why will npm not install 1.2.4-beta with ^1.2.3?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a prerelease needs two permissions: it must be inside the range numerically, and the range must name a prerelease of the same major.minor.patch. ^1.2.3 names none, so 1.2.4-beta is excluded even though 1.2.4 is below the ceiling. Add the prerelease to the range or install it by exact version."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does build metadata make a new version?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. 1.2.3+build.1 and 1.2.3+build.2 have equal precedence: semver.compare returns 0 and semver.eq returns true, and semver.valid canonicalises both to 1.2.3. Build metadata names a build, not a version, so it cannot be used to order releases or to force a cache invalidation by version alone."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The SemVer ranges cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Versioning · SemVer</p>
+    <h1>SemVer ranges cheat sheet: what ^ and ~ install, and the 0.x rule</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all ten sheets</a></p>
+    <p class="lg-lede">A range is a promise about which future releases may replace the one you tested. The caret and the tilde are the two promises everyone writes and few read exactly, and below 1.0.0 both change meaning. Every range on this page was expanded, and every comparison resolved, by node-semver 7.6.3 — the library npm itself uses — on node v22.14.0 on 10 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The SemVer ranges cheat sheet in three lines</h2>
+      <ul>
+        <li><b><code>^1.2.3</code> is <code>>=1.2.3 &lt;2.0.0</code>.</b> The caret allows any release that keeps the leftmost non-zero number, so 1.9.9 installs and 2.0.0 does not.</li>
+        <li><b><code>~1.2.3</code> is <code>>=1.2.3 &lt;1.3.0</code>.</b> The tilde allows patch releases only — 1.2.9 installs, 1.3.0 does not.</li>
+        <li><b>0.x moves the rule.</b> <code>^0.2.3</code> is <code>>=0.2.3 &lt;0.3.0</code> and <code>^0.0.3</code> is <code>>=0.0.3 &lt;0.0.4</code>, so under 1.0.0 the caret is a tilde or tighter.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Three numbers and what each one promises</h2>
+      <p>SemVer is MAJOR.MINOR.PATCH, three dot-separated numbers with no leading zeros, and an optional prerelease and build part after them. §2 of the specification defines the shape; §8 says what incrementing each number means to whoever installed the package.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Number</th><th>Bumped when</th><th>What a consumer may assume</th></tr></thead>
+        <tbody>
+          <tr><td>MAJOR</td><td>the public API changes incompatibly</td><td>any call can break, so read the release notes before installing</td></tr>
+          <tr><td>MINOR</td><td>a feature is added compatibly</td><td>existing calls keep working and new ones appear</td></tr>
+          <tr><td>PATCH</td><td>a bug is fixed compatibly</td><td>the same API with different behaviour in the fixed case</td></tr>
+        </tbody>
+      </table></div>
+      <p>node-semver names the step between two versions: <code>semver.diff("1.2.3", "2.0.0")</code> is <code>"major"</code> and <code>semver.diff("1.2.3", "1.3.0")</code> is <code>"minor"</code>, both measured. §4 then carves out the whole series below 1.0.0: <i>"Major version zero (0.y.z) is for initial development. Anything MAY change at any time. The public API SHOULD NOT be considered stable."</i></p>
+
+      <h2>Caret and tilde, expanded</h2>
+      <p>A range is not compared as text. node-semver compiles it to a comparator set, and <code>semver.validRange()</code> prints that set — which is what the installer actually evaluates against.</p>
+      <pre><code>const avail = ["1.2.0","1.2.9","1.3.0","1.4.0","2.0.0","0.2.4","0.3.0"];
+
+semver.maxSatisfying(avail, "^1.2.3")   // "1.4.0"
+semver.maxSatisfying(avail, "~1.2.3")   // "1.2.9"
+semver.maxSatisfying(avail, "^0.2.3")   // "0.2.4"
+semver.maxSatisfying(avail, "*")        // "2.0.0"</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Range</th><th>Compiles to</th><th>Installs</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>^1.2.3</code></td><td><code>&gt;=1.2.3 &lt;2.0.0-0</code></td><td>1.2.3 up to 1.9.x</td><td>the leftmost non-zero number is the major, so only that is pinned</td></tr>
+          <tr><td><code>~1.2.3</code></td><td><code>&gt;=1.2.3 &lt;1.3.0-0</code></td><td>1.2.3 to 1.2.9</td><td>the tilde pins the minor, so only patches move</td></tr>
+          <tr><td><code>~1</code></td><td><code>&gt;=1.0.0 &lt;2.0.0-0</code></td><td>1.0.0 up to 1.9.x</td><td>with only a major given, the tilde pins the major</td></tr>
+          <tr><td><code>1.2.3</code></td><td><code>1.2.3</code></td><td>exactly 1.2.3</td><td>a bare version is an equality, not a range</td></tr>
+          <tr><td><code>1.2</code></td><td><code>&gt;=1.2.0 &lt;1.3.0-0</code></td><td>1.2.0 to 1.2.9</td><td>1.2.x in shorthand, same set as <code>~1.2</code></td></tr>
+          <tr><td><code>1.2.x</code></td><td><code>&gt;=1.2.0 &lt;1.3.0-0</code></td><td>1.2.0 to 1.2.9</td><td>x is a wildcard where a number would be</td></tr>
+        </tbody>
+      </table></div>
+      <p>The caret is the tilde plus permission to cross a minor boundary; the tilde is the caret with the minor pinned. Everything else in this table follows from which number the operator decides to hold.</p>
+
+      <h2>Why every ceiling ends in -0</h2>
+      <p>node-semver writes the ceiling as the lowest version that must <i>not</i> install. <code>-0</code> is the smallest possible prerelease of the version named, so <code>&lt;2.0.0-0</code> sits below 2.0.0 and below 2.0.0-anything, while staying above every 1.x release. Measured: <code>semver.compare("2.0.0-0", "2.0.0")</code> is <code>-1</code>.</p>
+      <pre><code>semver.satisfies("2.0.0-rc.1", "^1.2.3")           // false
+semver.satisfies("1.3.0-alpha", "~1.2.3")          // false
+semver.satisfies("1.2.3-0", "^1.2.3-0")            // true  (-0 is a real version)
+
+// so the ceiling can be read as: the first version that will not install
+semver.validRange("^1.2.3")                        // "&gt;=1.2.3 &lt;2.0.0-0"</code></pre>
+      <div class="warn"><p><b>Careful.</b> A range copied out of a lockfile with the <code>-0</code> still on it is not the same text as the range in package.json, and a tool that compares range strings instead of compiled sets will call them different when they are identical.</p></div>
+
+      <h2>The 0.x rule: the leftmost non-zero number moves</h2>
+      <p>Under 1.0.0 there is no stable major to protect, so the caret protects the leftmost number that is not zero. That single sentence produces four different ceilings, and explains why a 0.x project can ship a breaking change in a patch while its caret range still says compatible.</p>
+      <pre><code>semver.inc("0.9.9", "patch")        // "0.9.10"
+semver.inc("0.9.9", "minor")        // "0.10.0"   &lt;- not 1.0.0
+semver.inc("0.9.9", "major")        // "1.0.0"
+semver.inc("1.2.3", "minor")        // "1.3.0"
+semver.inc("1.2.3", "prerelease")   // "1.2.4-0"
+semver.inc("1.2.3", "premajor")     // "2.0.0-0"</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Range</th><th>Compiles to</th><th>Lowest install</th><th>Ceiling reached at</th></tr></thead>
+        <tbody>
+          <tr><td><code>^0.2.3</code></td><td><code>&gt;=0.2.3 &lt;0.3.0-0</code></td><td>0.2.3</td><td>0.3.0</td></tr>
+          <tr><td><code>^0.0.3</code></td><td><code>&gt;=0.0.3 &lt;0.0.4-0</code></td><td>0.0.3</td><td>0.0.4 — patch only</td></tr>
+          <tr><td><code>~0.2.3</code></td><td><code>&gt;=0.2.3 &lt;0.3.0-0</code></td><td>0.2.3</td><td>0.3.0 — same set as the caret</td></tr>
+          <tr><td><code>^0.0</code></td><td><code>&lt;0.1.0-0</code></td><td>0.0.0</td><td>0.1.0</td></tr>
+          <tr><td><code>^0</code></td><td><code>&lt;1.0.0-0</code></td><td>0.0.0</td><td>1.0.0 — a free hand below 1.0.0</td></tr>
+        </tbody>
+      </table></div>
+      <p>The last three lines are the ones a release script gets wrong: a prerelease bump from a release starts at <code>-0</code>, not <code>-alpha</code>, and a premajor bump lands on the next major's zero prerelease so that the first release candidate sorts above it.</p>
+
+      <h2>Prereleases are opt-in twice</h2>
+      <p>A prerelease version never satisfies a range just because it is numerically inside it. node-semver adds a second test: the range must also name a prerelease of the same major.minor.patch. That is why an rc that looks older than the ceiling is still not installed.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Version</th><th>Range</th><th>Satisfies</th></tr></thead>
+        <tbody>
+          <tr><td><code>1.2.4-alpha</code></td><td><code>^1.2.3</code></td><td>false — no prerelease in the range</td></tr>
+          <tr><td><code>1.2.3-alpha</code></td><td><code>^1.2.3</code></td><td>false — the tuple is named, but the range names no prerelease</td></tr>
+          <tr><td><code>1.2.3-beta</code></td><td><code>^1.2.3-alpha</code></td><td>true — same tuple, range names a prerelease</td></tr>
+          <tr><td><code>1.2.4-alpha</code></td><td><code>^1.2.3-alpha</code></td><td>false — different tuple (1.2.4 against 1.2.3)</td></tr>
+          <tr><td><code>1.3.0-alpha</code></td><td><code>^1.2.3-alpha</code></td><td>false — different tuple again</td></tr>
+          <tr><td><code>1.0.0-rc.1</code></td><td><code>*</code></td><td>false — a wildcard names no prerelease</td></tr>
+          <tr><td><code>1.2.3+build.1</code></td><td><code>=1.2.3</code></td><td>true — build metadata is not part of the comparison</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> If CI has to run an rc, name it explicitly with <code>pkg@1.2.4-rc.1</code> or write the range as <code>^1.2.4-rc.1</code>. A tag such as <code>next</code> is a dist-tag, not a version, and belongs in the install command rather than in the range.</p></div>
+
+      <h2>Ordering: the rules behind the sort</h2>
+      <p>§11 fixes the order completely, which is why two tools can agree on which of two prereleases is newer without agreeing on anything else. Measured sort of one family, every member distinct in precedence:</p>
+      <ul>
+        <li><b>Numeric identifiers compare as numbers.</b> <code>alpha.2</code> is older than <code>alpha.10</code>, whatever a text sort says.</li>
+        <li><b>Alphanumeric identifiers compare in ASCII order.</b> <code>alpha</code> is older than <code>alpha.beta</code> because a shorter set that is a prefix of a longer one has lower precedence.</li>
+        <li><b>A number is always lower than a word.</b> <code>1.0.0-1</code> sorts below <code>1.0.0-alpha</code>, which is the rule most hand-written comparators miss.</li>
+        <li><b>A prerelease is lower than its release.</b> <code>1.0.0-rc.1</code> is below <code>1.0.0</code>, which is the whole point of shipping one.</li>
+        <li><b>Build metadata is ignored.</b> Two versions that differ only after <code>+</code> have equal precedence, so a sort keeps their input order.</li>
+      </ul>
+      <pre><code>semver.sort(["1.0.0","1.0.0-beta","1.0.0-alpha.1","1.0.0-alpha",
+            "1.0.0-alpha.beta","1.0.0-beta.2","1.0.0-beta.11",
+            "1.0.0-rc.1","1.0.0+build.2"]);
+// ["1.0.0-alpha","1.0.0-alpha.1","1.0.0-alpha.beta","1.0.0-beta",
+//  "1.0.0-beta.2","1.0.0-beta.11","1.0.0-rc.1","1.0.0","1.0.0+build.2"]
+
+semver.compare("1.0.0-alpha.2", "1.0.0-alpha.10")   // -1  numeric, not text
+semver.compare("1.0.0-alpha", "1.0.0-alpha.beta")   // -1  shorter prefix loses
+semver.compare("1.0.0+build.1", "1.0.0+build.2")    //  0  build ignored
+semver.eq("1.2.3+20130313144700", "1.2.3+21AF26D3") // true</code></pre>
+      <p>That last rule is why <code>1.0.0+build.2</code> appears after <code>1.0.0</code> in a stable sort without being newer: <code>compare</code> returns 0. Dedupe keys, cache keys and Docker tags built from the build part are ordering nothing — they are naming a different build of the same version.</p>
+
+      <h2>What an installer does with the range</h2>
+      <p>Resolution is <code>maxSatisfying</code> over the published versions, with prereleases excluded unless the range asks for one; <code>latest</code> is a dist-tag pointing at a version, not a range, and <code>npm ci</code> installs the lockfile exactly rather than resolving anything. The range in package.json decides what a fresh <code>npm install</code> may pick; the lockfile decides what a build actually gets.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Version string</th><th>semver.valid()</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>1.2.3</code></td><td><code>1.2.3</code></td><td>canonical form</td></tr>
+          <tr><td><code>v1.2.3</code></td><td><code>1.2.3</code></td><td>a leading v is tolerated and removed</td></tr>
+          <tr><td><code> 1.2.3 </code></td><td><code>1.2.3</code></td><td>surrounding whitespace is trimmed</td></tr>
+          <tr><td><code>1.2.3+build.1</code></td><td><code>1.2.3</code></td><td>build metadata exists in the string but not in the version proper</td></tr>
+          <tr><td><code>=1.2.3</code></td><td><code>null</code></td><td>that is a range operator, not a version</td></tr>
+          <tr><td><code>01.2.3</code></td><td><code>null</code></td><td>leading zeros are forbidden (§2)</td></tr>
+          <tr><td><code>1.2.3-01</code></td><td><code>null</code></td><td>the same rule inside a numeric prerelease identifier</td></tr>
+          <tr><td><code>1.2</code></td><td><code>null</code></td><td>a valid partial range, not a valid version</td></tr>
+        </tbody>
+      </table></div>
+      <p>A tag can point at any of these strings and a registry will accept a publish that uses one, so a version that arrives through <code>npm view</code> is worth validating rather than trusting: the eight rows above are the whole difference between a string that is a version and one that only looks like it.</p>
+
+      <h2>Rules worth keeping</h2>
+      <ul>
+        <li>Write <code>^</code> for a dependency you do not control, and pin the exact version in the lockfile — the caret belongs in the manifest, never in CI.</li>
+        <li>Treat every 0.x dependency as if it used <code>~</code>: with <code>^0.2.3</code>, a 0.3.0 with breaking changes installs on its own.</li>
+        <li>Prefix a prerelease range with the tuple you mean (<code>^1.2.4-rc.1</code>) instead of hoping a wildcard will pick it up; a wildcard never does.</li>
+        <li>Do not read a version string as a date, a build number or a sort key. <code>1.0.0-10</code> is older than <code>1.0.0-9</code> only in a text sort.</li>
+        <li>Run <code>semver.validRange()</code> on a range you did not write yourself: it is one line and it prints the comparator set the installer will use.</li>
+      </ul>
+
+      <h2>Reading a package.json in the tab</h2>
+      <p>The <a href="/dev/json-formatter.html">JSON formatter</a> formats and validates the manifest without uploading it, which is the fastest way to see every range in one place — and it keeps an 18-digit id in the file from being rounded on the way. The <a href="/dev/diff-checker.html">diff checker</a> compares two lockfiles line by line when a version moved and nobody knows which dependency moved it.</p>
+      <p>The <a href="/glossary/">developer glossary</a> defines the terms a registry returns around a version — dist-tag, peer dependency, semver range — and the <a href="/dev-tools/">developer tools hub</a> lists the rest of the client-side tools.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON Formatter &amp; Validator</b><span>Format and validate the package.json whose ranges decide what installs — long integers included, nothing uploaded.</span></a>
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff Checker</b><span>Two lockfiles, line by line, when a version moved and the manifest did not change.</span></a>
+        <a class="rel" href="/glossary/"><b>Developer glossary</b><span>dist-tag, peer dependency and range in plain language, for the terms a registry response uses.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the work either side of a version bump: JSON, diff, CSV, regex, timestamps.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Does ^1.2.3 install 1.3.0?</summary>
+        <p>Yes, and 1.9.9 too. The caret allows any release up to but not including 2.0.0, which is what node-semver prints as >=1.2.3 &lt;2.0.0-0. It does not install 2.0.0, and it does not install any prerelease such as 1.3.0-beta unless the range itself names a prerelease.</p>
+      </details>
+      <details>
+        <summary>Why does ^0.2.3 stop at 0.3.0 instead of 1.0.0?</summary>
+        <p>Because below 1.0.0 the caret protects the leftmost non-zero number, which is the minor. semver.validRange('^0.2.3') is >=0.2.3 &lt;0.3.0-0, so 0.2.9 installs and 0.3.0 does not. The same range on a 1.x version would allow a minor bump, which is why a 0.x dependency behaves like a tilde.</p>
+      </details>
+      <details>
+        <summary>Is ~1.2.3 the same as 1.2.x?</summary>
+        <p>They resolve to the same ceiling, >=1.2.0 &lt;1.3.0-0 for 1.2.x and >=1.2.3 &lt;1.3.0-0 for ~1.2.3, so they differ only in the floor: the tilde refuses 1.2.0 and 1.2.1 while 1.2.x accepts them. Measured with semver.subset: ~1.2.3 is a subset of 1.2.x, and the reverse is false.</p>
+      </details>
+      <details>
+        <summary>Why will npm not install 1.2.4-beta with ^1.2.3?</summary>
+        <p>Because a prerelease needs two permissions: it must be inside the range numerically, and the range must name a prerelease of the same major.minor.patch. ^1.2.3 names none, so 1.2.4-beta is excluded even though 1.2.4 is below the ceiling. Add the prerelease to the range or install it by exact version.</p>
+      </details>
+      <details>
+        <summary>Does build metadata make a new version?</summary>
+        <p>No. 1.2.3+build.1 and 1.2.3+build.2 have equal precedence: semver.compare returns 0 and semver.eq returns true, and semver.valid canonicalises both to 1.2.3. Build metadata names a build, not a version, so it cannot be used to order releases or to force a cache invalidation by version alone.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All ten, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

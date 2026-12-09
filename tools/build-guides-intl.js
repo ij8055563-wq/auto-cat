@@ -152,7 +152,10 @@ GUIDES_INTL.forEach(g => {
   if (!UI[g.lang]) { bad(key + ": unknown language"); return; }
   if (g.title.length < 15 || g.title.length > 80) bad(key + ": title length " + g.title.length);
   if (g.desc.length < 40 || g.desc.length > 220) bad(key + ": description length " + g.desc.length);
-  if (!g.faq || g.faq.length !== 4) bad(key + ": needs four FAQ entries");
+  /* Four is the floor and seven the ceiling: the five Meta-market pages carry
+     three extra questions a reader there asks first (wallet, price, phone),
+     and a page may hold them without the rest of the cluster changing. */
+  if (!g.faq || g.faq.length < 4 || g.faq.length > 7) bad(key + ": needs four to seven FAQ entries");
   (g.faq || []).forEach(q => { if (!q[1] || q[1].length < 40) bad(key + ": FAQ answer too short"); });
   if (!g.sections || g.sections.length < 5) bad(key + ": needs at least five sections");
   if (!g.howto || !g.howto.steps || g.howto.steps.length < 4) bad(key + ": needs four HowTo steps");

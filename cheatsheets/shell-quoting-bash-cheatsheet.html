@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bash Quoting Cheat Sheet: Single, Double, $'...' and %q | AutoCat</title>
+<meta name="description" content="Single quotes keep every byte, double quotes expand three things, $'…' turns backslash escapes into bytes, and printf %q prints a string you can paste back.">
+<meta name="keywords" content="bash quoting cheat sheet, single vs double quotes bash, printf %q, ansic quoting bash, shell word splitting, escape special characters bash, shlex quote, dollar single quote">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets6a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/shell-quoting-bash-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Bash Quoting Cheat Sheet: Single, Double, $'...' and %q | AutoCat">
+<meta property="og:description" content="Single quotes keep every byte, double quotes expand three things, $'…' turns backslash escapes into bytes, and printf %q prints a string you can paste back.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/shell-quoting-bash-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Bash Quoting Cheat Sheet: Single, Double, $'...' and %q | AutoCat">
+<meta name="twitter:description" content="Single quotes keep every byte, double quotes expand three things, $'…' turns backslash escapes into bytes, and printf %q prints a string you can paste back.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/shell-quoting-bash-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/shell-quoting-bash-cheatsheet.html",
+      "name": "Shell quoting cheat sheet: ', \", $'…' and the one form you can paste back",
+      "description": "Single quotes keep every byte, double quotes expand three things, $'…' turns backslash escapes into bytes, and printf %q prints a string you can paste back.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/shell-quoting-bash-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/shell-quoting-bash-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Shell quoting cheat sheet: ', \", $'…' and the one form you can paste back",
+          "item": "https://autocatsol.com/cheatsheets/shell-quoting-bash-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/shell-quoting-bash-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between single and double quotes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Single quotes keep every character literally, including $, a backtick and a backslash; nothing inside them expands and there is no escape for a single quote, so you close the string, write \\' outside it, and reopen. Double quotes expand variables and command substitution and let a backslash escape only $, a backtick, a double quote, a backslash or a newline. Use single quotes for fixed text and double quotes for text with a value in it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I put a single quote inside single quotes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Close the quote, write an escaped quote outside it, and reopen: 'it'\\''s' is the five-character string it's. The pattern is the one shlex.quote produces, and it works in every POSIX shell. Inside double quotes a single quote needs no escaping at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does $'...' do that '...' does not?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It converts backslash escapes into bytes before the string exists, so $'a\\nb' is two lines and $'\\x41' is A. Plain single quotes would keep the backslash and the letter. It is bash, ksh and zsh syntax, not POSIX: under dash the same text prints literally, which is why a script that starts with #!/bin/sh should not use it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is printf %q for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It prints an argument in a form the shell will parse back as that same single argument — spaces escaped, quotes escaped, a newline written as $'a\\nb', an empty argument as ''. It is the right way to tell a human which command to run. It is a bash/ksh/zsh builtin, not POSIX, and its output for non-ASCII depends on the locale."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my variable with spaces become several arguments?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because an unquoted expansion is split on IFS after it expands, and each resulting word is then treated as a glob. x='a  b'; cmd $x passes two arguments, while cmd \"$x\" passes one. The same rule makes \"$@\" one argument per parameter and $@ re-split every parameter that contains a space."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The shell quoting cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Shell · quoting</p>
+    <h1>Shell quoting cheat sheet: ', ", $'…' and the one form you can paste back</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all ten sheets</a></p>
+    <p class="lg-lede">A shell line is split into words before anything runs, and quoting is the only control over that split. The four forms look interchangeable and are not: one expands nothing, one expands three things, one turns backslash escapes into bytes, and one prints a string that can be pasted back. Every output below came from bash 5.2.37 on 10 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The shell quoting cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Single quotes keep every byte.</b> <code>'$HOME'</code> is the text <code>$HOME</code>, five characters; nothing expands, and a quote inside is written by closing, adding <code>\'</code>, and reopening.</li>
+        <li><b>Double quotes expand three things.</b> <code>$</code>, a backtick and <code>\</code> — and the backslash only before <code>$</code>, a backtick, <code>"</code>, <code>\</code> or a newline. <code>"a\nb"</code> stays four characters.</li>
+        <li><b><code>printf '%q'</code> prints the pasteable form.</b> A space becomes <code>a\ b</code>, a newline becomes <code>$'a\nb'</code>, and the shell reads the output back as the same one argument.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Four forms, and what each one expands</h2>
+      <p>Quoting is not decoration around a string; it decides whether the string is even a string. The four forms below are the whole vocabulary, and bash is not the only shell that has them — but the last one is not POSIX, which matters the moment a script runs under <code>/bin/sh</code>.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Form</th><th>What expands inside</th><th>Backslash</th><th>Line break</th><th>Where it works</th></tr></thead>
+        <tbody>
+          <tr><td>unquoted</td><td>everything, then word splitting and globbing</td><td>escapes the next character</td><td>ends the command</td><td>POSIX</td></tr>
+          <tr><td><code>'…'</code></td><td>nothing at all</td><td>literal</td><td>literal, inside the string</td><td>POSIX</td></tr>
+          <tr><td><code>"…"</code></td><td><code>$</code>, a backtick, <code>\</code>, and <code>!</code> in an interactive shell</td><td>escapes only <code>$</code> <code>&#96;</code> <code>"</code> <code>\</code> and newline</td><td>literal</td><td>POSIX</td></tr>
+          <tr><td><code>$'…'</code></td><td>backslash escapes are turned into bytes</td><td><code>\n</code> <code>\t</code> <code>\x41</code> <code>\u00e9</code> all convert</td><td><code>\n</code> becomes a real newline</td><td>bash, ksh, zsh — <b>not</b> POSIX</td></tr>
+        </tbody>
+      </table></div>
+      <p>The fourth row is where scripts break on a minimal image: <code>/bin/sh</code> is dash on Debian and Ubuntu, and dash has neither <code>$'…'</code> nor <code>printf %q</code>. Measured here: <code>sh -c "printf '%q\n' 'a b'"</code> answers <code>printf: %q: invalid directive</code>, and <code>sh -c 'echo $'\''a\\tb'\'''</code> prints <code>$a\tb</code> — the dollar, the quotes and the backslash, literally.</p>
+
+      <h2>The same string in each form</h2>
+      <p>Measured in bash 5.2.37. The variable <code>x</code> holds <code>a b</code>; the point is which characters survive and which are interpreted.</p>
+      <pre><code>x='a b'
+echo "$x"        # a b
+echo "\$x"       # $x         the backslash escaped the dollar
+echo "a\nb"       # a\nb        four characters, the backslash is literal here
+echo 'a\nb'       # a\nb        same, and nothing could have expanded
+echo $'a\nb'      # a            two lines: the escape became a real newline
+                  # b
+
+echo "$x_suffix"  # error under set -u: the name is x_suffix, not x
+echo "${x}_suffix" # a b_suffix  braces end the name</code></pre>
+      <div class="note"><p>A backslash inside double quotes is a backslash unless it precedes $, a backtick, a double quote, another backslash or a newline. That is why JSON written inside double quotes needs <code>\"</code> and why a Windows path in double quotes is left alone.</p></div>
+
+      <h2>Word splitting happens after expansion</h2>
+      <p>The shell expands a variable, then splits the result on <code>IFS</code> — space, tab and newline by default — then treats each word as a glob pattern. Quoting a variable switches off both the split and the glob. This is the source of most quoting bugs, and it is measurable in one line.</p>
+      <pre><code>x='a  b'
+set -- $x      ; echo $#     # 2   the two spaces became one break
+set -- "$x"    ; echo $#     # 1   one argument, spaces intact
+
+IFS=,; x='a,b,,c'; set -- $x; echo $#   # 4   an empty field is still a field
+
+f() { printf '%s args: ' "$#"; printf '[%s]' "$@"; echo; }
+f "a b" "c d"                # 2 args: [a b][c d]
+g() { printf '%s args: ' "$#"; printf '[%s]' "$@"; echo; }
+g $@                          # 4 args: [a][b][c][d]</code></pre>
+      <p>The last two lines are the <code>"$@"</code> rule: quoted, it expands to one argument per positional parameter and preserves each one; unquoted, it re-splits every argument that contains a space. A wrapper script that drops the quotes silently changes the argument list it was given.</p>
+
+      <h2>Globbing is a second pass</h2>
+      <p>Even a string that survives splitting is still a pattern. Unquoted, <code>*</code>, <code>?</code>, <code>[...]</code> and, in bash, <code>{...}</code> and <code>~</code> are expanded against the filesystem or the shell's own rules; quoted, they are themselves.</p>
+      <pre><code># in a directory holding a.txt and b.txt
+echo *        # a.txt b.txt
+echo "*"      # *
+echo '*'      # *
+set -f; echo *   # *   globbing switched off for the rest of the shell
+
+ls ~/x        # /home/you/x
+ls "~/x"      # ls: cannot access '~/x'   the tilde did not expand
+ls {a,b}.txt  # a.txt b.txt   brace expansion, before globbing</code></pre>
+      <p>Brace expansion happens before globbing and before the command runs, and it is not a glob: <code>{a,b}.txt</code> is two words whether or not the files exist. A pattern that matches nothing is left as the pattern itself in bash by default, so a loop over <code>*.log</code> in an empty directory runs once with the literal text — <code>nullglob</code> changes that, and it is worth setting in a script that trusts a count.</p>
+
+      <h2>Special characters, one at a time</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Character</th><th>Unquoted</th><th>To keep it literal</th></tr></thead>
+        <tbody>
+          <tr><td><code>$</code></td><td>expands a variable or a command</td><td><code>'$'</code> or <code>\$</code></td></tr>
+          <tr><td><code>&#96;</code></td><td>command substitution</td><td><code>'&#96;'</code> or <code>\&#96;</code></td></tr>
+          <tr><td><code>\</code></td><td>escapes the next character</td><td><code>'\\'</code> or <code>\\\\</code></td></tr>
+          <tr><td><code>"</code></td><td>opens and closes double quotes</td><td><code>'"'</code> or <code>\"</code></td></tr>
+          <tr><td><code>'</code></td><td>opens and closes single quotes; cannot appear inside them</td><td><code>'\''</code></td></tr>
+          <tr><td><code>!</code></td><td>history expansion in an interactive shell</td><td><code>'!'</code>, or <code>set +H</code></td></tr>
+          <tr><td><code>*</code> <code>?</code> <code>[…]</code></td><td>a glob, expanded against files</td><td>quote it</td></tr>
+          <tr><td><code>~</code></td><td>the home directory, at the start of a word</td><td>quote it, or write <code>$HOME</code></td></tr>
+          <tr><td><code>;</code> <code>&amp;</code> <code>|</code></td><td>ends or joins a command</td><td>quote it</td></tr>
+          <tr><td><code>( )</code> <code>&lt; &gt;</code></td><td>a subshell and a redirection</td><td>quote it</td></tr>
+          <tr><td><code>#</code></td><td>starts a comment at the start of a word</td><td>quote it</td></tr>
+          <tr><td>space, tab, newline</td><td>separates words</td><td>quote the whole string</td></tr>
+        </tbody>
+      </table></div>
+      <p>History expansion is the one entry that behaves differently in a script: measured in an interactive bash, <code>echo "hi!foo"</code> fails with <code>bash: !foo: event not found</code>, while the same line in a script prints it. A password or a message template with an exclamation mark therefore works in a file and fails when pasted into a terminal — which is why <code>printf %q</code> escapes it as <code>\!</code>.</p>
+
+      <h2>printf %q prints a string you can paste back</h2>
+      <p>Every other form needs you to know where the string will be used. <code>%q</code> answers with a form the shell will read back as exactly the same argument, which is what a script should print when it tells a human what to run.</p>
+      <pre><code># the round trip, measured on six strings: SAME every time
+for s in "a b" "it's" '$(id)' '한글' $'a\tb' $'a\nb'; do
+  q=$(printf '%q' "$s")
+  e=$(eval "printf '%s' $q")
+  [ "$e" = "$s" ] &amp;&amp; echo SAME || echo DIFFERENT
+done
+
+# a whole command, one word per line
+cmd=(grep -n -- "a b" "file name.txt")
+printf '%q ' "${cmd[@]}"      # grep -n -- a\ b file\ name.txt</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Argument</th><th>printf '%q' output</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>hello</code></td><td><code>hello</code></td><td>nothing to quote</td></tr>
+          <tr><td><code>a b</code></td><td><code>a\ b</code></td><td>the space is escaped</td></tr>
+          <tr><td><code>it's</code></td><td><code>it\'s</code></td><td>the quote is escaped</td></tr>
+          <tr><td><code>a"b</code></td><td><code>a\"b</code></td><td>same for a double quote</td></tr>
+          <tr><td><code>$HOME</code></td><td><code>\$HOME</code></td><td>the dollar would expand</td></tr>
+          <tr><td><code>*</code></td><td><code>\*</code></td><td>the star would glob</td></tr>
+          <tr><td><code>a;b</code></td><td><code>a\;b</code></td><td>the semicolon would end the command</td></tr>
+          <tr><td><code>$(id)</code></td><td><code>\$\(id\)</code></td><td>a command substitution, neutralised</td></tr>
+          <tr><td><code>a\\b</code></td><td><code>a\\\\b</code></td><td>the backslash is doubled</td></tr>
+          <tr><td><code> lead</code></td><td><code>\ lead</code></td><td>the leading space is escaped</td></tr>
+          <tr><td>a tab</td><td><code>$'tab\there'</code></td><td>switches to ANSI-C form for control characters</td></tr>
+          <tr><td><code>a</code> then a newline then <code>b</code></td><td><code>$'a\nb'</code></td><td>the same, for a newline</td></tr>
+          <tr><td>(empty)</td><td><code>''</code></td><td>an empty argument, not no argument</td></tr>
+          <tr><td><code>!</code></td><td><code>\!</code></td><td>history expansion cannot reach it</td></tr>
+        </tbody>
+      </table></div>
+      <p>Two caveats, both measured. Under <code>LC_ALL=C</code>, <code>%q</code> escapes non-ASCII bytes — <code>한글</code> comes out as <code>$'\355\225\234\352\270\200'</code> — while under a UTF-8 locale it prints the characters unchanged, so a script's output can differ by locale. And <code>%q</code> is a bash/ksh/zsh builtin: in dash, <code>printf '%q'</code> is an invalid directive.</p>
+
+      <h2>Portable alternatives</h2>
+      <p>When the target is <code>/bin/sh</code> and not bash, the reversible forms are single quotes and <code>printf '%s'</code>. Python's <code>shlex.quote</code> produces the same idea in a single-quote style that any POSIX shell reads back:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Argument</th><th>shlex.quote</th><th>Read back by</th></tr></thead>
+        <tbody>
+          <tr><td><code>a b</code></td><td><code>'a b'</code></td><td>sh, bash, dash, zsh</td></tr>
+          <tr><td><code>it's</code></td><td><code>'it'"'"'s'</code></td><td>the close–escape–reopen pattern</td></tr>
+          <tr><td><code>$HOME</code></td><td><code>'$HOME'</code></td><td>single quotes, nothing expands</td></tr>
+          <tr><td><code>*</code></td><td><code>'*'</code></td><td>single quotes</td></tr>
+          <tr><td>a tab</td><td><code>'a	b'</code></td><td>a literal tab inside single quotes</td></tr>
+          <tr><td>(empty)</td><td><code>''</code></td><td>an empty argument</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>Neither form is a sanitiser. If a value reaches <code>eval</code>, a second <code>sh -c</code> or a remote shell, it is data on one side of a boundary and code on the other; passing an argument array to a program avoids the boundary instead of escaping it.</p></div>
+
+      <h2>Three bugs that ship</h2>
+      <ul>
+        <li><b><code>rm -f *</code> with a file named <code>-rf</code>.</b> Measured: the glob expands to <code>-rf</code> and <code>normal</code>, rm reads <code>-rf</code> as two options, deletes <code>normal</code>, leaves <code>-rf</code>, and exits 0 — so a cleanup script reports success while skipping the one file whose name looked like a flag. Use <code>rm -f -- ./*</code>.</li>
+        <li><b><code>find . -name $pattern</code>.</b> The pattern is split before find sees it: <code>a b; rm -x</code> becomes five arguments, one of them an injected command separator in the argument list. Quote it: <code>-name "$pattern"</code>.</li>
+        <li><b><code>v=$(…)</code> loses trailing newlines.</b> Measured: a command substitution producing <code>a</code> plus three newlines yields a one-character string, and a NUL byte is dropped with a warning and truncates the rest. Read a file's bytes, not a command's output, when the bytes matter.</li>
+      </ul>
+      <p>Each of the three is the same mistake in a different costume: a value that was data became syntax because it was not quoted. The fix is always at the boundary — quote the expansion, pass an array, or use <code>--</code> — and never inside the value.</p>
+
+      <h2>Rules worth keeping</h2>
+      <ul>
+        <li>Quote every expansion unless you can say why not: <code>"$var"</code>, <code>"$@"</code>, <code>"$(cmd)"</code>.</li>
+        <li>Use single quotes for anything fixed, double quotes for anything that must expand, and <code>$'…'</code> only when you need a real tab or newline and know the shell is bash.</li>
+        <li>Write <code>--</code> before a file list and <code>.\/</code> before a filename that may start with a dash.</li>
+        <li>Print commands with <code>printf '%q '</code> and log arguments as an array; a log line you cannot paste back is a log line nobody reproduces from.</li>
+        <li>Keep <code>eval</code> out of the path a value travels. Quoting makes a string safe to read; it does not make a string safe to run.</li>
+      </ul>
+
+      <h2>Checking a quoting bug in the tab</h2>
+      <p>When the string is a URL or a query parameter rather than a shell argument, the escaping rules are different and get confused with these: the <a href="/qa/url-encode-percent20-vs-plus-query.html">Q&A on %20 versus plus</a> takes the query-string side apart, and the <a href="/dev/diff-checker.html">diff checker</a> compares two versions of a script line by line when the quotes look identical.</p>
+      <p>The <a href="/dev-tools/">developer tools hub</a> lists the client-side tools, and the <a href="/glossary/">developer glossary</a> has the terms a shell manual assumes you already know.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/qa/url-encode-percent20-vs-plus-query.html"><b>Q&A: %20 vs + in a query string</b><span>The other escaping system a shell string usually ends up inside, and where the two rules get mixed up.</span></a>
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff Checker</b><span>Two versions of a script line by line, when the quotes look identical and one of them works.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the text either side of a shell line: JSON, diff, CSV, regex, Base64.</span></a>
+        <a class="rel" href="/glossary/"><b>Developer glossary</b><span>Plain-language definitions for the terms a shell manual and an API response both assume.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>What is the difference between single and double quotes?</summary>
+        <p>Single quotes keep every character literally, including $, a backtick and a backslash; nothing inside them expands and there is no escape for a single quote, so you close the string, write \' outside it, and reopen. Double quotes expand variables and command substitution and let a backslash escape only $, a backtick, a double quote, a backslash or a newline. Use single quotes for fixed text and double quotes for text with a value in it.</p>
+      </details>
+      <details>
+        <summary>How do I put a single quote inside single quotes?</summary>
+        <p>Close the quote, write an escaped quote outside it, and reopen: 'it'\''s' is the five-character string it's. The pattern is the one shlex.quote produces, and it works in every POSIX shell. Inside double quotes a single quote needs no escaping at all.</p>
+      </details>
+      <details>
+        <summary>What does $'...' do that '...' does not?</summary>
+        <p>It converts backslash escapes into bytes before the string exists, so $'a\nb' is two lines and $'\x41' is A. Plain single quotes would keep the backslash and the letter. It is bash, ksh and zsh syntax, not POSIX: under dash the same text prints literally, which is why a script that starts with #!/bin/sh should not use it.</p>
+      </details>
+      <details>
+        <summary>What is printf %q for?</summary>
+        <p>It prints an argument in a form the shell will parse back as that same single argument — spaces escaped, quotes escaped, a newline written as $'a\nb', an empty argument as ''. It is the right way to tell a human which command to run. It is a bash/ksh/zsh builtin, not POSIX, and its output for non-ASCII depends on the locale.</p>
+      </details>
+      <details>
+        <summary>Why did my variable with spaces become several arguments?</summary>
+        <p>Because an unquoted expansion is split on IFS after it expands, and each resulting word is then treated as a glob. x='a  b'; cmd $x passes two arguments, while cmd "$x" passes one. The same rule makes "$@" one argument per parameter and $@ re-split every parameter that contains a space.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/">All ten, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

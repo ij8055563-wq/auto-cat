@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISO 8601 Cheat Sheet: Date, Offset, Z, Date.parse Traps | AutoCat</title>
+<meta name="description" content="Date-only strings are UTC and date-times without an offset are local, 2026-02-29 silently becomes 1 March, and DST hides an hour: measured in node v22.14.0.">
+<meta name="keywords" content="iso 8601 cheat sheet, date parse javascript, iso 8601 timezone offset, z vs +09:00, javascript date utc local, dst date bug, iso week date, unix leap second">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets6a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/iso-8601-date-time-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="ISO 8601 Cheat Sheet: Date, Offset, Z, Date.parse Traps | AutoCat">
+<meta property="og:description" content="Date-only strings are UTC and date-times without an offset are local, 2026-02-29 silently becomes 1 March, and DST hides an hour: measured in node v22.14.0.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/iso-8601-date-time-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="ISO 8601 Cheat Sheet: Date, Offset, Z, Date.parse Traps | AutoCat">
+<meta name="twitter:description" content="Date-only strings are UTC and date-times without an offset are local, 2026-02-29 silently becomes 1 March, and DST hides an hour: measured in node v22.14.0.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/iso-8601-date-time-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/iso-8601-date-time-cheatsheet.html",
+      "name": "ISO 8601 cheat sheet: date-only, offset and Z, and what Date.parse really does",
+      "description": "Date-only strings are UTC and date-times without an offset are local, 2026-02-29 silently becomes 1 March, and DST hides an hour: measured in node v22.14.0.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/iso-8601-date-time-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/iso-8601-date-time-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ISO 8601 cheat sheet: date-only, offset and Z, and what Date.parse really does",
+          "item": "https://autocatsol.com/cheatsheets/iso-8601-date-time-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/iso-8601-date-time-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Should I write Z or +09:00?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Either names the same instant; the choice is about what the reader needs. Use Z for storage, logs and anything compared as text, because it sorts and needs no zone table. Use +09:00 when a human has to read the local time and the zone matters, and send the zone id with it if the date is in the future — on 1988-07-01 a fixed +09:00 in Seoul was an hour off, because the country was on daylight time that summer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my date one day earlier in New York?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a date-only string is parsed as UTC midnight. new Date('2026-12-10') is 2026-12-10T00:00:00Z, which is 19:00 on 9 December in New York, so getDate() returns 9. Read a date-only value as a string or with the UTC getters, or construct it with new Date(2026, 11, 10) for local midnight when that is what you mean."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 2026-02-29 rejected?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, and that is the trap. In node v22.14.0 Date.parse('2026-02-29') returns the instant of 2026-03-01, and 2026-02-30 becomes 2026-03-02. Month 13 is rejected with NaN, day 30 is not. Parse the string, then check that the year, month and day you read back are the ones in the string."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I get an ISO week number in JavaScript?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no Intl API for it, so compute it: move the date to the Thursday of its week, take the ISO year from that Thursday, and count weeks from 1 January of that year. Measured results to test against: 2026-12-10 is 2026-W50-4, 2026-01-01 is 2026-W01-4, and 2027-01-01 is 2026-W53-5, belonging to the previous ISO year."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does JavaScript handle leap seconds?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Unix time counts 86,400 seconds per day, and this runtime rejects a seconds value of 60 outright: Date.parse('2016-12-31T23:59:60Z') is NaN, while the gap from 23:59:59Z to 00:00:00Z is exactly 1000 ms. A leap second exists in UTC broadcasts, not in Date, which is why two clocks can disagree by a second and both be right."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The ISO 8601 and Date.parse cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Dates · ISO 8601</p>
+    <h1>ISO 8601 cheat sheet: date-only, offset and Z, and what Date.parse really does</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all ten sheets</a></p>
+    <p class="lg-lede">ISO 8601 is one format with several spellings, and JavaScript parses only some of them — but it parses the ones it accepts differently from each other. A date with no time is UTC, the same date with a time and no offset is local, and an offset moves the instant. Below is each form with what node v22.14.0 made of it on 10 December 2026, read in Seoul, in UTC and in New York.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The ISO 8601 and Date.parse cheat sheet in three lines</h2>
+      <ul>
+        <li><b><code>2026-12-10</code> is UTC midnight.</b> Date-only strings are parsed as UTC, so they read 09:00 in Seoul and 19:00 on 9 December in New York — a different calendar day.</li>
+        <li><b><code>2026-12-10T00:00:00</code> is local midnight.</b> A time with no offset is the wall clock of the machine that parses it, so one string is a different instant in every zone.</li>
+        <li><b><code>Z</code> and <code>+09:00</code> name the instant.</b> <code>2026-12-10T09:00:00+09:00</code> and <code>2026-12-10T00:00:00Z</code> are the same millisecond, 1796860800000.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The shapes ISO 8601 defines</h2>
+      <p>The standard is larger than the subset every language accepts. These are the forms a developer meets, with what node v22.14.0's <code>Date.parse</code> does with each — measured one string at a time, not inferred from the grammar.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Shape</th><th>Example</th><th>Date.parse in node v22.14.0</th></tr></thead>
+        <tbody>
+          <tr><td>Calendar date</td><td><code>2026-12-10</code></td><td>accepted, UTC midnight</td></tr>
+          <tr><td>Date and time</td><td><code>2026-12-10T09:30:00</code></td><td>accepted, local time</td></tr>
+          <tr><td>… with Z</td><td><code>2026-12-10T00:30:00Z</code></td><td>accepted, UTC</td></tr>
+          <tr><td>… with an offset</td><td><code>2026-12-10T09:30:00+09:00</code></td><td>accepted, the instant named</td></tr>
+          <tr><td>… with milliseconds</td><td><code>2026-12-10T00:30:00.123Z</code></td><td>accepted, to the millisecond</td></tr>
+          <tr><td>Ordinal date</td><td><code>2026-344</code></td><td>NaN</td></tr>
+          <tr><td>Week date</td><td><code>2026-W50-4</code></td><td>NaN</td></tr>
+          <tr><td>Duration</td><td><code>P1Y2M3DT4H5M6S</code></td><td>NaN</td></tr>
+          <tr><td>Interval</td><td><code>2026-12-10/2026-12-11</code></td><td>NaN</td></tr>
+        </tbody>
+      </table></div>
+      <p>The last four are valid ISO 8601 and no part of ECMAScript's date-time string format, so they produce <code>NaN</code> rather than a guess. A week date has to be converted before it can be parsed: 2026-W50-4 is Thursday 10 December 2026, the same day as the ordinal form 2026-344.</p>
+
+      <h2>Date-only is UTC, a date-time is local</h2>
+      <p>This is one sentence in the ECMAScript specification with two different outcomes. A string that is only a date is interpreted as UTC. The same string with a time attached and no offset is interpreted as local time. The gap between them is exactly the zone offset, and it is measured here as milliseconds.</p>
+      <pre><code>// TZ=Asia/Seoul, node v22.14.0
+Date.parse("2026-12-10")                              // 1796860800000
+Date.parse("2026-12-10T00:00:00")                     // 1796828400000
+Date.parse("2026-12-10T00:00:00") - Date.parse("2026-12-10")
+// -32400000   the local midnight is nine hours earlier in absolute time
+
+new Date("2026-12-10").getDate()                     // 10 in Seoul
+// the same line in TZ=America/New_York              //  9
+new Date(2026, 11, 10).getDate()                      // 10  (month is 0-based, local)</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>String</th><th>Instant (UTC)</th><th>Seoul (+09:00)</th><th>New York (−05:00)</th></tr></thead>
+        <tbody>
+          <tr><td><code>2026-12-10</code></td><td><code>2026-12-10T00:00:00Z</code></td><td>10 Dec 09:00</td><td>9 Dec 19:00</td></tr>
+          <tr><td><code>2026-12-10T00:00:00</code></td><td>Seoul: 2026-12-09T15:00Z · NY: 2026-12-10T05:00Z</td><td>10 Dec 00:00</td><td>10 Dec 00:00</td></tr>
+          <tr><td><code>2026-12-10T00:00:00Z</code></td><td><code>2026-12-10T00:00:00Z</code></td><td>10 Dec 09:00</td><td>9 Dec 19:00</td></tr>
+          <tr><td><code>2026-12-10T09:00:00+09:00</code></td><td><code>2026-12-10T00:00:00Z</code></td><td>10 Dec 09:00</td><td>9 Dec 19:00</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> A date-only string is the one place where JavaScript silently uses UTC, so <code>new Date("2026-12-10").getDate()</code> is 10 in Seoul and 9 in New York. A birthday, an invoice date or a closing date belongs in a date-only string and must never be read with a local-time getter; a timestamp belongs in UTC with <code>Z</code>.</p></div>
+
+      <h2>Four spellings, one millisecond</h2>
+      <p>An offset is not a different moment, only a different way of writing the same one. That is worth checking in code rather than believing, because the equality is what makes a mixed-format log sortable.</p>
+      <pre><code>Date.parse("2026-12-10T00:00:00Z")        === Date.parse("2026-12-10T09:00:00+09:00")   // true
+Date.parse("2026-12-10T00:00:00Z")        === Date.parse("2026-12-09T19:00:00-05:00")  // true
+Date.parse("2026-12-10T00:00:00.123Z")    // 1796860800123, milliseconds kept
+Date.parse("2026-12-10T00:00:00.123456Z") // 1796860800123, the rest truncated
+Date.parse("2026-12-10T00:00:00-00:00")   // 1796860800000, -00:00 read as UTC
+
+new Date("2026-12-10T00:00:00Z").toISOString()        // "2026-12-10T00:00:00.000Z"
+new Date("2026-12-10T09:00:00+09:00").toISOString()   // "2026-12-10T00:00:00.000Z"</code></pre>
+      <p><code>toISOString</code> always answers in UTC and always ends in <code>Z</code>, so it is the format to store and to compare. The offset form is for the human who has to read the log; the <code>Z</code> form is for the machine that has to order it.</p>
+
+      <h2>What V8 accepts that the format does not</h2>
+      <p>The parser is more forgiving than the grammar in both directions: it takes a few things the ECMAScript format does not define, and it rejects some strings that are valid ISO 8601. The forgiving part is the dangerous one, because a string that parses is not a string that was meant.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>String</th><th>Date.parse</th><th>What happened</th></tr></thead>
+        <tbody>
+          <tr><td><code>2026-12-10T24:00:00Z</code></td><td>accepted</td><td>reads as 11 December 00:00 — 24:00 is the end of the day</td></tr>
+          <tr><td><code>2026-12-10 00:00:00Z</code></td><td>accepted</td><td>a space where the T belongs; not in the ECMAScript format</td></tr>
+          <tr><td><code>2026-12-10T00:00:00+0900</code></td><td>accepted</td><td>the colon in the offset is optional here</td></tr>
+          <tr><td><code>2026-12-10T00:00:00+09</code></td><td>NaN</td><td>an hour-only offset is not accepted</td></tr>
+          <tr><td><code>2026-12-10T00Z</code></td><td>NaN</td><td>minutes cannot be dropped when seconds are</td></tr>
+          <tr><td><code>2026-02-29</code></td><td>accepted</td><td>not a leap year — rolls over to <code>2026-03-01</code></td></tr>
+          <tr><td><code>2026-02-30</code></td><td>accepted</td><td>rolls over to <code>2026-03-02</code></td></tr>
+          <tr><td><code>2026-13-01</code></td><td>NaN</td><td>month 13 is rejected</td></tr>
+          <tr><td><code>2016-12-31T23:59:60Z</code></td><td>NaN</td><td>a leap second is rejected, not clamped</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> The February case is the one that reaches production: <code>Date.parse("2026-02-29")</code> does not fail, it returns 1 March, so a validator built on <code>isNaN</code> accepts a date that does not exist. Parse, then compare the components back to the string, or use <code>Temporal.PlainDate</code> where it is available.</p></div>
+
+      <h2>DST: the hour that is missing and the hour that happens twice</h2>
+      <p>A local date-time is not a function of the clock alone; on two days a year the clock in a DST zone is not one-to-one with an instant. Measured in America/New_York in 2026, the spring change is 8 March and the autumn change is 1 November.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>String (New York local)</th><th>Instant</th><th>Read back locally</th><th>Offset</th></tr></thead>
+        <tbody>
+          <tr><td><code>2026-03-08T01:30:00</code></td><td><code>06:30Z</code></td><td>01:30</td><td>−05:00 (EST)</td></tr>
+          <tr><td><code>2026-03-08T02:30:00</code></td><td><code>07:30Z</code></td><td><b>03:30</b></td><td>−04:00 (EDT)</td></tr>
+          <tr><td><code>2026-03-08T03:30:00</code></td><td><code>07:30Z</code></td><td>03:30</td><td>−04:00 (EDT)</td></tr>
+          <tr><td><code>2026-11-01T01:30:00</code></td><td><code>05:30Z</code></td><td>01:30</td><td>−04:00 (EDT, first pass)</td></tr>
+          <tr><td><code>2026-11-01T02:30:00</code></td><td><code>07:30Z</code></td><td>02:30</td><td>−05:00 (EST)</td></tr>
+        </tbody>
+      </table></div>
+      <p>Two rows share an instant: 02:30 that does not exist and 03:30 that does both resolve to <code>07:30Z</code>, so an alarm set for 02:30 fires at 03:30 and nobody sees a warning. In autumn the ambiguity goes the other way — <code>01:30</code> is read as the first of the two, the daylight-time one, which is what <code>getTimezoneOffset()</code> reports as 240.</p>
+      <div class="note"><p>Korea has no DST today, but the database still remembers when it did: with TZ=Asia/Seoul, 1 July 1988 reports an offset of 600 minutes (+10:00), and <code>1988-07-01T12:00:00+09:00</code> reads back as 13:00 local. A historical timestamp with a fixed +09:00 is therefore an hour wrong for that summer.</p></div>
+
+      <h2>Leap seconds are not in the count</h2>
+      <p>Unix time counts 86,400 seconds in every day and has no room for a leap second; a correct clock inserts one and a Unix timestamp does not move. Measured on this runtime, the second is not accepted at all:</p>
+      <pre><code>Date.parse("2016-12-31T23:59:60Z")   // NaN
+Date.parse("2016-12-31T23:59:59Z")   // 1483228799000
+Date.parse("2017-01-01T00:00:00Z")   // 1483228800000
+Date.parse("2017-01-01T00:00:00Z") - Date.parse("2016-12-31T23:59:59Z")  // 1000
+
+Date.parse("2026-12-11T00:00:00Z") - Date.parse("2026-12-10T00:00:00Z")  // 86400000</code></pre>
+      <p>So a system that logs UTC timestamps and a system that logs TAI differ by a growing number of seconds — 37 of them in 2026 — and the difference is invisible in any single line. When two sources disagree by exactly a second around midnight on 30 June or 31 December, a leap second is the first thing to check, not a clock drift.</p>
+
+      <h2>Writing a date back out</h2>
+      <p>Storage and display want different formats. <code>toISOString</code> is the storage side: UTC, fixed width, sortable as text. <code>Intl.DateTimeFormat</code> with an explicit <code>timeZone</code> is the display side, and it is the only way to render the zone a user expects without shipping a timezone library.</p>
+      <pre><code>const t = new Date("2026-12-10T00:00:00Z");
+t.toISOString()                                                   // "2026-12-10T00:00:00.000Z"
+
+new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul",
+  dateStyle: "short", timeStyle: "long" }).format(t)             // "10/12/2026, 09:00:00 GMT+9"
+new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York",
+  dateStyle: "short", timeStyle: "long" }).format(t)             // "09/12/2026, 19:00:00 GMT-5"
+new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul",
+  timeZoneName: "longOffset" }).format(t)                         // "10/12/2026, GMT+09:00"</code></pre>
+      <p>There is no <code>Intl</code> API for an ISO week number, which is why week dates are the one ISO shape that has to be computed. Measured here: 2026-12-10 is 2026-W50-4, 1 January 2026 is 2026-W01-4, and 1 January 2027 is 2026-W53-5 — the last week of the previous year, which is the case that breaks a naive <code>week = floor(dayOfYear / 7) + 1</code>.</p>
+
+      <h2>Rules worth keeping</h2>
+      <ul>
+        <li>Store an instant as UTC with <code>Z</code> and milliseconds; store a calendar date as a date-only string and never call a local-time getter on it.</li>
+        <li>Always write the offset or <code>Z</code> on a date-time that crosses a system boundary. A string without one is a local time, and the receiver's local is not yours.</li>
+        <li>Validate after parsing, not instead of parsing: February 29 of a non-leap year parses and rolls over.</li>
+        <li>Send a zone id (<code>Asia/Seoul</code>) alongside a future wall-clock time, not just an offset, because the offset for that date may not be the offset today.</li>
+        <li>Do not hand-roll a week number or a month name table. <code>Intl</code> covers display, and ISO week arithmetic is ten lines with a known edge at New Year.</li>
+      </ul>
+
+      <h2>Turning a timestamp into a date in the tab</h2>
+      <p>The <a href="/dev/timezone-converter.html">timezone converter</a> shows one instant in several named zones side by side, which is the quickest way to see the date-only shift; the <a href="/dev/timestamp-converter.html">Unix timestamp converter</a> takes seconds, milliseconds, microseconds or nanoseconds and answers in UTC or a named zone. The <a href="/dev/date-calculator.html">date calculator</a> gives the weekday and the days between two dates without a timezone in the middle.</p>
+      <p>The long answer on where this bites hardest is <a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">the JWT exp and nbf timezone bug</a>: a token that is valid for nine more hours in Seoul and already expired in UTC.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/timezone-converter.html"><b>Timezone Converter</b><span>One instant in several named zones side by side — the date-only shift and the DST hour, visible at once.</span></a>
+        <a class="rel" href="/dev/timestamp-converter.html"><b>Unix Timestamp Converter</b><span>Seconds, milliseconds, microseconds and nanoseconds to a date in UTC or a named zone, in the tab.</span></a>
+        <a class="rel" href="/qa/jwt-exp-nbf-timezone-utc-bug.html"><b>Q&A: the JWT that expired in another zone</b><span>exp and nbf are seconds since the epoch, not local times — the nine-hour bug in full.</span></a>
+        <a class="rel" href="/dev/date-calculator.html"><b>Date Calculator</b><span>Weekday and days between two dates, without a timezone getting between them.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Should I write Z or +09:00?</summary>
+        <p>Either names the same instant; the choice is about what the reader needs. Use Z for storage, logs and anything compared as text, because it sorts and needs no zone table. Use +09:00 when a human has to read the local time and the zone matters, and send the zone id with it if the date is in the future — on 1988-07-01 a fixed +09:00 in Seoul was an hour off, because the country was on daylight time that summer.</p>
+      </details>
+      <details>
+        <summary>Why is my date one day earlier in New York?</summary>
+        <p>Because a date-only string is parsed as UTC midnight. new Date('2026-12-10') is 2026-12-10T00:00:00Z, which is 19:00 on 9 December in New York, so getDate() returns 9. Read a date-only value as a string or with the UTC getters, or construct it with new Date(2026, 11, 10) for local midnight when that is what you mean.</p>
+      </details>
+      <details>
+        <summary>Is 2026-02-29 rejected?</summary>
+        <p>No, and that is the trap. In node v22.14.0 Date.parse('2026-02-29') returns the instant of 2026-03-01, and 2026-02-30 becomes 2026-03-02. Month 13 is rejected with NaN, day 30 is not. Parse the string, then check that the year, month and day you read back are the ones in the string.</p>
+      </details>
+      <details>
+        <summary>How do I get an ISO week number in JavaScript?</summary>
+        <p>There is no Intl API for it, so compute it: move the date to the Thursday of its week, take the ISO year from that Thursday, and count weeks from 1 January of that year. Measured results to test against: 2026-12-10 is 2026-W50-4, 2026-01-01 is 2026-W01-4, and 2027-01-01 is 2026-W53-5, belonging to the previous ISO year.</p>
+      </details>
+      <details>
+        <summary>Does JavaScript handle leap seconds?</summary>
+        <p>No. Unix time counts 86,400 seconds per day, and this runtime rejects a seconds value of 60 outright: Date.parse('2016-12-31T23:59:60Z') is NaN, while the gap from 23:59:59Z to 00:00:00Z is exactly 1000 ms. A leap second exists in UTC broadcasts, not in Date, which is why two clocks can disagree by a second and both be right.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All ten, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

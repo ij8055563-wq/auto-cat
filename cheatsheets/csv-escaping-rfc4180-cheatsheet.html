@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV Escaping Cheat Sheet: RFC 4180, BOM, Formula Injection | AutoCat</title>
+<meta name="description" content="Quote the comma, double the quote, keep the line break inside the quotes — plus the UTF-8 BOM that fixes Korean in Excel and the = prefix that runs a formula.">
+<meta name="keywords" content="csv escaping cheat sheet, rfc 4180 csv, csv quotes double, csv utf-8 bom excel, csv formula injection, csv embedded newline, csv comma in field, python csv newline">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets6a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="CSV Escaping Cheat Sheet: RFC 4180, BOM, Formula Injection | AutoCat">
+<meta property="og:description" content="Quote the comma, double the quote, keep the line break inside the quotes — plus the UTF-8 BOM that fixes Korean in Excel and the = prefix that runs a formula.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="CSV Escaping Cheat Sheet: RFC 4180, BOM, Formula Injection | AutoCat">
+<meta name="twitter:description" content="Quote the comma, double the quote, keep the line break inside the quotes — plus the UTF-8 BOM that fixes Korean in Excel and the = prefix that runs a formula.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/csv-escaping-rfc4180-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/csv-escaping-rfc4180-cheatsheet.html",
+      "name": "CSV escaping cheat sheet: RFC 4180, the BOM and the cells Excel runs",
+      "description": "Quote the comma, double the quote, keep the line break inside the quotes — plus the UTF-8 BOM that fixes Korean in Excel and the = prefix that runs a formula.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/csv-escaping-rfc4180-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/csv-escaping-rfc4180-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "CSV escaping cheat sheet: RFC 4180, the BOM and the cells Excel runs",
+          "item": "https://autocatsol.com/cheatsheets/csv-escaping-rfc4180-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/csv-escaping-rfc4180-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I put a comma inside a CSV field?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Wrap the field in double quotes: a,b becomes \"a,b\". The quotes tell the reader that everything up to the closing quote — commas included — is one value. If the field also contains a double quote, double it first, so a\"b becomes \"a\"\"b\". Nothing else needs escaping."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I put a double quote in a CSV field?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Write the field inside quotes and double every quote in it: the single character \" becomes four characters, \"\"\"\". A quote outside a quoted field is not defined by RFC 4180 at all, which is why lenient parsers disagree about a field such as a\"b."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Excel show Korean as mojibake?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a UTF-8 file with no byte-order mark is opened with the system code page. Writing ef bb bf before the first field marks the file as UTF-8 and Excel reads it correctly, at the cost of U+FEFF appearing in the first cell for readers that do not strip it. In Python, read with encoding='utf-8-sig' to remove it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a quoted field safe from formula injection?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The quotes are consumed by the CSV reader; the spreadsheet receives the cell text and evaluates it if it starts with =, +, - or @. Prefixing the value with an apostrophe is the usual defence, and the export should also be treated as untrusted input rather than opened on a workstation because it came from a colleague."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a CSV cell contain a line break?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, inside quotes: the reader keeps scanning until the closing quote, so a CRLF there is part of the value. That is why a line count is not a row count, and why Python's csv module asks for newline='' — without it, universal newline translation turns the embedded CRLF into LF and changes the cell without raising an error."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The CSV RFC 4180 escaping cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · CSV · RFC 4180</p>
+    <h1>CSV escaping cheat sheet: RFC 4180, the BOM and the cells Excel runs</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all ten sheets</a></p>
+    <p class="lg-lede">CSV looks like a format anyone can write with a join and a split, and four characters prove otherwise: the comma inside a value, the quote inside a quoted value, the line break inside a cell, and the byte-order mark in front of the first one. Every byte below was written and read back on node v22.14.0 and Python 3.12.16 on 10 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The CSV RFC 4180 escaping cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Quote four things.</b> A field holding a comma, a double quote, CR or LF goes inside double quotes, and every quote inside it is written twice.</li>
+        <li><b>A split on the comma returns the wrong fields.</b> <code>1,"Han, Jae"</code> is two fields; splitting on <code>,</code> gives <code>1</code>, <code>"Han</code> and <code> Jae"</code> — three.</li>
+        <li><b>A BOM is three bytes, not a character.</b> <code>ef bb bf</code> in front leaves U+FEFF in the first header cell; Excel needs it to read UTF-8, and a parser has to strip it.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The five rules</h2>
+      <p>RFC 4180 §2 is short enough to hold in the head, and every CSV bug is a violation of one of its items. The grammar is: a file is records separated by CRLF; a record is fields separated by commas; a field is either bare or quoted.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Rule</th><th>What it says</th><th>Where it bites</th></tr></thead>
+        <tbody>
+          <tr><td>Records end with CRLF</td><td>the line break between records is <code>\r\n</code></td><td>a writer using <code>\n</code> is accepted by most readers and rejected by a few</td></tr>
+          <tr><td>Fields are separated by a comma</td><td>and nothing else — no semicolon, no tab</td><td>a locale that exports <code>;</code> produces a one-column file</td></tr>
+          <tr><td>Quote when the field contains , " CR or LF</td><td>the four characters that would otherwise end the field or the record</td><td>an unquoted comma splits one value into two fields</td></tr>
+          <tr><td>Double the quote inside a quoted field</td><td><code>"</code> becomes <code>""</code></td><td>a single quote ends the field early and shifts every field after it</td></tr>
+          <tr><td>No spaces around the delimiter</td><td>a space before or after a comma is part of the field</td><td><code>a, b</code> is <code>a</code> and <code> b</code>, not <code>a</code> and <code>b</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>The standard does not define a header row, a character encoding, a date format or an escape for the delimiter itself. Those are conventions layered on top, and each one is a place two tools can disagree while both claim to read CSV.</p>
+
+      <h2>When a field needs quotes</h2>
+      <p>Measured serialisation of single fields by a minimal RFC 4180 writer. The rule is mechanical: if the field contains any of the four characters, wrap it and double the quotes inside; otherwise leave it alone.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Field value</th><th>Written as</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>plain</code></td><td><code>plain</code></td><td>nothing to escape</td></tr>
+          <tr><td><code>a,b</code></td><td><code>"a,b"</code></td><td>the comma would end the field</td></tr>
+          <tr><td><code>a"b</code></td><td><code>"a""b"</code></td><td>the quote is doubled and the field quoted</td></tr>
+          <tr><td><code>a&lt;LF&gt;b</code></td><td><code>"a&lt;LF&gt;b"</code></td><td>a line break inside quotes is data, not a record boundary</td></tr>
+          <tr><td><code>"</code></td><td><code>""""</code></td><td>one quote becomes four characters: open, doubled, close</td></tr>
+          <tr><td><code> a</code></td><td><code> a</code></td><td>legal unquoted; the leading space is part of the value</td></tr>
+          <tr><td><code>a </code></td><td><code>a </code></td><td>same at the end — trimming is the reader's choice, not the format's</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>Quoting a field that does not need it is legal, and some writers quote everything. What is not legal is quoting only one side, or escaping a quote with a backslash: <code>a\"b</code> is a five-character field to a reader that follows the RFC.</p></div>
+
+      <h2>The record that breaks a split</h2>
+      <p>Four records, one of them with a comma in a value, one with a line break in a value, one with a quote inside a quoted value. This is the whole file, and it is 66 bytes.</p>
+      <pre><code>id,name,note\r\n1,"Han, Jae","said ""ok"""\r\n2,Kim,"line1\nline2"\r\n3,,
+
+text.split("\n").length            // 5   there are 4 records
+lines[0].slice(-1)                // "\r"  every line still carries the CR
+lines[1].split(",")               // ["1","\"Han"," Jae\"","\"said \"\"ok\"\"\"\r"]   4 fields, not 3</code></pre>
+      <p>Both naive splits fail in the same direction: they cut at a character that only means something outside quotes. A reader that tracks one boolean — am I inside quotes — gets all four records, all eleven fields and the line break inside the cell intact.</p>
+      <div class="warn"><p><b>Careful.</b> A CSV with one bad quote does not fail loudly. The quote ends the field early, the remaining text becomes extra fields on that record, and a loader that maps by position writes the note into the timestamp column. Check the field count of every record before importing.</p></div>
+
+      <h2>A round trip with no mismatches</h2>
+      <p>A writer and a reader that both follow the five rules are inverses. The test below generates random fields from the characters that break naive code — comma, quote, CR, LF, tab, NUL, Korean, an emoji — writes each row, reads it back and compares.</p>
+      <pre><code>// 2,000 random rows, 8,202 fields, alphabet: , " \r \n \t \0 한 😀
+mismatches = 0
+
+// size and time on 100,000 rows
+2,788,894 bytes  -&gt;  100,001 rows parsed  (header + 100,000)
+Python 3.12.16 csv.reader: 0.032 s for the same 100,001 rows</code></pre>
+      <p>One shape is genuinely ambiguous in the format: a record consisting of a single empty field is written as an empty line, which is also how an empty file is written. Measured: <code>serialize([[""]])</code> is the empty string and parsing it returns no rows. Every other combination round-trips, including a field that is only a quote.</p>
+
+      <h2>The BOM: three bytes that fix Korean in Excel</h2>
+      <p>Excel opens a CSV by guessing the encoding, and for a file with no byte-order mark it guesses the system code page — which is why a UTF-8 export shows Korean as mojibake on a Windows desktop while the same bytes read correctly everywhere else. Writing U+FEFF before the first field is the signal, and those three bytes then become part of the first cell for anything that does not strip them.</p>
+      <pre><code>fs.writeFileSync("out.csv", "\uFEFF" + csv, "utf8");
+fs.readFileSync("out.csv").subarray(0,3)      // &lt;Buffer ef bb bf&gt;
+
+const s = fs.readFileSync("out.csv", "utf8");
+s.charCodeAt(0)                                // 65279  (U+FEFF)
+JSON.parse(s.replace(/^\uFEFF/, ""))           // fine
+JSON.parse(s)                                  // SyntaxError: unexpected token
+
+s.split("\r\n")[0].split(",")[0]               // "\uFEFFid"   the header is not "id"
+Number("\uFEFF42")                             // 42   numeric parsing tolerates it
+"\uFEFFa".trim() === "a"                       // true  trim removes it</code></pre>
+      <p>The same file through Python: <code>open(path, encoding="utf-8")</code> gives the first cell <code>\ufeffid</code> and <code>encoding="utf-8-sig"</code> gives <code>id</code>. A lookup on a column named <code>id</code> then finds nothing and reports a missing column, which is the failure that costs an afternoon.</p>
+      <div class="note"><p>Write the BOM when the file is for Excel and a human will double-click it. Do not write it for a file an API or a database loader consumes, and strip it at the start of every read regardless: <code>text.replace(/^\uFEFF/, "")</code> is one line and removes the class of bug.</p></div>
+
+      <h2>Formula injection: the cell that runs</h2>
+      <p>A CSV is data, and a spreadsheet is a program that executes what it reads. A cell whose text begins with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> is a formula to Excel and to LibreOffice, and the leading tab and carriage return are accepted as prefixes too. Quoting does not help: the quotes belong to the CSV layer, and the spreadsheet still receives a cell that starts with <code>=</code>.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Cell value</th><th>What the spreadsheet sees</th><th>Safe export</th></tr></thead>
+        <tbody>
+          <tr><td><code>=1+1</code></td><td>a formula, evaluated</td><td><code>'=1+1</code></td></tr>
+          <tr><td><code>+1</code></td><td>a formula</td><td><code>'+1</code></td></tr>
+          <tr><td><code>-1</code></td><td>a formula — and every negative number</td><td><code>'-1</code></td></tr>
+          <tr><td><code>@SUM(A1)</code></td><td>a formula in some versions</td><td><code>'@SUM(A1)</code></td></tr>
+          <tr><td><code>\t=cmd</code></td><td>a formula, the tab ignored</td><td><code>'\t=cmd</code></td></tr>
+          <tr><td><code>00123</code></td><td>the number 123, leading zeros gone</td><td><code>00123</code> as text, or <code>="00123"</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>The apostrophe is a spreadsheet convention that marks the cell as text and is not displayed; it survives the CSV round trip as a character, measured. The other half of the problem is precision: <code>Number("123456789012345678")</code> is <code>123456789012345680</code>, so an 18-digit id opened in a spreadsheet is already wrong before anyone edits it. Export ids as text with a prefix, or do not export them to a spreadsheet at all.</p>
+      <div class="warn"><p><b>Careful.</b> Any CSV that arrives from outside — a customer list, a support export, a file a colleague downloaded — is executable content until proven otherwise. Open it in a text editor or a parser first, and treat the formula prefixes as hostile rather than as formatting.</p></div>
+
+      <h2>Line endings and the newline you did not pass</h2>
+      <p>Python's <code>csv</code> module documents the rule and the measurement shows what breaking it costs. The file has CRLF between records and a CRLF inside one quoted cell; reading it with the default <code>open()</code> returns the right number of rows and the wrong cell content.</p>
+      <pre><code>csv.writer(f).dialect.lineterminator       // '\r\n'  the default
+
+# open(newline="")   cell is 'line1\r\nline2'   SAME as written
+# open()             cell is 'line1\nline2'     the CR is gone, no error
+
+list(csv.reader(f, strict=True))
+# '"a"b",c'      -&gt; Error: ',' expected after '"'
+# '"unterminated'  -&gt; Error: unexpected end of data</code></pre>
+      <p>The row count stays correct while the data quietly changes, which is worse than an exception. Write with CRLF, read with <code>newline=""</code>, and turn on <code>strict=True</code> for files you did not produce. A bare LF is accepted by most readers and by RFC 4180's own note that the last record may or may not end with a line break; a bare CR inside a quoted field is where readers diverge most.</p>
+
+      <h2>Rules worth keeping</h2>
+      <ul>
+        <li>Quote a field when it contains a comma, a quote, CR or LF, and double every quote inside it — the four characters are the entire escaping rule.</li>
+        <li>Parse with a state machine that tracks quotes, never with <code>split(",")</code> or <code>split("\\n")</code>; both are wrong on the first realistic file.</li>
+        <li>Write a BOM only for a file a person will open in Excel, and strip one at the start of every read.</li>
+        <li>Prefix <code>'</code> on any cell that begins with <code>= + - @</code>, a tab or a carriage return when exporting data you did not author.</li>
+        <li>Check the field count of every record against the header before loading; a mis-quoted field almost always changes it.</li>
+      </ul>
+
+      <h2>Reading and writing CSV in the tab</h2>
+      <p>The <a href="/dev/csv-json-converter.html">CSV to JSON converter</a> parses a file with the quote rules above and shows the rows as JSON, in the tab, with nothing uploaded — the fastest way to see whether a file has one bad quote before it reaches a loader. The <a href="/dev/json-formatter.html">JSON formatter</a> takes the other direction and keeps long integers exact, which is the second half of the spreadsheet problem.</p>
+      <p>The <a href="/qa/why-json-parse-breaks-18-digit-ids.html">18-digit id answer</a> covers the precision loss that a spreadsheet shares with JavaScript, and the <a href="/dev-tools/">developer tools hub</a> lists the rest of the client-side tools.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/csv-json-converter.html"><b>CSV to JSON Converter</b><span>Parse a CSV with the RFC 4180 quote rules and see the rows as JSON — in the tab, nothing uploaded.</span></a>
+        <a class="rel" href="/qa/why-json-parse-breaks-18-digit-ids.html"><b>Q&A: the ID that changes after JSON.parse</b><span>The precision loss a spreadsheet shares with JavaScript, and why an 18-digit id is already wrong.</span></a>
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON Formatter &amp; Validator</b><span>Format the JSON a CSV became, with long integers shown exactly as written.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the data either side of a CSV: JSON, diff, Base64, regex, timestamps.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>How do I put a comma inside a CSV field?</summary>
+        <p>Wrap the field in double quotes: a,b becomes "a,b". The quotes tell the reader that everything up to the closing quote — commas included — is one value. If the field also contains a double quote, double it first, so a"b becomes "a""b". Nothing else needs escaping.</p>
+      </details>
+      <details>
+        <summary>How do I put a double quote in a CSV field?</summary>
+        <p>Write the field inside quotes and double every quote in it: the single character " becomes four characters, """". A quote outside a quoted field is not defined by RFC 4180 at all, which is why lenient parsers disagree about a field such as a"b.</p>
+      </details>
+      <details>
+        <summary>Why does Excel show Korean as mojibake?</summary>
+        <p>Because a UTF-8 file with no byte-order mark is opened with the system code page. Writing ef bb bf before the first field marks the file as UTF-8 and Excel reads it correctly, at the cost of U+FEFF appearing in the first cell for readers that do not strip it. In Python, read with encoding='utf-8-sig' to remove it.</p>
+      </details>
+      <details>
+        <summary>Is a quoted field safe from formula injection?</summary>
+        <p>No. The quotes are consumed by the CSV reader; the spreadsheet receives the cell text and evaluates it if it starts with =, +, - or @. Prefixing the value with an apostrophe is the usual defence, and the export should also be treated as untrusted input rather than opened on a workstation because it came from a colleague.</p>
+      </details>
+      <details>
+        <summary>Can a CSV cell contain a line break?</summary>
+        <p>Yes, inside quotes: the reader keeps scanning until the closing quote, so a CRLF there is part of the value. That is why a line count is not a row count, and why Python's csv module asks for newline='' — without it, universal newline translation turns the embedded CRLF into LF and changes the cell without raising an error.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All ten, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

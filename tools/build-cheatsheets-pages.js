@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /cheatsheets/ cluster: one hub and six cheat sheets.
+   Builds the /cheatsheets/ cluster: one hub and ten cheat sheets.
 
      node tools/build-cheatsheets-pages.js            # write pages
      node tools/build-cheatsheets-pages.js --check    # validate only, no writes
@@ -249,7 +249,7 @@ function crossLinks(p) {
       <h2>The other cheat sheets</h2>
       <ul>
 ${others.map(x => `        <li><a href="/cheatsheets/${x.slug}.html">${esc(x.shortQ)}<em>${esc(x.tag)}</em></a></li>`).join("\n")}
-        <li><a href="/cheatsheets/">All six, on the cheat-sheet hub<em>One page each</em></a></li>
+        <li><a href="/cheatsheets/">All ten, on the cheat-sheet hub<em>One page each</em></a></li>
       </ul>
     </section>`;
 }
@@ -295,7 +295,7 @@ ${header("/cheatsheets/")}
 
     <p class="lg-eyebrow">Cheat sheet · ${esc(p.tag)}</p>
     <h1>${inline(p.question)}</h1>
-    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all six sheets</a></p>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all ten sheets</a></p>
     <p class="lg-lede">${inline(p.lede)}</p>
 
     <!-- ======================= THE THREE LINES ======================= -->
@@ -355,7 +355,7 @@ function hub() {
       {
         "@type": "ItemList",
         "@id": url + "#list",
-        name: "Six developer cheat sheets",
+        name: "Ten developer cheat sheets",
         numberOfItems: PAGES.length,
         itemListElement: PAGES.map((p, i) => ({
           "@type": "ListItem", position: i + 1, name: p.question, url: url + p.slug + ".html"
@@ -373,7 +373,7 @@ function hub() {
         "@type": "FAQPage",
         "@id": url + "#faq",
         mainEntity: [
-          { "@type": "Question", name: "What is on these cheat sheets?", acceptedAnswer: { "@type": "Answer", text: "Six pages, each one a table plus the traps: twenty cron expressions with what each one actually runs, the JavaScript regex flags and patterns worth keeping, every registered JWT claim and header field with the check a verifier owes it, the two Base64 alphabets and their padding, Unix time in seconds and milliseconds with the 2038 wall, and the HTTP status codes with the header each one owes. Each page quotes output from a runtime on 10 December 2026 rather than a remembered example." } },
+          { "@type": "Question", name: "What is on these cheat sheets?", acceptedAnswer: { "@type": "Answer", text: "Ten pages, each one a table plus the traps: twenty cron expressions with what each one actually runs, the JavaScript regex flags and patterns worth keeping, every registered JWT claim and header field with the check a verifier owes it, the two Base64 alphabets and their padding, Unix time in seconds and milliseconds with the 2038 wall, the HTTP status codes with the header each one owes, SemVer ranges with the 0.x exception and the prerelease rule, ISO 8601 strings with what Date.parse does to each, RFC 4180 CSV with the BOM and the formula prefixes, and shell quoting with printf %q. Each page quotes output from a runtime on 10 December 2026 rather than a remembered example." } },
           { "@type": "Question", name: "Are the cheat sheets free to use and quote?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every page is a static HTML file with no account, no email and no usage limit, and the tables are written to be quoted with a link back to the page. The tools each sheet links are free browser tools that do their work in the tab and upload nothing." } },
           { "@type": "Question", name: "Do the examples run anywhere, or only in one version?", acceptedAnswer: { "@type": "Answer", text: "Each page names the runtime its output came from — node v22.14.0 for the JavaScript, JWT, Base64 and timestamp examples, a walk of every date from 2027-01-01 to 2036-12-31 for the cron counts, and the IANA status-code registry with RFC 9110 for the HTTP sheet. Where an engine differs, the page says so: Safari's lookbehind arrived in 16.4, Quartz numbers weekdays from Sunday, and a date string without an offset is local time while a date-only string is UTC." } },
           { "@type": "Question", name: "Where is the tool behind each sheet?", acceptedAnswer: { "@type": "Answer", text: "The cron sheet opens the cron parser, the regex sheet the regex tester, the JWT sheet the JWT decoder, the Base64 sheet the Base64 and URL encoder, the timestamp sheet the Unix timestamp converter and the HTTP sheet the JSON formatter — one HTML file each under /dev/ or /dev-tools/, with no upload endpoint, no account and no third-party script beyond the two tags every content page carries." } }
@@ -464,7 +464,7 @@ ${header("/cheatsheets/")}
     </nav>
 
     <p class="lg-eyebrow">Cheat sheets · ${PAGES.length} sheets · checked ${TODAY}</p>
-    <h1>Developer cheat sheets: cron, JavaScript regex, JWT, Base64 and HTTP</h1>
+    <h1>Developer cheat sheets: ten pages for cron, regex, JWT, Base64, time, HTTP, SemVer, CSV and the shell</h1>
     <p class="lg-meta">Updated 10 December 2026 · free · no account, no email, nothing uploaded</p>
     <p class="lg-lede">${inline(HUB.lede)}</p>
 

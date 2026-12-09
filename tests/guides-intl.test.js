@@ -132,7 +132,7 @@ GUIDES_INTL.forEach(g => {
       s.position === i + 1 && s.url === url + "#step-" + (i + 1) && s.text.length > 30));
     ok(rel + " HowTo declares the language", howto && howto.inLanguage === LANG_ATTR[g.lang]);
     const faq = graph.filter(n => n["@type"] === "FAQPage")[0];
-    ok(rel + " FAQPage carries four questions", faq && faq.mainEntity.length === 4, faq && faq.mainEntity.length);
+    ok(rel + " FAQPage carries every FAQ entry", faq && faq.mainEntity.length === g.faq.length, faq && faq.mainEntity.length);
     ok(rel + " every FAQ answer is substantial", faq && faq.mainEntity.every(q => q.acceptedAnswer.text.length > 60));
     const app = graph.filter(n => n["@type"] === "SoftwareApplication")[0];
     ok(rel + " SoftwareApplication is free", app && app.offers && app.offers.price === "0");
@@ -156,7 +156,7 @@ GUIDES_INTL.forEach(g => {
 
   /* ---------- crawlable body ---------- */
   ok(rel + " page has a substantial body", body.length > 2200, body.length);
-  ok(rel + " renders its FAQ on the page", count(html, 'class="qa"') === 4, count(html, 'class="qa"'));
+  ok(rel + " renders its FAQ on the page", count(html, 'class="qa"') === g.faq.length, count(html, 'class="qa"'));
   ok(rel + " renders the HowTo as a numbered step list", count(html, '<li id="step-') === g.howto.steps.length);
   ok(rel + " links the other guide in its language", GUIDES_INTL.filter(x => x.lang === g.lang && x.slug !== g.slug)
     .every(x => html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '.html"') !== -1));

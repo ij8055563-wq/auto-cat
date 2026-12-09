@@ -28,7 +28,7 @@
         claim, no referral chip, no external link off autocatsol.com.
      6. Every internal link resolves to a file in this repository — the
         tool each sheet points at is really there.
-     7. Sitemap and hub agree: 581 URLs, the seven /cheatsheets/ URLs once
+     7. Sitemap and hub agree: 585 URLs, the seven /cheatsheets/ URLs once
         each with 2026-12-10 as lastmod, the hub listing all six, and each
         sheet linking the hub and the other five.
      8. The builders are reproducible and the scan builder owns the rows:
@@ -67,10 +67,14 @@ const SLUGS = [
   "jwt-claims-and-headers-cheatsheet",
   "base64-url-encoding-cheatsheet",
   "unix-timestamp-epoch-cheatsheet",
-  "http-status-codes-cheatsheet"
+  "http-status-codes-cheatsheet",
+  "semver-versioning-cheatsheet",
+  "iso-8601-date-time-cheatsheet",
+  "csv-escaping-rfc4180-cheatsheet",
+  "shell-quoting-bash-cheatsheet"
 ];
-ok("cheatsheets/ holds the hub and six sheets", htmls.length === 7, htmls);
-ok("the six sheets are the ones the brief named",
+ok("cheatsheets/ holds the hub and ten sheets", htmls.length === 11, htmls);
+ok("the ten sheets are the ones the brief named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("cheatsheets/ holds one stylesheet and nothing else",
@@ -83,7 +87,11 @@ const TARGET = {
   "jwt-claims-and-headers-cheatsheet": "/dev/jwt-decoder.html",
   "base64-url-encoding-cheatsheet": "/dev/base64-url.html",
   "unix-timestamp-epoch-cheatsheet": "/dev/timestamp-converter.html",
-  "http-status-codes-cheatsheet": "/dev/json-formatter.html"
+  "http-status-codes-cheatsheet": "/dev/json-formatter.html",
+  "semver-versioning-cheatsheet": "/dev/json-formatter.html",
+  "iso-8601-date-time-cheatsheet": "/dev/timezone-converter.html",
+  "csv-escaping-rfc4180-cheatsheet": "/dev/csv-json-converter.html",
+  "shell-quoting-bash-cheatsheet": "/dev-tools/"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(SHEETS, rel), "utf8"); }
@@ -211,7 +219,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/cheatsheets/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/cheatsheets/' + s + '.html"') !== -1);
-  ok(slug + ": the page links the other five sheets", sisters.length === 5, sisters);
+  ok(slug + ": the page links the other nine sheets", sisters.length === 9, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about.html", "/contact.html", "/privacy.html", "/terms.html"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -228,19 +236,20 @@ ok("the hub names the six subjects in its title",
   /Cron/.test(hubHead) && /Regex/.test(hubHead) && /JWT/.test(hubHead) &&
   /Base64/.test(hubHead) && /Time/.test(hubHead) && /HTTP/.test(hubHead));
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/cheatsheets\/([a-z0-9-]+)\.html"/g)).map(m => m[1]);
-ok("the hub carries one card per sheet", hubCards.length === 6, hubCards);
-ok("the hub's cards are the six sheets",
+ok("the hub carries one card per sheet", hubCards.length === 10, hubCards);
+ok("the hub's h1 names the ten subjects", ["cron","regex","JWT","Base64","time","HTTP","SemVer","CSV","shell"].every(w => hub.indexOf(w) !== -1));
+ok("the hub's cards are the ten sheets",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 6 && cardDescs.every(d => d.length > 60 && !/[<>`]/.test(d)), cardDescs);
+  cardDescs.length === 10 && cardDescs.every(d => d.length > 60 && !/[<>`]/.test(d)), cardDescs);
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
 try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts six", !!list && list.numberOfItems === 6, list && list.numberOfItems);
+ok("the hub's ItemList counts ten", !!list && list.numberOfItems === 10, list && list.numberOfItems);
 ok("the hub's ItemList lists the same three URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/cheatsheets/" + s + ".html").sort()),
@@ -249,15 +258,15 @@ ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] ===
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 581 URLs", locs.length === 581, locs.length);
+ok("sitemap.xml holds 585 URLs", locs.length === 585, locs.length);
 const sheetUrls = locs.filter(l => l.indexOf(SITE + "/cheatsheets/") === 0);
-ok("the sitemap lists the seven /cheatsheets/ URLs", sheetUrls.length === 7, sheetUrls);
-ok("each /cheatsheets/ URL is listed once", new Set(sheetUrls).size === 7, sheetUrls.length - new Set(sheetUrls).size);
+ok("the sitemap lists the eleven /cheatsheets/ URLs", sheetUrls.length === 11, sheetUrls);
+ok("each /cheatsheets/ URL is listed once", new Set(sheetUrls).size === 11, sheetUrls.length - new Set(sheetUrls).size);
 ok("the hub is listed as a directory URL", sheetUrls.indexOf(SITE + "/cheatsheets/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /cheatsheets/" + s + ".html",
   sheetUrls.indexOf(SITE + "/cheatsheets/" + s + ".html") !== -1));
 ok("every /cheatsheets/ row carries the 2026-12-10 lastmod",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/cheatsheets\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 7);
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/cheatsheets\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 11);
 
 /* ---------- 8. the builders ---------- */
 const build = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-cheatsheets-pages.js"), "--check"],
@@ -290,4 +299,4 @@ if (failures) {
   console.error("\n" + failures + " /cheatsheets/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /cheatsheets/ checks passed (hub + 6 sheets, FAQPage matches the page, 7 sitemap URLs, llms.txt carries both clusters).");
+console.log("\nAll /cheatsheets/ checks passed (hub + 10 sheets, FAQPage matches the page, 11 sitemap URLs, llms.txt carries both clusters).");

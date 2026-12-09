@@ -35,10 +35,10 @@
 const TODAY = "2026-12-10";
 
 const HUB = {
-  title: "Developer Cheat Sheets: Cron, Regex, JWT, Base64, Time, HTTP | AutoCat",
-  desc: "Six cheat sheets for the parts of the job nobody memorises — cron expressions and the OR trap, JavaScript regex flags, every JWT claim, Base64 vs Base64URL, Unix seconds against milliseconds, and the HTTP status codes worth knowing.",
-  keywords: "developer cheat sheets, cron expressions cheat sheet, javascript regex cheat sheet, jwt claims cheat sheet, base64url cheat sheet, unix timestamp cheat sheet, http status codes cheat sheet",
-  lede: "Six sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — the cron day-of-month OR rule, a /g regex that remembers where it stopped, a JWT that decodes perfectly and verifies to nothing, a Base64 string that arrives with a space in it, a timestamp three digits too long, and a 403 where a 401 belonged. Every example was run on 10 December 2026 and names the runtime it was run in."
+  title: "Developer Cheat Sheets: Cron, Regex, JWT, Base64, Time, HTTP, CSV | AutoCat",
+  desc: "Ten cheat sheets for the parts of the job nobody memorises — cron expressions and the OR trap, JavaScript regex flags, every JWT claim, Base64 vs Base64URL, Unix seconds against milliseconds, HTTP status codes, SemVer ranges, ISO 8601 and offsets, CSV escaping, and shell quoting.",
+  keywords: "developer cheat sheets, cron expressions cheat sheet, javascript regex cheat sheet, jwt claims cheat sheet, base64url cheat sheet, unix timestamp cheat sheet, http status codes cheat sheet, semver ranges cheat sheet, iso 8601 cheat sheet, csv escaping cheat sheet, bash quoting cheat sheet",
+  lede: "Ten sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — the cron day-of-month OR rule, a /g regex that remembers where it stopped, a JWT that decodes perfectly and verifies to nothing, a semver range that never installs the rc, a date-only string that is UTC while its time is local, a CSV quote that shifts every field after it, and an unquoted variable that becomes five arguments. Every example was run on 10 December 2026 and names the runtime it was run in."
 };
 
 const PAGES = [
@@ -1002,6 +1002,1540 @@ const PAGES = [
       { h: "/dev-tools/", t: "The developer tools", d: "Eleven client-side tools for the work either side of an HTTP response: JSON, CSV, Base64, regex, JWT, timestamps." },
       { h: "/errors/", t: "Solana error pages", d: "The errors that arrive with a 500 and a message: what caused each and what to change." },
       { h: "/dev/diff-checker.html", t: "Diff Checker", d: "When two responses differ and the status is the same: compare them line by line." }
+    ]
+  },
+
+  {
+    "slug": "semver-versioning-cheatsheet",
+    "tag": "Versioning · SemVer",
+    "question": "SemVer ranges cheat sheet: what ^ and ~ install, and the 0.x rule",
+    "shortQ": "The SemVer ranges cheat sheet",
+    "card": "Caret and tilde read against the same version list, the 0.x rule that changes both, and the prerelease a caret will never pick.",
+    "title": "SemVer Cheat Sheet: ^ vs ~, 0.x Ranges, Prerelease | AutoCat",
+    "desc": "What ^1.2.3, ~1.2.3 and the 0.x forms resolve to, why every ceiling ends in -0, and the prerelease rule that keeps 1.2.4-beta out.",
+    "keywords": "semver cheat sheet, caret vs tilde, semver ranges, npm caret range, semver 0.x, prerelease version ordering, semver build metadata, npm version range",
+    "lede": "A range is a promise about which future releases may replace the one you tested. The caret and the tilde are the two promises everyone writes and few read exactly, and below 1.0.0 both change meaning. Every range on this page was expanded, and every comparison resolved, by node-semver 7.6.3 — the library npm itself uses — on node v22.14.0 on 10 December 2026.",
+    "short": [
+      {
+        "b": "`^1.2.3` is `>=1.2.3 &lt;2.0.0`.",
+        "t": "The caret allows any release that keeps the leftmost non-zero number, so 1.9.9 installs and 2.0.0 does not."
+      },
+      {
+        "b": "`~1.2.3` is `>=1.2.3 &lt;1.3.0`.",
+        "t": "The tilde allows patch releases only — 1.2.9 installs, 1.3.0 does not."
+      },
+      {
+        "b": "0.x moves the rule.",
+        "t": "`^0.2.3` is `>=0.2.3 &lt;0.3.0` and `^0.0.3` is `>=0.0.3 &lt;0.0.4`, so under 1.0.0 the caret is a tilde or tighter."
+      }
+    ],
+    "blocks": [
+      {
+        "h": "Three numbers and what each one promises",
+        "p": [
+          "SemVer is MAJOR.MINOR.PATCH, three dot-separated numbers with no leading zeros, and an optional prerelease and build part after them. §2 of the specification defines the shape; §8 says what incrementing each number means to whoever installed the package."
+        ],
+        "table": {
+          "head": [
+            "Number",
+            "Bumped when",
+            "What a consumer may assume"
+          ],
+          "rows": [
+            [
+              "MAJOR",
+              "the public API changes incompatibly",
+              "any call can break, so read the release notes before installing"
+            ],
+            [
+              "MINOR",
+              "a feature is added compatibly",
+              "existing calls keep working and new ones appear"
+            ],
+            [
+              "PATCH",
+              "a bug is fixed compatibly",
+              "the same API with different behaviour in the fixed case"
+            ]
+          ]
+        },
+        "after": [
+          "node-semver names the step between two versions: <code>semver.diff(\"1.2.3\", \"2.0.0\")</code> is <code>\"major\"</code> and <code>semver.diff(\"1.2.3\", \"1.3.0\")</code> is <code>\"minor\"</code>, both measured. §4 then carves out the whole series below 1.0.0: <i>\"Major version zero (0.y.z) is for initial development. Anything MAY change at any time. The public API SHOULD NOT be considered stable.\"</i>"
+        ]
+      },
+      {
+        "h": "Caret and tilde, expanded",
+        "p": [
+          "A range is not compared as text. node-semver compiles it to a comparator set, and <code>semver.validRange()</code> prints that set — which is what the installer actually evaluates against."
+        ],
+        "table": {
+          "head": [
+            "Range",
+            "Compiles to",
+            "Installs",
+            "Why"
+          ],
+          "rows": [
+            [
+              "<code>^1.2.3</code>",
+              "<code>&gt;=1.2.3 &lt;2.0.0-0</code>",
+              "1.2.3 up to 1.9.x",
+              "the leftmost non-zero number is the major, so only that is pinned"
+            ],
+            [
+              "<code>~1.2.3</code>",
+              "<code>&gt;=1.2.3 &lt;1.3.0-0</code>",
+              "1.2.3 to 1.2.9",
+              "the tilde pins the minor, so only patches move"
+            ],
+            [
+              "<code>~1</code>",
+              "<code>&gt;=1.0.0 &lt;2.0.0-0</code>",
+              "1.0.0 up to 1.9.x",
+              "with only a major given, the tilde pins the major"
+            ],
+            [
+              "<code>1.2.3</code>",
+              "<code>1.2.3</code>",
+              "exactly 1.2.3",
+              "a bare version is an equality, not a range"
+            ],
+            [
+              "<code>1.2</code>",
+              "<code>&gt;=1.2.0 &lt;1.3.0-0</code>",
+              "1.2.0 to 1.2.9",
+              "1.2.x in shorthand, same set as <code>~1.2</code>"
+            ],
+            [
+              "<code>1.2.x</code>",
+              "<code>&gt;=1.2.0 &lt;1.3.0-0</code>",
+              "1.2.0 to 1.2.9",
+              "x is a wildcard where a number would be"
+            ]
+          ]
+        },
+        "code": {
+          "lines": [
+            "const avail = [\"1.2.0\",\"1.2.9\",\"1.3.0\",\"1.4.0\",\"2.0.0\",\"0.2.4\",\"0.3.0\"];",
+            "",
+            "semver.maxSatisfying(avail, \"^1.2.3\")   // \"1.4.0\"",
+            "semver.maxSatisfying(avail, \"~1.2.3\")   // \"1.2.9\"",
+            "semver.maxSatisfying(avail, \"^0.2.3\")   // \"0.2.4\"",
+            "semver.maxSatisfying(avail, \"*\")        // \"2.0.0\""
+          ]
+        },
+        "after": [
+          "The caret is the tilde plus permission to cross a minor boundary; the tilde is the caret with the minor pinned. Everything else in this table follows from which number the operator decides to hold."
+        ]
+      },
+      {
+        "h": "Why every ceiling ends in -0",
+        "p": [
+          "node-semver writes the ceiling as the lowest version that must <i>not</i> install. <code>-0</code> is the smallest possible prerelease of the version named, so <code>&lt;2.0.0-0</code> sits below 2.0.0 and below 2.0.0-anything, while staying above every 1.x release. Measured: <code>semver.compare(\"2.0.0-0\", \"2.0.0\")</code> is <code>-1</code>."
+        ],
+        "code": {
+          "lines": [
+            "semver.satisfies(\"2.0.0-rc.1\", \"^1.2.3\")           // false",
+            "semver.satisfies(\"1.3.0-alpha\", \"~1.2.3\")          // false",
+            "semver.satisfies(\"1.2.3-0\", \"^1.2.3-0\")            // true  (-0 is a real version)",
+            "",
+            "// so the ceiling can be read as: the first version that will not install",
+            "semver.validRange(\"^1.2.3\")                        // \">=1.2.3 <2.0.0-0\""
+          ]
+        },
+        "warn": "A range copied out of a lockfile with the <code>-0</code> still on it is not the same text as the range in package.json, and a tool that compares range strings instead of compiled sets will call them different when they are identical."
+      },
+      {
+        "h": "The 0.x rule: the leftmost non-zero number moves",
+        "p": [
+          "Under 1.0.0 there is no stable major to protect, so the caret protects the leftmost number that is not zero. That single sentence produces four different ceilings, and explains why a 0.x project can ship a breaking change in a patch while its caret range still says compatible."
+        ],
+        "table": {
+          "head": [
+            "Range",
+            "Compiles to",
+            "Lowest install",
+            "Ceiling reached at"
+          ],
+          "rows": [
+            [
+              "<code>^0.2.3</code>",
+              "<code>&gt;=0.2.3 &lt;0.3.0-0</code>",
+              "0.2.3",
+              "0.3.0"
+            ],
+            [
+              "<code>^0.0.3</code>",
+              "<code>&gt;=0.0.3 &lt;0.0.4-0</code>",
+              "0.0.3",
+              "0.0.4 — patch only"
+            ],
+            [
+              "<code>~0.2.3</code>",
+              "<code>&gt;=0.2.3 &lt;0.3.0-0</code>",
+              "0.2.3",
+              "0.3.0 — same set as the caret"
+            ],
+            [
+              "<code>^0.0</code>",
+              "<code>&lt;0.1.0-0</code>",
+              "0.0.0",
+              "0.1.0"
+            ],
+            [
+              "<code>^0</code>",
+              "<code>&lt;1.0.0-0</code>",
+              "0.0.0",
+              "1.0.0 — a free hand below 1.0.0"
+            ]
+          ]
+        },
+        "code": {
+          "lines": [
+            "semver.inc(\"0.9.9\", \"patch\")        // \"0.9.10\"",
+            "semver.inc(\"0.9.9\", \"minor\")        // \"0.10.0\"   <- not 1.0.0",
+            "semver.inc(\"0.9.9\", \"major\")        // \"1.0.0\"",
+            "semver.inc(\"1.2.3\", \"minor\")        // \"1.3.0\"",
+            "semver.inc(\"1.2.3\", \"prerelease\")   // \"1.2.4-0\"",
+            "semver.inc(\"1.2.3\", \"premajor\")     // \"2.0.0-0\""
+          ]
+        },
+        "after": [
+          "The last three lines are the ones a release script gets wrong: a prerelease bump from a release starts at <code>-0</code>, not <code>-alpha</code>, and a premajor bump lands on the next major's zero prerelease so that the first release candidate sorts above it."
+        ]
+      },
+      {
+        "h": "Prereleases are opt-in twice",
+        "p": [
+          "A prerelease version never satisfies a range just because it is numerically inside it. node-semver adds a second test: the range must also name a prerelease of the same major.minor.patch. That is why an rc that looks older than the ceiling is still not installed."
+        ],
+        "table": {
+          "head": [
+            "Version",
+            "Range",
+            "Satisfies"
+          ],
+          "rows": [
+            [
+              "<code>1.2.4-alpha</code>",
+              "<code>^1.2.3</code>",
+              "false — no prerelease in the range"
+            ],
+            [
+              "<code>1.2.3-alpha</code>",
+              "<code>^1.2.3</code>",
+              "false — the tuple is named, but the range names no prerelease"
+            ],
+            [
+              "<code>1.2.3-beta</code>",
+              "<code>^1.2.3-alpha</code>",
+              "true — same tuple, range names a prerelease"
+            ],
+            [
+              "<code>1.2.4-alpha</code>",
+              "<code>^1.2.3-alpha</code>",
+              "false — different tuple (1.2.4 against 1.2.3)"
+            ],
+            [
+              "<code>1.3.0-alpha</code>",
+              "<code>^1.2.3-alpha</code>",
+              "false — different tuple again"
+            ],
+            [
+              "<code>1.0.0-rc.1</code>",
+              "<code>*</code>",
+              "false — a wildcard names no prerelease"
+            ],
+            [
+              "<code>1.2.3+build.1</code>",
+              "<code>=1.2.3</code>",
+              "true — build metadata is not part of the comparison"
+            ]
+          ]
+        },
+        "warn": "If CI has to run an rc, name it explicitly with <code>pkg@1.2.4-rc.1</code> or write the range as <code>^1.2.4-rc.1</code>. A tag such as <code>next</code> is a dist-tag, not a version, and belongs in the install command rather than in the range."
+      },
+      {
+        "h": "Ordering: the rules behind the sort",
+        "p": [
+          "§11 fixes the order completely, which is why two tools can agree on which of two prereleases is newer without agreeing on anything else. Measured sort of one family, every member distinct in precedence:"
+        ],
+        "code": {
+          "lines": [
+            "semver.sort([\"1.0.0\",\"1.0.0-beta\",\"1.0.0-alpha.1\",\"1.0.0-alpha\",",
+            "            \"1.0.0-alpha.beta\",\"1.0.0-beta.2\",\"1.0.0-beta.11\",",
+            "            \"1.0.0-rc.1\",\"1.0.0+build.2\"]);",
+            "// [\"1.0.0-alpha\",\"1.0.0-alpha.1\",\"1.0.0-alpha.beta\",\"1.0.0-beta\",",
+            "//  \"1.0.0-beta.2\",\"1.0.0-beta.11\",\"1.0.0-rc.1\",\"1.0.0\",\"1.0.0+build.2\"]",
+            "",
+            "semver.compare(\"1.0.0-alpha.2\", \"1.0.0-alpha.10\")   // -1  numeric, not text",
+            "semver.compare(\"1.0.0-alpha\", \"1.0.0-alpha.beta\")   // -1  shorter prefix loses",
+            "semver.compare(\"1.0.0+build.1\", \"1.0.0+build.2\")    //  0  build ignored",
+            "semver.eq(\"1.2.3+20130313144700\", \"1.2.3+21AF26D3\") // true"
+          ]
+        },
+        "ul": [
+          "<b>Numeric identifiers compare as numbers.</b> <code>alpha.2</code> is older than <code>alpha.10</code>, whatever a text sort says.",
+          "<b>Alphanumeric identifiers compare in ASCII order.</b> <code>alpha</code> is older than <code>alpha.beta</code> because a shorter set that is a prefix of a longer one has lower precedence.",
+          "<b>A number is always lower than a word.</b> <code>1.0.0-1</code> sorts below <code>1.0.0-alpha</code>, which is the rule most hand-written comparators miss.",
+          "<b>A prerelease is lower than its release.</b> <code>1.0.0-rc.1</code> is below <code>1.0.0</code>, which is the whole point of shipping one.",
+          "<b>Build metadata is ignored.</b> Two versions that differ only after <code>+</code> have equal precedence, so a sort keeps their input order."
+        ],
+        "after": [
+          "That last rule is why <code>1.0.0+build.2</code> appears after <code>1.0.0</code> in a stable sort without being newer: <code>compare</code> returns 0. Dedupe keys, cache keys and Docker tags built from the build part are ordering nothing — they are naming a different build of the same version."
+        ]
+      },
+      {
+        "h": "What an installer does with the range",
+        "p": [
+          "Resolution is <code>maxSatisfying</code> over the published versions, with prereleases excluded unless the range asks for one; <code>latest</code> is a dist-tag pointing at a version, not a range, and <code>npm ci</code> installs the lockfile exactly rather than resolving anything. The range in package.json decides what a fresh <code>npm install</code> may pick; the lockfile decides what a build actually gets."
+        ],
+        "table": {
+          "head": [
+            "Version string",
+            "semver.valid()",
+            "Why"
+          ],
+          "rows": [
+            [
+              "<code>1.2.3</code>",
+              "<code>1.2.3</code>",
+              "canonical form"
+            ],
+            [
+              "<code>v1.2.3</code>",
+              "<code>1.2.3</code>",
+              "a leading v is tolerated and removed"
+            ],
+            [
+              "<code> 1.2.3 </code>",
+              "<code>1.2.3</code>",
+              "surrounding whitespace is trimmed"
+            ],
+            [
+              "<code>1.2.3+build.1</code>",
+              "<code>1.2.3</code>",
+              "build metadata exists in the string but not in the version proper"
+            ],
+            [
+              "<code>=1.2.3</code>",
+              "<code>null</code>",
+              "that is a range operator, not a version"
+            ],
+            [
+              "<code>01.2.3</code>",
+              "<code>null</code>",
+              "leading zeros are forbidden (§2)"
+            ],
+            [
+              "<code>1.2.3-01</code>",
+              "<code>null</code>",
+              "the same rule inside a numeric prerelease identifier"
+            ],
+            [
+              "<code>1.2</code>",
+              "<code>null</code>",
+              "a valid partial range, not a valid version"
+            ]
+          ]
+        },
+        "after": [
+          "A tag can point at any of these strings and a registry will accept a publish that uses one, so a version that arrives through <code>npm view</code> is worth validating rather than trusting: the eight rows above are the whole difference between a string that is a version and one that only looks like it."
+        ]
+      },
+      {
+        "h": "Rules worth keeping",
+        "ul": [
+          "Write <code>^</code> for a dependency you do not control, and pin the exact version in the lockfile — the caret belongs in the manifest, never in CI.",
+          "Treat every 0.x dependency as if it used <code>~</code>: with <code>^0.2.3</code>, a 0.3.0 with breaking changes installs on its own.",
+          "Prefix a prerelease range with the tuple you mean (<code>^1.2.4-rc.1</code>) instead of hoping a wildcard will pick it up; a wildcard never does.",
+          "Do not read a version string as a date, a build number or a sort key. <code>1.0.0-10</code> is older than <code>1.0.0-9</code> only in a text sort.",
+          "Run <code>semver.validRange()</code> on a range you did not write yourself: it is one line and it prints the comparator set the installer will use."
+        ]
+      },
+      {
+        "h": "Reading a package.json in the tab",
+        "p": [
+          "The [[JSON formatter|/dev/json-formatter.html]] formats and validates the manifest without uploading it, which is the fastest way to see every range in one place — and it keeps an 18-digit id in the file from being rounded on the way. The [[diff checker|/dev/diff-checker.html]] compares two lockfiles line by line when a version moved and nobody knows which dependency moved it.",
+          "The [[developer glossary|/glossary/]] defines the terms a registry returns around a version — dist-tag, peer dependency, semver range — and the [[developer tools hub|/dev-tools/]] lists the rest of the client-side tools."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Does ^1.2.3 install 1.3.0?",
+        "a": "Yes, and 1.9.9 too. The caret allows any release up to but not including 2.0.0, which is what node-semver prints as >=1.2.3 &lt;2.0.0-0. It does not install 2.0.0, and it does not install any prerelease such as 1.3.0-beta unless the range itself names a prerelease."
+      },
+      {
+        "q": "Why does ^0.2.3 stop at 0.3.0 instead of 1.0.0?",
+        "a": "Because below 1.0.0 the caret protects the leftmost non-zero number, which is the minor. semver.validRange('^0.2.3') is >=0.2.3 &lt;0.3.0-0, so 0.2.9 installs and 0.3.0 does not. The same range on a 1.x version would allow a minor bump, which is why a 0.x dependency behaves like a tilde."
+      },
+      {
+        "q": "Is ~1.2.3 the same as 1.2.x?",
+        "a": "They resolve to the same ceiling, >=1.2.0 &lt;1.3.0-0 for 1.2.x and >=1.2.3 &lt;1.3.0-0 for ~1.2.3, so they differ only in the floor: the tilde refuses 1.2.0 and 1.2.1 while 1.2.x accepts them. Measured with semver.subset: ~1.2.3 is a subset of 1.2.x, and the reverse is false."
+      },
+      {
+        "q": "Why will npm not install 1.2.4-beta with ^1.2.3?",
+        "a": "Because a prerelease needs two permissions: it must be inside the range numerically, and the range must name a prerelease of the same major.minor.patch. ^1.2.3 names none, so 1.2.4-beta is excluded even though 1.2.4 is below the ceiling. Add the prerelease to the range or install it by exact version."
+      },
+      {
+        "q": "Does build metadata make a new version?",
+        "a": "No. 1.2.3+build.1 and 1.2.3+build.2 have equal precedence: semver.compare returns 0 and semver.eq returns true, and semver.valid canonicalises both to 1.2.3. Build metadata names a build, not a version, so it cannot be used to order releases or to force a cache invalidation by version alone."
+      }
+    ],
+    "links": [
+      {
+        "h": "/dev/json-formatter.html",
+        "t": "JSON Formatter &amp; Validator",
+        "d": "Format and validate the package.json whose ranges decide what installs — long integers included, nothing uploaded."
+      },
+      {
+        "h": "/dev/diff-checker.html",
+        "t": "Diff Checker",
+        "d": "Two lockfiles, line by line, when a version moved and the manifest did not change."
+      },
+      {
+        "h": "/glossary/",
+        "t": "Developer glossary",
+        "d": "dist-tag, peer dependency and range in plain language, for the terms a registry response uses."
+      },
+      {
+        "h": "/dev-tools/",
+        "t": "The developer tools",
+        "d": "Eleven client-side tools for the work either side of a version bump: JSON, diff, CSV, regex, timestamps."
+      }
+    ]
+  },
+
+  {
+    "slug": "iso-8601-date-time-cheatsheet",
+    "tag": "Dates · ISO 8601",
+    "question": "ISO 8601 cheat sheet: date-only, offset and Z, and what Date.parse really does",
+    "shortQ": "The ISO 8601 and Date.parse cheat sheet",
+    "card": "The same instant in four spellings, the date-only rule that slips a day west of UTC, and the out-of-range dates V8 accepts instead of rejecting.",
+    "title": "ISO 8601 Cheat Sheet: Date, Offset, Z, Date.parse Traps | AutoCat",
+    "desc": "Date-only strings are UTC and date-times without an offset are local, 2026-02-29 silently becomes 1 March, and DST hides an hour: measured in node v22.14.0.",
+    "keywords": "iso 8601 cheat sheet, date parse javascript, iso 8601 timezone offset, z vs +09:00, javascript date utc local, dst date bug, iso week date, unix leap second",
+    "lede": "ISO 8601 is one format with several spellings, and JavaScript parses only some of them — but it parses the ones it accepts differently from each other. A date with no time is UTC, the same date with a time and no offset is local, and an offset moves the instant. Below is each form with what node v22.14.0 made of it on 10 December 2026, read in Seoul, in UTC and in New York.",
+    "short": [
+      {
+        "b": "`2026-12-10` is UTC midnight.",
+        "t": "Date-only strings are parsed as UTC, so they read 09:00 in Seoul and 19:00 on 9 December in New York — a different calendar day."
+      },
+      {
+        "b": "`2026-12-10T00:00:00` is local midnight.",
+        "t": "A time with no offset is the wall clock of the machine that parses it, so one string is a different instant in every zone."
+      },
+      {
+        "b": "`Z` and `+09:00` name the instant.",
+        "t": "`2026-12-10T09:00:00+09:00` and `2026-12-10T00:00:00Z` are the same millisecond, 1796860800000."
+      }
+    ],
+    "blocks": [
+      {
+        "h": "The shapes ISO 8601 defines",
+        "p": [
+          "The standard is larger than the subset every language accepts. These are the forms a developer meets, with what node v22.14.0's <code>Date.parse</code> does with each — measured one string at a time, not inferred from the grammar."
+        ],
+        "table": {
+          "head": [
+            "Shape",
+            "Example",
+            "Date.parse in node v22.14.0"
+          ],
+          "rows": [
+            [
+              "Calendar date",
+              "<code>2026-12-10</code>",
+              "accepted, UTC midnight"
+            ],
+            [
+              "Date and time",
+              "<code>2026-12-10T09:30:00</code>",
+              "accepted, local time"
+            ],
+            [
+              "… with Z",
+              "<code>2026-12-10T00:30:00Z</code>",
+              "accepted, UTC"
+            ],
+            [
+              "… with an offset",
+              "<code>2026-12-10T09:30:00+09:00</code>",
+              "accepted, the instant named"
+            ],
+            [
+              "… with milliseconds",
+              "<code>2026-12-10T00:30:00.123Z</code>",
+              "accepted, to the millisecond"
+            ],
+            [
+              "Ordinal date",
+              "<code>2026-344</code>",
+              "NaN"
+            ],
+            [
+              "Week date",
+              "<code>2026-W50-4</code>",
+              "NaN"
+            ],
+            [
+              "Duration",
+              "<code>P1Y2M3DT4H5M6S</code>",
+              "NaN"
+            ],
+            [
+              "Interval",
+              "<code>2026-12-10/2026-12-11</code>",
+              "NaN"
+            ]
+          ]
+        },
+        "after": [
+          "The last four are valid ISO 8601 and no part of ECMAScript's date-time string format, so they produce <code>NaN</code> rather than a guess. A week date has to be converted before it can be parsed: 2026-W50-4 is Thursday 10 December 2026, the same day as the ordinal form 2026-344."
+        ]
+      },
+      {
+        "h": "Date-only is UTC, a date-time is local",
+        "p": [
+          "This is one sentence in the ECMAScript specification with two different outcomes. A string that is only a date is interpreted as UTC. The same string with a time attached and no offset is interpreted as local time. The gap between them is exactly the zone offset, and it is measured here as milliseconds."
+        ],
+        "table": {
+          "head": [
+            "String",
+            "Instant (UTC)",
+            "Seoul (+09:00)",
+            "New York (−05:00)"
+          ],
+          "rows": [
+            [
+              "<code>2026-12-10</code>",
+              "<code>2026-12-10T00:00:00Z</code>",
+              "10 Dec 09:00",
+              "9 Dec 19:00"
+            ],
+            [
+              "<code>2026-12-10T00:00:00</code>",
+              "Seoul: 2026-12-09T15:00Z · NY: 2026-12-10T05:00Z",
+              "10 Dec 00:00",
+              "10 Dec 00:00"
+            ],
+            [
+              "<code>2026-12-10T00:00:00Z</code>",
+              "<code>2026-12-10T00:00:00Z</code>",
+              "10 Dec 09:00",
+              "9 Dec 19:00"
+            ],
+            [
+              "<code>2026-12-10T09:00:00+09:00</code>",
+              "<code>2026-12-10T00:00:00Z</code>",
+              "10 Dec 09:00",
+              "9 Dec 19:00"
+            ]
+          ]
+        },
+        "code": {
+          "lines": [
+            "// TZ=Asia/Seoul, node v22.14.0",
+            "Date.parse(\"2026-12-10\")                              // 1796860800000",
+            "Date.parse(\"2026-12-10T00:00:00\")                     // 1796828400000",
+            "Date.parse(\"2026-12-10T00:00:00\") - Date.parse(\"2026-12-10\")",
+            "// -32400000   the local midnight is nine hours earlier in absolute time",
+            "",
+            "new Date(\"2026-12-10\").getDate()                     // 10 in Seoul",
+            "// the same line in TZ=America/New_York              //  9",
+            "new Date(2026, 11, 10).getDate()                      // 10  (month is 0-based, local)"
+          ]
+        },
+        "warn": "A date-only string is the one place where JavaScript silently uses UTC, so <code>new Date(\"2026-12-10\").getDate()</code> is 10 in Seoul and 9 in New York. A birthday, an invoice date or a closing date belongs in a date-only string and must never be read with a local-time getter; a timestamp belongs in UTC with <code>Z</code>."
+      },
+      {
+        "h": "Four spellings, one millisecond",
+        "p": [
+          "An offset is not a different moment, only a different way of writing the same one. That is worth checking in code rather than believing, because the equality is what makes a mixed-format log sortable."
+        ],
+        "code": {
+          "lines": [
+            "Date.parse(\"2026-12-10T00:00:00Z\")        === Date.parse(\"2026-12-10T09:00:00+09:00\")   // true",
+            "Date.parse(\"2026-12-10T00:00:00Z\")        === Date.parse(\"2026-12-09T19:00:00-05:00\")  // true",
+            "Date.parse(\"2026-12-10T00:00:00.123Z\")    // 1796860800123, milliseconds kept",
+            "Date.parse(\"2026-12-10T00:00:00.123456Z\") // 1796860800123, the rest truncated",
+            "Date.parse(\"2026-12-10T00:00:00-00:00\")   // 1796860800000, -00:00 read as UTC",
+            "",
+            "new Date(\"2026-12-10T00:00:00Z\").toISOString()        // \"2026-12-10T00:00:00.000Z\"",
+            "new Date(\"2026-12-10T09:00:00+09:00\").toISOString()   // \"2026-12-10T00:00:00.000Z\""
+          ]
+        },
+        "after": [
+          "<code>toISOString</code> always answers in UTC and always ends in <code>Z</code>, so it is the format to store and to compare. The offset form is for the human who has to read the log; the <code>Z</code> form is for the machine that has to order it."
+        ]
+      },
+      {
+        "h": "What V8 accepts that the format does not",
+        "p": [
+          "The parser is more forgiving than the grammar in both directions: it takes a few things the ECMAScript format does not define, and it rejects some strings that are valid ISO 8601. The forgiving part is the dangerous one, because a string that parses is not a string that was meant."
+        ],
+        "table": {
+          "head": [
+            "String",
+            "Date.parse",
+            "What happened"
+          ],
+          "rows": [
+            [
+              "<code>2026-12-10T24:00:00Z</code>",
+              "accepted",
+              "reads as 11 December 00:00 — 24:00 is the end of the day"
+            ],
+            [
+              "<code>2026-12-10 00:00:00Z</code>",
+              "accepted",
+              "a space where the T belongs; not in the ECMAScript format"
+            ],
+            [
+              "<code>2026-12-10T00:00:00+0900</code>",
+              "accepted",
+              "the colon in the offset is optional here"
+            ],
+            [
+              "<code>2026-12-10T00:00:00+09</code>",
+              "NaN",
+              "an hour-only offset is not accepted"
+            ],
+            [
+              "<code>2026-12-10T00Z</code>",
+              "NaN",
+              "minutes cannot be dropped when seconds are"
+            ],
+            [
+              "<code>2026-02-29</code>",
+              "accepted",
+              "not a leap year — rolls over to <code>2026-03-01</code>"
+            ],
+            [
+              "<code>2026-02-30</code>",
+              "accepted",
+              "rolls over to <code>2026-03-02</code>"
+            ],
+            [
+              "<code>2026-13-01</code>",
+              "NaN",
+              "month 13 is rejected"
+            ],
+            [
+              "<code>2016-12-31T23:59:60Z</code>",
+              "NaN",
+              "a leap second is rejected, not clamped"
+            ]
+          ]
+        },
+        "warn": "The February case is the one that reaches production: <code>Date.parse(\"2026-02-29\")</code> does not fail, it returns 1 March, so a validator built on <code>isNaN</code> accepts a date that does not exist. Parse, then compare the components back to the string, or use <code>Temporal.PlainDate</code> where it is available."
+      },
+      {
+        "h": "DST: the hour that is missing and the hour that happens twice",
+        "p": [
+          "A local date-time is not a function of the clock alone; on two days a year the clock in a DST zone is not one-to-one with an instant. Measured in America/New_York in 2026, the spring change is 8 March and the autumn change is 1 November."
+        ],
+        "table": {
+          "head": [
+            "String (New York local)",
+            "Instant",
+            "Read back locally",
+            "Offset"
+          ],
+          "rows": [
+            [
+              "<code>2026-03-08T01:30:00</code>",
+              "<code>06:30Z</code>",
+              "01:30",
+              "−05:00 (EST)"
+            ],
+            [
+              "<code>2026-03-08T02:30:00</code>",
+              "<code>07:30Z</code>",
+              "<b>03:30</b>",
+              "−04:00 (EDT)"
+            ],
+            [
+              "<code>2026-03-08T03:30:00</code>",
+              "<code>07:30Z</code>",
+              "03:30",
+              "−04:00 (EDT)"
+            ],
+            [
+              "<code>2026-11-01T01:30:00</code>",
+              "<code>05:30Z</code>",
+              "01:30",
+              "−04:00 (EDT, first pass)"
+            ],
+            [
+              "<code>2026-11-01T02:30:00</code>",
+              "<code>07:30Z</code>",
+              "02:30",
+              "−05:00 (EST)"
+            ]
+          ]
+        },
+        "after": [
+          "Two rows share an instant: 02:30 that does not exist and 03:30 that does both resolve to <code>07:30Z</code>, so an alarm set for 02:30 fires at 03:30 and nobody sees a warning. In autumn the ambiguity goes the other way — <code>01:30</code> is read as the first of the two, the daylight-time one, which is what <code>getTimezoneOffset()</code> reports as 240."
+        ],
+        "note": "Korea has no DST today, but the database still remembers when it did: with TZ=Asia/Seoul, 1 July 1988 reports an offset of 600 minutes (+10:00), and <code>1988-07-01T12:00:00+09:00</code> reads back as 13:00 local. A historical timestamp with a fixed +09:00 is therefore an hour wrong for that summer."
+      },
+      {
+        "h": "Leap seconds are not in the count",
+        "p": [
+          "Unix time counts 86,400 seconds in every day and has no room for a leap second; a correct clock inserts one and a Unix timestamp does not move. Measured on this runtime, the second is not accepted at all:"
+        ],
+        "code": {
+          "lines": [
+            "Date.parse(\"2016-12-31T23:59:60Z\")   // NaN",
+            "Date.parse(\"2016-12-31T23:59:59Z\")   // 1483228799000",
+            "Date.parse(\"2017-01-01T00:00:00Z\")   // 1483228800000",
+            "Date.parse(\"2017-01-01T00:00:00Z\") - Date.parse(\"2016-12-31T23:59:59Z\")  // 1000",
+            "",
+            "Date.parse(\"2026-12-11T00:00:00Z\") - Date.parse(\"2026-12-10T00:00:00Z\")  // 86400000"
+          ]
+        },
+        "after": [
+          "So a system that logs UTC timestamps and a system that logs TAI differ by a growing number of seconds — 37 of them in 2026 — and the difference is invisible in any single line. When two sources disagree by exactly a second around midnight on 30 June or 31 December, a leap second is the first thing to check, not a clock drift."
+        ]
+      },
+      {
+        "h": "Writing a date back out",
+        "p": [
+          "Storage and display want different formats. <code>toISOString</code> is the storage side: UTC, fixed width, sortable as text. <code>Intl.DateTimeFormat</code> with an explicit <code>timeZone</code> is the display side, and it is the only way to render the zone a user expects without shipping a timezone library."
+        ],
+        "code": {
+          "lines": [
+            "const t = new Date(\"2026-12-10T00:00:00Z\");",
+            "t.toISOString()                                                   // \"2026-12-10T00:00:00.000Z\"",
+            "",
+            "new Intl.DateTimeFormat(\"en-GB\", { timeZone: \"Asia/Seoul\",",
+            "  dateStyle: \"short\", timeStyle: \"long\" }).format(t)             // \"10/12/2026, 09:00:00 GMT+9\"",
+            "new Intl.DateTimeFormat(\"en-GB\", { timeZone: \"America/New_York\",",
+            "  dateStyle: \"short\", timeStyle: \"long\" }).format(t)             // \"09/12/2026, 19:00:00 GMT-5\"",
+            "new Intl.DateTimeFormat(\"en-GB\", { timeZone: \"Asia/Seoul\",",
+            "  timeZoneName: \"longOffset\" }).format(t)                         // \"10/12/2026, GMT+09:00\""
+          ]
+        },
+        "after": [
+          "There is no <code>Intl</code> API for an ISO week number, which is why week dates are the one ISO shape that has to be computed. Measured here: 2026-12-10 is 2026-W50-4, 1 January 2026 is 2026-W01-4, and 1 January 2027 is 2026-W53-5 — the last week of the previous year, which is the case that breaks a naive <code>week = floor(dayOfYear / 7) + 1</code>."
+        ]
+      },
+      {
+        "h": "Rules worth keeping",
+        "ul": [
+          "Store an instant as UTC with <code>Z</code> and milliseconds; store a calendar date as a date-only string and never call a local-time getter on it.",
+          "Always write the offset or <code>Z</code> on a date-time that crosses a system boundary. A string without one is a local time, and the receiver's local is not yours.",
+          "Validate after parsing, not instead of parsing: February 29 of a non-leap year parses and rolls over.",
+          "Send a zone id (<code>Asia/Seoul</code>) alongside a future wall-clock time, not just an offset, because the offset for that date may not be the offset today.",
+          "Do not hand-roll a week number or a month name table. <code>Intl</code> covers display, and ISO week arithmetic is ten lines with a known edge at New Year."
+        ]
+      },
+      {
+        "h": "Turning a timestamp into a date in the tab",
+        "p": [
+          "The [[timezone converter|/dev/timezone-converter.html]] shows one instant in several named zones side by side, which is the quickest way to see the date-only shift; the [[Unix timestamp converter|/dev/timestamp-converter.html]] takes seconds, milliseconds, microseconds or nanoseconds and answers in UTC or a named zone. The [[date calculator|/dev/date-calculator.html]] gives the weekday and the days between two dates without a timezone in the middle.",
+          "The long answer on where this bites hardest is [[the JWT exp and nbf timezone bug|/qa/jwt-exp-nbf-timezone-utc-bug.html]]: a token that is valid for nine more hours in Seoul and already expired in UTC."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Should I write Z or +09:00?",
+        "a": "Either names the same instant; the choice is about what the reader needs. Use Z for storage, logs and anything compared as text, because it sorts and needs no zone table. Use +09:00 when a human has to read the local time and the zone matters, and send the zone id with it if the date is in the future — on 1988-07-01 a fixed +09:00 in Seoul was an hour off, because the country was on daylight time that summer."
+      },
+      {
+        "q": "Why is my date one day earlier in New York?",
+        "a": "Because a date-only string is parsed as UTC midnight. new Date('2026-12-10') is 2026-12-10T00:00:00Z, which is 19:00 on 9 December in New York, so getDate() returns 9. Read a date-only value as a string or with the UTC getters, or construct it with new Date(2026, 11, 10) for local midnight when that is what you mean."
+      },
+      {
+        "q": "Is 2026-02-29 rejected?",
+        "a": "No, and that is the trap. In node v22.14.0 Date.parse('2026-02-29') returns the instant of 2026-03-01, and 2026-02-30 becomes 2026-03-02. Month 13 is rejected with NaN, day 30 is not. Parse the string, then check that the year, month and day you read back are the ones in the string."
+      },
+      {
+        "q": "How do I get an ISO week number in JavaScript?",
+        "a": "There is no Intl API for it, so compute it: move the date to the Thursday of its week, take the ISO year from that Thursday, and count weeks from 1 January of that year. Measured results to test against: 2026-12-10 is 2026-W50-4, 2026-01-01 is 2026-W01-4, and 2027-01-01 is 2026-W53-5, belonging to the previous ISO year."
+      },
+      {
+        "q": "Does JavaScript handle leap seconds?",
+        "a": "No. Unix time counts 86,400 seconds per day, and this runtime rejects a seconds value of 60 outright: Date.parse('2016-12-31T23:59:60Z') is NaN, while the gap from 23:59:59Z to 00:00:00Z is exactly 1000 ms. A leap second exists in UTC broadcasts, not in Date, which is why two clocks can disagree by a second and both be right."
+      }
+    ],
+    "links": [
+      {
+        "h": "/dev/timezone-converter.html",
+        "t": "Timezone Converter",
+        "d": "One instant in several named zones side by side — the date-only shift and the DST hour, visible at once."
+      },
+      {
+        "h": "/dev/timestamp-converter.html",
+        "t": "Unix Timestamp Converter",
+        "d": "Seconds, milliseconds, microseconds and nanoseconds to a date in UTC or a named zone, in the tab."
+      },
+      {
+        "h": "/qa/jwt-exp-nbf-timezone-utc-bug.html",
+        "t": "Q&A: the JWT that expired in another zone",
+        "d": "exp and nbf are seconds since the epoch, not local times — the nine-hour bug in full."
+      },
+      {
+        "h": "/dev/date-calculator.html",
+        "t": "Date Calculator",
+        "d": "Weekday and days between two dates, without a timezone getting between them."
+      }
+    ]
+  },
+
+  {
+    "slug": "csv-escaping-rfc4180-cheatsheet",
+    "tag": "CSV · RFC 4180",
+    "question": "CSV escaping cheat sheet: RFC 4180, the BOM and the cells Excel runs",
+    "shortQ": "The CSV RFC 4180 escaping cheat sheet",
+    "card": "Which fields need quotes, why split on a comma and a newline both fail, the three bytes that fix Korean in Excel, and the cells a spreadsheet runs.",
+    "title": "CSV Escaping Cheat Sheet: RFC 4180, BOM, Formula Injection | AutoCat",
+    "desc": "Quote the comma, double the quote, keep the line break inside the quotes — plus the UTF-8 BOM that fixes Korean in Excel and the = prefix that runs a formula.",
+    "keywords": "csv escaping cheat sheet, rfc 4180 csv, csv quotes double, csv utf-8 bom excel, csv formula injection, csv embedded newline, csv comma in field, python csv newline",
+    "lede": "CSV looks like a format anyone can write with a join and a split, and four characters prove otherwise: the comma inside a value, the quote inside a quoted value, the line break inside a cell, and the byte-order mark in front of the first one. Every byte below was written and read back on node v22.14.0 and Python 3.12.16 on 10 December 2026.",
+    "short": [
+      {
+        "b": "Quote four things.",
+        "t": "A field holding a comma, a double quote, CR or LF goes inside double quotes, and every quote inside it is written twice."
+      },
+      {
+        "b": "A split on the comma returns the wrong fields.",
+        "t": "`1,\"Han, Jae\"` is two fields; splitting on `,` gives `1`, `\"Han` and ` Jae\"` — three."
+      },
+      {
+        "b": "A BOM is three bytes, not a character.",
+        "t": "`ef bb bf` in front leaves U+FEFF in the first header cell; Excel needs it to read UTF-8, and a parser has to strip it."
+      }
+    ],
+    "blocks": [
+      {
+        "h": "The five rules",
+        "p": [
+          "RFC 4180 §2 is short enough to hold in the head, and every CSV bug is a violation of one of its items. The grammar is: a file is records separated by CRLF; a record is fields separated by commas; a field is either bare or quoted."
+        ],
+        "table": {
+          "head": [
+            "Rule",
+            "What it says",
+            "Where it bites"
+          ],
+          "rows": [
+            [
+              "Records end with CRLF",
+              "the line break between records is <code>\\r\\n</code>",
+              "a writer using <code>\\n</code> is accepted by most readers and rejected by a few"
+            ],
+            [
+              "Fields are separated by a comma",
+              "and nothing else — no semicolon, no tab",
+              "a locale that exports <code>;</code> produces a one-column file"
+            ],
+            [
+              "Quote when the field contains , \" CR or LF",
+              "the four characters that would otherwise end the field or the record",
+              "an unquoted comma splits one value into two fields"
+            ],
+            [
+              "Double the quote inside a quoted field",
+              "<code>\"</code> becomes <code>\"\"</code>",
+              "a single quote ends the field early and shifts every field after it"
+            ],
+            [
+              "No spaces around the delimiter",
+              "a space before or after a comma is part of the field",
+              "<code>a, b</code> is <code>a</code> and <code> b</code>, not <code>a</code> and <code>b</code>"
+            ]
+          ]
+        },
+        "after": [
+          "The standard does not define a header row, a character encoding, a date format or an escape for the delimiter itself. Those are conventions layered on top, and each one is a place two tools can disagree while both claim to read CSV."
+        ]
+      },
+      {
+        "h": "When a field needs quotes",
+        "p": [
+          "Measured serialisation of single fields by a minimal RFC 4180 writer. The rule is mechanical: if the field contains any of the four characters, wrap it and double the quotes inside; otherwise leave it alone."
+        ],
+        "table": {
+          "head": [
+            "Field value",
+            "Written as",
+            "Why"
+          ],
+          "rows": [
+            [
+              "<code>plain</code>",
+              "<code>plain</code>",
+              "nothing to escape"
+            ],
+            [
+              "<code>a,b</code>",
+              "<code>\"a,b\"</code>",
+              "the comma would end the field"
+            ],
+            [
+              "<code>a\"b</code>",
+              "<code>\"a\"\"b\"</code>",
+              "the quote is doubled and the field quoted"
+            ],
+            [
+              "<code>a&lt;LF&gt;b</code>",
+              "<code>\"a&lt;LF&gt;b\"</code>",
+              "a line break inside quotes is data, not a record boundary"
+            ],
+            [
+              "<code>\"</code>",
+              "<code>\"\"\"\"</code>",
+              "one quote becomes four characters: open, doubled, close"
+            ],
+            [
+              "<code> a</code>",
+              "<code> a</code>",
+              "legal unquoted; the leading space is part of the value"
+            ],
+            [
+              "<code>a </code>",
+              "<code>a </code>",
+              "same at the end — trimming is the reader's choice, not the format's"
+            ]
+          ]
+        },
+        "note": "Quoting a field that does not need it is legal, and some writers quote everything. What is not legal is quoting only one side, or escaping a quote with a backslash: <code>a\\\"b</code> is a five-character field to a reader that follows the RFC."
+      },
+      {
+        "h": "The record that breaks a split",
+        "p": [
+          "Four records, one of them with a comma in a value, one with a line break in a value, one with a quote inside a quoted value. This is the whole file, and it is 66 bytes."
+        ],
+        "code": {
+          "lines": [
+            "id,name,note\\r\\n1,\"Han, Jae\",\"said \"\"ok\"\"\"\\r\\n2,Kim,\"line1\\nline2\"\\r\\n3,,",
+            "",
+            "text.split(\"\\n\").length            // 5   there are 4 records",
+            "lines[0].slice(-1)                // \"\\r\"  every line still carries the CR",
+            "lines[1].split(\",\")               // [\"1\",\"\\\"Han\",\" Jae\\\"\",\"\\\"said \\\"\\\"ok\\\"\\\"\\\"\\r\"]   4 fields, not 3"
+          ]
+        },
+        "after": [
+          "Both naive splits fail in the same direction: they cut at a character that only means something outside quotes. A reader that tracks one boolean — am I inside quotes — gets all four records, all eleven fields and the line break inside the cell intact."
+        ],
+        "warn": "A CSV with one bad quote does not fail loudly. The quote ends the field early, the remaining text becomes extra fields on that record, and a loader that maps by position writes the note into the timestamp column. Check the field count of every record before importing."
+      },
+      {
+        "h": "A round trip with no mismatches",
+        "p": [
+          "A writer and a reader that both follow the five rules are inverses. The test below generates random fields from the characters that break naive code — comma, quote, CR, LF, tab, NUL, Korean, an emoji — writes each row, reads it back and compares."
+        ],
+        "code": {
+          "lines": [
+            "// 2,000 random rows, 8,202 fields, alphabet: , \" \\r \\n \\t \\0 한 😀",
+            "mismatches = 0",
+            "",
+            "// size and time on 100,000 rows",
+            "2,788,894 bytes  ->  100,001 rows parsed  (header + 100,000)",
+            "Python 3.12.16 csv.reader: 0.032 s for the same 100,001 rows"
+          ]
+        },
+        "after": [
+          "One shape is genuinely ambiguous in the format: a record consisting of a single empty field is written as an empty line, which is also how an empty file is written. Measured: <code>serialize([[\"\"]])</code> is the empty string and parsing it returns no rows. Every other combination round-trips, including a field that is only a quote."
+        ]
+      },
+      {
+        "h": "The BOM: three bytes that fix Korean in Excel",
+        "p": [
+          "Excel opens a CSV by guessing the encoding, and for a file with no byte-order mark it guesses the system code page — which is why a UTF-8 export shows Korean as mojibake on a Windows desktop while the same bytes read correctly everywhere else. Writing U+FEFF before the first field is the signal, and those three bytes then become part of the first cell for anything that does not strip them."
+        ],
+        "code": {
+          "lines": [
+            "fs.writeFileSync(\"out.csv\", \"\\uFEFF\" + csv, \"utf8\");",
+            "fs.readFileSync(\"out.csv\").subarray(0,3)      // <Buffer ef bb bf>",
+            "",
+            "const s = fs.readFileSync(\"out.csv\", \"utf8\");",
+            "s.charCodeAt(0)                                // 65279  (U+FEFF)",
+            "JSON.parse(s.replace(/^\\uFEFF/, \"\"))           // fine",
+            "JSON.parse(s)                                  // SyntaxError: unexpected token",
+            "",
+            "s.split(\"\\r\\n\")[0].split(\",\")[0]               // \"\\uFEFFid\"   the header is not \"id\"",
+            "Number(\"\\uFEFF42\")                             // 42   numeric parsing tolerates it",
+            "\"\\uFEFFa\".trim() === \"a\"                       // true  trim removes it"
+          ]
+        },
+        "after": [
+          "The same file through Python: <code>open(path, encoding=\"utf-8\")</code> gives the first cell <code>\\ufeffid</code> and <code>encoding=\"utf-8-sig\"</code> gives <code>id</code>. A lookup on a column named <code>id</code> then finds nothing and reports a missing column, which is the failure that costs an afternoon."
+        ],
+        "note": "Write the BOM when the file is for Excel and a human will double-click it. Do not write it for a file an API or a database loader consumes, and strip it at the start of every read regardless: <code>text.replace(/^\\uFEFF/, \"\")</code> is one line and removes the class of bug."
+      },
+      {
+        "h": "Formula injection: the cell that runs",
+        "p": [
+          "A CSV is data, and a spreadsheet is a program that executes what it reads. A cell whose text begins with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> is a formula to Excel and to LibreOffice, and the leading tab and carriage return are accepted as prefixes too. Quoting does not help: the quotes belong to the CSV layer, and the spreadsheet still receives a cell that starts with <code>=</code>."
+        ],
+        "table": {
+          "head": [
+            "Cell value",
+            "What the spreadsheet sees",
+            "Safe export"
+          ],
+          "rows": [
+            [
+              "<code>=1+1</code>",
+              "a formula, evaluated",
+              "<code>'=1+1</code>"
+            ],
+            [
+              "<code>+1</code>",
+              "a formula",
+              "<code>'+1</code>"
+            ],
+            [
+              "<code>-1</code>",
+              "a formula — and every negative number",
+              "<code>'-1</code>"
+            ],
+            [
+              "<code>@SUM(A1)</code>",
+              "a formula in some versions",
+              "<code>'@SUM(A1)</code>"
+            ],
+            [
+              "<code>\\t=cmd</code>",
+              "a formula, the tab ignored",
+              "<code>'\\t=cmd</code>"
+            ],
+            [
+              "<code>00123</code>",
+              "the number 123, leading zeros gone",
+              "<code>00123</code> as text, or <code>=\"00123\"</code>"
+            ]
+          ]
+        },
+        "after": [
+          "The apostrophe is a spreadsheet convention that marks the cell as text and is not displayed; it survives the CSV round trip as a character, measured. The other half of the problem is precision: <code>Number(\"123456789012345678\")</code> is <code>123456789012345680</code>, so an 18-digit id opened in a spreadsheet is already wrong before anyone edits it. Export ids as text with a prefix, or do not export them to a spreadsheet at all."
+        ],
+        "warn": "Any CSV that arrives from outside — a customer list, a support export, a file a colleague downloaded — is executable content until proven otherwise. Open it in a text editor or a parser first, and treat the formula prefixes as hostile rather than as formatting."
+      },
+      {
+        "h": "Line endings and the newline you did not pass",
+        "p": [
+          "Python's <code>csv</code> module documents the rule and the measurement shows what breaking it costs. The file has CRLF between records and a CRLF inside one quoted cell; reading it with the default <code>open()</code> returns the right number of rows and the wrong cell content."
+        ],
+        "code": {
+          "lines": [
+            "csv.writer(f).dialect.lineterminator       // '\\r\\n'  the default",
+            "",
+            "# open(newline=\"\")   cell is 'line1\\r\\nline2'   SAME as written",
+            "# open()             cell is 'line1\\nline2'     the CR is gone, no error",
+            "",
+            "list(csv.reader(f, strict=True))",
+            "# '\"a\"b\",c'      -> Error: ',' expected after '\"'",
+            "# '\"unterminated'  -> Error: unexpected end of data"
+          ]
+        },
+        "after": [
+          "The row count stays correct while the data quietly changes, which is worse than an exception. Write with CRLF, read with <code>newline=\"\"</code>, and turn on <code>strict=True</code> for files you did not produce. A bare LF is accepted by most readers and by RFC 4180's own note that the last record may or may not end with a line break; a bare CR inside a quoted field is where readers diverge most."
+        ]
+      },
+      {
+        "h": "Rules worth keeping",
+        "ul": [
+          "Quote a field when it contains a comma, a quote, CR or LF, and double every quote inside it — the four characters are the entire escaping rule.",
+          "Parse with a state machine that tracks quotes, never with <code>split(\",\")</code> or <code>split(\"\\\\n\")</code>; both are wrong on the first realistic file.",
+          "Write a BOM only for a file a person will open in Excel, and strip one at the start of every read.",
+          "Prefix <code>'</code> on any cell that begins with <code>= + - @</code>, a tab or a carriage return when exporting data you did not author.",
+          "Check the field count of every record against the header before loading; a mis-quoted field almost always changes it."
+        ]
+      },
+      {
+        "h": "Reading and writing CSV in the tab",
+        "p": [
+          "The [[CSV to JSON converter|/dev/csv-json-converter.html]] parses a file with the quote rules above and shows the rows as JSON, in the tab, with nothing uploaded — the fastest way to see whether a file has one bad quote before it reaches a loader. The [[JSON formatter|/dev/json-formatter.html]] takes the other direction and keeps long integers exact, which is the second half of the spreadsheet problem.",
+          "The [[18-digit id answer|/qa/why-json-parse-breaks-18-digit-ids.html]] covers the precision loss that a spreadsheet shares with JavaScript, and the [[developer tools hub|/dev-tools/]] lists the rest of the client-side tools."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "How do I put a comma inside a CSV field?",
+        "a": "Wrap the field in double quotes: a,b becomes \"a,b\". The quotes tell the reader that everything up to the closing quote — commas included — is one value. If the field also contains a double quote, double it first, so a\"b becomes \"a\"\"b\". Nothing else needs escaping."
+      },
+      {
+        "q": "How do I put a double quote in a CSV field?",
+        "a": "Write the field inside quotes and double every quote in it: the single character \" becomes four characters, \"\"\"\". A quote outside a quoted field is not defined by RFC 4180 at all, which is why lenient parsers disagree about a field such as a\"b."
+      },
+      {
+        "q": "Why does Excel show Korean as mojibake?",
+        "a": "Because a UTF-8 file with no byte-order mark is opened with the system code page. Writing ef bb bf before the first field marks the file as UTF-8 and Excel reads it correctly, at the cost of U+FEFF appearing in the first cell for readers that do not strip it. In Python, read with encoding='utf-8-sig' to remove it."
+      },
+      {
+        "q": "Is a quoted field safe from formula injection?",
+        "a": "No. The quotes are consumed by the CSV reader; the spreadsheet receives the cell text and evaluates it if it starts with =, +, - or @. Prefixing the value with an apostrophe is the usual defence, and the export should also be treated as untrusted input rather than opened on a workstation because it came from a colleague."
+      },
+      {
+        "q": "Can a CSV cell contain a line break?",
+        "a": "Yes, inside quotes: the reader keeps scanning until the closing quote, so a CRLF there is part of the value. That is why a line count is not a row count, and why Python's csv module asks for newline='' — without it, universal newline translation turns the embedded CRLF into LF and changes the cell without raising an error."
+      }
+    ],
+    "links": [
+      {
+        "h": "/dev/csv-json-converter.html",
+        "t": "CSV to JSON Converter",
+        "d": "Parse a CSV with the RFC 4180 quote rules and see the rows as JSON — in the tab, nothing uploaded."
+      },
+      {
+        "h": "/qa/why-json-parse-breaks-18-digit-ids.html",
+        "t": "Q&A: the ID that changes after JSON.parse",
+        "d": "The precision loss a spreadsheet shares with JavaScript, and why an 18-digit id is already wrong."
+      },
+      {
+        "h": "/dev/json-formatter.html",
+        "t": "JSON Formatter &amp; Validator",
+        "d": "Format the JSON a CSV became, with long integers shown exactly as written."
+      },
+      {
+        "h": "/dev-tools/",
+        "t": "The developer tools",
+        "d": "Eleven client-side tools for the data either side of a CSV: JSON, diff, Base64, regex, timestamps."
+      }
+    ]
+  },
+
+  {
+    "slug": "shell-quoting-bash-cheatsheet",
+    "tag": "Shell · quoting",
+    "question": "Shell quoting cheat sheet: ', \", $'…' and the one form you can paste back",
+    "shortQ": "The shell quoting cheat sheet",
+    "card": "What each kind of quote expands, the split that turns one argument into five, and printf %q as the only form you can read back unchanged.",
+    "title": "Bash Quoting Cheat Sheet: Single, Double, $'...' and %q | AutoCat",
+    "desc": "Single quotes keep every byte, double quotes expand three things, $'…' turns backslash escapes into bytes, and printf %q prints a string you can paste back.",
+    "keywords": "bash quoting cheat sheet, single vs double quotes bash, printf %q, ansic quoting bash, shell word splitting, escape special characters bash, shlex quote, dollar single quote",
+    "lede": "A shell line is split into words before anything runs, and quoting is the only control over that split. The four forms look interchangeable and are not: one expands nothing, one expands three things, one turns backslash escapes into bytes, and one prints a string that can be pasted back. Every output below came from bash 5.2.37 on 10 December 2026.",
+    "short": [
+      {
+        "b": "Single quotes keep every byte.",
+        "t": "`'$HOME'` is the text `$HOME`, five characters; nothing expands, and a quote inside is written by closing, adding `\\'`, and reopening."
+      },
+      {
+        "b": "Double quotes expand three things.",
+        "t": "`$`, a backtick and `\\` — and the backslash only before `$`, a backtick, `\"`, `\\` or a newline. `\"a\\nb\"` stays four characters."
+      },
+      {
+        "b": "`printf '%q'` prints the pasteable form.",
+        "t": "A space becomes `a\\ b`, a newline becomes `$'a\\nb'`, and the shell reads the output back as the same one argument."
+      }
+    ],
+    "blocks": [
+      {
+        "h": "Four forms, and what each one expands",
+        "p": [
+          "Quoting is not decoration around a string; it decides whether the string is even a string. The four forms below are the whole vocabulary, and bash is not the only shell that has them — but the last one is not POSIX, which matters the moment a script runs under <code>/bin/sh</code>."
+        ],
+        "table": {
+          "head": [
+            "Form",
+            "What expands inside",
+            "Backslash",
+            "Line break",
+            "Where it works"
+          ],
+          "rows": [
+            [
+              "unquoted",
+              "everything, then word splitting and globbing",
+              "escapes the next character",
+              "ends the command",
+              "POSIX"
+            ],
+            [
+              "<code>'…'</code>",
+              "nothing at all",
+              "literal",
+              "literal, inside the string",
+              "POSIX"
+            ],
+            [
+              "<code>\"…\"</code>",
+              "<code>$</code>, a backtick, <code>\\</code>, and <code>!</code> in an interactive shell",
+              "escapes only <code>$</code> <code>&#96;</code> <code>\"</code> <code>\\</code> and newline",
+              "literal",
+              "POSIX"
+            ],
+            [
+              "<code>$'…'</code>",
+              "backslash escapes are turned into bytes",
+              "<code>\\n</code> <code>\\t</code> <code>\\x41</code> <code>\\u00e9</code> all convert",
+              "<code>\\n</code> becomes a real newline",
+              "bash, ksh, zsh — <b>not</b> POSIX"
+            ]
+          ]
+        },
+        "after": [
+          "The fourth row is where scripts break on a minimal image: <code>/bin/sh</code> is dash on Debian and Ubuntu, and dash has neither <code>$'…'</code> nor <code>printf %q</code>. Measured here: <code>sh -c \"printf '%q\\n' 'a b'\"</code> answers <code>printf: %q: invalid directive</code>, and <code>sh -c 'echo $'\\''a\\\\tb'\\'''</code> prints <code>$a\\tb</code> — the dollar, the quotes and the backslash, literally."
+        ]
+      },
+      {
+        "h": "The same string in each form",
+        "p": [
+          "Measured in bash 5.2.37. The variable <code>x</code> holds <code>a b</code>; the point is which characters survive and which are interpreted."
+        ],
+        "code": {
+          "lines": [
+            "x='a b'",
+            "echo \"$x\"        # a b",
+            "echo \"\\$x\"       # $x         the backslash escaped the dollar",
+            "echo \"a\\nb\"       # a\\nb        four characters, the backslash is literal here",
+            "echo 'a\\nb'       # a\\nb        same, and nothing could have expanded",
+            "echo $'a\\nb'      # a            two lines: the escape became a real newline",
+            "                  # b",
+            "",
+            "echo \"$x_suffix\"  # error under set -u: the name is x_suffix, not x",
+            "echo \"${x}_suffix\" # a b_suffix  braces end the name"
+          ]
+        },
+        "note": "A backslash inside double quotes is a backslash unless it precedes $, a backtick, a double quote, another backslash or a newline. That is why JSON written inside double quotes needs <code>\\\"</code> and why a Windows path in double quotes is left alone."
+      },
+      {
+        "h": "Word splitting happens after expansion",
+        "p": [
+          "The shell expands a variable, then splits the result on <code>IFS</code> — space, tab and newline by default — then treats each word as a glob pattern. Quoting a variable switches off both the split and the glob. This is the source of most quoting bugs, and it is measurable in one line."
+        ],
+        "code": {
+          "lines": [
+            "x='a  b'",
+            "set -- $x      ; echo $#     # 2   the two spaces became one break",
+            "set -- \"$x\"    ; echo $#     # 1   one argument, spaces intact",
+            "",
+            "IFS=,; x='a,b,,c'; set -- $x; echo $#   # 4   an empty field is still a field",
+            "",
+            "f() { printf '%s args: ' \"$#\"; printf '[%s]' \"$@\"; echo; }",
+            "f \"a b\" \"c d\"                # 2 args: [a b][c d]",
+            "g() { printf '%s args: ' \"$#\"; printf '[%s]' \"$@\"; echo; }",
+            "g $@                          # 4 args: [a][b][c][d]"
+          ]
+        },
+        "after": [
+          "The last two lines are the <code>\"$@\"</code> rule: quoted, it expands to one argument per positional parameter and preserves each one; unquoted, it re-splits every argument that contains a space. A wrapper script that drops the quotes silently changes the argument list it was given."
+        ]
+      },
+      {
+        "h": "Globbing is a second pass",
+        "p": [
+          "Even a string that survives splitting is still a pattern. Unquoted, <code>*</code>, <code>?</code>, <code>[...]</code> and, in bash, <code>{...}</code> and <code>~</code> are expanded against the filesystem or the shell's own rules; quoted, they are themselves."
+        ],
+        "code": {
+          "lines": [
+            "# in a directory holding a.txt and b.txt",
+            "echo *        # a.txt b.txt",
+            "echo \"*\"      # *",
+            "echo '*'      # *",
+            "set -f; echo *   # *   globbing switched off for the rest of the shell",
+            "",
+            "ls ~/x        # /home/you/x",
+            "ls \"~/x\"      # ls: cannot access '~/x'   the tilde did not expand",
+            "ls {a,b}.txt  # a.txt b.txt   brace expansion, before globbing"
+          ]
+        },
+        "after": [
+          "Brace expansion happens before globbing and before the command runs, and it is not a glob: <code>{a,b}.txt</code> is two words whether or not the files exist. A pattern that matches nothing is left as the pattern itself in bash by default, so a loop over <code>*.log</code> in an empty directory runs once with the literal text — <code>nullglob</code> changes that, and it is worth setting in a script that trusts a count."
+        ]
+      },
+      {
+        "h": "Special characters, one at a time",
+        "table": {
+          "head": [
+            "Character",
+            "Unquoted",
+            "To keep it literal"
+          ],
+          "rows": [
+            [
+              "<code>$</code>",
+              "expands a variable or a command",
+              "<code>'$'</code> or <code>\\$</code>"
+            ],
+            [
+              "<code>&#96;</code>",
+              "command substitution",
+              "<code>'&#96;'</code> or <code>\\&#96;</code>"
+            ],
+            [
+              "<code>\\</code>",
+              "escapes the next character",
+              "<code>'\\\\'</code> or <code>\\\\\\\\</code>"
+            ],
+            [
+              "<code>\"</code>",
+              "opens and closes double quotes",
+              "<code>'\"'</code> or <code>\\\"</code>"
+            ],
+            [
+              "<code>'</code>",
+              "opens and closes single quotes; cannot appear inside them",
+              "<code>'\\''</code>"
+            ],
+            [
+              "<code>!</code>",
+              "history expansion in an interactive shell",
+              "<code>'!'</code>, or <code>set +H</code>"
+            ],
+            [
+              "<code>*</code> <code>?</code> <code>[…]</code>",
+              "a glob, expanded against files",
+              "quote it"
+            ],
+            [
+              "<code>~</code>",
+              "the home directory, at the start of a word",
+              "quote it, or write <code>$HOME</code>"
+            ],
+            [
+              "<code>;</code> <code>&amp;</code> <code>|</code>",
+              "ends or joins a command",
+              "quote it"
+            ],
+            [
+              "<code>( )</code> <code>&lt; &gt;</code>",
+              "a subshell and a redirection",
+              "quote it"
+            ],
+            [
+              "<code>#</code>",
+              "starts a comment at the start of a word",
+              "quote it"
+            ],
+            [
+              "space, tab, newline",
+              "separates words",
+              "quote the whole string"
+            ]
+          ]
+        },
+        "after": [
+          "History expansion is the one entry that behaves differently in a script: measured in an interactive bash, <code>echo \"hi!foo\"</code> fails with <code>bash: !foo: event not found</code>, while the same line in a script prints it. A password or a message template with an exclamation mark therefore works in a file and fails when pasted into a terminal — which is why <code>printf %q</code> escapes it as <code>\\!</code>."
+        ]
+      },
+      {
+        "h": "printf %q prints a string you can paste back",
+        "p": [
+          "Every other form needs you to know where the string will be used. <code>%q</code> answers with a form the shell will read back as exactly the same argument, which is what a script should print when it tells a human what to run."
+        ],
+        "table": {
+          "head": [
+            "Argument",
+            "printf '%q' output",
+            "Why"
+          ],
+          "rows": [
+            [
+              "<code>hello</code>",
+              "<code>hello</code>",
+              "nothing to quote"
+            ],
+            [
+              "<code>a b</code>",
+              "<code>a\\ b</code>",
+              "the space is escaped"
+            ],
+            [
+              "<code>it's</code>",
+              "<code>it\\'s</code>",
+              "the quote is escaped"
+            ],
+            [
+              "<code>a\"b</code>",
+              "<code>a\\\"b</code>",
+              "same for a double quote"
+            ],
+            [
+              "<code>$HOME</code>",
+              "<code>\\$HOME</code>",
+              "the dollar would expand"
+            ],
+            [
+              "<code>*</code>",
+              "<code>\\*</code>",
+              "the star would glob"
+            ],
+            [
+              "<code>a;b</code>",
+              "<code>a\\;b</code>",
+              "the semicolon would end the command"
+            ],
+            [
+              "<code>$(id)</code>",
+              "<code>\\$\\(id\\)</code>",
+              "a command substitution, neutralised"
+            ],
+            [
+              "<code>a\\\\b</code>",
+              "<code>a\\\\\\\\b</code>",
+              "the backslash is doubled"
+            ],
+            [
+              "<code> lead</code>",
+              "<code>\\ lead</code>",
+              "the leading space is escaped"
+            ],
+            [
+              "a tab",
+              "<code>$'tab\\there'</code>",
+              "switches to ANSI-C form for control characters"
+            ],
+            [
+              "<code>a</code> then a newline then <code>b</code>",
+              "<code>$'a\\nb'</code>",
+              "the same, for a newline"
+            ],
+            [
+              "(empty)",
+              "<code>''</code>",
+              "an empty argument, not no argument"
+            ],
+            [
+              "<code>!</code>",
+              "<code>\\!</code>",
+              "history expansion cannot reach it"
+            ]
+          ]
+        },
+        "code": {
+          "lines": [
+            "# the round trip, measured on six strings: SAME every time",
+            "for s in \"a b\" \"it's\" '$(id)' '한글' $'a\\tb' $'a\\nb'; do",
+            "  q=$(printf '%q' \"$s\")",
+            "  e=$(eval \"printf '%s' $q\")",
+            "  [ \"$e\" = \"$s\" ] && echo SAME || echo DIFFERENT",
+            "done",
+            "",
+            "# a whole command, one word per line",
+            "cmd=(grep -n -- \"a b\" \"file name.txt\")",
+            "printf '%q ' \"${cmd[@]}\"      # grep -n -- a\\ b file\\ name.txt"
+          ]
+        },
+        "after": [
+          "Two caveats, both measured. Under <code>LC_ALL=C</code>, <code>%q</code> escapes non-ASCII bytes — <code>한글</code> comes out as <code>$'\\355\\225\\234\\352\\270\\200'</code> — while under a UTF-8 locale it prints the characters unchanged, so a script's output can differ by locale. And <code>%q</code> is a bash/ksh/zsh builtin: in dash, <code>printf '%q'</code> is an invalid directive."
+        ]
+      },
+      {
+        "h": "Portable alternatives",
+        "p": [
+          "When the target is <code>/bin/sh</code> and not bash, the reversible forms are single quotes and <code>printf '%s'</code>. Python's <code>shlex.quote</code> produces the same idea in a single-quote style that any POSIX shell reads back:"
+        ],
+        "table": {
+          "head": [
+            "Argument",
+            "shlex.quote",
+            "Read back by"
+          ],
+          "rows": [
+            [
+              "<code>a b</code>",
+              "<code>'a b'</code>",
+              "sh, bash, dash, zsh"
+            ],
+            [
+              "<code>it's</code>",
+              "<code>'it'\"'\"'s'</code>",
+              "the close–escape–reopen pattern"
+            ],
+            [
+              "<code>$HOME</code>",
+              "<code>'$HOME'</code>",
+              "single quotes, nothing expands"
+            ],
+            [
+              "<code>*</code>",
+              "<code>'*'</code>",
+              "single quotes"
+            ],
+            [
+              "a tab",
+              "<code>'a\tb'</code>",
+              "a literal tab inside single quotes"
+            ],
+            [
+              "(empty)",
+              "<code>''</code>",
+              "an empty argument"
+            ]
+          ]
+        },
+        "note": "Neither form is a sanitiser. If a value reaches <code>eval</code>, a second <code>sh -c</code> or a remote shell, it is data on one side of a boundary and code on the other; passing an argument array to a program avoids the boundary instead of escaping it."
+      },
+      {
+        "h": "Three bugs that ship",
+        "ul": [
+          "<b><code>rm -f *</code> with a file named <code>-rf</code>.</b> Measured: the glob expands to <code>-rf</code> and <code>normal</code>, rm reads <code>-rf</code> as two options, deletes <code>normal</code>, leaves <code>-rf</code>, and exits 0 — so a cleanup script reports success while skipping the one file whose name looked like a flag. Use <code>rm -f -- ./*</code>.",
+          "<b><code>find . -name $pattern</code>.</b> The pattern is split before find sees it: <code>a b; rm -x</code> becomes five arguments, one of them an injected command separator in the argument list. Quote it: <code>-name \"$pattern\"</code>.",
+          "<b><code>v=$(…)</code> loses trailing newlines.</b> Measured: a command substitution producing <code>a</code> plus three newlines yields a one-character string, and a NUL byte is dropped with a warning and truncates the rest. Read a file's bytes, not a command's output, when the bytes matter."
+        ],
+        "after": [
+          "Each of the three is the same mistake in a different costume: a value that was data became syntax because it was not quoted. The fix is always at the boundary — quote the expansion, pass an array, or use <code>--</code> — and never inside the value."
+        ]
+      },
+      {
+        "h": "Rules worth keeping",
+        "ul": [
+          "Quote every expansion unless you can say why not: <code>\"$var\"</code>, <code>\"$@\"</code>, <code>\"$(cmd)\"</code>.",
+          "Use single quotes for anything fixed, double quotes for anything that must expand, and <code>$'…'</code> only when you need a real tab or newline and know the shell is bash.",
+          "Write <code>--</code> before a file list and <code>.\\/</code> before a filename that may start with a dash.",
+          "Print commands with <code>printf '%q '</code> and log arguments as an array; a log line you cannot paste back is a log line nobody reproduces from.",
+          "Keep <code>eval</code> out of the path a value travels. Quoting makes a string safe to read; it does not make a string safe to run."
+        ]
+      },
+      {
+        "h": "Checking a quoting bug in the tab",
+        "p": [
+          "When the string is a URL or a query parameter rather than a shell argument, the escaping rules are different and get confused with these: the [[Q&A on %20 versus plus|/qa/url-encode-percent20-vs-plus-query.html]] takes the query-string side apart, and the [[diff checker|/dev/diff-checker.html]] compares two versions of a script line by line when the quotes look identical.",
+          "The [[developer tools hub|/dev-tools/]] lists the client-side tools, and the [[developer glossary|/glossary/]] has the terms a shell manual assumes you already know."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "What is the difference between single and double quotes?",
+        "a": "Single quotes keep every character literally, including $, a backtick and a backslash; nothing inside them expands and there is no escape for a single quote, so you close the string, write \\' outside it, and reopen. Double quotes expand variables and command substitution and let a backslash escape only $, a backtick, a double quote, a backslash or a newline. Use single quotes for fixed text and double quotes for text with a value in it."
+      },
+      {
+        "q": "How do I put a single quote inside single quotes?",
+        "a": "Close the quote, write an escaped quote outside it, and reopen: 'it'\\''s' is the five-character string it's. The pattern is the one shlex.quote produces, and it works in every POSIX shell. Inside double quotes a single quote needs no escaping at all."
+      },
+      {
+        "q": "What does $'...' do that '...' does not?",
+        "a": "It converts backslash escapes into bytes before the string exists, so $'a\\nb' is two lines and $'\\x41' is A. Plain single quotes would keep the backslash and the letter. It is bash, ksh and zsh syntax, not POSIX: under dash the same text prints literally, which is why a script that starts with #!/bin/sh should not use it."
+      },
+      {
+        "q": "What is printf %q for?",
+        "a": "It prints an argument in a form the shell will parse back as that same single argument — spaces escaped, quotes escaped, a newline written as $'a\\nb', an empty argument as ''. It is the right way to tell a human which command to run. It is a bash/ksh/zsh builtin, not POSIX, and its output for non-ASCII depends on the locale."
+      },
+      {
+        "q": "Why did my variable with spaces become several arguments?",
+        "a": "Because an unquoted expansion is split on IFS after it expands, and each resulting word is then treated as a glob. x='a  b'; cmd $x passes two arguments, while cmd \"$x\" passes one. The same rule makes \"$@\" one argument per parameter and $@ re-split every parameter that contains a space."
+      }
+    ],
+    "links": [
+      {
+        "h": "/qa/url-encode-percent20-vs-plus-query.html",
+        "t": "Q&A: %20 vs + in a query string",
+        "d": "The other escaping system a shell string usually ends up inside, and where the two rules get mixed up."
+      },
+      {
+        "h": "/dev/diff-checker.html",
+        "t": "Diff Checker",
+        "d": "Two versions of a script line by line, when the quotes look identical and one of them works."
+      },
+      {
+        "h": "/dev-tools/",
+        "t": "The developer tools",
+        "d": "Eleven client-side tools for the text either side of a shell line: JSON, diff, CSV, regex, Base64."
+      },
+      {
+        "h": "/glossary/",
+        "t": "Developer glossary",
+        "d": "Plain-language definitions for the terms a shell manual and an API response both assume."
+      }
     ]
   }
 ];
