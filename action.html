@@ -8,7 +8,7 @@
 <meta name="keywords" content="solana github action, solana token check ci, rug check github action, solana token scanner pull request, dexscreener action, rugcheck action, solana ci token safety, autocat-scan-action">
 <meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-09-action1">
+<meta name="autocat-build" content="2026-12-10-action2">
 <link rel="canonical" href="https://autocatsol.com/action.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
@@ -167,6 +167,7 @@ h2[id]{scroll-margin-top:96px}
 
     <p class="toc">
       <a href="#workflow">The workflow</a>
+      <a href="#recipes">Three more workflows</a>
       <a href="#run">A real run</a>
       <a href="#gate">The gate</a>
       <a href="#inputs">Inputs</a>
@@ -202,6 +203,87 @@ jobs:
     <div class="note">
       <p><b>Why this belongs in CI at all.</b> A mint address in a config file or an airdrop list is a promise about money. A reviewer who cannot read a RugCheck report in thirty seconds will approve the PR anyway; the action puts the same report in the review, so the question “can this still mint?” gets answered before the merge instead of after the drain.</p>
     </div>
+
+    <h2 id="recipes">Three more workflows to copy</h2>
+    <p>The ten lines above are the one to start with. These three are the other shapes people actually paste: a check that blocks a merge, a nightly watch on a fixed list, and a scan anyone can ask for in a comment. Each is complete — drop it in <code>.github/workflows/</code>, change the mint addresses, push.</p>
+
+    <h3>1 · Fail the merge when a token can still mint</h3>
+    <p><code>fail-on-mint-authority: "true"</code> is what turns the report into a gate: a pull request that adds a mint whose mint authority is still active ends red, and the reason is written as a warning annotation on the run page. The <code>allowlist</code> line is the escape hatch for a stablecoin, whose mint authority is the point of it — scanned and reported, never failing the run. This is the shape for a token list, an airdrop file or a payoff config, anywhere a mint authority is never acceptable.</p>
+    <div class="cmd">
+      <span class="cmd-k">.github/workflows/mint-gate.yml — 13 lines</span>
+      <div class="cmd-row">
+        <pre><code>name: Mint authority gate
+on: pull_request
+permissions: { contents: read, pull-requests: read }
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ij8055563-wq/auto-cat/action@action-v1
+        with:
+          fail-on-mint-authority: "true"
+          max-tokens: "10"
+          allowlist: EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v</code></pre>
+        <button type="button" class="copy" data-copy aria-label="Copy the PR gate workflow">Copy</button>
+      </div>
+    </div>
+
+    <h3>2 · Watch the same five mints every night</h3>
+    <p>A scheduled run needs nothing from the repository: the mints are written down, <code>scan-changes: "false"</code> stops it looking for a diff, and the job summary becomes a nightly record — price, liquidity, both authorities, LP lock and the RugCheck score for the same five tokens, comparable night to night. <code>tokens</code> takes newlines, commas or spaces, so one address per line reads best. 13:00 UTC is 22:00 in Seoul; a schedule only fires from the default branch, and <b>Run workflow</b> on the Actions tab is there to test it by hand.</p>
+    <div class="cmd">
+      <span class="cmd-k">.github/workflows/night-watch.yml — 19 lines</span>
+      <div class="cmd-row">
+        <pre><code>name: Night watch
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ij8055563-wq/auto-cat/action@action-v1
+        with:
+          tokens: >
+            D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump
+            DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
+            EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm
+            7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr
+            JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN
+          scan-changes: "false"
+          fail-on-mint-authority: "true"</code></pre>
+        <button type="button" class="copy" data-copy aria-label="Copy the nightly watch workflow">Copy</button>
+      </div>
+    </div>
+    <p class="cap">The five are the AutoCat token, BONK, WIF, POPCAT and JUP — swap in the ones your project depends on. When this was written a real run of the action on all five came back with mint and freeze authority revoked and no high-risk flag, so the watch ends green; it goes red the first night a watched token is not revoked. Either way the summary is a dated record of the same five.</p>
+
+    <h3>3 · Answer <code>/scan</code> in an issue or a pull request</h3>
+    <p>Anyone who can comment can now ask for a check. The comment body goes in as <code>tokens</code>, and the words that are not an address are skipped with a line in the log, so <code>/scan &lt;mint&gt;</code> works as written — <code>/scan</code> itself is reported as “not a mint address” and the address beside it is scanned. The second step puts the answer back on the thread with <code>gh</code>, which every runner already has. On a public repository this also lets a stranger spend a minute of CI: the action is read-only, capped at twenty-five mints, and no secret is exposed to it.</p>
+    <div class="cmd">
+      <span class="cmd-k">.github/workflows/scan-on-comment.yml — 17 lines</span>
+      <div class="cmd-row">
+        <pre><code>name: Scan on request
+on: issue_comment
+permissions: { contents: read, issues: write }
+jobs:
+  scan:
+    if: startsWith(github.event.comment.body, '/scan ')
+    runs-on: ubuntu-latest
+    steps:
+      - id: scan
+        uses: ij8055563-wq/auto-cat/action@action-v1
+        with: { tokens: "${{ github.event.comment.body }}", scan-changes: "false" }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          SCANNED: ${{ steps.scan.outputs.scanned }}
+          MINTING: ${{ steps.scan.outputs.active-mint-authority }}
+        run: 'gh issue comment "$N" --body "Scanned **$SCANNED** — still able to mint: `${MINTING:-none}`"'</code></pre>
+        <button type="button" class="copy" data-copy aria-label="Copy the comment-triggered scan workflow">Copy</button>
+      </div>
+    </div>
+    <p class="cap">Every one of the three uses the same tag, <code>@action-v1</code>, and the same read-only action: no key, no wallet, nothing to install. The reports land in the run's job summary; only the third one writes anywhere else, and only a comment in the thread it was asked in.</p>
 
     <h2 id="run">What a run prints — a real BONK scan</h2>
     <p>One token, scanned by autocat-scan-action 1.0.0 against the live APIs. This is the markdown that was written to the job summary, not a mock-up:</p>
