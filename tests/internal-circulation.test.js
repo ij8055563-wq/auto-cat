@@ -8,18 +8,26 @@
      1. Every page the builders write into a content family (the 20
         English guides and their hub, the 38 localized guides, the 60
         glossary terms and hub, the 50 error pages and hub, the 31
-        comparisons and hub, the 289 token scans and hub) carries one
+        comparisons and hub, the 15 Q&A answers and hub, the 6 cheat
+        sheets and hub, the 289 token scans and hub) carries one
         `ft-more` line in its footer, and that line links the seven
-        doors: the week 50 report, the Telegram bot, the CLI, the MCP
-        server, the GitHub Action, the holder tools and the twenty-six
-        free browser tools under /dev/ (opened 2026-12-09).
+        doors: the Q&A shelf, the cheat sheets, the dev-tools hub, the
+        twenty-six free browser tools under /dev/, the CLI, the guides
+        and the 289 token scans.
+
+        All seven are index,follow pages. They replaced the five noindex
+        doors the line used to open (the week 50 report, the Telegram bot,
+        the MCP server, the GitHub Action and the holder tools), so the
+        539-page row stops spending its links on pages Google cannot
+        index — the finding of the 210 audit on 2026-12-10.
      2. The hand-written pages that share the same footer (about,
         guides.html, privacy, terms, contact, bookmarklet, the badge
         generator, the JSON formatter) carry it too.
      3. The localized guides print the line in their own language.
-     4. The home page carries the same seven links in its own footer row,
+     4. The home page carries the same tool doors in its own footer row,
         so the terminal — the site's biggest door — is no longer a dead
-        end for the newer free products.
+        end for the newer free products (the guides and the scans keep
+        their own rows there).
      5. Each destination page links the other five from its footer, so a
         reader who lands on the report or the bot can keep moving.
      6. The line is links only: no script, no image, no referral chip,
@@ -128,9 +136,16 @@ ok("the hand-written footer pages carry the line", handMissing.length === 0, han
 const home = read("index.html");
 const homeRow = (home.match(/<div class="foot-scans" aria-label="Free tools beyond the terminal">[\s\S]*?<\/div>/) || [""])[0];
 ok("index.html has the free-tools footer row", homeRow.length > 0);
-TARGETS.forEach(t => {
-  const rel = t[0].replace(/^\//, "");
+/* The row owns the five tool doors. /guides/ and /scan/ have their own
+   footer rows on the terminal (the 21-guide row, the 289-scan row), so the
+   row does not repeat them; both are still one hop from the home page. */
+const ROW_DOORS = ["/qa/", "/cheatsheets/", "/dev-tools/", "/dev/", "/cli.html"];
+ROW_DOORS.forEach(t => {
+  const rel = t.replace(/^\/+/, "");
   ok("index.html row links " + rel, homeRow.indexOf('href="' + rel + '"') !== -1);
+});
+["guides/", "scan/"].forEach(rel => {
+  ok("index.html reaches " + rel + " from another footer row", home.indexOf('href="' + rel + '"') !== -1);
 });
 ok("index.html loads no new script for the row", homeRow.indexOf("<script") === -1);
 

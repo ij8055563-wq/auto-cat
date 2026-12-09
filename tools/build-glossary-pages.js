@@ -278,6 +278,7 @@ ${JSON.stringify(ldFor(p), null, 2)}
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
 </script>
 <!-- Google AdSense site code -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
@@ -614,6 +615,7 @@ ${JSON.stringify(ld, null, 2)}
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
 </script>
 <!-- Google AdSense site code -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>

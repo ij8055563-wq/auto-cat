@@ -3,41 +3,50 @@
    The sitewide "more free from AutoCat" footer line.
 
    Every page in a content cluster (guides, the ten localized guides,
-   glossary, errors, comparisons, token scans, badge and bookmarklet
-   pages) ends in the same lg-foot footer. Before this module that footer
-   led only to the terminal, the scans, the guides and the glossary, so
-   the pages that actually hold readers — the 500-odd static reads — had
-   no path to the newer free products: the week 50 report, the Telegram
-   bot, the CLI, the MCP server, the GitHub Action, the holder door and
-   the twenty-six free browser tools under /dev/ (opened to the index on
-   2026-12-09, and otherwise reachable only from the home page).
+   glossary, errors, comparisons, Q&A answers, cheat sheets, token scans,
+   badge and bookmarklet pages) ends in the same lg-foot footer. The line
+   under the copyright is the site's sitewide door row: it prints one line
+   of links, in the page's own language, so a reader who lands on any
+   single page can reach the newest free shelves without going back to the
+   home page.
 
-   This module prints that path as one line, in the page's own language,
-   so a reader who lands on any single guide can reach two or three more
-   pages without going back to the home page. It is links only: no
-   script, no image, no referral chip, nothing that changes the layout
-   beyond one full-width line under the copyright.
+   Doors, replaced on 2026-12-10 (the 210 audit, §3-3): the previous seven
+   sent five of their links to noindex,follow pages (the week 50 report,
+   the Telegram bot, the MCP server, the GitHub Action and the holder
+   tools). A sitewide row that spends 539 pages x 5 links on pages Google
+   cannot index borrows a hop and pays it back in nothing, while the two
+   newest clusters — /qa/ and /cheatsheets/ — had exactly one inbound link
+   each, and /dev-tools/ was the only door to 28 pages. Every door below is
+   index,follow, so the same 539-page row now pours its links into pages
+   that can rank.
+
+   Order is deliberate: the two newest shelves first (16 Q&A answers, 7
+   cheat sheets — the smallest inbound counts before this change), then the
+   one page that opens the 27 dev tools and the tools themselves, then the
+   CLI, then the two large reading collections, and last the 289-page scan
+   shelf.
+
+   It is links only: no script, no image, no referral chip, nothing that
+   changes the layout beyond one full-width line under the copyright.
 
    Used by: build-guides-pages.js, build-guides-intl.js,
    build-glossary-pages.js, build-errors-pages.js,
-   build-compare-pages.js, build-scan-pages.js, build-badge-page.js,
-   build-bookmarklet-page.js — and asserted page by page in
-   tests/internal-circulation.test.js.
+   build-compare-pages.js, build-qa-pages.js, build-cheatsheets-pages.js,
+   build-scan-pages.js, build-badge-page.js, build-bookmarklet-page.js —
+   and asserted page by page in tests/internal-circulation.test.js.
    ===================================================================== */
 "use strict";
 
-/* The seven doors the line opens. Order is deliberate: the measured report
-   first (it is the newest and the most linkable), then the four free ways
-   to run the same check outside the browser, then the holder door, and
-   last the /dev/ tools that need no token address at all. */
+/* The seven doors the line opens. Every target must be index,follow — the
+   whole point of the 2026-12-10 replacement. */
 const TARGETS = [
-  ["/reports/2026-w50.html", "report"],
-  ["/bot.html", "bot"],
+  ["/qa/", "qa"],
+  ["/cheatsheets/", "cheatsheets"],
+  ["/dev-tools/", "devtools"],
+  ["/dev/", "dev"],
   ["/cli.html", "cli"],
-  ["/mcp.html", "mcp"],
-  ["/action.html", "action"],
-  ["/holders/", "holders"],
-  ["/dev/", "dev"]
+  ["/guides/", "guides"],
+  ["/scan/", "scan"]
 ];
 
 /* One label set per language the site publishes. The English pages and
@@ -45,133 +54,133 @@ const TARGETS = [
 const LABELS = {
   en: {
     lead: "More free from AutoCat:",
-    report: "Weekly Security Report (2026-W50)",
-    bot: "Telegram bot",
+    qa: "Q&amp;A",
+    cheatsheets: "Cheat sheets",
+    devtools: "All dev tools",
+    dev: "26 Dev Tools",
     cli: "CLI",
-    mcp: "MCP server",
-    action: "GitHub Action",
-    holders: "holder tools",
-    dev: "26 Dev Tools"
+    guides: "Guides",
+    scan: "Token scans"
   },
   ko: {
     lead: "AutoCat 무료 도구 더 보기:",
-    report: "주간 보안 리포트 (2026-W50)",
-    bot: "텔레그램 봇",
+    qa: "Q&amp;A",
+    cheatsheets: "치트시트",
+    devtools: "개발자 도구 전체",
+    dev: "개발자 도구 26개",
     cli: "CLI",
-    mcp: "MCP 서버",
-    action: "GitHub Action",
-    holders: "홀더 도구",
-    dev: "개발자 도구 26개"
+    guides: "가이드",
+    scan: "토큰 스캔"
   },
   ja: {
     lead: "AutoCat の無料ツール:",
-    report: "週次セキュリティレポート（2026-W50）",
-    bot: "Telegram ボット",
+    qa: "Q&amp;A",
+    cheatsheets: "チートシート",
+    devtools: "開発ツール一覧",
+    dev: "開発ツール 26種",
     cli: "CLI",
-    mcp: "MCP サーバー",
-    action: "GitHub Action",
-    holders: "ホルダーツール",
-    dev: "開発ツール 26種"
+    guides: "ガイド",
+    scan: "トークンスキャン"
   },
   zh: {
     lead: "AutoCat 更多免费工具：",
-    report: "每周安全报告（2026-W50）",
-    bot: "Telegram 机器人",
+    qa: "问答",
+    cheatsheets: "速查表",
+    devtools: "全部开发工具",
+    dev: "26 个开发工具",
     cli: "CLI",
-    mcp: "MCP 服务器",
-    action: "GitHub Action",
-    holders: "持有者工具",
-    dev: "26 个开发工具"
+    guides: "指南",
+    scan: "代币扫描"
   },
   fr: {
     lead: "Autres outils gratuits AutoCat :",
-    report: "rapport de sécurité hebdomadaire (2026-W50)",
-    bot: "bot Telegram",
+    qa: "questions-réponses",
+    cheatsheets: "fiches mémo",
+    devtools: "tous les outils dev",
+    dev: "26 outils dev",
     cli: "CLI",
-    mcp: "serveur MCP",
-    action: "GitHub Action",
-    holders: "outils détenteurs",
-    dev: "26 outils dev"
+    guides: "guides",
+    scan: "scans de jetons"
   },
   es: {
     lead: "Más herramientas gratis de AutoCat:",
-    report: "informe de seguridad semanal (2026-W50)",
-    bot: "bot de Telegram",
+    qa: "preguntas y respuestas",
+    cheatsheets: "hojas de referencia",
+    devtools: "todas las herramientas dev",
+    dev: "26 herramientas dev",
     cli: "CLI",
-    mcp: "servidor MCP",
-    action: "GitHub Action",
-    holders: "herramientas de holders",
-    dev: "26 herramientas dev"
+    guides: "guías",
+    scan: "escaneos de tokens"
   },
   de: {
     lead: "Mehr kostenlos von AutoCat:",
-    report: "Wochenbericht zur Sicherheit (2026-W50)",
-    bot: "Telegram-Bot",
+    qa: "Fragen &amp; Antworten",
+    cheatsheets: "Spickzettel",
+    devtools: "alle Dev-Tools",
+    dev: "26 Dev-Tools",
     cli: "CLI",
-    mcp: "MCP-Server",
-    action: "GitHub Action",
-    holders: "Holder-Tools",
-    dev: "26 Dev-Tools"
+    guides: "Anleitungen",
+    scan: "Token-Scans"
   },
   pt: {
     lead: "Mais ferramentas grátis do AutoCat:",
-    report: "relatório semanal de segurança (2026-W50)",
-    bot: "bot do Telegram",
+    qa: "perguntas e respostas",
+    cheatsheets: "folhas de dicas",
+    devtools: "todas as ferramentas dev",
+    dev: "26 ferramentas dev",
     cli: "CLI",
-    mcp: "servidor MCP",
-    action: "GitHub Action",
-    holders: "ferramentas de holders",
-    dev: "26 ferramentas dev"
+    guides: "guias",
+    scan: "scans de tokens"
   },
   vi: {
     lead: "Thêm công cụ miễn phí của AutoCat:",
-    report: "báo cáo bảo mật hàng tuần (2026-W50)",
-    bot: "bot Telegram",
+    qa: "hỏi đáp",
+    cheatsheets: "bảng tra cứu",
+    devtools: "tất cả công cụ dev",
+    dev: "26 công cụ dev",
     cli: "CLI",
-    mcp: "máy chủ MCP",
-    action: "GitHub Action",
-    holders: "công cụ holder",
-    dev: "26 công cụ dev"
+    guides: "hướng dẫn",
+    scan: "quét token"
   },
   tr: {
     lead: "AutoCat'ten daha fazla ücretsiz araç:",
-    report: "haftalık güvenlik raporu (2026-W50)",
-    bot: "Telegram botu",
+    qa: "soru-cevap",
+    cheatsheets: "kopya kağıtları",
+    devtools: "tüm geliştirici araçları",
+    dev: "26 geliştirici aracı",
     cli: "CLI",
-    mcp: "MCP sunucusu",
-    action: "GitHub Action",
-    holders: "holder araçları",
-    dev: "26 geliştirici aracı"
+    guides: "rehberler",
+    scan: "token taramaları"
   },
   id: {
     lead: "Lebih banyak alat gratis dari AutoCat:",
-    report: "laporan keamanan mingguan (2026-W50)",
-    bot: "bot Telegram",
+    qa: "tanya jawab",
+    cheatsheets: "lembar contekan",
+    devtools: "semua alat dev",
+    dev: "26 alat dev",
     cli: "CLI",
-    mcp: "server MCP",
-    action: "GitHub Action",
-    holders: "alat holder",
-    dev: "26 alat dev"
+    guides: "panduan",
+    scan: "pemindaian token"
   },
   hi: {
     lead: "AutoCat के और मुफ़्त टूल:",
-    report: "साप्ताहिक सिक्योरिटी रिपोर्ट (2026-W50)",
-    bot: "Telegram बॉट",
+    qa: "प्रश्न-उत्तर",
+    cheatsheets: "चीट शीट",
+    devtools: "सभी डेव टूल",
+    dev: "26 डेव टूल्स",
     cli: "CLI",
-    mcp: "MCP सर्वर",
-    action: "GitHub Action",
-    holders: "होल्डर टूल",
-    dev: "26 डेव टूल्स"
+    guides: "गाइड",
+    scan: "टोकन स्कैन"
   },
   tl: {
     lead: "Higit pang libre mula sa AutoCat:",
-    report: "lingguhang security report (2026-W50)",
-    bot: "Telegram bot",
+    qa: "Q&amp;A",
+    cheatsheets: "cheat sheet",
+    devtools: "lahat ng dev tool",
+    dev: "26 dev tool",
     cli: "CLI",
-    mcp: "MCP server",
-    action: "GitHub Action",
-    holders: "mga holder tool",
-    dev: "26 dev tool"
+    guides: "mga gabay",
+    scan: "mga token scan"
   }
 };
 

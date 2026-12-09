@@ -701,6 +701,15 @@ function css() {
 .termstrip .row{flex-wrap:wrap}
 .termstrip .row b{white-space:normal;overflow-wrap:break-word;text-align:right;margin-left:auto}
 
+/* the one-tap share row (playbook 222) reuses .scan-share from scan.css and
+   only re-colours the WhatsApp anchor: the rest of the row keeps the palette
+   a reader already met on the scan pages. Both controls are plain anchors,
+   so the row works with scripts blocked and leaves no cookie behind. */
+.guide-share{margin:18px 0 0}
+.guide-share .ss-wa{border-color:rgba(37,211,102,.4);color:#b8ffd6}
+.guide-share .ss-wa:hover,.guide-share .ss-wa:focus-visible{border-color:rgba(37,211,102,.85);
+  background:rgba(37,211,102,.14)}
+
 /* the popular-scan row closes the related section: a label, one line of
    context, then the same chip row the guide hero uses */
 .rel-h{margin:26px 0 0;font-size:15px;letter-spacing:-.02em}

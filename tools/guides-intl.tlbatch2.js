@@ -424,7 +424,7 @@ const GUIDES_INTL_TL2 = [
     toolsIntro: "Walang wallet at walang sign-up, ipinapakita ng AutoCat ang parehong supply, burn address at authority na mano-mano mong binabasa sa explorer, dagdag ang konteksto mula sa ulat ng ibang pool.",
     tools: [
       ["Token scanner", "Estado ng LP, mint at freeze authority, konsentrasyon ng holder, at score ng kontrata sa isang screen.", "/#scanPanel"],
-      ["Glosaryo: LP lock", "Ano ang LP lock at LP burn, ang burn address, at ang mga tuntunin ng lock na dapat tignan bago pumasok.", "/glossary/lp-lock.html"],
+      ["Glosaryo: LP lock", "Ano ang LP lock at LP burn, ang burn address, at ang mga tuntunin ng lock na dapat tignan bago pumasok.", "/glossary/lp-burn.html"],
       ["289 na nakasulat na scan", "Totoong ulat na may burned at locked na LP, magkatabi sa parehong format.", "/scan/"],
       ["Sell-impact simulator", "Pagkatapos basahin ang LP, tingnan kung magkano ang matitira kapag ibinenta ng isang kamay ang natitirang supply sa pool na iyon.", "/#whale-cluster"]
     ],
