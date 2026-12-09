@@ -3113,7 +3113,8 @@ const GUIDES_INTL_HI = [
    itself is hand-written, and tools/build-scan-pages.js writes the row so
    a scan rebuild never drops it from sitemap.xml. */
 const HUBS = [
-  { lang: "hi", today: "2026-12-09" }
+  { lang: "hi", today: "2026-12-09" },
+  { lang: "vi", today: "2026-12-10" }
 ];
 
 module.exports = {

@@ -255,6 +255,7 @@ ${JSON.stringify(ldFor(p), null, 2)}
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
 </script>
 <!-- Google AdSense site code -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
@@ -455,7 +456,7 @@ ${footerNav()}
 
 /* ---------------- localized guide cards (hub) ---------------- */
 const INTL_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia", hi: "हिन्दी" };
-const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id", hi: "hi" };
+const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi" };
 const INTL_TOPIC = { "solana-rugpull-check": "rug check", "solana-bundle-wallet-check": "bundle check", "solana-honeypot-check": "honeypot check", "token-2022-freeze-authority-risks": "Token-2022 authority", "solana-lp-burn-vs-lock-check": "LP burn vs lock", "solana-slippage-mev-protection": "slippage & MEV", "read-solana-token-holder-distribution": "holder distribution", "solana-sniper-bot-detection": "sniper bots" };
 function intlCards() {
   return GUIDES_INTL.map(g => `        <li><a class="hub-card" href="/${g.lang}/guides/${g.slug}.html" hreflang="${INTL_HREF[g.lang]}" lang="${g.lang === "zh" ? "zh-Hans" : g.lang}">
@@ -565,6 +566,7 @@ ${JSON.stringify(ld, null, 2)}
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
 </script>
 <!-- Google AdSense site code -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
@@ -635,7 +637,7 @@ ${TERMS.map(t => `        <a href="/glossary/${t.slug}.html">${esc(t.short)}</a>
       <ul class="hub-grid">
 ${intlCards()}
       </ul>
-      <p class="fine">The English guides are the source; the localized pages are complete guides rather than summaries. Every page carries the four-desk ⚡ Fast Trade &amp; Snipe bar and the 176-tool terminal button.</p>
+      <p class="fine">The English guides are the source; the localized pages are complete guides rather than summaries. Every page carries the four-desk ⚡ Fast Trade &amp; Snipe bar and the 176-tool terminal button. The Hindi and Vietnamese clusters also have their own doors — <a href="/hi/guides/">/hi/guides/</a> (four guides) and <a href="/vi/guides/">/vi/guides/</a> (three).</p>
     </section>
 
 ${fastTrade()}

@@ -34,8 +34,11 @@ const { UI, GUIDES_INTL, TODAY, LANGS } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-guides-intl5";
-const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt", vi: "vi", tr: "tr", id: "id", hi: "hi" };
+const BUILD = "2026-12-10-guides-intl6";
+/* pt-BR, not pt: the /pt/ cluster is written for Brazil — Brazilian
+   vocabulary, dd/mm dates, og:locale pt_BR — and a bare "pt" let the
+   Portuguese pages compete with Portugal's own results. */
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi" };
 const LANG_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia", hi: "हिन्दी" };
 
 let problems = 0;
@@ -312,6 +315,7 @@ ${JSON.stringify(ldFor(g), null, 2)}
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
 </script>
 <!-- Google AdSense site code -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
@@ -345,8 +349,15 @@ ${ui.foot.map((n, i) => `      <a href="${href[i]}">${esc(n)}</a>`).join("\n")}
   </div>
 </footer>`;
 }
+/* The date a reader sees. Brazil reads dd/mm, so the /pt/ pages print
+   08/12/2026 where the ISO stamp would say 2026-12-08; JSON-LD keeps ISO. */
+function displayDate(lang) {
+  if (lang !== "pt") return TODAY;
+  const p = TODAY.split("-");
+  return p[2] + "/" + p[1] + "/" + p[0];
+}
 function disclaimer(lang) {
-  return `    <p class="disclaimer-box">${UI[lang].disclaimer(TODAY)}</p>`;
+  return `    <p class="disclaimer-box">${UI[lang].disclaimer(displayDate(lang))}</p>`;
 }
 
 /* ---------------- blocks ---------------- */
@@ -427,7 +438,7 @@ ${headerNav(g.lang)}
     <div class="cmp-hero g-hero">
       <p class="lg-eyebrow">${esc(g.eyebrow)}</p>
       <h1>${esc(g.h1)}</h1>
-      <p class="lg-meta">${esc(ui.meta(TODAY))}</p>
+      <p class="lg-meta">${esc(ui.meta(displayDate(g.lang)))}</p>
       <p class="lg-lede">${esc(g.lede)}</p>
       <div class="cmp-badges">
 ${g.badges.map(b => `        <span class="cmp-badge free">${esc(b)}</span>`).join("\n")}
