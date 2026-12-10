@@ -405,7 +405,9 @@ var foot = html.slice(footStart, html.indexOf("</div>", footStart));
    their badge or a link back sits on our site — ToolPilot was already in the row, and
    Awesome Tools, LaunchZone, Toolfio, DevPages, SaaSRow, SubmitHunt, IndieSignal and
    Tulimoa joined it, so the floor moved from fifty badges to fifty-eight, and otra.city joined it as fifty-nine. */
-check("the footer now keeps fifty-nine directory badges", (foot.match(/<a /g) || []).length, 59);
+/* 2026-12-10: directree.io hands a listing a do-follow link once its "Verified on directree"
+   badge sits on the site, so that badge joined the row as sixty. */
+check("the footer now keeps sixty directory badges", (foot.match(/<a /g) || []).length, 60);
 /* live12b (2026-12-07): copy refresh — the page now says 31 free tools and the
    listing board was rewritten, so version.json and the build meta both moved.
    live12d (2026-12-07): three badge-gated directories added to the footer and the
