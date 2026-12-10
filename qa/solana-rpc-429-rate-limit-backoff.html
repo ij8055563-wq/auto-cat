@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana RPC 429: Batches, Rate Headers and Backoff | AutoCat</title>
+<meta name="description" content="The public endpoint publishes its budget in x-ratelimit headers and caps a batch at 100 accounts — returned as HTTP 200 with an error body. Measured, with a batched client that paces itself.">
+<meta name="keywords" content="solana rpc 429, getMultipleAccounts batch limit 100, solana public rpc rate limit, x-ratelimit-method-remaining, solana retry after backoff, json-rpc error http 200, solana getAccountInfo batch">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa20a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-rpc-429-rate-limit-backoff.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Solana RPC 429: Batches, Rate Headers and Backoff | AutoCat">
+<meta property="og:description" content="The public endpoint publishes its budget in x-ratelimit headers and caps a batch at 100 accounts — returned as HTTP 200 with an error body. Measured, with a batched client that paces itself.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-rpc-429-rate-limit-backoff.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Solana RPC 429: Batches, Rate Headers and Backoff | AutoCat">
+<meta name="twitter:description" content="The public endpoint publishes its budget in x-ratelimit headers and caps a batch at 100 accounts — returned as HTTP 200 with an error body. Measured, with a batched client that paces itself.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-rpc-429-rate-limit-backoff.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-rpc-429-rate-limit-backoff.html",
+      "name": "How do you batch Solana account reads without hitting 429?",
+      "description": "The public endpoint publishes its budget in x-ratelimit headers and caps a batch at 100 accounts — returned as HTTP 200 with an error body. Measured, with a batched client that paces itself.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-rpc-429-rate-limit-backoff.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-rpc-429-rate-limit-backoff.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How do you batch Solana account reads without hitting 429?",
+          "item": "https://autocatsol.com/qa/solana-rpc-429-rate-limit-backoff.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-rpc-429-rate-limit-backoff.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does a 429 from a Solana endpoint come with Retry-After?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Solana's cluster reference says it does, and that the header is how a client should decide when to retry. Read it in both of its allowed forms — a number of seconds or an HTTP-date — and keep a jittered fallback for the responses that carry none, as many proxies do."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a batch of 100 addresses the same as 100 requests?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Measured, one getMultipleAccounts call carrying two addresses decremented x-ratelimit-method-remaining by one, and the batch cap is 100 addresses per call. Batching to the cap is the single largest saving available to a read-heavy client."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why was my 101-address batch rejected?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the endpoint enforces a maximum of 100 inputs and returns JSON-RPC error -32602 with the message \"Too many inputs provided; max 100\" — over HTTP 200. Chunk the list in the client and treat the error branch as a failure so the mistake shows up in a log rather than as missing data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does error -32602 mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Invalid params: the request was understood and refused, for a reason in the message — too many inputs, a malformed address, a missing option object. It is not retryable as it stands; the request has to change."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is sleeping between calls enough?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A fixed sleep either wastes most of the budget or still bursts past it, because the limit is per method and per connection as well as overall. Pacing on x-ratelimit-method-remaining, keeping the connection pool small and alive, and backing off on a 429 is what actually holds a client under the limit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I use the public endpoint for a bot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not for one other people depend on. It is shared, its limits can change without notice, and its own documentation says it is not intended for production; a 403 can take the whole IP out with no appeal. For a personal script that reads a handful of accounts, batching and pacing are enough."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Batching Solana reads without a 429</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · JSON-RPC</p>
+    <h1>How do you batch Solana account reads without hitting 429?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all twenty answers</a></p>
+    <p class="lg-lede">A public Solana endpoint is free, shared, and honest about its budget: every response carries the counters in <code>x-ratelimit-*</code> headers, and a batch bigger than the limit comes back not as a 429 but as a perfectly ordinary <code>200</code> with an error in the body. Both facts change how a client should be written. One <code>getMultipleAccounts</code> call carrying two mints spends one method unit instead of two, and checking <code>res.ok</code> is not a check at all. Every number below was returned by a public mainnet endpoint on 10 December 2026.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Batching Solana reads without a 429</h2>
+      <ul>
+        <li><b>Batching is the cheap lever.</b> One <code>getMultipleAccounts</code> call carrying two mints returned both accounts and spent one method unit — <code>x-ratelimit-method-remaining</code> fell from 49 to 48 — where two <code>getAccountInfo</code> calls would have spent two.</li>
+        <li><b>The budget is in the headers.</b> The same call reported <code>x-ratelimit-method-limit: 50</code> for <code>getMultipleAccounts</code>, <code>x-ratelimit-rps-limit: 250</code> and <code>x-ratelimit-conn-limit: 40</code>; the headers do not say which window they cover, so pace on the remaining count rather than on a stopwatch.</li>
+        <li><b>An error is not always a 429.</b> A batch of 101 addresses came back as <code>HTTP 200</code> with <code>{"code":-32602,"message":"Too many inputs provided; max 100"}</code>, so a client that only checks the status treats a rejected call as data — and still spent a method unit on it.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What one call reports</h2>
+      <p>A single <code>getMultipleAccounts</code> for two well-known mints, sent once to the public mainnet endpoint, returned the accounts and eleven headers that describe the client's position in the queue:</p>
+      <pre><code>POST https://api.mainnet-beta.solana.com   -&gt;  HTTP 200, 122 ms
+
+x-ratelimit-tier: free
+x-ratelimit-method-limit: 50
+x-ratelimit-method-remaining: 49
+x-ratelimit-rps-limit: 250
+x-ratelimit-rps-remaining: 247
+x-ratelimit-endpoint-limit: unlimited
+x-ratelimit-conn-limit: 40
+x-ratelimit-conn-remaining: 39
+x-ratelimit-connrate-limit: 40
+x-ratelimit-connrate-remaining: 39
+x-ratelimit-pubsub-limit: 5</code></pre>
+
+      <p>The method counter is the one to steer by: it is decremented by the method you called, before the call is judged, and 50 for <code>getMultipleAccounts</code> is tighter than the 150 an unknown method name reported in the same session. Heavy methods carry their own, smaller budgets; the response also does not say over what period the counters refill, so a client that reads <code>remaining</code> is on firmer ground than one that assumes "per 10 seconds".</p>
+
+      <h2>One batch, or two calls</h2>
+      <p>The measured difference between batching and not batching is a factor of two in the budget, and the batch returns in the order it was asked:</p>
+      <table>
+        <thead><tr><th>Request</th><th>HTTP</th><th>Result</th><th>Method units</th></tr></thead>
+        <tbody>
+          <tr><td><code>getMultipleAccounts["EPjF…Dt1v", "So11…1112"]</code></td><td>200</td><td>two accounts, decimals 6 and 9</td><td>1</td></tr>
+          <tr><td><code>getAccountInfo</code> twice</td><td>200 ×2</td><td>the same two accounts</td><td>2</td></tr>
+          <tr><td><code>getMultipleAccounts</code> with 101 addresses</td><td>200</td><td><code>-32602 Too many inputs provided; max 100</code></td><td>1, spent on an error</td></tr>
+          <tr><td><code>getNopeNope</code> (a method that does not exist)</td><td>200</td><td><code>-32601 Method not found</code></td><td>1</td></tr>
+        </tbody>
+      </table>
+
+      <p>The last two rows are the ones that break naive clients. Both are HTTP 200 with a JSON-RPC <code>error</code> object, and both still consume budget. A client that checks only <code>response.ok</code> — or only the status code — will parse <code>result</code> out of an error body, get <code>undefined</code>, and either crash three frames later or, worse, treat a rejected request as an empty account.</p>
+
+      <h2>What the endpoint publishes, and what its docs promise</h2>
+      <p>The headers above are live values, not documentation. Solana's cluster reference states lower numbers — 100 requests per 10 seconds per IP overall, 40 per 10 seconds for a single RPC method, 40 concurrent connections, 40 new connections per 10 seconds, and 100 MB of data per 30 seconds — and says the published figures "are not guaranteed to be the most up-to-date". The headers say 250 and 50. Both cannot be the whole story, and the docs' numbers are the ones the operator commits to, so treat them as the floor.</p>
+      <p>The same page defines the failure codes: <code>429</code> means the IP is over the limit and the response's <code>Retry-After</code> says how long to wait; <code>403</code> means the IP or site has been blocked, and no amount of backoff fixes that. The public endpoints are explicitly not for production traffic.</p>
+
+      <h2>A batched reader that paces itself</h2>
+      <p>The shape that respects all of it: chunk the addresses to the documented batch cap, keep connections alive and capped, read the counters, and treat a body error as an error. The Retry-After parser is the one from <a href="/qa/http-429-retry-after-header-handling.html">the 429 answer</a>, because the same two forms appear here.</p>
+      <pre><code>const agent = new https.Agent({ keepAlive: true, maxSockets: 8 });
+
+async function multiAccounts(mints, rpc = "https://api.mainnet-beta.solana.com") {
+  const out = [];
+  for (let i = 0; i &lt; mints.length; i += 100) {          // documented max: 100
+    const chunk = mints.slice(i, i + 100);
+    for (let attempt = 1; attempt &lt;= 5; attempt++) {
+      const res = await fetch(rpc, {
+        method: "POST", agent,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: i, method: "getMultipleAccounts",
+          params: [chunk, { encoding: "jsonParsed" }] })
+      });
+      const body = await res.json();
+      if (res.status === 429) {                            // stop, wait, retry
+        const ra = retryAfterMs(res.headers.get("retry-after"), Date.now());
+        await sleep(ra == null ? fullJitter(attempt) : Math.min(60_000, ra));
+        continue;
+      }
+      if (body.error) throw new Error(body.error.code + ": " + body.error.message);
+      out.push(...body.result.value);                      // same order as chunk
+      await pace(res.headers);                             // see remaining
+      break;
+    }
+  }
+  return out;
+}</code></pre>
+      <div class="note"><p>The <code>id</code> field matters when several calls are in flight: a JSON-RPC batch response is matched by <code>id</code>, not by arrival order, and a client that assumes order will attach the wrong account to the wrong mint. The <code>value</code> array inside one response does keep the order of the addresses asked for, with <code>null</code> where an account does not exist.</p></div>
+
+      <h2>Pacing on the remaining count</h2>
+      <pre><code>async function pace(headers) {
+  const left = Number(headers.get("x-ratelimit-method-remaining"));
+  const limit = Number(headers.get("x-ratelimit-method-limit"));
+  if (!Number.isFinite(left) || !Number.isFinite(limit) || limit &lt;= 0) return;
+  if (left / limit &lt; 0.2) {
+    // one fifth of the method budget left: slow down before the 429 arrives
+    await sleep(200 + Math.random() * 300);
+  }
+}</code></pre>
+
+      <p>This is the difference between reacting to a 429 and not getting one: the header is a warning shot, and a client that waits when the counter is low spends its budget smoothly instead of in one burst followed by a minute of silence. It also survives a limit change, which a hard-coded 40 per 10 seconds does not — the headers above were 50 and 250 on the day they were read.</p>
+
+      <h2>The rules</h2>
+      <ul>
+        <li><b>Batch to 100, never 101.</b> The cap is enforced and the error arrives as a 200; chunk the list yourself and keep the chunk's order.</li>
+        <li><b>Check the body, always.</b> A JSON-RPC error is an HTTP 200. <code>res.ok</code> proves the transport worked, not that the call did.</li>
+        <li><b>Keep connections alive and few.</b> The connection rate is the limit a parallel client hits first: 40 new connections per 10 seconds and 40 concurrent, against a default of a new socket per request.</li>
+        <li><b>Read Retry-After on a 429, and clamp it.</b> The docs say the header carries the wait; use it when present and fall back to jittered backoff when it is not.</li>
+        <li><b>Cache what does not change.</b> A mint's decimals, a token account's owner and a program's executable flag are stable; polling them once a second is the cheapest way to spend a budget.</li>
+        <li><b>Give production its own endpoint.</b> The public service is shared, rate-limited and may block an IP without notice; a paid provider with a key is the answer for anything users depend on.</li>
+      </ul>
+      <div class="warn"><p><b>Careful.</b> A 403 from these endpoints is not a rate limit and not a bug in the request: the docs describe it as an IP or site that has been blocked, and retrying makes it worse. Check the status before the backoff loop starts.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/scan/"><b>Read a token's on-chain state free</b><span>The scan pages read supply, authorities and holder distribution through public RPC in your browser — no wallet, no key, no sign-up.</span></a>
+        <a class="rel" href="/guides/solana-priority-fee-and-jito-tip.html"><b>What a transaction costs on top</b><span>Priority fees and Jito tips explained, so a failed read does not get confused with a transaction that never landed.</span></a>
+        <a class="rel" href="/qa/http-429-retry-after-header-handling.html"><b>The Retry-After parser this page uses</b><span>Both header forms, the year-120 trap in Date.parse, and the full-jitter backoff the client above runs on.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Does a 429 from a Solana endpoint come with Retry-After?</summary>
+        <p>Solana's cluster reference says it does, and that the header is how a client should decide when to retry. Read it in both of its allowed forms — a number of seconds or an HTTP-date — and keep a jittered fallback for the responses that carry none, as many proxies do.</p>
+      </details>
+      <details>
+        <summary>Is a batch of 100 addresses the same as 100 requests?</summary>
+        <p>No. Measured, one getMultipleAccounts call carrying two addresses decremented x-ratelimit-method-remaining by one, and the batch cap is 100 addresses per call. Batching to the cap is the single largest saving available to a read-heavy client.</p>
+      </details>
+      <details>
+        <summary>Why was my 101-address batch rejected?</summary>
+        <p>Because the endpoint enforces a maximum of 100 inputs and returns JSON-RPC error -32602 with the message "Too many inputs provided; max 100" — over HTTP 200. Chunk the list in the client and treat the error branch as a failure so the mistake shows up in a log rather than as missing data.</p>
+      </details>
+      <details>
+        <summary>What does error -32602 mean?</summary>
+        <p>Invalid params: the request was understood and refused, for a reason in the message — too many inputs, a malformed address, a missing option object. It is not retryable as it stands; the request has to change.</p>
+      </details>
+      <details>
+        <summary>Is sleeping between calls enough?</summary>
+        <p>A fixed sleep either wastes most of the budget or still bursts past it, because the limit is per method and per connection as well as overall. Pacing on x-ratelimit-method-remaining, keeping the connection pool small and alive, and backing off on a 429 is what actually holds a client under the limit.</p>
+      </details>
+      <details>
+        <summary>Should I use the public endpoint for a bot?</summary>
+        <p>Not for one other people depend on. It is shared, its limits can change without notice, and its own documentation says it is not intended for production; a 403 can take the whole IP out with no appeal. For a personal script that reads a handful of accounts, batching and pacing are enough.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/">All twenty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

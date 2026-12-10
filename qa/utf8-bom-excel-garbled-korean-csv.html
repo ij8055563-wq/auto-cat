@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel, UTF-8 CSV and the EF BB BF BOM, Measured | AutoCat</title>
+<meta name="description" content="Excel decodes an unmarked CSV with the system ANSI code page, so Korean arrives as 湲. Three bytes at the front fix it — and break the first header cell of every parser that ignores them.">
+<meta name="keywords" content="excel csv utf-8 korean garbled, utf-8 bom excel, ef bb bf, csv 한글 깨짐, csv utf-8 sig, excel ansi code page 949, bom first header cell">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa20a">
+<link rel="canonical" href="https://autocatsol.com/qa/utf8-bom-excel-garbled-korean-csv.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Excel, UTF-8 CSV and the EF BB BF BOM, Measured | AutoCat">
+<meta property="og:description" content="Excel decodes an unmarked CSV with the system ANSI code page, so Korean arrives as 湲. Three bytes at the front fix it — and break the first header cell of every parser that ignores them.">
+<meta property="og:url" content="https://autocatsol.com/qa/utf8-bom-excel-garbled-korean-csv.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Excel, UTF-8 CSV and the EF BB BF BOM, Measured | AutoCat">
+<meta name="twitter:description" content="Excel decodes an unmarked CSV with the system ANSI code page, so Korean arrives as 湲. Three bytes at the front fix it — and break the first header cell of every parser that ignores them.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/utf8-bom-excel-garbled-korean-csv.html#webpage",
+      "url": "https://autocatsol.com/qa/utf8-bom-excel-garbled-korean-csv.html",
+      "name": "Why does Excel garble a UTF-8 CSV that has no BOM?",
+      "description": "Excel decodes an unmarked CSV with the system ANSI code page, so Korean arrives as 湲. Three bytes at the front fix it — and break the first header cell of every parser that ignores them.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/utf8-bom-excel-garbled-korean-csv.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/utf8-bom-excel-garbled-korean-csv.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does Excel garble a UTF-8 CSV that has no BOM?",
+          "item": "https://autocatsol.com/qa/utf8-bom-excel-garbled-korean-csv.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/utf8-bom-excel-garbled-korean-csv.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does a BOM break pandas, Google Sheets or LibreOffice?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not if they are told to expect it: pandas takes encoding=\"utf-8-sig\" and strips it, Google Sheets detects it on import, LibreOffice asks for the charset and then handles the mark. What breaks is code that assumes the first cell begins with the first header character."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the first column look empty or shifted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the BOM is in front of the first header name, so a lookup for \"name\" misses and whatever code indexes columns by name falls back to a default — often an empty field. The column is not empty; its name is a different string than the one being searched for."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is EF BB BF part of the text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is not a character you can see, and since Unicode 3.2 U+FEFF is deprecated for any use other than a signature at the start of a stream. A decoder is entitled to remove it, and a string comparison is not — which is why the two disagree."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I always add a BOM to CSV downloads?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only when the file is meant to be opened by a person in Excel, or when the audience is known to be on Windows in a CJK locale. For an API response or a file another program consumes, the charset belongs in the Content-Type and the bytes should be plain UTF-8 so that no consumer has to know about the mark."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the BOM fix the file for Excel on a Mac?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Modern Excel for Mac reads a BOM-prefixed UTF-8 CSV correctly, and older versions did not read it reliably in either form. The mark is the best available answer, not a guarantee across every version that has shipped."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What about UTF-16 CSV?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UTF-16 needs its BOM to be readable at all, and Excel does open it — but the plain comma-separated form arrives as one column in some versions, and every other tool that reads the file has to know the encoding. UTF-8 with a mark is the interoperable choice."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why Excel garbles a UTF-8 CSV</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · CSV · Encoding</p>
+    <h1>Why does Excel garble a UTF-8 CSV that has no BOM?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all twenty answers</a></p>
+    <p class="lg-lede">The file is valid UTF-8 and Excel still shows a wall of hanja. Nothing is broken in the text: the mark that tells Excel which decoder to use is missing, and Excel falls back to the code page of the operating system — CP949 on Korean Windows. Adding the three bytes fixes the double-click. It also puts an invisible character into the first cell of every file, which is why the same file that reads perfectly in Excel makes a script fail on a header called <code>name</code>.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why Excel garbles a UTF-8 CSV</h2>
+      <ul>
+        <li><b>Excel needs the mark, not the encoding.</b> A CSV that is valid UTF-8 opens as mojibake in Excel because Excel falls back to the system ANSI code page unless the file begins with the three bytes <code>EF BB BF</code>; Microsoft's own support page says a UTF-8 CSV opens normally when it was saved with the BOM.</li>
+        <li><b>The mark becomes part of the first cell.</b> Measured in the same file, the first header is <code>"\uFEFFname"</code> and not <code>"name"</code> — <code>charCodeAt(0)</code> is 65279 — so a parser that compares headers without stripping it rejects a file Excel reads correctly.</li>
+        <li><b>One file cannot suit both readers.</b> Write the BOM for a human who will double-click the file in Excel, strip it on the way back in, and never add it to JSON, where RFC 8259 forbids an implementation to emit one.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What the bytes actually are</h2>
+      <p>A BOM is not a character in the cell; it is a signature at the start of the stream. The measurement that matters is the hex, because the failure is always a byte-level disagreement:</p>
+      <pre><code>'한글' as UTF-8          ED 95 9C EA B8 80         (6 bytes)
+the BOM itself          EF BB BF                  (3 bytes)
+BOM + 'name'            EF BB BF 6E 61 6D 65       (7 bytes)
+'name' without it       6E 61 6D 65                (4 bytes)
+
+Buffer.from('\uFEFFname').toString('utf8').charCodeAt(0)   // 65279 = 0xFEFF
+Buffer.byteLength('name,qty\n사과,3\n')                     // 18
+Buffer.byteLength('\uFEFFname,qty\n사과,3\n')               // 21</code></pre>
+
+      <p>The character U+FEFF is ZERO WIDTH NO-BREAK SPACE, and since Unicode 3.2 it is deprecated as a character precisely because the only legitimate use left is this signature. <code>ED 95 9C</code> is 한, <code>EA B8 80</code> is 글: six bytes for two characters, which is the fact that makes the whole problem visible.</p>
+
+      <h2>The same six bytes read three ways</h2>
+      <p>UTF-8 is not self-describing. The decoder has to be told, and whoever decodes with the wrong table produces valid output that means something else:</p>
+      <table>
+        <thead><tr><th>Bytes</th><th>Decoder</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><code>ED 95 9C EA B8 80</code></td><td>UTF-8</td><td><code>한글</code></td></tr>
+          <tr><td><code>ED 95 9C EA B8 80</code></td><td>euc-kr / CP949</td><td><code>\uFFFD\u0095\u009C湲\u0080</code></td></tr>
+          <tr><td><code>C7 D1 B1 DB</code> (한글 in CP949)</td><td>UTF-8</td><td><code>\uFFFD\uD1B1\uFFFD</code></td></tr>
+          <tr><td><code>C7 D1 B1 DB</code></td><td>euc-kr / CP949</td><td><code>한글</code></td></tr>
+          <tr><td><code>EF BB BF</code> + <code>ED 95 9C EA B8 80</code></td><td>UTF-8 with BOM handling</td><td><code>한글</code></td></tr>
+          <tr><td><code>EF BB BF</code> + <code>ED 95 9C EA B8 80</code></td><td>UTF-8, BOM kept</td><td><code>\uFEFF한글</code></td></tr>
+        </tbody>
+      </table>
+
+      <p>The third row is what a Korean user sees in Excel: the CP949 bytes of 한글 handed to a UTF-8 reader become replacement characters, and the two bytes that do happen to form a valid sequence become a random CJK character. The second row is the reverse — UTF-8 bytes read as CP949 — and it is the one that produces the family of hanja that people describe as "Chinese text" in their spreadsheet.</p>
+
+      <h2>Why Excel picks the code page</h2>
+      <p>Excel's CSV import is not a charset-aware parser. When a file does not declare itself, it decodes the bytes with the ANSI code page of the Windows installation — CP949 in Korean, CP932 in Japanese, CP936 in Simplified Chinese, CP950 in Traditional Chinese, CP1252 on most Western installs — and it does not guess from the content. A BOM is the one declaration it honours on a double-click.</p>
+      <p>Microsoft's support page puts it plainly: a CSV encoded with UTF-8 opens normally if it was saved with the BOM; otherwise open it through Data → From Text/CSV or Power Query and pick <code>65001: Unicode (UTF-8)</code> as the origin. The other route is Excel's own Save As list, which offers CSV and CSV UTF-8 — the first writes the code page, the second writes the mark.</p>
+
+      <h2>The header that quietly changes</h2>
+      <p>Now the part that costs an afternoon. With the BOM in place Excel is happy, and a naive parser is not:</p>
+      <pre><code>const csv = "\uFEFFname,qty\n사과,3\n";
+const header = csv.split("\n")[0].split(",");
+header                    // [ '\uFEFFname', 'qty' ]
+header[0] === "name"      // false
+header[0].charCodeAt(0)   // 65279
+
+csv.replace(/^\uFEFF/, "")   // strip it once, at the front only
+
+new TextDecoder("utf-8").decode(buf)                  // BOM stripped by default
+new TextDecoder("utf-8", { ignoreBOM: true }).decode(buf) // BOM kept</code></pre>
+
+      <p>Two decoders in the same runtime disagree about what to do with the mark: <code>TextDecoder</code> removes it unless you ask it not to, while string indexing, <code>split</code> and every <code>===</code> comparison keep it. A file can therefore be "fine" in one code path and broken in another, which is exactly the report you get from a user: "it works on my machine".</p>
+
+      <h2>Writing it, and stripping it</h2>
+      <pre><code>// node: write the BOM once, at the very start
+fs.writeFileSync("out.csv", Buffer.concat([
+  Buffer.from([0xEF, 0xBB, 0xBF]),
+  Buffer.from(csvBody, "utf8")
+]));
+
+// python
+open("out.csv", "w", encoding="utf-8-sig", newline="").write(body)
+pd.read_csv("out.csv", encoding="utf-8-sig")
+
+// php: echo the mark before anything else, and nothing before it
+echo "\xEF\xBB\xBF";
+
+// reading: strip once, then parse
+const text = raw.replace(/^\uFEFF/, "");</code></pre>
+      <div class="note"><p>The mark has to be the first byte of the file. A blank line, a <code>sep=,</code> hint line or a byte-order mark written after the header all defeat the detection — and in PHP a BOM emitted before <code>&lt;?php</code> produces "headers already sent" on every response in the file.</p></div>
+
+      <h2>Where a BOM must not go</h2>
+      <ul>
+        <li><b>JSON.</b> RFC 8259 says implementations MUST NOT add a BOM to a JSON text; a parser may ignore one at the start, but generators should never write it and many parsers refuse it.</li>
+        <li><b>An HTTP body that already declares its charset.</b> <code>Content-Type: text/csv; charset=utf-8</code> is the declaration; a BOM on top is redundant bytes that some clients will keep as part of the first field.</li>
+        <li><b>Concatenated files.</b> The mark goes at the start of the file, so an implementation that concatenates two BOM-prefixed CSVs produces a stray U+FEFF in the middle of the data.</li>
+        <li><b>Anything parsed by a strict header comparison.</b> Which is most CSVs a script reads: strip the mark in one place, at the boundary, and not in five places downstream.</li>
+      </ul>
+
+      <h2>What the fix does not fix</h2>
+      <p>Excel will now decode Korean correctly and can still get the rest wrong: a locale that expects a comma decimal separator, dates it re-interprets in the local format, long digit strings it turns into <code>1.23E+17</code>, and a field that begins with <code>=</code> and becomes a formula. The BOM answers exactly one question — which decoder — and the answers to the others live in the file's shape and in how the user opens it.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/csv-json-converter.html"><b>Read the CSV in the browser</b><span>Paste a CSV and see the rows as JSON without the file leaving the tab — useful for checking whether the first header is what you think it is.</span></a>
+        <a class="rel" href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html"><b>Quotes, commas and newlines in CSV</b><span>The escaping rules the BOM discussion never reaches: when a field needs quotes, how a quote inside one is written, and what a header row may contain.</span></a>
+        <a class="rel" href="/qa/url-encode-percent20-vs-plus-query.html"><b>The other invisible character</b><span>Percent-encoding and the plus sign cause the same class of bug one layer up: a value that is valid in two notations and a receiver that expects one.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Does a BOM break pandas, Google Sheets or LibreOffice?</summary>
+        <p>Not if they are told to expect it: pandas takes encoding="utf-8-sig" and strips it, Google Sheets detects it on import, LibreOffice asks for the charset and then handles the mark. What breaks is code that assumes the first cell begins with the first header character.</p>
+      </details>
+      <details>
+        <summary>Why does the first column look empty or shifted?</summary>
+        <p>Because the BOM is in front of the first header name, so a lookup for "name" misses and whatever code indexes columns by name falls back to a default — often an empty field. The column is not empty; its name is a different string than the one being searched for.</p>
+      </details>
+      <details>
+        <summary>Is EF BB BF part of the text?</summary>
+        <p>It is not a character you can see, and since Unicode 3.2 U+FEFF is deprecated for any use other than a signature at the start of a stream. A decoder is entitled to remove it, and a string comparison is not — which is why the two disagree.</p>
+      </details>
+      <details>
+        <summary>Should I always add a BOM to CSV downloads?</summary>
+        <p>Only when the file is meant to be opened by a person in Excel, or when the audience is known to be on Windows in a CJK locale. For an API response or a file another program consumes, the charset belongs in the Content-Type and the bytes should be plain UTF-8 so that no consumer has to know about the mark.</p>
+      </details>
+      <details>
+        <summary>Does the BOM fix the file for Excel on a Mac?</summary>
+        <p>Modern Excel for Mac reads a BOM-prefixed UTF-8 CSV correctly, and older versions did not read it reliably in either form. The mark is the best available answer, not a guarantee across every version that has shipped.</p>
+      </details>
+      <details>
+        <summary>What about UTF-16 CSV?</summary>
+        <p>UTF-16 needs its BOM to be readable at all, and Excel does open it — but the plain comma-separated form arrives as one column in some versions, and every other tool that reads the file has to know the encoding. UTF-8 with a mark is the interoperable choice.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/">All twenty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

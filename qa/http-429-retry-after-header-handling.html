@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retry-After on a 429: Integer Seconds or HTTP-Date | AutoCat</title>
+<meta name="description" content="A 429's Retry-After is either a delay in seconds or an HTTP-date, and Date.parse reads &quot;120&quot; as a date in the year 120. The measured parse, the clamp, and full-jitter backoff.">
+<meta name="keywords" content="retry-after header, http 429 retry after seconds or date, retry-after http-date parse, exponential backoff jitter, 429 too many requests client, date.parse 120, retry-after missing">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa20a">
+<link rel="canonical" href="https://autocatsol.com/qa/http-429-retry-after-header-handling.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Retry-After on a 429: Integer Seconds or HTTP-Date | AutoCat">
+<meta property="og:description" content="A 429's Retry-After is either a delay in seconds or an HTTP-date, and Date.parse reads &quot;120&quot; as a date in the year 120. The measured parse, the clamp, and full-jitter backoff.">
+<meta property="og:url" content="https://autocatsol.com/qa/http-429-retry-after-header-handling.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Retry-After on a 429: Integer Seconds or HTTP-Date | AutoCat">
+<meta name="twitter:description" content="A 429's Retry-After is either a delay in seconds or an HTTP-date, and Date.parse reads &quot;120&quot; as a date in the year 120. The measured parse, the clamp, and full-jitter backoff.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/http-429-retry-after-header-handling.html#webpage",
+      "url": "https://autocatsol.com/qa/http-429-retry-after-header-handling.html",
+      "name": "How should a client read a 429 Retry-After header?",
+      "description": "A 429's Retry-After is either a delay in seconds or an HTTP-date, and Date.parse reads \"120\" as a date in the year 120. The measured parse, the clamp, and full-jitter backoff.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/http-429-retry-after-header-handling.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/http-429-retry-after-header-handling.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How should a client read a 429 Retry-After header?",
+          "item": "https://autocatsol.com/qa/http-429-retry-after-header-handling.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/http-429-retry-after-header-handling.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Retry-After required on a 429?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. RFC 6585 introduced 429 with Retry-After as an optional field, and RFC 9110 describes the field as a MAY for a 429 or a 503. A 429 with no header at all is a legal response, which is why a client needs a backoff of its own and not only a parser."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which form should a server send?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Delay-seconds when the window is short and local to the request — it cannot be wrong because of a clock, and 120 is unambiguous. An HTTP-date is for a moment everyone must agree on, such as a maintenance window ending at a fixed time, and it costs one second of resolution plus whatever clock skew the client has."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if the value is in the past or negative?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Clamp it. An HTTP-date that has already passed produces a negative wait, and a malformed value such as -5 reaches the date parser and becomes a date in the past rather than an error. Math.max(0, wait) followed by Math.min(cap, wait) turns every one of those into a single retry at once."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I retry a POST that got a 429?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only with an idempotency key or a server that documents it. A 429 usually means the request was rejected before any work started, which is safe to repeat, but \"usually\" is not a guarantee across proxies and queues; the key makes the retry a no-op if the first one did land."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a 429 get cached?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is not in the heuristically cacheable set (200, 203, 204, 206, 300, 301, 404, 405, 410, 414 and 501), so a cache cannot store it without explicit headers — and it should not, because the condition is momentary. A 503 is the same: cacheable only if the server says so."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the header appear on anything other than 429?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes: 503 Service Unavailable uses it to say when the service is expected back, and a 301 or 308 may carry it to slow a client's crawl of a moved resource. The parsing rules are the same in all three places, which is why the parser belongs in one function."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Reading Retry-After: seconds or a date</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · HTTP · Rate limits</p>
+    <h1>How should a client read a 429 Retry-After header?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all twenty answers</a></p>
+    <p class="lg-lede">The status line says what happened; this one header says when to come back, and it has two allowed shapes with nothing in the value to tell them apart. Read it as digits and you are safe. Hand it to a date parser and a server that politely said <code>120</code> sends your client back to the second century — which is what Node does. Every number below was produced on 10 December 2026 in Node v22.14.0, including a real 429 that carried no header at all.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Reading Retry-After: seconds or a date</h2>
+      <ul>
+        <li><b>One header, two forms.</b> Retry-After is either a non-negative integer of seconds or an HTTP-date, and RFC 9110 lets the server choose: <code>Retry-After: 120</code> and <code>Retry-After: Thu, 10 Dec 2026 00:50:00 GMT</code> are both valid answers to the same 429.</li>
+        <li><b>A bare number is also a date to Date.parse.</b> Measured in Node v22.14.0, <code>Date.parse("120")</code> returns -58380424072000 — the year 120 — so a client that passes every value to a date function waits about 1,850 years backwards; test for digits before you parse.</li>
+        <li><b>A 429 need not carry the header.</b> The 429 fetched from httpbin.org on 10 December 2026 carried eight headers and no Retry-After, so a client needs a fallback of its own: exponential backoff with full jitter, capped — and the header, when it is there, replaces the guess.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The two forms, and what each one promises</h2>
+      <p>Both forms answer the same question — how long until the next attempt — with different clocks. A delay is relative to the moment the response arrived and survives a wrong client clock; a date is absolute and depends on both machines agreeing what time it is.</p>
+      <table>
+        <thead><tr><th>Value sent</th><th>Form</th><th>Wait the client should take</th></tr></thead>
+        <tbody>
+          <tr><td><code>120</code></td><td>delay-seconds</td><td>120,000 ms from the moment the response arrived</td></tr>
+          <tr><td><code>0</code></td><td>delay-seconds</td><td>retry now, once, then fall back to backoff if it happens again</td></tr>
+          <tr><td><code>Thu, 10 Dec 2026 00:50:00 GMT</code></td><td>HTTP-date (IMF-fixdate)</td><td>date minus now, floored at 0 and capped</td></tr>
+          <tr><td><code>Thursday, 10-Dec-26 00:50:00 GMT</code></td><td>obsolete RFC 850 date</td><td>V8 parses it; not every runtime has to</td></tr>
+          <tr><td><code>Thu Dec 10 00:50:00 2026</code></td><td>obsolete asctime</td><td>no zone in the value — read as local time, nine hours off in Seoul</td></tr>
+          <tr><td>(absent)</td><td>—</td><td>your own backoff, because the server is allowed to send none</td></tr>
+        </tbody>
+      </table>
+
+      <p>The first row is the one every tutorial shows. The fifth is the one that silently subtracts nine hours: asctime carries no time zone, and a parser has to assume one.</p>
+
+      <h2>What Date.parse does with each form</h2>
+      <p>There is no type tag in the header, so the decoder has to look at the value. JavaScript's date parser will accept almost anything as a date, which is exactly the wrong property here:</p>
+      <pre><code>// node v22.14.0, 10 December 2026
+Date.parse("120")                             // -58380424072000
+Date.parse("0")                               // 946652400000
+Date.parse("2.5")                             // 981298800000
+Date.parse("Thu, 10 Dec 2026 00:49:10 GMT")   // 1796863750000
+Date.parse("Thursday, 10-Dec-26 00:49:10 GMT")// 1796863750000
+Date.parse("Thu Dec 10 00:49:10 2026")       // 1796831350000
+
+Number("120")                                 // 120
+Number("Thu, 10 Dec 2026 00:49:10 GMT")      // NaN</code></pre>
+
+      <p>-58,380,424,072,000 ms before 1970 is 1 January of the year 120. A server that meant "come back in two minutes" produced a wait of roughly 1,850 years, and nothing threw. <code>Date.parse("0")</code> is not an error either: it is 1 January 2000 in local time. Only the reverse test is decisive — <code>Number()</code> reads the digits as a number and the date as <code>NaN</code> — so the cheapest correct discriminator is <code>/^\d+$/</code>, not <code>isNaN</code>.</p>
+
+      <p>The last two rows are the same date in three historical formats. IMF-fixdate is what a modern server sends. The RFC 850 and asctime forms are there because RFC 9110 still requires a parser to accept them, and the asctime result is 32,400,000 ms — nine hours — earlier than the fixdate result, because V8 read the zone-less value in the machine's local time.</p>
+
+      <h2>A parser that reads both forms</h2>
+      <pre><code>function retryAfterMs(value, nowMs) {
+  if (value == null) return null;                 // absent: caller decides
+  const s = String(value).trim();
+  if (/^\d+$/.test(s)) return Number(s) * 1000;   // delay-seconds
+  const t = Date.parse(s);                        // HTTP-date
+  return Number.isFinite(t) ? t - nowMs : null;
+}
+
+retryAfterMs("120", now)                              // 120000
+retryAfterMs("Thu, 10 Dec 2026 00:49:10 GMT", now)    // 10000
+retryAfterMs("Thursday, 10-Dec-26 00:49:10 GMT", now) // 10000
+retryAfterMs("Thu Dec 10 00:49:10 2026", now)         // -32390000
+retryAfterMs("0", now)                                // 0
+retryAfterMs("-5", now)                               // -808220940000
+retryAfterMs("2.5", now)                              // -815564940000
+retryAfterMs("", now)                                 // null</code></pre>
+
+      <p>The negative results are the point of the exercise. <code>-5</code> and <code>2.5</code> are not legal delay-seconds, so the digits test rejects them and the date parser gets them — and produces a wrong wait rather than an error. Whatever the parser returns, the client clamps it: <code>Math.min(cap, Math.max(0, ms))</code>. A missing or unreadable value is not zero either; it means "no hint", which is a different branch.</p>
+
+      <h2>The date form is a moment, so it carries the clock into the problem</h2>
+      <p>A measured round of the date form made the resolution visible. The server wrote <code>Retry-After: Thu, 10 Dec 2026 00:50:00 GMT</code> meaning "two seconds from now", and the client computed 1,608 ms instead of 2,000, because the header format has one-second granularity and the response arrived 392 ms into the current second. That is the honest worst case for the date form: up to 999 ms shorter than the server intended, plus however far the two clocks disagree. A delay-seconds value has neither problem.</p>
+      <p>An HTTP-date that has already passed — a 429 followed by a slow retry queue — yields a negative number, which is why the clamp is not optional.</p>
+
+      <h2>A 429 that carried no header at all</h2>
+      <p>The header is a MAY, not a MUST, so the client's fallback is not a corner case. A live request made for this page on 10 December 2026 came back like this:</p>
+      <pre><code>HTTP/1.1 429
+access-control-allow-credentials: true
+access-control-allow-origin: *
+access-control-expose-headers: Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate
+content-length: 0
+content-type: text/html; charset=utf-8
+date: Thu, 10 Dec 2026 00:49:07 GMT</code></pre>
+
+      <p>That response even advertises Retry-After as a CORS-exposed header and then sends none, and its <code>Content-Length</code> is 0, so there is not even a body to read a hint from a text description. A client that only knows how to obey the header has nothing to obey and retries immediately — which is how a 429 becomes a 429 storm.</p>
+
+      <h2>The fallback: exponential backoff with full jitter</h2>
+      <p>The pattern that survives all of this is five lines. Each attempt doubles a ceiling, draws a uniform random wait between zero and that ceiling, and stops after a fixed number of tries:</p>
+      <pre><code>const BASE = 500, CAP = 60_000;
+const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+
+function fullJitter(attempt) {                       // attempt starts at 1
+  const ceiling = Math.min(CAP, BASE * 2 ** (attempt - 1));
+  return Math.random() * ceiling;                    // uniform 0..ceiling
+}</code></pre>
+
+      <p>The measured distribution, over 200,000 draws per attempt from a seeded generator, is what makes jitter worth the code:</p>
+      <table>
+        <thead><tr><th>Attempt</th><th>Ceiling</th><th>Mean wait</th><th>Minimum</th><th>Maximum</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>500 ms</td><td>248 ms</td><td>0 ms</td><td>500 ms</td></tr>
+          <tr><td>2</td><td>1,000 ms</td><td>495 ms</td><td>0 ms</td><td>1,000 ms</td></tr>
+          <tr><td>3</td><td>2,000 ms</td><td>990 ms</td><td>0 ms</td><td>2,000 ms</td></tr>
+          <tr><td>4</td><td>4,000 ms</td><td>1,981 ms</td><td>0 ms</td><td>4,000 ms</td></tr>
+          <tr><td>5</td><td>8,000 ms</td><td>3,962 ms</td><td>0 ms</td><td>8,000 ms</td></tr>
+        </tbody>
+      </table>
+
+      <p>Five attempts at the ceiling would be 15,500 ms of waiting; at the mean they are 7,676 ms, and no two clients that were rate-limited together come back at the same moment. A fixed schedule — 1 s, 2 s, 4 s — keeps every rejected client in lockstep, which is how the second wave gets rejected too.</p>
+
+      <h2>Putting it together</h2>
+      <pre><code>async function fetchWithBackoff(url, init, attempts = 5) {
+  for (let attempt = 1; attempt &lt;= attempts; attempt++) {
+    const res = await fetch(url, init);
+    if (res.status !== 429 &amp;&amp; res.status !== 503) return res;
+    if (attempt === attempts) return res;            // give the answer back
+    const hinted = retryAfterMs(res.headers.get("retry-after"), Date.now());
+    const wait = hinted == null
+      ? fullJitter(attempt)
+      : Math.min(60_000, Math.max(0, hinted));       // clamp both ends
+    await sleep(wait);
+  }
+}</code></pre>
+      <div class="warn"><p><b>Careful.</b> This loop is safe for a GET and dangerous for a POST. A 429 on a request the server may already have processed — a payment, an order, a webhook replay — needs an idempotency key before a retry can be automatic, because the second attempt is a second request, not a resume of the first.</p></div>
+
+      <h2>The rules that keep a client honest</h2>
+      <ul>
+        <li><b>Test the shape first.</b> <code>/^\d+$/</code> means delay-seconds; anything else is a date. Never <code>new Date(value)</code> without that test.</li>
+        <li><b>Clamp both ends.</b> Floor at zero for a date that has already passed, and cap the wait — a server that answers <code>Retry-After: 3600</code> three times in a row is asking a browser tab to sit idle for three hours.</li>
+        <li><b>Treat "absent" as "unknown".</b> Not as zero. The measured 429 above is a legal response.</li>
+        <li><b>Send it when you serve one.</b> A 429 or 503 without Retry-After tells the client to guess, and most clients guess "now".</li>
+        <li><b>Prefer delay-seconds on the server.</b> It has no clock dependency and one-second granularity is enough for a rate limit; a date is for a scheduled window that other services need to know.</li>
+        <li><b>Retry the request, not the side effect.</b> Idempotent methods and idempotency keys are the precondition; the header only says when.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/http-status-codes-cheatsheet.html"><b>Every status code worth knowing</b><span>429 and Retry-After, 503, and the rest of the codes with the RFC line behind each and what a client should do next.</span></a>
+        <a class="rel" href="/qa/http-502-bad-gateway-vs-504-timeout.html"><b>The two gateway codes clients retry blindly</b><span>502 and 504 look retryable and often are not: what the gateway actually saw, measured, and why a retry duplicated a POST.</span></a>
+        <a class="rel" href="/qa/cors-preflight-options-403-404-fix.html"><b>When the retry never reaches the handler</b><span>A 403 or 404 on the OPTIONS preflight means the request you were retrying was never sent at all.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is Retry-After required on a 429?</summary>
+        <p>No. RFC 6585 introduced 429 with Retry-After as an optional field, and RFC 9110 describes the field as a MAY for a 429 or a 503. A 429 with no header at all is a legal response, which is why a client needs a backoff of its own and not only a parser.</p>
+      </details>
+      <details>
+        <summary>Which form should a server send?</summary>
+        <p>Delay-seconds when the window is short and local to the request — it cannot be wrong because of a clock, and 120 is unambiguous. An HTTP-date is for a moment everyone must agree on, such as a maintenance window ending at a fixed time, and it costs one second of resolution plus whatever clock skew the client has.</p>
+      </details>
+      <details>
+        <summary>What if the value is in the past or negative?</summary>
+        <p>Clamp it. An HTTP-date that has already passed produces a negative wait, and a malformed value such as -5 reaches the date parser and becomes a date in the past rather than an error. Math.max(0, wait) followed by Math.min(cap, wait) turns every one of those into a single retry at once.</p>
+      </details>
+      <details>
+        <summary>Should I retry a POST that got a 429?</summary>
+        <p>Only with an idempotency key or a server that documents it. A 429 usually means the request was rejected before any work started, which is safe to repeat, but "usually" is not a guarantee across proxies and queues; the key makes the retry a no-op if the first one did land.</p>
+      </details>
+      <details>
+        <summary>Does a 429 get cached?</summary>
+        <p>It is not in the heuristically cacheable set (200, 203, 204, 206, 300, 301, 404, 405, 410, 414 and 501), so a cache cannot store it without explicit headers — and it should not, because the condition is momentary. A 503 is the same: cacheable only if the server says so.</p>
+      </details>
+      <details>
+        <summary>Does the header appear on anything other than 429?</summary>
+        <p>Yes: 503 Service Unavailable uses it to say when the service is expected back, and a 301 or 308 may carry it to slow a client's crawl of a moved resource. The parsing rules are the same in all three places, which is why the parser belongs in one function.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/">All twenty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

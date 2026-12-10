@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>502 vs 504: Invalid Upstream Response or Timeout | AutoCat</title>
+<meta name="description" content="502 means the gateway got an answer it could not use; 504 means it gave up waiting. A local reproduction of both, the truncated 200 in between, and why a retry duplicated a POST.">
+<meta name="keywords" content="502 bad gateway vs 504 gateway timeout, nginx 502 504 cause, retry 502 post duplicate, upstream timeout proxy_read_timeout, truncated response 200, 524 cloudflare">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa20a">
+<link rel="canonical" href="https://autocatsol.com/qa/http-502-bad-gateway-vs-504-timeout.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="502 vs 504: Invalid Upstream Response or Timeout | AutoCat">
+<meta property="og:description" content="502 means the gateway got an answer it could not use; 504 means it gave up waiting. A local reproduction of both, the truncated 200 in between, and why a retry duplicated a POST.">
+<meta property="og:url" content="https://autocatsol.com/qa/http-502-bad-gateway-vs-504-timeout.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="502 vs 504: Invalid Upstream Response or Timeout | AutoCat">
+<meta name="twitter:description" content="502 means the gateway got an answer it could not use; 504 means it gave up waiting. A local reproduction of both, the truncated 200 in between, and why a retry duplicated a POST.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/http-502-bad-gateway-vs-504-timeout.html#webpage",
+      "url": "https://autocatsol.com/qa/http-502-bad-gateway-vs-504-timeout.html",
+      "name": "When a gateway returns 502 or 504, what actually failed?",
+      "description": "502 means the gateway got an answer it could not use; 504 means it gave up waiting. A local reproduction of both, the truncated 200 in between, and why a retry duplicated a POST.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/http-502-bad-gateway-vs-504-timeout.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/http-502-bad-gateway-vs-504-timeout.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "When a gateway returns 502 or 504, what actually failed?",
+          "item": "https://autocatsol.com/qa/http-502-bad-gateway-vs-504-timeout.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/http-502-bad-gateway-vs-504-timeout.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is a 502 always the upstream's fault?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The gateway generates it, so a bad proxy configuration, a stale upstream address, a TLS handshake failure to the upstream, a header the upstream sent that the gateway will not forward, or a response larger than the gateway's buffer can all produce a 502 while the upstream is healthy. What the code does tell you is that the failure was on the hop behind the gateway."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a 504 happen when the upstream is fast?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The timeout is the gateway's, measured from its own point of view: a slow connect, a saturated connection pool, a queued request behind a rate limiter, or a network path that drops packets all expire the same timer while the upstream application believes it answered instantly. Read the gateway's timeout settings and its log line before blaming the application."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a 524?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A non-standard code that Cloudflare uses for a timeout it measured against the origin — it returns 524 A timeout occurred after about 100 seconds, which is longer than most proxies allow and shorter than some long jobs need. It means the same thing as a 504 with a different timer, and it is not in RFC 9110."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should a client retry a 504?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An idempotent request may be retried with a backoff and a small attempt cap, because a 504 leaves the outcome unknown in the same way a 502 does. A non-idempotent one should not be retried unless it carries an idempotency key, and a 504 is worse than a 502 for a POST: the upstream was given at least the full timeout to do the work."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the browser show 502 while the upstream's log shows 200?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most often the upstream sent the response and the gateway could not read it whole — a reset after the headers, a Content-Length that disagrees with the body, or a keep-alive connection the upstream closed while the gateway was still reading. The upstream's log records the handler's intent; the gateway records what arrived."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is 503 different from 502 and 504?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "503 Service Unavailable comes from the server itself, not from the hop in front of it: it says the service is overloaded or down for maintenance and may carry Retry-After. A 502 or 504 says nothing about whether the upstream chose to answer — only that the gateway could not get a usable answer."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>502 vs 504: which side failed</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · HTTP · Gateways</p>
+    <h1>When a gateway returns 502 or 504, what actually failed?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all twenty answers</a></p>
+    <p class="lg-lede">Both codes point behind the proxy, and the difference decides what you look at and whether you may retry. One means the upstream answered badly — a reset socket, a status line that is not there, a body shorter than its own Content-Length. The other means it never answered at all and the gateway's timer gave up. The two failures were reproduced here against one small proxy with a 300 ms upstream timeout: nine lines of code and five measurements that pull the two codes apart.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">502 vs 504: which side failed</h2>
+      <ul>
+        <li><b>502 is a bad answer; 504 is no answer.</b> A 502 says the gateway received something it could not use — a connection reset mid-response, a malformed status line, a <code>Content-Length</code> that does not match the body — while a 504 says the upstream did not answer before the gateway's own timeout expired.</li>
+        <li><b>The elapsed time tells them apart.</b> Measured against a 300 ms upstream timeout, the hanging upstream came back as a 504 at 305 ms and the reset mid-response as a 502 at 22 ms: a 504 costs exactly the configured timeout, a 502 costs however long the failure took.</li>
+        <li><b>A 502 does not mean the work did not happen.</b> In the same run, a POST that the upstream had already processed and then lost the socket on returned 502, and the client's automatic retry stored the order twice — the gateway reported the answer, not the outcome.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>One upstream, five ways to fail</h2>
+      <p>A 300 ms timeout and an error map of <code>ETIMEDOUT → 504</code>, everything else <code>→ 502</code> is enough to produce every real-world shape. Each row below is a run of the same proxy:</p>
+      <table>
+        <thead><tr><th>What the upstream did</th><th>What the gateway saw</th><th>Status</th><th>Measured</th></tr></thead>
+        <tbody>
+          <tr><td>never answered at all</td><td>its own timeout fired</td><td><code>504</code></td><td>305 ms</td></tr>
+          <tr><td>sent headers, then dropped the socket</td><td>reset while reading the body</td><td><code>502</code></td><td>22 ms</td></tr>
+          <tr><td>processed the POST, then dropped the socket</td><td>reset before any response</td><td><code>502</code></td><td>2 ms</td></tr>
+          <tr><td>sent <code>Content-Length: garbage</code></td><td><code>HPE_INVALID_CONTENT_LENGTH</code></td><td><code>502</code></td><td>2 ms</td></tr>
+          <tr><td>(streaming gateway) dropped mid-body</td><td>headers already sent, body cut</td><td><code>200</code>, aborted</td><td>29 ms</td></tr>
+        </tbody>
+      </table>
+
+      <p>Two of those rows are the ones people do not expect. The fourth is a 502 that never involved a network failure — the upstream spoke HTTP, but a header value was not a number, and the gateway rejected the whole response. The fifth is worse than either code: because the gateway had already forwarded the upstream's headers, it had no way to change the status, so the client saw <code>200 OK</code>, a <code>Content-Length</code> of 100 and 7 bytes of body before the connection was aborted.</p>
+
+      <h2>Where the two codes are defined</h2>
+      <p>RFC 9110 gives 502 Bad Gateway to a gateway or proxy that, "while acting as a gateway or proxy, received an invalid response from an inbound server", and 504 Gateway Timeout to one that "did not receive a timely response" from the upstream. The subject is the same — a server behind the one you talked to — and the object differs: the response versus the time.</p>
+      <p>That is why both codes are generated by the proxy and neither is usually generated by your application. A 500 comes from your handler, a 502 or 504 comes from the hop in front of it, and a 408 is the client's own connection running out of time — three different places to look, and only the last one is the client's fault.</p>
+
+      <h2>A 504 is a clock, not a verdict</h2>
+      <p>The measured 305 ms is the important part of the 504 row: it is the timeout plus five milliseconds of bookkeeping. nginx's own defaults are 60 s for <code>proxy_connect_timeout</code> and <code>proxy_read_timeout</code>, so a 504 at 60.0 s in production means the upstream accepted the connection and then said nothing for a minute — a slow query, a lock, a pool with no free connection, a DNS name that resolves to a host that is not there.</p>
+      <p>The same code can also mean the upstream was fine but the network in between dropped the SYN, at which point the failure is not the upstream's latency at all. The elapsed time and the gateway's error log distinguish the two; the status code does not.</p>
+
+      <h2>Why the retry duplicated a POST</h2>
+      <p>In the third row the upstream had already done the work — it incremented a counter, which is what a real handler does with an order — and then dropped the socket before answering. The gateway had nothing to forward, so it returned 502. The client, seeing a code that looks retryable, sent the request again:</p>
+      <pre><code>first POST  -&gt; 502 (the upstream stored the order, then reset)
+retry       -&gt; 502 (the upstream stored it again)
+upstream rows: 2
+
+// the gateway report and the outcome are different facts:
+//   502 = "I could not read an answer from the upstream"
+//   not = "the upstream did nothing"</code></pre>
+
+      <p>This is the whole argument for idempotency keys: a random key per logical operation, stored by the upstream alongside its effect, so the second request with the same key returns the first result instead of creating a second row. Retrying a GET after a 502 is safe because the method is defined as repeating without side effects; a POST is not, and a 502 is exactly the code that proves the work may already have happened.</p>
+
+      <h2>What to check, in order</h2>
+      <ul>
+        <li><b>The elapsed time.</b> A 504 that took exactly the configured timeout is a timeout; a 502 that took milliseconds is a connection that failed or a response that could not be parsed.</li>
+        <li><b>The gateway's error log line.</b> nginx names the cause: <code>upstream prematurely closed connection</code>, <code>upstream sent invalid header</code>, <code>no live upstreams</code>, <code>upstream timed out</code>. The status code is a summary; the line is the evidence.</li>
+        <li><b>The upstream's own log.</b> If the request is there and the response is not, the failure was after the handler — serialisation, compression, a socket closed by a keep-alive race.</li>
+        <li><b>Whether the client got a body at all.</b> A truncated <code>200</code> with a short body is the same failure as a 502 that arrived after the headers; a client that checks <code>content-length</code> and JSON parses will catch it, one that only checks the status will not.</li>
+        <li><b>Whether a retry is safe.</b> Method, idempotency key, and whether the upstream logs the first attempt: three questions before the loop runs.</li>
+      </ul>
+
+      <h2>The client-side decision</h2>
+      <pre><code>const RETRYABLE = new Set([502, 503, 504]);
+const IDEMPOTENT = new Set(["GET", "HEAD", "PUT", "DELETE", "OPTIONS"]);
+
+async function call(url, method, body, key) {
+  for (let attempt = 1; attempt &lt;= 4; attempt++) {
+    const res = await fetch(url, {
+      method, body,
+      headers: key ? { "idempotency-key": key } : {}
+    });
+    if (!RETRYABLE.has(res.status)) return res;
+    if (!IDEMPOTENT.has(method) &amp;&amp; !key) return res;   // hand it back
+    await sleep(jitter(attempt));                      // 0..2^(n-1) s
+  }
+}</code></pre>
+      <div class="note"><p>The <code>idempotency-key</code> header is a convention (Stripe's is the best documented), not a standard: it only helps if the upstream stores the key with the effect. A retry loop that adds the header to a server which ignores it is the same duplicate write with a nicer request.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/http-status-codes-cheatsheet.html"><b>401 vs 403, 429, 502 vs 504</b><span>The status codes an API really sends, each with the RFC line behind it and the retry that makes each one worse.</span></a>
+        <a class="rel" href="/qa/http-429-retry-after-header-handling.html"><b>The retry that comes back to the same wall</b><span>How to read Retry-After in both of its forms, and the jittered backoff to run when a 429 or 503 carries none.</span></a>
+        <a class="rel" href="/qa/cors-preflight-options-403-404-fix.html"><b>The failure that is not the server's</b><span>A 403 or 404 on the OPTIONS preflight is a browser-level refusal; the request you are debugging was never sent.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is a 502 always the upstream's fault?</summary>
+        <p>No. The gateway generates it, so a bad proxy configuration, a stale upstream address, a TLS handshake failure to the upstream, a header the upstream sent that the gateway will not forward, or a response larger than the gateway's buffer can all produce a 502 while the upstream is healthy. What the code does tell you is that the failure was on the hop behind the gateway.</p>
+      </details>
+      <details>
+        <summary>Can a 504 happen when the upstream is fast?</summary>
+        <p>Yes. The timeout is the gateway's, measured from its own point of view: a slow connect, a saturated connection pool, a queued request behind a rate limiter, or a network path that drops packets all expire the same timer while the upstream application believes it answered instantly. Read the gateway's timeout settings and its log line before blaming the application.</p>
+      </details>
+      <details>
+        <summary>What is a 524?</summary>
+        <p>A non-standard code that Cloudflare uses for a timeout it measured against the origin — it returns 524 A timeout occurred after about 100 seconds, which is longer than most proxies allow and shorter than some long jobs need. It means the same thing as a 504 with a different timer, and it is not in RFC 9110.</p>
+      </details>
+      <details>
+        <summary>Should a client retry a 504?</summary>
+        <p>An idempotent request may be retried with a backoff and a small attempt cap, because a 504 leaves the outcome unknown in the same way a 502 does. A non-idempotent one should not be retried unless it carries an idempotency key, and a 504 is worse than a 502 for a POST: the upstream was given at least the full timeout to do the work.</p>
+      </details>
+      <details>
+        <summary>Why does the browser show 502 while the upstream's log shows 200?</summary>
+        <p>Most often the upstream sent the response and the gateway could not read it whole — a reset after the headers, a Content-Length that disagrees with the body, or a keep-alive connection the upstream closed while the gateway was still reading. The upstream's log records the handler's intent; the gateway records what arrived.</p>
+      </details>
+      <details>
+        <summary>How is 503 different from 502 and 504?</summary>
+        <p>503 Service Unavailable comes from the server itself, not from the hop in front of it: it says the service is overloaded or down for maintenance and may carry Retry-After. A 502 or 504 says nothing about whether the upstream chose to answer — only that the gateway could not get a usable answer.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/">All twenty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

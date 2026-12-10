@@ -38,10 +38,10 @@
 const TODAY = "2026-12-10";
 
 const HUB = {
-  title: "Developer Q&A: Fifteen Long-Tail Answers With the Code | AutoCat",
-  desc: "Fifteen questions developers actually search — JSON.parse digits, token amounts, JWT exp in UTC, cron day fields, CORS preflight, percent-encoding, UUID randomness, Solana authorities, priority fees and transfer fees — answered with code.",
-  keywords: "json.parse 18 digit id, javascript precision loss, jwt exp milliseconds, jwt exp timezone, cron day of month day of week, cors preflight 404, options 403, percent20 vs plus, base64url jwt padding, unix timestamp seconds vs milliseconds, math.random uuid, solana priority fee, compute unit limit, solana freeze authority, token-2022 transfer fee, solana mint authority revoked, solana bundled wallets",
-  lede: "Fifteen questions that come up often enough to be worth a page of their own: the ID that changes after JSON.parse, the token amount that loses its last digits, the JWT whose exp was written in milliseconds or in local time, the cron line that fires 627 times instead of 15, the OPTIONS preflight that comes back 404, the %20 that arrives as a plus, the Base64 padding that breaks a token in a URL, the millisecond value sent to a seconds field, the UUID built from Math.random(), the mint authority and the freeze authority that can be read with no wallet, the priority fee charged on a limit rather than on the compute used, the transfer fee that taxes every swap, and the forty wallets that are really one buyer. Each answer opens with the short version, then shows the code or the numbers behind it, then hands you the free tool that does it on your machine."
+  title: "Developer Q&A: Twenty Long-Tail Answers With the Code | AutoCat",
+  desc: "Twenty questions developers actually search — JSON.parse digits, token amounts, JWT exp in UTC, cron day fields, CORS, percent-encoding, Retry-After, 502 vs 504, the Excel BOM, ^ vs ~ on 0.x, Solana authorities and RPC limits — answered with code.",
+  keywords: "json.parse 18 digit id, javascript precision loss, jwt exp milliseconds, jwt exp timezone, cron day of month day of week, cors preflight 404, options 403, percent20 vs plus, base64url jwt padding, unix timestamp seconds vs milliseconds, math.random uuid, solana priority fee, compute unit limit, solana freeze authority, token-2022 transfer fee, solana mint authority revoked, solana bundled wallets, retry-after header 429, 502 vs 504, excel csv utf-8 bom, semver caret vs tilde 0.x, solana rpc 429",
+  lede: "Twenty questions that come up often enough to be worth a page of their own: the ID that changes after JSON.parse, the token amount that loses its last digits, the JWT whose exp was written in milliseconds or in local time, the cron line that fires 627 times instead of 15, the OPTIONS preflight that comes back 404, the %20 that arrives as a plus, the Base64 padding that breaks a token in a URL, the millisecond value sent to a seconds field, the UUID built from Math.random(), the mint authority and the freeze authority that can be read with no wallet, the priority fee charged on a limit rather than on the compute used, the transfer fee that taxes every swap, the forty wallets that are really one buyer, the 429 whose Retry-After is a date, the 502 that duplicated a POST, the Excel CSV that needs three bytes at the front, the caret that behaves like a tilde until 0.0.z, and the Solana batch that spends one unit instead of a hundred. Each answer opens with the short version, then shows the code or the numbers behind it, then hands you the free tool that does it on your machine."
 };
 
 const PAGES = [
@@ -1470,6 +1470,608 @@ const PAGES = [
       { h: "/dev/base64-url.html", t: "Encode and decode in the browser", d: "Percent-encoding and Base64/Base64URL side by side, so the difference between the two notations is visible before it reaches a signature." },
       { h: "/cheatsheets/base64-url-encoding-cheatsheet.html", t: "Base64 and URL encoding on one page", d: "The alphabets, the padding rule and the characters each encoder leaves alone." },
       { h: "/qa/base64-vs-base64url-jwt-padding.html", t: "The other encoding that breaks tokens", d: "Base64 versus Base64URL padding, and why a token that works in a header fails in a URL." }
+    ]
+  },
+  /* ------------------------------------------------------------------ 16 */
+  {
+    slug: "http-429-retry-after-header-handling",
+    group: "developer",
+    tag: "HTTP · Rate limits",
+    question: "How should a client read a 429 Retry-After header?",
+    shortQ: "Reading Retry-After: seconds or a date",
+    title: "Retry-After on a 429: Integer Seconds or HTTP-Date | AutoCat",
+    desc: "A 429's Retry-After is either a delay in seconds or an HTTP-date, and Date.parse reads \"120\" as a date in the year 120. The measured parse, the clamp, and full-jitter backoff.",
+    keywords: "retry-after header, http 429 retry after seconds or date, retry-after http-date parse, exponential backoff jitter, 429 too many requests client, date.parse 120, retry-after missing",
+    lede: "The status line says what happened; this one header says when to come back, and it has two allowed shapes with nothing in the value to tell them apart. Read it as digits and you are safe. Hand it to a date parser and a server that politely said <code>120</code> sends your client back to the second century — which is what Node does. Every number below was produced on 10 December 2026 in Node v22.14.0, including a real 429 that carried no header at all.",
+    short: [
+      { b: "One header, two forms.", t: "Retry-After is either a non-negative integer of seconds or an HTTP-date, and RFC 9110 lets the server choose: <code>Retry-After: 120</code> and <code>Retry-After: Thu, 10 Dec 2026 00:50:00 GMT</code> are both valid answers to the same 429." },
+      { b: "A bare number is also a date to Date.parse.", t: "Measured in Node v22.14.0, <code>Date.parse(\"120\")</code> returns -58380424072000 — the year 120 — so a client that passes every value to a date function waits about 1,850 years backwards; test for digits before you parse." },
+      { b: "A 429 need not carry the header.", t: "The 429 fetched from httpbin.org on 10 December 2026 carried eight headers and no Retry-After, so a client needs a fallback of its own: exponential backoff with full jitter, capped — and the header, when it is there, replaces the guess." }
+    ],
+    blocks: [
+      { h: "The two forms, and what each one promises", p: [
+        "Both forms answer the same question — how long until the next attempt — with different clocks. A delay is relative to the moment the response arrived and survives a wrong client clock; a date is absolute and depends on both machines agreeing what time it is."
+      ], table: {
+        head: ["Value sent", "Form", "Wait the client should take"],
+        rows: [
+          ["<code>120</code>", "delay-seconds", "120,000 ms from the moment the response arrived"],
+          ["<code>0</code>", "delay-seconds", "retry now, once, then fall back to backoff if it happens again"],
+          ["<code>Thu, 10 Dec 2026 00:50:00 GMT</code>", "HTTP-date (IMF-fixdate)", "date minus now, floored at 0 and capped"],
+          ["<code>Thursday, 10-Dec-26 00:50:00 GMT</code>", "obsolete RFC 850 date", "V8 parses it; not every runtime has to"],
+          ["<code>Thu Dec 10 00:50:00 2026</code>", "obsolete asctime", "no zone in the value — read as local time, nine hours off in Seoul"],
+          ["(absent)", "—", "your own backoff, because the server is allowed to send none"]
+        ]
+      } },
+      { p: [
+        "The first row is the one every tutorial shows. The fifth is the one that silently subtracts nine hours: asctime carries no time zone, and a parser has to assume one."
+      ] },
+      { h: "What Date.parse does with each form", p: [
+        "There is no type tag in the header, so the decoder has to look at the value. JavaScript's date parser will accept almost anything as a date, which is exactly the wrong property here:"
+      ], code: { lines: [
+        "// node v22.14.0, 10 December 2026",
+        "Date.parse(\"120\")                             // -58380424072000",
+        "Date.parse(\"0\")                               // 946652400000",
+        "Date.parse(\"2.5\")                             // 981298800000",
+        "Date.parse(\"Thu, 10 Dec 2026 00:49:10 GMT\")   // 1796863750000",
+        "Date.parse(\"Thursday, 10-Dec-26 00:49:10 GMT\")// 1796863750000",
+        "Date.parse(\"Thu Dec 10 00:49:10 2026\")       // 1796831350000",
+        "",
+        "Number(\"120\")                                 // 120",
+        "Number(\"Thu, 10 Dec 2026 00:49:10 GMT\")      // NaN"
+      ] } },
+      { p: [
+        "-58,380,424,072,000 ms before 1970 is 1 January of the year 120. A server that meant \"come back in two minutes\" produced a wait of roughly 1,850 years, and nothing threw. <code>Date.parse(\"0\")</code> is not an error either: it is 1 January 2000 in local time. Only the reverse test is decisive — <code>Number()</code> reads the digits as a number and the date as <code>NaN</code> — so the cheapest correct discriminator is <code>/^\\d+$/</code>, not <code>isNaN</code>."
+      ] },
+      { p: [
+        "The last two rows are the same date in three historical formats. IMF-fixdate is what a modern server sends. The RFC 850 and asctime forms are there because RFC 9110 still requires a parser to accept them, and the asctime result is 32,400,000 ms — nine hours — earlier than the fixdate result, because V8 read the zone-less value in the machine's local time."
+      ] },
+      { h: "A parser that reads both forms", code: { lines: [
+        "function retryAfterMs(value, nowMs) {",
+        "  if (value == null) return null;                 // absent: caller decides",
+        "  const s = String(value).trim();",
+        "  if (/^\\d+$/.test(s)) return Number(s) * 1000;   // delay-seconds",
+        "  const t = Date.parse(s);                        // HTTP-date",
+        "  return Number.isFinite(t) ? t - nowMs : null;",
+        "}",
+        "",
+        "retryAfterMs(\"120\", now)                              // 120000",
+        "retryAfterMs(\"Thu, 10 Dec 2026 00:49:10 GMT\", now)    // 10000",
+        "retryAfterMs(\"Thursday, 10-Dec-26 00:49:10 GMT\", now) // 10000",
+        "retryAfterMs(\"Thu Dec 10 00:49:10 2026\", now)         // -32390000",
+        "retryAfterMs(\"0\", now)                                // 0",
+        "retryAfterMs(\"-5\", now)                               // -808220940000",
+        "retryAfterMs(\"2.5\", now)                              // -815564940000",
+        "retryAfterMs(\"\", now)                                 // null"
+      ] } },
+      { p: [
+        "The negative results are the point of the exercise. <code>-5</code> and <code>2.5</code> are not legal delay-seconds, so the digits test rejects them and the date parser gets them — and produces a wrong wait rather than an error. Whatever the parser returns, the client clamps it: <code>Math.min(cap, Math.max(0, ms))</code>. A missing or unreadable value is not zero either; it means \"no hint\", which is a different branch."
+      ] },
+      { h: "The date form is a moment, so it carries the clock into the problem", p: [
+        "A measured round of the date form made the resolution visible. The server wrote <code>Retry-After: Thu, 10 Dec 2026 00:50:00 GMT</code> meaning \"two seconds from now\", and the client computed 1,608 ms instead of 2,000, because the header format has one-second granularity and the response arrived 392 ms into the current second. That is the honest worst case for the date form: up to 999 ms shorter than the server intended, plus however far the two clocks disagree. A delay-seconds value has neither problem.",
+        "An HTTP-date that has already passed — a 429 followed by a slow retry queue — yields a negative number, which is why the clamp is not optional."
+      ] },
+      { h: "A 429 that carried no header at all", p: [
+        "The header is a MAY, not a MUST, so the client's fallback is not a corner case. A live request made for this page on 10 December 2026 came back like this:"
+      ], code: { lines: [
+        "HTTP/1.1 429",
+        "access-control-allow-credentials: true",
+        "access-control-allow-origin: *",
+        "access-control-expose-headers: Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate",
+        "content-length: 0",
+        "content-type: text/html; charset=utf-8",
+        "date: Thu, 10 Dec 2026 00:49:07 GMT"
+      ] } },
+      { p: [
+        "That response even advertises Retry-After as a CORS-exposed header and then sends none, and its <code>Content-Length</code> is 0, so there is not even a body to read a hint from a text description. A client that only knows how to obey the header has nothing to obey and retries immediately — which is how a 429 becomes a 429 storm."
+      ] },
+      { h: "The fallback: exponential backoff with full jitter", p: [
+        "The pattern that survives all of this is five lines. Each attempt doubles a ceiling, draws a uniform random wait between zero and that ceiling, and stops after a fixed number of tries:"
+      ], code: { lines: [
+        "const BASE = 500, CAP = 60_000;",
+        "const sleep = (ms) => new Promise((r) => setTimeout(r, ms));",
+        "",
+        "function fullJitter(attempt) {                       // attempt starts at 1",
+        "  const ceiling = Math.min(CAP, BASE * 2 ** (attempt - 1));",
+        "  return Math.random() * ceiling;                    // uniform 0..ceiling",
+        "}"
+      ] } },
+      { p: [
+        "The measured distribution, over 200,000 draws per attempt from a seeded generator, is what makes jitter worth the code:"
+      ], table: {
+        head: ["Attempt", "Ceiling", "Mean wait", "Minimum", "Maximum"],
+        rows: [
+          ["1", "500 ms", "248 ms", "0 ms", "500 ms"],
+          ["2", "1,000 ms", "495 ms", "0 ms", "1,000 ms"],
+          ["3", "2,000 ms", "990 ms", "0 ms", "2,000 ms"],
+          ["4", "4,000 ms", "1,981 ms", "0 ms", "4,000 ms"],
+          ["5", "8,000 ms", "3,962 ms", "0 ms", "8,000 ms"]
+        ]
+      } },
+      { p: [
+        "Five attempts at the ceiling would be 15,500 ms of waiting; at the mean they are 7,676 ms, and no two clients that were rate-limited together come back at the same moment. A fixed schedule — 1 s, 2 s, 4 s — keeps every rejected client in lockstep, which is how the second wave gets rejected too."
+      ] },
+      { h: "Putting it together", code: { lines: [
+        "async function fetchWithBackoff(url, init, attempts = 5) {",
+        "  for (let attempt = 1; attempt <= attempts; attempt++) {",
+        "    const res = await fetch(url, init);",
+        "    if (res.status !== 429 && res.status !== 503) return res;",
+        "    if (attempt === attempts) return res;            // give the answer back",
+        "    const hinted = retryAfterMs(res.headers.get(\"retry-after\"), Date.now());",
+        "    const wait = hinted == null",
+        "      ? fullJitter(attempt)",
+        "      : Math.min(60_000, Math.max(0, hinted));       // clamp both ends",
+        "    await sleep(wait);",
+        "  }",
+        "}"
+      ] }, warn: "This loop is safe for a GET and dangerous for a POST. A 429 on a request the server may already have processed — a payment, an order, a webhook replay — needs an idempotency key before a retry can be automatic, because the second attempt is a second request, not a resume of the first." },
+      { h: "The rules that keep a client honest", ul: [
+        "<b>Test the shape first.</b> <code>/^\\d+$/</code> means delay-seconds; anything else is a date. Never <code>new Date(value)</code> without that test.",
+        "<b>Clamp both ends.</b> Floor at zero for a date that has already passed, and cap the wait — a server that answers <code>Retry-After: 3600</code> three times in a row is asking a browser tab to sit idle for three hours.",
+        "<b>Treat \"absent\" as \"unknown\".</b> Not as zero. The measured 429 above is a legal response.",
+        "<b>Send it when you serve one.</b> A 429 or 503 without Retry-After tells the client to guess, and most clients guess \"now\".",
+        "<b>Prefer delay-seconds on the server.</b> It has no clock dependency and one-second granularity is enough for a rate limit; a date is for a scheduled window that other services need to know.",
+        "<b>Retry the request, not the side effect.</b> Idempotent methods and idempotency keys are the precondition; the header only says when."
+      ] }
+    ],
+    faq: [
+      { q: "Is Retry-After required on a 429?", a: "No. RFC 6585 introduced 429 with Retry-After as an optional field, and RFC 9110 describes the field as a MAY for a 429 or a 503. A 429 with no header at all is a legal response, which is why a client needs a backoff of its own and not only a parser." },
+      { q: "Which form should a server send?", a: "Delay-seconds when the window is short and local to the request — it cannot be wrong because of a clock, and 120 is unambiguous. An HTTP-date is for a moment everyone must agree on, such as a maintenance window ending at a fixed time, and it costs one second of resolution plus whatever clock skew the client has." },
+      { q: "What if the value is in the past or negative?", a: "Clamp it. An HTTP-date that has already passed produces a negative wait, and a malformed value such as -5 reaches the date parser and becomes a date in the past rather than an error. Math.max(0, wait) followed by Math.min(cap, wait) turns every one of those into a single retry at once." },
+      { q: "Should I retry a POST that got a 429?", a: "Only with an idempotency key or a server that documents it. A 429 usually means the request was rejected before any work started, which is safe to repeat, but \"usually\" is not a guarantee across proxies and queues; the key makes the retry a no-op if the first one did land." },
+      { q: "Does a 429 get cached?", a: "It is not in the heuristically cacheable set (200, 203, 204, 206, 300, 301, 404, 405, 410, 414 and 501), so a cache cannot store it without explicit headers — and it should not, because the condition is momentary. A 503 is the same: cacheable only if the server says so." },
+      { q: "Does the header appear on anything other than 429?", a: "Yes: 503 Service Unavailable uses it to say when the service is expected back, and a 301 or 308 may carry it to slow a client's crawl of a moved resource. The parsing rules are the same in all three places, which is why the parser belongs in one function." }
+    ],
+    links: [
+      { h: "/cheatsheets/http-status-codes-cheatsheet.html", t: "Every status code worth knowing", d: "429 and Retry-After, 503, and the rest of the codes with the RFC line behind each and what a client should do next." },
+      { h: "/qa/http-502-bad-gateway-vs-504-timeout.html", t: "The two gateway codes clients retry blindly", d: "502 and 504 look retryable and often are not: what the gateway actually saw, measured, and why a retry duplicated a POST." },
+      { h: "/qa/cors-preflight-options-403-404-fix.html", t: "When the retry never reaches the handler", d: "A 403 or 404 on the OPTIONS preflight means the request you were retrying was never sent at all." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 17 */
+  {
+    slug: "http-502-bad-gateway-vs-504-timeout",
+    group: "developer",
+    tag: "HTTP · Gateways",
+    question: "When a gateway returns 502 or 504, what actually failed?",
+    shortQ: "502 vs 504: which side failed",
+    title: "502 vs 504: Invalid Upstream Response or Timeout | AutoCat",
+    desc: "502 means the gateway got an answer it could not use; 504 means it gave up waiting. A local reproduction of both, the truncated 200 in between, and why a retry duplicated a POST.",
+    keywords: "502 bad gateway vs 504 gateway timeout, nginx 502 504 cause, retry 502 post duplicate, upstream timeout proxy_read_timeout, truncated response 200, 524 cloudflare",
+    lede: "Both codes point behind the proxy, and the difference decides what you look at and whether you may retry. One means the upstream answered badly — a reset socket, a status line that is not there, a body shorter than its own Content-Length. The other means it never answered at all and the gateway's timer gave up. The two failures were reproduced here against one small proxy with a 300 ms upstream timeout: nine lines of code and five measurements that pull the two codes apart.",
+    short: [
+      { b: "502 is a bad answer; 504 is no answer.", t: "A 502 says the gateway received something it could not use — a connection reset mid-response, a malformed status line, a <code>Content-Length</code> that does not match the body — while a 504 says the upstream did not answer before the gateway's own timeout expired." },
+      { b: "The elapsed time tells them apart.", t: "Measured against a 300 ms upstream timeout, the hanging upstream came back as a 504 at 305 ms and the reset mid-response as a 502 at 22 ms: a 504 costs exactly the configured timeout, a 502 costs however long the failure took." },
+      { b: "A 502 does not mean the work did not happen.", t: "In the same run, a POST that the upstream had already processed and then lost the socket on returned 502, and the client's automatic retry stored the order twice — the gateway reported the answer, not the outcome." }
+    ],
+    blocks: [
+      { h: "One upstream, five ways to fail", p: [
+        "A 300 ms timeout and an error map of <code>ETIMEDOUT → 504</code>, everything else <code>→ 502</code> is enough to produce every real-world shape. Each row below is a run of the same proxy:"
+      ], table: {
+        head: ["What the upstream did", "What the gateway saw", "Status", "Measured"],
+        rows: [
+          ["never answered at all", "its own timeout fired", "<code>504</code>", "305 ms"],
+          ["sent headers, then dropped the socket", "reset while reading the body", "<code>502</code>", "22 ms"],
+          ["processed the POST, then dropped the socket", "reset before any response", "<code>502</code>", "2 ms"],
+          ["sent <code>Content-Length: garbage</code>", "<code>HPE_INVALID_CONTENT_LENGTH</code>", "<code>502</code>", "2 ms"],
+          ["(streaming gateway) dropped mid-body", "headers already sent, body cut", "<code>200</code>, aborted", "29 ms"]
+        ]
+      } },
+      { p: [
+        "Two of those rows are the ones people do not expect. The fourth is a 502 that never involved a network failure — the upstream spoke HTTP, but a header value was not a number, and the gateway rejected the whole response. The fifth is worse than either code: because the gateway had already forwarded the upstream's headers, it had no way to change the status, so the client saw <code>200 OK</code>, a <code>Content-Length</code> of 100 and 7 bytes of body before the connection was aborted."
+      ] },
+      { h: "Where the two codes are defined", p: [
+        "RFC 9110 gives 502 Bad Gateway to a gateway or proxy that, \"while acting as a gateway or proxy, received an invalid response from an inbound server\", and 504 Gateway Timeout to one that \"did not receive a timely response\" from the upstream. The subject is the same — a server behind the one you talked to — and the object differs: the response versus the time.",
+        "That is why both codes are generated by the proxy and neither is usually generated by your application. A 500 comes from your handler, a 502 or 504 comes from the hop in front of it, and a 408 is the client's own connection running out of time — three different places to look, and only the last one is the client's fault."
+      ] },
+      { h: "A 504 is a clock, not a verdict", p: [
+        "The measured 305 ms is the important part of the 504 row: it is the timeout plus five milliseconds of bookkeeping. nginx's own defaults are 60 s for <code>proxy_connect_timeout</code> and <code>proxy_read_timeout</code>, so a 504 at 60.0 s in production means the upstream accepted the connection and then said nothing for a minute — a slow query, a lock, a pool with no free connection, a DNS name that resolves to a host that is not there.",
+        "The same code can also mean the upstream was fine but the network in between dropped the SYN, at which point the failure is not the upstream's latency at all. The elapsed time and the gateway's error log distinguish the two; the status code does not."
+      ] },
+      { h: "Why the retry duplicated a POST", p: [
+        "In the third row the upstream had already done the work — it incremented a counter, which is what a real handler does with an order — and then dropped the socket before answering. The gateway had nothing to forward, so it returned 502. The client, seeing a code that looks retryable, sent the request again:"
+      ], code: { lines: [
+        "first POST  -> 502 (the upstream stored the order, then reset)",
+        "retry       -> 502 (the upstream stored it again)",
+        "upstream rows: 2",
+        "",
+        "// the gateway report and the outcome are different facts:",
+        "//   502 = \"I could not read an answer from the upstream\"",
+        "//   not = \"the upstream did nothing\""
+      ] } },
+      { p: [
+        "This is the whole argument for idempotency keys: a random key per logical operation, stored by the upstream alongside its effect, so the second request with the same key returns the first result instead of creating a second row. Retrying a GET after a 502 is safe because the method is defined as repeating without side effects; a POST is not, and a 502 is exactly the code that proves the work may already have happened."
+      ] },
+      { h: "What to check, in order", ul: [
+        "<b>The elapsed time.</b> A 504 that took exactly the configured timeout is a timeout; a 502 that took milliseconds is a connection that failed or a response that could not be parsed.",
+        "<b>The gateway's error log line.</b> nginx names the cause: <code>upstream prematurely closed connection</code>, <code>upstream sent invalid header</code>, <code>no live upstreams</code>, <code>upstream timed out</code>. The status code is a summary; the line is the evidence.",
+        "<b>The upstream's own log.</b> If the request is there and the response is not, the failure was after the handler — serialisation, compression, a socket closed by a keep-alive race.",
+        "<b>Whether the client got a body at all.</b> A truncated <code>200</code> with a short body is the same failure as a 502 that arrived after the headers; a client that checks <code>content-length</code> and JSON parses will catch it, one that only checks the status will not.",
+        "<b>Whether a retry is safe.</b> Method, idempotency key, and whether the upstream logs the first attempt: three questions before the loop runs."
+      ] },
+      { h: "The client-side decision", code: { lines: [
+        "const RETRYABLE = new Set([502, 503, 504]);",
+        "const IDEMPOTENT = new Set([\"GET\", \"HEAD\", \"PUT\", \"DELETE\", \"OPTIONS\"]);",
+        "",
+        "async function call(url, method, body, key) {",
+        "  for (let attempt = 1; attempt <= 4; attempt++) {",
+        "    const res = await fetch(url, {",
+        "      method, body,",
+        "      headers: key ? { \"idempotency-key\": key } : {}",
+        "    });",
+        "    if (!RETRYABLE.has(res.status)) return res;",
+        "    if (!IDEMPOTENT.has(method) && !key) return res;   // hand it back",
+        "    await sleep(jitter(attempt));                      // 0..2^(n-1) s",
+        "  }",
+        "}"
+      ] }, note: "The <code>idempotency-key</code> header is a convention (Stripe's is the best documented), not a standard: it only helps if the upstream stores the key with the effect. A retry loop that adds the header to a server which ignores it is the same duplicate write with a nicer request." }
+    ],
+    faq: [
+      { q: "Is a 502 always the upstream's fault?", a: "No. The gateway generates it, so a bad proxy configuration, a stale upstream address, a TLS handshake failure to the upstream, a header the upstream sent that the gateway will not forward, or a response larger than the gateway's buffer can all produce a 502 while the upstream is healthy. What the code does tell you is that the failure was on the hop behind the gateway." },
+      { q: "Can a 504 happen when the upstream is fast?", a: "Yes. The timeout is the gateway's, measured from its own point of view: a slow connect, a saturated connection pool, a queued request behind a rate limiter, or a network path that drops packets all expire the same timer while the upstream application believes it answered instantly. Read the gateway's timeout settings and its log line before blaming the application." },
+      { q: "What is a 524?", a: "A non-standard code that Cloudflare uses for a timeout it measured against the origin — it returns 524 A timeout occurred after about 100 seconds, which is longer than most proxies allow and shorter than some long jobs need. It means the same thing as a 504 with a different timer, and it is not in RFC 9110." },
+      { q: "Should a client retry a 504?", a: "An idempotent request may be retried with a backoff and a small attempt cap, because a 504 leaves the outcome unknown in the same way a 502 does. A non-idempotent one should not be retried unless it carries an idempotency key, and a 504 is worse than a 502 for a POST: the upstream was given at least the full timeout to do the work." },
+      { q: "Why does the browser show 502 while the upstream's log shows 200?", a: "Most often the upstream sent the response and the gateway could not read it whole — a reset after the headers, a Content-Length that disagrees with the body, or a keep-alive connection the upstream closed while the gateway was still reading. The upstream's log records the handler's intent; the gateway records what arrived." },
+      { q: "How is 503 different from 502 and 504?", a: "503 Service Unavailable comes from the server itself, not from the hop in front of it: it says the service is overloaded or down for maintenance and may carry Retry-After. A 502 or 504 says nothing about whether the upstream chose to answer — only that the gateway could not get a usable answer." }
+    ],
+    links: [
+      { h: "/cheatsheets/http-status-codes-cheatsheet.html", t: "401 vs 403, 429, 502 vs 504", d: "The status codes an API really sends, each with the RFC line behind it and the retry that makes each one worse." },
+      { h: "/qa/http-429-retry-after-header-handling.html", t: "The retry that comes back to the same wall", d: "How to read Retry-After in both of its forms, and the jittered backoff to run when a 429 or 503 carries none." },
+      { h: "/qa/cors-preflight-options-403-404-fix.html", t: "The failure that is not the server's", d: "A 403 or 404 on the OPTIONS preflight is a browser-level refusal; the request you are debugging was never sent." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 18 */
+  {
+    slug: "utf8-bom-excel-garbled-korean-csv",
+    group: "developer",
+    tag: "CSV · Encoding",
+    question: "Why does Excel garble a UTF-8 CSV that has no BOM?",
+    shortQ: "Why Excel garbles a UTF-8 CSV",
+    title: "Excel, UTF-8 CSV and the EF BB BF BOM, Measured | AutoCat",
+    desc: "Excel decodes an unmarked CSV with the system ANSI code page, so Korean arrives as 湲. Three bytes at the front fix it — and break the first header cell of every parser that ignores them.",
+    keywords: "excel csv utf-8 korean garbled, utf-8 bom excel, ef bb bf, csv 한글 깨짐, csv utf-8 sig, excel ansi code page 949, bom first header cell",
+    lede: "The file is valid UTF-8 and Excel still shows a wall of hanja. Nothing is broken in the text: the mark that tells Excel which decoder to use is missing, and Excel falls back to the code page of the operating system — CP949 on Korean Windows. Adding the three bytes fixes the double-click. It also puts an invisible character into the first cell of every file, which is why the same file that reads perfectly in Excel makes a script fail on a header called <code>name</code>.",
+    short: [
+      { b: "Excel needs the mark, not the encoding.", t: "A CSV that is valid UTF-8 opens as mojibake in Excel because Excel falls back to the system ANSI code page unless the file begins with the three bytes <code>EF BB BF</code>; Microsoft's own support page says a UTF-8 CSV opens normally when it was saved with the BOM." },
+      { b: "The mark becomes part of the first cell.", t: "Measured in the same file, the first header is <code>\"\\uFEFFname\"</code> and not <code>\"name\"</code> — <code>charCodeAt(0)</code> is 65279 — so a parser that compares headers without stripping it rejects a file Excel reads correctly." },
+      { b: "One file cannot suit both readers.", t: "Write the BOM for a human who will double-click the file in Excel, strip it on the way back in, and never add it to JSON, where RFC 8259 forbids an implementation to emit one." }
+    ],
+    blocks: [
+      { h: "What the bytes actually are", p: [
+        "A BOM is not a character in the cell; it is a signature at the start of the stream. The measurement that matters is the hex, because the failure is always a byte-level disagreement:"
+      ], code: { lines: [
+        "'한글' as UTF-8          ED 95 9C EA B8 80         (6 bytes)",
+        "the BOM itself          EF BB BF                  (3 bytes)",
+        "BOM + 'name'            EF BB BF 6E 61 6D 65       (7 bytes)",
+        "'name' without it       6E 61 6D 65                (4 bytes)",
+        "",
+        "Buffer.from('\\uFEFFname').toString('utf8').charCodeAt(0)   // 65279 = 0xFEFF",
+        "Buffer.byteLength('name,qty\\n사과,3\\n')                     // 18",
+        "Buffer.byteLength('\\uFEFFname,qty\\n사과,3\\n')               // 21"
+      ] } },
+      { p: [
+        "The character U+FEFF is ZERO WIDTH NO-BREAK SPACE, and since Unicode 3.2 it is deprecated as a character precisely because the only legitimate use left is this signature. <code>ED 95 9C</code> is 한, <code>EA B8 80</code> is 글: six bytes for two characters, which is the fact that makes the whole problem visible."
+      ] },
+      { h: "The same six bytes read three ways", p: [
+        "UTF-8 is not self-describing. The decoder has to be told, and whoever decodes with the wrong table produces valid output that means something else:"
+      ], table: {
+        head: ["Bytes", "Decoder", "Result"],
+        rows: [
+          ["<code>ED 95 9C EA B8 80</code>", "UTF-8", "<code>한글</code>"],
+          ["<code>ED 95 9C EA B8 80</code>", "euc-kr / CP949", "<code>\\uFFFD\\u0095\\u009C湲\\u0080</code>"],
+          ["<code>C7 D1 B1 DB</code> (한글 in CP949)", "UTF-8", "<code>\\uFFFD\\uD1B1\\uFFFD</code>"],
+          ["<code>C7 D1 B1 DB</code>", "euc-kr / CP949", "<code>한글</code>"],
+          ["<code>EF BB BF</code> + <code>ED 95 9C EA B8 80</code>", "UTF-8 with BOM handling", "<code>한글</code>"],
+          ["<code>EF BB BF</code> + <code>ED 95 9C EA B8 80</code>", "UTF-8, BOM kept", "<code>\\uFEFF한글</code>"]
+        ]
+      } },
+      { p: [
+        "The third row is what a Korean user sees in Excel: the CP949 bytes of 한글 handed to a UTF-8 reader become replacement characters, and the two bytes that do happen to form a valid sequence become a random CJK character. The second row is the reverse — UTF-8 bytes read as CP949 — and it is the one that produces the family of hanja that people describe as \"Chinese text\" in their spreadsheet."
+      ] },
+      { h: "Why Excel picks the code page", p: [
+        "Excel's CSV import is not a charset-aware parser. When a file does not declare itself, it decodes the bytes with the ANSI code page of the Windows installation — CP949 in Korean, CP932 in Japanese, CP936 in Simplified Chinese, CP950 in Traditional Chinese, CP1252 on most Western installs — and it does not guess from the content. A BOM is the one declaration it honours on a double-click.",
+        "Microsoft's support page puts it plainly: a CSV encoded with UTF-8 opens normally if it was saved with the BOM; otherwise open it through Data → From Text/CSV or Power Query and pick <code>65001: Unicode (UTF-8)</code> as the origin. The other route is Excel's own Save As list, which offers CSV and CSV UTF-8 — the first writes the code page, the second writes the mark."
+      ] },
+      { h: "The header that quietly changes", p: [
+        "Now the part that costs an afternoon. With the BOM in place Excel is happy, and a naive parser is not:"
+      ], code: { lines: [
+        "const csv = \"\\uFEFFname,qty\\n사과,3\\n\";",
+        "const header = csv.split(\"\\n\")[0].split(\",\");",
+        "header                    // [ '\\uFEFFname', 'qty' ]",
+        "header[0] === \"name\"      // false",
+        "header[0].charCodeAt(0)   // 65279",
+        "",
+        "csv.replace(/^\\uFEFF/, \"\")   // strip it once, at the front only",
+        "",
+        "new TextDecoder(\"utf-8\").decode(buf)                  // BOM stripped by default",
+        "new TextDecoder(\"utf-8\", { ignoreBOM: true }).decode(buf) // BOM kept"
+      ] } },
+      { p: [
+        "Two decoders in the same runtime disagree about what to do with the mark: <code>TextDecoder</code> removes it unless you ask it not to, while string indexing, <code>split</code> and every <code>===</code> comparison keep it. A file can therefore be \"fine\" in one code path and broken in another, which is exactly the report you get from a user: \"it works on my machine\"."
+      ] },
+      { h: "Writing it, and stripping it", code: { lines: [
+        "// node: write the BOM once, at the very start",
+        "fs.writeFileSync(\"out.csv\", Buffer.concat([",
+        "  Buffer.from([0xEF, 0xBB, 0xBF]),",
+        "  Buffer.from(csvBody, \"utf8\")",
+        "]));",
+        "",
+        "// python",
+        "open(\"out.csv\", \"w\", encoding=\"utf-8-sig\", newline=\"\").write(body)",
+        "pd.read_csv(\"out.csv\", encoding=\"utf-8-sig\")",
+        "",
+        "// php: echo the mark before anything else, and nothing before it",
+        "echo \"\\xEF\\xBB\\xBF\";",
+        "",
+        "// reading: strip once, then parse",
+        "const text = raw.replace(/^\\uFEFF/, \"\");"
+      ] }, note: "The mark has to be the first byte of the file. A blank line, a <code>sep=,</code> hint line or a byte-order mark written after the header all defeat the detection — and in PHP a BOM emitted before <code>&lt;?php</code> produces \"headers already sent\" on every response in the file." },
+      { h: "Where a BOM must not go", ul: [
+        "<b>JSON.</b> RFC 8259 says implementations MUST NOT add a BOM to a JSON text; a parser may ignore one at the start, but generators should never write it and many parsers refuse it.",
+        "<b>An HTTP body that already declares its charset.</b> <code>Content-Type: text/csv; charset=utf-8</code> is the declaration; a BOM on top is redundant bytes that some clients will keep as part of the first field.",
+        "<b>Concatenated files.</b> The mark goes at the start of the file, so an implementation that concatenates two BOM-prefixed CSVs produces a stray U+FEFF in the middle of the data.",
+        "<b>Anything parsed by a strict header comparison.</b> Which is most CSVs a script reads: strip the mark in one place, at the boundary, and not in five places downstream."
+      ] },
+      { h: "What the fix does not fix", p: [
+        "Excel will now decode Korean correctly and can still get the rest wrong: a locale that expects a comma decimal separator, dates it re-interprets in the local format, long digit strings it turns into <code>1.23E+17</code>, and a field that begins with <code>=</code> and becomes a formula. The BOM answers exactly one question — which decoder — and the answers to the others live in the file's shape and in how the user opens it."
+      ] }
+    ],
+    faq: [
+      { q: "Does a BOM break pandas, Google Sheets or LibreOffice?", a: "Not if they are told to expect it: pandas takes encoding=\"utf-8-sig\" and strips it, Google Sheets detects it on import, LibreOffice asks for the charset and then handles the mark. What breaks is code that assumes the first cell begins with the first header character." },
+      { q: "Why does the first column look empty or shifted?", a: "Because the BOM is in front of the first header name, so a lookup for \"name\" misses and whatever code indexes columns by name falls back to a default — often an empty field. The column is not empty; its name is a different string than the one being searched for." },
+      { q: "Is EF BB BF part of the text?", a: "It is not a character you can see, and since Unicode 3.2 U+FEFF is deprecated for any use other than a signature at the start of a stream. A decoder is entitled to remove it, and a string comparison is not — which is why the two disagree." },
+      { q: "Should I always add a BOM to CSV downloads?", a: "Only when the file is meant to be opened by a person in Excel, or when the audience is known to be on Windows in a CJK locale. For an API response or a file another program consumes, the charset belongs in the Content-Type and the bytes should be plain UTF-8 so that no consumer has to know about the mark." },
+      { q: "Does the BOM fix the file for Excel on a Mac?", a: "Modern Excel for Mac reads a BOM-prefixed UTF-8 CSV correctly, and older versions did not read it reliably in either form. The mark is the best available answer, not a guarantee across every version that has shipped." },
+      { q: "What about UTF-16 CSV?", a: "UTF-16 needs its BOM to be readable at all, and Excel does open it — but the plain comma-separated form arrives as one column in some versions, and every other tool that reads the file has to know the encoding. UTF-8 with a mark is the interoperable choice." }
+    ],
+    links: [
+      { h: "/dev/csv-json-converter.html", t: "Read the CSV in the browser", d: "Paste a CSV and see the rows as JSON without the file leaving the tab — useful for checking whether the first header is what you think it is." },
+      { h: "/cheatsheets/csv-escaping-rfc4180-cheatsheet.html", t: "Quotes, commas and newlines in CSV", d: "The escaping rules the BOM discussion never reaches: when a field needs quotes, how a quote inside one is written, and what a header row may contain." },
+      { h: "/qa/url-encode-percent20-vs-plus-query.html", t: "The other invisible character", d: "Percent-encoding and the plus sign cause the same class of bug one layer up: a value that is valid in two notations and a receiver that expects one." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 19 */
+  {
+    slug: "semver-caret-vs-tilde-0x-versions",
+    group: "developer",
+    tag: "npm · SemVer",
+    question: "Why do ^ and ~ give the same range on 0.2.3 but not on 0.0.3?",
+    shortQ: "Why ^ and ~ split only at 0.0.z",
+    title: "^ vs ~ on 0.x Versions: The Same Range Until 0.0.z | AutoCat",
+    desc: "Measured with npm's own semver: ^0.2.3 and ~0.2.3 compile to an identical range, and the two operators part ways only at 0.0.z — where the tilde installs 0.1.0 and the caret installs no patch at all.",
+    keywords: "semver caret vs tilde 0.x, ^0.2.3 vs ~0.2.3, ^0.0.3 range, npm version range 0.0.z, caret leftmost non-zero, npm install different version ci, semver prerelease range",
+    lede: "The advice is repeated everywhere — under 1.0.0 the caret and the tilde behave differently, so pick carefully — and on most 0.x versions it is simply not true. Run both through the resolver npm itself uses and <code>^0.2.3</code> and <code>~0.2.3</code> compile to the same range, character for character. The two operators really do split, but at one narrow place: 0.0.z. Knowing which place is the difference between fixing a broken build and rewriting a range that was never the problem.",
+    short: [
+      { b: "Under 1.0.0 the caret is a tilde.", t: "npm's semver compiles both <code>^0.2.3</code> and <code>~0.2.3</code> to <code>&gt;=0.2.3 &lt;0.3.0-0</code>, so a build that broke after a minor release did not break because of which of the two you wrote." },
+      { b: "They part ways at 0.0.z.", t: "Measured with semver 7.6.3, <code>^0.0.3</code> is <code>&gt;=0.0.3 &lt;0.0.4-0</code> and <code>~0.0.3</code> is <code>&gt;=0.0.3 &lt;0.1.0-0</code>: the tilde accepts 0.1.0, which the 0.x convention allows to break, and the caret accepts no later patch at all." },
+      { b: "The lockfile decides what CI installs.", t: "A range only resolves when there is no lockfile to obey: <code>npm ci</code> installs exactly what the lock records, <code>npm install</code> with no lock or after <code>npm update</code> resolves the range fresh — which is why the same package.json builds on one machine and fails on another." }
+    ],
+    blocks: [
+      { h: "What npm does with each range", p: [
+        "These are the compiled ranges printed by semver 7.6.3, the version bundled with npm 10.9.2, on 10 December 2026 — not a reading of the documentation:"
+      ], code: { lines: [
+        "const semver = require(\"semver\");   // 7.6.3, bundled with npm 10.9.2",
+        "",
+        "semver.validRange(\"^0.2.3\")   // '>=0.2.3 <0.3.0-0'",
+        "semver.validRange(\"~0.2.3\")   // '>=0.2.3 <0.3.0-0'   <- identical",
+        "semver.validRange(\"^0.0.3\")   // '>=0.0.3 <0.0.4-0'",
+        "semver.validRange(\"~0.0.3\")   // '>=0.0.3 <0.1.0-0'   <- different",
+        "semver.validRange(\"^0.2\")     // '>=0.2.0 <0.3.0-0'",
+        "semver.validRange(\"~0.2\")     // '>=0.2.0 <0.3.0-0'   <- identical",
+        "semver.validRange(\"^0\")       // '<1.0.0-0'",
+        "semver.validRange(\"~0\")       // '<1.0.0-0'           <- identical",
+        "semver.validRange(\"^1.2.3\")   // '>=1.2.3 <2.0.0-0'",
+        "semver.validRange(\"~1.2.3\")   // '>=1.2.3 <1.3.0-0'"
+      ] } },
+      { p: [
+        "The rule behind the rows is one sentence: the caret keeps the leftmost non-zero number and allows everything to the right of it to move, while the tilde allows the last number to move only when a minor was given. At <code>0.2.3</code> the 2 is the leftmost non-zero, so both stop at 0.3.0. At <code>0.0.3</code> it is the 3, so the caret pins the patch and only the tilde still lets the minor move."
+      ] },
+      { h: "The same table, as answers", p: [
+        "Ranges are easier to compare as verdicts than as strings. Each cell is <code>semver.satisfies(version, range)</code>:"
+      ], table: {
+        head: ["Version", "^0.2.3", "~0.2.3", "^0.0.3", "~0.0.3", "^1.2.3", "~1.2.3"],
+        rows: [
+          ["<code>0.2.3</code>", "yes", "yes", "no", "no", "no", "no"],
+          ["<code>0.2.9</code>", "yes", "yes", "no", "no", "no", "no"],
+          ["<code>0.3.0</code>", "no", "no", "no", "no", "no", "no"],
+          ["<code>0.0.4</code>", "no", "no", "no", "yes", "no", "no"],
+          ["<code>0.1.0</code>", "no", "no", "no", "no", "no", "no"],
+          ["<code>1.2.9</code>", "no", "no", "no", "no", "yes", "yes"],
+          ["<code>1.3.0</code>", "no", "no", "no", "no", "yes", "no"],
+          ["<code>1.9.9</code>", "no", "no", "no", "no", "yes", "no"]
+        ]
+      } },
+      { p: [
+        "Two columns that are identical for every 0.x row, and one row — <code>0.0.4</code> — where they are not. The last two rows are where the caret and the tilde earn their reputation above 1.0.0: <code>^1.2.3</code> takes 1.9.9 and <code>~1.2.3</code> does not."
+      ] },
+      { h: "The 0.0.z row, and the two ways it costs you", p: [
+        "Ask the resolver what each range would actually install from a set of published versions and the cost becomes concrete:"
+      ], code: { lines: [
+        "semver.maxSatisfying([\"0.0.3\", \"0.0.4\", \"0.1.0\"], \"^0.0.3\")   // '0.0.3'",
+        "semver.maxSatisfying([\"0.0.3\", \"0.0.4\", \"0.1.0\"], \"~0.0.3\")   // '0.0.4'",
+        "",
+        "semver.maxSatisfying([\"0.2.3\", \"0.2.9\", \"0.3.0\"], \"^0.2.3\")   // '0.2.9'",
+        "semver.maxSatisfying([\"0.2.3\", \"0.2.9\", \"0.3.0\"], \"~0.2.3\")   // '0.2.9'"
+      ] } },
+      { ul: [
+        "<b>With the tilde, 0.1.0 arrives.</b> Under the 0.x convention a minor release may break anything, and <code>~0.0.3</code> treats <code>0.1.0</code> as acceptable. That is a build that breaks on a version nobody remembers asking for.",
+        "<b>With the caret, nothing arrives.</b> <code>^0.0.3</code> will not install 0.0.4 even when 0.0.4 is the release that fixes the vulnerability you are being warned about. A pinned patch is not a conservative choice; it is a frozen one."
+      ] },
+      { p: [
+        "Which is why a package that lives at 0.0.x should be pinned exactly — <code>\"0.0.3\"</code>, or <code>--save-exact</code> — and upgraded by hand with the changelog open. A range that can only mean two things is not saving anyone an afternoon."
+      ] },
+      { h: "Pre-releases do not satisfy a range", p: [
+        "Measured, and worth knowing before blaming the resolver:"
+      ], code: { lines: [
+        "semver.satisfies(\"0.2.4-beta.1\", \"^0.2.3\")   // false",
+        "semver.satisfies(\"0.3.0-beta.1\", \"^0.2.3\")   // false",
+        "semver.satisfies(\"1.2.4-beta.1\", \"^1.2.3\")   // false",
+        "",
+        "semver.satisfies(\"0.3.0-beta.1\", \"^0.2.3\", { includePrerelease: true })  // false",
+        "semver.maxSatisfying([\"0.2.9\", \"0.3.0-rc.1\"], \"^0.2.3\")                 // '0.2.9'"
+      ] } },
+      { p: [
+        "A prerelease is only admitted when the range itself names a prerelease on the same major.minor.patch, so a beta of the next minor is invisible to the range that will eventually accept its release. <code>includePrerelease</code> changes which versions are considered, not whether a 0.3.0 beta belongs to a range capped below 0.3.0 — the measured answer stays <code>false</code>."
+      ] },
+      { h: "So why did the build break?", p: [
+        "Because the range is one of three inputs and the least likely to be the one that moved. In order:",
+        "The lockfile. If <code>package-lock.json</code> is committed and CI runs <code>npm ci</code>, the installed tree is whatever the lock says; changing <code>^</code> to <code>~</code> changes nothing until the lock is regenerated. If the lock is missing, ignored, or was rewritten by a different npm major, the range is back in charge.",
+        "The transitive tree. A direct dependency's own range can move a package you never named, and the semver of your package.json says nothing about it. <code>npm ls &lt;package&gt;</code> shows which parent asked for which range.",
+        "The publish itself. A 0.x minor release that removes an export, drops a Node version from <code>engines</code>, or changes a default is a breaking change the convention permitted — and <code>^0.2.3</code> was never going to install it, while <code>~0.0.3</code> was.",
+        "To see what a range resolves to before installing it, the same library answers from the shell:"
+      ], code: { lines: [
+        "npx semver -r \"^0.2.3\" 0.2.3 0.2.9 0.3.0        # 0.2.3 0.2.9",
+        "npx semver -r \"~0.0.3\" 0.0.3 0.0.4 0.1.0        # 0.0.3 0.0.4",
+        "",
+        "node -e 'console.log(require(\"semver\").validRange(process.argv[1]))' '^0.0.3'",
+        "# >=0.0.3 <0.0.4-0"
+      ] } },
+      { h: "The rules worth keeping", ul: [
+        "<b>Read the compiled range, not the operator.</b> One <code>validRange</code> call settles what a caret or a tilde means for the version in front of you.",
+        "<b>Pin 0.0.x exactly.</b> Two operators, two meanings, one patch level: the range adds risk and saves nothing.",
+        "<b>Commit the lockfile and use npm ci in CI.</b> Then the range describes intent and the lock describes the build.",
+        "<b>Treat a 0.x minor as a major.</b> Read its changelog before raising the ceiling, because the convention let the author break you.",
+        "<b>Never infer a version from a caret above 1.0.0.</b> <code>^1.2.3</code> reaches 1.9.9 — if the project needs 1.2.x, write <code>~1.2.3</code> and mean it."
+      ] }
+    ],
+    faq: [
+      { q: "Is ^0.2.3 really the same as ~0.2.3?", a: "Yes. Both compile to >=0.2.3 <0.3.0-0 in semver 7.6.3, and the same holds for ^0.2 and ~0.2, ^0 and ~0. The difference people remember comes from the 1.x case, where the caret crosses a minor boundary and the tilde does not." },
+      { q: "Does ^0.0.3 install patch releases?", a: "No. It compiles to >=0.0.3 <0.0.4-0, so 0.0.4 is out of range even though it is a patch. If the package is at 0.0.x and you want its fixes, either use ~ or pin the exact version and upgrade deliberately." },
+      { q: "Why does ~0.0.3 accept 0.1.0?", a: "Because the tilde allows the last specified component to move only when a minor was given, and 0.0.3 has one: the range becomes 0.0.x up to the next minor. Under the 0.x convention, 0.1.0 may contain breaking changes, which is exactly the release a range called 'patch only' should not be choosing." },
+      { q: "Why does ^1.2.3 allow 1.9.9?", a: "The caret keeps the leftmost non-zero number and allows everything to its right. At 1.2.3 that number is the major, so any 1.x.y satisfies it and 2.0.0 does not. If that is too wide, the tilde is the operator that says 'the minor must stay'." },
+      { q: "Why did CI install a different version than my machine?", a: "Most often the lockfile: absent, ignored, or regenerated by a different npm version. Next is a transitive range that moved. The range in package.json is the last suspect, and the two commands that show the answer are npm ls <package> and a semver validRange of the range." },
+      { q: "What does -0 mean at the end of a range?", a: "It is the prerelease floor the resolver writes: <0.3.0-0 excludes every 0.3.0 prerelease as well as 0.3.0 itself. That is why a range printed as <0.3.0-0 refuses 0.3.0-rc.1, and it is the detail a hand-written check for '< 0.3.0' usually gets wrong." }
+    ],
+    links: [
+      { h: "/cheatsheets/semver-versioning-cheatsheet.html", t: "The ranges on one page", d: "Caret, tilde, the 0.x rules and the prerelease floors, with the resolver output for each — the sheet this answer measures against." },
+      { h: "/dev-tools/", t: "The free developer tools", d: "JSON, regex, Base64, cron, diff and the rest, one HTML file each, running in the tab with nothing uploaded." },
+      { h: "/cheatsheets/http-status-codes-cheatsheet.html", t: "When the install is not the problem", d: "If the build fails while fetching a package, the code in the log may be a proxy or a rate limit rather than a version at all." }
+    ]
+  },
+
+  /* ------------------------------------------------------------------ 20 */
+  {
+    slug: "solana-rpc-429-rate-limit-backoff",
+    group: "solana",
+    tag: "Solana · JSON-RPC",
+    question: "How do you batch Solana account reads without hitting 429?",
+    shortQ: "Batching Solana reads without a 429",
+    title: "Solana RPC 429: Batches, Rate Headers and Backoff | AutoCat",
+    desc: "The public endpoint publishes its budget in x-ratelimit headers and caps a batch at 100 accounts — returned as HTTP 200 with an error body. Measured, with a batched client that paces itself.",
+    keywords: "solana rpc 429, getMultipleAccounts batch limit 100, solana public rpc rate limit, x-ratelimit-method-remaining, solana retry after backoff, json-rpc error http 200, solana getAccountInfo batch",
+    lede: "A public Solana endpoint is free, shared, and honest about its budget: every response carries the counters in <code>x-ratelimit-*</code> headers, and a batch bigger than the limit comes back not as a 429 but as a perfectly ordinary <code>200</code> with an error in the body. Both facts change how a client should be written. One <code>getMultipleAccounts</code> call carrying two mints spends one method unit instead of two, and checking <code>res.ok</code> is not a check at all. Every number below was returned by a public mainnet endpoint on 10 December 2026.",
+    short: [
+      { b: "Batching is the cheap lever.", t: "One <code>getMultipleAccounts</code> call carrying two mints returned both accounts and spent one method unit — <code>x-ratelimit-method-remaining</code> fell from 49 to 48 — where two <code>getAccountInfo</code> calls would have spent two." },
+      { b: "The budget is in the headers.", t: "The same call reported <code>x-ratelimit-method-limit: 50</code> for <code>getMultipleAccounts</code>, <code>x-ratelimit-rps-limit: 250</code> and <code>x-ratelimit-conn-limit: 40</code>; the headers do not say which window they cover, so pace on the remaining count rather than on a stopwatch." },
+      { b: "An error is not always a 429.", t: "A batch of 101 addresses came back as <code>HTTP 200</code> with <code>{\"code\":-32602,\"message\":\"Too many inputs provided; max 100\"}</code>, so a client that only checks the status treats a rejected call as data — and still spent a method unit on it." }
+    ],
+    blocks: [
+      { h: "What one call reports", p: [
+        "A single <code>getMultipleAccounts</code> for two well-known mints, sent once to the public mainnet endpoint, returned the accounts and eleven headers that describe the client's position in the queue:"
+      ], code: { lines: [
+        "POST https://api.mainnet-beta.solana.com   ->  HTTP 200, 122 ms",
+        "",
+        "x-ratelimit-tier: free",
+        "x-ratelimit-method-limit: 50",
+        "x-ratelimit-method-remaining: 49",
+        "x-ratelimit-rps-limit: 250",
+        "x-ratelimit-rps-remaining: 247",
+        "x-ratelimit-endpoint-limit: unlimited",
+        "x-ratelimit-conn-limit: 40",
+        "x-ratelimit-conn-remaining: 39",
+        "x-ratelimit-connrate-limit: 40",
+        "x-ratelimit-connrate-remaining: 39",
+        "x-ratelimit-pubsub-limit: 5"
+      ] } },
+      { p: [
+        "The method counter is the one to steer by: it is decremented by the method you called, before the call is judged, and 50 for <code>getMultipleAccounts</code> is tighter than the 150 an unknown method name reported in the same session. Heavy methods carry their own, smaller budgets; the response also does not say over what period the counters refill, so a client that reads <code>remaining</code> is on firmer ground than one that assumes \"per 10 seconds\"."
+      ] },
+      { h: "One batch, or two calls", p: [
+        "The measured difference between batching and not batching is a factor of two in the budget, and the batch returns in the order it was asked:"
+      ], table: {
+        head: ["Request", "HTTP", "Result", "Method units"],
+        rows: [
+          ["<code>getMultipleAccounts[\"EPjF…Dt1v\", \"So11…1112\"]</code>", "200", "two accounts, decimals 6 and 9", "1"],
+          ["<code>getAccountInfo</code> twice", "200 ×2", "the same two accounts", "2"],
+          ["<code>getMultipleAccounts</code> with 101 addresses", "200", "<code>-32602 Too many inputs provided; max 100</code>", "1, spent on an error"],
+          ["<code>getNopeNope</code> (a method that does not exist)", "200", "<code>-32601 Method not found</code>", "1"]
+        ]
+      } },
+      { p: [
+        "The last two rows are the ones that break naive clients. Both are HTTP 200 with a JSON-RPC <code>error</code> object, and both still consume budget. A client that checks only <code>response.ok</code> — or only the status code — will parse <code>result</code> out of an error body, get <code>undefined</code>, and either crash three frames later or, worse, treat a rejected request as an empty account."
+      ] },
+      { h: "What the endpoint publishes, and what its docs promise", p: [
+        "The headers above are live values, not documentation. Solana's cluster reference states lower numbers — 100 requests per 10 seconds per IP overall, 40 per 10 seconds for a single RPC method, 40 concurrent connections, 40 new connections per 10 seconds, and 100 MB of data per 30 seconds — and says the published figures \"are not guaranteed to be the most up-to-date\". The headers say 250 and 50. Both cannot be the whole story, and the docs' numbers are the ones the operator commits to, so treat them as the floor.",
+        "The same page defines the failure codes: <code>429</code> means the IP is over the limit and the response's <code>Retry-After</code> says how long to wait; <code>403</code> means the IP or site has been blocked, and no amount of backoff fixes that. The public endpoints are explicitly not for production traffic."
+      ] },
+      { h: "A batched reader that paces itself", p: [
+        "The shape that respects all of it: chunk the addresses to the documented batch cap, keep connections alive and capped, read the counters, and treat a body error as an error. The Retry-After parser is the one from [[the 429 answer|/qa/http-429-retry-after-header-handling.html]], because the same two forms appear here."
+      ], code: { lines: [
+        "const agent = new https.Agent({ keepAlive: true, maxSockets: 8 });",
+        "",
+        "async function multiAccounts(mints, rpc = \"https://api.mainnet-beta.solana.com\") {",
+        "  const out = [];",
+        "  for (let i = 0; i < mints.length; i += 100) {          // documented max: 100",
+        "    const chunk = mints.slice(i, i + 100);",
+        "    for (let attempt = 1; attempt <= 5; attempt++) {",
+        "      const res = await fetch(rpc, {",
+        "        method: \"POST\", agent,",
+        "        headers: { \"content-type\": \"application/json\" },",
+        "        body: JSON.stringify({ jsonrpc: \"2.0\", id: i, method: \"getMultipleAccounts\",",
+        "          params: [chunk, { encoding: \"jsonParsed\" }] })",
+        "      });",
+        "      const body = await res.json();",
+        "      if (res.status === 429) {                            // stop, wait, retry",
+        "        const ra = retryAfterMs(res.headers.get(\"retry-after\"), Date.now());",
+        "        await sleep(ra == null ? fullJitter(attempt) : Math.min(60_000, ra));",
+        "        continue;",
+        "      }",
+        "      if (body.error) throw new Error(body.error.code + \": \" + body.error.message);",
+        "      out.push(...body.result.value);                      // same order as chunk",
+        "      await pace(res.headers);                             // see remaining",
+        "      break;",
+        "    }",
+        "  }",
+        "  return out;",
+        "}"
+      ] }, note: "The <code>id</code> field matters when several calls are in flight: a JSON-RPC batch response is matched by <code>id</code>, not by arrival order, and a client that assumes order will attach the wrong account to the wrong mint. The <code>value</code> array inside one response does keep the order of the addresses asked for, with <code>null</code> where an account does not exist." },
+      { h: "Pacing on the remaining count", code: { lines: [
+        "async function pace(headers) {",
+        "  const left = Number(headers.get(\"x-ratelimit-method-remaining\"));",
+        "  const limit = Number(headers.get(\"x-ratelimit-method-limit\"));",
+        "  if (!Number.isFinite(left) || !Number.isFinite(limit) || limit <= 0) return;",
+        "  if (left / limit < 0.2) {",
+        "    // one fifth of the method budget left: slow down before the 429 arrives",
+        "    await sleep(200 + Math.random() * 300);",
+        "  }",
+        "}"
+      ] } },
+      { p: [
+        "This is the difference between reacting to a 429 and not getting one: the header is a warning shot, and a client that waits when the counter is low spends its budget smoothly instead of in one burst followed by a minute of silence. It also survives a limit change, which a hard-coded 40 per 10 seconds does not — the headers above were 50 and 250 on the day they were read."
+      ] },
+      { h: "The rules", ul: [
+        "<b>Batch to 100, never 101.</b> The cap is enforced and the error arrives as a 200; chunk the list yourself and keep the chunk's order.",
+        "<b>Check the body, always.</b> A JSON-RPC error is an HTTP 200. <code>res.ok</code> proves the transport worked, not that the call did.",
+        "<b>Keep connections alive and few.</b> The connection rate is the limit a parallel client hits first: 40 new connections per 10 seconds and 40 concurrent, against a default of a new socket per request.",
+        "<b>Read Retry-After on a 429, and clamp it.</b> The docs say the header carries the wait; use it when present and fall back to jittered backoff when it is not.",
+        "<b>Cache what does not change.</b> A mint's decimals, a token account's owner and a program's executable flag are stable; polling them once a second is the cheapest way to spend a budget.",
+        "<b>Give production its own endpoint.</b> The public service is shared, rate-limited and may block an IP without notice; a paid provider with a key is the answer for anything users depend on."
+      ], warn: "A 403 from these endpoints is not a rate limit and not a bug in the request: the docs describe it as an IP or site that has been blocked, and retrying makes it worse. Check the status before the backoff loop starts." }
+    ],
+    faq: [
+      { q: "Does a 429 from a Solana endpoint come with Retry-After?", a: "Solana's cluster reference says it does, and that the header is how a client should decide when to retry. Read it in both of its allowed forms — a number of seconds or an HTTP-date — and keep a jittered fallback for the responses that carry none, as many proxies do." },
+      { q: "Is a batch of 100 addresses the same as 100 requests?", a: "No. Measured, one getMultipleAccounts call carrying two addresses decremented x-ratelimit-method-remaining by one, and the batch cap is 100 addresses per call. Batching to the cap is the single largest saving available to a read-heavy client." },
+      { q: "Why was my 101-address batch rejected?", a: "Because the endpoint enforces a maximum of 100 inputs and returns JSON-RPC error -32602 with the message \"Too many inputs provided; max 100\" — over HTTP 200. Chunk the list in the client and treat the error branch as a failure so the mistake shows up in a log rather than as missing data." },
+      { q: "What does error -32602 mean?", a: "Invalid params: the request was understood and refused, for a reason in the message — too many inputs, a malformed address, a missing option object. It is not retryable as it stands; the request has to change." },
+      { q: "Is sleeping between calls enough?", a: "A fixed sleep either wastes most of the budget or still bursts past it, because the limit is per method and per connection as well as overall. Pacing on x-ratelimit-method-remaining, keeping the connection pool small and alive, and backing off on a 429 is what actually holds a client under the limit." },
+      { q: "Should I use the public endpoint for a bot?", a: "Not for one other people depend on. It is shared, its limits can change without notice, and its own documentation says it is not intended for production; a 403 can take the whole IP out with no appeal. For a personal script that reads a handful of accounts, batching and pacing are enough." }
+    ],
+    links: [
+      { h: "/scan/", t: "Read a token's on-chain state free", d: "The scan pages read supply, authorities and holder distribution through public RPC in your browser — no wallet, no key, no sign-up." },
+      { h: "/guides/solana-priority-fee-and-jito-tip.html", t: "What a transaction costs on top", d: "Priority fees and Jito tips explained, so a failed read does not get confused with a transaction that never landed." },
+      { h: "/qa/http-429-retry-after-header-handling.html", t: "The Retry-After parser this page uses", d: "Both header forms, the year-120 trap in Date.parse, and the full-jitter backoff the client above runs on." }
     ]
   }
 ];

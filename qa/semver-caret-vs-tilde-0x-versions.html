@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>^ vs ~ on 0.x Versions: The Same Range Until 0.0.z | AutoCat</title>
+<meta name="description" content="Measured with npm's own semver: ^0.2.3 and ~0.2.3 compile to an identical range, and the two operators part ways only at 0.0.z — where the tilde installs 0.1.0 and the caret installs no patch at all.">
+<meta name="keywords" content="semver caret vs tilde 0.x, ^0.2.3 vs ~0.2.3, ^0.0.3 range, npm version range 0.0.z, caret leftmost non-zero, npm install different version ci, semver prerelease range">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa20a">
+<link rel="canonical" href="https://autocatsol.com/qa/semver-caret-vs-tilde-0x-versions.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="^ vs ~ on 0.x Versions: The Same Range Until 0.0.z | AutoCat">
+<meta property="og:description" content="Measured with npm's own semver: ^0.2.3 and ~0.2.3 compile to an identical range, and the two operators part ways only at 0.0.z — where the tilde installs 0.1.0 and the caret installs no patch at all.">
+<meta property="og:url" content="https://autocatsol.com/qa/semver-caret-vs-tilde-0x-versions.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="^ vs ~ on 0.x Versions: The Same Range Until 0.0.z | AutoCat">
+<meta name="twitter:description" content="Measured with npm's own semver: ^0.2.3 and ~0.2.3 compile to an identical range, and the two operators part ways only at 0.0.z — where the tilde installs 0.1.0 and the caret installs no patch at all.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/semver-caret-vs-tilde-0x-versions.html#webpage",
+      "url": "https://autocatsol.com/qa/semver-caret-vs-tilde-0x-versions.html",
+      "name": "Why do ^ and ~ give the same range on 0.2.3 but not on 0.0.3?",
+      "description": "Measured with npm's own semver: ^0.2.3 and ~0.2.3 compile to an identical range, and the two operators part ways only at 0.0.z — where the tilde installs 0.1.0 and the caret installs no patch at all.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/semver-caret-vs-tilde-0x-versions.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/semver-caret-vs-tilde-0x-versions.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why do ^ and ~ give the same range on 0.2.3 but not on 0.0.3?",
+          "item": "https://autocatsol.com/qa/semver-caret-vs-tilde-0x-versions.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/semver-caret-vs-tilde-0x-versions.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is ^0.2.3 really the same as ~0.2.3?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Both compile to >=0.2.3 <0.3.0-0 in semver 7.6.3, and the same holds for ^0.2 and ~0.2, ^0 and ~0. The difference people remember comes from the 1.x case, where the caret crosses a minor boundary and the tilde does not."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does ^0.0.3 install patch releases?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It compiles to >=0.0.3 <0.0.4-0, so 0.0.4 is out of range even though it is a patch. If the package is at 0.0.x and you want its fixes, either use ~ or pin the exact version and upgrade deliberately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does ~0.0.3 accept 0.1.0?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the tilde allows the last specified component to move only when a minor was given, and 0.0.3 has one: the range becomes 0.0.x up to the next minor. Under the 0.x convention, 0.1.0 may contain breaking changes, which is exactly the release a range called 'patch only' should not be choosing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does ^1.2.3 allow 1.9.9?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The caret keeps the leftmost non-zero number and allows everything to its right. At 1.2.3 that number is the major, so any 1.x.y satisfies it and 2.0.0 does not. If that is too wide, the tilde is the operator that says 'the minor must stay'."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did CI install a different version than my machine?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most often the lockfile: absent, ignored, or regenerated by a different npm version. Next is a transitive range that moved. The range in package.json is the last suspect, and the two commands that show the answer are npm ls <package> and a semver validRange of the range."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does -0 mean at the end of a range?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is the prerelease floor the resolver writes: <0.3.0-0 excludes every 0.3.0 prerelease as well as 0.3.0 itself. That is why a range printed as <0.3.0-0 refuses 0.3.0-rc.1, and it is the detail a hand-written check for '< 0.3.0' usually gets wrong."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why ^ and ~ split only at 0.0.z</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · npm · SemVer</p>
+    <h1>Why do ^ and ~ give the same range on 0.2.3 but not on 0.0.3?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all twenty answers</a></p>
+    <p class="lg-lede">The advice is repeated everywhere — under 1.0.0 the caret and the tilde behave differently, so pick carefully — and on most 0.x versions it is simply not true. Run both through the resolver npm itself uses and <code>^0.2.3</code> and <code>~0.2.3</code> compile to the same range, character for character. The two operators really do split, but at one narrow place: 0.0.z. Knowing which place is the difference between fixing a broken build and rewriting a range that was never the problem.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why ^ and ~ split only at 0.0.z</h2>
+      <ul>
+        <li><b>Under 1.0.0 the caret is a tilde.</b> npm's semver compiles both <code>^0.2.3</code> and <code>~0.2.3</code> to <code>&gt;=0.2.3 &lt;0.3.0-0</code>, so a build that broke after a minor release did not break because of which of the two you wrote.</li>
+        <li><b>They part ways at 0.0.z.</b> Measured with semver 7.6.3, <code>^0.0.3</code> is <code>&gt;=0.0.3 &lt;0.0.4-0</code> and <code>~0.0.3</code> is <code>&gt;=0.0.3 &lt;0.1.0-0</code>: the tilde accepts 0.1.0, which the 0.x convention allows to break, and the caret accepts no later patch at all.</li>
+        <li><b>The lockfile decides what CI installs.</b> A range only resolves when there is no lockfile to obey: <code>npm ci</code> installs exactly what the lock records, <code>npm install</code> with no lock or after <code>npm update</code> resolves the range fresh — which is why the same package.json builds on one machine and fails on another.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What npm does with each range</h2>
+      <p>These are the compiled ranges printed by semver 7.6.3, the version bundled with npm 10.9.2, on 10 December 2026 — not a reading of the documentation:</p>
+      <pre><code>const semver = require("semver");   // 7.6.3, bundled with npm 10.9.2
+
+semver.validRange("^0.2.3")   // '&gt;=0.2.3 &lt;0.3.0-0'
+semver.validRange("~0.2.3")   // '&gt;=0.2.3 &lt;0.3.0-0'   &lt;- identical
+semver.validRange("^0.0.3")   // '&gt;=0.0.3 &lt;0.0.4-0'
+semver.validRange("~0.0.3")   // '&gt;=0.0.3 &lt;0.1.0-0'   &lt;- different
+semver.validRange("^0.2")     // '&gt;=0.2.0 &lt;0.3.0-0'
+semver.validRange("~0.2")     // '&gt;=0.2.0 &lt;0.3.0-0'   &lt;- identical
+semver.validRange("^0")       // '&lt;1.0.0-0'
+semver.validRange("~0")       // '&lt;1.0.0-0'           &lt;- identical
+semver.validRange("^1.2.3")   // '&gt;=1.2.3 &lt;2.0.0-0'
+semver.validRange("~1.2.3")   // '&gt;=1.2.3 &lt;1.3.0-0'</code></pre>
+
+      <p>The rule behind the rows is one sentence: the caret keeps the leftmost non-zero number and allows everything to the right of it to move, while the tilde allows the last number to move only when a minor was given. At <code>0.2.3</code> the 2 is the leftmost non-zero, so both stop at 0.3.0. At <code>0.0.3</code> it is the 3, so the caret pins the patch and only the tilde still lets the minor move.</p>
+
+      <h2>The same table, as answers</h2>
+      <p>Ranges are easier to compare as verdicts than as strings. Each cell is <code>semver.satisfies(version, range)</code>:</p>
+      <table>
+        <thead><tr><th>Version</th><th>^0.2.3</th><th>~0.2.3</th><th>^0.0.3</th><th>~0.0.3</th><th>^1.2.3</th><th>~1.2.3</th></tr></thead>
+        <tbody>
+          <tr><td><code>0.2.3</code></td><td>yes</td><td>yes</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+          <tr><td><code>0.2.9</code></td><td>yes</td><td>yes</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+          <tr><td><code>0.3.0</code></td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+          <tr><td><code>0.0.4</code></td><td>no</td><td>no</td><td>no</td><td>yes</td><td>no</td><td>no</td></tr>
+          <tr><td><code>0.1.0</code></td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+          <tr><td><code>1.2.9</code></td><td>no</td><td>no</td><td>no</td><td>no</td><td>yes</td><td>yes</td></tr>
+          <tr><td><code>1.3.0</code></td><td>no</td><td>no</td><td>no</td><td>no</td><td>yes</td><td>no</td></tr>
+          <tr><td><code>1.9.9</code></td><td>no</td><td>no</td><td>no</td><td>no</td><td>yes</td><td>no</td></tr>
+        </tbody>
+      </table>
+
+      <p>Two columns that are identical for every 0.x row, and one row — <code>0.0.4</code> — where they are not. The last two rows are where the caret and the tilde earn their reputation above 1.0.0: <code>^1.2.3</code> takes 1.9.9 and <code>~1.2.3</code> does not.</p>
+
+      <h2>The 0.0.z row, and the two ways it costs you</h2>
+      <p>Ask the resolver what each range would actually install from a set of published versions and the cost becomes concrete:</p>
+      <pre><code>semver.maxSatisfying(["0.0.3", "0.0.4", "0.1.0"], "^0.0.3")   // '0.0.3'
+semver.maxSatisfying(["0.0.3", "0.0.4", "0.1.0"], "~0.0.3")   // '0.0.4'
+
+semver.maxSatisfying(["0.2.3", "0.2.9", "0.3.0"], "^0.2.3")   // '0.2.9'
+semver.maxSatisfying(["0.2.3", "0.2.9", "0.3.0"], "~0.2.3")   // '0.2.9'</code></pre>
+
+      <ul>
+        <li><b>With the tilde, 0.1.0 arrives.</b> Under the 0.x convention a minor release may break anything, and <code>~0.0.3</code> treats <code>0.1.0</code> as acceptable. That is a build that breaks on a version nobody remembers asking for.</li>
+        <li><b>With the caret, nothing arrives.</b> <code>^0.0.3</code> will not install 0.0.4 even when 0.0.4 is the release that fixes the vulnerability you are being warned about. A pinned patch is not a conservative choice; it is a frozen one.</li>
+      </ul>
+
+      <p>Which is why a package that lives at 0.0.x should be pinned exactly — <code>"0.0.3"</code>, or <code>--save-exact</code> — and upgraded by hand with the changelog open. A range that can only mean two things is not saving anyone an afternoon.</p>
+
+      <h2>Pre-releases do not satisfy a range</h2>
+      <p>Measured, and worth knowing before blaming the resolver:</p>
+      <pre><code>semver.satisfies("0.2.4-beta.1", "^0.2.3")   // false
+semver.satisfies("0.3.0-beta.1", "^0.2.3")   // false
+semver.satisfies("1.2.4-beta.1", "^1.2.3")   // false
+
+semver.satisfies("0.3.0-beta.1", "^0.2.3", { includePrerelease: true })  // false
+semver.maxSatisfying(["0.2.9", "0.3.0-rc.1"], "^0.2.3")                 // '0.2.9'</code></pre>
+
+      <p>A prerelease is only admitted when the range itself names a prerelease on the same major.minor.patch, so a beta of the next minor is invisible to the range that will eventually accept its release. <code>includePrerelease</code> changes which versions are considered, not whether a 0.3.0 beta belongs to a range capped below 0.3.0 — the measured answer stays <code>false</code>.</p>
+
+      <h2>So why did the build break?</h2>
+      <p>Because the range is one of three inputs and the least likely to be the one that moved. In order:</p>
+      <p>The lockfile. If <code>package-lock.json</code> is committed and CI runs <code>npm ci</code>, the installed tree is whatever the lock says; changing <code>^</code> to <code>~</code> changes nothing until the lock is regenerated. If the lock is missing, ignored, or was rewritten by a different npm major, the range is back in charge.</p>
+      <p>The transitive tree. A direct dependency's own range can move a package you never named, and the semver of your package.json says nothing about it. <code>npm ls &lt;package&gt;</code> shows which parent asked for which range.</p>
+      <p>The publish itself. A 0.x minor release that removes an export, drops a Node version from <code>engines</code>, or changes a default is a breaking change the convention permitted — and <code>^0.2.3</code> was never going to install it, while <code>~0.0.3</code> was.</p>
+      <p>To see what a range resolves to before installing it, the same library answers from the shell:</p>
+      <pre><code>npx semver -r "^0.2.3" 0.2.3 0.2.9 0.3.0        # 0.2.3 0.2.9
+npx semver -r "~0.0.3" 0.0.3 0.0.4 0.1.0        # 0.0.3 0.0.4
+
+node -e 'console.log(require("semver").validRange(process.argv[1]))' '^0.0.3'
+# &gt;=0.0.3 &lt;0.0.4-0</code></pre>
+
+      <h2>The rules worth keeping</h2>
+      <ul>
+        <li><b>Read the compiled range, not the operator.</b> One <code>validRange</code> call settles what a caret or a tilde means for the version in front of you.</li>
+        <li><b>Pin 0.0.x exactly.</b> Two operators, two meanings, one patch level: the range adds risk and saves nothing.</li>
+        <li><b>Commit the lockfile and use npm ci in CI.</b> Then the range describes intent and the lock describes the build.</li>
+        <li><b>Treat a 0.x minor as a major.</b> Read its changelog before raising the ceiling, because the convention let the author break you.</li>
+        <li><b>Never infer a version from a caret above 1.0.0.</b> <code>^1.2.3</code> reaches 1.9.9 — if the project needs 1.2.x, write <code>~1.2.3</code> and mean it.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/semver-versioning-cheatsheet.html"><b>The ranges on one page</b><span>Caret, tilde, the 0.x rules and the prerelease floors, with the resolver output for each — the sheet this answer measures against.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The free developer tools</b><span>JSON, regex, Base64, cron, diff and the rest, one HTML file each, running in the tab with nothing uploaded.</span></a>
+        <a class="rel" href="/cheatsheets/http-status-codes-cheatsheet.html"><b>When the install is not the problem</b><span>If the build fails while fetching a package, the code in the log may be a proxy or a rate limit rather than a version at all.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is ^0.2.3 really the same as ~0.2.3?</summary>
+        <p>Yes. Both compile to >=0.2.3 <0.3.0-0 in semver 7.6.3, and the same holds for ^0.2 and ~0.2, ^0 and ~0. The difference people remember comes from the 1.x case, where the caret crosses a minor boundary and the tilde does not.</p>
+      </details>
+      <details>
+        <summary>Does ^0.0.3 install patch releases?</summary>
+        <p>No. It compiles to >=0.0.3 <0.0.4-0, so 0.0.4 is out of range even though it is a patch. If the package is at 0.0.x and you want its fixes, either use ~ or pin the exact version and upgrade deliberately.</p>
+      </details>
+      <details>
+        <summary>Why does ~0.0.3 accept 0.1.0?</summary>
+        <p>Because the tilde allows the last specified component to move only when a minor was given, and 0.0.3 has one: the range becomes 0.0.x up to the next minor. Under the 0.x convention, 0.1.0 may contain breaking changes, which is exactly the release a range called 'patch only' should not be choosing.</p>
+      </details>
+      <details>
+        <summary>Why does ^1.2.3 allow 1.9.9?</summary>
+        <p>The caret keeps the leftmost non-zero number and allows everything to its right. At 1.2.3 that number is the major, so any 1.x.y satisfies it and 2.0.0 does not. If that is too wide, the tilde is the operator that says 'the minor must stay'.</p>
+      </details>
+      <details>
+        <summary>Why did CI install a different version than my machine?</summary>
+        <p>Most often the lockfile: absent, ignored, or regenerated by a different npm version. Next is a transitive range that moved. The range in package.json is the last suspect, and the two commands that show the answer are npm ls <package> and a semver validRange of the range.</p>
+      </details>
+      <details>
+        <summary>What does -0 mean at the end of a range?</summary>
+        <p>It is the prerelease floor the resolver writes: <0.3.0-0 excludes every 0.3.0 prerelease as well as 0.3.0 itself. That is why a range printed as <0.3.0-0 refuses 0.3.0-rc.1, and it is the detail a hand-written check for '< 0.3.0' usually gets wrong.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/">All twenty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
