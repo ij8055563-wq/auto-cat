@@ -377,7 +377,9 @@ var foot = html.slice(footStart, html.indexOf("</div>", footStart));
    badge sits on the site, so that badge joined the row as sixty. */
 /* 2026-12-10: TheSaaSDir drops a free submission on day 21 unless its "Featured on TheSaaSDir"
    badge links back, so that badge joined the row as sixty-one. */
-check("the footer now keeps sixty-one directory badges", (foot.match(/<a /g) || []).length, 61);
+/* 2026-12-10: TheAIToolsDir runs the same drop-on-day-21 rule for its own submission, so its
+   badge followed TheSaaSDir's as sixty-two. */
+check("the footer now keeps sixty-two directory badges", (foot.match(/<a /g) || []).length, 62);
 ["scanPanel", "devExitPanel", "wxPanel", "hotmovers", "whale-cluster", "arena", "signal-scorecard", "watchlist"].forEach(function (id) {
   ok("the Live 11 " + id + " survived", html.indexOf('id="' + id + '"') !== -1);
 });
