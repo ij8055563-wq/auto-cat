@@ -42,7 +42,8 @@ function bad(msg) { problems++; console.log("  FAIL " + msg); }
    answer should not leave a hard-coded five behind in six places. */
 const NUMWORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven",
   "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
-  "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+  "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two",
+  "twenty-three", "twenty-four", "twenty-five"];
 const COUNT = NUMWORDS[PAGES.length] || String(PAGES.length);
 const COUNT_CAP = COUNT.charAt(0).toUpperCase() + COUNT.slice(1);
 
@@ -148,7 +149,7 @@ function head(p) {
 <meta name="keywords" content="${esc(p.keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-10-qa20a">
+<meta name="autocat-build" content="2026-12-10-qa25a">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AutoCat">
@@ -382,7 +383,7 @@ function hub() {
         "@type": "FAQPage",
         "@id": url + "#faq",
         mainEntity: [
-          { "@type": "Question", name: "What is this Q&A page?", acceptedAnswer: { "@type": "Answer", text: COUNT_CAP + " questions developers search often enough that an answer deserves a page rather than a comment: a JSON ID that changes after parsing and a token amount that loses its last digits, a JWT whose time claims are in milliseconds or in local time, a cron line that runs on either day field, a CORS preflight that comes back 404, a space that travels as %20 in one place and as + in another, a Base64 padding rule, a millisecond value in a seconds field, a UUID built from Math.random(), a Solana mint authority and freeze authority that can be read without a wallet, a priority fee charged on the compute limit rather than on the compute used, a Token-2022 transfer fee, a set of bundled wallets that looks like forty buyers, a 429 whose Retry-After arrives as a date, a 502 that hides a POST the upstream already stored, an Excel CSV that needs three bytes before its Korean text, a caret that behaves like a tilde until 0.0.z, and a Solana batch that spends one method unit instead of a hundred. Each answer opens with the short version, then shows the code or the numbers behind it." } },
+          { "@type": "Question", name: "What is this Q&A page?", acceptedAnswer: { "@type": "Answer", text: COUNT_CAP + " questions developers search often enough that an answer deserves a page rather than a comment: a cron line that fires 288 times a day where 24 were meant and a day-field rule that ORs instead of ANDs, a 401 that must carry a challenge and the 403 a client must not retry, a key JSON.stringify drops where the same value becomes null inside an array, a curl command whose -d turned a read into a POST, a greedy quantifier that ate the whole line, a JSON ID that changes after parsing and a token amount that loses its last digits, a JWT whose time claims are in milliseconds or in local time, a CORS preflight that comes back 404, a space that travels as %20 in one place and as + in another, a Base64 padding rule, a millisecond value in a seconds field, a UUID built from Math.random(), a Solana mint authority and freeze authority that can be read without a wallet, a priority fee charged on the compute limit rather than on the compute used, a Token-2022 transfer fee, a set of bundled wallets that looks like forty buyers, a 429 whose Retry-After arrives as a date, a 502 that hides a POST the upstream already stored, an Excel CSV that needs three bytes before its Korean text, a caret that behaves like a tilde until 0.0.z, and a Solana batch that spends one method unit instead of a hundred. Each answer opens with the short version, then shows the code or the numbers behind it." } },
           { "@type": "Question", name: "Are the tools on these pages free?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every tool linked from an answer is a static HTML file on autocatsol.com that runs in your tab: no account, no key, no usage limit, and nothing pasted into it is uploaded. The Solana reads use public JSON-RPC and public APIs, so they need a network connection but no wallet." } },
           { "@type": "Question", name: "How were the answers checked?", acceptedAnswer: { "@type": "Answer", text: "Each answer was run or read on 10 December 2026 and says where the evidence came from: node output for the JSON and JWT examples, a walk of the calendar for the cron counts, and real getAccountInfo and getTokenLargestAccounts responses from a public Solana RPC for the two on-chain answers. If something has changed since, the contact page is the way to say so." } },
           { "@type": "Question", name: "Can I quote an answer?", acceptedAnswer: { "@type": "Answer", text: "Yes, with a link to the page. The short answer at the top of each page is written to be quoted as it stands; the code blocks are short enough to paste. Attribution to AutoCat with the URL is all that is asked." } }
@@ -418,7 +419,7 @@ ${PAGES.filter(p => p.group === g).map(p => `      <li>
 <meta name="keywords" content="${esc(HUB.keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-10-qa20a">
+<meta name="autocat-build" content="2026-12-10-qa25a">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
@@ -498,7 +499,7 @@ ${cardsFor(g)}`).join("\n\n")}
 
       <h2>How the evidence was gathered</h2>
       <ul>
-        <li><b>Run, not remembered.</b> The JSON and JWT outputs were produced by Node v22.14.0 on 10 December 2026; the cron run counts are a walk of every date from 2027-01-01 to 2036-12-31.</li>
+        <li><b>Run, not remembered.</b> The JSON, JSON.stringify, JWT and regex outputs were produced by Node v22.14.0 on 10 December 2026; the cron lists and counts are a walk of every minute of December 2026; and the curl and 401/403 rows are curl 8.14.1 against a server on 127.0.0.1, read on the server side.</li>
         <li><b>Read from the source.</b> The Solana answers quote <code>getAccountInfo</code> with <code>jsonParsed</code>, <code>getTokenLargestAccounts</code> and <code>getSignaturesForAddress</code> against a public mainnet RPC, and the rent deposit is that RPC's own <code>getMinimumBalanceForRentExemption</code> answer for a 165-byte account.</li>
         <li><b>Named, with its limits.</b> Each page says what its check cannot prove. A null mint authority is not a verdict on a token; a bundle is not a rug by itself; a decoded token is not a trusted one.</li>
       </ul>

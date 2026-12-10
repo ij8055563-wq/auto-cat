@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>curl -d Makes It a POST, and -G Puts the Data in the URL | AutoCat</title>
+<meta name="description" content="Add -d and curl changes the method to POST, sets a form content type and sends the bytes as a body; -G keeps the data and moves it into the query string. Measured on a local server.">
+<meta name="keywords" content="curl -d post, curl -d get, curl -G, curl -X GET -d body, curl data binary newline, curl content-type form-urlencoded, curl sends post">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa25a">
+<link rel="canonical" href="https://autocatsol.com/qa/curl-data-implies-post-vs-get.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="curl -d Makes It a POST, and -G Puts the Data in the URL | AutoCat">
+<meta property="og:description" content="Add -d and curl changes the method to POST, sets a form content type and sends the bytes as a body; -G keeps the data and moves it into the query string. Measured on a local server.">
+<meta property="og:url" content="https://autocatsol.com/qa/curl-data-implies-post-vs-get.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="curl -d Makes It a POST, and -G Puts the Data in the URL | AutoCat">
+<meta name="twitter:description" content="Add -d and curl changes the method to POST, sets a form content type and sends the bytes as a body; -G keeps the data and moves it into the query string. Measured on a local server.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/curl-data-implies-post-vs-get.html#webpage",
+      "url": "https://autocatsol.com/qa/curl-data-implies-post-vs-get.html",
+      "name": "Why does curl send a POST as soon as I add -d?",
+      "description": "Add -d and curl changes the method to POST, sets a form content type and sends the bytes as a body; -G keeps the data and moves it into the query string. Measured on a local server.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/curl-data-implies-post-vs-get.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/curl-data-implies-post-vs-get.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does curl send a POST as soon as I add -d?",
+          "item": "https://autocatsol.com/qa/curl-data-implies-post-vs-get.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/curl-data-implies-post-vs-get.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is -d the same as --data-raw?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Almost: --data-raw is -d without the special meaning of @, so a payload that starts with an @ is sent literally instead of being read from a file. Neither one encodes anything — as the manual says, the data is passed on exactly as it was provided."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I add a query string to a GET request?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Either write it into the URL, or use -G with --data-urlencode so that curl builds it and encodes the values. -G on its own does nothing: it is the flag that tells curl where the data from -d should go."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my server see an empty body?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Two usual causes: the request was a GET because -G was used, or it was a POST that the server answered with a 301 or 302 and curl followed as a GET, dropping the body. A trace with -v or --trace-ascii shows both requests and settles which one happened."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I send a body with DELETE or PATCH?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — -X PATCH -d '…' or -X DELETE -d '…' sends it, and the content type follows -d. The method flag does not make a server understand the body, though; check that the endpoint reads one for that method before relying on it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does -d encode my data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A space, an ampersand or a plus inside -d is sent as typed, which is why a form value with special characters needs --data-urlencode. The one character with a meaning of its own is @: it says the rest is a file name, unless --data-raw is used instead."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the trailing newline missing from my JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because -d given a file strips carriage returns and newlines, while --data-binary keeps them. If the body is hashed, signed or compared byte for byte, use --data-binary and the file's exact contents."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>curl -d makes the request a POST</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · curl · HTTP</p>
+    <h1>Why does curl send a POST as soon as I add -d?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all twenty-five answers</a></p>
+    <p class="lg-lede">curl chooses the method from what you gave it to send. -d is a body, and a body on an HTTP request means POST unless a flag says otherwise — which is why a command that reads like a query arrives at the server as a write.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">curl -d makes the request a POST</h2>
+      <ul>
+        <li><b>-d is data for the body, and a body means POST.</b> The manual: -d “Sends the specified data in a POST request” and sets the form content type, with no <code>-X</code> needed to say so.</li>
+        <li><b>-G keeps the data and drops the body.</b> <code>-G -d a=1 -d b=2</code> arrived as <code>GET /submit?a=1&amp;b=2</code> with no body and no content type: the same bytes, in the URL.</li>
+        <li><b>-X GET -d sends a GET with a body.</b> The method is overridden and the body still goes, form type attached — legal HTTP that many servers, caches and proxies will not read the way you expect.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The two options, from the manual</h2>
+      <pre><code>-d, --data &lt;data&gt;
+    (HTTP MQTT) Sends the specified data in a POST request to the HTTP
+    server, in the same way that a browser does when a user has filled in an
+    HTML form and presses the submit button. This makes curl pass the data to
+    the server using the content-type application/x-www-form-urlencoded.
+
+-G, --get
+    (HTTP) When used, this option makes all data specified with --data,
+    --data-binary or --data-urlencode to be used in an HTTP GET request
+    instead of the POST request that otherwise would be used. curl appends
+    the provided data to the URL as a query string.</code></pre>
+
+      <p>Read the second one closely: it does not add a query string to whatever method you chose, it changes POST into GET. The two options are alternatives for the same data, not filters applied one after the other, which is why <code>-G</code> alone with nothing to send changes nothing at all.</p>
+
+      <h2>What the server received</h2>
+      <p>One local Node server, one log line per request, curl 8.14.1:</p>
+      <table>
+        <thead><tr><th>Command</th><th>Method</th><th>Target</th><th>Content-Type</th><th>Length</th><th>Body</th></tr></thead>
+        <tbody>
+          <tr><td><code>curl URL</code></td><td>GET</td><td><code>/submit</code></td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><code>curl -d id=7 URL</code></td><td>POST</td><td><code>/submit</code></td><td><code>application/x-www-form-urlencoded</code></td><td>4</td><td><code>id=7</code></td></tr>
+          <tr><td><code>curl -d '{"id":7}' -H 'Content-Type: application/json' URL</code></td><td>POST</td><td><code>/submit</code></td><td><code>application/json</code></td><td>8</td><td><code>{"id":7}</code></td></tr>
+          <tr><td><code>curl -G -d id=7 URL</code></td><td>GET</td><td><code>/submit?id=7</code></td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><code>curl -X GET -d id=7 URL</code></td><td>GET</td><td><code>/submit</code></td><td><code>application/x-www-form-urlencoded</code></td><td>4</td><td><code>id=7</code></td></tr>
+          <tr><td><code>curl -X POST URL</code></td><td>POST</td><td><code>/submit</code></td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><code>curl -I URL</code></td><td>HEAD</td><td><code>/submit</code></td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <p>Row six is worth a second look: <code>-X POST</code> with nothing to send produced a POST with no <code>Content-Type</code> and no <code>Content-Length</code> at all, because curl had no body to describe. A server that requires a length may answer 411 Length Required, and a server that branches on content type sees neither header — <code>-d ''</code> is the way to send an empty body with the headers that belong to one.</p>
+
+      <h2>The @ and the newline that disappears</h2>
+      <p>A file given to -d is not sent byte for byte. The manual says carriage returns and newlines are stripped from a file read this way, and a nine-byte file arrives as eight:</p>
+      <pre><code>printf '{"id":7}\n' &gt; payload.json       9 bytes on disk
+curl -d @payload.json                     POST, length 8, body {"id":7}
+curl --data-binary @payload.json          POST, length 9, body {"id":7}\n</code></pre>
+
+      <p>For JSON this is the difference between a body a strict parser accepts and one it may refuse on trailing whitespace — harmless in most parsers, and a signature mismatch wherever the body is hashed. <code>--data-binary @file</code> sends the file exactly as it is, and that is the option for JSON and for anything signed.</p>
+
+      <h2>When the data has to be in the URL</h2>
+      <p><code>-G</code> exists because some endpoints take parameters only in the query string, and because a GET is cacheable, shareable and visible in a log — three things a POST body is not. The form that keeps the encoding right is <code>-G --data-urlencode</code>:</p>
+      <pre><code>curl -G --data-urlencode 'q=x y' URL        GET /submit?q=x+y
+curl -G -d 'q=x y' URL                      curl: (3) URL rejected: Malformed input to a URL function</code></pre>
+
+      <p>The second line is not a quirk to work around: <code>-d</code> puts the bytes into the string exactly as typed, and a raw space is not legal in a request target. <code>--data-urlencode</code> is the option that encodes, and it sends a space as <code>+</code> in a query — the same question as <a href="/qa/url-encode-percent20-vs-plus-query.html">%20 vs +</a>, from the command line.</p>
+
+      <h2>The form for each job</h2>
+      <ul>
+        <li><b>A JSON API.</b> <code>-H 'Content-Type: application/json' --data-binary @body.json</code>: the file's bytes are the body, including the newline at the end.</li>
+        <li><b>A form post.</b> <code>-d a=1 -d b=2</code>: curl joins the pieces with <code>&amp;</code> and sets the form content type, which is what the browser would have sent.</li>
+        <li><b>A GET with parameters.</b> <code>-G --data-urlencode 'q=x y'</code>: the URL carries the data and the encoding is done for you.</li>
+        <li><b>No body at all.</b> <code>-X POST</code> or <code>--head</code>; remember that neither adds a content type, so a server may not recognise the request as the one you meant.</li>
+        <li><b>Following a redirect.</b> A 301 or 302 answers a POST with a GET and the body is dropped; expect the second request to carry nothing, and use <code>-v</code> to see both.</li>
+      </ul>
+
+      <h2>Seeing it before it reaches the server</h2>
+      <p><code>curl -v</code> prints the request line and the headers curl built, and <code>--trace-ascii -</code> prints the body too — the fastest way to catch a POST that was meant to be a GET, or a JSON body that lost its content type. The other options, with the exit codes, are on the <a href="/cheatsheets/curl-cheat-sheet.html">curl cheat sheet</a>; what came back is on the <a href="/cheatsheets/http-status-codes-cheatsheet.html">status codes cheat sheet</a>.</p>
+
+      <div class="warn"><p><b>Careful.</b> A state-changing request should never be built from <code>-X POST</code> plus a query string. Proxies, caches and browsers treat the method and the URL independently, and a retry of a state-changing request is not the same as a re-read of it. Keep the method honest and put the data where the method says it goes.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/curl-cheat-sheet.html"><b>curl cheat sheet</b><span>The flags that change the method, the body and the headers, and the exit codes that explain a command that failed silently.</span></a>
+        <a class="rel" href="/cheatsheets/http-status-codes-cheatsheet.html"><b>HTTP status codes cheat sheet</b><span>What the server's answer means for a retry, including the 411 that follows a POST with no length.</span></a>
+        <a class="rel" href="/qa/url-encode-percent20-vs-plus-query.html"><b>Why %20 becomes + in a query</b><span>The encoding behind -G --data-urlencode, and the reason a raw space is rejected before the request leaves.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is -d the same as --data-raw?</summary>
+        <p>Almost: --data-raw is -d without the special meaning of @, so a payload that starts with an @ is sent literally instead of being read from a file. Neither one encodes anything — as the manual says, the data is passed on exactly as it was provided.</p>
+      </details>
+      <details>
+        <summary>How do I add a query string to a GET request?</summary>
+        <p>Either write it into the URL, or use -G with --data-urlencode so that curl builds it and encodes the values. -G on its own does nothing: it is the flag that tells curl where the data from -d should go.</p>
+      </details>
+      <details>
+        <summary>Why did my server see an empty body?</summary>
+        <p>Two usual causes: the request was a GET because -G was used, or it was a POST that the server answered with a 301 or 302 and curl followed as a GET, dropping the body. A trace with -v or --trace-ascii shows both requests and settles which one happened.</p>
+      </details>
+      <details>
+        <summary>Can I send a body with DELETE or PATCH?</summary>
+        <p>Yes — -X PATCH -d '…' or -X DELETE -d '…' sends it, and the content type follows -d. The method flag does not make a server understand the body, though; check that the endpoint reads one for that method before relying on it.</p>
+      </details>
+      <details>
+        <summary>Does -d encode my data?</summary>
+        <p>No. A space, an ampersand or a plus inside -d is sent as typed, which is why a form value with special characters needs --data-urlencode. The one character with a meaning of its own is @: it says the rest is a file name, unless --data-raw is used instead.</p>
+      </details>
+      <details>
+        <summary>Why is the trailing newline missing from my JSON?</summary>
+        <p>Because -d given a file strips carriage returns and newlines, while --data-binary keeps them. If the body is hashed, signed or compared byte for byte, use --data-binary and the file's exact contents.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/">All twenty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

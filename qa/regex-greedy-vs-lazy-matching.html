@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greedy .* vs Lazy .*? in a Regex, With the Runs | AutoCat</title>
+<meta name="description" content="A greedy quantifier takes as much as it can and gives characters back one at a time; a lazy one takes as little as it can. The same line, both matches, and what backtracking costs.">
+<meta name="keywords" content="regex greedy vs lazy, .*? lazy quantifier, regex backtracking, regex matches too much, non-greedy regex, catastrophic backtracking, redos">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa25a">
+<link rel="canonical" href="https://autocatsol.com/qa/regex-greedy-vs-lazy-matching.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Greedy .* vs Lazy .*? in a Regex, With the Runs | AutoCat">
+<meta property="og:description" content="A greedy quantifier takes as much as it can and gives characters back one at a time; a lazy one takes as little as it can. The same line, both matches, and what backtracking costs.">
+<meta property="og:url" content="https://autocatsol.com/qa/regex-greedy-vs-lazy-matching.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Greedy .* vs Lazy .*? in a Regex, With the Runs | AutoCat">
+<meta name="twitter:description" content="A greedy quantifier takes as much as it can and gives characters back one at a time; a lazy one takes as little as it can. The same line, both matches, and what backtracking costs.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/regex-greedy-vs-lazy-matching.html#webpage",
+      "url": "https://autocatsol.com/qa/regex-greedy-vs-lazy-matching.html",
+      "name": "Why does a greedy .* swallow the whole line while a lazy .*? stops at the first tag?",
+      "description": "A greedy quantifier takes as much as it can and gives characters back one at a time; a lazy one takes as little as it can. The same line, both matches, and what backtracking costs.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/regex-greedy-vs-lazy-matching.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/regex-greedy-vs-lazy-matching.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does a greedy .* swallow the whole line while a lazy .*? stops at the first tag?",
+          "item": "https://autocatsol.com/qa/regex-greedy-vs-lazy-matching.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/regex-greedy-vs-lazy-matching.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is ? after a quantifier the same as optional?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. After an atom, ? makes it optional (zero or one). After a quantifier, ? makes that quantifier lazy. a?? is both at once — an optional a, tried lazily — while a?* is a syntax error, because there is nothing for the second quantifier to repeat."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a lazy match faster?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sometimes, and not for the reason people assume: it examines fewer characters before it can stop, so a pattern that needs only the first match often finishes sooner. On a failing match both forms can walk the same exponential tree, and a lazy quantifier nested inside another one is no safer at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does .* stop at the end of the first line?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because . does not match line terminators by default. Add the s flag for dotAll, or use [\\s\\S] where the flag is unavailable — and remember that ^ and $ still anchor to the whole string until the m flag is set."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I match the last occurrence of something?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use a greedy quantifier with an anchor — /.*\\/([^\\/]+)$/ takes the last path segment — or use lastIndexOf for a literal. A lazy quantifier with a global match gives you every occurrence, which is a different answer from the last one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the same regex hang the server on one input?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nested quantifiers or overlapping alternatives let the engine try exponentially many ways to fail. The measured line above goes from 3 ms to 234 ms with six more characters. Rewrite it without the nesting, bound its quantifiers, cap the input length, and never run a user-supplied pattern without a time limit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does any engine turn backtracking off?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, and it is the better fix when you control the engine. V8 in Node has an optional linear-time engine for the patterns it supports, Go's RE2 and Rust's regex never backtrack, and they all give up backreferences and lookarounds in exchange. In a browser the practical answer is a pattern that cannot blow up."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Greedy .* vs lazy .*?</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Regex · quantifiers</p>
+    <h1>Why does a greedy .* swallow the whole line while a lazy .*? stops at the first tag?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all twenty-five answers</a></p>
+    <p class="lg-lede">The two patterns differ by one character and can return different text from the same line. In the worst case they differ by four orders of magnitude in time.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Greedy .* vs lazy .*?</h2>
+      <ul>
+        <li><b>Greedy takes the most, then gives back.</b> A quantifier is greedy unless a <code>?</code> follows it: it matches as many characters as it can and backtracks until the rest of the pattern fits.</li>
+        <li><b>Lazy starts at zero and grows.</b> <code>&lt;(.*?)&gt;</code> on <code>&lt;b&gt;bold&lt;/b&gt;</code> returns <code>&lt;b&gt;</code> where <code>&lt;(.*)&gt;</code> returns the whole line, quotes included.</li>
+        <li><b>The cost appears with nesting.</b> <code>(a+)+$</code> on 26 a's ending in <code>!</code> took 234 ms; <code>^a+$</code> took under a microsecond, and every two more a's multiply the first by about four.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>One line, two answers</h2>
+      <p>The same string, read by both patterns, printed exactly as Node produced it:</p>
+      <pre><code>input             &lt;b&gt;bold&lt;/b&gt; and &lt;i&gt;italic&lt;/i&gt;
+/&lt;(.*)&gt;/          match "&lt;b&gt;bold&lt;/b&gt; and &lt;i&gt;italic&lt;/i&gt;"
+                  group 1 "b&gt;bold&lt;/b&gt; and &lt;i&gt;italic&lt;/i"
+/&lt;(.*?)&gt;/         match "&lt;b&gt;"
+                  group 1 "b"</code></pre>
+
+      <p>The greedy pattern consumed to the end of the line and then gave characters back until a <code>&gt;</code> let the rest of the pattern match — and the last <code>&gt;</code> is at the very end, so the match is the whole line and the capture starts after the first <code>&lt;</code>. The lazy pattern stopped at the first <code>&gt;</code> it could reach.</p>
+      <p>Neither is more correct. They answer different questions: “the last tag” and “the first tag”. The bug is almost never the quantifier; it is choosing one without deciding which question the line asks.</p>
+
+      <p>Make the delimiter appear twice and the difference is content, not just length:</p>
+      <pre><code>input             /v1.2.3/build/foo/v9.9.9/build
+/\/v(.*)\/build/   group 1 "1.2.3/build/foo/v9.9.9"
+/\/v(.*?)\/build/  group 1 "1.2.3"</code></pre>
+
+      <p>Here the trailing literal is what confines a greedy match: it stops at the last <code>/build</code> in the line, while the lazy one stops at the first. When the input holds a single occurrence, both agree — which is exactly why a mistake of this kind passes every test written against a short sample.</p>
+
+      <h2>Under the global flag the count changes</h2>
+      <pre><code>/&lt;.*&gt;/g  on &lt;a&gt;&lt;b&gt;&lt;c&gt;   ["&lt;a&gt;&lt;b&gt;&lt;c&gt;"]
+/&lt;.*?&gt;/g on &lt;a&gt;&lt;b&gt;&lt;c&gt;   ["&lt;a&gt;","&lt;b&gt;","&lt;c&gt;"]</code></pre>
+
+      <p><code>String.prototype.match</code> with <code>g</code> restarts after each match, so a greedy quantifier that reached the end of the string has nothing left to find and returns one element where the lazy one returns three. “My regex only finds the first tag” and “my regex only returns one match” are the same question asked from two sides.</p>
+
+      <h2>What the specification says</h2>
+      <p>ECMA-262 defines both forms in its grammar: <code>*</code>, <code>+</code>, <code>?</code> and <code>{n,m}</code> are greedy, and the same quantifier followed by <code>?</code> is the non-greedy form. The semantics are a repetition tried as many times as possible (greedy) or as few as possible (lazy), with the rest of the pattern attempted at each step — the behaviour usually called backtracking, and the reason the order of a pattern's parts matters as much as the parts themselves.</p>
+
+      <h2>The cost, measured</h2>
+      <p>Same machine, median of five runs after a warm-up:</p>
+      <table>
+        <thead><tr><th>Pattern</th><th>Input</th><th>Median</th></tr></thead>
+        <tbody>
+          <tr><td><code>(a+)+$</code></td><td>20 a's + <code>!</code></td><td>3.58 ms</td></tr>
+          <tr><td><code>(a+)+$</code></td><td>22 a's + <code>!</code></td><td>14.48 ms</td></tr>
+          <tr><td><code>(a+)+$</code></td><td>24 a's + <code>!</code></td><td>58.70 ms</td></tr>
+          <tr><td><code>(a+)+$</code></td><td>26 a's + <code>!</code></td><td>234.52 ms</td></tr>
+          <tr><td><code>^a+$</code></td><td>20–26 a's + <code>!</code></td><td>0.0001–0.0002 ms</td></tr>
+        </tbody>
+      </table>
+
+      <p>The failing input is the expensive one. Because the string ends in <code>!</code>, the anchored pattern must fail, and <code>(a+)+</code> has exponentially many ways to split the same run of a's before it can conclude that none of them works. Two more characters multiply the time by about four, which is what <code>2<sup>n</sup></code> looks like at this size: the same line at 40 characters would take roughly an hour on this machine by the same doubling, and at 60 it does not finish in any useful time.</p>
+      <p>The fix is not a faster machine. It is a pattern whose work is bounded: <code>a+$</code> instead of <code>(a+)+$</code>, a negated class instead of a lazy dot, a bound like <code>.{0,64}</code> where a bound exists, and an input length cap in front of anything a stranger can send.</p>
+
+      <h2>Choosing the pattern</h2>
+      <ul>
+        <li><b>The first delimiter: lazy, or a negated class.</b> <code>&lt;.*?&gt;</code> stops at the first <code>&gt;</code>; <code>&lt;[^&gt;]*&gt;</code> cannot pass one at all, and is usually faster because there is nothing to give back.</li>
+        <li><b>The last delimiter: greedy.</b> <code>/v(.*)/build</code> wants the last <code>/build</code> in the line, and the greedy form says exactly that.</li>
+        <li><b>Both anchors, always.</b> <code>^.*$</code> with the <code>m</code> flag is a line; <code>.*</code> alone is a fragment, and the same pattern will match inside a word it was never meant for.</li>
+        <li><b>A bounded quantifier where a bound exists.</b> <code>.{0,64}</code> fails in a fixed number of steps on a hostile input, where <code>.*</code> will walk a megabyte.</li>
+      </ul>
+
+      <div class="warn"><p><b>Careful.</b> A lazy quantifier is not automatically the safe one. <code>.*?</code> at the end of a pattern still backtracks as far as the string allows, and a lazy quantifier nested inside another one backtracks just as badly as a greedy quantifier does. The fix for a slow pattern is to remove the ambiguity — a negated class, an anchor, a bound — not to add a question mark and hope.</p></div>
+
+      <h2>The other half: a dot does not match a line break</h2>
+      <p>The second half of “why does my regex match nothing”: <code>.</code> excludes line terminators unless the <code>s</code> flag is set. Measured:</p>
+      <pre><code>/a.*b/.test('a\nb')        false
+/a.*b/s.test('a\nb')       true
+/a[\s\S]*b/.test('a\nb')  true
+/^.*$/.test('a\nb')        false
+/^.*$/m.exec('a\nb')[0]    "a"</code></pre>
+
+      <p><code>[\s\S]</code> is the older way to say “anything, newlines included”, and it is still needed where the engine has no <code>s</code> flag. The <code>m</code> flag changes what <code>^</code> and <code>$</code> anchor to, not what <code>.</code> matches — two flags with two jobs, and a common source of a pattern that works on one line and stops silently at the first break.</p>
+
+      <h2>Test the exact line before it ships</h2>
+      <p>The <a href="/dev/regex-tester.html">regex tester</a> shows every match and every capture group for a pattern and a sample you paste, in your tab, with the flags as checkboxes — the quickest way to see what a greedy quantifier swallowed. The <a href="/cheatsheets/javascript-regex-cheatsheet.html">JavaScript regex cheat sheet</a> has the quantifiers, the lookarounds and the flags in one table.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/regex-tester.html"><b>Regex tester</b><span>Paste a pattern and a sample; every match and capture group is shown, with the flags as checkboxes, in your tab.</span></a>
+        <a class="rel" href="/cheatsheets/javascript-regex-cheatsheet.html"><b>JavaScript regex cheat sheet</b><span>Quantifiers, classes, lookarounds and flags on one page, with the greedy and lazy forms side by side.</span></a>
+        <a class="rel" href="/qa/url-encode-percent20-vs-plus-query.html"><b>A pattern that bites in a URL</b><span>Where a permissive quantifier passes validation and the encoded form still differs — the same kind of too-loose match.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is ? after a quantifier the same as optional?</summary>
+        <p>No. After an atom, ? makes it optional (zero or one). After a quantifier, ? makes that quantifier lazy. a?? is both at once — an optional a, tried lazily — while a?* is a syntax error, because there is nothing for the second quantifier to repeat.</p>
+      </details>
+      <details>
+        <summary>Is a lazy match faster?</summary>
+        <p>Sometimes, and not for the reason people assume: it examines fewer characters before it can stop, so a pattern that needs only the first match often finishes sooner. On a failing match both forms can walk the same exponential tree, and a lazy quantifier nested inside another one is no safer at all.</p>
+      </details>
+      <details>
+        <summary>Why does .* stop at the end of the first line?</summary>
+        <p>Because . does not match line terminators by default. Add the s flag for dotAll, or use [\s\S] where the flag is unavailable — and remember that ^ and $ still anchor to the whole string until the m flag is set.</p>
+      </details>
+      <details>
+        <summary>How do I match the last occurrence of something?</summary>
+        <p>Use a greedy quantifier with an anchor — /.*\/([^\/]+)$/ takes the last path segment — or use lastIndexOf for a literal. A lazy quantifier with a global match gives you every occurrence, which is a different answer from the last one.</p>
+      </details>
+      <details>
+        <summary>Why does the same regex hang the server on one input?</summary>
+        <p>Nested quantifiers or overlapping alternatives let the engine try exponentially many ways to fail. The measured line above goes from 3 ms to 234 ms with six more characters. Rewrite it without the nesting, bound its quantifiers, cap the input length, and never run a user-supplied pattern without a time limit.</p>
+      </details>
+      <details>
+        <summary>Does any engine turn backtracking off?</summary>
+        <p>Yes, and it is the better fix when you control the engine. V8 in Node has an optional linear-time engine for the patterns it supports, Go's RE2 and Rust's regex never backtrack, and they all give up backreferences and lookarounds in exchange. In a browser the practical answer is a pattern that cannot blow up.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/">All twenty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

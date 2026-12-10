@@ -71,7 +71,7 @@ const DEV_TOOLS = path.join(ROOT, "dev-tools");
    them carries a date of its own that this builder could read). */
 const DEV_TODAY = "2026-12-09";
 const DEV_TOOLS_TODAY = "2026-12-09";
-/* the /qa/ cluster — the five long-tail answers and their hub, opened
+/* the /qa/ cluster — the twenty-five long-tail answers and their hub, opened
    2026-12-10 — is written by tools/build-qa-pages.js. Like dev/ and
    dev-tools/, its folder is read here at build time, so the six rows
    survive every scan rebuild and a page added to qa/ later is listed

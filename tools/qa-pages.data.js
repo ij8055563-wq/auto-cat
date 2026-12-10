@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   The /qa/ cluster — five long-tail answers, written to be the page a
+   The /qa/ cluster — twenty-five long-tail answers, written to be the page a
    search result can quote.
 
    Why this exists (playbook 1209 #107): Quora answered eight questions
@@ -38,10 +38,10 @@
 const TODAY = "2026-12-10";
 
 const HUB = {
-  title: "Developer Q&A: Twenty Long-Tail Answers With the Code | AutoCat",
-  desc: "Twenty questions developers actually search — JSON.parse digits, token amounts, JWT exp in UTC, cron day fields, CORS, percent-encoding, Retry-After, 502 vs 504, the Excel BOM, ^ vs ~ on 0.x, Solana authorities and RPC limits — answered with code.",
-  keywords: "json.parse 18 digit id, javascript precision loss, jwt exp milliseconds, jwt exp timezone, cron day of month day of week, cors preflight 404, options 403, percent20 vs plus, base64url jwt padding, unix timestamp seconds vs milliseconds, math.random uuid, solana priority fee, compute unit limit, solana freeze authority, token-2022 transfer fee, solana mint authority revoked, solana bundled wallets, retry-after header 429, 502 vs 504, excel csv utf-8 bom, semver caret vs tilde 0.x, solana rpc 429",
-  lede: "Twenty questions that come up often enough to be worth a page of their own: the ID that changes after JSON.parse, the token amount that loses its last digits, the JWT whose exp was written in milliseconds or in local time, the cron line that fires 627 times instead of 15, the OPTIONS preflight that comes back 404, the %20 that arrives as a plus, the Base64 padding that breaks a token in a URL, the millisecond value sent to a seconds field, the UUID built from Math.random(), the mint authority and the freeze authority that can be read with no wallet, the priority fee charged on a limit rather than on the compute used, the transfer fee that taxes every swap, the forty wallets that are really one buyer, the 429 whose Retry-After is a date, the 502 that duplicated a POST, the Excel CSV that needs three bytes at the front, the caret that behaves like a tilde until 0.0.z, and the Solana batch that spends one unit instead of a hundred. Each answer opens with the short version, then shows the code or the numbers behind it, then hands you the free tool that does it on your machine."
+  title: "Developer Q&A: Twenty-Five Long-Tail Answers With the Code | AutoCat",
+  desc: "Twenty-five developer questions answered with code: cron */5, 401 vs 403, JSON.stringify dropping undefined, curl -d making a POST, greedy vs lazy regex, JSON.parse digits, JWT exp, CORS, the Excel BOM, Solana authorities.",
+  keywords: "cron every 5 minutes, cron */5 vs 5, 401 vs 403, www-authenticate, json.stringify undefined, json stringify nan, curl -d post, curl -G, regex greedy vs lazy, regex backtracking, json.parse 18 digit id, javascript precision loss, jwt exp milliseconds, jwt exp timezone, cron day of month day of week, cors preflight 404, options 403, percent20 vs plus, base64url jwt padding, unix timestamp seconds vs milliseconds, math.random uuid, solana priority fee, compute unit limit, solana freeze authority, token-2022 transfer fee, solana mint authority revoked, solana bundled wallets, retry-after header 429, 502 vs 504, excel csv utf-8 bom, semver caret vs tilde 0.x, solana rpc 429",
+  lede: "Twenty-five questions that come up often enough to be worth a page of their own: the cron line that fires 288 times a day instead of 24, the 401 that a client refreshes and the 403 it should not, the key JSON.stringify silently dropped, the curl command that turned a read into a POST, the regex that matched the whole line where a tag was meant, the ID that changes after JSON.parse, the token amount that loses its last digits, the JWT whose exp was written in milliseconds or in local time, the cron line whose day fields are ORed and fires 627 times instead of 15, the OPTIONS preflight that comes back 404, the %20 that arrives as a plus, the Base64 padding that breaks a token in a URL, the millisecond value sent to a seconds field, the UUID built from Math.random(), the mint authority and the freeze authority that can be read with no wallet, the priority fee charged on a limit rather than on the compute used, the transfer fee that taxes every swap, the forty wallets that are really one buyer, the 429 whose Retry-After is a date, the 502 that duplicated a POST, the Excel CSV that needs three bytes at the front, the caret that behaves like a tilde until 0.0.z, and the Solana batch that spends one unit instead of a hundred. Each answer opens with the short version, then shows the code or the numbers behind it, then hands you the free tool that does it on your machine."
 };
 
 const PAGES = [
@@ -2073,7 +2073,499 @@ const PAGES = [
       { h: "/guides/solana-priority-fee-and-jito-tip.html", t: "What a transaction costs on top", d: "Priority fees and Jito tips explained, so a failed read does not get confused with a transaction that never landed." },
       { h: "/qa/http-429-retry-after-header-handling.html", t: "The Retry-After parser this page uses", d: "Both header forms, the year-120 trap in Date.parse, and the full-jitter backoff the client above runs on." }
     ]
+  },
+
+  /* ----------------------------------------------------------------- 21 */
+  {
+    slug: "cron-every-5-minutes-vs-at-minute-5",
+    group: "developer",
+    tag: "cron · scheduling",
+    question: "Does */5 in the minute field mean every five minutes, or five past the hour?",
+    shortQ: "Cron: */5 vs 5 in the minute field",
+    title: "Cron */5 vs 5: Every Five Minutes, or Minute Five? | AutoCat",
+    desc: "In the minute field */5 expands to 0,5,10…55 and fires 288 times a day, while 5 fires once an hour at 00:05. Both lines print the same first run; the next ten tell them apart.",
+    keywords: "cron every 5 minutes, */5 * * * *, 5 * * * *, crontab minute field, cron step values, cron */7, cron step restarts every hour",
+    lede: "The two lines differ by one character before the five, and both fire at 00:05. One keeps going five minutes later, the other waits until the next hour, and a log taken over a few minutes cannot tell them apart.",
+    short: [
+      { b: "A field is a list, not an expression.", t: "In the minute field <code>*/5</code> is the list 0,5,10,…,55 — twelve runs an hour, 288 a day. <code>5</code> is the single minute 5, once an hour, 24 a day." },
+      { b: "Both fire at 00:05 first.", t: "The second run is where they part: 00:10 for <code>*/5</code> and 01:05 for <code>5</code>, which is why one line in a log proves nothing about the schedule." },
+      { b: "A step restarts every hour.", t: "<code>*/7</code> is 0,7,…,56 and then 00 again, so the last gap of each hour is four minutes and the job runs 216 times a day, not every seven minutes." }
+    ],
+    blocks: [
+      { h: "The field, in the words of crontab(5)", p: [
+        "A cron field is a list of allowed numbers, and a step is shorthand for part of that list. The manual is explicit that the step applies inside the field it is written in:"
+      ], code: { lines: [
+        "A field may contain an asterisk (*), which always stands for \"first-last\".",
+        "",
+        "Step values can be used in conjunction with ranges. Following a range with",
+        "\"/<number>\" specifies skips of the number's value through the range.",
+        "Step values are also permitted after an asterisk, so if specifying a job to be",
+        "run every two hours, you can use \"*/2\".",
+        "",
+        "minute         0-59",
+        "hour           0-23"
+      ] } },
+      { p: [
+        "So the minute field of <code>*/5</code> is the twelve values 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55 — no more. It is not “every five minutes from now”; it is those twelve minutes of every hour, forever. <code>5 * * * *</code> is the one value 5: once an hour, at five minutes past.",
+        "And because the step is attached to the field rather than to the clock, it starts again at the top of every hour. That is the whole difference, and it is the source of the next surprise as soon as the step does not divide the field."
+      ] },
+      { h: "The next ten runs from the same moment", p: [
+        "Both lines evaluated from 2026-12-10 00:00 UTC on this machine, minute by minute:"
+      ], code: { lines: [
+        "*/5 * * * *   next 10 after 2026-12-10 00:00Z",
+        "  00:05  00:10  00:15  00:20  00:25  00:30  00:35  00:40  00:45  00:50",
+        "",
+        "5 * * * *     next 10 after 2026-12-10 00:00Z",
+        "  00:05  01:05  02:05  03:05  04:05  05:05  06:05  07:05  08:05  09:05"
+      ] } },
+      { p: [
+        "The first entry is identical, which is exactly how the wrong line survives a test. From the second entry on, one list is a heartbeat and the other is a daily appointment that happens to fall at :05."
+      ] },
+      { h: "Counted over a month", p: [
+        "The same walk over every minute of December 2026 — 44,640 of them — prices the difference in runs:"
+      ], table: {
+        head: ["Line", "Runs in Dec 2026", "Per day", "What it actually is"],
+        rows: [
+          ["<code>*/5 * * * *</code>", "8,928", "288", "twelve minutes of every hour"],
+          ["<code>5 * * * *</code>", "744", "24", "minute 5 of every hour"],
+          ["<code>5/5 * * * *</code>", "8,184", "264", "5,10,…,55: the same cadence anchored at 5, so 00:00 is skipped"],
+          ["<code>*/7 * * * *</code>", "6,696", "216", "0,7,…,56 then 00: a four-minute gap at the end of each hour"],
+          ["<code>0 */5 * * *</code>", "155", "5", "the hour field: 00,05,10,15,20"]
+        ]
+      } },
+      { p: [
+        "Two rows carry the traps. <code>5/5</code> looks like a typo of <code>*/5</code> and is a different schedule: a step after a number starts at that number, so the twelve runs begin at 5 and the first five minutes of the hour are empty. And <code>*/7</code> is the manual's own example of a step that does not divide its field — 60 is not a multiple of 7, so the step runs out at 56 and the next run is at the top of the hour."
+      ], note: "crontab(5) puts the same warning in its NOTES section: specifying <code>*/35</code> for the minute field “won't cause that entry to be executed every 35 minutes; instead, it will be executed twice every hour, at 0 and 35 minutes past”." },
+      { h: "The same step in the other four fields", ul: [
+        "<b>Hours.</b> <code>*/5</code> there is 0,5,10,15,20 — five runs a day at minute 0, measured as 155 in December. <code>5</code> in the hour field is 05:00 only.",
+        "<b>Day of month.</b> <code>*/5</code> is 1,6,11,16,21,26,31 and then 1 again: seven days in a 31-day month, four in February, a one-day gap after the 31st.",
+        "<b>Month.</b> <code>*/5</code> is 1,6,11 — three runs a year, not one every five months.",
+        "<b>Seconds.</b> There is no seconds field. Five fields cannot express anything faster than once a minute, and <code>*/1</code> is simply <code>*</code>."
+      ] },
+      { h: "How to tell a schedule from a run log", p: [
+        "A single execution at 00:05 is consistent with both lines, and an execution at 00:10 rules the second one out — but only if the log covers the boundary, and most sampling does not. The reliable check is a next-run listing: paste the line into the [[cron parser|/dev/cron-parser.html]], compare its ten times with the list above, and the difference is visible in the second row. The [[cron expressions cheat sheet|/cheatsheets/cron-expressions-cheatsheet.html]] has the field ranges and every step form on one page."
+      ] },
+      { h: "When the cadence really has to be an interval", p: [
+        "<code>*/5</code> is not an interval. It never drifts, but it also never resumes where it stopped: a job that took eleven minutes from 00:05 ran again at 00:10 while the first copy was still working, and two copies of a billing task are worse than a late one.",
+        "If the requirement is “five minutes after the last run finished”, a cron line cannot express it. Run every five minutes behind a lock file and let the copy that finds the lock exit, which keeps the clock honest and the work single. A systemd timer has the same limitation, and <code>OnUnitInactiveSec=5min</code> is the one form that measures from the end of the previous run — worth knowing when the interval matters more than the time on the clock."
+      ] },
+      { warn: "A step does not de-duplicate. The same line in /etc/cron.d and in a user crontab runs twice at every matching minute, and so do two containers that both mount a copy of the file. When a job runs twice as often as the table above says, look for the second crontab before you look at the step." }
+    ],
+    faq: [
+      { q: "Is */5 exactly the same as 0,5,10,15,20,25,30,35,40,45,50,55?", a: "In the minute field, yes: the list and the step expand to the same twelve values, and a next-run listing shows the same ten times. The list form earns its keep when the step would start in the wrong place — 2-59/5 is 2,7,…,57, which leaves the first two minutes of each hour alone." },
+      { q: "Why does an every-five-minutes job run 288 times and not 300?", a: "Because a day has 1,440 minutes and 1,440 ÷ 5 = 288 — twelve runs an hour, 24 hours. A count near 300 in a day's log means something else is running the job as well, or the line is in two crontabs." },
+      { q: "Does every cron implementation expand */5 the same way?", a: "The step syntax comes from Vixie cron, which Debian and Ubuntu cron, cronie, the BSDs and BusyBox all inherit, so */5 in the minute field is those twelve values everywhere. Quartz is the exception that matters in Java: it takes a six-field expression with seconds first, so */5 in its first field is every five seconds." },
+      { q: "How do I run at minute 5 and minute 35 only?", a: "Write the two values: 5,35 * * * *. A step cannot skip 30 minutes of an hour twice cleanly, but 5-59/30 expands to 5 and 35, which is the same schedule written the other way." },
+      { q: "What is the quickest way to see what a line does?", a: "A next-run listing, before it is deployed. Paste it into the cron parser linked above, or run systemd-analyze calendar for a timer expression, and read ten times rather than one; the second run is the part a log usually hides." }
+    ],
+    links: [
+      { h: "/dev/cron-parser.html", t: "Cron Expression Parser", d: "Paste a five-field line and read the next ten run times in your tab, with the minutes it expands to spelled out." },
+      { h: "/cheatsheets/cron-expressions-cheatsheet.html", t: "Cron expressions cheat sheet", d: "Field ranges, step forms and the special strings on one page, so a line can be checked without the man page open." },
+      { h: "/qa/cron-day-of-month-day-of-week-or-rule.html", t: "The other cron trap: day fields are ORed", d: "0 0 13 * 5 is every Friday plus every 13th — 627 runs in ten years where 15 were meant." }
+    ]
+  },
+
+  /* ----------------------------------------------------------------- 22 */
+  {
+    slug: "http-401-vs-403-api-auth",
+    group: "developer",
+    tag: "HTTP · Auth",
+    question: "Should an API answer a bad token with 401 or with 403?",
+    shortQ: "401 vs 403 in an API",
+    title: "401 vs 403 in an API: Wrong Credentials or Wrong Scope? | AutoCat",
+    desc: "401 says no valid credentials arrived and must carry a WWW-Authenticate challenge; 403 says they were valid and the action is refused. Both answers, measured on the wire.",
+    keywords: "401 vs 403, 401 unauthorized vs 403 forbidden, www-authenticate header, api 403 invalid token, bearer challenge, insufficient scope 403, 407 proxy authentication",
+    lede: "Both answers mean no, and a client that treats them as the same will either log out a user whose token was fine or retry with one that will never be accepted. The difference is a header and the promise behind it.",
+    short: [
+      { b: "401 is about the credentials.", t: "RFC 9110: the request “has not been applied because it lacks valid authentication credentials”, and the response MUST carry a <code>WWW-Authenticate</code> challenge." },
+      { b: "403 is about the action.", t: "“The server understood the request but refuses to fulfill it” — a valid key without the scope, or a rule that has nothing to do with the key. Signing in again changes nothing." },
+      { b: "The challenge is what a client can act on.", t: "A 401's challenge names the scheme and whether a refresh might help; a 403 that carries none tells the client the token was never the problem." }
+    ],
+    blocks: [
+      { h: "The two codes, quoted", p: [
+        "From RFC 9110, HTTP Semantics, the two paragraphs that decide every argument about this:"
+      ], code: { lines: [
+        "15.5.2  401 Unauthorized",
+        "The 401 (Unauthorized) status code indicates that the request has not been",
+        "applied because it lacks valid authentication credentials for the target",
+        "resource. The server generating a 401 response MUST send a WWW-Authenticate",
+        "header field (Section 11.6.1) containing at least one challenge applicable to",
+        "the target resource.",
+        "",
+        "15.5.4  403 Forbidden",
+        "The 403 (Forbidden) status code indicates that the server understood the",
+        "request but refuses to fulfill it. A server that wishes to make public why the",
+        "request has been forbidden can describe that reason in the response content."
+      ] } },
+      { p: [
+        "The line between them is drawn in §11.4 of the same document: “A server that receives valid credentials that are not adequate to gain access ought to respond with the 403 (Forbidden) status code.” Valid but not enough is 403. Missing or invalid is 401.",
+        "The name is the historical mistake. 401 has been called Unauthorized since HTTP/1.0 and has always been about authentication — who you are — while the code that means “you may not” is 403. The MUST on <code>WWW-Authenticate</code> is the part implementations skip most often."
+      ] },
+      { h: "What the responses look like on the wire", p: [
+        "Two responses from a local server, read off the socket rather than through a client library:"
+      ], code: { lines: [
+        "HTTP/1.1 401 Unauthorized",
+        "WWW-Authenticate: Bearer realm=\"api\", error=\"invalid_token\"",
+        "Date: Thu, 10 Dec 2026 02:53:47 GMT",
+        "Connection: close",
+        "Transfer-Encoding: chunked",
+        "",
+        "HTTP/1.1 403 Forbidden",
+        "Content-Type: application/json",
+        "Date: Thu, 10 Dec 2026 02:53:47 GMT",
+        "Connection: close",
+        "Transfer-Encoding: chunked"
+      ] } },
+      { p: [
+        "The 401 names the scheme and the failure; the 403 in this pair carries no challenge, because re-sending the same request with the same credential cannot change the outcome — only a different one can, and naming what is missing is the body's job. The bodies are empty here and do not have to be: §15.5.4 gives a server room to describe the reason in the response content, and a 403 is more useful when it does."
+      ] },
+      { h: "One guard, two answers", p: [
+        "The rule fits in one middleware with a single decision point. This is the function the next measurement ran, verbatim:"
+      ], code: { lines: [
+        "function guard(req, required) {",
+        "  const token = readBearer(req);            // Authorization: Bearer <token>",
+        "  if (!token) {",
+        "    return { status: 401, headers: { \"WWW-Authenticate\": 'Bearer realm=\"api\"' } };",
+        "  }",
+        "  const claims = verify(token);             // signature and exp",
+        "  if (!claims) {",
+        "    return { status: 401, headers: { \"WWW-Authenticate\": 'Bearer realm=\"api\", error=\"invalid_token\"' } };",
+        "  }",
+        "  if (!claims.scope.includes(required)) {   // valid token, not enough rights",
+        "    return { status: 403, headers: { \"Content-Type\": \"application/json\" } };",
+        "  }",
+        "  return null;                              // the route runs",
+        "}"
+      ] } },
+      { h: "The cases, measured", p: [
+        "Three requests against that server, with the body each one got back:"
+      ], table: {
+        head: ["Request", "Status", "WWW-Authenticate", "Body"],
+        rows: [
+          ["no <code>Authorization</code> header", "401", "<code>Bearer realm=\"api\"</code>", "empty"],
+          ["<code>Bearer tok-expired</code>", "401", "<code>Bearer realm=\"api\", error=\"invalid_token\"</code>", "empty"],
+          ["<code>Bearer tok-read</code>, route needs <code>admin:write</code>", "403", "none", "<code>{\"error\":\"insufficient_scope\",\"required\":\"admin:write\"}</code>"]
+        ]
+      } },
+      { p: [
+        "Two 401s and one 403, and the client's behaviour should now split three ways: with no header, authenticate; with an expired token, refresh once and retry once; with the wrong scope, stop and ask for the scope. A client that sees one code for all three either loops or gives up, and both are worse than the original refusal."
+      ] },
+      { h: "Where the two get swapped, and what it costs", ul: [
+        "<b>A 403 for an expired token.</b> The refresh path never runs, and the user is told they lack permission for something they had a minute ago.",
+        "<b>A 401 for a scope problem.</b> The client refreshes, retries, is refused again, and either loops until it gives up or ends a session that was perfectly good.",
+        "<b>A bare 401 with no challenge.</b> Measured on the first test server: a 401 without <code>WWW-Authenticate</code> leaves the client with nothing to act on, and RFC 9110 says the server MUST send it.",
+        "<b>A 403 that invites a retry.</b> A challenge on a 403 is allowed — §11.6.1 says a server MAY send one in other responses to show that different credentials might affect the outcome — but it has to mean that credentials could help. On a scope problem they cannot.",
+        "<b>A 404 instead of a 403.</b> §15.5.4 allows an origin server that wants to hide the existence of a forbidden resource to answer 404. That is a deliberate choice for tenant isolation, not an accident to be corrected.",
+        "<b>A 407 for a proxy.</b> Proxy authentication is its own code with its own header, <code>Proxy-Authenticate</code>. A proxy that answers 401 sends origin credentials to the wrong place, and a client that reads 407 as 401 sends proxy credentials to the origin."
+      ] },
+      { h: "Reading it off a real API", p: [
+        "<code>curl -sI https://host/admin</code> prints the status line first and then one line per header; a 401 without <code>WWW-Authenticate</code> is worth reporting to whoever runs the API, because the specification leaves no room for it. The full list of 4xx and 5xx meanings, and which of them a client may retry, is on the [[HTTP status codes cheat sheet|/cheatsheets/http-status-codes-cheatsheet.html]].",
+        "When the token itself is in question, decode it before blaming the server: the [[JWT decoder|/dev/jwt-decoder.html]] shows <code>exp</code>, <code>nbf</code> and any scope claim in your tab, and [[decoding is not verifying|/qa/jwt-decode-vs-verify-security.html]] is the reason to read those fields and still not trust them."
+      ] }
+    ],
+    faq: [
+      { q: "Does 401 mean the password or the token was wrong?", a: "Not necessarily: it means no valid credentials arrived. That covers a missing header, a malformed scheme, an expired token, a signature from the wrong key and a token issued for another audience. The challenge's error parameter is the server's chance to say which, and a client should read it before deciding what to do." },
+      { q: "Can a 403 carry WWW-Authenticate?", a: "It can. RFC 9110 §11.6.1 says a server MAY send a challenge in other responses to indicate that supplying different credentials might affect the outcome. The question to ask is whether re-authenticating could help: for an insufficient scope it usually cannot, so a client that retries on any challenge will loop." },
+      { q: "Is 404 better than 403 when a resource must stay hidden?", a: "RFC 9110 §15.5.4 allows an origin server that wishes to hide the existence of a forbidden resource to answer 404 instead. It is a real trade: the caller stops learning that the resource exists, and the operator stops getting a clean signal that a permission was denied." },
+      { q: "What about proxy authentication?", a: "That is 407 Proxy Authentication Required with a Proxy-Authenticate challenge, not 401. A proxy that answers 401 sends the client's origin credentials to the wrong place, and a client that treats 407 as 401 sends proxy credentials to the origin." },
+      { q: "Should a client log the user out at the first 401?", a: "Only after the refresh attempt fails. The usual ladder is: on 401, refresh once, retry once, and end the session if the retry is refused again. A 401 handled without that ladder logs people out whenever a token expires mid-request, which is a normal event and not an attack." },
+      { q: "Is 403 the same as 401 for a request with no credentials at all?", a: "No, and the choice changes the user experience: 401 makes a client ask for credentials, 403 tells it that asking will not help. An API that answers 403 to a request with no header leaves the client with no way to know that signing in would work." }
+    ],
+    links: [
+      { h: "/cheatsheets/http-status-codes-cheatsheet.html", t: "HTTP status codes cheat sheet", d: "Every 4xx and 5xx in one table, with whether a client should retry, re-authenticate or stop." },
+      { h: "/dev/jwt-decoder.html", t: "JWT decoder", d: "Paste a bearer token and read exp, nbf and the claims in your tab — nothing uploaded, and no signature check." },
+      { h: "/qa/jwt-decode-vs-verify-security.html", t: "Decoding a JWT is not verifying it", d: "Why a payload you can read is not a payload you can trust, and where the check has to happen." }
+    ]
+  },
+
+  /* ----------------------------------------------------------------- 23 */
+  {
+    slug: "json-stringify-undefined-nan-null",
+    group: "developer",
+    tag: "JavaScript · JSON",
+    question: "Why does JSON.stringify drop undefined keys but turn NaN into null?",
+    shortQ: "JSON.stringify: undefined vs null vs NaN",
+    title: "JSON.stringify: undefined Vanishes, NaN Becomes null | AutoCat",
+    desc: "A key whose value is undefined is left out of the string while NaN, Infinity and undefined inside an array become null — and a BigInt throws. The rule, with the outputs.",
+    keywords: "json.stringify undefined, json stringify removes undefined, json.stringify nan null, json stringify infinity, json stringify bigint error, json round trip undefined",
+    lede: "Serialising has to produce JSON, and JSON knows four primitives: string, number, boolean, null. A JavaScript value outside those four is either skipped or replaced, and which one happens depends on whether the engine is walking an object or an array.",
+    short: [
+      { b: "In an object the key disappears.", t: "<code>JSON.stringify({ a: 1, b: undefined })</code> is <code>{\"a\":1}</code>: the key is not written as null, it is not written at all." },
+      { b: "In an array the slot becomes null.", t: "An array's length has to survive, so <code>JSON.stringify([undefined, NaN, () =&gt; 1])</code> is <code>[null,null,null]</code>." },
+      { b: "BigInt is the value that throws.", t: "<code>TypeError: Do not know how to serialize a BigInt</code>, because writing it as a JSON number would lose the precision the type was chosen for." }
+    ],
+    blocks: [
+      { h: "The rule, in one paragraph of documentation", p: [
+        "MDN states both halves together, and they are the whole answer:"
+      ], code: { lines: [
+        "undefined, Function, and Symbol values are not valid JSON values. If any such",
+        "values are encountered during conversion, they are either omitted (when found",
+        "in an object) or changed to null (when found in an array).",
+        "",
+        "The numbers Infinity and NaN, as well as the value null, are all considered",
+        "null. (But unlike the values in the previous point, they would never be omitted.)"
+      ] } },
+      { p: [
+        "ECMA-262 reaches the same place through steps instead of a sentence. <code>SerializeJSONProperty</code> returns <code>undefined</code> for a value that has no JSON form, the object's serialisation skips a property whose value came back <code>undefined</code>, and <code>SerializeJSONArray</code> writes the token <code>null</code> in the slot so that the indices of everything after it stay where they were.",
+        "That last clause is the reason the two behaviours differ at all: an object is a set of named members and can lose one without changing the meaning of the others, while an array is a sequence whose positions are the meaning."
+      ] },
+      { h: "Every case, run", p: [
+        "Node v22.14.0, one call per row:"
+      ], table: {
+        head: ["Value", "JSON.stringify(value)"],
+        rows: [
+          ["<code>{ a: undefined }</code>", "<code>{}</code>"],
+          ["<code>{ a: null }</code>", "<code>{\"a\":null}</code>"],
+          ["<code>{ a: NaN, b: Infinity, c: -Infinity }</code>", "<code>{\"a\":null,\"b\":null,\"c\":null}</code>"],
+          ["<code>{ a: () =&gt; 1 }</code>", "<code>{}</code>"],
+          ["<code>[undefined, NaN, () =&gt; 1]</code>", "<code>[null,null,null]</code>"],
+          ["<code>[, , ,]</code> — three holes", "<code>[null,null,null]</code>"],
+          ["<code>{ a: 1n }</code>", "throws <code>TypeError: Do not know how to serialize a BigInt</code>"],
+          ["<code>{ toJSON: () =&gt; \"short\" }</code>", "<code>\"short\"</code>"],
+          ["<code>new Date(0)</code>", "<code>\"1970-01-01T00:00:00.000Z\"</code>"],
+          ["<code>JSON.stringify(undefined)</code>", "<code>undefined</code> — the value, not the string"]
+        ]
+      } },
+      { h: "The round trip that changes the shape", p: [
+        "The key existed, had a value, and did not survive the trip:"
+      ], code: { lines: [
+        "Object.keys({ id: 7, note: undefined })      [\"id\",\"note\"]",
+        "\"note\" in { id: 7, note: undefined }         true",
+        "JSON.stringify({ id: 7, note: undefined })   {\"id\":7}",
+        "Object.keys(JSON.parse('{\"id\":7}'))          [\"id\"]"
+      ] } },
+      { p: [
+        "This matters wherever <code>undefined</code> was carrying a meaning. A patch document built by <code>JSON.stringify</code> says nothing about <code>note</code>, so a merge-patch server keeps the old value, and the client that meant “clear this field” has sent an instruction to leave it alone. JSON Merge Patch (RFC 7386) makes the two exactly opposite: a member whose value is <code>null</code> is removed, and a member that is absent is left as it is.",
+        "So <code>undefined</code> and <code>null</code> are not interchangeable on the way out. Decide which one the wire format means and write that one into the object; a serialiser cannot guess which of the two you intended."
+      ] },
+      { h: "Three fixes, one per problem", ul: [
+        "<b>A null-preserving replacer.</b> <code>JSON.stringify(value, (k, v) =&gt; v === undefined ? null : v)</code> on <code>{ a: undefined }</code> produced <code>{\"a\":null}</code>: every key is written and the receiver sees an explicit null.",
+        "<b>A null written at the source.</b> If the field is nullable in the schema, put <code>null</code> in the object and the problem never arrives — the serialiser has nothing to drop.",
+        "<b>A string for a BigInt.</b> <code>(k, v) =&gt; typeof v === \"bigint\" ? v.toString() : v</code> keeps the digits; a JSON number would not, as [[why an 18-digit ID changes after JSON.parse|/qa/why-json-parse-breaks-18-digit-ids.html]] shows from the other side of the same limit."
+      ] },
+      { h: "What is not a JSON problem", p: [
+        "Two of these get blamed on JSON and are not. <code>toJSON</code> is the object's own chance to say how it wants to be written — <code>Date</code> uses it to produce an ISO string, which is why a date leaves as text and comes back as text — and <code>Symbol</code>-keyed properties are outside JSON's model entirely, so they are dropped before any value is considered and a replacer array cannot bring them back either."
+      ] },
+      { h: "Check the payload before it ships", p: [
+        "Paste the object into the [[JSON formatter|/dev/json-formatter.html]] and read the string, not the object: that is exactly what the receiver will parse, and the keys that vanished show up as the difference. For a number that arrives with its last digits changed, the same tool's parse path is where to look next, and [[why token amounts drift|/qa/json-bigint-precision-loss-javascript.html]] covers the arithmetic behind it."
+      ] },
+      { warn: "A log line built with <code>JSON.stringify({ id, note })</code> is empty when every field is <code>undefined</code> — <code>{}</code> is the most misleading line a logger can print. Log the keys and their types when a payload matters, not only the serialised object." }
+    ],
+    faq: [
+      { q: "Does JSON.stringify modify the object?", a: "No. It reads the properties and calls toJSON where one exists; the object is unchanged. The mutation people see is usually a second reference to the same nested object being edited elsewhere before the string was written." },
+      { q: "Why does a Date become a string?", a: "Date.prototype.toJSON returns toISOString, so the value is serialised as an ISO 8601 string in UTC. Parsing it back gives a string, not a Date — the type is not in JSON, so whatever revives it has to put the type back." },
+      { q: "Is null the same as undefined after a round trip?", a: "Only one direction is lossless. null survives as null; undefined in an object never reaches the string, and undefined in an array arrives as null. After JSON.parse, an undefined property and a missing one are the same thing: absent." },
+      { q: "Why does a Symbol-keyed property disappear?", a: "Because JSON object members have string names and a Symbol is not one; the serialiser ignores those properties entirely, including when a replacer array names the symbol. Copy the value onto a string key first if it has to travel." },
+      { q: "Can a BigInt be sent in JSON at all?", a: "Not as a number: JSON has one number type, defined by IEEE-754, and it cannot hold a 64-bit integer exactly. Send it as a string and let the receiver parse a big integer, or choose a format with an integer type of its own." },
+      { q: "Why does JSON.stringify return undefined rather than a string?", a: "Because a value with no JSON form at the top level has nothing to serialise — there is no enclosing object to skip the member of and no array slot to fill. The return type includes undefined for exactly this case, and code that feeds it straight into a request body sends nothing, or the wrong thing." }
+    ],
+    links: [
+      { h: "/dev/json-formatter.html", t: "JSON formatter", d: "Reads, formats and validates a payload in your tab, and shows the parse error at the line it happened on." },
+      { h: "/qa/why-json-parse-breaks-18-digit-ids.html", t: "The same limit, on the way in", d: "Why an 18-digit ID is rounded by JSON.parse before your code sees it, and the three ways to keep the digits." },
+      { h: "/qa/json-bigint-precision-loss-javascript.html", t: "Why token amounts drift", d: "0.1 + 0.2, 1e18 + 1 and the maximum exact integer — the arithmetic behind both pages." }
+    ]
+  },
+
+  /* ----------------------------------------------------------------- 24 */
+  {
+    slug: "curl-data-implies-post-vs-get",
+    group: "developer",
+    tag: "curl · HTTP",
+    question: "Why does curl send a POST as soon as I add -d?",
+    shortQ: "curl -d makes the request a POST",
+    title: "curl -d Makes It a POST, and -G Puts the Data in the URL | AutoCat",
+    desc: "Add -d and curl changes the method to POST, sets a form content type and sends the bytes as a body; -G keeps the data and moves it into the query string. Measured on a local server.",
+    keywords: "curl -d post, curl -d get, curl -G, curl -X GET -d body, curl data binary newline, curl content-type form-urlencoded, curl sends post",
+    lede: "curl chooses the method from what you gave it to send. -d is a body, and a body on an HTTP request means POST unless a flag says otherwise — which is why a command that reads like a query arrives at the server as a write.",
+    short: [
+      { b: "-d is data for the body, and a body means POST.", t: "The manual: -d “Sends the specified data in a POST request” and sets the form content type, with no <code>-X</code> needed to say so." },
+      { b: "-G keeps the data and drops the body.", t: "<code>-G -d a=1 -d b=2</code> arrived as <code>GET /submit?a=1&amp;b=2</code> with no body and no content type: the same bytes, in the URL." },
+      { b: "-X GET -d sends a GET with a body.", t: "The method is overridden and the body still goes, form type attached — legal HTTP that many servers, caches and proxies will not read the way you expect." }
+    ],
+    blocks: [
+      { h: "The two options, from the manual", code: { lines: [
+        "-d, --data <data>",
+        "    (HTTP MQTT) Sends the specified data in a POST request to the HTTP",
+        "    server, in the same way that a browser does when a user has filled in an",
+        "    HTML form and presses the submit button. This makes curl pass the data to",
+        "    the server using the content-type application/x-www-form-urlencoded.",
+        "",
+        "-G, --get",
+        "    (HTTP) When used, this option makes all data specified with --data,",
+        "    --data-binary or --data-urlencode to be used in an HTTP GET request",
+        "    instead of the POST request that otherwise would be used. curl appends",
+        "    the provided data to the URL as a query string."
+      ] } },
+      { p: [
+        "Read the second one closely: it does not add a query string to whatever method you chose, it changes POST into GET. The two options are alternatives for the same data, not filters applied one after the other, which is why <code>-G</code> alone with nothing to send changes nothing at all."
+      ] },
+      { h: "What the server received", p: [
+        "One local Node server, one log line per request, curl 8.14.1:"
+      ], table: {
+        head: ["Command", "Method", "Target", "Content-Type", "Length", "Body"],
+        rows: [
+          ["<code>curl URL</code>", "GET", "<code>/submit</code>", "—", "—", "—"],
+          ["<code>curl -d id=7 URL</code>", "POST", "<code>/submit</code>", "<code>application/x-www-form-urlencoded</code>", "4", "<code>id=7</code>"],
+          ["<code>curl -d '{\"id\":7}' -H 'Content-Type: application/json' URL</code>", "POST", "<code>/submit</code>", "<code>application/json</code>", "8", "<code>{\"id\":7}</code>"],
+          ["<code>curl -G -d id=7 URL</code>", "GET", "<code>/submit?id=7</code>", "—", "—", "—"],
+          ["<code>curl -X GET -d id=7 URL</code>", "GET", "<code>/submit</code>", "<code>application/x-www-form-urlencoded</code>", "4", "<code>id=7</code>"],
+          ["<code>curl -X POST URL</code>", "POST", "<code>/submit</code>", "—", "—", "—"],
+          ["<code>curl -I URL</code>", "HEAD", "<code>/submit</code>", "—", "—", "—"]
+        ]
+      } },
+      { p: [
+        "Row six is worth a second look: <code>-X POST</code> with nothing to send produced a POST with no <code>Content-Type</code> and no <code>Content-Length</code> at all, because curl had no body to describe. A server that requires a length may answer 411 Length Required, and a server that branches on content type sees neither header — <code>-d ''</code> is the way to send an empty body with the headers that belong to one."
+      ] },
+      { h: "The @ and the newline that disappears", p: [
+        "A file given to -d is not sent byte for byte. The manual says carriage returns and newlines are stripped from a file read this way, and a nine-byte file arrives as eight:"
+      ], code: { lines: [
+        "printf '{\"id\":7}\\n' > payload.json       9 bytes on disk",
+        "curl -d @payload.json                     POST, length 8, body {\"id\":7}",
+        "curl --data-binary @payload.json          POST, length 9, body {\"id\":7}\\n"
+      ] } },
+      { p: [
+        "For JSON this is the difference between a body a strict parser accepts and one it may refuse on trailing whitespace — harmless in most parsers, and a signature mismatch wherever the body is hashed. <code>--data-binary @file</code> sends the file exactly as it is, and that is the option for JSON and for anything signed."
+      ] },
+      { h: "When the data has to be in the URL", p: [
+        "<code>-G</code> exists because some endpoints take parameters only in the query string, and because a GET is cacheable, shareable and visible in a log — three things a POST body is not. The form that keeps the encoding right is <code>-G --data-urlencode</code>:"
+      ], code: { lines: [
+        "curl -G --data-urlencode 'q=x y' URL        GET /submit?q=x+y",
+        "curl -G -d 'q=x y' URL                      curl: (3) URL rejected: Malformed input to a URL function"
+      ] } },
+      { p: [
+        "The second line is not a quirk to work around: <code>-d</code> puts the bytes into the string exactly as typed, and a raw space is not legal in a request target. <code>--data-urlencode</code> is the option that encodes, and it sends a space as <code>+</code> in a query — the same question as [[%20 vs +|/qa/url-encode-percent20-vs-plus-query.html]], from the command line."
+      ] },
+      { h: "The form for each job", ul: [
+        "<b>A JSON API.</b> <code>-H 'Content-Type: application/json' --data-binary @body.json</code>: the file's bytes are the body, including the newline at the end.",
+        "<b>A form post.</b> <code>-d a=1 -d b=2</code>: curl joins the pieces with <code>&amp;</code> and sets the form content type, which is what the browser would have sent.",
+        "<b>A GET with parameters.</b> <code>-G --data-urlencode 'q=x y'</code>: the URL carries the data and the encoding is done for you.",
+        "<b>No body at all.</b> <code>-X POST</code> or <code>--head</code>; remember that neither adds a content type, so a server may not recognise the request as the one you meant.",
+        "<b>Following a redirect.</b> A 301 or 302 answers a POST with a GET and the body is dropped; expect the second request to carry nothing, and use <code>-v</code> to see both."
+      ] },
+      { h: "Seeing it before it reaches the server", p: [
+        "<code>curl -v</code> prints the request line and the headers curl built, and <code>--trace-ascii -</code> prints the body too — the fastest way to catch a POST that was meant to be a GET, or a JSON body that lost its content type. The other options, with the exit codes, are on the [[curl cheat sheet|/cheatsheets/curl-cheat-sheet.html]]; what came back is on the [[status codes cheat sheet|/cheatsheets/http-status-codes-cheatsheet.html]]."
+      ] },
+      { warn: "A state-changing request should never be built from <code>-X POST</code> plus a query string. Proxies, caches and browsers treat the method and the URL independently, and a retry of a state-changing request is not the same as a re-read of it. Keep the method honest and put the data where the method says it goes." }
+    ],
+    faq: [
+      { q: "Is -d the same as --data-raw?", a: "Almost: --data-raw is -d without the special meaning of @, so a payload that starts with an @ is sent literally instead of being read from a file. Neither one encodes anything — as the manual says, the data is passed on exactly as it was provided." },
+      { q: "How do I add a query string to a GET request?", a: "Either write it into the URL, or use -G with --data-urlencode so that curl builds it and encodes the values. -G on its own does nothing: it is the flag that tells curl where the data from -d should go." },
+      { q: "Why did my server see an empty body?", a: "Two usual causes: the request was a GET because -G was used, or it was a POST that the server answered with a 301 or 302 and curl followed as a GET, dropping the body. A trace with -v or --trace-ascii shows both requests and settles which one happened." },
+      { q: "Can I send a body with DELETE or PATCH?", a: "Yes — -X PATCH -d '…' or -X DELETE -d '…' sends it, and the content type follows -d. The method flag does not make a server understand the body, though; check that the endpoint reads one for that method before relying on it." },
+      { q: "Does -d encode my data?", a: "No. A space, an ampersand or a plus inside -d is sent as typed, which is why a form value with special characters needs --data-urlencode. The one character with a meaning of its own is @: it says the rest is a file name, unless --data-raw is used instead." },
+      { q: "Why is the trailing newline missing from my JSON?", a: "Because -d given a file strips carriage returns and newlines, while --data-binary keeps them. If the body is hashed, signed or compared byte for byte, use --data-binary and the file's exact contents." }
+    ],
+    links: [
+      { h: "/cheatsheets/curl-cheat-sheet.html", t: "curl cheat sheet", d: "The flags that change the method, the body and the headers, and the exit codes that explain a command that failed silently." },
+      { h: "/cheatsheets/http-status-codes-cheatsheet.html", t: "HTTP status codes cheat sheet", d: "What the server's answer means for a retry, including the 411 that follows a POST with no length." },
+      { h: "/qa/url-encode-percent20-vs-plus-query.html", t: "Why %20 becomes + in a query", d: "The encoding behind -G --data-urlencode, and the reason a raw space is rejected before the request leaves." }
+    ]
+  },
+
+  /* ----------------------------------------------------------------- 25 */
+  {
+    slug: "regex-greedy-vs-lazy-matching",
+    group: "developer",
+    tag: "Regex · quantifiers",
+    question: "Why does a greedy .* swallow the whole line while a lazy .*? stops at the first tag?",
+    shortQ: "Greedy .* vs lazy .*?",
+    title: "Greedy .* vs Lazy .*? in a Regex, With the Runs | AutoCat",
+    desc: "A greedy quantifier takes as much as it can and gives characters back one at a time; a lazy one takes as little as it can. The same line, both matches, and what backtracking costs.",
+    keywords: "regex greedy vs lazy, .*? lazy quantifier, regex backtracking, regex matches too much, non-greedy regex, catastrophic backtracking, redos",
+    lede: "The two patterns differ by one character and can return different text from the same line. In the worst case they differ by four orders of magnitude in time.",
+    short: [
+      { b: "Greedy takes the most, then gives back.", t: "A quantifier is greedy unless a <code>?</code> follows it: it matches as many characters as it can and backtracks until the rest of the pattern fits." },
+      { b: "Lazy starts at zero and grows.", t: "<code>&lt;(.*?)&gt;</code> on <code>&lt;b&gt;bold&lt;/b&gt;</code> returns <code>&lt;b&gt;</code> where <code>&lt;(.*)&gt;</code> returns the whole line, quotes included." },
+      { b: "The cost appears with nesting.", t: "<code>(a+)+$</code> on 26 a's ending in <code>!</code> took 234 ms; <code>^a+$</code> took under a microsecond, and every two more a's multiply the first by about four." }
+    ],
+    blocks: [
+      { h: "One line, two answers", p: [
+        "The same string, read by both patterns, printed exactly as Node produced it:"
+      ], code: { lines: [
+        "input             <b>bold</b> and <i>italic</i>",
+        "/<(.*)>/          match \"<b>bold</b> and <i>italic</i>\"",
+        "                  group 1 \"b>bold</b> and <i>italic</i\"",
+        "/<(.*?)>/         match \"<b>\"",
+        "                  group 1 \"b\""
+      ] } },
+      { p: [
+        "The greedy pattern consumed to the end of the line and then gave characters back until a <code>&gt;</code> let the rest of the pattern match — and the last <code>&gt;</code> is at the very end, so the match is the whole line and the capture starts after the first <code>&lt;</code>. The lazy pattern stopped at the first <code>&gt;</code> it could reach.",
+        "Neither is more correct. They answer different questions: “the last tag” and “the first tag”. The bug is almost never the quantifier; it is choosing one without deciding which question the line asks."
+      ] },
+      { p: [
+        "Make the delimiter appear twice and the difference is content, not just length:"
+      ], code: { lines: [
+        "input             /v1.2.3/build/foo/v9.9.9/build",
+        "/\\/v(.*)\\/build/   group 1 \"1.2.3/build/foo/v9.9.9\"",
+        "/\\/v(.*?)\\/build/  group 1 \"1.2.3\""
+      ] } },
+      { p: [
+        "Here the trailing literal is what confines a greedy match: it stops at the last <code>/build</code> in the line, while the lazy one stops at the first. When the input holds a single occurrence, both agree — which is exactly why a mistake of this kind passes every test written against a short sample."
+      ] },
+      { h: "Under the global flag the count changes", code: { lines: [
+        "/<.*>/g  on <a><b><c>   [\"<a><b><c>\"]",
+        "/<.*?>/g on <a><b><c>   [\"<a>\",\"<b>\",\"<c>\"]"
+      ] } },
+      { p: [
+        "<code>String.prototype.match</code> with <code>g</code> restarts after each match, so a greedy quantifier that reached the end of the string has nothing left to find and returns one element where the lazy one returns three. “My regex only finds the first tag” and “my regex only returns one match” are the same question asked from two sides."
+      ] },
+      { h: "What the specification says", p: [
+        "ECMA-262 defines both forms in its grammar: <code>*</code>, <code>+</code>, <code>?</code> and <code>{n,m}</code> are greedy, and the same quantifier followed by <code>?</code> is the non-greedy form. The semantics are a repetition tried as many times as possible (greedy) or as few as possible (lazy), with the rest of the pattern attempted at each step — the behaviour usually called backtracking, and the reason the order of a pattern's parts matters as much as the parts themselves."
+      ] },
+      { h: "The cost, measured", p: [
+        "Same machine, median of five runs after a warm-up:"
+      ], table: {
+        head: ["Pattern", "Input", "Median"],
+        rows: [
+          ["<code>(a+)+$</code>", "20 a's + <code>!</code>", "3.58 ms"],
+          ["<code>(a+)+$</code>", "22 a's + <code>!</code>", "14.48 ms"],
+          ["<code>(a+)+$</code>", "24 a's + <code>!</code>", "58.70 ms"],
+          ["<code>(a+)+$</code>", "26 a's + <code>!</code>", "234.52 ms"],
+          ["<code>^a+$</code>", "20–26 a's + <code>!</code>", "0.0001–0.0002 ms"]
+        ]
+      } },
+      { p: [
+        "The failing input is the expensive one. Because the string ends in <code>!</code>, the anchored pattern must fail, and <code>(a+)+</code> has exponentially many ways to split the same run of a's before it can conclude that none of them works. Two more characters multiply the time by about four, which is what <code>2<sup>n</sup></code> looks like at this size: the same line at 40 characters would take roughly an hour on this machine by the same doubling, and at 60 it does not finish in any useful time.",
+        "The fix is not a faster machine. It is a pattern whose work is bounded: <code>a+$</code> instead of <code>(a+)+$</code>, a negated class instead of a lazy dot, a bound like <code>.{0,64}</code> where a bound exists, and an input length cap in front of anything a stranger can send."
+      ] },
+      { h: "Choosing the pattern", ul: [
+        "<b>The first delimiter: lazy, or a negated class.</b> <code>&lt;.*?&gt;</code> stops at the first <code>&gt;</code>; <code>&lt;[^&gt;]*&gt;</code> cannot pass one at all, and is usually faster because there is nothing to give back.",
+        "<b>The last delimiter: greedy.</b> <code>/v(.*)/build</code> wants the last <code>/build</code> in the line, and the greedy form says exactly that.",
+        "<b>Both anchors, always.</b> <code>^.*$</code> with the <code>m</code> flag is a line; <code>.*</code> alone is a fragment, and the same pattern will match inside a word it was never meant for.",
+        "<b>A bounded quantifier where a bound exists.</b> <code>.{0,64}</code> fails in a fixed number of steps on a hostile input, where <code>.*</code> will walk a megabyte."
+      ] },
+      { warn: "A lazy quantifier is not automatically the safe one. <code>.*?</code> at the end of a pattern still backtracks as far as the string allows, and a lazy quantifier nested inside another one backtracks just as badly as a greedy quantifier does. The fix for a slow pattern is to remove the ambiguity — a negated class, an anchor, a bound — not to add a question mark and hope." },
+      { h: "The other half: a dot does not match a line break", p: [
+        "The second half of “why does my regex match nothing”: <code>.</code> excludes line terminators unless the <code>s</code> flag is set. Measured:"
+      ], code: { lines: [
+        "/a.*b/.test('a\\nb')        false",
+        "/a.*b/s.test('a\\nb')       true",
+        "/a[\\s\\S]*b/.test('a\\nb')  true",
+        "/^.*$/.test('a\\nb')        false",
+        "/^.*$/m.exec('a\\nb')[0]    \"a\""
+      ] } },
+      { p: [
+        "<code>[\\s\\S]</code> is the older way to say “anything, newlines included”, and it is still needed where the engine has no <code>s</code> flag. The <code>m</code> flag changes what <code>^</code> and <code>$</code> anchor to, not what <code>.</code> matches — two flags with two jobs, and a common source of a pattern that works on one line and stops silently at the first break."
+      ] },
+      { h: "Test the exact line before it ships", p: [
+        "The [[regex tester|/dev/regex-tester.html]] shows every match and every capture group for a pattern and a sample you paste, in your tab, with the flags as checkboxes — the quickest way to see what a greedy quantifier swallowed. The [[JavaScript regex cheat sheet|/cheatsheets/javascript-regex-cheatsheet.html]] has the quantifiers, the lookarounds and the flags in one table."
+      ] }
+    ],
+    faq: [
+      { q: "Is ? after a quantifier the same as optional?", a: "No. After an atom, ? makes it optional (zero or one). After a quantifier, ? makes that quantifier lazy. a?? is both at once — an optional a, tried lazily — while a?* is a syntax error, because there is nothing for the second quantifier to repeat." },
+      { q: "Is a lazy match faster?", a: "Sometimes, and not for the reason people assume: it examines fewer characters before it can stop, so a pattern that needs only the first match often finishes sooner. On a failing match both forms can walk the same exponential tree, and a lazy quantifier nested inside another one is no safer at all." },
+      { q: "Why does .* stop at the end of the first line?", a: "Because . does not match line terminators by default. Add the s flag for dotAll, or use [\\s\\S] where the flag is unavailable — and remember that ^ and $ still anchor to the whole string until the m flag is set." },
+      { q: "How do I match the last occurrence of something?", a: "Use a greedy quantifier with an anchor — /.*\\/([^\\/]+)$/ takes the last path segment — or use lastIndexOf for a literal. A lazy quantifier with a global match gives you every occurrence, which is a different answer from the last one." },
+      { q: "Why does the same regex hang the server on one input?", a: "Nested quantifiers or overlapping alternatives let the engine try exponentially many ways to fail. The measured line above goes from 3 ms to 234 ms with six more characters. Rewrite it without the nesting, bound its quantifiers, cap the input length, and never run a user-supplied pattern without a time limit." },
+      { q: "Does any engine turn backtracking off?", a: "Yes, and it is the better fix when you control the engine. V8 in Node has an optional linear-time engine for the patterns it supports, Go's RE2 and Rust's regex never backtrack, and they all give up backreferences and lookarounds in exchange. In a browser the practical answer is a pattern that cannot blow up." }
+    ],
+    links: [
+      { h: "/dev/regex-tester.html", t: "Regex tester", d: "Paste a pattern and a sample; every match and capture group is shown, with the flags as checkboxes, in your tab." },
+      { h: "/cheatsheets/javascript-regex-cheatsheet.html", t: "JavaScript regex cheat sheet", d: "Quantifiers, classes, lookarounds and flags on one page, with the greedy and lazy forms side by side." },
+      { h: "/qa/url-encode-percent20-vs-plus-query.html", t: "A pattern that bites in a URL", d: "Where a permissive quantifier passes validation and the encoded form still differs — the same kind of too-loose match." }
+    ]
   }
+
 ];
 
 module.exports = { TODAY, HUB, PAGES };

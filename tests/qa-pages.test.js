@@ -10,8 +10,8 @@
 
    This test holds down what makes those pages safe to publish:
 
-     1. Twenty-one files, and only twenty-one: the hub and the twenty
-        questions the briefs named (fourteen developer, six Solana).
+     1. Twenty-six files, and only twenty-six: the hub and the twenty-five
+        questions the briefs named (nineteen developer, six Solana).
         qa.css is the only other file.
      2. The head a search result and a link preview read: title, a
         description of the right length, self canonical, index,follow, an
@@ -28,9 +28,9 @@
         claim, no referral chip, no external link off autocatsol.com.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 615 URLs, the twenty-one /qa/ URLs once each
-        with 2026-12-10 as lastmod, the hub listing all twenty, and each
-        answer linking the hub and the other nineteen.
+     7. Sitemap and hub agree: 620 URLs, the twenty-six /qa/ URLs once each
+        with 2026-12-10 as lastmod, the hub listing all twenty-five, and each
+        answer linking the hub and the other twenty-four.
      8. The builders are reproducible and the scan builder owns the rows:
         build-qa-pages.js --check passes, and build-scan-pages.js reads
         qa/ at build time and prints its block before the /dev/ blocks so
@@ -80,10 +80,15 @@ const SLUGS = [
   "http-502-bad-gateway-vs-504-timeout",
   "utf8-bom-excel-garbled-korean-csv",
   "semver-caret-vs-tilde-0x-versions",
-  "solana-rpc-429-rate-limit-backoff"
+  "solana-rpc-429-rate-limit-backoff",
+  "cron-every-5-minutes-vs-at-minute-5",
+  "http-401-vs-403-api-auth",
+  "json-stringify-undefined-nan-null",
+  "curl-data-implies-post-vs-get",
+  "regex-greedy-vs-lazy-matching"
 ];
-ok("qa/ holds the hub and twenty answer pages", htmls.length === 21, htmls);
-ok("the twenty answers are the ones the briefs named",
+ok("qa/ holds the hub and twenty-five answer pages", htmls.length === 26, htmls);
+ok("the twenty-five answers are the ones the briefs named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("qa/ holds one stylesheet and nothing else",
@@ -110,7 +115,12 @@ const TARGET = {
   "http-502-bad-gateway-vs-504-timeout": "/cheatsheets/http-status-codes-cheatsheet.html",
   "utf8-bom-excel-garbled-korean-csv": "/dev/csv-json-converter.html",
   "semver-caret-vs-tilde-0x-versions": "/cheatsheets/semver-versioning-cheatsheet.html",
-  "solana-rpc-429-rate-limit-backoff": "/scan/"
+  "solana-rpc-429-rate-limit-backoff": "/scan/",
+  "cron-every-5-minutes-vs-at-minute-5": "/dev/cron-parser.html",
+  "http-401-vs-403-api-auth": "/cheatsheets/http-status-codes-cheatsheet.html",
+  "json-stringify-undefined-nan-null": "/dev/json-formatter.html",
+  "curl-data-implies-post-vs-get": "/cheatsheets/curl-cheat-sheet.html",
+  "regex-greedy-vs-lazy-matching": "/dev/regex-tester.html"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -235,7 +245,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/qa/' + s + '.html"') !== -1);
-  ok(slug + ": the page links the other nineteen answers", sisters.length === 19, sisters);
+  ok(slug + ": the page links the other twenty-four answers", sisters.length === 24, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about.html", "/contact.html", "/privacy.html", "/terms.html"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -250,12 +260,12 @@ ok("the hub is self-canonical", hubHead.indexOf('<link rel="canonical" href="' +
 ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,follow') !== -1);
 ok("the hub names the twenty answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Twenty|20/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)\.html"/g)).map(m => m[1]);
-ok("the hub carries one card per answer", hubCards.length === 20, hubCards);
-ok("the hub's cards are the twenty answers",
+ok("the hub carries one card per answer", hubCards.length === 25, hubCards);
+ok("the hub's cards are the twenty-five answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 20 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
+  cardDescs.length === 25 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
@@ -263,22 +273,22 @@ try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts twenty", !!list && list.numberOfItems === 20, list && list.numberOfItems);
-ok("the hub's ItemList lists the same twenty URLs",
+ok("the hub's ItemList counts twenty-five", !!list && list.numberOfItems === 25, list && list.numberOfItems);
+ok("the hub's ItemList lists the same twenty-five URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s + ".html").sort()), list && list.itemListElement.map(i => i.url));
 ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] === "CollectionPage"));
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 615 URLs", locs.length === 615, locs.length);
+ok("sitemap.xml holds 620 URLs", locs.length === 620, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
-ok("the sitemap lists the twenty-one /qa/ URLs", qaUrls.length === 21, qaUrls);
-ok("each /qa/ URL is listed once", new Set(qaUrls).size === 21, qaUrls.length - new Set(qaUrls).size);
+ok("the sitemap lists the twenty-six /qa/ URLs", qaUrls.length === 26, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 26, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + "/qa/" + s + ".html") !== -1));
 ok("every /qa/ row carries the 2026-12-10 lastmod",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 21);
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 26);
 
 /* ---------- 8. the builders ---------- */
 const build = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-qa-pages.js"), "--check"],
@@ -308,4 +318,4 @@ if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /qa/ checks passed (hub + 20 answers, FAQPage matches the page, 21 sitemap URLs, links resolve).");
+console.log("\nAll /qa/ checks passed (hub + 25 answers, FAQPage matches the page, 26 sitemap URLs, links resolve).");

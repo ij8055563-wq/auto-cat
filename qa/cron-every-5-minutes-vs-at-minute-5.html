@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cron */5 vs 5: Every Five Minutes, or Minute Five? | AutoCat</title>
+<meta name="description" content="In the minute field */5 expands to 0,5,10…55 and fires 288 times a day, while 5 fires once an hour at 00:05. Both lines print the same first run; the next ten tell them apart.">
+<meta name="keywords" content="cron every 5 minutes, */5 * * * *, 5 * * * *, crontab minute field, cron step values, cron */7, cron step restarts every hour">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa25a">
+<link rel="canonical" href="https://autocatsol.com/qa/cron-every-5-minutes-vs-at-minute-5.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Cron */5 vs 5: Every Five Minutes, or Minute Five? | AutoCat">
+<meta property="og:description" content="In the minute field */5 expands to 0,5,10…55 and fires 288 times a day, while 5 fires once an hour at 00:05. Both lines print the same first run; the next ten tell them apart.">
+<meta property="og:url" content="https://autocatsol.com/qa/cron-every-5-minutes-vs-at-minute-5.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Cron */5 vs 5: Every Five Minutes, or Minute Five? | AutoCat">
+<meta name="twitter:description" content="In the minute field */5 expands to 0,5,10…55 and fires 288 times a day, while 5 fires once an hour at 00:05. Both lines print the same first run; the next ten tell them apart.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/cron-every-5-minutes-vs-at-minute-5.html#webpage",
+      "url": "https://autocatsol.com/qa/cron-every-5-minutes-vs-at-minute-5.html",
+      "name": "Does */5 in the minute field mean every five minutes, or five past the hour?",
+      "description": "In the minute field */5 expands to 0,5,10…55 and fires 288 times a day, while 5 fires once an hour at 00:05. Both lines print the same first run; the next ten tell them apart.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/cron-every-5-minutes-vs-at-minute-5.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/cron-every-5-minutes-vs-at-minute-5.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Does */5 in the minute field mean every five minutes, or five past the hour?",
+          "item": "https://autocatsol.com/qa/cron-every-5-minutes-vs-at-minute-5.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/cron-every-5-minutes-vs-at-minute-5.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is */5 exactly the same as 0,5,10,15,20,25,30,35,40,45,50,55?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In the minute field, yes: the list and the step expand to the same twelve values, and a next-run listing shows the same ten times. The list form earns its keep when the step would start in the wrong place — 2-59/5 is 2,7,…,57, which leaves the first two minutes of each hour alone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does an every-five-minutes job run 288 times and not 300?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a day has 1,440 minutes and 1,440 ÷ 5 = 288 — twelve runs an hour, 24 hours. A count near 300 in a day's log means something else is running the job as well, or the line is in two crontabs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does every cron implementation expand */5 the same way?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The step syntax comes from Vixie cron, which Debian and Ubuntu cron, cronie, the BSDs and BusyBox all inherit, so */5 in the minute field is those twelve values everywhere. Quartz is the exception that matters in Java: it takes a six-field expression with seconds first, so */5 in its first field is every five seconds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I run at minute 5 and minute 35 only?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Write the two values: 5,35 * * * *. A step cannot skip 30 minutes of an hour twice cleanly, but 5-59/30 expands to 5 and 35, which is the same schedule written the other way."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the quickest way to see what a line does?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A next-run listing, before it is deployed. Paste it into the cron parser linked above, or run systemd-analyze calendar for a timer expression, and read ten times rather than one; the second run is the part a log usually hides."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Cron: */5 vs 5 in the minute field</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · cron · scheduling</p>
+    <h1>Does */5 in the minute field mean every five minutes, or five past the hour?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all twenty-five answers</a></p>
+    <p class="lg-lede">The two lines differ by one character before the five, and both fire at 00:05. One keeps going five minutes later, the other waits until the next hour, and a log taken over a few minutes cannot tell them apart.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Cron: */5 vs 5 in the minute field</h2>
+      <ul>
+        <li><b>A field is a list, not an expression.</b> In the minute field <code>*/5</code> is the list 0,5,10,…,55 — twelve runs an hour, 288 a day. <code>5</code> is the single minute 5, once an hour, 24 a day.</li>
+        <li><b>Both fire at 00:05 first.</b> The second run is where they part: 00:10 for <code>*/5</code> and 01:05 for <code>5</code>, which is why one line in a log proves nothing about the schedule.</li>
+        <li><b>A step restarts every hour.</b> <code>*/7</code> is 0,7,…,56 and then 00 again, so the last gap of each hour is four minutes and the job runs 216 times a day, not every seven minutes.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The field, in the words of crontab(5)</h2>
+      <p>A cron field is a list of allowed numbers, and a step is shorthand for part of that list. The manual is explicit that the step applies inside the field it is written in:</p>
+      <pre><code>A field may contain an asterisk (*), which always stands for "first-last".
+
+Step values can be used in conjunction with ranges. Following a range with
+"/&lt;number&gt;" specifies skips of the number's value through the range.
+Step values are also permitted after an asterisk, so if specifying a job to be
+run every two hours, you can use "*/2".
+
+minute         0-59
+hour           0-23</code></pre>
+
+      <p>So the minute field of <code>*/5</code> is the twelve values 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55 — no more. It is not “every five minutes from now”; it is those twelve minutes of every hour, forever. <code>5 * * * *</code> is the one value 5: once an hour, at five minutes past.</p>
+      <p>And because the step is attached to the field rather than to the clock, it starts again at the top of every hour. That is the whole difference, and it is the source of the next surprise as soon as the step does not divide the field.</p>
+
+      <h2>The next ten runs from the same moment</h2>
+      <p>Both lines evaluated from 2026-12-10 00:00 UTC on this machine, minute by minute:</p>
+      <pre><code>*/5 * * * *   next 10 after 2026-12-10 00:00Z
+  00:05  00:10  00:15  00:20  00:25  00:30  00:35  00:40  00:45  00:50
+
+5 * * * *     next 10 after 2026-12-10 00:00Z
+  00:05  01:05  02:05  03:05  04:05  05:05  06:05  07:05  08:05  09:05</code></pre>
+
+      <p>The first entry is identical, which is exactly how the wrong line survives a test. From the second entry on, one list is a heartbeat and the other is a daily appointment that happens to fall at :05.</p>
+
+      <h2>Counted over a month</h2>
+      <p>The same walk over every minute of December 2026 — 44,640 of them — prices the difference in runs:</p>
+      <table>
+        <thead><tr><th>Line</th><th>Runs in Dec 2026</th><th>Per day</th><th>What it actually is</th></tr></thead>
+        <tbody>
+          <tr><td><code>*/5 * * * *</code></td><td>8,928</td><td>288</td><td>twelve minutes of every hour</td></tr>
+          <tr><td><code>5 * * * *</code></td><td>744</td><td>24</td><td>minute 5 of every hour</td></tr>
+          <tr><td><code>5/5 * * * *</code></td><td>8,184</td><td>264</td><td>5,10,…,55: the same cadence anchored at 5, so 00:00 is skipped</td></tr>
+          <tr><td><code>*/7 * * * *</code></td><td>6,696</td><td>216</td><td>0,7,…,56 then 00: a four-minute gap at the end of each hour</td></tr>
+          <tr><td><code>0 */5 * * *</code></td><td>155</td><td>5</td><td>the hour field: 00,05,10,15,20</td></tr>
+        </tbody>
+      </table>
+
+      <p>Two rows carry the traps. <code>5/5</code> looks like a typo of <code>*/5</code> and is a different schedule: a step after a number starts at that number, so the twelve runs begin at 5 and the first five minutes of the hour are empty. And <code>*/7</code> is the manual's own example of a step that does not divide its field — 60 is not a multiple of 7, so the step runs out at 56 and the next run is at the top of the hour.</p>
+      <div class="note"><p>crontab(5) puts the same warning in its NOTES section: specifying <code>*/35</code> for the minute field “won't cause that entry to be executed every 35 minutes; instead, it will be executed twice every hour, at 0 and 35 minutes past”.</p></div>
+
+      <h2>The same step in the other four fields</h2>
+      <ul>
+        <li><b>Hours.</b> <code>*/5</code> there is 0,5,10,15,20 — five runs a day at minute 0, measured as 155 in December. <code>5</code> in the hour field is 05:00 only.</li>
+        <li><b>Day of month.</b> <code>*/5</code> is 1,6,11,16,21,26,31 and then 1 again: seven days in a 31-day month, four in February, a one-day gap after the 31st.</li>
+        <li><b>Month.</b> <code>*/5</code> is 1,6,11 — three runs a year, not one every five months.</li>
+        <li><b>Seconds.</b> There is no seconds field. Five fields cannot express anything faster than once a minute, and <code>*/1</code> is simply <code>*</code>.</li>
+      </ul>
+
+      <h2>How to tell a schedule from a run log</h2>
+      <p>A single execution at 00:05 is consistent with both lines, and an execution at 00:10 rules the second one out — but only if the log covers the boundary, and most sampling does not. The reliable check is a next-run listing: paste the line into the <a href="/dev/cron-parser.html">cron parser</a>, compare its ten times with the list above, and the difference is visible in the second row. The <a href="/cheatsheets/cron-expressions-cheatsheet.html">cron expressions cheat sheet</a> has the field ranges and every step form on one page.</p>
+
+      <h2>When the cadence really has to be an interval</h2>
+      <p><code>*/5</code> is not an interval. It never drifts, but it also never resumes where it stopped: a job that took eleven minutes from 00:05 ran again at 00:10 while the first copy was still working, and two copies of a billing task are worse than a late one.</p>
+      <p>If the requirement is “five minutes after the last run finished”, a cron line cannot express it. Run every five minutes behind a lock file and let the copy that finds the lock exit, which keeps the clock honest and the work single. A systemd timer has the same limitation, and <code>OnUnitInactiveSec=5min</code> is the one form that measures from the end of the previous run — worth knowing when the interval matters more than the time on the clock.</p>
+
+      <div class="warn"><p><b>Careful.</b> A step does not de-duplicate. The same line in /etc/cron.d and in a user crontab runs twice at every matching minute, and so do two containers that both mount a copy of the file. When a job runs twice as often as the table above says, look for the second crontab before you look at the step.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/cron-parser.html"><b>Cron Expression Parser</b><span>Paste a five-field line and read the next ten run times in your tab, with the minutes it expands to spelled out.</span></a>
+        <a class="rel" href="/cheatsheets/cron-expressions-cheatsheet.html"><b>Cron expressions cheat sheet</b><span>Field ranges, step forms and the special strings on one page, so a line can be checked without the man page open.</span></a>
+        <a class="rel" href="/qa/cron-day-of-month-day-of-week-or-rule.html"><b>The other cron trap: day fields are ORed</b><span>0 0 13 * 5 is every Friday plus every 13th — 627 runs in ten years where 15 were meant.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is */5 exactly the same as 0,5,10,15,20,25,30,35,40,45,50,55?</summary>
+        <p>In the minute field, yes: the list and the step expand to the same twelve values, and a next-run listing shows the same ten times. The list form earns its keep when the step would start in the wrong place — 2-59/5 is 2,7,…,57, which leaves the first two minutes of each hour alone.</p>
+      </details>
+      <details>
+        <summary>Why does an every-five-minutes job run 288 times and not 300?</summary>
+        <p>Because a day has 1,440 minutes and 1,440 ÷ 5 = 288 — twelve runs an hour, 24 hours. A count near 300 in a day's log means something else is running the job as well, or the line is in two crontabs.</p>
+      </details>
+      <details>
+        <summary>Does every cron implementation expand */5 the same way?</summary>
+        <p>The step syntax comes from Vixie cron, which Debian and Ubuntu cron, cronie, the BSDs and BusyBox all inherit, so */5 in the minute field is those twelve values everywhere. Quartz is the exception that matters in Java: it takes a six-field expression with seconds first, so */5 in its first field is every five seconds.</p>
+      </details>
+      <details>
+        <summary>How do I run at minute 5 and minute 35 only?</summary>
+        <p>Write the two values: 5,35 * * * *. A step cannot skip 30 minutes of an hour twice cleanly, but 5-59/30 expands to 5 and 35, which is the same schedule written the other way.</p>
+      </details>
+      <details>
+        <summary>What is the quickest way to see what a line does?</summary>
+        <p>A next-run listing, before it is deployed. Paste it into the cron parser linked above, or run systemd-analyze calendar for a timer expression, and read ten times rather than one; the second run is the part a log usually hides.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/">All twenty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
