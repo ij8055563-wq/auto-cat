@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnchorError 3003 AccountDidNotDeserialize: Layout Mismatch Fix</title>
+<meta name="description" content="Anchor's 3003 AccountDidNotDeserialize means the account's data would not parse into the struct: a changed layout, an account that is too short, or a writer that is not this program.">
+<meta name="keywords" content="accountdidnotdeserialize, anchor 3003, anchorerror 3003, failed to deserialize the account, 0xbbb, anchor account layout changed, anchor migration, borsh deserialize error solana">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-errors55a">
+<link rel="canonical" href="https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="AnchorError 3003 AccountDidNotDeserialize: Layout Mismatch Fix">
+<meta property="og:description" content="Anchor's 3003 AccountDidNotDeserialize means the account's data would not parse into the struct: a changed layout, an account that is too short, or a writer that is not this program.">
+<meta property="og:url" content="https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="AnchorError 3003 AccountDidNotDeserialize: Layout Mismatch Fix">
+<meta name="twitter:description" content="Anchor's 3003 AccountDidNotDeserialize means the account's data would not parse into the struct: a changed layout, an account that is too short, or a writer that is not this program.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html#webpage",
+      "url": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html",
+      "name": "AnchorError 3003 AccountDidNotDeserialize: Layout Mismatch Fix",
+      "description": "Anchor's 3003 AccountDidNotDeserialize means the account's data would not parse into the struct: a changed layout, an account that is too short, or a writer that is not this program.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "3003 — AccountDidNotDeserialize (3003): the account no longer fits its struct"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "3003 error",
+          "item": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html#howto",
+      "name": "Fix AnchorError 3003 in four steps",
+      "description": "Measure the account first: its length, its discriminator and the layout of the deployed program.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Find the account Anchor named",
+          "text": "The log says AnchorError caused by account: <name>. Map that name to the address in the instruction's account list, not to the client variable that looks similar.",
+          "url": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Measure length and head",
+          "text": "getAccountInfo gives the data length and the first eight bytes. Compare 8 + the borsh size of the struct with what is on chain; a mismatch explains the parse failure.",
+          "url": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Identify the deployed layout",
+          "text": "Check the program's last upgrade and the IDL or source that matches it. An upgraded program with old accounts is the most common version of this error.",
+          "url": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Migrate, then keep the layout stable",
+          "text": "Write an instruction that reads the old layout, reallocs to the new size and writes the new layout, and version the account so the next change does not repeat this.",
+          "url": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is AnchorError 3003 AccountDidNotDeserialize?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is Anchor's error 3003, printed as 0xbbb, with the message \"Failed to deserialize the account\". The account passed the owner and discriminator checks, and then its data could not be parsed into the struct the instruction declared, so the instruction stopped before writing anything."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did 3003 start after I added a field to my struct?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because Anchor serialises with borsh, which is positional. Every account created before the change still holds the old layout, and the discriminator still matches because the type kept its name. The accounts need to be resized and rewritten by a migration, not just re-deployed code."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between 3002 and 3003?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "3002 AccountDiscriminatorMismatch means the eight bytes at the head of the data belong to a different account type, usually two types passed in the wrong order. 3003 means the type is right and the body failed to parse, which points at the layout rather than at the argument order."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does redeploying the program fix it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. An upgrade changes what the program expects; it does not rewrite the accounts that already exist, and it cannot recover fields that were never stored. The fix is an instruction that reads the old layout, reallocs the account to the new size and writes the new layout."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/anchor-account-did-not-deserialize-3003.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>3003</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 52 · Anchor account</p>
+      <h1>AccountDidNotDeserialize (3003): the account no longer fits its struct</h1>
+      <p class="lg-meta">Checked 10 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Anchor checks an account in three layers, and 3003 is the third: the account exists, the bytes at its head are this program's discriminator, and then the body will not parse. Nothing was written, nothing was read past the failure point, and the fix is nearly always about layout — a field that was added to the struct, an account that was never resized, or a client built against a different version of the program.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">3003</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">AccountDidNotDeserialize is Anchor error 3003 (0xbbb), with the message &quot;Failed to deserialize the account&quot;. The account is owned by the program and passed the earlier checks, but its data could not be parsed into the struct the instruction asked for, so the instruction stopped before any state changed.</p>
+    </section>
+
+    <div class="toc">
+      <a href="anchor-account-discriminator-mismatch-3002.html">AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="account-not-initialized.html">AccountNotInitialized (3012)</a>
+      <a href="invalid-account-data.html">InvalidAccountData</a>
+      <a href="/errors/">All 55 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The label matched and the body did not</h2>
+      <ul>
+        <li><b>3003 = 0xbbb = "Failed to deserialize the account".</b> It is Anchor's own code, not the program's.</li>
+        <li><b>Three checks, three codes:</b> 3001 no discriminator, 3002 wrong discriminator, 3003 the data itself will not parse.</li>
+        <li><b>Usual cause:</b> the struct changed and the accounts were never resized or migrated, so the bytes are shorter or shaped differently than the code expects.</li>
+        <li><b>The account is not lost.</b> Anchor stopped before writing, so the bytes are exactly as they were — which is what makes a migration possible.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>3003 is the body, not the label</h2>
+      <p>Every Anchor account starts with an eight-byte discriminator, a hash of the account type's name. When an instruction receives an <code>Account&lt;'info, T&gt;</code>, Anchor does three things in order: look for a discriminator at all (3001 <code>AccountDiscriminatorNotFound</code>), compare it with the one T expects (3002 <code>AccountDiscriminatorMismatch</code>), then deserialise the rest of the bytes into T (3003 <code>AccountDidNotDeserialize</code>).</p>
+      <p>So 3003 says something specific: the account is the right kind of account, and the body is wrong. That narrows the search enormously. The account is not a token account passed in the wrong slot, it is not an unrelated account with zeroed data, and the program does own it — otherwise the earlier checks would have fired.</p>
+      <p>The exception is the unchecked path. <code>try_deserialize_unchecked</code>, and the <code>#[account(zero)]</code> and zero-copy paths, skip or shorten the discriminator check, so a size mismatch can surface as 3003 without the label ever being compared. If the account was created in the same transaction, that is the usual shape of it.</p>
+      <div class="note"><p>0xbbb is 3003 in hexadecimal. Explorers print the hex, Anchor's error enum stores the decimal, and the log line prints both as "Error Code: AccountDidNotDeserialize. Error Number: 3003".</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why an account stops fitting its struct</h2>
+      <p>Anchor serialises with borsh, which is positional: field one, then field two, with no names and no lengths for primitives. A struct that gains, loses or reorders a field is a different byte layout even if it keeps the same name and the same discriminator, and the accounts already on chain still hold the old layout.</p>
+      <ul>
+        <li><b>A field was added or removed.</b> The common one. The program is upgraded, the account was created under the old struct, and the discriminator still matches because the type is still called the same thing.</li>
+        <li><b>The account was never resized.</b> An account created at 8 + 32 bytes cannot hold a struct that now needs 8 + 64. The <code>realloc</code> constraint has to be added, and it has to run before the account is written.</li>
+        <li><b>The account is too short for its own type.</b> A <code>create_account</code> with a hand-computed size, or a copy that truncated the tail, leaves a body that ends in the middle of a field.</li>
+        <li><b>A different writer touched the account.</b> A script, another program, or an admin tool wrote bytes at the body offset without knowing the layout.</li>
+        <li><b>An enum gained a variant.</b> Borsh stores the variant index first; an index the new code no longer knows is a deserialisation failure, not a default.</li>
+        <li><b>Fixed-size arrays and strings changed length.</b> A <code>[u8; 32]</code> that became <code>[u8; 16]</code>, or a string field whose max length moved, shifts every field after it.</li>
+      </ul>
+      <p>All six produce the same sentence in the logs, which is why the useful debugging step is not reading the code again but measuring the account: its data length, its discriminator, and the layout the running program was compiled with.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading the failing account out of the logs</h2>
+      <p>Anchor names the account in its error context when it can. The log line looks like <code>AnchorError caused by account: pool. Error Code: AccountDidNotDeserialize. Error Number: 3003.</code>, and the line above it gives the source location of the constraint that fired. That name is the account to measure.</p>
+      <ol>
+        <li>Take the account's address from the program's account list in the transaction, not from your client variables.</li>
+        <li><code>getAccountInfo</code> it and note <code>data.length</code> and the first eight bytes; 8 + the borsh size of the struct is what the running program expects.</li>
+        <li>Compare with the struct in the program version that is actually deployed: <code>solana program show &lt;id&gt;</code> gives the programdata account, and an explorer shows the last upgrade slot.</li>
+        <li>Simulate with the same accounts and read the logs — a simulation reproduces 3003 for free and prints the same account name.</li>
+      </ol>
+      <table>
+        <thead><tr><th>Symptom in the data</th><th>Most likely cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Length shorter than 8 + struct size</td><td>Field added, account never reallocated</td><td>Add or fix the realloc constraint and migrate</td></tr>
+          <tr><td>Length longer, tail reads as garbage</td><td>Field removed or shrunk</td><td>Migrate with a version-aware reader, then realloc</td></tr>
+          <tr><td>Correct length, parse fails mid-body</td><td>Enum variant or array length changed</td><td>Version the account; write a migration instruction</td></tr>
+          <tr><td>All zeroes after the discriminator</td><td>Created but never initialised</td><td>Initialise it, or create it with the current struct</td></tr>
+          <tr><td>Parse fails only on accounts older than a date</td><td>Program upgraded without a migration</td><td>One-off migration instruction, then keep the layout</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Fixing a layout change without losing data</h2>
+      <p>The order matters, because the obvious fix — deploy the new code and hope — is the one that turns a development error into a production one. Existing accounts keep their bytes after an upgrade; only new accounts get the new layout.</p>
+      <ol>
+        <li><b>Version the account.</b> Put a one-byte version at the head of the body, or keep a separate version account, before the layout needs to change a second time.</li>
+        <li><b>Read old, write new.</b> A migration instruction that deserialises the old layout, computes the new one, reallocs to the new size and writes it, all in one transaction, is the safe shape.</li>
+        <li><b>Realloc before writing.</b> Anchor's <code>realloc</code> constraint (with <code>realloc::payer</code> and <code>realloc::zero = false</code> where appropriate) grows the account first; writing past the end is a different error and a worse one.</li>
+        <li><b>For zero-copy accounts, keep the size exact.</b> <code>#[account(zero)]</code> plus <code>bytemuck</code> requires the account's data length to match the struct exactly, alignment included; a padded struct that is one byte short fails at 3003 with no other hint.</li>
+      </ol>
+      <p>In development the cheapest version of this is to close and recreate the account, which is fine while the only reader is a test. In production the migration instruction is the whole job, and it is best written in the same release as the struct change rather than after it.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>3001, 3002 and 3003: which one you actually have</h2>
+      <table>
+        <thead><tr><th>Code</th><th>Name</th><th>What it means</th><th>Typical cause</th></tr></thead>
+        <tbody>
+          <tr><td>3001</td><td>AccountDiscriminatorNotFound</td><td>Nothing at the head of the data looks like a discriminator</td><td>A zeroed or uninitialised account, or a System Program account passed in the slot</td></tr>
+          <tr><td>3002</td><td>AccountDiscriminatorMismatch</td><td>A discriminator is there, but it belongs to another type</td><td>Two account types in one program passed in the wrong order</td></tr>
+          <tr><td>3003</td><td>AccountDidNotDeserialize</td><td>Right type, body will not parse</td><td>Layout changed, account not resized, foreign writer, enum variant</td></tr>
+        </tbody>
+      </table>
+      <p>The three are often confused in support threads because the user-visible result is identical: a failed transaction with no state change. The distinction is worth keeping, because only 3003 points at the layout. A 3002 is an argument-order bug; a 3001 is usually an account that was never created or a client that passed the wrong address.</p>
+      <div class="note"><p>There is also a plain-text <code>InvalidAccountData</code> that comes from the runtime rather than Anchor. It has its own page here, and it appears when the loader or a system instruction finds data it cannot use at all — a different layer from this one.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What 3003 does not mean</h2>
+      <p>It does not mean the account is corrupt beyond repair. Anchor stopped at the parse, so nothing was half-written; the bytes are the old valid layout, which is exactly what a migration reads.</p>
+      <p>It does not mean the program was hacked or the account was tampered with, though a foreign writer is one cause. Most of the time it is your own previous version of the program, still running on accounts it created.</p>
+      <p>And it says nothing about the token behind the account. If the account holds an amount, a curve or a pool, that state is as it was; the refusal is about how the bytes are laid out, not about whether the value is correct or the trade is wise.</p>
+      <p class="fine">A simulation reproduces 3003 with the real account list and prints the account Anchor named, so the measurement can be done before a single lamport is spent.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix AnchorError 3003 in four steps</h2>
+      <p>Measure the account first: its length, its discriminator and the layout of the deployed program.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Find the account Anchor named.</b> The log says AnchorError caused by account: <name>. Map that name to the address in the instruction's account list, not to the client variable that looks similar.</li>
+        <li id="step-2"><b>Measure length and head.</b> getAccountInfo gives the data length and the first eight bytes. Compare 8 + the borsh size of the struct with what is on chain; a mismatch explains the parse failure.</li>
+        <li id="step-3"><b>Identify the deployed layout.</b> Check the program's last upgrade and the IDL or source that matches it. An upgraded program with old accounts is the most common version of this error.</li>
+        <li id="step-4"><b>Migrate, then keep the layout stable.</b> Write an instruction that reads the old layout, reallocs to the new size and writes the new layout, and version the account so the next change does not repeat this.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/errors/">Error hub</a></b><span>The other Anchor account errors — 3001, 3002, 3012, 3007 — beside this one.</span></div>
+        <div class="tool"><b><a href="/glossary/">Solana glossary</a></b><span>Discriminator, borsh, account layout and realloc in one line each.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer guides on account validation and how a program reads state.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>289 accounts read from free public data, as an example of pinning a layout before reading it.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>3003: questions people ask</h2>
+      <div class="qa"><b>What is AnchorError 3003 AccountDidNotDeserialize?</b><p>It is Anchor's error 3003, printed as 0xbbb, with the message &quot;Failed to deserialize the account&quot;. The account passed the owner and discriminator checks, and then its data could not be parsed into the struct the instruction declared, so the instruction stopped before writing anything.</p></div>
+      <div class="qa"><b>Why did 3003 start after I added a field to my struct?</b><p>Because Anchor serialises with borsh, which is positional. Every account created before the change still holds the old layout, and the discriminator still matches because the type kept its name. The accounts need to be resized and rewritten by a migration, not just re-deployed code.</p></div>
+      <div class="qa"><b>What is the difference between 3002 and 3003?</b><p>3002 AccountDiscriminatorMismatch means the eight bytes at the head of the data belong to a different account type, usually two types passed in the wrong order. 3003 means the type is right and the body failed to parse, which points at the layout rather than at the argument order.</p></div>
+      <div class="qa"><b>Does redeploying the program fix it?</b><p>No. An upgrade changes what the program expects; it does not rewrite the accounts that already exist, and it cannot recover fields that were never stored. The fix is an instruction that reads the old layout, reallocs the account to the new size and writes the new layout.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 55 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="anchor-account-discriminator-mismatch-3002.html"><b>3002 · AnchorError 3002 DiscriminatorMismatch</b><span>How to fix AnchorError 3002 AccountDiscriminatorMismatch on Solana — what the first eight bytes of an account prove, and the four ways the wrong account arrives.</span></a></li>
+          <li><a href="account-not-initialized.html"><b>3012 · AccountNotInitialized (3012)</b><span>InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.</span></a></li>
+          <li><a href="invalid-account-data.html"><b>IAD · InvalidAccountData</b><span>What InvalidAccountData and &quot;failed to deserialize account&quot; mean on Solana, how to read the owner, the length and the discriminator, and the mismatch that fixes it.</span></a></li>
+          <li><a href="/errors/"><b>All 55 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 55 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html" aria-current="page"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 10 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

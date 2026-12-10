@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Program Error 0x4: SPL Token OwnerMismatch Fix</title>
+<meta name="description" content="Custom program error 0x4 is the token program's OwnerMismatch: the authority you signed with is not the token account's owner. Find the account, the owner and the fix.">
+<meta name="keywords" content="custom program error 0x4, solana token error 0x4, owner mismatch spl token, token account owner does not match, 0x4 phantom, associated token account wrong owner, spl token authority mismatch">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-errors55a">
+<link rel="canonical" href="https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Custom Program Error 0x4: SPL Token OwnerMismatch Fix">
+<meta property="og:description" content="Custom program error 0x4 is the token program's OwnerMismatch: the authority you signed with is not the token account's owner. Find the account, the owner and the fix.">
+<meta property="og:url" content="https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Custom Program Error 0x4: SPL Token OwnerMismatch Fix">
+<meta name="twitter:description" content="Custom program error 0x4 is the token program's OwnerMismatch: the authority you signed with is not the token account's owner. Find the account, the owner and the fix.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html#webpage",
+      "url": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html",
+      "name": "Custom Program Error 0x4: SPL Token OwnerMismatch Fix",
+      "description": "Custom program error 0x4 is the token program's OwnerMismatch: the authority you signed with is not the token account's owner. Find the account, the owner and the fix.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "0x4 — Custom program error 0x4 — the owner field does not match"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "0x4 error",
+          "item": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html#howto",
+      "name": "Fix token error 0x4 in four steps",
+      "description": "Find the token account, read its owner, and decide whether the fix is a different signer or a delegate.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Identify the token account",
+          "text": "Use the instruction index from the error, then the token program's account list at that index. The account that failed is the one whose owner field matters.",
+          "url": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Read its owner field",
+          "text": "getParsedAccountInfo returns info.owner for a parsed token account. Compare that address with the public key your code signs with — they must be identical.",
+          "url": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Choose the right authority",
+          "text": "Sign with the recorded owner, approve a delegate first if a third party must move funds, or sign with the PDA's seeds inside the program when the owner is a program address.",
+          "url": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Re-derive the account if it is an ATA",
+          "text": "getAssociatedTokenAddress(mint, owner) must give the address in the transaction. If it does not, the account was created for a different owner and the transfer will fail again.",
+          "url": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does custom program error 0x4 mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "0x4 is the SPL Token program's fifth error, OwnerMismatch, whose message is \"Owner does not match\". The authority passed to the instruction is not the token account's recorded owner and is not an approved delegate, so the token program refused before changing any balance."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my own token account fail with 0x4?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most often the account was created for a different owner than the wallet that signs. getOrCreateAssociatedTokenAccount takes the owner as an argument, and an ATA built for the wrong one still appears in the wallet's list of accounts for that mint while refusing every transfer from this wallet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I transfer tokens out of an account a program owns?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You cannot sign for it from a client: the owner field is a program address, so the program must call the token program itself with invoke_signed and the correct seeds. A client that passes a wallet as the authority gets 0x4 even when that wallet created the vault."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 0x4 the same error as AnchorError 2015?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, though they describe the same condition. 2015 ConstraintTokenOwner is Anchor's validation failing before the call; 0x4 is the token program refusing the call itself. A constraint gives a named error with the account attached, which is easier to debug than a bare 0x4."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/token-error-0x4-owner-mismatch.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>0x4</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 53 · Token program</p>
+      <h1>Custom program error 0x4 — the owner field does not match</h1>
+      <p class="lg-meta">Checked 10 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The token program keeps one field called owner in every token account, and it is the only thing that decides who may move the money. Error 0x4 is that field disagreeing with the authority the instruction brought: the account is fine, the amount is fine, and the signature is valid — it belongs to somebody else. This page shows where the field lives, the five shapes the mismatch takes in practice, and how to read the right owner out of the account instead of guessing at the code.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">0x4</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">OwnerMismatch is SPL Token error 4, printed as custom program error: 0x4, meaning &quot;Owner does not match&quot;. The authority the instruction supplied is neither the token account's owner nor a delegate with an allowance, so the transfer, approve, burn or close is refused before any balance changes.</p>
+    </section>
+
+    <div class="toc">
+      <a href="token-mint-mismatch.html">MintMismatch</a>
+      <a href="account-frozen-error.html">Account is frozen</a>
+      <a href="incorrect-program-id.html">IncorrectProgramId</a>
+      <a href="/errors/">All 55 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>You signed for an account you do not own</h2>
+      <ul>
+        <li><b>0x4 is token error 4, OwnerMismatch.</b> The fifth slot of the enum, below it: 0 NotRentExempt, 1 InsufficientFunds, 2 InvalidMint, 3 MintMismatch.</li>
+        <li><b>The owner field is not the wallet that signs the fee.</b> It is the address recorded inside the token account when it was created.</li>
+        <li><b>Read it, do not guess:</b> a parsed token account prints <code>info.owner</code>, and that address is the one that has to sign.</li>
+        <li><b>PDAs cannot sign from a client.</b> A vault owned by a program is moved by the program, through invoke_signed.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>0x4 is the token program's fifth slot</h2>
+      <p>The SPL Token program's error enum is short and fixed, and its order is the code: 0 <code>NotRentExempt</code>, 1 <code>InsufficientFunds</code>, 2 <code>InvalidMint</code>, 3 <code>MintMismatch</code>, 4 <code>OwnerMismatch</code> — "Owner does not match". 0x4 in a log is that fifth entry, and it is one of the most common program errors on Solana because every wallet, pool and launchpad eventually passes the wrong authority.</p>
+      <p>It is worth separating it from its neighbours, because the messages are terse and the causes are not alike. 0x1 is a balance problem: the account does not hold enough of the token. 0x3 is a mint problem: the token account belongs to a different mint than the instruction named. 0x4 is an authority problem: the account is the right token, holds enough, and the signature does not come from its owner.</p>
+      <div class="note"><p>The same number appears in Token-2022's base error set, because Token-2022 kept the original twenty token errors and added extension errors above them. A 0x4 from either token program is read the same way.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The owner field is the whole authority system</h2>
+      <p>A token account stores a mint, an owner, an amount, and an optional delegate with a delegated amount. There is no list of permitted signers and no roles: the <code>owner</code> address is the authority, and everything else in the authority system is derived from it.</p>
+      <ul>
+        <li><b>Transfer, Burn, CloseAccount, FreezeAccount, ThawAccount, SetAuthority</b> require the account's owner to sign, unless a delegate has been approved for that account.</li>
+        <li><b>Approve</b> requires the owner (or an existing delegate) to sign, and writes a delegated amount that the delegate may then spend.</li>
+        <li><b>A delegate</b> may transfer and burn up to its allowance, but it cannot close the account, change the owner or mint.</li>
+        <li><b>SetAuthority</b> can move the owner to a new address; after that, the old owner is a stranger to the account.</li>
+      </ul>
+      <p>The rule that catches people is that the owner is not necessarily the wallet paying the fee, and it is not necessarily the wallet that owns the associated token account's derived address. An ATA is derived from the owner, so two different owners give two different accounts for the same mint — and creating the account for the wrong one succeeds, silently, until the first transfer.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Five shapes the mismatch takes in practice</h2>
+      <ol>
+        <li><b>The ATA was created for another wallet.</b> <code>getOrCreateAssociatedTokenAccount(connection, payer, mint, owner)</code> takes the owner as its fourth argument; passing the payer because it was handy creates an account the payer does not own. The transfer then fails with 0x4 on an account the UI calls "yours".</li>
+        <li><b>The authority is a PDA.</b> Pool vaults, escrow accounts and bonding curves hold token accounts owned by a program address. No client keypair can sign for one; the program must sign with <code>invoke_signed</code> and the seeds, and a client passing the user's wallet as authority gets 0x4 from the token program.</li>
+        <li><b>A delegate was never approved.</b> Passing a delegate address as authority without an <code>Approve</code> first fails at the owner check, and passing it after the allowance is spent fails the same way with the same code.</li>
+        <li><b>The owner was changed and the client was not.</b> After <code>SetAuthority</code> with <code>AuthorityType::AccountOwner</code>, the previous owner is no longer the authority, and any script still signing with it gets 0x4 on an account it used to control.</li>
+        <li><b>Two accounts, one wallet.</b> A wallet can own several token accounts for one mint; signing with the right wallet but the wrong account address moves the wrong balance — or, if that account belongs to someone else in a pool, fails here.</li>
+      </ol>
+      <p>Five shapes, one sentence in the logs, which is why the next section is the important one: read the account's owner field before touching any code.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading the owner before changing anything</h2>
+      <p>A parsed token account answers the question directly. Instead of a byte array, <code>getParsedAccountInfo</code> returns the mint, the owner, the amount and the delegate, and the owner is the address that has to sign.</p>
+      <ol>
+        <li>Fetch the account the instruction used, not the one the interface displayed: <code>getParsedAccountInfo(tokenAccount)</code>.</li>
+        <li>Read <code>value.data.parsed.info.owner</code> and compare it, character for character, with the public key your code signs with.</li>
+        <li>If they differ, check <code>info.delegate</code> and <code>info.delegatedAmount</code>: an approved delegate can move funds, so a mismatch of owner is not always fatal.</li>
+        <li>For an ATA, derive it again — <code>getAssociatedTokenAddress(mint, owner)</code> — and confirm the address in the transaction is the one that derivation gives.</li>
+      </ol>
+      <div class="note"><p>The error names no account. The instruction index tells you which instruction failed, and the token program's own account list at that index tells you which token account was involved; a simulation prints both.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>0x4 inside an Anchor program</h2>
+      <p>Anchor validates token accounts before the program's handler runs, so an authority mismatch is often reported as a constraint rather than as a token error. <code>#[account(token::authority = authority.key())]</code> compares the token account's owner with the <code>authority</code> account at entry and fails as <code>ConstraintTokenOwner</code>, Anchor error 2015, "A token owner constraint was violated".</p>
+      <p>If the log instead shows <code>custom program error: 0x4</code> from the Token program id, the CPI reached the token program and was refused there: either the constraint was absent, or it checked a different account from the one the CPI passed. Both are worth fixing on the Anchor side — the constraint gives a named error with the account in the context, which is far easier to read than a bare 0x4.</p>
+      <div class="warn"><p>Redeploying with a constraint does not change existing instructions that build the CPI by hand. The account list is the contract; the constraint only checks what that list contains.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What 0x4 does not mean</h2>
+      <p>It is not a frozen account — that is 17, <code>AccountFrozen</code>, and it has its own page here. It is not an insufficient balance (0x1), not a mint mismatch (0x3) and not an uninitialised account (a plain <code>UninitializedState</code>, 10). The distinctions matter because each one has a different fix and only one of them is about who signed.</p>
+      <p>It does not mean the transfer was attempted with the wrong amount, and it does not mean the token is unsafe. A 0x4 is a refusal by the token program about authority; the token's mint and freeze authorities, its LP state and its holder distribution are separate questions with separate answers.</p>
+      <p>It also does not mean your key is invalid. The signature verified; it simply belongs to an address the account does not list as owner. That is a different failure from <code>Signature verification failed</code>, which never reaches the token program at all.</p>
+      <p class="fine">Nothing moved: the token program checks the authority before any balance change, so a transaction that fails with 0x4 costs only the network fee.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix token error 0x4 in four steps</h2>
+      <p>Find the token account, read its owner, and decide whether the fix is a different signer or a delegate.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Identify the token account.</b> Use the instruction index from the error, then the token program's account list at that index. The account that failed is the one whose owner field matters.</li>
+        <li id="step-2"><b>Read its owner field.</b> getParsedAccountInfo returns info.owner for a parsed token account. Compare that address with the public key your code signs with — they must be identical.</li>
+        <li id="step-3"><b>Choose the right authority.</b> Sign with the recorded owner, approve a delegate first if a third party must move funds, or sign with the PDA's seeds inside the program when the owner is a program address.</li>
+        <li id="step-4"><b>Re-derive the account if it is an ATA.</b> getAssociatedTokenAddress(mint, owner) must give the address in the transaction. If it does not, the account was created for a different owner and the transfer will fail again.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/#scanPanel">Wallet X-ray</a></b><span>Which token accounts a wallet actually owns, so an authority is read from the account and not assumed.</span></div>
+        <div class="tool"><b><a href="/errors/">Error hub</a></b><span>Token error 17 (frozen), 0x1 (insufficient) and 0x3 (mint mismatch) beside this one.</span></div>
+        <div class="tool"><b><a href="/glossary/">Solana glossary</a></b><span>Token account, owner, delegate, associated token account and authority defined.</span></div>
+        <div class="tool"><b><a href="/scan/">Live token scans</a></b><span>289 tokens with their mint and freeze authorities read from free public data.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>0x4: questions people ask</h2>
+      <div class="qa"><b>What does custom program error 0x4 mean on Solana?</b><p>0x4 is the SPL Token program's fifth error, OwnerMismatch, whose message is &quot;Owner does not match&quot;. The authority passed to the instruction is not the token account's recorded owner and is not an approved delegate, so the token program refused before changing any balance.</p></div>
+      <div class="qa"><b>Why does my own token account fail with 0x4?</b><p>Most often the account was created for a different owner than the wallet that signs. getOrCreateAssociatedTokenAccount takes the owner as an argument, and an ATA built for the wrong one still appears in the wallet's list of accounts for that mint while refusing every transfer from this wallet.</p></div>
+      <div class="qa"><b>How do I transfer tokens out of an account a program owns?</b><p>You cannot sign for it from a client: the owner field is a program address, so the program must call the token program itself with invoke_signed and the correct seeds. A client that passes a wallet as the authority gets 0x4 even when that wallet created the vault.</p></div>
+      <div class="qa"><b>Is 0x4 the same error as AnchorError 2015?</b><p>No, though they describe the same condition. 2015 ConstraintTokenOwner is Anchor's validation failing before the call; 0x4 is the token program refusing the call itself. A constraint gives a named error with the account attached, which is easier to debug than a bare 0x4.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 55 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="token-mint-mismatch.html"><b>MINT · MintMismatch</b><span>What a mint mismatch error means on Solana — a token account paired with the wrong mint in a transfer, a pool or an associated account — and how to check it in one read.</span></a></li>
+          <li><a href="account-frozen-error.html"><b>17 · Account is frozen</b><span>&quot;Account is frozen&quot; (SPL Token error 17) means the freeze authority locked the account. Who can thaw it, how to check before buying, and the Token-2022 version.</span></a></li>
+          <li><a href="incorrect-program-id.html"><b>IPI · IncorrectProgramId</b><span>What IncorrectProgramId means on Solana, why a Token-2022 mint breaks SPL Token code, and the one account read that names which program owns what.</span></a></li>
+          <li><a href="/errors/"><b>All 55 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 55 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html" aria-current="page"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 10 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

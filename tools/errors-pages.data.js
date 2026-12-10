@@ -1,6 +1,7 @@
 /* =====================================================================
-   Data for the /errors/ cluster: the fifty Solana error messages people
-   search for most, each with what it means, why it happens and the fix.
+   Data for the /errors/ cluster: the fifty-five Solana error messages
+   people search for most, each with what it means, why it happens and
+   the fix.
    The first ten live in this file; the second ten (simulation, token
    accounts, confirmation, signing, lookup tables, invalid data, program
    runtime, unfunded accounts, program ids and Anchor seeds) live in
@@ -9,8 +10,11 @@
    discriminator codes and Jito bundles) in tools/errors-pages.batch3.js;
    and the last twenty (runtime instruction errors, Token-2022 extensions,
    trading venues, RPC statuses, durable nonces, WalletNotReady, Anchor
-   2019, CPI depth and privilege escalation) in tools/errors-pages.batch4.js.
-   All four are merged into the same export.
+   2019, CPI depth and privilege escalation) in tools/errors-pages.batch4.js;
+   and the last five (custom code 0x1770 / 6000, Anchor account 3003, SPL
+   Token 0x4 OwnerMismatch, ProgramAccountNotFound and web3.js unknown
+   signer) in tools/errors-pages.batch5.js. All five are merged into the
+   same export.
 
    Shape of one entry (the builder validates every field):
 
@@ -39,9 +43,10 @@
 const { ERRORS2 } = require("./errors-pages.batch2.js");
 const { ERRORS3 } = require("./errors-pages.batch3.js");
 const { ERRORS4 } = require("./errors-pages.batch4.js");
+const { ERRORS5 } = require("./errors-pages.batch5.js");
 
-const TODAY = "2026-12-08";
-const LAST_CHECKED = "8 December 2026";
+const TODAY = "2026-12-10";
+const LAST_CHECKED = "10 December 2026";
 
 const ERRORS = [
 
@@ -1139,4 +1144,4 @@ const ERRORS = [
   }
 ];
 
-module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4), TODAY, LAST_CHECKED };
+module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4, ERRORS5), TODAY, LAST_CHECKED };

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attempt to Load a Program That Does Not Exist: Solana Fix</title>
+<meta name="description" content="Transaction simulation failed with Attempt to load a program that does not exist: the program id has no executable account on this cluster. How to find which one, and why.">
+<meta name="keywords" content="attempt to load a program that does not exist, programaccountnotfound, transaction simulation failed program does not exist, anchor keys sync, anchor deploy program id mismatch, solana devnet program not found">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-errors55a">
+<link rel="canonical" href="https://autocatsol.com/errors/program-does-not-exist.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Attempt to Load a Program That Does Not Exist: Solana Fix">
+<meta property="og:description" content="Transaction simulation failed with Attempt to load a program that does not exist: the program id has no executable account on this cluster. How to find which one, and why.">
+<meta property="og:url" content="https://autocatsol.com/errors/program-does-not-exist.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Attempt to Load a Program That Does Not Exist: Solana Fix">
+<meta name="twitter:description" content="Transaction simulation failed with Attempt to load a program that does not exist: the program id has no executable account on this cluster. How to find which one, and why.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/program-does-not-exist.html#webpage",
+      "url": "https://autocatsol.com/errors/program-does-not-exist.html",
+      "name": "Attempt to Load a Program That Does Not Exist: Solana Fix",
+      "description": "Transaction simulation failed with Attempt to load a program that does not exist: the program id has no executable account on this cluster. How to find which one, and why.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "PRG — Attempt to load a program that does not exist"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/program-does-not-exist.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/program-does-not-exist.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/program-does-not-exist.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "PRG error",
+          "item": "https://autocatsol.com/errors/program-does-not-exist.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/program-does-not-exist.html#howto",
+      "name": "Fix ProgramAccountNotFound in four steps",
+      "description": "Check the cluster before the code; most of these are one id pointed at the wrong endpoint.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the id and the endpoint",
+          "text": "Take the program id from the transaction's message and the cluster from the Connection object and Anchor.toml. A mismatch between the two is the whole error in most cases.",
+          "url": "https://autocatsol.com/errors/program-does-not-exist.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Ask the cluster for the program",
+          "text": "solana program show <program-id> --url <cluster>. No account means the program is not deployed there; an account that is not executable means something else owns the address.",
+          "url": "https://autocatsol.com/errors/program-does-not-exist.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Sync your own ids",
+          "text": "anchor keys sync rewrites declare_id! and Anchor.toml from the keypair, then rebuild and deploy, so the client and the chain agree on one address.",
+          "url": "https://autocatsol.com/errors/program-does-not-exist.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Load it into localnet",
+          "text": "For a local validator, add --bpf-program or a [[test.genesis]] entry, or dump the program from the cluster it lives on, and restart the validator with --reset.",
+          "url": "https://autocatsol.com/errors/program-does-not-exist.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/program-does-not-exist.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does \"Attempt to load a program that does not exist\" mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is the runtime's ProgramAccountNotFound result: one of the program ids in the transaction has no executable account on the cluster it was sent to, so the loader stopped before any instruction ran. That is why the simulation shows zero compute units and no logs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does it happen on devnet but not on mainnet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the two clusters host different programs. A production id such as a Metaplex or aggregator program may not be deployed on devnet, or deployed at a different address, so the same client that works on mainnet finds nothing to load."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does anchor keys sync fix this error?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It fixes the version caused by a program id mismatch: Anchor writes the keypair's address into declare_id! and Anchor.toml, so the client, the build and the deploy all use one address. It does nothing for a cluster mismatch or a program that was never deployed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Am I charged when this happens?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With preflight simulation on, nothing is sent, so nothing is charged. With preflight disabled the transaction can land and fail with the same reason, and then the network fee is charged as for any landed transaction."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/program-does-not-exist.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>PRG</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 54 · Program loading</p>
+      <h1>Attempt to load a program that does not exist</h1>
+      <p class="lg-meta">Checked 10 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The transaction named a program, and the cluster it was sent to has nothing at that address. No instruction ran, no account was touched, and the simulation result carries an empty log and zero compute units — the loader stopped before the first program could start. The cause is almost never the program's code: it is a program id from another cluster, a deploy that wrote a different address than the client uses, or a local validator that was never given the program.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">PRG</span>
+        <span class="cmp-badge free">Fix in 4 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">ProgramAccountNotFound is the runtime's answer when a transaction references a program id with no executable account on the target cluster. The RPC reports it as simulation error -32002 with the message &quot;Attempt to load a program that does not exist&quot;, and the payload names ProgramAccountNotFound.</p>
+    </section>
+
+    <div class="toc">
+      <a href="incorrect-program-id.html">IncorrectProgramId</a>
+      <a href="program-failed-to-complete.html">Program failed to complete</a>
+      <a href="network-request-failed.html">Network request failed</a>
+      <a href="/errors/">All 55 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Nothing is deployed at that address on this cluster</h2>
+      <ul>
+        <li><b>The payload names it:</b> <code>err: "ProgramAccountNotFound"</code>, <code>unitsConsumed: 0</code>, no logs — the loader failed before any program ran.</li>
+        <li><b>First suspect: cluster.</b> A mainnet program id sent to devnet, or a devnet program sent to mainnet, has no account to load.</li>
+        <li><b>Second suspect: your own id.</b> <code>declare_id!</code>, <code>Anchor.toml</code> and the deployed address must be the same; <code>anchor keys sync</code> fixes the common drift.</li>
+        <li><b>Third: localnet.</b> A bare validator only has the built-in programs — anything else has to be loaded or dumped into it.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the runtime could not find</h2>
+      <p>A compiled transaction carries a list of program ids, one per instruction. Before executing anything, the loader resolves each of them to an executable account. When one has no account at all, there is nothing to run, and the whole transaction is rejected at simulation with <code>Transaction simulation failed: Attempt to load a program that does not exist</code>.</p>
+      <p>The response shape is distinctive: JSON-RPC error code -32002, <code>data.err</code> equal to <code>ProgramAccountNotFound</code>, and — the part that confirms it — <code>unitsConsumed: 0</code> with empty logs. A transaction that failed inside a program always consumed some compute units and wrote logs. Zero units means the failure happened before the first program was entered.</p>
+      <div class="note"><p>The message says load, not call. This is the loader's failure, not a program's refusal, which is why no custom error code accompanies it and why the error cannot be found in any program's error table.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The cluster is wrong before the code is</h2>
+      <p>The same program id means different things on different clusters, and an id that is famous on mainnet can be empty on devnet. This is the most common cause by a wide margin.</p>
+      <ul>
+        <li><b>Mainnet ids in a devnet client.</b> Production programs — Metaplex's metadata program, Jupiter's aggregator, most token launch pads — may not be deployed, or deployed at a different address, on devnet or testnet.</li>
+        <li><b>Devnet ids in a mainnet client.</b> The reverse, and quieter, because the mainnet transaction fails the same way with the same message.</li>
+        <li><b>Localnet with a remote id.</b> A validator running on 127.0.0.1 only knows the built-in programs and whatever was loaded into it.</li>
+        <li><b>Two endpoints, one wallet.</b> <code>Connection</code> pointing at devnet while <code>Anchor.toml</code> says localnet sends a transaction to a cluster where the program was never deployed.</li>
+      </ul>
+      <p>The check is one command per id: <code>solana program show &lt;program-id&gt; --url &lt;cluster-url&gt;</code> prints the program account, its authority and its last deploy slot, or says it cannot find the account. Doing it for the id in the transaction answers the question in seconds, without reading any code.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Your own program: declare_id against the deployed address</h2>
+      <p>The second cluster of causes is your own program, and it has a specific shape: the client is calling an address that is not the address the deploy wrote to. Anchor's program id appears in three places — <code>declare_id!</code> in the program source, the <code>[programs.*]</code> section of <code>Anchor.toml</code>, and the keypair Anchor used at deploy — and all three have to agree.</p>
+      <ol>
+        <li>Run <code>anchor keys list</code> to see the program id each program is built with, and compare it with the id in the error.</li>
+        <li>Run <code>anchor keys sync</code>, which writes the keypair's address into <code>declare_id!</code> and <code>Anchor.toml</code>, then rebuild and deploy.</li>
+        <li>Confirm the deploy landed at the id the client uses: <code>solana program show &lt;program-id&gt;</code> on the same cluster the connection points at.</li>
+        <li>If the program was deployed from a different machine or a different target folder, its keypair may be a different one; the deployed address is the truth, not the one in your local file.</li>
+      </ol>
+      <p>The reported cases are almost all this: a deploy that succeeded under one address while the tests called another, a deleted <code>target/</code> folder that regenerated a keypair, or an <code>Anchor.toml</code> still listing an old id under <code>[programs.localnet]</code>. The fix is a sync and a redeploy, not a code change.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Localnet has only what you put in it</h2>
+      <p>A test validator starts with the built-in programs — System, the SPL token programs, the associated token account program — and nothing else. Any program your instruction calls that is not built in has to exist in that validator, or the loader fails exactly here.</p>
+      <ul>
+        <li><b>Load at start:</b> <code>solana-test-validator --bpf-program &lt;program-id&gt; program.so --reset</code> loads a compiled program under a given id.</li>
+        <li><b>Load from Anchor:</b> a <code>[[test.genesis]]</code> entry with <code>address</code> and <code>program</code> in <code>Anchor.toml</code> loads it for <code>anchor test</code> without a hand-built validator command.</li>
+        <li><b>Copy from a cluster:</b> <code>solana program dump -u m &lt;program-id&gt; program.so</code> fetches a mainnet program so the local validator can host it.</li>
+        <li><b>Deploy your own first:</b> <code>anchor deploy --provider.cluster localnet</code>; a test suite that runs before the deploy calls an address that is not there yet.</li>
+      </ul>
+      <div class="note"><p>The built-in token program is the exception worth remembering: it is present on every validator, so a missing token program is never this error — it is a wrong program id.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Confirming which program is missing</h2>
+      <ol>
+        <li>Read the transaction's <code>programIdIndex</code> list — the ids the message actually references, not the ones your code names.</li>
+        <li>Query each: <code>getAccountInfo(programId)</code> returning null means no account at all; an account whose owner is not a loader and whose <code>executable</code> flag is false is not a program either.</li>
+        <li>Check the cluster of the connection object against the cluster you deployed to, and against <code>Anchor.toml</code>.</li>
+        <li><code>solana program show &lt;program-id&gt;</code> is the shortest confirmation: it either prints the program or reports that it does not exist.</li>
+      </ol>
+      <p>The distinction between "no account" and "account that is not executable" is worth making, because they point at different fixes: the first is a missing deploy or a wrong cluster, the second is an account occupying the address that was never a program — occasionally a keypair address reused for something else.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error does not tell you</h2>
+      <p>It does not tell you which instruction referenced the missing id when there are several, and it does not tell you the cluster — the RPC you sent to already knows, but the message does not name it. Both are read from the client and the transaction, not from the error.</p>
+      <p>It does not mean your program has a bug, an account problem or a fee problem. Nothing was executed, so no account state, no token and no authority was involved at all.</p>
+      <p>And it does not mean the program was removed from the chain in general. It means it is not at that address on that cluster right now — which is a statement about one id and one endpoint.</p>
+      <p class="fine">With preflight simulation on, nothing is sent and nothing is charged. With preflight off the transaction can land and fail, and then the network fee applies like any other failed transaction.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix ProgramAccountNotFound in four steps</h2>
+      <p>Check the cluster before the code; most of these are one id pointed at the wrong endpoint.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the id and the endpoint.</b> Take the program id from the transaction's message and the cluster from the Connection object and Anchor.toml. A mismatch between the two is the whole error in most cases.</li>
+        <li id="step-2"><b>Ask the cluster for the program.</b> solana program show <program-id> --url <cluster>. No account means the program is not deployed there; an account that is not executable means something else owns the address.</li>
+        <li id="step-3"><b>Sync your own ids.</b> anchor keys sync rewrites declare_id! and Anchor.toml from the keypair, then rebuild and deploy, so the client and the chain agree on one address.</li>
+        <li id="step-4"><b>Load it into localnet.</b> For a local validator, add --bpf-program or a [[test.genesis]] entry, or dump the program from the cluster it lives on, and restart the validator with --reset.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>The longer guides on deployment, program ids and running a local validator.</span></div>
+        <div class="tool"><b><a href="/dev-tools/">Dev tools</a></b><span>Browser tools for the small jobs around a deploy — the hub with every free tool listed.</span></div>
+        <div class="tool"><b><a href="/glossary/">Solana glossary</a></b><span>Program id, programdata, deploy and executable account defined.</span></div>
+        <div class="tool"><b><a href="/errors/">Error hub</a></b><span>IncorrectProgramId, Program failed to complete and the other runtime refusals beside this one.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>PRG: questions people ask</h2>
+      <div class="qa"><b>What does &quot;Attempt to load a program that does not exist&quot; mean?</b><p>It is the runtime's ProgramAccountNotFound result: one of the program ids in the transaction has no executable account on the cluster it was sent to, so the loader stopped before any instruction ran. That is why the simulation shows zero compute units and no logs.</p></div>
+      <div class="qa"><b>Why does it happen on devnet but not on mainnet?</b><p>Because the two clusters host different programs. A production id such as a Metaplex or aggregator program may not be deployed on devnet, or deployed at a different address, so the same client that works on mainnet finds nothing to load.</p></div>
+      <div class="qa"><b>Does anchor keys sync fix this error?</b><p>It fixes the version caused by a program id mismatch: Anchor writes the keypair's address into declare_id! and Anchor.toml, so the client, the build and the deploy all use one address. It does nothing for a cluster mismatch or a program that was never deployed.</p></div>
+      <div class="qa"><b>Am I charged when this happens?</b><p>With preflight simulation on, nothing is sent, so nothing is charged. With preflight disabled the transaction can land and fail with the same reason, and then the network fee is charged as for any landed transaction.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 55 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="incorrect-program-id.html"><b>IPI · IncorrectProgramId</b><span>What IncorrectProgramId means on Solana, why a Token-2022 mint breaks SPL Token code, and the one account read that names which program owns what.</span></a></li>
+          <li><a href="program-failed-to-complete.html"><b>PFC · Program failed to complete</b><span>Why a Solana program returns Program failed to complete — the compute limit, a panic in the program, or a runtime fault — and how unitsConsumed from a simulation names the fix.</span></a></li>
+          <li><a href="network-request-failed.html"><b>NET · Network request failed</b><span>Why a wallet or dApp shows network request failed or Failed to fetch on Solana — a dead RPC, CORS, an ad-blocker, a captive portal — and how to prove nothing was sent.</span></a></li>
+          <li><a href="/errors/"><b>All 55 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 55 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html" aria-current="page"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 10 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

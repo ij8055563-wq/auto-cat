@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /errors/ cluster — fifty Solana error pages plus a hub.
+   Tests for the /errors/ cluster — fifty-five Solana error pages plus a hub.
 
    What the brief asks of each page: the message explained in plain words,
    a cause table, the fix as a numbered HowTo, the four referral desks,
@@ -40,7 +40,7 @@ var REF = [
 ];
 
 /* ---------- the data ---------- */
-ok("the error data has exactly 50 entries", ERRORS.length === 50, ERRORS.length);
+ok("the error data has exactly 55 entries", ERRORS.length === 55, ERRORS.length);
 ok("every slug is unique", new Set(ERRORS.map(function (t) { return t.slug; })).size === ERRORS.length);
 ok("the first ten slugs are the ones the first brief named", [
   "custom-program-error-0x1", "slippage-tolerance-exceeded-6001", "blockhash-not-found-expired",
@@ -99,6 +99,19 @@ ok("the twenty final slugs are the fourth wave", FOURTH.length === 20 &&
 ok("the fourth wave repeats no slug, code label or title", (function () {
   var seen = {};
   return FOURTH.every(function (s) {
+    var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
+    if (!e || seen[e.code] || seen[e.title]) return false;
+    seen[e.code] = 1; seen[e.title] = 1;
+    return true;
+  });
+})());
+var FIFTH = ["custom-program-error-0x1770", "anchor-account-did-not-deserialize-3003",
+  "token-error-0x4-owner-mismatch", "program-does-not-exist", "unknown-signer-error"];
+ok("the five final slugs are the fifth wave", FIFTH.length === 5 &&
+  FIFTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the fifth wave repeats no slug, code label or title", (function () {
+  var seen = {};
+  return FIFTH.every(function (s) {
     var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
     if (!e || seen[e.code] || seen[e.title]) return false;
     seen[e.code] = 1; seen[e.title] = 1;
