@@ -23,7 +23,7 @@
         build the other pages carry the same plain brand, so a republish
         cannot bring the badge back.
      4. ai.html is not part of this and still hashes to its commit;
-        sitemap.xml still holds 748 URLs — this change adds and removes no
+        sitemap.xml still holds 749 URLs — this change adds and removes no
         page.
 
    Run:  node tests/dev-header-nocrypto.test.js
@@ -37,7 +37,7 @@ const crypto = require("crypto");
 const ROOT = path.join(__dirname, "..");
 const DEV = path.join(ROOT, "dev");
 const BRAND = '<a class="lg-brand" href="/">AutoCat</a>';
-const AI_HASH = "8bc6620e457a075c7e74c364301bb233b750fc4ae99f9218cfc0529534397cf8"; /* re-pinned 2026-12-10 after the /ai.html conversion pass (shelf doors + Hindi line); the page was edited on purpose, not drifted */
+const AI_HASH = "75d266e17f86fe0fac643888ffd40f9202dba756b02c5593e30cb8ca36ee2fa0"; /* re-pinned 2026-12-10 after the /ai.html everyday shelf (six one-tap jobs under the three doors); the page was edited on purpose, not drifted */
 
 let failures = 0;
 function ok(label, cond, extra) {
@@ -114,8 +114,8 @@ if (!fs.existsSync(WORK)) {
 }
 
 /* ---------- 4. nothing else moved ---------- */
-ok("sitemap.xml still holds 748 URLs",
-  (fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").match(/<loc>/g) || []).length === 748);
+ok("sitemap.xml still holds 749 URLs",
+  (fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").match(/<loc>/g) || []).length === 749);
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 ok("the pages still point at their own canonical",

@@ -994,6 +994,12 @@ function sitemap() {
      planned feature, not a page to search for. */
   rows.push(["https://autocatsol.com/reports/", "2026-12-10", "monthly", "0.7"]);
   rows.push(["https://autocatsol.com/reports/methodology.html", "2026-12-10", "monthly", "0.6"]);
+  /* /easy/ is the beginner hub (playbook 504, 2026-12-10): twelve everyday
+     tools in plain words, English and Korean on one page. It is hand-written
+     like the trust pages, so its row lives here and a scan rebuild never drops
+     it. Printed with the rows, before the cluster blocks, so /dev-tools/ keeps
+     its place as the last row (tests/dev-tools-page.test.js pins that). */
+  rows.push(["https://autocatsol.com/easy/", "2026-12-10", "weekly", "0.8"]);
   rows.push(["https://autocatsol.com/whitepaper.html", "2026-12-05", "weekly", "0.7"]);
   /* the two trust pages have no builder of their own (they are hand-written),
      so their rows live here as well: a scan rebuild used to drop /about.html

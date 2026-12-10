@@ -1,0 +1,277 @@
+#!/usr/bin/env node
+/* =====================================================================
+   The beginner door — playbook 501, 502, 503 and 504, shipped 2026-12-10.
+
+   What this holds down:
+
+     1. /easy/ — the plain-words hub. Twelve everyday tools, each an
+        ordinary link to a page that exists under /dev/, every card in
+        both languages (English and 한국어), a three-step "how to use",
+        a three-step fake-coin check, no developer word in the visible
+        text, and a head a search result and a link preview can read.
+     2. index.html — the everyday strip that now sits under the hero and
+        above every terminal section (playbook 501). Six cards, all
+        pointing at real pages, linked on to /easy/, no script and no
+        fixed width that could push a 320px phone sideways.
+     3. ai.html — the same six jobs, as a shelf inside the hero under the
+        three pinned doors (playbook 502), with the link to /easy/.
+     4. /dev-tools/ — the count nobody could trust: the developer page
+        says twelve, the hub says thirty-one, and the note now states
+        both asks (playbook 503).
+     5. sitemap.xml lists /easy/ once and llms.txt names it, with
+        llms.txt still inside its 12,288-byte cap.
+
+   Nothing here calls the network.
+
+   Run:  node tests/easy-hub.test.js
+   ===================================================================== */
+"use strict";
+
+var fs = require("fs");
+var path = require("path");
+var cp = require("child_process");
+
+var ROOT = path.join(__dirname, "..");
+var SITE = "https://autocatsol.com";
+var GA4 = "G-HHENTPNWC8";
+var ADSENSE = "ca-pub-5516996710274122";
+
+var failures = 0;
+function ok(label, cond, extra) {
+  if (!cond) failures++;
+  console.log((cond ? "PASS  " : "FAIL  ") + label +
+    (cond || extra === undefined ? "" : " -> " + JSON.stringify(extra).slice(0, 400)));
+}
+function check(label, actual, expected) {
+  var good = actual === expected;
+  if (!good) failures++;
+  console.log((good ? "PASS  " : "FAIL  ") + label + " -> " + JSON.stringify(actual) +
+    (good ? "" : " (expected " + JSON.stringify(expected) + ")"));
+}
+function count(hay, needle) { return hay.split(needle).length - 1; }
+function visible(html) {
+  return html.replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+}
+
+var easyPath = path.join(ROOT, "easy", "index.html");
+ok("/easy/index.html exists", fs.existsSync(easyPath), easyPath);
+if (!fs.existsSync(easyPath)) { console.log("\n1 check failed."); process.exit(1); }
+var easy = fs.readFileSync(easyPath, "utf8");
+
+/* =====================================================================
+   1. /easy/ — the plain-words hub
+   ===================================================================== */
+console.log("\n== /easy/ ==");
+var head = easy.slice(0, easy.indexOf("</head>"));
+var title = (easy.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "";
+var desc = (head.match(/<meta\s+name="description"\s+content="([^"]*)"/) || [])[1] || "";
+
+ok("the title names easy tools", /easy/i.test(title), title);
+ok("the title carries no coin word", !/\$AUTOCAT|solana|token|coin/i.test(title), title);
+ok("the description is present and useful", desc.length > 80 && desc.length < 400, desc.length);
+ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + SITE + '/easy/">') !== -1);
+ok("the page allows indexing", head.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1);
+ok("og:url is the page itself", head.indexOf('<meta property="og:url" content="' + SITE + '/easy/">') !== -1);
+var ogImage = (head.match(/<meta property="og:image" content="([^"]+)"/) || [])[1] || "";
+ok("og:image is an absolute PNG on the domain", /^https:\/\/autocatsol\.com\/og\/[a-z0-9-]+\.png$/.test(ogImage), ogImage);
+ok("the og:image exists in the repo", ogImage && fs.existsSync(path.join(ROOT, ogImage.replace(SITE + "/", ""))), ogImage);
+ok("the og:image declares its 1200x630 size",
+  head.indexOf('<meta property="og:image:width" content="1200">') !== -1 &&
+  head.indexOf('<meta property="og:image:height" content="630">') !== -1);
+ok("og:image has alt text", /<meta property="og:image:alt" content="[^"]{20,}">/.test(head));
+ok("the twitter card is a large image", head.indexOf('<meta name="twitter:card" content="summary_large_image">') !== -1);
+ok("the GA4 measurement id is on the page", head.indexOf(GA4) !== -1);
+check("GA4 is configured exactly once", count(easy, "gtag('config', '" + GA4 + "')"), 1);
+ok("the GA4 loader is deferred rather than blocking the first paint",
+  head.indexOf("setTimeout(loadTag, 1200)") !== -1 && head.indexOf('document.createElement("script")') !== -1);
+check("the AdSense site code is on the page once", count(easy, ADSENSE), 1);
+check("exactly one <h1>", (easy.match(/<h1[\s>]/g) || []).length, 1);
+
+/* the twelve cards, each a real page under /dev/ */
+var cards = Array.from(easy.matchAll(/<a class="card" href="([^"]+)"/g)).map(function (m) { return m[1]; });
+check("twelve cards", cards.length, 12);
+check("no card is printed twice", new Set(cards).size, cards.length);
+ok("every card is a /dev/ tool page", cards.every(function (h) { return /^\/dev\/[a-z0-9-]+\.html$/.test(h); }), cards);
+var deadCards = cards.filter(function (h) { return !fs.existsSync(path.join(ROOT, h.replace(/^\//, ""))); });
+ok("every card target exists on disk", deadCards.length === 0, deadCards);
+var unique = Array.from(new Set(cards));
+/* the playbook's six named jobs, plus the six that follow them */
+["image-compressor", "qr-generator", "password-generator", "word-counter", "pomodoro-timer", "unit-converter",
+  "date-calculator", "percentage-calculator", "tip-split-calculator", "bmi-calorie-calculator",
+  "timezone-converter", "loan-calculator"].forEach(function (slug) {
+  ok("the twelve include " + slug, unique.indexOf("/dev/" + slug + ".html") !== -1);
+});
+check("the twelve are exactly those pages", unique.length, 12);
+
+/* every card reads in both languages */
+var cardParts = easy.split('<a class="card"');
+var cardBlocks = [];
+for (var ci = 1; ci < cardParts.length; ci += 1) {
+  var next = cardParts.slice(ci + 1).join('<a class="card"');
+  var cut = cardParts[ci].indexOf('<a class="card"');
+  cardBlocks.push(cut === -1 ? cardParts[ci] : cardParts[ci].slice(0, cut));
+}
+check("twelve card blocks", cardBlocks.length, 12);
+ok("every card carries its title in English and in Korean",
+  cardBlocks.every(function (c) { return c.indexOf('class="t-en"') !== -1 && c.indexOf('class="t-ko"') !== -1; }),
+  cardBlocks.filter(function (c) { return c.indexOf('class="t-ko"') === -1; }).length);
+ok("every card carries a one-line description in both languages",
+  cardBlocks.every(function (c) { return /<em>[\s\S]*t-en[\s\S]*t-ko[\s\S]*<\/em>/.test(c); }),
+  cardBlocks.filter(function (c) { return !/<em>[\s\S]*t-ko[\s\S]*<\/em>/.test(c); }).length);
+ok("the language switch really switches",
+  /html\[lang="en"\] \.t-ko\{display:none\}/.test(easy) && /html\[lang="ko"\] \.t-en\{display:none\}/.test(easy));
+ok("the switch is two real buttons with aria-pressed",
+  easy.indexOf('id="langEn" aria-pressed="true"') !== -1 && easy.indexOf('id="langKo" aria-pressed="false"') !== -1);
+ok("the switch changes the page lang and fetches nothing",
+  /root\.setAttribute\("lang", lang\)/.test(easy) && easy.indexOf("fetch(") === -1 &&
+  easy.indexOf("XMLHttpRequest") === -1);
+
+/* the three-step how-to and the three-second coin check */
+ok("the page says how to use a tool in three steps",
+  count(easy, 'class="step"') === 3 && /How to use any of them in three steps/.test(easy));
+ok("the page gives the three-second fake-coin check",
+  easy.indexOf('id="fake"') !== -1 && count(easy, "<li><span class=\"t-en\">") >= 3);
+ok("the check admits what a score cannot say",
+  /says nothing about whether the price goes up|가격이 오른다는 뜻이 아닙니다/.test(easy));
+ok("the check links the home page's own scan box",
+  easy.indexOf('href="' + SITE + '/#scanPanel"') !== -1);
+
+/* no developer words in the visible text (playbook 504's one rule) */
+var text = visible(easy);
+var JARGON = ["RPC", "CU limit", "compute unit", "Base58", "Mainnet", "mainnet", "lamport",
+  "JSON", "API", "SDK", "CLI", "regex", "JWT", "SHA", "byte array", "seed phrase", "private key"];
+var jargonHits = JARGON.filter(function (w) {
+  return new RegExp("(^|[^A-Za-z0-9])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^A-Za-z0-9]|$)", "i").test(text);
+});
+check("no developer word in the visible text", jargonHits.join(", "), "");
+
+/* the page's own script is the language switch, and nothing else */
+var plain = Array.from(easy.matchAll(/<script([^>]*)>/g)).map(function (m) { return m[1].trim(); })
+  .filter(function (a) { return a.indexOf("application/ld+json") === -1 && a.indexOf("pagead2") === -1; });
+check("the plain script blocks are the GA4 pair and the language switch", plain.length, 3);
+var ld = Array.from(easy.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(function (m) { return m[1]; });
+ok("three JSON-LD blocks", ld.length === 3, ld.length);
+var parsed = [];
+ld.forEach(function (b) { try { parsed.push(JSON.parse(b)); } catch (e) { parsed.push(null); } });
+ok("every JSON-LD block parses", parsed.every(Boolean));
+var coll = parsed.filter(Boolean).find(function (o) { return o["@type"] === "CollectionPage"; });
+ok("a CollectionPage counts twelve and lists the twelve cards",
+  !!coll && coll.mainEntity.numberOfItems === 12 && coll.mainEntity.itemListElement.length === 12,
+  coll && coll.mainEntity && coll.mainEntity.numberOfItems);
+if (coll) {
+  var listed = coll.mainEntity.itemListElement.map(function (x) { return x.url.replace(SITE, ""); });
+  check("the structured data names the same twelve URLs as the cards",
+    JSON.stringify(listed.slice().sort()), JSON.stringify(cards.slice().sort()));
+}
+ok("a FAQPage answers the account, the upload and the fake-coin questions",
+  parsed.some(function (o) { return o && o["@type"] === "FAQPage" && o.mainEntity.length >= 4; }));
+
+/* mobile: no fixed width, the long address can wrap */
+ok("the long sample address can wrap instead of pushing the page",
+  /\.check ol|\.check p|body\{[^}]*overflow-x:hidden/.test(easy));
+ok("the cards fold to one column on a phone", /@media \(max-width:560px\)\{\.grid\{grid-template-columns:1fr\}/.test(easy));
+ok("nothing in the card grid has a fixed px width",
+  !/\.card\{[^}]*width:\d+px/.test(easy) && !/\.step\{[^}]*width:\d+px/.test(easy));
+
+/* =====================================================================
+   2. index.html — the everyday strip
+   ===================================================================== */
+console.log("\n== index.html ==");
+var home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+var strip = (home.match(/<section id="everyday"[\s\S]*?<\/section>/) || [""])[0];
+ok("the home page carries the everyday strip", strip.length > 500, strip.length);
+var stripCards = Array.from(strip.matchAll(/<a class="ez-card" href="([^"]+)"/g)).map(function (m) { return m[1]; });
+check("six cards in the strip", stripCards.length, 6);
+ok("every strip card is a real page", stripCards.every(function (h) {
+  return fs.existsSync(path.join(ROOT, h.replace(/^\//, "")));
+}), stripCards);
+ok("the six are photo, QR, password, word count, timer and units",
+  ["image-compressor", "qr-generator", "password-generator", "word-counter", "pomodoro-timer", "unit-converter"]
+    .every(function (s) { return stripCards.indexOf("/dev/" + s + ".html") !== -1; }), stripCards);
+ok("the strip sits after the hero and above the terminal tools",
+  home.indexOf('id="everyday"') > home.indexOf("<section class=\"hero\">") &&
+  home.indexOf('id="everyday"') < home.indexOf('<section id="tools"'));
+ok("the strip sits above the live chart, i.e. first thing under the hero",
+  home.indexOf('id="everyday"') < home.indexOf('<section id="chart"'));
+ok("the strip hands the reader on to /easy/", strip.indexOf('href="/easy/"') !== -1);
+ok("each card carries its one-line plain explanation", count(strip, "<em>") >= 6);
+ok("the strip promises nothing is uploaded", /never uploaded/i.test(strip));
+ok("the strip adds no script", strip.indexOf("<script") === -1 && strip.indexOf("fetch(") === -1);
+ok("the strip's styles wrap on a phone", /@media \(max-width:560px\)\{\s*\.ez-grid\{grid-template-columns:1fr\}/.test(home));
+ok("the strip's grid cannot overflow its column", /\.ez-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(home));
+ok("no strip card has a fixed width", !/\.ez-card\{[^}]*width:\d+px/.test(home));
+
+/* =====================================================================
+   3. ai.html — the everyday shelf under the three doors
+   ===================================================================== */
+console.log("\n== ai.html ==");
+var ai = fs.readFileSync(path.join(ROOT, "ai.html"), "utf8");
+var dailyStart = ai.indexOf('<div class="daily"');
+var dailyEnd = ai.indexOf('class="daily-more"');
+dailyEnd = dailyEnd === -1 ? -1 : ai.indexOf("</p>", ai.indexOf("</a>", dailyEnd));
+var daily = dailyStart === -1 || dailyEnd === -1 ? "" : ai.slice(dailyStart, dailyEnd + 4);
+ok("the shelf exists", daily.length > 300, daily.length);
+var dailyLinks = Array.from(daily.matchAll(/<a href="([^"]+)"/g)).map(function (m) { return m[1]; });
+check("six jobs plus the /easy/ link", dailyLinks.length, 7);
+ok("the six are the same real pages", dailyLinks.slice(0, 6).every(function (h) {
+  return fs.existsSync(path.join(ROOT, h.replace(/^\//, "")));
+}), dailyLinks);
+ok("the shelf hands on to /easy/", dailyLinks[dailyLinks.length - 1] === "/easy/");
+ok("the shelf sits inside the hero, under the doors and their language line",
+  daily.length > 0 && ai.indexOf('<div class="daily"') > ai.indexOf('class="quick"') &&
+  ai.indexOf('<div class="daily"') > ai.indexOf('class="hero-lang"') &&
+  ai.indexOf('<div class="daily"') < ai.indexOf('class="lede"'));
+ok("the three pinned doors are untouched",
+  (ai.match(/<nav class="quick"[\s\S]*?<\/nav>/) || [""])[0].indexOf("t.me/autocat_sol_ai_bot") !== -1 &&
+  (ai.match(/<nav class="quick"[\s\S]*?<\/nav>/) || [""])[0].indexOf('href="/dev/"') !== -1);
+ok("the shelf adds no script and no fetch", daily.indexOf("<script") === -1 && daily.indexOf("fetch(") === -1);
+ok("the shelf wraps its pills on a phone", /\.daily-row\{display:flex;flex-wrap:wrap/.test(ai));
+ok("the home strip and the ai.html shelf name the same six pages",
+  stripCards.slice().sort().join(",") === dailyLinks.slice(0, 6).sort().join(","));
+
+/* =====================================================================
+   4. /deb-tools/ — the count is one number now (playbook 503)
+   ===================================================================== */
+console.log("\n== counts ==");
+var devTools = fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "utf8");
+var devHub = fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8");
+var devPages = fs.readdirSync(path.join(ROOT, "dev")).filter(function (f) { return /\.html$/.test(f); });
+check("the /dev/ folder holds the hub plus thirty-one tools", devPages.length, 32);
+check("the hub's own JSON-LD counts thirty-one", count(devHub, '"numberOfItems":31'), 1);
+ok("the hub titles itself thirty-one tools", /31 Browser Tools/.test(devHub));
+ok("the /dev-tools/ page still says twelve", /12 Free Developer Tools/.test(devTools) && /twelve/i.test(devTools));
+ok("the /dev-tools/ note states the whole shelf, twelve plus nineteen",
+  /thirty-one tools: these twelve and nineteen others/.test(devTools));
+ok("the /dev-tools/ note says 'Twelve developer tools plus nineteen everyday ones'",
+  /Twelve developer tools plus nineteen everyday ones/.test(devTools));
+ok("every page states the same thirty-one", /31 free dev tools/.test(ai) && /31 tools/.test(devHub));
+
+/* =====================================================================
+   5. sitemap and llms.txt
+   ===================================================================== */
+console.log("\n== discovery ==");
+var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+check("the sitemap lists /easy/ once", count(sm, "<loc>" + SITE + "/easy/</loc>"), 1);
+ok("the sitemap row carries this week's date", /<loc>https:\/\/autocatsol\.com\/easy\/<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/.test(sm));
+check("the sitemap holds 749 URLs", (sm.match(/<loc>/g) || []).length, 749);
+var llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
+ok("llms.txt names /easy/", llms.indexOf("(https://autocatsol.com/easy/)") !== -1);
+ok("llms.txt says what the page is", /12 everyday jobs in plain words/i.test(llms));
+ok("llms.txt still fits its 12,288-byte cap", Buffer.byteLength(llms, "utf8") < 12288, Buffer.byteLength(llms, "utf8"));
+
+/* =====================================================================
+   6. the builders still reproduce what is on disk
+   ===================================================================== */
+console.log("\n== builders ==");
+var built = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-scan-pages.js"), "--check"],
+  { cwd: ROOT, encoding: "utf8" });
+ok("tools/build-scan-pages.js --check passes (it now writes the /easy/ row)",
+  built.status === 0, (built.stdout || "").split("\n").filter(function (l) { return /FAIL/.test(l); }).slice(0, 3));
+
+if (failures) {
+  console.log("\n" + failures + " check" + (failures === 1 ? "" : "s") + " failed.");
+  process.exit(1);
+}
+console.log("\nAll beginner-door checks passed (/easy/ 12 cards, home strip, ai.html shelf, one count, sitemap 749, llms.txt).");

@@ -129,13 +129,13 @@ ok("the section promises no cookie or analytics", /no cookie, no storage, no ana
 
 /* ---------------- 7. the sitemap and the listing ---------------- */
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("the sitemap still holds 748 URLs", (xml.match(/<loc>/g) || []).length === 748);
+ok("the sitemap still holds 749 URLs", (xml.match(/<loc>/g) || []).length === 749);
 ok("embed.html is listed in the sitemap once",
   (xml.split(SITE + "/embed.html</loc>").length - 1) === 1);
 
 /* ---------------- 8. ai.html was not touched ---------------- */
 const crypto = require("crypto");
-const AI_HASH = "8bc6620e457a075c7e74c364301bb233b750fc4ae99f9218cfc0529534397cf8"; /* re-pinned 2026-12-10 after the /ai.html conversion pass (shelf doors + Hindi line); the page was edited on purpose, not drifted */
+const AI_HASH = "75d266e17f86fe0fac643888ffd40f9202dba756b02c5593e30cb8ca36ee2fa0"; /* re-pinned 2026-12-10 after the /ai.html everyday shelf (six one-tap jobs under the three doors); the page was edited on purpose, not drifted */
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

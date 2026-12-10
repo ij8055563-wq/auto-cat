@@ -27,7 +27,7 @@
         ones and a real mint address; hex and byte-array parsing with the
         invalid character reported.
      5. The cluster is consistent: 31 cards on the hub (12 / 13 / 6), 32
-        pages in dev/, 748 URLs in sitemap.xml with these two rows, both
+        pages in dev/, 749 URLs in sitemap.xml with these two rows, both
         tools on the Hindi hub, neither on the developer-only page.
      6. The copy keeps the promises: no "zero tracking" / "no analytics"
         claim, no profit or price promise, and the limits each page states.
@@ -297,7 +297,7 @@ ok("dev/ holds thirty-two pages", devFiles.length === 32, devFiles.length);
 
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("the sitemap holds 748 URLs", locs.length === 748, locs.length);
+ok("the sitemap holds 749 URLs", locs.length === 749, locs.length);
 ["base58", "priority-fee"].forEach(slug => {
   ok("the sitemap lists /dev/" + slug + ".html once",
     locs.filter(l => l === SITE + "/dev/" + slug + ".html").length === 1);
@@ -343,4 +343,4 @@ if (failures) {
   console.error("\n" + failures + " developer-tool check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll two-tool checks passed (2 self-contained pages, 2 engines computing, 31 cards, 748 URLs, llms.txt inside its cap).");
+console.log("\nAll two-tool checks passed (2 self-contained pages, 2 engines computing, 31 cards, 749 URLs, llms.txt inside its cap).");

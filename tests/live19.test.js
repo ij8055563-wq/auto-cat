@@ -348,11 +348,14 @@ check("version.json names the Live 19 build", ver.build, "2026-12-08-live20b");
    the same two counters; the hash below moved with it, and the first screen
    at 375px is measured in tests/ai-conversion.test.js. It moved again on
    2026-12-10, when the three hero doors became the shelf doors (/dev/, /scan/,
-   the AI bot) and a Hindi + Q&A line landed under them.
+   the AI bot) and a Hindi + Q&A line landed under them. It moved once more the
+   same day for playbook 502: six everyday jobs (smaller photo, QR, password,
+   word count, timer, units) now sit under those doors, each an ordinary link
+   to its finished tool page, in the page's own vocabulary as before.
    Nothing else may move. */
 var crypto = require("crypto");
 var aiHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "..", "ai.html"))).digest("hex");
-check("ai.html is byte-for-byte unchanged", aiHash, "8bc6620e457a075c7e74c364301bb233b750fc4ae99f9218cfc0529534397cf8");
+check("ai.html is byte-for-byte unchanged", aiHash, "75d266e17f86fe0fac643888ffd40f9202dba756b02c5593e30cb8ca36ee2fa0");
 
 /* ---------------- seven-language copy ---------------- */
 function readDict(name) {
