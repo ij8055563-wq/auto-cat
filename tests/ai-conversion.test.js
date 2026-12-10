@@ -259,6 +259,7 @@ var PY = [
   "          const r = btn.getBoundingClientRect();",
   "          const hit = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));",
   "          return {vh, hub: rect('.btn-hub'), ghost: rect('.hero-cta .btn-ghost'), h1: rect('.hero h1'),",
+  "            doors: rect('.quick'), lang: rect('.hero-lang'),",
   "            scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth,",
   "            covered: !(hit && hit.closest('a.btn-hub'))};",
   "        }''', h))",
@@ -288,6 +289,13 @@ if (process.env.AI_RENDER !== "1") {
         s.hub && s.hub.left >= 0 && s.hub.right <= 375, s.hub);
       ok(h + "px: the secondary CTA is in the first screen too",
         s.ghost && s.ghost.bottom <= h, s.ghost);
+      /* the 2026-12-10 pass put the three shelf doors above the paragraph so a
+         phone shows all three without scrolling — that is the whole point of
+         the edit, so it is measured rather than assumed */
+      ok(h + "px: all three shelf doors are in the first screen",
+        s.doors && s.doors.bottom <= h, s.doors);
+      ok(h + "px: the Hindi and Q&A line follows them inside the first screen",
+        s.lang && s.lang.bottom <= h, s.lang);
       ok(h + "px: nothing covers the button", s.covered === false);
       ok(h + "px: the page does not scroll sideways", s.scrollW <= s.clientW, [s.scrollW, s.clientW]);
     });
