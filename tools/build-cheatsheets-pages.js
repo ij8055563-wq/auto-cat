@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /cheatsheets/ cluster: one hub and ten cheat sheets.
+   Builds the /cheatsheets/ cluster: one hub and fourteen cheat sheets.
 
      node tools/build-cheatsheets-pages.js            # write pages
      node tools/build-cheatsheets-pages.js --check    # validate only, no writes
@@ -31,7 +31,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
 const ADSENSE = "ca-pub-5516996710274122";
-const BUILD = "2026-12-10-sheets6a";
+const BUILD = "2026-12-10-sheets7a";
 
 const { TODAY, HUB, PAGES } = require("./cheatsheets-pages.data.js");
 const { ftMore } = require("./footer-more.js");
@@ -249,7 +249,7 @@ function crossLinks(p) {
       <h2>The other cheat sheets</h2>
       <ul>
 ${others.map(x => `        <li><a href="/cheatsheets/${x.slug}.html">${esc(x.shortQ)}<em>${esc(x.tag)}</em></a></li>`).join("\n")}
-        <li><a href="/cheatsheets/">All ten, on the cheat-sheet hub<em>One page each</em></a></li>
+        <li><a href="/cheatsheets/">All fourteen, on the cheat-sheet hub<em>One page each</em></a></li>
       </ul>
     </section>`;
 }
@@ -295,7 +295,7 @@ ${header("/cheatsheets/")}
 
     <p class="lg-eyebrow">Cheat sheet · ${esc(p.tag)}</p>
     <h1>${inline(p.question)}</h1>
-    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0 where code is quoted · <a href="/cheatsheets/">all ten sheets</a></p>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all fourteen sheets</a></p>
     <p class="lg-lede">${inline(p.lede)}</p>
 
     <!-- ======================= THE THREE LINES ======================= -->
@@ -355,7 +355,7 @@ function hub() {
       {
         "@type": "ItemList",
         "@id": url + "#list",
-        name: "Ten developer cheat sheets",
+        name: "Developer cheat sheets",
         numberOfItems: PAGES.length,
         itemListElement: PAGES.map((p, i) => ({
           "@type": "ListItem", position: i + 1, name: p.question, url: url + p.slug + ".html"
@@ -373,10 +373,10 @@ function hub() {
         "@type": "FAQPage",
         "@id": url + "#faq",
         mainEntity: [
-          { "@type": "Question", name: "What is on these cheat sheets?", acceptedAnswer: { "@type": "Answer", text: "Ten pages, each one a table plus the traps: twenty cron expressions with what each one actually runs, the JavaScript regex flags and patterns worth keeping, every registered JWT claim and header field with the check a verifier owes it, the two Base64 alphabets and their padding, Unix time in seconds and milliseconds with the 2038 wall, the HTTP status codes with the header each one owes, SemVer ranges with the 0.x exception and the prerelease rule, ISO 8601 strings with what Date.parse does to each, RFC 4180 CSV with the BOM and the formula prefixes, and shell quoting with printf %q. Each page quotes output from a runtime on 10 December 2026 rather than a remembered example." } },
+          { "@type": "Question", name: "What is on these cheat sheets?", acceptedAnswer: { "@type": "Answer", text: "Fourteen pages, each one a table plus the traps: twenty Git commands with the undo for each and the reflog that brings a hard reset back, the Docker ports and prune flags that decide who can reach a container and what a cleanup deletes, SQL joins with the WHERE clause that cancels a LEFT JOIN and the ranking functions on ties, Bash pipes with pipefail and the read loop that keeps its variable, twenty cron expressions with what each one actually runs, the JavaScript regex flags and patterns worth keeping, every registered JWT claim and header field with the check a verifier owes it, the two Base64 alphabets and their padding, Unix time in seconds and milliseconds with the 2038 wall, the HTTP status codes with the header each one owes, SemVer ranges with the 0.x exception and the prerelease rule, ISO 8601 strings with what Date.parse does to each, RFC 4180 CSV with the BOM and the formula prefixes, and shell quoting with printf %q. Each page quotes output from a runtime or a reference read on 10 December 2026 rather than a remembered example." } },
           { "@type": "Question", name: "Are the cheat sheets free to use and quote?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every page is a static HTML file with no account, no email and no usage limit, and the tables are written to be quoted with a link back to the page. The tools each sheet links are free browser tools that do their work in the tab and upload nothing." } },
           { "@type": "Question", name: "Do the examples run anywhere, or only in one version?", acceptedAnswer: { "@type": "Answer", text: "Each page names the runtime its output came from — node v22.14.0 for the JavaScript, JWT, Base64 and timestamp examples, a walk of every date from 2027-01-01 to 2036-12-31 for the cron counts, and the IANA status-code registry with RFC 9110 for the HTTP sheet. Where an engine differs, the page says so: Safari's lookbehind arrived in 16.4, Quartz numbers weekdays from Sunday, and a date string without an offset is local time while a date-only string is UTC." } },
-          { "@type": "Question", name: "Where is the tool behind each sheet?", acceptedAnswer: { "@type": "Answer", text: "The cron sheet opens the cron parser, the regex sheet the regex tester, the JWT sheet the JWT decoder, the Base64 sheet the Base64 and URL encoder, the timestamp sheet the Unix timestamp converter and the HTTP sheet the JSON formatter — one HTML file each under /dev/ or /dev-tools/, with no upload endpoint, no account and no third-party script beyond the two tags every content page carries." } }
+          { "@type": "Question", name: "Where is the tool behind each sheet?", acceptedAnswer: { "@type": "Answer", text: "The Git sheet opens the diff checker and the hash generator, the Docker sheet the JSON formatter, the SQL sheet the SQL formatter and the CSV converter, the Bash sheet the regex tester and the diff checker, the cron sheet the cron parser, the regex sheet the regex tester, the JWT sheet the JWT decoder, the Base64 sheet the Base64 and URL encoder, the timestamp sheet the Unix timestamp converter and the HTTP sheet the JSON formatter — one HTML file each under /dev/ or /dev-tools/, with no upload endpoint, no account and no third-party script beyond the two tags every content page carries." } }
         ]
       },
       {
@@ -464,7 +464,7 @@ ${header("/cheatsheets/")}
     </nav>
 
     <p class="lg-eyebrow">Cheat sheets · ${PAGES.length} sheets · checked ${TODAY}</p>
-    <h1>Developer cheat sheets: ten pages for cron, regex, JWT, Base64, time, HTTP, SemVer, CSV and the shell</h1>
+    <h1>Developer cheat sheets: fourteen pages for Git, Docker, SQL, Bash, cron, regex, JWT, Base64, time, HTTP, SemVer and the shell</h1>
     <p class="lg-meta">Updated 10 December 2026 · free · no account, no email, nothing uploaded</p>
     <p class="lg-lede">${inline(HUB.lede)}</p>
 
@@ -481,19 +481,19 @@ ${PAGES.map(p => `      <li>
 
     <article>
       <h2>Why a page instead of a bookmark folder</h2>
-      <p>Every developer keeps the same few things somewhere: a cron line that ran when it should not have, a regex that passed in one browser, a JWT that decoded perfectly and verified to nothing, a Base64 string that arrived with a space in it, a timestamp three digits too long, and a 403 that should have been a 401. A cheat sheet here is the version of that note that carries the evidence — the output a runtime actually printed, the date it was read, and the line that explains why the obvious reading of the syntax is wrong.</p>
+      <p>Every developer keeps the same few things somewhere: a cron line that ran when it should not have, a regex that passed in one browser, a JWT that decoded perfectly and verified to nothing, a Base64 string that arrived with a space in it, a timestamp three digits too long, a 403 that should have been a 401, a hard reset that took a morning's work with it, a port that was open to the whole network, a LEFT JOIN that quietly behaved like an inner join, and a counter that vanished when the loop ended. A cheat sheet here is the version of that note that carries the evidence — the output a runtime actually printed, the date it was read, and the line that explains why the obvious reading of the syntax is wrong.</p>
       <p>Each page is built the same way: three lines at the top for the reader who needs the answer now, then the tables, then the traps that cost the afternoon, then the free tool that does the work in the tab. Nothing is asked for in return — no email, no account, no install.</p>
 
       <h2>What the evidence is, and what it is not</h2>
       <ul>
-        <li><b>Run, not remembered.</b> The regex, JWT, Base64 and timestamp outputs came from node v22.14.0 on 10 December 2026; the cron run counts are a walk of every date from 2027-01-01 to 2036-12-31; the status codes and their field requirements are checked against the IANA registry and RFC 9110.</li>
-        <li><b>Named where engines differ.</b> Safari's lookbehind, Quartz's weekday numbering, the change in <code>$</code> between JavaScript and PCRE, and the difference between a date-only ISO string and a date-time without an offset are all written down as differences rather than smoothed over.</li>
+        <li><b>Run, not remembered.</b> The Git and Bash lines came from git 2.47.3, bash 5.2.37 and mawk 1.3.4 in scratch directories; the SQL results came from SQLite 3.47.2 through node v22.14.0; the regex, JWT, Base64 and timestamp outputs came from node v22.14.0 on 10 December 2026; the cron run counts are a walk of every date from 2027-01-01 to 2036-12-31; the status codes and their field requirements are checked against the IANA registry and RFC 9110. The Docker page was read from the CLI and Dockerfile reference on the same day, and says so on the page: no daemon was available to run it.</li>
+        <li><b>Named where engines differ.</b> Safari's lookbehind, Quartz's weekday numbering, the change in <code>$</code> between JavaScript and PCRE, the difference between a date-only ISO string and a date-time without an offset, an alias in WHERE that SQLite accepts and PostgreSQL rejects, and a <code>-P</code> that GNU grep has and the BSD grep on macOS does not are all written down as differences rather than smoothed over.</li>
         <li><b>Bounded by what it can prove.</b> A shape check is not a parser, a decoded token is not a verified one, and a cron line that fires is not a cron line that was intended. Each sheet says where its own subject stops.</li>
       </ul>
 
       <h2>Where to go next</h2>
       <div class="related">
-        <a class="rel" href="/dev-tools/"><b>The tools these sheets use</b><span>Cron parser, regex tester, JWT decoder, JSON formatter, Base64 and URL, timestamp converter, diff — one HTML file each, nothing uploaded.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The tools these sheets use</b><span>Cron parser, regex tester, JWT decoder, JSON formatter, SQL formatter, diff checker, hash generator, Base64 and URL, timestamp converter — one HTML file each, nothing uploaded.</span></a>
         <a class="rel" href="/qa/"><b>Q&amp;A</b><span>Five longer answers with the code behind them: 18-digit JSON IDs, JWT decode vs verify, the cron OR rule and two Solana reads.</span></a>
         <a class="rel" href="/glossary/"><b>Glossary</b><span>Plain-language definitions for the terms that turn up in API responses and on-chain data.</span></a>
       </div>

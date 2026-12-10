@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker Cheat Sheet: Run, Exec, Logs, Prune and Ports | AutoCat</title>
+<meta name="description" content="Every command you type in a day, what -p 8080:80 publishes and what 127.0.0.1:8080:80 keeps private, the Dockerfile lines that change signals and health, and which prune deletes what.">
+<meta name="keywords" content="docker cheat sheet, docker run -p, docker exec vs run, docker logs tail, docker system prune, docker compose down -v, dockerfile entrypoint cmd, docker healthcheck, docker exit code 137">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets7a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/docker-cheat-sheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Docker Cheat Sheet: Run, Exec, Logs, Prune and Ports | AutoCat">
+<meta property="og:description" content="Every command you type in a day, what -p 8080:80 publishes and what 127.0.0.1:8080:80 keeps private, the Dockerfile lines that change signals and health, and which prune deletes what.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/docker-cheat-sheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Docker Cheat Sheet: Run, Exec, Logs, Prune and Ports | AutoCat">
+<meta name="twitter:description" content="Every command you type in a day, what -p 8080:80 publishes and what 127.0.0.1:8080:80 keeps private, the Dockerfile lines that change signals and health, and which prune deletes what.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/docker-cheat-sheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/docker-cheat-sheet.html",
+      "name": "Docker cheat sheet: run, exec, logs, prune and the flags that bite",
+      "description": "Every command you type in a day, what -p 8080:80 publishes and what 127.0.0.1:8080:80 keeps private, the Dockerfile lines that change signals and health, and which prune deletes what.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/docker-cheat-sheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/docker-cheat-sheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Docker cheat sheet: run, exec, logs, prune and the flags that bite",
+          "item": "https://autocatsol.com/cheatsheets/docker-cheat-sheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/docker-cheat-sheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does my container exit immediately with -d?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the container lives exactly as long as its main process. docker run -d img service nginx start starts the service and then returns, so PID 1 exits and the container stops with it; the same happens to a script that forks a daemon. Run the server in the foreground instead (nginx -g 'daemon off;'), and use docker ps -a, docker logs and docker inspect -f '{{.State.ExitCode}}' to see what happened."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between docker run and docker exec?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "docker run creates a new container from an image; docker exec starts an extra process in one that is already running and fails on a stopped one. For a shell in an image without starting anything permanent, docker run --rm -it image sh opens one and deletes the container when you exit. Neither gives you a shell that sees the files of a container that has already been removed — for that, the data has to be on a volume."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why can't I reach my container on port 8080?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Four causes, in order of frequency: the port was never published (EXPOSE is documentation, not a mapping), it was published to loopback only (-p 127.0.0.1:8080:80), the app inside listens on 127.0.0.1 rather than 0.0.0.0 so nothing outside the container namespace can connect, or the host firewall drops it. docker ps shows the mapping and docker port web prints it on its own."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is docker system prune -a safe to run?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It deletes every stopped container, every network no container uses, every image no container references and the entire build cache, so the next build starts cold and every deleted image is pulled again. Named volumes survive; anonymous ones only with --volumes. On a shared or CI machine that is a slow rebuild, not a broken system, unless someone was keeping an image only as a rollback target — docker image ls before the prune is the check."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between COPY and ADD?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "COPY copies files and directories from the build context. ADD also extracts a local tar archive and, with a URL, downloads it — two behaviours that make a build non-reproducible and hide what happened. The Dockerfile reference recommends COPY for everything a build actually needs, and ADD only for the tar case."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The Docker cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Docker · containers and images</p>
+    <h1>Docker cheat sheet: run, exec, logs, prune and the flags that bite</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all fourteen sheets</a></p>
+    <p class="lg-lede">Docker has about a dozen commands in daily use and a few hundred flags. This page is the dozen, the flags that change what a container can reach, and the defaults that decide how it stops. Every line was read from the Docker CLI and Dockerfile reference on 10 December 2026 rather than from a running daemon — the machine this sheet was written on has none — so a version difference between this and your engine is a version difference, not a typo.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The Docker cheat sheet in three lines</h2>
+      <ul>
+        <li><b>-d does not keep a container alive.</b> The container lives as long as its main process; <code>docker run -d my_image service nginx start</code> returns in a second and the container is gone, which is why logs and <code>docker ps -a</code> are the first two things to look at.</li>
+        <li><b>-p without an address publishes everywhere.</b> <code>-p 8080:80</code> binds 0.0.0.0 and [::], so the port is on the café wifi; <code>-p 127.0.0.1:8080:80</code> binds loopback only, and <code>EXPOSE 80</code> publishes nothing at all.</li>
+        <li><b>A stop is SIGTERM, ten seconds, SIGKILL.</b> The daemon waits ten seconds per container on Linux, so an app that never handles SIGTERM is killed and reports exit 137 — 128 plus 9 — which reads like a crash and is a timeout.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The loop: run, look, get in, stop</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>What it does</th><th>Watch out for</th></tr></thead>
+        <tbody>
+          <tr><td><code>docker run -d --name web -p 8080:80 nginx:alpine</code></td><td>start in the background and print the container id</td><td>the container stops the moment its main process exits</td></tr>
+          <tr><td><code>docker ps</code></td><td>running containers only</td><td><code>-a</code> for the ones that exited, which is where a crash is</td></tr>
+          <tr><td><code>docker logs --tail 100 -f web</code></td><td>follow the last hundred lines</td><td>the log is the process's stdout and stderr and nothing else</td></tr>
+          <tr><td><code>docker exec -it web sh</code></td><td>a second shell inside a running container</td><td>it fails on a stopped container; use <code>docker run --rm -it image sh</code></td></tr>
+          <tr><td><code>docker stop web</code></td><td>SIGTERM, ten seconds, then SIGKILL</td><td>the wait is per container, so a stack of stuck services adds up</td></tr>
+          <tr><td><code>docker rm -f web</code></td><td>kill and remove</td><td>removing a container also removes its writable layer and its anonymous volumes</td></tr>
+          <tr><td><code>docker cp web:/etc/nginx/nginx.conf .</code></td><td>copy out of a container, running or stopped</td><td>the path is the container's, not the host's</td></tr>
+          <tr><td><code>docker inspect -f '{{.State.ExitCode}}' web</code></td><td>why it stopped</td><td>137 is a kill, 143 a SIGTERM, 0 a clean exit</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Ports: what -p opens, and to whom</h2>
+      <p>The host side of the mapping decides who can connect. With no host address Docker publishes on every interface; naming one narrows it to that address, and <code>127.0.0.1</code> is the difference between a database on your laptop and the same database on the café wifi.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Flag</th><th>Host side</th><th>Reachable from</th></tr></thead>
+        <tbody>
+          <tr><td><code>-p 8080:80</code></td><td>0.0.0.0:8080 and [::]:8080</td><td>any interface the host has, including a public one</td></tr>
+          <tr><td><code>-p 127.0.0.1:8080:80</code></td><td>127.0.0.1:8080 only</td><td>the host itself, not the LAN and not the internet</td></tr>
+          <tr><td><code>-P</code></td><td>a random high port for each exposed port</td><td>the same as a mapping with no address, which is why it is a development flag</td></tr>
+          <tr><td><code>--network host</code></td><td>no mapping at all</td><td>the container's port is the host's port; effective on Linux, different on Docker Desktop</td></tr>
+          <tr><td><code>EXPOSE 80</code></td><td>nothing</td><td>it records intent, feeds <code>-P</code>, and shows in <code>docker inspect</code></td></tr>
+        </tbody>
+      </table></div>
+      <p><code>docker ps</code> prints the mapping it made — <code>0.0.0.0:8080->80/tcp</code> or <code>127.0.0.1:8080->80/tcp</code> — and that column is the fastest way to check what you actually exposed. A container that answers on localhost but not from another machine is usually an app bound to <code>127.0.0.1</code> inside the container, which no <code>-p</code> flag can fix.</p>
+
+      <h2>The Dockerfile lines that change runtime behaviour</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Instruction</th><th>What it really does</th><th>The trap</th></tr></thead>
+        <tbody>
+          <tr><td><code>FROM node:22-alpine AS build</code></td><td>names a build stage</td><td>everything before the last stage is discarded unless copied out</td></tr>
+          <tr><td><code>COPY --from=build /app/dist /app</code></td><td>takes files from an earlier stage</td><td>the files keep their uid; add <code>--chown</code> when the runtime user differs</td></tr>
+          <tr><td><code>RUN apt-get update &amp;&amp; apt-get install -y curl</code></td><td>one layer</td><td>split into two RUNs, the cached update goes stale and the install 404s</td></tr>
+          <tr><td><code>ENV PORT=8080</code></td><td>present at runtime and in later layers</td><td><code>ARG</code> is build-time only and is gone in the container</td></tr>
+          <tr><td><code>ENTRYPOINT ["node", "server.js"]</code></td><td>exec form: node becomes PID 1</td><td>shell form runs <code>sh -c</code>, so the shell is PID 1 and signals never reach node</td></tr>
+          <tr><td><code>CMD ["--port", "8080"]</code></td><td>default arguments, replaced wholesale by <code>docker run image args</code></td><td>anything on the command line replaces CMD rather than appending to it</td></tr>
+          <tr><td><code>USER 10001</code></td><td>this and every later step runs as that uid</td><td>put it after the installs, and make sure the app files are readable by it</td></tr>
+          <tr><td><code>HEALTHCHECK --interval=30s --timeout=5s CMD wget -q --spider http://localhost/ || exit 1</code></td><td>a status other services can read</td><td>defaults are 30s interval, 30s timeout, 3 retries and a 0s start period, so a dead app can look healthy for a minute and a half</td></tr>
+          <tr><td><code>STOPSIGNAL SIGINT</code></td><td>what <code>docker stop</code> sends instead of SIGTERM</td><td>a shell-form entrypoint still swallows it</td></tr>
+          <tr><td><code>EXPOSE 80</code></td><td>documentation plus the <code>-P</code> list</td><td>it does not publish the port</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Signals, exit codes and the ten-second stop</h2>
+      <p>PID 1 inside a container is treated specially by Linux: it ignores a signal whose default action would kill it. A process that has not installed a handler for SIGTERM therefore does not stop until the grace period ends and the daemon sends SIGKILL.</p>
+      <pre><code>docker stop web            # SIGTERM, wait 10s, SIGKILL
+docker stop -t 60 web      # wait a minute instead
+docker stop -t -1 web      # wait indefinitely, no SIGKILL
+
+docker ps -a --filter status=exited
+docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' web</code></pre>
+      <p>The arithmetic is worth keeping: 137 is 128 + 9, a SIGKILL, and with <code>OOMKilled true</code> it is the memory limit; 143 is 128 + 15, a SIGTERM that was handled or timed out; 127 means the command was not found and 126 that it was found but not executable. <code>--init</code> puts a small init as PID 1 that reaps zombies and forwards signals, which is the cheap fix for an application that was never written to be PID 1.</p>
+
+      <h2>Build: cache order and a smaller image</h2>
+      <p>Each instruction is a layer, and each layer is cached on the instruction plus the files it copies. That single rule explains both the build that takes two seconds and the one that takes two minutes.</p>
+      <pre><code># the cache survives a code change when the dependency files did not change
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY . .
+
+docker build -t api:1.0 .
+docker build --no-cache -t api:1.0 .   # when the cache is the suspect
+docker history api:1.0                 # which layer is the 300 MB
+
+docker save -o api.tar api:1.0         # the image, with its layers and metadata
+docker load -i api.tar</code></pre>
+      <div class="note"><p><code>.dockerignore</code> is not a nicety: the build context is every file not excluded, so a <code>node_modules</code> or a <code>.git</code> directory is uploaded to the daemon on every build. <code>docker export</code> is not <code>docker save</code> — it flattens a container into one layer and drops the image metadata, including the entrypoint.</p></div>
+
+      <h2>Compose: one file, four commands</h2>
+      <pre><code>services:
+  web:
+    build: .
+    ports: ["127.0.0.1:8080:80"]
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: postgres:17-alpine
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+volumes:
+  pgdata:</code></pre>
+      <p><code>docker compose up -d --build</code> builds and starts, and <code>--wait</code> returns only when every service is running or healthy; <code>docker compose logs -f web</code> follows one service; <code>docker compose down</code> removes the containers and the network but keeps the named volume, and <code>-v</code> is what deletes <code>pgdata</code>. The service name is the hostname on the project network, which is where the <code>@db:5432</code> in the URL comes from.</p>
+      <div class="warn"><p><b>Careful.</b> the short form <code>depends_on: [db]</code> waits for the container to start, not for Postgres to accept connections. Only the long form with <code>condition: service_healthy</code> waits for the healthcheck, and only if that service has one.</p></div>
+
+      <h2>Mounts: bind, volume, tmpfs</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Form</th><th>Where the data lives</th><th>Use it for</th></tr></thead>
+        <tbody>
+          <tr><td><code>-v ./src:/app/src</code></td><td>a host path you can see and edit</td><td>source code in development, and config files</td></tr>
+          <tr><td><code>-v pgdata:/var/lib/postgresql/data</code></td><td>a named volume Docker manages</td><td>database files that must outlive the container</td></tr>
+          <tr><td><code>--mount type=bind,source=$PWD/src,target=/app/src,readonly</code></td><td>the same bind mount, spelled out</td><td>a path that must exist, since the long form fails when it does not</td></tr>
+          <tr><td><code>--tmpfs /tmp</code></td><td>memory, discarded with the container</td><td>scratch space and sockets</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>A bind mount hides whatever the image had at that path: mounting an empty host directory over <code>/app</code> removes the application, and an empty named volume is initialised from the image the first time it is used. That difference is why a fresh clone of a project can fail while a rebuilt container of the same image works.</p></div>
+
+      <h2>Disk: which prune frees what</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>Removes</th><th>Leaves</th></tr></thead>
+        <tbody>
+          <tr><td><code>docker system df</code></td><td>nothing, it reports</td><td>images, containers, volumes and build cache, with a reclaimable column</td></tr>
+          <tr><td><code>docker image prune</code></td><td>dangling images only</td><td>every tagged image, used or not</td></tr>
+          <tr><td><code>docker image prune -a</code></td><td>every image no container uses</td><td>images a stopped container still references</td></tr>
+          <tr><td><code>docker container prune</code></td><td>stopped containers</td><td>their anonymous volumes unless <code>--volumes</code></td></tr>
+          <tr><td><code>docker builder prune</code></td><td>build cache</td><td>images</td></tr>
+          <tr><td><code>docker system prune -a --volumes</code></td><td>stopped containers, unused networks, all unused images, build cache, anonymous volumes</td><td>named volumes, so <code>pgdata</code> survives</td></tr>
+        </tbody>
+      </table></div>
+      <p>The last row is the one to read twice: <code>--volumes</code> in <code>docker system prune</code> prunes anonymous volumes, not the named ones a compose file declares. A named volume goes only with <code>docker volume rm</code>, with <code>docker compose down -v</code>, or by hand.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON Formatter</b><span><code>docker inspect</code> prints a JSON array: paste it here to read the state, the exit code and the mounts without counting brackets.</span></a>
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff Checker</b><span>Two Dockerfiles or two compose files line by line, when the only difference is where a line sits in the cache.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the text a container produces: JSON, CSV, regex, diff, hashes.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why does my container exit immediately with -d?</summary>
+        <p>Because the container lives exactly as long as its main process. docker run -d img service nginx start starts the service and then returns, so PID 1 exits and the container stops with it; the same happens to a script that forks a daemon. Run the server in the foreground instead (nginx -g 'daemon off;'), and use docker ps -a, docker logs and docker inspect -f '{{.State.ExitCode}}' to see what happened.</p>
+      </details>
+      <details>
+        <summary>What is the difference between docker run and docker exec?</summary>
+        <p>docker run creates a new container from an image; docker exec starts an extra process in one that is already running and fails on a stopped one. For a shell in an image without starting anything permanent, docker run --rm -it image sh opens one and deletes the container when you exit. Neither gives you a shell that sees the files of a container that has already been removed — for that, the data has to be on a volume.</p>
+      </details>
+      <details>
+        <summary>Why can't I reach my container on port 8080?</summary>
+        <p>Four causes, in order of frequency: the port was never published (EXPOSE is documentation, not a mapping), it was published to loopback only (-p 127.0.0.1:8080:80), the app inside listens on 127.0.0.1 rather than 0.0.0.0 so nothing outside the container namespace can connect, or the host firewall drops it. docker ps shows the mapping and docker port web prints it on its own.</p>
+      </details>
+      <details>
+        <summary>Is docker system prune -a safe to run?</summary>
+        <p>It deletes every stopped container, every network no container uses, every image no container references and the entire build cache, so the next build starts cold and every deleted image is pulled again. Named volumes survive; anonymous ones only with --volumes. On a shared or CI machine that is a slow rebuild, not a broken system, unless someone was keeping an image only as a rollback target — docker image ls before the prune is the check.</p>
+      </details>
+      <details>
+        <summary>What is the difference between COPY and ADD?</summary>
+        <p>COPY copies files and directories from the build context. ADD also extracts a local tar archive and, with a URL, downloads it — two behaviours that make a build non-reproducible and hide what happened. The Dockerfile reference recommends COPY for everything a build actually needs, and ADD only for the tar case.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All fourteen, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

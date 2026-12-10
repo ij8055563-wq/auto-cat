@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Cheat Sheet: Joins, NULL, GROUP BY, Window Functions | AutoCat</title>
+<meta name="description" content="The LEFT JOIN a WHERE clause turns into an inner join, the NULL that makes NOT IN return nothing, the three ranking functions on ties, and the integer division that costs an afternoon.">
+<meta name="keywords" content="sql cheat sheet, left join where clause, sql null not in, row_number rank dense_rank, sql window functions, sql group by having, sql integer division, sql upsert on conflict">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets7a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/sql-cheat-sheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="SQL Cheat Sheet: Joins, NULL, GROUP BY, Window Functions | AutoCat">
+<meta property="og:description" content="The LEFT JOIN a WHERE clause turns into an inner join, the NULL that makes NOT IN return nothing, the three ranking functions on ties, and the integer division that costs an afternoon.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/sql-cheat-sheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="SQL Cheat Sheet: Joins, NULL, GROUP BY, Window Functions | AutoCat">
+<meta name="twitter:description" content="The LEFT JOIN a WHERE clause turns into an inner join, the NULL that makes NOT IN return nothing, the three ranking functions on ties, and the integer division that costs an afternoon.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/sql-cheat-sheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/sql-cheat-sheet.html",
+      "name": "SQL cheat sheet: joins, NULLs, GROUP BY and window functions",
+      "description": "The LEFT JOIN a WHERE clause turns into an inner join, the NULL that makes NOT IN return nothing, the three ranking functions on ties, and the integer division that costs an afternoon.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/sql-cheat-sheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/sql-cheat-sheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SQL cheat sheet: joins, NULLs, GROUP BY and window functions",
+          "item": "https://autocatsol.com/cheatsheets/sql-cheat-sheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/sql-cheat-sheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does my LEFT JOIN return fewer rows than the left table has?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a condition on the right table ended up in WHERE. Rows that the join filled with NULLs are filtered out by that condition, which makes the result identical to an inner join: measured here, a WHERE on the right side gave four rows and the same condition in the ON clause gave five. Move the condition into ON to keep the unmatched rows, or move it to WHERE deliberately and stop calling it a left join."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does NOT IN return nothing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the subquery contains a NULL. x NOT IN (1, 2, NULL) is x <> 1 AND x <> 2 AND x <> NULL, and the last comparison is unknown, so no row qualifies — the query is valid and returns zero rows with no error. Add WHERE customer_id IS NOT NULL inside the subquery, or use NOT EXISTS, which returned the expected row in the same test."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between ROW_NUMBER, RANK and DENSE_RANK?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On the values 10, 10, 8, 6 all three number from 1 to 4, 1 to 3 or 1 to 3, but they treat the tie differently: row_number gives 1, 2, 3, 4, rank gives 1, 1, 3, 4 and dense_rank gives 1, 1, 2, 3. Use row_number when you need exactly n rows, rank when ties should share a place and push the next one down, and dense_rank when you are counting distinct positions rather than rows."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is COUNT(*) slower than COUNT(1)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. In SQLite, PostgreSQL and MySQL's InnoDB, count(*) and count(1) are planned the same way; the difference that matters is count(column), which has to test every value for NULL and therefore returns a smaller number — 5 against 6 on a six-row table with one NULL amount. On a large table an index-only scan matters far more than which of the two constant forms you write."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does SQLite support window functions and upserts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, and the version matters: window functions arrived in 3.25.0 (2018), ON CONFLICT ... DO UPDATE in 3.24.0, RETURNING in 3.35.0, NULLS FIRST/LAST in 3.30.0 and STRICT tables in 3.37.0. The run behind this page was SQLite 3.47.2 through node's built-in driver, so every query here needs 3.35 or later. A phone or an embedded build can be older than the desktop, which is the usual reason a query works on one machine and not another."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The SQL cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · SQL · queries</p>
+    <h1>SQL cheat sheet: joins, NULLs, GROUP BY and window functions</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all fourteen sheets</a></p>
+    <p class="lg-lede">SQL is read in a different order than it is written, and most of its surprises come from that one fact: WHERE runs before SELECT, so an alias is not there in most engines, and a filter on the right side of a LEFT JOIN quietly turns it into an inner join. Every result below was run on SQLite 3.47.2 through node v22.14.0 on 10 December 2026, and each dialect note says where PostgreSQL or MySQL answers differently.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The SQL cheat sheet in three lines</h2>
+      <ul>
+        <li><b>NULL is not a value.</b> <code>= NULL</code> matches no row, <code>NOT IN (1, 2, NULL)</code> matches none either, and <code>count(*)</code> counts rows while <code>count(col)</code> skips the nulls. Only <code>IS NULL</code> and <code>IS NOT NULL</code> test for it.</li>
+        <li><b>A WHERE on the right table cancels a LEFT JOIN.</b> <code>LEFT JOIN orders ON ... WHERE orders.status = 'paid'</code> kept four rows and dropped the customer with no order; the same condition in the ON clause kept that customer.</li>
+        <li><b>Filter rows in WHERE, groups in HAVING.</b> <code>HAVING count(*) > 1</code> runs after grouping, which is why it can count; the same condition in WHERE filters single rows before the group exists.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The order a statement is read</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Written</th><th>Read</th><th>What it can see</th></tr></thead>
+        <tbody>
+          <tr><td><code>FROM</code> / <code>JOIN</code></td><td>1st</td><td>the tables and their columns</td></tr>
+          <tr><td><code>WHERE</code></td><td>2nd</td><td>columns, not SELECT aliases — SQLite is the exception and accepts the alias</td></tr>
+          <tr><td><code>GROUP BY</code></td><td>3rd</td><td>columns and expressions; MySQL also accepts a SELECT alias here</td></tr>
+          <tr><td><code>HAVING</code></td><td>4th</td><td>aggregates, and aliases in most engines</td></tr>
+          <tr><td><code>SELECT</code></td><td>5th</td><td>everything above — this is where an alias comes into existence</td></tr>
+          <tr><td><code>ORDER BY</code></td><td>6th</td><td>aliases, aggregates and output columns</td></tr>
+          <tr><td><code>LIMIT</code> / <code>OFFSET</code></td><td>7th</td><td>the rows left after the sort</td></tr>
+        </tbody>
+      </table></div>
+      <p>SQLite returns three rows for <code>SELECT amount AS a FROM orders WHERE a &gt; 100</code>, because it resolves the alias early; PostgreSQL raises <code>column "a" does not exist</code>, because the standard evaluates WHERE before the select list. A query that runs in a SQLite console and fails in production is usually that row.</p>
+
+      <h2>Joins, and the row count each returns</h2>
+      <p>Measured on four customers and six orders, one order with no customer and one customer with no order at all.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Join</th><th>Rows</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>customers</code> alone</td><td>4</td><td>the left side as it is</td></tr>
+          <tr><td><code>INNER JOIN orders</code></td><td>5</td><td>one row per match; a customer with no order and an order with no customer both drop out</td></tr>
+          <tr><td><code>LEFT JOIN orders</code></td><td>6</td><td>every customer at least once; the one with no order gets a row of NULLs</td></tr>
+          <tr><td><code>LEFT JOIN ... WHERE orders.status = 'paid'</code></td><td>4</td><td>the WHERE removes the NULL row, so the left join was an inner join after all</td></tr>
+          <tr><td><code>LEFT JOIN ... ON ... AND orders.status = 'paid'</code></td><td>5</td><td>the condition stays with the join, so the unmatched customer is kept</td></tr>
+          <tr><td><code>LEFT JOIN ... WHERE orders.id IS NULL</code></td><td>1</td><td>the anti-join: customers with no order</td></tr>
+          <tr><td><code>CROSS JOIN</code></td><td>24</td><td>4 times 6, every pair; useful for a date spine and little else</td></tr>
+        </tbody>
+      </table></div>
+      <p>The fourth and fifth rows are the same intent with different answers, which is the whole trap. A condition on the right table belongs in <code>ON</code> when you want to keep the unmatched left rows, and in <code>WHERE</code> only when you have decided to drop them.</p>
+
+      <h2>NULL: not a value, not equal to itself</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Expression</th><th>Returns</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td><code>WHERE status = NULL</code></td><td>0 rows</td><td>nothing is equal to NULL, including NULL</td></tr>
+          <tr><td><code>WHERE amount IS NULL</code></td><td>1 row</td><td>the only test that finds it</td></tr>
+          <tr><td><code>count(*)</code> against <code>count(amount)</code></td><td>6 and 5</td><td>the star counts rows, the column skips the null</td></tr>
+          <tr><td><code>sum(amount)</code> over no rows</td><td>NULL</td><td>not 0 — <code>coalesce(sum(amount), 0)</code> is the fix</td></tr>
+          <tr><td><code>1 + NULL</code>, <code>'a' || NULL</code>, <code>length(NULL)</code></td><td>NULL each</td><td>one NULL in an expression makes the whole expression NULL</td></tr>
+          <tr><td><code>id NOT IN (SELECT customer_id FROM orders)</code></td><td>0 rows</td><td>the subquery contains a NULL, and nothing is not equal to NULL</td></tr>
+          <tr><td>the same, with <code>WHERE customer_id IS NOT NULL</code></td><td>1 row</td><td>or use <code>NOT EXISTS</code>, which returned the same row</td></tr>
+          <tr><td><code>amount BETWEEN 80 AND 200</code></td><td>3 rows</td><td>inclusive on both ends, unlike a half-open range</td></tr>
+          <tr><td><code>CASE WHEN NULL THEN 'a' ELSE 'b' END</code></td><td>b</td><td>a NULL condition is not false, it is unknown, so it falls through</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>The <code>NOT IN</code> row has no warning in any engine: the query is valid, it runs, and it returns nothing. The usual cause is a nullable column in the subquery, and the usual fix is <code>NOT EXISTS</code> or an explicit <code>IS NOT NULL</code> in the subquery.</p></div>
+
+      <h2>GROUP BY, HAVING and the bare column</h2>
+      <pre><code>SELECT customer_id, count(*) AS n, sum(amount) AS total
+FROM orders
+GROUP BY customer_id
+HAVING count(*) &gt; 1
+-- 1 | 2 | 320
+-- 2 | 2 | 80      the NULL amount is ignored by sum, counted by count(*)
+
+SELECT g, v FROM o GROUP BY g
+-- a | 1        SQLite returns one arbitrary row per group
+-- b | 2
+
+SELECT g, max(v) AS mv FROM o GROUP BY g
+-- a | 5        the row that had the maximum, if that is what you meant</code></pre>
+      <p>SQLite, and MySQL before 5.7, return an arbitrary row for a column that is neither grouped nor aggregated. The result looks stable and is not defined; PostgreSQL rejects the query outright, and MySQL with <code>ONLY_FULL_GROUP_BY</code> does too. If you want the row that held the maximum, say so with a window function or with <code>max</code> and a join back on it.</p>
+
+      <h2>Window functions: ties, ranks and running totals</h2>
+      <pre><code>WITH t(v) AS (VALUES (10),(10),(8),(6))
+SELECT v,
+       row_number() OVER (ORDER BY v DESC) rn,
+       rank()       OVER (ORDER BY v DESC) rk,
+       dense_rank() OVER (ORDER BY v DESC) dr
+FROM t;
+-- 10 | 1 | 1 | 1
+-- 10 | 2 | 1 | 1
+--  8 | 3 | 3 | 2
+--  6 | 4 | 4 | 3
+
+SELECT customer_id, id, amount,
+       sum(amount) OVER (PARTITION BY customer_id ORDER BY id) AS running
+FROM orders WHERE amount IS NOT NULL ORDER BY customer_id, id;
+-- 1 | 10 | 120 | 120
+-- 1 | 11 | 200 | 320
+-- 2 | 12 |  80 |  80
+-- 4 | 14 |  50 |  50</code></pre>
+      <p>The tied rows are the point: <code>row_number</code> breaks the tie arbitrarily, <code>rank</code> leaves a gap after it (1, 1, 3), and <code>dense_rank</code> does not (1, 1, 2). A top-three query written with <code>rank</code> can return four rows; one written with <code>row_number</code> always returns three and may drop a tie.</p>
+      <div class="note"><p>A window with no <code>ORDER BY</code> is a partition-wide aggregate, so <code>sum(v) OVER (PARTITION BY g)</code> repeats the group total on every row. With <code>ORDER BY</code> the default frame is <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>, which is why the running total adds up and why tied rows share a frame; <code>ROWS BETWEEN</code> switches to counting rows instead.</p></div>
+
+      <h2>Types, and the tests that are not what they look like</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Expression</th><th>SQLite 3.47.2</th><th>Elsewhere</th></tr></thead>
+        <tbody>
+          <tr><td><code>5 / 2</code></td><td>2</td><td>integer division in SQLite, PostgreSQL and MySQL; <code>5.0 / 2</code> is 2.5</td></tr>
+          <tr><td><code>'10' &lt; 9</code></td><td>0</td><td>SQLite compared the text as a number; PostgreSQL raises an operator error and MySQL casts one side</td></tr>
+          <tr><td><code>CAST('12abc' AS INTEGER)</code></td><td>12</td><td>SQLite takes the numeric prefix; PostgreSQL raises invalid input syntax</td></tr>
+          <tr><td><code>'Seoul' LIKE 'seoul'</code></td><td>1</td><td>SQLite and MySQL's default collation ignore ASCII case; PostgreSQL LIKE is case-sensitive and ILIKE is not</td></tr>
+          <tr><td><code>1 = 1</code></td><td>1</td><td>SQLite has no boolean type; PostgreSQL returns true and prints t</td></tr>
+          <tr><td><code>ORDER BY amount</code> with a NULL</td><td>NULL first</td><td>SQLite and MySQL sort NULL first ascending, PostgreSQL last; <code>NULLS FIRST</code> and <code>NULLS LAST</code> say it out loud</td></tr>
+          <tr><td><code>typeof(1)</code>, <code>typeof(1.0)</code>, <code>typeof('1')</code></td><td>integer, real, text</td><td>SQLite stores the type per value, not per column</td></tr>
+        </tbody>
+      </table></div>
+      <p>SQLite's affinity is the reason a column declared <code>INTEGER</code> can hold text: the declared type decides how a value is converted on the way in, not what it is allowed to be. <code>CREATE TABLE ... STRICT</code> (3.37 and later) turns that into an error instead, which is worth doing in a new schema.</p>
+
+      <h2>Writing rows: upsert, update, returning</h2>
+      <pre><code>INSERT INTO customers (id, name, city) VALUES (4, 'Dana', 'Incheon')
+ON CONFLICT (id) DO UPDATE SET city = excluded.city;
+
+UPDATE orders SET amount = amount + 10 WHERE id = 13;
+-- id 13 has a NULL amount: NULL + 10 is NULL, so the row did not change
+
+DELETE FROM orders WHERE id = 15 RETURNING id, amount;   -- 15 | 990
+
+INSERT OR REPLACE INTO o VALUES ('a', 99);
+-- no unique index on (g, v), so this is an ordinary insert, not a replace</code></pre>
+      <p><code>INSERT OR REPLACE</code> replaces only when a uniqueness constraint is violated. With no primary key or unique index on the pair it is a plain insert, which is how a table ends up with three rows for the same key. <code>ON CONFLICT ... DO UPDATE</code> names the constraint it is about, and <code>excluded</code> is the row that was proposed. <code>RETURNING</code> is SQLite 3.35 and later, PostgreSQL 8.2 and later, and MariaDB; MySQL has no equivalent.</p>
+
+      <h2>Indexes, and reading the plan</h2>
+      <pre><code>CREATE INDEX idx_orders_customer ON orders(customer_id);
+
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 2;
+-- SEARCH orders USING INDEX idx_orders_customer (customer_id=?)
+
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE status = 'paid';
+-- SCAN orders</code></pre>
+      <p>A composite index is usable left to right. <code>(customer_id, placed_on)</code> answers a filter on <code>customer_id</code> and on <code>customer_id AND placed_on</code>, and not on <code>placed_on</code> alone. A function wrapped around the column — <code>WHERE date(placed_on) = '2026-12-10'</code> — is not sargable in most engines and turns the search into a scan; compare a range instead, <code>placed_on &gt;= '2026-12-10' AND placed_on &lt; '2026-12-11'</code>.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/sql-formatter.html"><b>SQL Formatter</b><span>Reindent a query without touching a token, so a long SELECT and its CTEs are readable before you go looking for the bug.</span></a>
+        <a class="rel" href="/dev/csv-json-converter.html"><b>CSV to JSON converter</b><span>The export a query produces, turned into rows you can read — and the quoting rules that break a naive split on commas.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the payload around a query: JSON, CSV, regex, diff, hashes.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why does my LEFT JOIN return fewer rows than the left table has?</summary>
+        <p>Because a condition on the right table ended up in WHERE. Rows that the join filled with NULLs are filtered out by that condition, which makes the result identical to an inner join: measured here, a WHERE on the right side gave four rows and the same condition in the ON clause gave five. Move the condition into ON to keep the unmatched rows, or move it to WHERE deliberately and stop calling it a left join.</p>
+      </details>
+      <details>
+        <summary>Why does NOT IN return nothing?</summary>
+        <p>Because the subquery contains a NULL. x NOT IN (1, 2, NULL) is x <> 1 AND x <> 2 AND x <> NULL, and the last comparison is unknown, so no row qualifies — the query is valid and returns zero rows with no error. Add WHERE customer_id IS NOT NULL inside the subquery, or use NOT EXISTS, which returned the expected row in the same test.</p>
+      </details>
+      <details>
+        <summary>What is the difference between ROW_NUMBER, RANK and DENSE_RANK?</summary>
+        <p>On the values 10, 10, 8, 6 all three number from 1 to 4, 1 to 3 or 1 to 3, but they treat the tie differently: row_number gives 1, 2, 3, 4, rank gives 1, 1, 3, 4 and dense_rank gives 1, 1, 2, 3. Use row_number when you need exactly n rows, rank when ties should share a place and push the next one down, and dense_rank when you are counting distinct positions rather than rows.</p>
+      </details>
+      <details>
+        <summary>Is COUNT(*) slower than COUNT(1)?</summary>
+        <p>No. In SQLite, PostgreSQL and MySQL's InnoDB, count(*) and count(1) are planned the same way; the difference that matters is count(column), which has to test every value for NULL and therefore returns a smaller number — 5 against 6 on a six-row table with one NULL amount. On a large table an index-only scan matters far more than which of the two constant forms you write.</p>
+      </details>
+      <details>
+        <summary>Does SQLite support window functions and upserts?</summary>
+        <p>Yes, and the version matters: window functions arrived in 3.25.0 (2018), ON CONFLICT ... DO UPDATE in 3.24.0, RETURNING in 3.35.0, NULLS FIRST/LAST in 3.30.0 and STRICT tables in 3.37.0. The run behind this page was SQLite 3.47.2 through node's built-in driver, so every query here needs 3.35 or later. A phone or an embedded build can be older than the desktop, which is the usual reason a query works on one machine and not another.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All fourteen, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

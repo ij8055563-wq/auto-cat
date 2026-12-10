@@ -35,10 +35,10 @@
 const TODAY = "2026-12-10";
 
 const HUB = {
-  title: "Developer Cheat Sheets: Cron, Regex, JWT, Base64, Time, HTTP, CSV | AutoCat",
-  desc: "Ten cheat sheets for the parts of the job nobody memorises — cron expressions and the OR trap, JavaScript regex flags, every JWT claim, Base64 vs Base64URL, Unix seconds against milliseconds, HTTP status codes, SemVer ranges, ISO 8601 and offsets, CSV escaping, and shell quoting.",
-  keywords: "developer cheat sheets, cron expressions cheat sheet, javascript regex cheat sheet, jwt claims cheat sheet, base64url cheat sheet, unix timestamp cheat sheet, http status codes cheat sheet, semver ranges cheat sheet, iso 8601 cheat sheet, csv escaping cheat sheet, bash quoting cheat sheet",
-  lede: "Ten sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — the cron day-of-month OR rule, a /g regex that remembers where it stopped, a JWT that decodes perfectly and verifies to nothing, a semver range that never installs the rc, a date-only string that is UTC while its time is local, a CSV quote that shifts every field after it, and an unquoted variable that becomes five arguments. Every example was run on 10 December 2026 and names the runtime it was run in."
+  title: "Developer Cheat Sheets: Git, Docker, SQL, Bash, Cron, Regex | AutoCat",
+  desc: "Fourteen cheat sheets: Git branches, reset and the reflog, Docker ports and prune, SQL joins, NULLs and window functions, Bash pipes and permissions, plus cron, JavaScript regex, JWT claims, Base64, Unix time, SemVer, CSV and HTTP status codes.",
+  keywords: "developer cheat sheets, git cheat sheet, docker cheat sheet, sql cheat sheet, bash cheat sheet, cron expressions cheat sheet, javascript regex cheat sheet, jwt claims cheat sheet, base64url cheat sheet, unix timestamp cheat sheet, http status codes cheat sheet, semver ranges cheat sheet, iso 8601 cheat sheet, csv escaping cheat sheet, bash quoting cheat sheet",
+  lede: "Fourteen sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — the three reset modes and the reflog that undoes them, a port published on every interface, a LEFT JOIN cancelled by a WHERE clause, a counter lost in a subshell, the cron day-of-month OR rule, a /g regex that remembers where it stopped, a JWT that decodes perfectly and verifies to nothing, a semver range that never installs the rc, a date-only string that is UTC while its time is local, a CSV quote that shifts every field after it, and an unquoted variable that becomes five arguments. Every example was run or read on 10 December 2026 and names the runtime it came from."
 };
 
 const PAGES = [
@@ -2539,5 +2539,13 @@ const PAGES = [
     ]
   }
 ];
+
+/* the four sheets a developer searches for by name — Git, Docker, SQL and
+   Bash — live in their own file so this one stays a diff of its own
+   history; they go first on the hub because they are the four with the
+   most search behind them, and the order is the only thing unshift
+   changes. */
+const { PAGES2 } = require("./cheatsheets-pages.batch2.js");
+PAGES.unshift(...PAGES2);
 
 module.exports = { TODAY, HUB, PAGES };

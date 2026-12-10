@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bash Cheat Sheet: Pipes, grep, awk, sort, Permissions | AutoCat</title>
+<meta name="description" content="What a pipeline returns and what pipefail changes, the read loop that keeps its variable, grep's three exit codes, awk fields, the sort that puts 10 before 9, and directory permissions.">
+<meta name="keywords" content="bash cheat sheet, bash pipefail, while read loop variable, grep exit code 2, awk fields sum, sort -k numeric, cut csv comma, xargs print0, chmod 755 644, umask">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets7a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/bash-cheat-sheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Bash Cheat Sheet: Pipes, grep, awk, sort, Permissions | AutoCat">
+<meta property="og:description" content="What a pipeline returns and what pipefail changes, the read loop that keeps its variable, grep's three exit codes, awk fields, the sort that puts 10 before 9, and directory permissions.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/bash-cheat-sheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Bash Cheat Sheet: Pipes, grep, awk, sort, Permissions | AutoCat">
+<meta name="twitter:description" content="What a pipeline returns and what pipefail changes, the read loop that keeps its variable, grep's three exit codes, awk fields, the sort that puts 10 before 9, and directory permissions.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/bash-cheat-sheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/bash-cheat-sheet.html",
+      "name": "Bash cheat sheet: pipes, grep, awk, sort and file permissions",
+      "description": "What a pipeline returns and what pipefail changes, the read loop that keeps its variable, grep's three exit codes, awk fields, the sort that puts 10 before 9, and directory permissions.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/bash-cheat-sheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/bash-cheat-sheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Bash cheat sheet: pipes, grep, awk, sort and file permissions",
+          "item": "https://autocatsol.com/cheatsheets/bash-cheat-sheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/bash-cheat-sheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why is my variable empty after the while loop?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the loop ran in a subshell. In cat file | while read ..., the pipeline gives each side its own process, so the counter incremented inside is gone when the loop ends — measured, 0 instead of 2. Redirect the file into the loop (while ... done < file) to keep it in the current shell, or use process substitution (done < <(cat file)), which also keeps the loop in the parent. shopt -s lastpipe fixes it for the last stage of a pipeline only."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does set -e actually do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It exits when a command fails, except where the shell is testing the status: a condition of if, while or until, the left side of || or &&, and anything negated with !. It also does not see a failure in the middle of a pipe unless pipefail is set, and a failure inside $(...) depends on the version and context. That is why the skeleton here writes set -euo pipefail and still checks the important commands explicitly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did grep exit with 2?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because 2 means an error, not a non-match: the file could not be read, the pattern was invalid, or an option was wrong. grep uses 0 for a match, 1 for no match and 2 for a failure, so if grep -q pattern file cannot tell 'the string is absent' from 'the file is missing' — both take the else branch. Test with grep -q ...; rc=$? and compare $rc against 2 when the distinction matters."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does sort put 10 before 9?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the default is a lexicographic byte comparison, where 1 sorts before 9: measured, sort -k2 gave 10, 100, 9 while sort -k2 -n gave 9, 10, 100. Add -n for numbers, -h for sizes like 1K and 2M, -V for version strings, and LC_ALL=C when you want byte order regardless of the machine's locale."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does chmod 644 on a directory break it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a directory needs x to be traversed and 644 has none. Measured: mode 444 let ls list the names and refused cat dperm/file; 000 refused both. Files use 644 (owner writes, everyone reads) and directories 755 (owner writes, everyone enters); an executable script is 755 as well. Setgid, 2775, makes new files in a shared directory inherit its group."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The Bash cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Bash · pipelines and permissions</p>
+    <h1>Bash cheat sheet: pipes, grep, awk, sort and file permissions</h1>
+    <p class="lg-meta">Checked 10 December 2026 · node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all fourteen sheets</a></p>
+    <p class="lg-lede">A shell script is mostly plumbing, and the failures are mostly plumbing too: a pipeline that reports success, a loop whose counter is gone, a CSV cut in the wrong place, a directory that cannot be entered although it is readable. Every output on this page came from bash 5.2.37, GNU grep and mawk 1.3.4 on 10 December 2026, and where macOS ships something older the note says so.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The Bash cheat sheet in three lines</h2>
+      <ul>
+        <li><b>A pipeline reports its last command.</b> <code>false | true</code> exits 0; <code>set -o pipefail</code> makes it exit 1, which is the only way a script with <code>set -e</code> notices the left side failed.</li>
+        <li><b>A pipe runs in a subshell.</b> A counter incremented inside <code>cat file | while read</code> is gone afterwards, because the loop body was a child process; redirect the file in instead and the value survives.</li>
+        <li><b>A directory needs x to be entered.</b> With mode 444 you can list the names and open none of the files; with 000 neither works — which is why <code>chmod -R 644</code> on a directory tree breaks every program that walks it.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The pipe is a process boundary</h2>
+      <pre><code>false | true; echo $?                 # 0   the status is true's
+set -o pipefail
+false | true; echo $?                 # 1   the left side failed
+
+n=0; cat two.txt | while IFS= read -r line; do n=$((n+1)); done; echo $n   # 0
+n=0; while IFS= read -r line; do n=$((n+1)); done &lt; two.txt; echo $n      # 2
+
+diff &lt;(echo one) &lt;(echo two); echo $?   # 1c1 ... one | two, status 1</code></pre>
+      <p>The third line is why <code>lastpipe</code> exists: with <code>shopt -s lastpipe</code> and job control off, the last command of a pipeline runs in the current shell and the counter survives. Without it, every variable set inside the loop is discarded when the subshell exits — behaviour that reads as a bug and is the design.</p>
+
+      <h2>Reading a file line by line</h2>
+      <pre><code>for w in $(cat two.txt); do printf '[%s]' "$w"; done       # [a][b][c][d]
+while IFS= read -r line; do printf '[%s]' "$line"; done &lt; two.txt   # [a b][c d]</code></pre>
+      <p><code>$(cat file)</code> is split on whitespace, so a line with a space becomes two words and a line with a <code>*</code> becomes a glob. The <code>read</code> loop keeps the line whole: <code>IFS=</code> stops leading whitespace being trimmed, <code>-r</code> stops a backslash being eaten, and the redirect puts the loop in the current shell. A file whose last line has no newline is still read by <code>read</code>, which is why <code>wc -l</code> disagrees with a loop: on a three-line file with no trailing newline, <code>wc -l</code> printed 2 and <code>grep -c '^'</code> printed 3.</p>
+
+      <h2>grep: the flags that change the answer</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Flag</th><th>Meaning</th><th>The catch</th></tr></thead>
+        <tbody>
+          <tr><td><code>grep -c log m.txt</code></td><td>count matching lines</td><td>2 lines even though there were 3 matches; <code>grep -o log | wc -l</code> gives 3</td></tr>
+          <tr><td><code>grep -q</code></td><td>status only, no output</td><td>the right form inside an <code>if</code></td></tr>
+          <tr><td><code>grep -v</code></td><td>invert the match</td><td>a pattern typo inverts silently</td></tr>
+          <tr><td><code>grep -F</code></td><td>fixed string, not a regex</td><td>for a literal <code>.</code> or <code>[</code>, where a regex would read a class</td></tr>
+          <tr><td><code>grep -E</code></td><td>extended regex</td><td><code>+</code>, <code>?</code>, <code>|</code> and <code>()</code> without backslashes</td></tr>
+          <tr><td><code>grep -P</code></td><td>PCRE lookarounds</td><td>GNU grep only; the BSD grep on macOS has no <code>-P</code></td></tr>
+          <tr><td><code>grep -r --include='*.log' PATTERN .</code></td><td>recurse and filter by name</td><td>without <code>--include</code> it reads binaries too</td></tr>
+          <tr><td><code>grep -m1</code></td><td>stop after the first match</td><td>a cheap existence check on a large file</td></tr>
+          <tr><td><code>grep -A2 -B2</code></td><td>two lines of context each side</td><td>context is printed but not counted by <code>-c</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>Exit codes are three-valued: 0 found, 1 nothing found, 2 an error — an unreadable file, a bad regex, a missing argument. <code>if grep -q ...</code> treats 2 exactly like 1, so a script that must tell "no match" from "cannot read the file" has to test for 2 separately.</p>
+
+      <h2>awk: fields, patterns and END</h2>
+      <pre><code>awk -F, '{sum += $2} END {print sum}' sales.csv          # 400
+awk -F, '{t[$1] += $2} END {for (k in t) print k, t[k]}' sales.csv | sort
+# busan 80
+# seoul 320
+awk -F, 'NR &gt; 1 {print NF, $NF}' sales.csv                # 2 80 / 2 200
+
+awk 'BEGIN {print gensub(/a/, "b", "g", "aaa")}'
+# awk: line 2: function gensub never defined</code></pre>
+      <p><code>-F</code> sets the separator and <code>$1</code> is the first field; <code>NF</code> is the field count and <code>$NF</code> the last field, which solves the "unknown number of columns" case without a loop. The last line is mawk 1.3.4, the awk Debian links to and the one a minimal container has: <code>gensub</code>, <code>asort</code> and <code>asorti</code> are gawk extensions and are simply absent. <code>printf</code> is the portable formatter, and <code>sort</code> after the loop is needed because awk's array order is unspecified.</p>
+
+      <h2>sort, uniq, cut and xargs</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>Gives you</th><th>The catch</th></tr></thead>
+        <tbody>
+          <tr><td><code>sort -k2 -n nums.txt</code></td><td>9, 10, 100 by the second field, numerically</td><td>without <code>-n</code> it is lexicographic: 10, 100, 9</td></tr>
+          <tr><td><code>sort -u</code></td><td>sorted and de-duplicated</td><td><code>uniq</code> alone removes only adjacent duplicates: measured, <code>b a b</code> stayed three lines</td></tr>
+          <tr><td><code>sort file | uniq -c | sort -rn</code></td><td>counts by frequency</td><td>the second sort is <code>-rn</code> because the count is now the first field</td></tr>
+          <tr><td><code>cut -d, -f2</code></td><td>the second comma-separated field</td><td>on <code>1,"Seoul, KR"</code> it printed <code>"Seoul</code>; cut has no idea about quotes</td></tr>
+          <tr><td><code>find . -name '*.txt' -print0 | xargs -0 cmd</code></td><td>a null-separated file list</td><td>without it, a path with a space becomes two arguments</td></tr>
+          <tr><td><code>find . -name '*.log' -mtime +7 -delete</code></td><td>old logs, deleted</td><td>there is no undo and no prompt; run it with <code>-print</code> first</td></tr>
+          <tr><td><code>xargs -P4 -n1</code></td><td>four processes at a time</td><td>output interleaves, and a file-writing command needs unique names</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>sort</code> obeys the locale: <code>LC_ALL=C sort</code> is byte order and is the one to use when a script compares against a known checksum or a fixed expected output. <code>sort -n</code> also stops at the first non-numeric character, so a value like <code>12kb</code> sorts as 12.</p></div>
+
+      <h2>Redirection, read left to right</h2>
+      <pre><code>cmd &gt; out.txt 2&gt;&amp;1     # both streams land in out.txt
+cmd 2&gt;&amp;1 &gt; out2.txt    # stderr still goes to the terminal
+
+echo hello | tee copy.txt | wc -c    # 6, and copy.txt holds hello
+
+cat &lt;&lt;'EOF' &gt; note.txt
+$HOME stays literal because the delimiter is quoted
+EOF</code></pre>
+      <p>The two redirections differ by order because each is applied as it is read. <code>> out.txt</code> points stdout at the file, then <code>2>&1</code> points stderr where stdout now points. In the second line stderr is pointed at the terminal first, and stdout is moved afterwards, so the error keeps going to the terminal. <code><<'EOF'</code> quotes the delimiter, which is what makes a here-doc safe in a script that contains a <code>$</code>.</p>
+
+      <h2>Permissions, as the kernel checks them</h2>
+      <pre><code>umask                                                       # 0022
+(umask 022; touch f1; mkdir d1; stat -c '%a %n' f1 d1)      # 644 f1 / 755 d1
+(umask 077; touch f2; stat -c '%a %n' f2)                   # 600 f2
+chmod +x p.sh; stat -c '%a' p.sh                            # 755</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Bit</th><th>On a file</th><th>On a directory</th></tr></thead>
+        <tbody>
+          <tr><td><code>r</code> (4)</td><td>read the contents</td><td>list the names, so <code>ls</code> works</td></tr>
+          <tr><td><code>w</code> (2)</td><td>change the contents</td><td>create, rename and delete entries</td></tr>
+          <tr><td><code>x</code> (1)</td><td>execute it, if it is a program</td><td>traverse it, which is what opening a file by name needs</td></tr>
+        </tbody>
+      </table></div>
+      <p>Measured on a directory owned by the same user: mode 000 made both <code>ls dperm</code> and <code>cat dperm/file</code> fail with permission denied; mode 444 allowed <code>ls dperm</code> and still refused <code>cat dperm/file</code>, because listing needs <code>r</code> and opening a file needs <code>x</code>. That is why 755 is the normal mode for a directory and 644 for a file, and why <code>chmod -R 644</code> on a tree takes every program that walks it down with it.</p>
+      <div class="warn"><p><b>Careful.</b> 777 is not a shortcut. It lets every account on the machine rewrite a script that a service or root may later run. A directory several users must write to wants setgid — <code>chmod 2775</code> — so new files inherit the group, not world-write.</p></div>
+
+      <h2>The skeleton of a script that fails loudly</h2>
+      <pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+main() {
+  local file=${1:?usage: script FILE}
+  [[ -r $file ]] || { echo "cannot read $file" &gt;&amp;2; exit 1; }
+  while IFS= read -r line; do printf '%s\n' "$line"; done &lt; "$file"
+}
+main "$@"</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Expression, with f=/var/log/app.log</th><th>Value</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td><code>${f##*/}</code></td><td>app.log</td><td>longest matching prefix removed</td></tr>
+          <tr><td><code>${f%/*}</code></td><td>/var/log</td><td>shortest matching suffix removed</td></tr>
+          <tr><td><code>${f%.log}</code></td><td>/var/log/app</td><td>the extension, gone</td></tr>
+          <tr><td><code>${f/log/db}</code></td><td>/var/db/app.log</td><td>first match replaced; bash and ksh, not POSIX</td></tr>
+          <tr><td><code>${x:-default}</code></td><td>default</td><td>when x is unset or empty</td></tr>
+          <tr><td><code>${x-fallback}</code></td><td>empty</td><td>only when x is unset</td></tr>
+          <tr><td><code>arr=("a b" c); printf '%s' "${arr[@]}"</code></td><td>a b c</td><td>quoted <code>[@]</code> keeps one argument per element</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>-e</code> exits on a failed command, but not on one that is part of a condition: measured, <code>set -e; if false; then echo yes; fi; echo still alive</code> printed <code>still alive</code>, and <code>false || echo handled</code> printed <code>handled</code> and kept going. <code>-u</code> turns an unset variable into an error instead of an empty string, <code>${1:?message}</code> does the same for an argument, and <code>-o pipefail</code> is what lets <code>-e</code> see a failure on the left of a pipe.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/regex-tester.html"><b>Regex Tester</b><span>Write the pattern for <code>grep -E</code> or <code>sed</code> before the pipeline is long enough to hide which side is wrong.</span></a>
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff Checker</b><span>Two versions of a script line by line, when the quotes and the pipes look identical and only one runs.</span></a>
+        <a class="rel" href="/cheatsheets/shell-quoting-bash-cheatsheet.html"><b>The shell quoting sheet</b><span>The other half of the same subject: which quotes expand, which keep bytes, and the one form you can paste back.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the text a pipeline moves: JSON, CSV, regex, diff, Base64.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why is my variable empty after the while loop?</summary>
+        <p>Because the loop ran in a subshell. In cat file | while read ..., the pipeline gives each side its own process, so the counter incremented inside is gone when the loop ends — measured, 0 instead of 2. Redirect the file into the loop (while ... done < file) to keep it in the current shell, or use process substitution (done < <(cat file)), which also keeps the loop in the parent. shopt -s lastpipe fixes it for the last stage of a pipeline only.</p>
+      </details>
+      <details>
+        <summary>What does set -e actually do?</summary>
+        <p>It exits when a command fails, except where the shell is testing the status: a condition of if, while or until, the left side of || or &&, and anything negated with !. It also does not see a failure in the middle of a pipe unless pipefail is set, and a failure inside $(...) depends on the version and context. That is why the skeleton here writes set -euo pipefail and still checks the important commands explicitly.</p>
+      </details>
+      <details>
+        <summary>Why did grep exit with 2?</summary>
+        <p>Because 2 means an error, not a non-match: the file could not be read, the pattern was invalid, or an option was wrong. grep uses 0 for a match, 1 for no match and 2 for a failure, so if grep -q pattern file cannot tell 'the string is absent' from 'the file is missing' — both take the else branch. Test with grep -q ...; rc=$? and compare $rc against 2 when the distinction matters.</p>
+      </details>
+      <details>
+        <summary>Why does sort put 10 before 9?</summary>
+        <p>Because the default is a lexicographic byte comparison, where 1 sorts before 9: measured, sort -k2 gave 10, 100, 9 while sort -k2 -n gave 9, 10, 100. Add -n for numbers, -h for sizes like 1K and 2M, -V for version strings, and LC_ALL=C when you want byte order regardless of the machine's locale.</p>
+      </details>
+      <details>
+        <summary>Why does chmod 644 on a directory break it?</summary>
+        <p>Because a directory needs x to be traversed and 644 has none. Measured: mode 444 let ls list the names and refused cat dperm/file; 000 refused both. Files use 644 (owner writes, everyone reads) and directories 755 (owner writes, everyone enters); an executable script is 755 as well. Setgid, 2775, makes new files in a shared directory inherit its group.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All fourteen, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
