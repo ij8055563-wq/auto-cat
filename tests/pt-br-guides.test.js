@@ -45,10 +45,12 @@ function textOf(html) {
     .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-/* the four article pages; /pt/guides/index.html is the hub that opens them and
+const { GUIDES_INTL } = require("../tools/guides-intl.data.js");
+
+/* the eight article pages; /pt/guides/index.html is the hub that opens them and
    has its own test (tests/pt-guides-hub.test.js), so it is not an "article" */
 const PAGES = fs.readdirSync(path.join(ROOT, "pt", "guides")).filter(f => f.endsWith(".html") && f !== "index.html").sort();
-ok("the /pt/ cluster has four guides", PAGES.length === 4, PAGES);
+ok("the /pt/ cluster has eight guides", PAGES.length === 8, PAGES);
 
 const EU_WORDS = ["utilizador", "utilizadores", "ecrã", "ecrãs", "ficheiro", "ficheiros",
   "telemóvel", "telemóveis", "contacto", "contactos", "equipa", "equipas", "registar",
@@ -60,6 +62,11 @@ PAGES.forEach(f => {
   const head = html.slice(0, html.indexOf("</head>") + 7);
   const text = textOf(html);
   const url = SITE + "/" + rel;
+  /* Each page prints its own publication date; the 2026-12-08 batch and the
+     2026-12-10 batch differ, and both print dd/mm/yyyy in the text. */
+  const entry = GUIDES_INTL.filter(g => g.lang === "pt" && g.slug === f.replace(/\.html$/, ""))[0];
+  const published = (entry && entry.date) || PUBLISHED;
+  const ddmm = published.split("-").reverse().join("/");
 
   /* ---------- 1. the head says Brazil ---------- */
   ok(rel + " declares pt", head.indexOf('<html lang="pt">') !== -1);
@@ -73,15 +80,15 @@ PAGES.forEach(f => {
     count(html, "gtag('config', '" + GA4 + "')"));
 
   /* ---------- 2. the date a reader sees is dd/mm/yyyy ---------- */
-  ok(rel + " prints the publish date as dd/mm/yyyy", text.indexOf("Publicado em " + DDMM) !== -1,
+  ok(rel + " prints the publish date as dd/mm/yyyy", text.indexOf("Publicado em " + ddmm) !== -1,
     (text.match(/Publicado em [^·]{0,20}/) || [""])[0]);
-  ok(rel + " prints the checked date as dd/mm/yyyy", text.indexOf("revisados em " + DDMM) !== -1,
+  ok(rel + " prints the checked date as dd/mm/yyyy", text.indexOf("revisados em " + ddmm) !== -1,
     (text.match(/revisados em [^;]{0,20}/) || [""])[0]);
-  ok(rel + " prints no ISO date in the readable text", text.indexOf(PUBLISHED) === -1,
-    (text.match(new RegExp(".{0,25}" + PUBLISHED + ".{0,10}")) || [""])[0]);
+  ok(rel + " prints no ISO date in the readable text", text.indexOf(published) === -1,
+    (text.match(new RegExp(".{0,25}" + published + ".{0,10}")) || [""])[0]);
   ok(rel + " keeps the ISO date where schema.org wants it",
-    html.indexOf('"datePublished": "' + PUBLISHED + '"') !== -1 &&
-    html.indexOf('"dateModified": "' + PUBLISHED + '"') !== -1);
+    html.indexOf('"datePublished": "' + published + '"') !== -1 &&
+    html.indexOf('"dateModified": "' + published + '"') !== -1);
 
   /* ---------- 3. Brazilian vocabulary ---------- */
   ok(rel + " says grátis", /grátis/.test(text));
@@ -95,7 +102,6 @@ PAGES.forEach(f => {
 });
 
 /* ---------- 5. the other ten languages point at pt-BR ---------- */
-const { GUIDES_INTL } = require("../tools/guides-intl.data.js");
 const withPt = GUIDES_INTL.filter(g => g.slug && GUIDES_INTL.some(x => x.lang === "pt" && x.slug === g.slug));
 ok("every page with a Portuguese peer exists", withPt.length > 0, withPt.length);
 const bare = [];
@@ -122,4 +128,4 @@ if (failures) {
   console.error("\n" + failures + " pt-BR check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll pt-BR checks passed (four guides, pt-BR hreflang, dd/mm dates, Brazilian words).");
+console.log("\nAll pt-BR checks passed (eight guides, pt-BR hreflang, dd/mm dates, Brazilian words).");

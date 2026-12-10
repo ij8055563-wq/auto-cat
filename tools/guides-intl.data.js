@@ -2666,6 +2666,18 @@ const { GUIDES_INTL_TL2 } = require("./guides-intl.tlbatch2.js");
    wallet-drainer signatures. Playbook 141 names the expansion. */
 const { GUIDES_INTL_HI2 } = require("./guides-intl.hibatch2.js");
 
+/* Batch 9 — the four pages that take /pt/ from four to eight: the pre-buy
+   order, the mint authority, LP burn versus lock, and the wallet-drainer
+   signatures. Every topic already lives in another market, so each page is
+   the Brazilian Portuguese half of an hreflang pair. */
+const { GUIDES_INTL_PT } = require("./guides-intl.ptbatch.js");
+
+/* Batch 10 — the two pages that take /vi/ from three to five: the mint
+   authority and the wallet-drainer signatures. The three earlier Vietnamese
+   guides (rug pull, bundle wallets, LP burned or locked) are the front door;
+   these two are the questions a reader asks next. */
+const { GUIDES_INTL_VI } = require("./guides-intl.vibatch.js");
+
 /* ---------- HI (Hindi) ---------- */
 const GUIDES_INTL_HI = [
 
@@ -3219,7 +3231,7 @@ const TOPIC_EN = {
   "solana-token-check-before-buying": null
 };
 const GUIDES_ALL = GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID,
-  GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2);
+  GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2, GUIDES_INTL_PT, GUIDES_INTL_VI);
 /* Every localized page whose English counterpart is enPath, in LANGS order. */
 function intlAltsFor(enPath) {
   const out = [];

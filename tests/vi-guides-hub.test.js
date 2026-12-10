@@ -7,7 +7,9 @@
    locked), each a full page rather than a summary; the folder had no
    index.html, so /vi/guides/ — the one URL a reader or a crawler
    shortens to — answered with nothing. /hi/guides/ had the same hole on
-   2026-12-09 and got its hub then; this is the Vietnamese one.
+   2026-12-09 and got its hub then; this is the Vietnamese one. On
+   2026-12-10 the cluster grew to five (the mint authority and the
+   wallet-drainer signatures), and the hub followed.
 
    This test holds the hub down:
 
@@ -15,8 +17,8 @@
         self canonical, index,follow, og:url and og:locale vi_VN,
         hreflang to the English hub as x-default and to itself, the
         shared stylesheets, GA4 exactly once, and AdSense.
-     2. The three cards, each pointing at a Vietnamese guide that exists
-        on disk and in sitemap.xml, with CollectionPage + ItemList of 3 +
+     2. The five cards, each pointing at a Vietnamese guide that exists
+        on disk and in sitemap.xml, with CollectionPage + ItemList of 5 +
         BreadcrumbList + Organization agreeing with them.
      3. The footer line the whole site shares, in Vietnamese, with all
         seven doors.
@@ -65,7 +67,8 @@ const desc = (head.match(/<meta name="description" content="([^"]*)">/) || [])[1
 ok("the title names Vietnamese guides", /Hướng dẫn/.test(title) && /Solana/.test(title), title);
 ok("the title is a sane length", title.length >= 15 && title.length <= 80, title.length);
 ok("the description is a sane length", desc.length >= 40 && desc.length <= 220, desc.length);
-ok("the description names the three checks", /rug pull/.test(desc) && /bundle/.test(desc) && /LP/.test(desc), desc.slice(0, 70));
+ok("the description names the five checks", /rug pull/.test(desc) && /bundle/.test(desc) && /LP/.test(desc) &&
+  /mint authority/.test(desc) && /chữ ký/.test(desc), desc.slice(0, 70));
 ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF + '">') !== -1);
 ok("the page allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
 ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF + '">') !== -1);
@@ -81,10 +84,11 @@ ok("the AdSense site code is on the page", head.indexOf("ca-pub-5516996710274122
 ok("it has one ft card and one footer row",
   count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
 
-/* ---------- 2. the three cards ---------- */
-const GUIDES = ["solana-rugpull-check", "solana-bundle-wallet-check", "solana-lp-burn-vs-lock-check"];
+/* ---------- 2. the five cards ---------- */
+const GUIDES = ["solana-rugpull-check", "solana-bundle-wallet-check", "solana-lp-burn-vs-lock-check",
+  "what-is-mint-authority", "solana-wallet-drainer-signatures"];
 const cards = Array.from(html.matchAll(/<a class="hub-card" href="([^"]+)">([\s\S]*?)<\/a>/g));
-ok("the hub carries three cards", cards.length === 3, cards.length);
+ok("the hub carries five cards", cards.length === 5, cards.length);
 const cardHrefs = cards.map(c => c[1]);
 ok("every card points at a Vietnamese guide",
   cardHrefs.every(h => GUIDES.some(s => h === "/vi/guides/" + s + ".html")), cardHrefs);
@@ -111,7 +115,7 @@ if (graph) {
   ok("CollectionPage points at the canonical", page && page.url === URL_SELF, page && page.url);
   ok("CollectionPage declares inLanguage vi", page && page.inLanguage === "vi", page && page.inLanguage);
   const list = graph.filter(n => n["@type"] === "ItemList")[0];
-  ok("the ItemList lists the three guides", list && list.numberOfItems === 3 && list.itemListElement.length === 3,
+  ok("the ItemList lists the five guides", list && list.numberOfItems === 5 && list.itemListElement.length === 5,
     list && list.itemListElement && list.itemListElement.length);
   ok("the ItemList holds the same URLs as the cards",
     list && list.itemListElement.map(i => i.url).sort().join(",") === GUIDES.map(s => URL_SELF + s + ".html").sort().join(","),
@@ -162,4 +166,4 @@ if (failures) {
   console.error("\n" + failures + " Vietnamese-hub check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll Vietnamese-hub checks passed (three cards, one sitemap row, the shared footer line).");
+console.log("\nAll Vietnamese-hub checks passed (five cards, one sitemap row, the shared footer line).");

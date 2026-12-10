@@ -8,7 +8,9 @@
    index.html, so the one URL a reader or a crawler shortens to opened
    nothing. /hi/guides/ had the same hole and got its door on 2026-12-09;
    this is the Portuguese hub, written for Brazil (pt-BR vocabulary,
-   dd/mm/yyyy dates, og:locale pt_BR).
+   dd/mm/yyyy dates, og:locale pt_BR). On 2026-12-10 the cluster grew to
+   eight guides (the pre-buy order, the mint authority, LP burned or
+   locked and the wallet-drainer signatures), and the hub followed.
 
    This test holds the hub down:
 
@@ -16,8 +18,8 @@
         self canonical, index,follow, og:url and og:locale pt_BR, hreflang
         pt-BR for itself (never a bare "pt"), x-default to the English
         hub, the shared stylesheets, GA4 exactly once, and AdSense.
-     2. The four cards, each pointing at a Portuguese guide that exists on
-        disk and in sitemap.xml, with CollectionPage + ItemList of 4 +
+     2. The eight cards, each pointing at a Portuguese guide that exists on
+        disk and in sitemap.xml, with CollectionPage + ItemList of 8 +
         BreadcrumbList + Organization agreeing with them.
      3. The footer line the whole site shares, in Portuguese, with all
         seven doors.
@@ -72,8 +74,9 @@ const desc = (head.match(/<meta name="description" content="([^"]*)">/) || [])[1
 ok("the title names the Portuguese guides", /Guias/.test(title) && /Solana/.test(title), title);
 ok("the title is a sane length", title.length >= 15 && title.length <= 80, title.length);
 ok("the description is a sane length", desc.length >= 40 && desc.length <= 220, desc.length);
-ok("the description names the four topics",
-  /rug pull/.test(desc) && /bundle/.test(desc) && /honeypot/.test(desc) && /Token-2022/.test(desc), desc.slice(0, 80));
+ok("the description names the eight topics",
+  /rug pull/.test(desc) && /bundle/.test(desc) && /honeypot/.test(desc) && /Token-2022/.test(desc) &&
+  /mint authority/.test(desc) && /LP/.test(desc) && /drenador/.test(desc), desc.slice(0, 80));
 ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF + '">') !== -1);
 ok("the page allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
 ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF + '">') !== -1);
@@ -90,11 +93,12 @@ ok("the AdSense site code is on the page", head.indexOf("ca-pub-5516996710274122
 ok("it has one ft card and one footer row",
   count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
 
-/* ---------- 2. the four cards ---------- */
+/* ---------- 2. the eight cards ---------- */
 const GUIDES = ["solana-rugpull-check", "solana-bundle-wallet-check", "solana-honeypot-check",
-  "token-2022-freeze-authority-risks"];
+  "token-2022-freeze-authority-risks", "solana-token-check-before-buying", "what-is-mint-authority",
+  "solana-lp-burn-vs-lock-check", "solana-wallet-drainer-signatures"];
 const cards = Array.from(html.matchAll(/<a class="hub-card" href="([^"]+)">([\s\S]*?)<\/a>/g));
-ok("the hub carries four cards", cards.length === 4, cards.length);
+ok("the hub carries eight cards", cards.length === 8, cards.length);
 const cardHrefs = cards.map(c => c[1]);
 ok("every card points at a Portuguese guide",
   cardHrefs.every(h => GUIDES.some(s => h === "/pt/guides/" + s + ".html")), cardHrefs);
@@ -121,7 +125,7 @@ if (graph) {
   ok("CollectionPage points at the canonical", page && page.url === URL_SELF, page && page.url);
   ok("CollectionPage declares inLanguage pt-BR", page && page.inLanguage === "pt-BR", page && page.inLanguage);
   const list = graph.filter(n => n["@type"] === "ItemList")[0];
-  ok("the ItemList lists the four guides", list && list.numberOfItems === 4 && list.itemListElement.length === 4,
+  ok("the ItemList lists the eight guides", list && list.numberOfItems === 8 && list.itemListElement.length === 8,
     list && list.itemListElement && list.itemListElement.length);
   ok("the ItemList holds the same URLs as the cards",
     list && list.itemListElement.map(i => i.url).sort().join(",") === GUIDES.map(s => URL_SELF + s + ".html").sort().join(","),
@@ -194,4 +198,4 @@ if (failures) {
   console.error("\n" + failures + " Portuguese-hub check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll Portuguese-hub checks passed (four cards, one sitemap row, the shared footer line).");
+console.log("\nAll Portuguese-hub checks passed (eight cards, one sitemap row, the shared footer line).");

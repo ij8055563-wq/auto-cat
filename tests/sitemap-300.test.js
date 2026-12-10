@@ -8,7 +8,7 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 591 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 597 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave, the twenty error pages of the eleventh, the
@@ -67,7 +67,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 591 URLs", locs.length === 591, locs.length);
+ok("sitemap has exactly 597 URLs", locs.length === 597, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -106,13 +106,13 @@ const listed = new Set(locs.map(fileFor));
    reports/methodology.html, the two pages that explain the report, were the
    only doors a reader arriving from search could not get indexed. Both are
    index,follow and listed from that commit on, and the sitemap grew from 579
-   to 591 URLs.
+   to 597 URLs.
 
    What is still deliberately outside the index and so outside the sitemap:
    ai.html (the ad landing, pinned byte-for-byte below) and the holder
    announcement, holders/index.html, which describes a feature that is not
    switched on yet. Neither may ever be added to the sitemap, which stays at
-   591 URLs.
+   597 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -183,7 +183,7 @@ ok("the guide cluster now holds 21 guides + hub", count("/guides/") === 22, coun
 ok("the comparison cluster now holds 31 pages + hub", count("/compare/") === 32, count("/compare/"));
 ok("the error cluster now holds 50 pages + hub", count("/errors/") === 51, count("/errors/"));
 ok("the scan cluster now holds 289 tokens + hub", count("/scan/") === 290, count("/scan/"));
-ok("the localized guide cluster holds 48 pages + the Hindi, Vietnamese, Indonesian and Portuguese hubs", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi)\/guides\//.test(l)).length === 52,
+ok("the localized guide cluster holds 54 pages + the Hindi, Vietnamese, Indonesian and Portuguese hubs", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi)\/guides\//.test(l)).length === 58,
   locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi)\/guides\//.test(l)).length);
 ok("the Hindi guides have a hub at /hi/guides/", locs.indexOf(SITE + "/hi/guides/") !== -1);
 ok("the Vietnamese guides have a hub at /vi/guides/", locs.indexOf(SITE + "/vi/guides/") !== -1);
@@ -408,4 +408,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (591 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, ai.html clean, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (597 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, ai.html clean, the holder page outside the index on purpose).");

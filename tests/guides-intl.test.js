@@ -186,7 +186,7 @@ GUIDES_INTL.forEach(g => {
 
 /* ---------- coverage: every declared page exists, and the switcher agrees ---------- */
 const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
-ok("fifty-three localized pages in total", GUIDES_INTL.length === 53, GUIDES_INTL.length);
+ok("fifty-nine localized pages in total", GUIDES_INTL.length === 59, GUIDES_INTL.length);
 ok("eleven topics across twelve languages", slugs.length === 11 && LANGS.length === 12, slugs.length + "/" + LANGS.length);
 ok("Indonesian carries both base topics", ["solana-rugpull-check", "solana-bundle-wallet-check"].every(slug =>
   GUIDES_INTL.some(g => g.lang === "id" && g.slug === slug)));
@@ -296,6 +296,23 @@ ok("three batch-8 pages were added", TL2_SLUGS.every(s => GUIDES_INTL.some(g => 
 ok("each batch-8 topic already lives in another market, so hreflang has a twin",
   TL2_SLUGS.every(s => GUIDES_INTL.filter(g => g.slug === s && g.lang !== "tl").length >= 1),
   TL2_SLUGS.map(s => s + ":" + GUIDES_INTL.filter(g => g.slug === s && g.lang !== "tl").length));
+
+/* ---------- batch 9: the four pages that take /pt/ from four to eight ---------- */
+const PT2_SLUGS = ["solana-token-check-before-buying", "what-is-mint-authority",
+  "solana-lp-burn-vs-lock-check", "solana-wallet-drainer-signatures"];
+ok("four batch-9 pages were added", PT2_SLUGS.every(s => GUIDES_INTL.some(g => g.lang === "pt" && g.slug === s)),
+  PT2_SLUGS.filter(s => !GUIDES_INTL.some(g => g.lang === "pt" && g.slug === s)));
+ok("each batch-9 topic already lives in another market, so hreflang has a twin",
+  PT2_SLUGS.every(s => GUIDES_INTL.filter(g => g.slug === s && g.lang !== "pt").length >= 1),
+  PT2_SLUGS.map(s => s + ":" + GUIDES_INTL.filter(g => g.slug === s && g.lang !== "pt").length));
+
+/* ---------- batch 10: the two pages that take /vi/ from three to five ---------- */
+const VI2_SLUGS = ["what-is-mint-authority", "solana-wallet-drainer-signatures"];
+ok("two batch-10 pages were added", VI2_SLUGS.every(s => GUIDES_INTL.some(g => g.lang === "vi" && g.slug === s)),
+  VI2_SLUGS.filter(s => !GUIDES_INTL.some(g => g.lang === "vi" && g.slug === s)));
+ok("each batch-10 topic already lives in another market, so hreflang has a twin",
+  VI2_SLUGS.every(s => GUIDES_INTL.filter(g => g.slug === s && g.lang !== "vi").length >= 1),
+  VI2_SLUGS.map(s => s + ":" + GUIDES_INTL.filter(g => g.slug === s && g.lang !== "vi").length));
 
 /* ---------- sitemap ---------- */
 const sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
