@@ -400,7 +400,7 @@ module.exports = [
             "00000000 0000...0000                                                    close_auth 129..165",
           ],
         },
-        note: "Three accounts were read and all three were 165 bytes with <code>space: 165</code>: the mint matched, the layout matched, and one of them held a balance of 0 while the other two held 886.6 billion and 161.2 billion of the same token.",
+        note: "Four accounts were read and all four were 165 bytes with <code>space: 165</code>. One of them was a USDC account holding nothing, which is what an emptied account looks like; the other three held the same mint, and 886.6 billion, 161.2 million and 160.3 million of it.",
       },
       {
         h: "The owner is the key that has to sign",
@@ -435,7 +435,7 @@ module.exports = [
       { q: "Why is the amount not divided by the decimals?", a: "Because the account stores an integer in the smallest unit and the decimals live on the mint, not on the account. Dividing here means fetching the mint anyway; the RPC's jsonParsed encoding does both and returns uiAmountString with the right number of places." },
       { q: "What does a delegate tag of 0 mean?", a: "That there is no delegate. The field is a COption — four tag bytes then the value — and a tag of 0 says the 32 bytes after it are uninitialized, so an account with no delegate returns 36 zero bytes where an address would otherwise be." },
       { q: "Can two token accounts hold the same mint for one wallet?", a: "Yes, and a wallet that has received a token twice through different paths can end up with several. The associated token account is the canonical one derived from the owner and the mint; the others are still valid and still hold balances that a tool reading only the ATA will miss." },
-      { q: "How much does the account itself cost?", a: "The lamports held by the account, not a fee: 2,039,280 in two of the three read here, and 1,488,440 in the third, because accounts created before SIMD-0437 keep the deposit they were created with. The current minimum for 165 bytes is 754,475." },
+      { q: "How much does the account itself cost?", a: "The lamports held by the account, not a fee: 2,039,280 in three of the four read here, and 1,488,440 in the fourth, because accounts created before SIMD-0437 kept the larger deposit. The minimum for a new 165-byte account today is 754,475." },
     ],
     links: [
       { h: "/glossary/associated-token-account.html", t: "The account this layout describes", d: "How an ATA is derived from the owner and the mint, and why a wallet has one per token." },
