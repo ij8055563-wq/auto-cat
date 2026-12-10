@@ -6900,23 +6900,24 @@
           </a>
         </div>
 
-        <!-- Re-counted 2026-12-08 from the #listings section right below this
-             block, not from memory: 13 free listings live (5 that were already
-             there + Product Hunt, LibHunt, Uno Directory, IndieLineup,
-             SaaSLineup, Free Startup Listing, SideProjectors, CoinBuzzer) and
-             22 free submissions still in their queues = 35 free listings
-             recorded, plus the 7 vote boards in the row below = 42.
-             Telegram: the official room sat at ~342 members on 2026-12-08, so
-             the cell reads 340+ and never a made-up exact number. Meme frames
-             = autocat_meme_*.png (13), reaction stickers = autocat_react_*.png
-             (4). drafts/listings-100-progress.md tracks ~17 more submissions
-             that are not on this page yet; add them here before counting them.
-             Never put the on-chain holder count in this row. -->
+        <!-- Re-counted 2026-12-10, from pages opened today instead of from
+             memory: 13 free directory pages are the LIVE cards in the #listings
+             section right below, and four more were published outside this page
+             — Glama (12/9), PromoteIndex, CurlShip and NeoApp (12/10). Each was
+             read on 2026-12-10 (HTTP 200 with the AutoCat copy on the page; for
+             NeoApp the directory's own "now listed" mail and /apps/autocat-dev-
+             tools). 13 + 4 = 17 free directory pages live, plus the 7 vote
+             boards in the row below = 24 in the cell. The 22 cards still sitting
+             in their queues are NOT counted: a submission is not a listing until
+             the directory answers. Telegram: the official room sat at ~342
+             members on 12-08, so the cell reads 340+ and never a made-up exact
+             number. Meme frames = autocat_meme_*.png (13), reaction stickers =
+             autocat_react_*.png (4). Never put the on-chain holder count here. -->
         <div class="live-strip reveal">
           <div class="live-cell"><b>340+</b><span data-i18n-key="vote.c1">Cats in the Telegram</span></div>
           <div class="live-cell"><b>13</b><span data-i18n-key="vote.c2">Meme frames shipped</span></div>
           <div class="live-cell"><b>4</b><span data-i18n-key="vote.c3">Reaction stickers</span></div>
-          <div class="live-cell"><b>42</b><span data-i18n-key="vote.c4">Free listings &amp; boards</span></div>
+          <div class="live-cell"><b>24</b><span data-i18n-key="vote.c4">Free listings &amp; boards live</span></div>
         </div>
 
         <div class="vote-block">
@@ -6951,7 +6952,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
             </a>
           </div>
-          <p class="vote-note" data-i18n-key="vote.note">7 vote boards live · 35 free listings recorded (13 live, 22 submitted, all $0). Every free vote pushes the night shift further up the boards. No wallet, no cost — just a click.</p>
+          <p class="vote-note" data-i18n-key="vote.note">7 vote boards live · 17 free directory pages live — the 13 below plus Glama, PromoteIndex, CurlShip and NeoApp this week. Every one of them is $0: no wallet, no fee, one tap a day.</p>
         </div>
       </div>
     </div>
@@ -15729,7 +15730,11 @@ window.AutoCatSurvive = (function () {
       }
     }
     if (!window.fetch) { finish(false, null); return; }
-    fetch("i18n/" + code + ".json", { credentials: "same-origin" })
+    /* no-cache, not no-store: the pack is revalidated on every visit, so a deploy
+       that changes a translation lands on the next load instead of after the
+       host's ten-minute max-age — and an unchanged pack still answers 304, so
+       the reader pays for one small request, not for the pack. */
+    fetch("i18n/" + code + ".json", { credentials: "same-origin", cache: "no-cache" })
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();

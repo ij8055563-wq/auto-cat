@@ -118,9 +118,13 @@ ok("Telegram cell reads 340+", cellValue(1) === "340+", cellValue(1));
 ok("meme frames cell reads 13", cellValue(2) === "13", cellValue(2));
 ok("reaction stickers cell reads 4", cellValue(3) === "4", cellValue(3));
 var boardsCell = cellValue(4);
-ok("listings + boards cell reads 42", boardsCell === "42", boardsCell);
+ok("listings + boards cell reads 24", boardsCell === "24", boardsCell);
 
-/* the note has to add up to the cell, and to the section it points at */
+/* the note has to add up to the cell, and to the section it points at.
+   2026-12-10: the cell counts pages that are LIVE, not submissions sent — a
+   queue card is not a listing. Four directory pages went live outside the
+   #listings rows and were read that day (Glama, PromoteIndex, CurlShip, NeoApp),
+   so the note names them instead of pretending the section below is all of it. */
 var listStart = html.indexOf('<section id="listings"');
 var listEnd = html.indexOf("</section>", listStart);
 var listings = html.slice(listStart, listEnd);
@@ -128,21 +132,24 @@ var LIVE_GROUP = (listings.split('<p class="list-group">Free submissions')[0].ma
 var REVIEW_GROUP = (listings.match(/<span class="flag new">[A-Z]+<\/span>/g) || []).length;
 var BOARD_GROUP = (listings.split('<p class="list-group">Vote boards')[1] || "").match(/<a class="listing[^"]*"/g) || [];
 BOARD_GROUP = BOARD_GROUP.length;
+var OFF_PAGE = ["Glama", "PromoteIndex", "CurlShip", "NeoApp"];
+var LIVE_PAGES = LIVE_GROUP + OFF_PAGE.length;
 
 ok("#listings shows 13 live rows", LIVE_GROUP === 13, LIVE_GROUP);
 ok("#listings shows 22 queued submissions", REVIEW_GROUP === 22, REVIEW_GROUP);
 ok("#listings shows 7 vote boards", BOARD_GROUP === 7, BOARD_GROUP);
-ok("13 live + 22 submitted is the 35 in the note", LIVE_GROUP + REVIEW_GROUP === 35);
-ok("35 listings + 7 boards is the 42 in the cell", LIVE_GROUP + REVIEW_GROUP + BOARD_GROUP === Number(boardsCell));
+ok("17 live directory pages + 7 boards is the 24 in the cell",
+  LIVE_PAGES + BOARD_GROUP === Number(boardsCell), LIVE_PAGES + BOARD_GROUP);
 
 var noteMatch = vote.match(/<p class="vote-note"[^>]*>([\s\S]*?)<\/p>/);
 ok("the vote note exists", !!noteMatch);
 if (noteMatch) {
   var note = noteMatch[1];
   ok("note names 7 vote boards", /7 vote boards live/.test(note));
-  ok("note names 35 recorded listings", /35 free listings recorded/.test(note));
-  ok("note names 13 live", /13 live/.test(note));
-  ok("note names 22 submitted", /22 submitted/.test(note));
+  ok("note names 17 live directory pages", /17 free directory pages live/.test(note), note);
+  ok("note points at the 13 rows below", /13 below/.test(note));
+  ok("note names the four pages published off-list", OFF_PAGE.every(function (n) { return note.indexOf(n) !== -1; }));
+  ok("note no longer sells a submission as a listing", !/submitted|recorded/i.test(note));
 }
 
 /* no on-chain holder count in the community row, ever */
@@ -150,35 +157,32 @@ ok("no holder count in the community cells", !/holders?/i.test(cells.join(" ")))
 ok("no 19-holder figure in the note", !/19\s*(holders|명)/i.test(noteMatch ? noteMatch[1] : ""));
 
 /* ---------- 5. all seven languages carry the same digits ---------- */
-var start = html.indexOf("var L = {");
-var i = html.indexOf("{", start), depth = 0, inStr = false, quote = "", esc = false, end = -1;
-for (; i < html.length; i++) {
-  var c = html.charAt(i);
-  if (inStr) {
-    if (esc) { esc = false; continue; }
-    if (c === "\\") { esc = true; continue; }
-    if (c === quote) inStr = false;
-    continue;
-  }
-  if (c === '"' || c === "'") { inStr = true; quote = c; continue; }
-  if (c === "{") depth++;
-  else if (c === "}") { depth--; if (depth === 0) { end = i + 1; break; } }
-}
-var L = null;
-try { L = new Function("return " + html.slice(html.indexOf("{", start), end))(); } catch (e) { L = null; }
-ok("the static dictionary still parses", !!L);
-
-var keys = ["vote.c1", "vote.c2", "vote.c3", "vote.c4", "vote.note"];
-keys.forEach(function (k) {
-  ok(k + " ships six translations", !!L && !!L[k] && L[k].length === 6, L && L[k] ? L[k].length : null);
+/* 2026-12-10: the seven-language table left index.html for i18n/<lang>.json, so
+   this used to find nothing and pass on an empty guard. The counters now read
+   the packs: every language has to carry the same three numbers in the note and
+   a label that is not still the English one. */
+var path = require("path");
+var fs = require("fs");
+var PACKS = [];
+["ko", "ja", "zh", "es", "vi", "id"].forEach(function (code) {
+  try {
+    PACKS.push({ code: code, pack: JSON.parse(fs.readFileSync(path.join(__dirname, "..", "i18n", code + ".json"), "utf8")) });
+  } catch (e) {}
 });
-if (L && L["vote.note"]) {
-  L["vote.note"].forEach(function (txt, n) {
-    ["7", "35", "13", "22"].forEach(function (num) {
-      ok("vote.note translation " + n + " carries " + num, txt.indexOf(num) !== -1);
+ok("six packs load", PACKS.length === 6, PACKS.length);
+
+PACKS.forEach(function (p) {
+  var note = p.pack.L && p.pack.L["vote.note"];
+  var label = p.pack.L && p.pack.L["vote.c4"];
+  ok(p.code + " carries the vote note", typeof note === "string" && note.trim().length > 20);
+  ok(p.code + " carries the listings label", typeof label === "string" && label.trim().length > 2);
+  if (typeof note === "string") {
+    ["7", "13", "17"].forEach(function (num) {
+      ok(p.code + " vote.note carries " + num, note.indexOf(num) !== -1, note);
     });
-  });
-}
+  }
+  ok(p.code + " label is not the English one", label !== "Free listings & boards live", label);
+});
 
 /* the four labels are wired in the markup, not just in the table */
 ["vote.c1", "vote.c2", "vote.c3", "vote.c4"].forEach(function (k) {
