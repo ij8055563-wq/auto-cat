@@ -327,6 +327,17 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   .card{padding:12px 13px}
   .card .result b{font-size:19px}
 }
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 16px}
+.preset{font-family:var(--font);font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:999px;
+  border:1px solid rgba(153,69,255,.45);background:rgba(153,69,255,.12);color:var(--text);cursor:pointer;line-height:1.3}
+.preset:hover{background:rgba(153,69,255,.22)}
+.preset:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.preset[aria-pressed="true"]{border-color:rgba(20,241,149,.6);background:rgba(20,241,149,.14)}
+.ex{margin:0 0 16px;padding-left:22px}
+.ex li{margin:11px 0;color:var(--muted)}
+.ex li b{color:var(--text)}
+.ex li i{font-style:normal;font-family:var(--mono);font-size:.92em}
+.note-quiet{font-size:12.8px;color:var(--muted-2);border-left:2px solid var(--line);padding-left:12px;margin:14px 0 0}
 </style>
 <!-- Google tag (gtag.js) — Google Analytics 4. The file is fetched after the
      first paint (or the first tap), so measuring a visit never holds the page up. -->
@@ -363,6 +374,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     <a class="lg-brand" href="/">AutoCat</a>
     <nav aria-label="Site">
       <a href="/ai.html">Free tools</a>
+      <a href="/easy/">Everyday 12</a>
       <a href="/guides/">Guides</a>
       <a href="/glossary/">Glossary</a>
       <a href="/about.html">About</a>
@@ -515,6 +527,33 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     <li><b>Use both directions.</b> The discount card works backwards from a sale price to the price before the sale, and the tax card works backwards from a gross invoice to the net amount. Those are the two questions people get wrong by hand.</li>
     <li><b>Read the small line under each answer.</b> It shows the formula with your numbers in it, so you can check the result against a receipt, a spreadsheet or a colleague's arithmetic.</li>
   </ol>
+
+  <h2 id="examples">Seven everyday questions, worked out on this page</h2>
+  <p>Each example names the card to use and the direction, so you can follow it with your own numbers. Set the currency symbol at the top to ₩ when the amounts are won; the arithmetic is the same either way. <b>Nothing is sent anywhere</b> — the fields are filled on your device, and the buttons below only type the example into the card above so you can watch it calculate.</p>
+
+  <div class="presets" role="group" aria-label="Load a worked example into the calculator">
+    <button type="button" class="preset" data-card="3" data-dir="down" data-symbol="₩" data-a="49900" data-b="30">1 · 30% off 49,900</button>
+    <button type="button" class="preset" data-card="3" data-dir="up" data-symbol="₩" data-a="25500" data-b="15">2 · 25,500 before 15% off</button>
+    <button type="button" class="preset" data-card="4" data-dir="remove" data-symbol="₩" data-a="110000" data-b="10">3 · VAT inside 110,000</button>
+    <button type="button" class="preset" data-card="5" data-symbol="₩" data-a="45000" data-b="180000">4 · 45,000 of 180,000</button>
+    <button type="button" class="preset" data-card="2" data-symbol="₩" data-a="100000" data-b="130000">5 · 100,000 → 130,000</button>
+    <button type="button" class="preset" data-card="3" data-dir="up" data-symbol="₩" data-a="967000" data-b="3.3">6 · 967,000 after 3.3%</button>
+    <button type="button" class="preset" data-card="1" data-symbol="₩" data-a="15" data-b="84500">7 · 15% of 84,500</button>
+  </div>
+
+  <ol class="ex">
+    <li><b>"30% off" on a 49,900 won jacket — what do I pay?</b> Discount card, <i>Price → final</i>, 30%. 49,900 × 0.70 = <b>34,930</b>, so the saving is <b>14,970</b>. If the tag already shows 34,930 and you want to check the shop's claim, switch the same card to <i>Final → original</i>: 34,930 ÷ 0.70 returns 49,900.</li>
+    <li><b>Was 25,500 really 15% off 30,000?</b> Discount card, <i>Final → original</i>, 15%. 25,500 ÷ 0.85 = <b>30,000</b> — the claim holds. The mistake to avoid is dividing by the discount (25,500 ÷ 0.15 = 170,000, nonsense) or multiplying by 1.15. <b>Divide by the fraction you kept.</b></li>
+    <li><b>This receipt says 110,000 won "VAT included" — what is the tax?</b> Tax / VAT card, <i>Gross → net</i>, 10%. 110,000 ÷ 1.10 = <b>100,000</b> net and <b>10,000</b> tax. Subtracting 10% of 110,000 gives 99,000, which is wrong by 1,000 — the tax was charged on the smaller amount, so the way back is a division, never a subtraction.</li>
+    <li><b>45,000 out of 180,000 is what share?</b> <i>X is what percent of Y</i>: 45,000 ÷ 180,000 × 100 = <b>25%</b>. This is the card for a score, a rent share, one category of a budget, one month of a year.</li>
+    <li><b>100,000 went to 130,000 — and then back down 30%. Am I even?</b> <i>Change from X to Y</i>: 100,000 → 130,000 is <b>+30%</b>. Then 130,000 → 91,000 is <b>−30%</b>, and 91,000 is <b>9% below</b> where you started. A 30% gain needs only a 23.1% fall to be wiped out (130,000 → 100,000 is −23.08%). Gains and losses are calculated from different starting points, which is why "+30% then −30%" is not break-even.</li>
+    <li><b>The invoice was 1,000,000 but 967,000 arrived — what was withheld?</b> A 3.3% withholding (3% income tax + 0.3% local tax). Discount card, <i>Final → original</i>, 3.3%: 967,000 ÷ 0.967 = <b>1,000,000</b>, so <b>33,000</b> was taken. The same shape covers a platform commission: 90,000 received at a 10% fee means a 100,000 sale (90,000 ÷ 0.90).</li>
+    <li><b>Splitting a bill, with a tip.</b> <i>What is X% of Y</i> gives the tip: 15% of 84,500 = <b>12,675</b>, total <b>97,175</b>. The split itself is a different page — the bill splitter at <a href="/dev/tip-split-calculator.html">/dev/tip-split-calculator.html</a> divides 87,000 between four people (<b>21,750</b> each) and lets you say whether tax is already inside.</li>
+  </ol>
+
+  <p><b>Two readings that cause most of the arguments.</b> A rate moving from 4% to 6% has risen <b>2 percentage points</b> but <b>50 percent</b>; this page's change card reports the relative change, so subtract the two rates yourself when a headline means points. And "20% off, then another 20% off" is <b>36% off</b>, not 40% — stacked discounts multiply what remains (0.8 × 0.8 = 0.64), which is why a shop can advertise two sales and still charge 64%.</p>
+
+  <p class="note-quiet">A calculator here does one thing well. It does not know your tax rate, your bank's fees or your contract; the numbers above are arithmetic, not advice. The two that go wrong on paper — removing tax and reversing a discount — are the two the page does for you in the reverse direction.</p>
 
   <h2 id="formulas">The five formulas, written out</h2>
   <p>A percentage is only ever a fraction with a hundred underneath: 25% is 25/100, which is 0.25. Everything below follows from that one idea, and each card prints the version it just used.</p>
@@ -1118,6 +1157,55 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     window.percentageCalculator = window.initPercentageCalculator(document, window);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+<script>
+/* The seven worked examples: a button types its numbers into the card above and
+ * lets the page recalculate, so the reader watches the same arithmetic the
+ * paragraph claims. Nothing is fetched and nothing is stored — this reads its
+ * numbers out of the button's own data attributes. */
+(function () {
+  "use strict";
+  function boot() {
+    var api = window.percentageCalculator;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll(".preset"));
+    if (!api || !buttons.length) return;
+    function set(id, value) {
+      var node = document.getElementById(id);
+      if (node) node.value = value;
+    }
+    function pick(onId, offId, on) {
+      var onNode = document.getElementById(onId);
+      var offNode = document.getElementById(offId);
+      if (!onNode || !offNode) return;
+      onNode.checked = !!on;
+      offNode.checked = !on;
+    }
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var d = button.dataset;
+        var symbol = document.getElementById("symbol");
+        if (symbol && d.symbol !== undefined) symbol.value = d.symbol;
+        if (d.card === "1") { set("p1Percent", d.a); set("p1Value", d.b); }
+        if (d.card === "2") { set("p2From", d.a); set("p2To", d.b); }
+        if (d.card === "3") {
+          set("p3Amount", d.a); set("p3Percent", d.b);
+          pick("p3dirUp", "p3dirDown", d.dir === "up");
+        }
+        if (d.card === "4") {
+          set("p4Amount", d.a); set("p4Rate", d.b);
+          pick("p4dirRemove", "p4dirAdd", d.dir === "remove");
+        }
+        if (d.card === "5") { set("p5Part", d.a); set("p5Whole", d.b); }
+        api.render();
+        buttons.forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); });
+        var card = document.getElementById("card" + d.card);
+        if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
 </script>
