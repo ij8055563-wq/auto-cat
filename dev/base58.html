@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base58 to Hex Converter — Solana Address &amp; Bytes | AutoCat</title>
+<meta name="description" content="Convert Base58 to hex and to a byte array ([u8; 32] or [u8; 64]) in your browser: mint and wallet addresses both ways, no upload, and a bad character pointed out where it is.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/base58.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Base58 ⇄ Hex ⇄ Byte Array Converter">
+<meta property="og:description" content="An address in every form the tooling asks for: Base58, hex and the [u8; 32] array a Rust program takes — converted in the tab, with the length and the bad character reported.">
+<meta property="og:url" content="https://autocatsol.com/dev/base58.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — Base58, hex and byte array converter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Base58 ⇄ Hex ⇄ Byte Array Converter">
+<meta name="twitter:description" content="Mint and wallet addresses between Base58, hex and a byte array, both directions, in the browser. Nothing uploaded.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Base58, Hex and Byte Array Converter","url":"https://autocatsol.com/dev/base58.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Convert a Solana address or key between Base58, hexadecimal and a JSON byte array ([u8; 32] or [u8; 64]) in the browser, in both directions, with the invalid character and the byte length reported.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Base58 to hex and hex to Base58","Base58 to a byte array, and back","The [u8; 32] and [u8; 64] forms a Rust program takes","Invalid characters (0, O, I, l) reported with their position","Byte length and what that length usually is","Nothing uploaded, no wallet, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Why do Solana addresses never contain 0, O, I or l?","acceptedAnswer":{"@type":"Answer","text":"Because Base58 is the characters 1 to 9, then the upper-case letters without O and I, then the lower-case letters without l: fifty-eight in all. The four that are left out are the ones a person misreads or mistypes most often — zero against capital O, capital I against lower-case l. The alphabet is the same one Bitcoin uses, so an address is case-sensitive and cannot be normalised by changing case."}},
+{"@type":"Question","name":"Is Base58 the same as Base64?","acceptedAnswer":{"@type":"Answer","text":"No. Base64 uses sixty-four symbols and pads with equals signs, which is fine between machines but puts O, 0, I, l and the plus and slash signs into a string a person may have to read or type. Base58 drops those four characters and the padding, which makes a string about a third longer than the raw bytes rather than a quarter, and much harder to mistype. Base64 has a URL-safe variant for the same reason; Base58 solves it differently, by removing the ambiguous characters rather than swapping two of them."}},
+{"@type":"Question","name":"Why is a 32-byte key 43 or 44 characters in Base58?","acceptedAnswer":{"@type":"Answer","text":"Because each Base58 character carries log2(58) ≈ 5.858 bits, and 256 bits divided by that is about 43.7. A 32-byte value therefore needs 44 characters, and 43 when the leading part is small enough to fit in fewer digits. Leading zero bytes are a special case: they carry no value, so they are written as leading '1' characters — one per zero byte — and every 32-byte all-zero key is exactly thirty-two '1's."}},
+{"@type":"Question","name":"Can I convert a 64-byte value with this page?","acceptedAnswer":{"@type":"Answer","text":"Yes, and the page will say it is 64 bytes rather than 32. A 64-byte value is either an ed25519 signature or the secret key of a keypair, which is the 32-byte seed followed by the 32-byte public key. If it is a secret key it controls funds: this page converts it inside your tab and sends nothing, but a page you did not write is still not the place to paste one, and neither is a chat window."}},
+{"@type":"Question","name":"Does Base58 have a checksum?","acceptedAnswer":{"@type":"Answer","text":"Solana's Base58 does not. Bitcoin's Base58Check appends four checksum bytes before encoding, which is why a mistyped Bitcoin address is rejected outright; a Solana address is just the 32 bytes, so a typo produces a different valid-looking address and nothing rejects it. That is why the habit on this network is to compare the first and last four characters, and to paste an address rather than retype it."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Base58, Hex and Byte Array Converter","item":"https://autocatsol.com/dev/base58.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:5px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+
+/* =====================================================================
+   Calculator components (date calculator, unit converter, percentage)
+   Same palette as above; only the shapes a calculator needs.
+   ===================================================================== */
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025)}
+.mode{flex:1 1 150px;min-width:0;font-family:var(--font);font-size:13px;font-weight:700;color:var(--muted);background:transparent;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;line-height:1.25;text-align:center}
+.mode:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.mode.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a)}
+.mode:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 4px}
+.irow{display:flex;gap:8px;align-items:stretch;min-width:0}
+.irow>input,.irow>select{flex:1 1 auto;min-width:0}
+.cgrid .irow>input{flex:1 1 0;min-width:0}
+.cgrid .irow>select{flex:0 0 auto;min-width:132px;max-width:62%}
+.irow>.btn{flex:0 0 auto}
+.field input[type="date"],.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="date"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:13.5px;min-height:38px}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer;opacity:.75}
+.verdict{font-size:15px;color:var(--text);margin:16px 0 14px;line-height:1.55}
+.verdict.big{font-family:var(--mono);font-size:clamp(18px,2.6vw,23px);font-weight:800;letter-spacing:-.01em;color:#9dfbd0;margin:18px 0 14px;overflow-wrap:anywhere}
+.stat.big{grid-column:span 2}
+.stat.big .n{font-size:28px}
+.statgrid.two{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.statgrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.statgrid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid .field>label,.cgrid .field>span{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0 0;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right;overflow-wrap:anywhere}
+.kv.stack{grid-template-columns:1fr;gap:0}
+.kv.stack dt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin-top:10px}
+.kv.stack dd{text-align:left;font-size:13.5px;margin-top:1px}
+.side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 0}
+.side-by-side>.wide{grid-column:span 2}
+.card{border:1px solid var(--line-soft);border-radius:15px;background:rgba(255,255,255,.03);padding:14px 16px;min-width:0}
+.card h3{margin:0 0 4px;font-size:15px;color:var(--text)}
+.card .sub{display:block;font-size:12.5px;color:var(--muted-2);margin:0 0 12px;line-height:1.5}
+.card .cgrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.card .result{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:15px;line-height:1.5;color:var(--muted)}
+.card .result b{display:block;font-size:22px;color:#9dfbd0;letter-spacing:-.01em;margin-top:2px;overflow-wrap:anywhere}
+.card .result .eq{font-size:12px;color:var(--muted-2);display:block;margin-bottom:2px;letter-spacing:.04em}
+.ucols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.utable{margin:14px 0 0}
+.utable table{margin:0;font-size:13.5px}
+.utable tbody tr{cursor:pointer}
+.utable tbody tr:hover td{background:rgba(20,241,149,.05)}
+.utable td.val{font-family:var(--mono);color:var(--text);text-align:right;white-space:nowrap}
+.utable td.unit{color:var(--muted);white-space:nowrap}
+.utable td.unit small{display:inline;font-size:11px;color:var(--muted-2);letter-spacing:.04em;margin-left:8px}
+.utable tr.base td.val{color:#9dfbd0;font-weight:800}
+.tabsline{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tab{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tab:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.tab.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.tab:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+@media (max-width:760px){
+  .side-by-side{grid-template-columns:1fr}
+  .side-by-side>.wide{grid-column:span 1}
+}
+@media (max-width:560px){
+  .stat.big{grid-column:span 2}
+  .stat.big .n{font-size:23px}
+  .mode{flex:1 1 100%;padding:8px}
+  .verdict{font-size:14px}
+  .verdict.big{font-size:17px}
+  .irow>.btn{padding:8px 10px;font-size:12px}
+  .card{padding:12px 13px}
+  .card .result b{font-size:19px}
+}
+
+/* =====================================================================
+   Pack 7 components — loan amortisation, world clock, BMI & calories.
+   Same palette and radii as everything above.
+   ===================================================================== */
+.tablewrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.tablewrap table{margin:0;min-width:520px}
+.tablewrap th{position:sticky;top:0;background:#0b0718;z-index:1}
+.sched{max-height:430px;overflow:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.sched table{margin:0;min-width:600px}
+.sched th{position:sticky;top:0;background:#0b0718;z-index:2}
+.sched td.num,.sched th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.sched tr.year td{background:rgba(153,69,255,.09);color:var(--text);font-weight:700;border-top:1px solid var(--line)}
+.sched tr.payoff td{color:#9dfbd0}
+.split-bar{display:flex;height:11px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);margin:4px 0 8px}
+.split-bar span{display:block;height:100%;min-width:2px}
+.split-bar .sp-p{background:linear-gradient(90deg,#14F195,#0fd18a)}
+.split-bar .sp-i{background:linear-gradient(90deg,#9945FF,#7a2fd6)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted-2);font-family:var(--mono)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.legend .lp{background:#14F195}
+.legend .li{background:#9945FF}
+.tzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;margin:14px 0 4px}
+.tzcard{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:10px 12px;min-width:0}
+.tzcard.home{border-color:rgba(20,241,149,.42);background:rgba(20,241,149,.06)}
+.tzcard .tz-city{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.tzcard .tz-city b{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tzcard .tz-abbr{font-family:var(--mono);font-size:10.5px;color:var(--purple-soft);white-space:nowrap}
+.tzcard .tz-time{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1.25;margin-top:2px}
+.tzcard .tz-date{display:block;font-size:11.5px;color:var(--muted-2);margin-top:1px}
+.daytag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:1px}
+.daytag.next{color:#9dfbd0;background:rgba(20,241,149,.14);border:1px solid rgba(20,241,149,.3)}
+.daytag.prev{color:#ffc98a;background:rgba(255,162,77,.12);border:1px solid rgba(255,162,77,.3)}
+.daytag.same{color:var(--muted-2);background:rgba(255,255,255,.05);border:1px solid var(--line-soft)}
+.worktag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:1px 6px;border:1px solid var(--line-soft);color:var(--muted-2)}
+.worktag.on{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.1)}
+.worktag.off{color:#ffc98a;border-color:rgba(255,162,77,.32);background:rgba(255,162,77,.08)}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin:6px 0 0}
+.hours button{appearance:none;border:1px solid transparent;border-radius:4px;height:22px;padding:0;cursor:pointer;background:rgba(255,255,255,.06)}
+.hours button.h-work{background:rgba(20,241,149,.42);border-color:rgba(20,241,149,.55)}
+.hours button.h-edge{background:rgba(255,162,77,.34);border-color:rgba(255,162,77,.45)}
+.hours button.h-night{background:rgba(255,255,255,.055)}
+.hours button.on{outline:2px solid #F3F0FF;outline-offset:1px}
+.hours button:focus-visible{outline:2px solid rgba(20,241,149,.8);outline-offset:1px}
+.hours-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-top:6px}
+.hours-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.hours-legend .hw{background:rgba(20,241,149,.5)}
+.hours-legend .he{background:rgba(255,162,77,.45)}
+.hours-legend .hn{background:rgba(255,255,255,.1)}
+.cityrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025);padding:9px 12px;margin:0 0 8px}
+.cityrow .pick{min-width:0;display:flex;flex-direction:column;gap:4px}
+.cityrow .cityout{min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.cityrow .cityout .t{font-family:var(--mono);font-size:17px;font-weight:800;color:var(--text);white-space:nowrap;line-height:1.2}
+.cityrow .cityout .d{font-size:11.5px;color:var(--muted-2);white-space:nowrap}
+.cityrow .strip{grid-column:1 / -1;margin-top:2px}
+@media (max-width:560px){
+  .cityrow{grid-template-columns:minmax(0,1fr);gap:6px}
+  .cityrow .cityout{align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:4px 8px}
+  .tzcard .tz-time{font-size:19px}
+}
+.gauge{position:relative;height:14px;border-radius:999px;margin:20px 0 6px;
+  background:linear-gradient(90deg,#4fb3ff 0%,#4fb3ff 14%,#14F195 14%,#14F195 40%,#ffc24d 40%,#ffc24d 60%,#ff6b6b 60%,#ff6b6b 100%)}
+.gauge .mark{position:absolute;top:-6px;width:3px;height:26px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(6,4,15,.8);transform:translateX(-1.5px)}
+.gauge-labels{position:relative;height:14px;font-family:var(--mono);font-size:10.5px;color:var(--muted-2);margin-bottom:10px}
+.gauge-labels span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.gauge-labels span:first-child{transform:none}
+.gauge-labels span:last-child{transform:translateX(-100%)}
+.kcal-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:2px 0 4px}
+.kcal-main .n{font-family:var(--mono);font-size:clamp(26px,4vw,34px);font-weight:800;color:#9dfbd0;letter-spacing:-.02em}
+.kcal-main .u{font-family:var(--mono);font-size:12px;color:var(--muted-2);letter-spacing:.06em;text-transform:uppercase}
+.kcal-table td.num,.kcal-table th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.kcal-table tr.hi td{background:rgba(20,241,149,.07);color:var(--text)}
+.kcal-table tr.hi td b{color:#9dfbd0}
+.formula{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:8px 0 0;overflow-wrap:anywhere}
+.sched tr.work td{background:rgba(20,241,149,.05)}
+.cityrow .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin:0 0 2px}
+.cityrow .pick select{width:100%}
+.strip .hours{margin-top:2px}
+.meet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
+.meet-time{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:700}
+.meet-head .linkish{margin-left:12px}
+@media (max-width:560px){
+  .tzgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tzcard{padding:8px 10px}
+  .tzcard .tz-time{font-size:17px}
+  .tzcard .tz-abbr{font-size:9.5px}
+  .tzcard .tz-date{font-size:10.5px}
+  .tzcard .tz-city b{font-size:12px}
+}
+
+/* =====================================================================
+   Pack 8 components — pomodoro clock, growth chart, bill split.
+   Same palette, radii and type scale as everything above.
+   ===================================================================== */
+
+/* ---- pomodoro ------------------------------------------------------- */
+.pomolayout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:14px;align-items:start}
+.clockbox{border:1px solid var(--line-soft);border-radius:16px;background:#07040f;padding:16px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.clockring{position:relative;width:min(258px,70vw);aspect-ratio:1/1;display:grid;place-items:center}
+.clockring svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.clockring .ring-bg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:6}
+.clockring .ring-fg{fill:none;stroke:#14F195;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.clockbox.phase-short .ring-fg{stroke:#7BD3FF}
+.clockbox.phase-long .ring-fg{stroke:#C9A8FF}
+.clockbox .modes{width:100%;margin:0 0 2px;align-self:stretch}
+.clockbox .modes .mode{flex:1 1 auto;padding:8px 6px;font-size:12.5px}
+.clockbox.phase-focus .clockface{color:var(--text)}
+.clockbox.phase-short .clockface,.clockbox.phase-long .clockface{color:#DCD4F5}
+.ringface{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:0 10px}
+.ringface .plabel{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2)}
+.clockface{font-family:var(--mono);font-size:clamp(42px,10.5vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.ringface .round{font-family:var(--mono);font-size:11px;color:var(--muted-2);letter-spacing:.04em}
+.transport{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.dots{display:flex;gap:7px;align-items:center}
+.dots i{width:9px;height:9px;border-radius:50%;border:1px solid var(--line-soft);background:rgba(255,255,255,.06);display:block}
+.dots i.on{background:#14F195;border-color:#14F195;box-shadow:0 0 0 3px rgba(20,241,149,.14)}
+.dots i.now{border-color:rgba(20,241,149,.8)}
+.daycount{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.daycount b{color:var(--text);font-size:14px}
+.daycount .sep{opacity:.45}
+.pomoside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pomoside .card{padding:13px 14px}
+.tasklist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;scrollbar-width:thin}
+.tasklist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:9px;border:1px solid var(--line-soft);border-radius:11px;background:rgba(255,255,255,.03);padding:8px 10px}
+.tasklist li.done{opacity:.6}
+.tasklist li.done .ttext{text-decoration:line-through;color:var(--muted-2)}
+.tasklist input[type="checkbox"]{flex:0 0 auto;width:17px;height:17px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.ttext{font-size:13.5px;color:var(--text);overflow-wrap:anywhere;word-break:break-word;cursor:pointer;line-height:1.45;text-align:left;background:none;border:0;padding:0;font-family:var(--font);width:100%}
+.ttext:hover{color:#fff}
+.tdel{background:none;border:0;color:var(--muted-2);cursor:pointer;font-size:16px;line-height:1;padding:1px 3px;border-radius:6px}
+.tdel:hover{color:#ff9e9e;background:rgba(255,90,90,.1)}
+.addtask{display:flex;gap:8px;margin-top:10px}
+.addtask input{flex:1 1 auto;min-width:0}
+.empty{font-size:13px;color:var(--muted-2);margin:10px 0 0;font-family:var(--mono)}
+.setgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 0}
+.setgrid .field>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.soundline{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:12px}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.switch input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.22);background:#0d0a1a;position:relative;cursor:pointer;margin:0;flex:0 0 auto}
+.switch input:checked{background:#14F195;border-color:#14F195}
+.switch input:checked::after{content:'';position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid #04120c;border-top:0;border-left:0;transform:rotate(42deg)}
+.switch input:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.pomoflash{border-color:rgba(20,241,149,.55)!important;background:rgba(20,241,149,.07)!important}
+.pomoflash .clockface{color:#9dfbd0}
+@media (max-width:820px){.pomolayout{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .clockbox{padding:12px 8px}
+  .clockring{width:min(224px,64vw)}
+  .clockface{font-size:clamp(38px,12vw,50px)}
+  .setgrid{grid-template-columns:1fr 1fr;gap:8px}
+  .tasklist{max-height:260px}
+}
+
+/* ---- growth chart --------------------------------------------------- */
+.chartbox{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;padding:10px 10px 6px;margin:14px 0 6px;overflow:hidden}
+.chartbox svg{display:block;width:100%;height:auto;max-height:330px}
+.chart-axis{font-family:var(--mono);font-size:10px;fill:#7C749B}
+.chart-bar-c{fill:#14F195}
+.chart-bar-i{fill:#9945FF;opacity:.92}
+.chart-grid{stroke:rgba(255,255,255,.08);stroke-width:1}
+.chart-total{stroke:rgba(255,255,255,.22);stroke-width:1;stroke-dasharray:3 3}
+.chart-note{font-family:var(--mono);font-size:11px;color:var(--muted-2);margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.chart-note i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.chart-note .nc{background:#14F195}
+.chart-note .ni{background:#9945FF}
+.keyline{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 0}
+
+/* ---- bill split ----------------------------------------------------- */
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.preset{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.preset:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.preset.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.preset:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.paytable th.num,.paytable td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.paytable tr.total td{border-top:1px solid var(--line);color:var(--text);font-weight:800;background:rgba(153,69,255,.07)}
+.paytable tr.total td.num{color:#9dfbd0}
+.paytable tr.total td:first-child{font-family:var(--font);font-weight:800}
+.paytable td.mono{font-family:var(--mono)}
+.bigpay{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin:2px 0 2px}
+.bigpay .n{font-family:var(--mono);font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.02em;color:#9dfbd0;line-height:1.1;overflow-wrap:anywhere}
+.bigpay .u{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2)}
+.bigpay .note{font-size:12.5px;color:var(--muted-2);font-family:var(--mono)}
+.roundline{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.roundline b{color:var(--text)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.step{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:10px;padding:6px 11px;cursor:pointer;min-width:52px}
+.step:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.step.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.split-bar .sp-bill{background:linear-gradient(90deg,#14F195,#0fd18a)}
+.split-bar .sp-tax{background:#ffc24d}
+.split-bar .sp-tip{background:linear-gradient(90deg,#9945FF,#7a2fd6)}
+.legend .lb{background:#14F195}
+.legend .lt{background:#ffc24d}
+.legend .lp2{background:#9945FF}
+.kvline{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:12px 0 0;font-size:13.5px}
+.kvline dt{color:var(--muted)}
+.kvline dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right}
+.kvline dt.big,.kvline dd.big{color:#9dfbd0;font-weight:800;border-top:1px solid var(--line-soft);padding-top:8px;margin-top:4px}
+
+/* Six-number row (compound interest): keep money on one line. */
+.statgrid.six{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.statgrid.six .stat .n{font-size:clamp(15px,1.6vw,19px);white-space:nowrap;overflow-wrap:normal;letter-spacing:-.01em}
+.statgrid.six .stat.big .n{font-size:clamp(20px,3vw,26px)}
+@media (max-width:380px){
+  .statgrid.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .statgrid.six .stat .n{font-size:14px}
+}
+
+/* Tip split: four stats on one row, and a table that fits its card. */
+.statgrid.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.statgrid.five .stat .n{font-size:clamp(16px,1.9vw,21px)}
+.statgrid.five .stat.big .n{font-size:clamp(22px,3.2vw,28px)}
+@media (max-width:760px){
+  .statgrid.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .statgrid.five .stat.big{grid-column:span 2}
+}
+.side-by-side>.card{display:flex;flex-direction:column}
+.side-by-side>.card>.soundline{margin-top:auto}
+.card .sched table{min-width:0;font-size:12.5px}
+.card .sched th,.card .sched td{padding:7px 6px}
+.card .sched th{font-size:9.5px;letter-spacing:.06em}
+
+.paytable td:first-child,.paytable th:first-child{white-space:nowrap}
+@media (max-width:760px){
+  .statgrid.five .stat.span2{grid-column:span 2}
+}
+@media (max-width:560px){
+  .daycount .sep{display:none}
+  .daycount{gap:4px 12px}
+}
+
+@media (max-width:560px){
+  .sched.fit table{min-width:0;font-size:12px}
+  .sched.fit th,.sched.fit td{padding:7px 5px}
+  .sched.fit td:first-child,.sched.fit th:first-child{white-space:nowrap}
+  .sched.fit th:nth-child(5),.sched.fit td:nth-child(5),
+  .sched.fit th:nth-child(6),.sched.fit td:nth-child(6){display:none}
+  .chartbox{padding:8px 6px 4px}
+}
+
+
+/* ---- page-specific: direction switch, ladder, formula ---- */
+.kchain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.kchain b{color:var(--text);font-weight:700}
+.kchain i{font-style:normal;opacity:.5}
+.barstack{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:16px 0 8px;border:1px solid var(--line-soft)}
+.barstack span{display:block;height:100%}
+.bs-keep{background:linear-gradient(90deg,rgba(20,241,149,.55),rgba(20,241,149,.35))}
+.bs-fee{background:rgba(153,69,255,.65)}
+.bs-impact{background:rgba(255,120,120,.55)}
+.legend-row{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted-2)}
+.legend-row i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.lg-keep{background:rgba(20,241,149,.5)}
+.lg-fee{background:rgba(153,69,255,.75)}
+.lg-impact{background:rgba(255,120,120,.7)}
+.formula{border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.03);padding:12px 14px;margin:12px 0;font-family:var(--mono);font-size:12.5px;line-height:1.9;color:#DCD4F5;overflow-wrap:anywhere}
+.formula b{color:#9dfbd0}
+.onek{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0 0}
+.onek .bx{border:1px solid var(--line-soft);border-radius:12px;background:var(--panel);padding:11px 13px}
+.onek .bx .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.onek .bx .n{display:block;font-family:var(--mono);font-size:17px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
+.onek .bx p{margin:4px 0 0;font-size:12.5px;color:var(--muted-2)}
+.paytable tr.on td{color:var(--text);background:rgba(20,241,149,.07)}
+.paytable tr.on td:first-child{font-weight:700}
+</style>
+<style>
+/* ---- page: base58. One input, four outputs, each copyable. */
+.conv{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:6px 0 0}
+.iotop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
+textarea.io{width:100%;min-height:96px;border:1px solid var(--line-soft);border-radius:12px;background:#07040f;color:var(--text);font-family:var(--mono);font-size:13.5px;line-height:1.6;padding:11px 12px;resize:vertical;outline:none;overflow-wrap:anywhere;word-break:break-all}
+textarea.io:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.outbox{border:1px solid var(--line-soft);border-radius:13px;background:#07040f;padding:11px 12px;min-width:0}
+.outbox .oh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between;margin:0 0 6px}
+.outbox .oh b{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted-2)}
+.outbox .oh .btn{padding:4px 9px;font-size:11.5px}
+.outval{font-family:var(--mono);font-size:13.5px;line-height:1.65;color:#DCD4F5;overflow-wrap:anywhere;word-break:break-all;white-space:pre-wrap;margin:0}
+.outval.dim{color:var(--muted-2)}
+.b58{color:#9dfbd0}
+.bytes{color:#C9A8FF}
+.pairgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.pairgrid{grid-template-columns:1fr}}
+.legend-inline{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:11px;color:var(--muted-2);margin:8px 0 0}
+.legend-inline i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.legend-inline .l1{background:#9dfbd0}
+.legend-inline .l2{background:#C9A8FF}
+.legend-inline .l3{background:rgba(255,255,255,.18)}
+.tablewrap.fit table{min-width:0}
+.tablewrap.fit th,.tablewrap.fit td{padding:8px 6px}
+@media (max-width:560px){.tablewrap.fit table{font-size:11.5px}.tablewrap.fit th,.tablewrap.fit td{padding:7px 4px}.tablewrap.fit td:first-child{min-width:48px}}
+code{overflow-wrap:anywhere;word-break:break-word}
+</style>
+<!-- Google tag (gtag.js) — Google Analytics 4. The file is fetched after the
+     first paint (or the first tap), so measuring a visit never holds the page up. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/base58.html" aria-current="page">Base58</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Base58 ⇄ Hex ⇄ Byte Array Converter</p>
+  <p class="lg-eyebrow">Free developer tool · no wallet, no signup</p>
+  <h1>Base58 ⇄ Hex ⇄ Byte Array Converter</h1>
+  <p class="lg-lede">An address looks different depending on where you read it: a Base58 string in a wallet, an explorer or an RPC call; hex in a log or a debugging tool; and a plain list of numbers in a Rust or Anchor program that needs <code>[u8; 32]</code>. Paste it in any of the three and read the other two, with the byte length and the exact position of a character that cannot be in a Base58 string.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Three forms</b>Base58, hex, bytes</div>
+    <div class="chip"><b>Both ways</b>Any input, all outputs</div>
+    <div class="chip"><b>32 and 64</b>Keys, mints and signatures</div>
+    <div class="chip"><b>Nothing uploaded</b>Converted in your tab</div>
+  </div>
+
+  <section class="tool" aria-label="Base58, hex and byte array converter">
+    <div class="iotop">
+      <div class="seg" role="group" aria-label="Input format">
+        <label><input type="radio" name="from" id="fromBase58" checked><span>Base58</span></label>
+        <label><input type="radio" name="from" id="fromHex"><span>Hex</span></label>
+        <label><input type="radio" name="from" id="fromBytes"><span>Byte array</span></label>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn tiny" id="btnSample">Sample address</button>
+        <button type="button" class="btn tiny" id="btnClear">Clear</button>
+      </div>
+    </div>
+
+    <label class="sr" for="input">The value to convert</label>
+    <textarea id="input" class="io" spellcheck="false" autocomplete="off" placeholder="Paste a Base58 address, a hex string or a byte array…"></textarea>
+    <p class="hintline" id="inputHint">A Base58 address is 32 to 44 characters; hex needs an even number of digits; a byte array takes numbers 0 to 255.</p>
+
+    <div class="statusbar" style="margin-top:12px">
+      <span class="pill ok" id="statusPill"><span id="status">Ready</span></span>
+      <span class="mini" id="lenNote"></span>
+    </div>
+
+    <div class="conv" style="margin-top:14px">
+      <div class="outbox">
+        <div class="oh"><b>Base58</b><button type="button" class="btn tiny" data-copy="outBase58">Copy</button></div>
+        <p class="outval b58" id="outBase58">—</p>
+      </div>
+      <div class="pairgrid">
+        <div class="outbox">
+          <div class="oh"><b>Hex (lower case)</b><button type="button" class="btn tiny" data-copy="outHex">Copy</button></div>
+          <p class="outval" id="outHex">—</p>
+        </div>
+        <div class="outbox">
+          <div class="oh"><b>Hex with 0x</b><button type="button" class="btn tiny" data-copy="outHex0x">Copy</button></div>
+          <p class="outval" id="outHex0x">—</p>
+        </div>
+      </div>
+      <div class="outbox">
+        <div class="oh"><b>Byte array — [u8; 32] / [u8; 64]</b><button type="button" class="btn tiny" data-copy="outBytes">Copy</button></div>
+        <p class="outval bytes" id="outBytes">—</p>
+      </div>
+      <div class="outbox">
+        <div class="oh"><b>Rust — for a program or a test</b><button type="button" class="btn tiny" data-copy="outRust">Copy</button></div>
+        <p class="outval" id="outRust">—</p>
+      </div>
+    </div>
+
+    <div class="legend-inline">
+      <span><i class="l1"></i>Base58 — what a wallet, explorer or RPC shows</span>
+      <span><i class="l2"></i>Bytes — what a program takes</span>
+      <span><i class="l3"></i>Hex — what a log or a debugger prints</span>
+    </div>
+
+    <div class="presets" role="group" aria-label="Examples" style="margin-top:14px">
+      <button type="button" class="preset" data-sample="11111111111111111111111111111111">System program</button>
+      <button type="button" class="preset" data-sample="TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA">Token program</button>
+      <button type="button" class="preset" data-sample="ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL">Token account program</button>
+      <button type="button" class="preset" data-sample="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC mint</button>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>What the length says</h3>
+      <span class="sub">Base58 carries no type, so the byte count is the only hint about what the value is.</span>
+      <div class="tablewrap fit">
+        <table class="paytable">
+          <thead><tr><th>Bytes</th><th>Base58 length</th><th>Usually</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">32</td><td class="mono">32 – 44</td><td>A public key: a wallet, a mint, a program, a PDA — all the same 32 bytes</td></tr>
+            <tr><td class="mono">64</td><td class="mono">64 – 88</td><td>An ed25519 signature, or a keypair's secret key (32-byte seed + 32-byte public key)</td></tr>
+            <tr><td class="mono">other</td><td class="mono">varies</td><td>Not an address or a key — the page still converts it honestly and says so</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hintline" id="verdictNote">Thirty-two '1' characters are not a bug: each leading zero byte is written as one '1'.</p>
+    </div>
+  </section>
+
+  <h2 id="how">How to use the converter</h2>
+  <ol>
+    <li><b>Pick the format you have.</b> Base58 is what a wallet, an explorer and every RPC method returns. Hex is what a log line, a debugger or a database column often holds. Byte array is what a Rust program, an Anchor account struct or a JSON fixture wants.</li>
+    <li><b>Paste, do not retype.</b> A single mistyped character changes the value completely and Base58 has no checksum to catch it — there is nothing on the other side that will say "that address does not exist".</li>
+    <li><b>Read the status line first.</b> It states the byte length and whether that length is what a public key or a keypair normally is, or whether the string could not be decoded at all.</li>
+    <li><b>Copy the form you need.</b> Each box has its own copy button: Base58 for a wallet or an RPC call, hex for a log, the byte array for a program, and the Rust line when you want to paste a constant into code.</li>
+    <li><b>Work in the other direction.</b> Paste hex or a byte array and the Base58 line fills in — that is the usual direction when a program logs bytes and you want the address a person recognises.</li>
+    <li><b>Check the byte count against the job.</b> A 32-byte value is an address; a 64-byte value is a signature or a secret key, and the two are not interchangeable even though both convert cleanly.</li>
+  </ol>
+
+  <h2 id="what">What Base58 actually is</h2>
+  <p>Base58 is one number written in base fifty-eight. The alphabet is <code>123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz</code>: the digits 1 to 9, the upper-case letters with <b>O</b> and <b>I</b> removed, and the lower-case letters with <b>l</b> removed. Fifty-eight symbols, chosen so that the four characters people confuse — zero, capital O, capital I, lower-case l — can never appear. It is the same alphabet Bitcoin uses, so it is case-sensitive and there is no "ignore the case" version.</p>
+  <p>The conversion is ordinary positional arithmetic with a base that is not a power of two: take the bytes as one big integer, divide by 58 repeatedly, and read the remainders backwards. Every byte is 256 possible values and every character is 58 possible values, which is why a string grows by about a third rather than by exactly some fraction. Nothing is compressed and nothing is secret: Base58 is an encoding, not encryption, and anyone holding the string has the value.</p>
+
+  <h2 id="three">The three forms, and where each one shows up</h2>
+  <table>
+    <thead><tr><th>Form</th><th>Looks like</th><th>Where you meet it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Base58</b></td><td><code>EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v</code></td><td>A wallet, an explorer, a token's page, any RPC method's arguments and results</td></tr>
+      <tr><td><b>Hex</b></td><td><code>c6fa7af3bedbad3a…452f5d61</code></td><td>Logs, a debugger, a database column, a hash, a comparison between two builds</td></tr>
+      <tr><td><b>Bytes</b></td><td><code>[198, 250, 122, 243, …]</code></td><td>A Rust or Anchor program (<code>[u8; 32]</code>), an instruction argument, a JSON fixture, a test vector</td></tr>
+    </tbody>
+  </table>
+  <p>All three are the same 32 bytes. A mint address, a wallet address, a program id and a program-derived address are not different kinds of value at this level — they are 32-byte arrays, and what makes a wallet a wallet is that its bytes are a valid ed25519 public key, while a program-derived address is deliberately off that curve. This page converts the bytes; it does not decide which kind of key they are.</p>
+
+  <h2 id="math">Leading zeros, and why an address can start with 1</h2>
+  <p>A number does not record how many zeroes sat in front of it, so Base58 handles that separately: each leading zero <i>byte</i> is written as a single <code>1</code> character, and the rest of the value follows. That is why the System program — thirty-two zero bytes — is exactly thirty-two <code>1</code>s, and why a 32-byte key can be 32, 33 or up to 44 characters depending on how many of its first bytes are zero. Decoding reverses it: each leading <code>1</code> becomes a zero byte before the arithmetic begins.</p>
+  <div class="formula">
+    encode <b>=</b> ('1' × leading zero bytes) + base58(value of the rest)<br>
+    decode <b>=</b> (leading zero bytes for each '1') + bytes of the base58 number<br>
+    length <b>≈</b> 256 bits ÷ log₂(58) ≈ 43.7 characters for 32 bytes
+  </div>
+
+  <h2 id="keypair">A 64-byte value is a different thing</h2>
+  <p>If the status line says 64 bytes, the value is either a signature or a keypair's secret key. A Solana keypair's secret form is the 32-byte seed followed by the same key's 32-byte public key, which is why it is exactly twice the length of an address and why its first 32 bytes encode to the address itself. This page converts a 64-byte value because it is a legitimate thing to convert — a signature to hex for a bug report, a test keypair's array into a fixture — but a secret key is the one value on this page that must never be pasted anywhere you do not control. It converts in your tab and is not sent anywhere; that protects you from this page, not from the next one.</p>
+
+  <h2 id="limits">What this page does not do</h2>
+  <p>It does not verify a checksum, because Solana's Base58 has none — a mistyped address decodes perfectly and is simply a different address. It does not check whether 32 bytes are a valid ed25519 point, so it cannot tell you whether a string is a usable on-curve wallet address or an off-curve program-derived address. It does not decode a transaction, read an account, or look anything up on chain: no address you paste is sent anywhere. And it does not convert Base58Check, the Bitcoin variant with four checksum bytes, or any other alphabet such as Ripple's — the fifty-eight characters above are the only input it accepts.</p>
+
+  <h2 id="privacy">Nothing you paste leaves the page</h2>
+  <p>The page is one HTML file. The conversion runs in the tab with the browser's own arithmetic, the output boxes are filled there, and there is no upload, no wallet connection and no server-side record of the value you pasted. Close the tab and it is gone.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>Why do Solana addresses never contain 0, O, I or l?</summary>
+    <p>Because Base58 is the characters 1 to 9, then the upper-case letters without O and I, then the lower-case letters without l: fifty-eight in all. The four that are left out are the ones a person misreads or mistypes most often — zero against capital O, capital I against lower-case l. The alphabet is the same one Bitcoin uses, so an address is case-sensitive and cannot be normalised by changing case.</p>
+  </details>
+  <details>
+    <summary>Is Base58 the same as Base64?</summary>
+    <p>No. Base64 uses sixty-four symbols and pads with equals signs, which is fine between machines but puts O, 0, I, l and the plus and slash signs into a string a person may have to read or type. Base58 drops those four characters and the padding, which makes a string about a third longer than the raw bytes rather than a quarter, and much harder to mistype. Base64 has a URL-safe variant for the same reason; Base58 solves it differently, by removing the ambiguous characters rather than swapping two of them.</p>
+  </details>
+  <details>
+    <summary>Why is a 32-byte key 43 or 44 characters in Base58?</summary>
+    <p>Because each Base58 character carries log2(58) ≈ 5.858 bits, and 256 bits divided by that is about 43.7. A 32-byte value therefore needs 44 characters, and 43 when the leading part is small enough to fit in fewer digits. Leading zero bytes are a special case: they carry no value, so they are written as leading '1' characters — one per zero byte — and every 32-byte all-zero key is exactly thirty-two '1's.</p>
+  </details>
+  <details>
+    <summary>Can I convert a 64-byte value with this page?</summary>
+    <p>Yes, and the page will say it is 64 bytes rather than 32. A 64-byte value is either an ed25519 signature or the secret key of a keypair, which is the 32-byte seed followed by the 32-byte public key. If it is a secret key it controls funds: this page converts it inside your tab and sends nothing, but a page you did not write is still not the place to paste one, and neither is a chat window.</p>
+  </details>
+  <details>
+    <summary>Does Base58 have a checksum?</summary>
+    <p>Solana's Base58 does not. Bitcoin's Base58Check appends four checksum bytes before encoding, which is why a mistyped Bitcoin address is rejected outright; a Solana address is just the 32 bytes, so a typo produces a different valid-looking address and nothing rejects it. That is why the habit on this network is to compare the first and last four characters, and to paste an address rather than retype it.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/priority-fee.html"><b>Priority Fee &amp; Compute Unit Calculator</b><span>Compute unit limit and price in, the fee in lamports, SOL and dollars out.</span></a>
+    <a class="tool-link" href="/dev/lamports-rent.html"><b>Lamports &amp; Rent Calculator</b><span>Lamports to SOL, and the rent-exempt balance an account needs.</span></a>
+    <a class="tool-link" href="/dev/uuid-hash.html"><b>UUID &amp; Hash Tool</b><span>Generate a UUID, or hash a string with SHA-256 and friends.</span></a>
+    <a class="tool-link" href="/dev/"><b>All Tools</b><span>Every converter and calculator on the site, in one list.</span></a>
+  </div>
+  <p class="next">Also in this pack: priority fee calculator · lamports and rent calculator · UUID and hash tool.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * Base58 / hex / byte-array engine — the Bitcoin-Solana alphabet, both ways.
+ *
+ *   ALPHABET  123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz
+ *             (no 0, no O, no I, no l — the four characters people misread)
+ *   encode    bytes -> base58: leading zero bytes become leading '1's, the
+ *             rest is one big integer written in base 58
+ *   decode    base58 -> bytes: the mirror image, with each leading '1'
+ *             becoming a zero byte before the arithmetic
+ *
+ * The value is treated as one BigInt, which is exact for any length the page
+ * accepts. Nothing here is a checksum: Solana's addresses carry none.
+ */
+(function (root) {
+  'use strict';
+
+  var ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  var MAP = {};
+  for (var i = 0; i < ALPHABET.length; i++) MAP[ALPHABET.charAt(i)] = i;
+
+  var MAX_BYTES = 512;
+  var BAD = { '0': 'zero', 'O': 'capital O', 'I': 'capital I', 'l': 'lower-case l' };
+
+  function encode(bytes) {
+    if (!bytes || !bytes.length) return '';
+    var zeros = 0;
+    while (zeros < bytes.length && bytes[zeros] === 0) zeros++;
+    var n = 0n;
+    for (var i = 0; i < bytes.length; i++) n = n * 256n + BigInt(bytes[i] & 0xff);
+    var out = '';
+    while (n > 0n) {
+      out = ALPHABET.charAt(Number(n % 58n)) + out;
+      n = n / 58n;
+    }
+    return new Array(zeros + 1).join('1') + out;
+  }
+
+  function decode(str) {
+    var s = String(str == null ? '' : str).trim();
+    if (!s) return { ok: false, code: 'empty', message: 'Nothing to convert yet.' };
+    if (s.length > 512) return { ok: false, code: 'toolong', message: 'Longer than any key this page handles (512 characters).' };
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (!(c in MAP)) {
+        return {
+          ok: false, code: 'badchar', index: i, char: c,
+          message: (BAD[c] ? BAD[c] : '"' + c + '"') + ' is not in the Base58 alphabet' +
+            (i === 0 ? '' : ' (character ' + (i + 1) + ')') + '.'
+        };
+      }
+    }
+    var zeros = 0;
+    while (zeros < s.length && s.charAt(zeros) === '1') zeros++;
+    var n = 0n;
+    for (var j = zeros; j < s.length; j++) n = n * 58n + BigInt(MAP[s.charAt(j)]);
+    var hex = n === 0n ? '' : n.toString(16);
+    if (hex.length % 2) hex = '0' + hex;
+    var body = hex ? hex.match(/../g).map(function (h) { return parseInt(h, 16); }) : [];
+    var bytes = [];
+    for (var z = 0; z < zeros; z++) bytes.push(0);
+    bytes = bytes.concat(body);
+    if (bytes.length > MAX_BYTES) return { ok: false, code: 'toolong', message: 'That decodes to ' + bytes.length + ' bytes, more than this page handles.' };
+    return { ok: true, bytes: bytes };
+  }
+
+  /* "0xc6fa…", "c6 fa 7a", "C6FA7AF3" — any case, any spacing, one 0x. */
+  function parseHex(str) {
+    var s = String(str == null ? '' : str).trim().replace(/^0x/i, '').replace(/[\s:,_-]/g, '');
+    if (!s) return { ok: false, code: 'empty', message: 'Nothing to convert yet.' };
+    if (!/^[0-9a-fA-F]+$/.test(s)) {
+      var bad = s.search(/[^0-9a-fA-F]/);
+      return { ok: false, code: 'badhex', index: bad, char: s.charAt(bad), message: '"' + s.charAt(bad) + '" is not a hex digit (0-9, a-f).' };
+    }
+    if (s.length % 2) return { ok: false, code: 'oddhex', message: 'Hex needs an even number of digits — this has ' + s.length + '.' };
+    if (s.length / 2 > MAX_BYTES) return { ok: false, code: 'toolong', message: 'More than ' + MAX_BYTES + ' bytes.' };
+    var bytes = [];
+    for (var i = 0; i < s.length; i += 2) bytes.push(parseInt(s.substr(i, 2), 16));
+    return { ok: true, bytes: bytes };
+  }
+
+  /* "[1, 2, 3]", "1,2,3", "0x01 0x02", one number per line — all accepted. */
+  function parseBytes(str) {
+    var s = String(str == null ? '' : str).trim();
+    if (!s) return { ok: false, code: 'empty', message: 'Nothing to convert yet.' };
+    s = s.replace(/^\[/, '').replace(/\]$/, '').replace(/u8/g, '');
+    var parts = s.split(/[\s,;]+/).filter(function (p) { return p.length > 0; });
+    if (!parts.length) return { ok: false, code: 'empty', message: 'Nothing to convert yet.' };
+    if (parts.length > MAX_BYTES) return { ok: false, code: 'toolong', message: 'More than ' + MAX_BYTES + ' bytes.' };
+    var bytes = [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      var v = /^0x/i.test(p) ? parseInt(p, 16) : (/^\d+$/.test(p) ? parseInt(p, 10) : NaN);
+      if (!isFinite(v) || v < 0 || v > 255) {
+        return { ok: false, code: 'badbyte', index: i, char: p, message: '"' + p + '" is not a byte (0-255).' };
+      }
+      bytes.push(v);
+    }
+    return { ok: true, bytes: bytes };
+  }
+
+  function toHex(bytes) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) out += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
+    return out;
+  }
+
+  function toArray(bytes) {
+    return '[' + bytes.join(', ') + ']';
+  }
+
+  function kindOf(n) {
+    if (n === 32) return 'a public key — a wallet, a mint, a program or a program-derived address';
+    if (n === 64) return 'a signature or a keypair secret key (32-byte seed + 32-byte public key)';
+    if (n === 0) return 'nothing';
+    return 'not a key or an address — a 32-byte or 64-byte value is';
+  }
+
+  /* ---- DOM ----------------------------------------------------------- */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    input: $('input'), fromBase58: $('fromBase58'), fromHex: $('fromHex'), fromBytes: $('fromBytes'),
+    outBase58: $('outBase58'), outHex: $('outHex'), outHex0x: $('outHex0x'), outBytes: $('outBytes'),
+    outRust: $('outRust'), status: $('status'), statusPill: $('statusPill'), lenNote: $('lenNote'),
+    inputHint: $('inputHint'), verdictNote: $('verdictNote')
+  };
+
+  var SAMPLE = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+  var last = null;
+
+  function mode() {
+    if (el.fromHex.checked) return 'hex';
+    if (el.fromBytes.checked) return 'bytes';
+    return 'b58';
+  }
+
+  function countLine(bytes) {
+    var n = bytes.length;
+    var b58len = encode(bytes).length;
+    return n + ' byte' + (n === 1 ? '' : 's') + ' · ' + b58len + ' Base58 character' + (b58len === 1 ? '' : 's') + ' · ' + kindOf(n);
+  }
+
+  function render() {
+    var m = mode();
+    var raw = el.input.value;
+    var res = m === 'hex' ? parseHex(raw) : m === 'bytes' ? parseBytes(raw) : decode(raw);
+
+    if (!res.ok) {
+      el.outBase58.textContent = '—';
+      el.outHex.textContent = '—';
+      el.outHex0x.textContent = '—';
+      el.outBytes.textContent = '—';
+      el.outRust.textContent = '—';
+      el.status.textContent = res.message;
+      el.statusPill.className = 'pill ' + (res.code === 'empty' ? 'idle' : 'bad');
+      el.lenNote.textContent = '';
+      el.verdictNote.textContent = 'Each leading zero byte is written as one \'1\', so thirty-two zero bytes are thirty-two 1s.';
+      last = null;
+      return;
+    }
+
+    var bytes = res.bytes;
+    if (!bytes.length) {
+      el.outBase58.textContent = '—';
+      el.outHex.textContent = '—';
+      el.outHex0x.textContent = '—';
+      el.outBytes.textContent = '—';
+      el.outRust.textContent = '—';
+      el.status.textContent = 'Nothing to convert yet.';
+      el.statusPill.className = 'pill idle';
+      el.lenNote.textContent = '';
+      last = null;
+      return;
+    }
+
+    var b58 = encode(bytes);
+    var hex = toHex(bytes);
+    var arr = toArray(bytes);
+    el.outBase58.textContent = b58;
+    el.outHex.textContent = hex;
+    el.outHex0x.textContent = '0x' + hex;
+    el.outBytes.textContent = arr;
+    el.outRust.textContent = bytes.length === 32
+      ? 'Pubkey::new_from_array(' + arr + ')'
+      : 'let bytes: [u8; ' + bytes.length + '] = ' + arr + ';';
+    el.status.textContent = countLine(bytes);
+    el.statusPill.className = 'pill ' + (bytes.length === 32 || bytes.length === 64 ? 'ok' : 'warn');
+    el.lenNote.textContent = bytes.length === 32
+      ? '32 bytes is what every address on this network is: mint, wallet, program, PDA.'
+      : bytes.length === 64
+        ? '64 bytes — a signature, or a secret key. Do not paste a secret key anywhere you do not control.'
+        : 'Not a standard key length; converted as given.';
+    el.verdictNote.textContent = bytes.length === 32
+      ? (b58.length < 43 ? 'Starts with a zero byte, so the Base58 form is shorter than the usual 44 characters.' : 'Thirty-two \'1\' characters would mean thirty-two zero bytes — that is the System program, not a bug.')
+      : 'Each leading zero byte is written as one \'1\'; the rest of the value follows.';
+    last = { bytes: bytes, b58: b58, hex: hex };
+  }
+
+  ['input'].forEach(function (id) { $(id).addEventListener('input', render); });
+  [el.fromBase58, el.fromHex, el.fromBytes].forEach(function (r) { r.addEventListener('change', render); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
+    btn.addEventListener('click', function () {
+      el.fromBase58.checked = true;
+      el.input.value = btn.getAttribute('data-sample') || '';
+      render();
+    });
+  });
+
+  $('btnSample').addEventListener('click', function () {
+    el.fromBase58.checked = true;
+    el.input.value = SAMPLE;
+    render();
+  });
+  $('btnClear').addEventListener('click', function () {
+    el.input.value = '';
+    render();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var node = $(btn.getAttribute('data-copy'));
+      var text = node ? node.textContent : '';
+      if (!text || text === '—') return;
+      var done = function () { el.status.textContent = 'Copied.'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { el.status.textContent = 'Copy failed — select the text instead'; });
+      } else {
+        el.status.textContent = 'Copy needs a secure page — select the text instead';
+      }
+    });
+  });
+
+  render();
+  if (root) { root.AutoCatBase58 = { encode: encode, decode: decode, parseHex: parseHex, parseBytes: parseBytes, toHex: toHex, ALPHABET: ALPHABET, MAX_BYTES: MAX_BYTES }; }
+})(typeof window !== 'undefined' ? window : null);
+</script>
+</body>
+</html>
