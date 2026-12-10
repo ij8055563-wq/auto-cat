@@ -27,7 +27,7 @@
         ones and a real mint address; hex and byte-array parsing with the
         invalid character reported.
      5. The cluster is consistent: 31 cards on the hub (12 / 13 / 6), 32
-        pages in dev/, 749 URLs in sitemap.xml with these two rows, both
+        pages in dev/, 750 URLs in sitemap.xml with these two rows, both
         tools on the Hindi hub, neither on the developer-only page.
      6. The copy keeps the promises: no "zero tracking" / "no analytics"
         claim, no profit or price promise, and the limits each page states.
@@ -271,7 +271,7 @@ if (b58) {
 console.log("\n== the cluster ==");
 const hub = fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8");
 const cards = Array.from(hub.matchAll(/<a class="card" href="(\/dev\/[^"]+)"/g)).map(m => m[1]);
-ok("the hub carries thirty-one cards", cards.length === 31, cards.length);
+ok("the hub carries thirty-two cards", cards.length === 32, cards.length);
 ok("each new tool has a card",
   ["/dev/base58.html", "/dev/priority-fee.html"].every(h => cards.indexOf(h) !== -1));
 const devSection = (hub.match(/<section class="cat" id="developer-tools"[\s\S]*?<\/section>/) || [""])[0];
@@ -286,24 +286,24 @@ ok("the jump buttons and the chips say twelve and thirteen",
   /<span class="jnum">12 tools<\/span>/.test(hub) && /<span class="jnum">13 tools<\/span>/.test(hub) &&
   /data-cat="developer"[^>]*>Developer tools<span>12<\/span>/.test(hub) &&
   /data-cat="calculators"[^>]*>Calculators &amp; converters<span>13<\/span>/.test(hub));
-ok("the All chip and the count line say thirty-one",
-  /data-cat="all"[^>]*>All<span>31<\/span>/.test(hub) && /Showing all <b>31<\/b> tools/.test(hub));
-ok("the hero and the title say thirty-one",
-  /Free tools · 31 in one place/.test(hub) && /31 Browser Tools \| AutoCat/.test(hub) && /<b>31 tools<\/b>/.test(hub));
-ok("the ItemList counts thirty-one and lists each card",
+ok("the All chip and the count line say thirty-two",
+  /data-cat="all"[^>]*>All<span>32<\/span>/.test(hub) && /Showing all <b>32<\/b> tools/.test(hub));
+ok("the hero and the title say thirty-two",
+  /Free tools · 32 in one place/.test(hub) && /32 Browser Tools \| AutoCat/.test(hub) && /<b>32 tools<\/b>/.test(hub));
+ok("the ItemList counts thirty-two and lists each card",
   (function () {
     const m = hub.match(/<script type="application\/ld\+json">\s*(\{"@context":"https:\/\/schema.org","@type":"CollectionPage"[\s\S]*?)<\/script>/);
     if (!m) return false;
     const list = JSON.parse(m[1]).mainEntity;
-    return list.numberOfItems === 31 && list.itemListElement.length === 31;
+    return list.numberOfItems === 32 && list.itemListElement.length === 32;
   })());
 
 const devFiles = fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html"));
-ok("dev/ holds thirty-two pages", devFiles.length === 32, devFiles.length);
+ok("dev/ holds thirty-three pages", devFiles.length === 33, devFiles.length);
 
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("the sitemap holds 749 URLs", locs.length === 749, locs.length);
+ok("the sitemap holds 750 URLs", locs.length === 750, locs.length);
 ["base58", "priority-fee"].forEach(slug => {
   ok("the sitemap lists /dev/" + slug + ".html once",
     locs.filter(l => l === SITE + "/dev/" + slug + ".html").length === 1);
@@ -311,10 +311,10 @@ ok("the sitemap holds 749 URLs", locs.length === 749, locs.length);
 ok("each new row carries 2026-12-10 as its lastmod",
   xml.indexOf("<loc>" + SITE + "/dev/base58.html</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1 &&
   xml.indexOf("<loc>" + SITE + "/dev/priority-fee.html</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1);
-ok("the dev block says thirty-one tools", xml.indexOf("<!-- /dev/ hub and its 31 free tools") !== -1);
+ok("the dev block says thirty-two tools", xml.indexOf("<!-- /dev/ hub and its 32 free tools") !== -1);
 
 const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
-ok("llms.txt says thirty-one browser tools", /\[31 free browser tools\]\(https:\/\/autocatsol\.com\/dev\/\)/.test(llms));
+ok("llms.txt says thirty-two browser tools", /\[32 free browser tools\]\(https:\/\/autocatsol\.com\/dev\/\)/.test(llms));
 ok("llms.txt names the two new tools", /Base58/.test(llms) && /priority fee/i.test(llms));
 ok("llms.txt still fits its 12,288-byte cap", Buffer.byteLength(llms, "utf8") <= 12288, Buffer.byteLength(llms, "utf8"));
 
@@ -327,7 +327,7 @@ ok("the developer-only page still keeps the fee calculator off",
 const hiDev = fs.readFileSync(path.join(ROOT, "hi", "dev", "index.html"), "utf8");
 ok("the Hindi hub links the two new tools",
   ["base58", "priority-fee"].every(s => hiDev.indexOf('href="' + SITE + "/dev/" + s + '.html"') !== -1));
-ok("the Hindi hub counts thirty-one tools", /31 ब्राउज़र टूल/.test(hiDev) && /"numberOfItems": 31,/.test(hiDev));
+ok("the Hindi hub counts thirty-two tools", /32 ब्राउज़र टूल/.test(hiDev) && /"numberOfItems": 32,/.test(hiDev));
 
 /* ---------- 4. the copy keeps the promises ---------- */
 console.log("\n== copy ==");
@@ -349,4 +349,4 @@ if (failures) {
   console.error("\n" + failures + " developer-tool check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll two-tool checks passed (2 self-contained pages, 2 engines computing, 31 cards, 749 URLs, llms.txt inside its cap).");
+console.log("\nAll two-tool checks passed (2 self-contained pages, 2 engines computing, 32 cards, 750 URLs, llms.txt inside its cap).");

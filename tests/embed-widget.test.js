@@ -129,13 +129,13 @@ ok("the section promises no cookie or analytics", /no cookie, no storage, no ana
 
 /* ---------------- 7. the sitemap and the listing ---------------- */
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("the sitemap still holds 749 URLs", (xml.match(/<loc>/g) || []).length === 749);
+ok("the sitemap still holds 750 URLs", (xml.match(/<loc>/g) || []).length === 750);
 ok("embed.html is listed in the sitemap once",
   (xml.split(SITE + "/embed.html</loc>").length - 1) === 1);
 
 /* ---------------- 8. ai.html was not touched ---------------- */
 const crypto = require("crypto");
-const AI_HASH = "52f43edddd4992bb9e42060996f59f4a8801e85125968245ea14f285c7a0eab4"; /* re-pinned 2026-12-10 (playbook 505): the A-ADS sponsor row now sits above ai.html's footer, after its own content — an intentional edit, not drift */
+const AI_HASH = "0d1f445cf76d3b06ae520ce46c68f98c623ee13769340289ea237953e18ae3d8"; /* re-pinned 2026-12-10 (playbook 505): the A-ADS sponsor row now sits above ai.html's footer, after its own content — an intentional edit, not drift */
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

@@ -27,7 +27,7 @@
         guide's $2,000 and $20,000 into $200,000, the four rent rates the
         network has used, and the dilution defaults.
      5. The cluster is consistent: 29 cards on the hub (11 / 12 / 6), 30
-        pages in dev/, 749 URLs in sitemap.xml with these three rows, and
+        pages in dev/, 750 URLs in sitemap.xml with these three rows, and
         no /dev-tools/ or Hindi-hub page linking anything that does not
         exist.
      6. The copy keeps the promises: no "zero tracking" / "no analytics"
@@ -246,7 +246,7 @@ if (fdv.engine) {
 console.log("\n== the cluster ==");
 const hub = fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8");
 const cards = Array.from(hub.matchAll(/<a class="card" href="(\/dev\/[^"]+)"/g)).map(m => m[1]);
-ok("the hub carries thirty-one cards", cards.length === 31, cards.length);
+ok("the hub carries thirty-two cards", cards.length === 32, cards.length);
 ok("each new calculator has a card",
   ["/dev/slippage-calculator.html", "/dev/fdv-calculator.html", "/dev/lamports-rent.html"]
     .every(h => cards.indexOf(h) !== -1));
@@ -256,22 +256,22 @@ ok("the calculators group holds thirteen cards",
 ok("the calculators heading says thirteen", /<span class="cnum">13 tools<\/span>/.test(calcSection));
 ok("the jump button and the chip say thirteen",
   /<span class="jnum">13 tools<\/span>/.test(hub) && /data-cat="calculators"[^>]*>Calculators &amp; converters<span>13<\/span>/.test(hub));
-ok("the All chip and the count line say thirty-one",
-  /data-cat="all"[^>]*>All<span>31<\/span>/.test(hub) && /Showing all <b>31<\/b> tools/.test(hub));
-ok("the ItemList counts thirty-one and lists each card",
+ok("the All chip and the count line say thirty-two",
+  /data-cat="all"[^>]*>All<span>32<\/span>/.test(hub) && /Showing all <b>32<\/b> tools/.test(hub));
+ok("the ItemList counts thirty-two and lists each card",
   (function () {
     const m = hub.match(/<script type="application\/ld\+json">\s*(\{"@context":"https:\/\/schema.org","@type":"CollectionPage"[\s\S]*?)<\/script>/);
     if (!m) return false;
     const list = JSON.parse(m[1]).mainEntity;
-    return list.numberOfItems === 31 && list.itemListElement.length === 31;
+    return list.numberOfItems === 32 && list.itemListElement.length === 32;
   })());
 
 const devFiles = fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html"));
-ok("dev/ holds thirty-two pages", devFiles.length === 32, devFiles.length);
+ok("dev/ holds thirty-three pages", devFiles.length === 33, devFiles.length);
 
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("the sitemap holds 749 URLs", locs.length === 749, locs.length);
+ok("the sitemap holds 750 URLs", locs.length === 750, locs.length);
 ["slippage-calculator", "fdv-calculator", "lamports-rent"].forEach(slug => {
   ok("the sitemap lists /dev/" + slug + ".html once",
     locs.filter(l => l === SITE + "/dev/" + slug + ".html").length === 1);
@@ -280,10 +280,10 @@ ok("each new row carries 2026-12-10 as its lastmod",
   xml.indexOf("<loc>" + SITE + "/dev/slippage-calculator.html</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1 &&
   xml.indexOf("<loc>" + SITE + "/dev/fdv-calculator.html</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1 &&
   xml.indexOf("<loc>" + SITE + "/dev/lamports-rent.html</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1);
-ok("the dev block says thirty-one tools", xml.indexOf("<!-- /dev/ hub and its 31 free tools") !== -1);
+ok("the dev block says thirty-two tools", xml.indexOf("<!-- /dev/ hub and its 32 free tools") !== -1);
 
 const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
-ok("llms.txt says thirty-one browser tools", /\[31 free browser tools\]\(https:\/\/autocatsol\.com\/dev\/\)/.test(llms));
+ok("llms.txt says thirty-two browser tools", /\[32 free browser tools\]\(https:\/\/autocatsol\.com\/dev\/\)/.test(llms));
 ok("llms.txt names the three new tools", /slippage/i.test(llms) && /FDV/.test(llms) && /rent/.test(llms));
 ok("llms.txt still fits its 12,288-byte cap", Buffer.byteLength(llms, "utf8") <= 12288, Buffer.byteLength(llms, "utf8"));
 
@@ -316,4 +316,4 @@ if (failures) {
   console.error("\n" + failures + " calculator check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll three calculator checks passed (3 self-contained pages, 3 engines computing, 31 cards, 749 URLs, llms.txt inside its cap).");
+console.log("\nAll three calculator checks passed (3 self-contained pages, 3 engines computing, 31 cards, 750 URLs, llms.txt inside its cap).");

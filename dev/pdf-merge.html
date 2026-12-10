@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merge &amp; Split PDF Files in Your Browser — Free | AutoCat</title>
+<meta name="description" content="Merge several PDFs in the order you choose, or pull a page range out of one file. Everything runs inside your browser tab, so no PDF is uploaded to a server.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/pdf-merge.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Merge &amp; Split PDF Files in Your Browser">
+<meta property="og:description" content="Put several PDFs in the order you want and download one file, or extract page ranges from a single PDF. The pages never leave your tab — no upload, no account, no watermark.">
+<meta property="og:url" content="https://autocatsol.com/dev/pdf-merge.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — merge and split PDF files in the browser, nothing uploaded">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Merge &amp; Split PDF Files in Your Browser">
+<meta name="twitter:description" content="Drop your PDFs, sort them with the arrows, and download one merged file. Or type a page range and take those pages out. All of it happens in the tab.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"PDF Merge & Split","url":"https://autocatsol.com/dev/pdf-merge.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Merge PDF files in a chosen order, extract a page range into a new PDF, or split every page into its own file, entirely inside the browser tab. The files are read with the File API and written back with a PDF library served from the same site, so no document is uploaded.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Add several PDFs and reorder them with the arrows","Merge into one PDF and download it","Read the page count of every file before merging","Extract a page range (1-3, 5, 8-) into a new PDF","Split every page into its own PDF, delivered as a ZIP","Nothing uploaded, no account, no watermark"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Are my PDF files uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The page reads each file with the browser's own File API, merges or splits it in memory, and hands the result back as a download. There is no upload request, no storage bucket and no server-side job: if you switch the network off after the page has loaded, the tool still works."}},
+{"@type":"Question","name":"Is there a file size or page limit?","acceptedAnswer":{"@type":"Answer","text":"No fixed limit is set by the tool, but the work happens in your own device's memory, so the real ceiling is the browser tab. A few hundred pages of ordinary office documents merge in a second or two; a scanned book of several hundred megabytes can make a phone struggle or run out of memory. Close other heavy tabs, and merge in smaller batches if a large file stalls."}},
+{"@type":"Question","name":"Does merging keep links, form fields and bookmarks?","acceptedAnswer":{"@type":"Answer","text":"Pages arrive with their text, images, vectors and annotations, and every page keeps its own size, including a mix of A4 and Letter. Document-level features do not survive: bookmarks and the outline, an AcroForm with fillable fields, JavaScript actions and named destinations are not carried into the merged file. Print it or read it — do not expect an interactive form afterwards."}},
+{"@type":"Question","name":"Why does it say my PDF is password-protected?","acceptedAnswer":{"@type":"Answer","text":"A PDF that is encrypted, even with an empty owner password, has to be unlocked before its pages can be read. This page does not ask for a password and does not try to break the encryption. Open the file in your PDF reader, save or export a copy without the password, and add that copy here."}},
+{"@type":"Question","name":"What does splitting a PDF produce?","acceptedAnswer":{"@type":"Answer","text":"Two things. Extract pages makes one new document holding only the pages you named, in the order you typed them. Split every page makes one PDF per page and packs them into a single ZIP, which your browser downloads as one file and your file manager opens as a folder."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"PDF Merge & Split","item":"https://autocatsol.com/dev/pdf-merge.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 520px at 15% -8%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 480px at 92% 4%,rgba(20,241,149,.09),transparent 62%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--purple-soft);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ---------- header ---------- */
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:900;letter-spacing:-.02em;color:var(--text);font-size:16px}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text);text-decoration:none}
+
+/* ---------- page intro ---------- */
+main{padding:26px 0 10px}
+.crumbs{margin:0 0 10px;font-size:12px;color:var(--muted-2)}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 7px;opacity:.6}
+.lg-eyebrow{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+h1{margin:0 0 12px;font-size:clamp(28px,5.2vw,42px);line-height:1.14;letter-spacing:-.02em}
+.lg-lede{margin:0;color:var(--muted);font-size:16px;max-width:74ch}
+h2{margin:34px 0 10px;font-size:clamp(20px,3.4vw,26px);line-height:1.25;letter-spacing:-.01em}
+h3{margin:22px 0 8px;font-size:18px}
+p{margin:0 0 12px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 24px}
+.chip{border:1px solid var(--line-soft);border-radius:14px;padding:11px 13px;background:var(--panel);font-size:12px;color:var(--muted)}
+.chip b{display:block;color:var(--text);font-size:13.5px;margin-bottom:2px}
+
+/* ---------- tool panels ---------- */
+.tool{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--panel-2),rgba(255,255,255,.02));
+  padding:18px;margin:18px 0 8px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.tool h2{margin:0 0 4px;font-size:19px}
+.mini{font-size:13px;color:var(--muted);margin:0 0 14px}
+.step{border-top:1px solid var(--line-soft);margin-top:22px;padding-top:20px}
+.step:first-of-type{border-top:0;margin-top:0;padding-top:0}
+
+/* drop zone + file input */
+.drop{display:block;border:2px dashed rgba(153,69,255,.35);border-radius:16px;padding:26px 18px;text-align:center;
+  background:rgba(153,69,255,.05);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--purple);background:rgba(153,69,255,.11)}
+.drop .ic{display:block;font-size:30px;line-height:1;margin-bottom:8px}
+.drop b{display:block;font-size:15px}
+.drop span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* file rows */
+.filelist{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:9px}
+.frow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;
+  border:1px solid var(--line-soft);border-radius:13px;padding:9px 11px;background:rgba(255,255,255,.02)}
+.frow .num{font-family:var(--mono);font-size:12px;color:var(--muted-2);text-align:center}
+.frow .meta{min-width:0}
+.frow .nm{display:block;font-size:13.5px;font-weight:700;overflow-wrap:anywhere;word-break:break-word}
+.frow .sub{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:1px}
+.frow .ops{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.iconbtn{min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--line-soft);border-radius:9px;background:rgba(255,255,255,.04);color:var(--text);
+  font-size:13px;cursor:pointer;line-height:1}
+.iconbtn:hover{border-color:var(--purple);background:rgba(153,69,255,.16)}
+.iconbtn:disabled{opacity:.35;cursor:not-allowed}
+.empty{border:1px dashed var(--line-soft);border-radius:13px;padding:14px;text-align:center;color:var(--muted-2);font-size:13px;margin-top:16px}
+
+/* buttons */
+.btns2{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 18px;border-radius:12px;
+  border:1px solid var(--line);background:rgba(153,69,255,.14);color:var(--text);font-size:14px;font-weight:800;
+  font-family:inherit;cursor:pointer}
+.btn:hover{background:rgba(153,69,255,.24)}
+.btn.primary{background:linear-gradient(180deg,#a764ff,#8a35ff);border-color:#a764ff;color:#fff}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;border-color:var(--line-soft);color:var(--muted)}
+.btn.ghost:hover{color:var(--text);border-color:var(--purple)}
+
+/* form fields */
+.field{display:grid;gap:5px;margin:0}
+.field .label{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+.field input,.field select{min-height:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line-soft);
+  background:#0b0718;color:var(--text);font-family:inherit;font-size:14px;width:100%}
+.field input:focus,.field select:focus{outline:2px solid rgba(153,69,255,.55);outline-offset:1px}
+.fieldgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin:0 0 4px}
+
+/* status line */
+.status{margin:14px 0 0;min-height:20px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--muted-2);flex:0 0 auto}
+.status.busy .dot{background:#FFC24D;animation:pulse 1s infinite}
+.status.ok .dot{background:var(--green)}
+.status.err .dot{background:#FF6B6B}
+.status.err{color:#FFB3B3}
+@keyframes pulse{50%{opacity:.35}}
+
+/* Korean tips */
+.kotip{margin:24px 0 10px;padding:14px 16px;border:1px dashed var(--line-soft);border-radius:12px;background:rgba(255,255,255,.02)}
+.kotip>b{display:block;font-size:13px;letter-spacing:.02em;color:var(--text);margin:0 0 6px}
+.kotip ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+.kotip li{margin:6px 0}
+
+/* prose */
+.notes{color:var(--muted);font-size:14.5px}
+.notes h3{color:var(--text)}
+.notes ul,.notes ol{padding-left:20px;margin:8px 0 14px}
+.notes li{margin:7px 0}
+.notes code{font-family:var(--mono);font-size:12.5px;background:#0b0718;border:1px solid var(--line-soft);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:0 14px;margin:9px 0;background:rgba(255,255,255,.02)}
+details summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:14.5px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";display:inline-block;width:18px;color:var(--green);font-weight:900}
+details[open] summary::before{content:"−"}
+details p{margin:0 0 14px;font-size:14px;color:var(--muted)}
+
+/* footer */
+.lg-foot{border-top:1px solid var(--line-soft);margin-top:40px;padding:22px 0 34px;font-size:13px;color:var(--muted)}
+.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+.lg-foot nav a{color:var(--muted)}
+
+@media (max-width:720px){
+  .chips{grid-template-columns:1fr 1fr}
+  .fieldgrid{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .wrap{padding:0 16px}
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  .tool{padding:14px}
+  .frow{grid-template-columns:22px minmax(0,1fr);grid-template-areas:"num meta" ". ops"}
+  .frow .num{grid-area:num}
+  .frow .meta{grid-area:meta}
+  .frow .ops{grid-area:ops;justify-content:flex-start}
+  .btn{width:100%}
+  .btns2 .btn{width:100%}
+}
+</style>
+<!-- Google tag (gtag.js) — Google Analytics 4. The file is fetched after the
+     first paint (or the first tap), so measuring a visit never holds the page up. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+<!-- The PDF engine is served from this repository, not a CDN: the file is
+     the MIT-licensed pdf-lib (see /vendor/pdf-lib.LICENSE.txt) and it never
+     touches the network once loaded. -->
+<script src="/vendor/pdf-lib.min.js" defer></script>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/easy/">Everyday 12</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/pdf-merge.html" aria-current="page">PDF merge</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>PDF Merge &amp; Split</p>
+  <p class="lg-eyebrow">Free PDF tool · nothing uploaded</p>
+  <h1>Merge PDF files, or take pages out of one</h1>
+  <p class="lg-lede">Two jobs that online PDF sites put behind a sign-up, a watermark or an upload: join several documents into one file in the order you want, and pull a page range out of a single PDF. Here both happen inside this tab. Your files are read by the browser, joined in memory and handed back as a download — the page never sends them anywhere, and it keeps working with the network switched off once it has loaded.</p>
+
+  <div class="chips">
+    <div class="chip"><b>Stays in your tab</b>No upload, no server job</div>
+    <div class="chip"><b>Order by arrows</b>Any sequence you like</div>
+    <div class="chip"><b>Page ranges</b>1-3, 5, 8- and so on</div>
+    <div class="chip"><b>No limit, no sign-up</b>No email, no watermark</div>
+  </div>
+
+  <section class="tool" aria-label="PDF merge and split">
+    <div class="step">
+      <h2>1. Add your PDFs</h2>
+      <p class="mini">Choose two or more files, or drop them on the box. Each one shows its page count and size before anything is joined.</p>
+
+      <label class="drop" id="dropZone">
+        <span class="ic" aria-hidden="true">📄</span>
+        <b>Drop PDFs here, or tap to choose</b>
+        <span>Several files at once · PDF only · nothing is uploaded</span>
+        <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple>
+      </label>
+
+      <ul class="filelist" id="fileList" aria-label="Files to merge"></ul>
+      <div class="empty" id="emptyNote">No files yet. The list will show each PDF's page count, and you can move any of them up or down before merging.</div>
+
+      <div class="btns2">
+        <button type="button" class="btn primary" id="btnMerge" disabled>Merge &amp; download PDF</button>
+        <button type="button" class="btn ghost" id="btnClearAll" disabled>Clear all</button>
+      </div>
+      <p class="status" id="statusMerge" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="statusMergeText">Waiting for a file</span></p>
+    </div>
+
+    <div class="step">
+      <h2>2. Take pages out of one PDF</h2>
+      <p class="mini">Pick a file from the list above, type the pages you want (for example <code>1-3, 5, 8-</code>), and download them as a new PDF — or split every page into its own file.</p>
+
+      <div class="fieldgrid">
+        <label class="field">
+          <span class="label">File</span>
+          <select id="splitFile"><option value="">Add a PDF first</option></select>
+        </label>
+        <label class="field">
+          <span class="label">Pages</span>
+          <input type="text" id="ranges" inputmode="text" autocomplete="off" spellcheck="false" placeholder="1-3, 5, 8-">
+        </label>
+      </div>
+
+      <div class="btns2">
+        <button type="button" class="btn primary" id="btnExtract" disabled>Extract pages</button>
+        <button type="button" class="btn" id="btnSplitAll" disabled>Split every page (ZIP)</button>
+      </div>
+      <p class="status" id="statusSplit" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="statusSplitText">Add a PDF to begin</span></p>
+    </div>
+
+    <aside class="kotip" lang="ko">
+      <b>한국어 3줄 팁</b>
+      <ul>
+        <li>파일은 <b>서버로 올라가지 않습니다</b>. 브라우저가 파일을 읽어 이 탭의 메모리에서 합치고, 결과만 다운로드합니다. 페이지를 연 뒤에는 <b>인터넷을 꺼도</b> 합치기가 됩니다.</li>
+        <li>합치기 전에 <b>↑ ↓ 화살표로 순서</b>를 바꾸세요. 목록의 숫자가 곧 결과 파일의 페이지 순서이고, 파일마다 <b>A4·Letter가 섞여 있어도</b> 원래 크기 그대로 들어갑니다.</li>
+        <li>페이지를 뽑을 때는 <b>1-3, 5, 8-</b>처럼 쉼표로 구분해 적습니다. 뒤가 열린 <b>8-</b>은 “8페이지부터 끝까지”라는 뜻이고, <b>스캔 도서처럼 큰 파일</b>은 한 번에 나누지 말고 몇 개씩 나눠 합치는 편이 안전합니다.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <h2 id="how">How to merge PDFs without uploading them</h2>
+  <div class="notes">
+    <ol>
+      <li><b>Add the files.</b> Tap the drop box or drag PDFs onto it. They are read once, in this tab, and listed with their page count and size — that list is your merge order, top to bottom.</li>
+      <li><b>Set the order.</b> Each row has ↑ and ↓ buttons and a ✕. The order on screen is the order in the merged document, so a cover letter can go in front of a résumé without renaming anything.</li>
+      <li><b>Merge.</b> One button joins every page of every file, in that order, and downloads a single PDF. The status line says how many pages went in and what came out, so you can check the number before you open the file.</li>
+      <li><b>Or take pages out.</b> Choose one file in the second step, type a range such as <code>1-3, 5, 8-</code>, and extract just those pages. “Split every page” produces one PDF per page inside a single ZIP.</li>
+    </ol>
+
+    <h3>What the PDF engine does with your document</h3>
+    <p>Pages are copied with their text, images, vector drawing and annotations, and each page keeps its own dimensions and rotation, so a mixed A4-and-Letter packet comes out as it went in. What is <b>not</b> carried across is document-level structure: bookmarks and the outline, an AcroForm with fillable fields, JavaScript actions and named destinations stay behind in the original. A form you need to fill in afterwards should be filled before merging, or kept as its own file.</p>
+    <p>The merged file is written fresh, not assembled from the original bytes, which is why page counts and page sizes are exact and why the result opens in every reader that follows the PDF 1.7 specification. Nothing is watermarked, nothing is compressed into an unreadable scan, and the tool does not re-render pages as images — the text stays selectable.</p>
+
+    <h3>What it does not do</h3>
+    <p>It does not ask for a password and it does not remove one. An encrypted PDF — even one that opens in your reader without a prompt because the owner password is empty — stops at the file row with a message, because its page tree cannot be read without unlocking. Save an unlocked copy from your reader first, then add that copy. It also does not compress or shrink a file, does not OCR a scan, and does not edit the words on a page: it moves and joins whole pages, and nothing else.</p>
+
+    <h3>Why the work happens in the browser</h3>
+    <p>Most “free PDF” sites upload your document to a server, hold it in a queue, and mail you a link — which means a contract, a payslip or a medical record sits on someone else's disk while you wait. This page has no upload step at all. The file is read through the browser's File API, the page tree is rebuilt in the tab's memory by a PDF library served from this site, and the result becomes a blob your browser saves. The only requests this page makes are the same ones every page on the site makes: the analytics tag and the advertisement. Neither one receives a file.</p>
+
+    <h3>Where the limits come from</h3>
+    <p>The ceiling is your device, not a plan. A phone with a few hundred megabytes free can merge a couple of hundred ordinary pages in a second or two; a 600-page scanned book can exhaust the tab and be closed by the browser. If that happens, split the job: merge in blocks, then merge the blocks. Keep one copy of the download before closing the tab, because nothing is saved anywhere else.</p>
+  </div>
+
+  <h2 id="faq">Questions this page gets asked</h2>
+  <details>
+    <summary>Are my PDF files uploaded to a server?</summary>
+    <p>No. The page reads each file with the browser's own File API, merges or splits it in memory, and hands the result back as a download. There is no upload request, no storage bucket and no server-side job: if you switch the network off after the page has loaded, the tool still works.</p>
+  </details>
+  <details>
+    <summary>Is there a file size or page limit?</summary>
+    <p>No fixed limit is set by the tool, but the work happens in your own device's memory, so the real ceiling is the browser tab. A few hundred pages of ordinary office documents merge in a second or two; a scanned book of several hundred megabytes can make a phone struggle or run out of memory. Close other heavy tabs, and merge in smaller batches if a large file stalls.</p>
+  </details>
+  <details>
+    <summary>Does merging keep links, form fields and bookmarks?</summary>
+    <p>Pages arrive with their text, images, vectors and annotations, and every page keeps its own size, including a mix of A4 and Letter. Document-level features do not survive: bookmarks and the outline, an AcroForm with fillable fields, JavaScript actions and named destinations are not carried into the merged file. Print it or read it — do not expect an interactive form afterwards.</p>
+  </details>
+  <details>
+    <summary>Why does it say my PDF is password-protected?</summary>
+    <p>A PDF that is encrypted, even with an empty owner password, has to be unlocked before its pages can be read. This page does not ask for a password and does not try to break the encryption. Open the file in your PDF reader, save or export a copy without the password, and add that copy here.</p>
+  </details>
+  <details>
+    <summary>What does splitting a PDF produce?</summary>
+    <p>Two things. Extract pages makes one new document holding only the pages you named, in the order you typed them. Split every page makes one PDF per page and packs them into a single ZIP, which your browser downloads as one file and your file manager opens as a folder.</p>
+  </details>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and the same iframe the home page runs, placed after this
+     page's own content and above the footer so nothing a visitor came for is
+     covered. It is never hidden: A-ADS reads a hidden unit as unhealthy. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+<style>
+  /* the sponsor row: full width, never wider than the page, and a 320px phone
+     gets the 100% frame instead of the 70% desk width */
+  .acsp-row{max-width:1120px;margin:34px auto 0;padding:0 16px;overflow:hidden}
+  .acsp-tag{display:block;margin:0 0 8px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+  .acsp-slot{display:block;width:100%;max-width:100%;min-height:150px;overflow:hidden}
+  .acsp-slot iframe{display:block;width:70%;max-width:100%;min-height:150px;margin:0 auto}
+  @media (max-width:560px){.acsp-row{margin-top:26px;padding:0 12px}.acsp-slot iframe{width:100%}}
+</style>
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/dev/">All tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * PDF merge / split / extract — the whole engine, running in the tab.
+ *
+ * The page never uploads: each File is turned into an ArrayBuffer with the
+ * browser's own FileReader path (file.arrayBuffer()), the page tree is
+ * rebuilt in memory by pdf-lib (served from /vendor/, see
+ * /vendor/pdf-lib.LICENSE.txt), and the result goes back to the visitor as a
+ * blob URL. There is no fetch, no XHR and no beacon in this file.
+ *
+ * A ZIP writer is included for "split every page": store-only (method 0)
+ * entries, because the PDFs are already compressed and a deflate pass would
+ * cost seconds for a few kilobytes.
+ */
+(function () {
+  "use strict";
+
+  var state = { files: [], seq: 0 };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fmtSize(n) {
+    if (!n && n !== 0) return "";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+    return (n / 1024 / 1024).toFixed(n < 10485760 ? 1 : 0) + " MB";
+  }
+  function baseName(name) { return String(name).replace(/\.pdf$/i, ""); }
+
+  function setStatus(el, cls, text) {
+    var box = $(el);
+    box.className = "status" + (cls ? " " + cls : "");
+    $(el + "Text").textContent = text;
+  }
+
+  /* ---------------- file rows ---------------- */
+  function render() {
+    var list = $("fileList");
+    var rows = [];
+    state.files.forEach(function (f, i) {
+      var row = document.createElement("li");
+      row.className = "frow";
+      row.innerHTML =
+        '<span class="num">' + (i + 1) + '</span>' +
+        '<span class="meta"><span class="nm"></span><span class="sub"></span></span>' +
+        '<span class="ops">' +
+          '<button type="button" class="iconbtn" data-act="up" aria-label="Move up">↑</button>' +
+          '<button type="button" class="iconbtn" data-act="down" aria-label="Move down">↓</button>' +
+          '<button type="button" class="iconbtn" data-act="remove" aria-label="Remove file">✕</button>' +
+        '</span>';
+      row.querySelector(".nm").textContent = f.name;
+      row.querySelector(".sub").textContent =
+        (f.pages ? f.pages + (f.pages === 1 ? " page" : " pages") : "reading…") + " · " + fmtSize(f.size);
+      row.querySelector('[data-act="up"]').disabled = i === 0;
+      row.querySelector('[data-act="down"]').disabled = i === state.files.length - 1;
+      row.addEventListener("click", function (ev) {
+        var btn = ev.target.closest ? ev.target.closest("button[data-act]") : null;
+        if (!btn) return;
+        var act = btn.getAttribute("data-act");
+        if (act === "remove") {
+          state.files.splice(i, 1);
+          setStatus("statusMerge", "", state.files.length ? state.files.length + " file" + (state.files.length === 1 ? "" : "s") + " ready" : "Waiting for a file");
+        } else if (act === "up" && i > 0) {
+          var a = state.files[i - 1];
+          state.files[i - 1] = state.files[i];
+          state.files[i] = a;
+        } else if (act === "down" && i < state.files.length - 1) {
+          var b = state.files[i + 1];
+          state.files[i + 1] = state.files[i];
+          state.files[i] = b;
+        }
+        render();
+      });
+      rows.push(row);
+    });
+    list.innerHTML = "";
+    rows.forEach(function (r) { list.appendChild(r); });
+
+    $("emptyNote").hidden = state.files.length > 0;
+    $("btnMerge").disabled = state.files.length < 2;
+    $("btnClearAll").disabled = state.files.length === 0;
+
+    var sel = $("splitFile");
+    var keep = sel.value;
+    sel.innerHTML = "";
+    if (!state.files.length) {
+      var o = document.createElement("option");
+      o.value = "";
+      o.textContent = "Add a PDF first";
+      sel.appendChild(o);
+    } else {
+      state.files.forEach(function (f) {
+        var op = document.createElement("option");
+        op.value = f.id;
+        op.textContent = f.name + (f.pages ? " (" + f.pages + "p)" : "");
+        sel.appendChild(op);
+      });
+      var wanted = state.files.some(function (f) { return f.id === keep; }) ? keep : state.files[0].id;
+      sel.value = wanted;
+    }
+    updateSplitButtons();
+  }
+
+  function currentSplit() {
+    var id = $("splitFile").value;
+    return state.files.filter(function (f) { return f.id === id; })[0] || null;
+  }
+  function updateSplitButtons() {
+    var f = currentSplit();
+    $("btnExtract").disabled = !f;
+    $("btnSplitAll").disabled = !f;
+  }
+
+  /* ---------------- adding files ---------------- */
+  function addFiles(fileList) {
+    var incoming = Array.prototype.slice.call(fileList || []).filter(function (f) {
+      return /\.pdf$/i.test(f.name) || f.type === "application/pdf";
+    });
+    var rejected = (fileList ? fileList.length : 0) - incoming.length;
+    if (!incoming.length) {
+      setStatus("statusMerge", "err", rejected ? "That file is not a PDF. Choose a .pdf file." : "No file chosen.");
+      return;
+    }
+    var added = 0, failed = 0, lockedSeen = false;
+    var work = Promise.resolve();
+    incoming.forEach(function (file) {
+      work = work.then(function () {
+        setStatus("statusMerge", "busy", "Reading " + file.name + "…");
+        return file.arrayBuffer().then(function (bytes) {
+          return PDFDocument.load(bytes, { updateMetadata: false }).then(function (doc) {
+            state.files.push({
+              id: "f" + (++state.seq),
+              name: file.name,
+              size: file.size,
+              pages: doc.getPageCount(),
+              bytes: bytes
+            });
+            added += 1;
+            render();
+          });
+        }).catch(function (err) {
+          failed += 1;
+          var locked = err && (err.name === "EncryptedPDFError" || /encrypt/i.test(err.message || ""));
+          if (locked) lockedSeen = true;
+          render();
+          return null;
+        });
+      });
+    });
+    return work.then(function () {
+      if (added && !failed) {
+        setStatus("statusMerge", "ok", added + " file" + (added === 1 ? "" : "s") + " added — set the order, then merge.");
+      } else if (added && failed) {
+        setStatus("statusMerge", "err", added + " added, " + failed + " could not be read (password-protected or not a PDF).");
+      } else if (failed && lockedSeen) {
+        setStatus("statusMerge", "err", "This PDF is password-protected, so its pages cannot be read here. Save an unlocked copy first, then add that.");
+      } else if (failed) {
+        setStatus("statusMerge", "err", "That file could not be read as a PDF — it may be damaged. Try opening it in your reader first.");
+      }
+      render();
+    });
+  }
+
+  /* ---------------- download helper ---------------- */
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  /* ---------------- page ranges ---------------- */
+  function parseRanges(text, pageCount) {
+    var out = [], bad = [];
+    String(text).split(",").forEach(function (part) {
+      var s = part.trim();
+      if (!s) return;
+      var m = s.match(/^(\d+)\s*(?:-|–|to)\s*(\d*)$/i);
+      if (m) {
+        var from = parseInt(m[1], 10);
+        var to = m[2] ? parseInt(m[2], 10) : pageCount;
+        if (from < 1 || to < from || from > pageCount) { bad.push(s); return; }
+        to = Math.min(to, pageCount);
+        for (var p = from; p <= to; p += 1) out.push(p - 1);
+        return;
+      }
+      var one = s.match(/^(\d+)$/);
+      if (one) {
+        var n = parseInt(one[1], 10);
+        if (n < 1 || n > pageCount) { bad.push(s); return; }
+        out.push(n - 1);
+        return;
+      }
+      var all = s.match(/^(all|\*)$/i);
+      if (all) { for (var q = 0; q < pageCount; q += 1) out.push(q); return; }
+      bad.push(s);
+    });
+    return { pages: out, bad: bad };
+  }
+
+  /* ---------------- merge ---------------- */
+  function mergeAll() {
+    if (state.files.length < 2) return;
+    var btn = $("btnMerge");
+    btn.disabled = true;
+    setStatus("statusMerge", "busy", "Merging " + state.files.length + " files…");
+    var order = state.files.slice();
+    new Promise(function (resolve) {
+      /* let the status line paint before the synchronous page copy starts */
+      setTimeout(resolve, 30);
+    }).then(function () {
+      return PDFDocument.create().then(function (out) {
+        var chain = Promise.resolve();
+        order.forEach(function (f) {
+          chain = chain.then(function () {
+            return PDFDocument.load(f.bytes, { updateMetadata: false }).then(function (src) {
+              var indices = [];
+              for (var i = 0; i < src.getPageCount(); i += 1) indices.push(i);
+              return out.copyPages(src, indices).then(function (pages) {
+                pages.forEach(function (p) { out.addPage(p); });
+              });
+            });
+          });
+        });
+        return chain.then(function () { return out.save(); });
+      });
+    }).then(function (bytes) {
+      var pages = 0;
+      order.forEach(function (f) { pages += f.pages || 0; });
+      var name = (order.length === 1 ? baseName(order[0].name) : baseName(order[0].name)) + "-merged.pdf";
+      download(new Blob([bytes], { type: "application/pdf" }), name);
+      setStatus("statusMerge", "ok", "Merged " + order.length + " files into " + pages + " pages · " + fmtSize(bytes.length) + " · downloaded as " + name);
+      btn.disabled = state.files.length < 2;
+    }).catch(function (err) {
+      setStatus("statusMerge", "err", "The merge stopped: " + (err && err.message ? err.message : "the browser ran out of memory. Try fewer files at a time."));
+      btn.disabled = state.files.length < 2;
+    });
+  }
+
+  /* ---------------- extract ---------------- */
+  function extractPages() {
+    var f = currentSplit();
+    if (!f) return;
+    var parsed = parseRanges($("ranges").value, f.pages || 1);
+    if (!parsed.pages.length) {
+      setStatus("statusSplit", "err", $("ranges").value.trim() ? "Those pages are outside this file. It has " + f.pages + " page" + (f.pages === 1 ? "" : "s") + "." : "Type the pages you want first, for example 1-3, 5.");
+      return;
+    }
+    if (parsed.bad.length) {
+      setStatus("statusSplit", "err", "Check these: " + parsed.bad.join(", "));
+      return;
+    }
+    $("btnExtract").disabled = true;
+    setStatus("statusSplit", "busy", "Extracting " + parsed.pages.length + " page" + (parsed.pages.length === 1 ? "" : "s") + "…");
+    setTimeout(function () {
+      PDFDocument.load(f.bytes, { updateMetadata: false }).then(function (src) {
+        return PDFDocument.create().then(function (out) {
+          return out.copyPages(src, parsed.pages).then(function (pages) {
+            pages.forEach(function (p) { out.addPage(p); });
+            return out.save();
+          });
+        });
+      }).then(function (bytes) {
+        var name = baseName(f.name) + "-pages-" + parsed.pages.map(function (p) { return p + 1; }).join("-") + ".pdf";
+        if (name.length > 120) name = baseName(f.name) + "-extract.pdf";
+        download(new Blob([bytes], { type: "application/pdf" }), name);
+        setStatus("statusSplit", "ok", parsed.pages.length + " page" + (parsed.pages.length === 1 ? "" : "s") + " from " + f.name + " · " + fmtSize(bytes.length) + " · downloaded as " + name);
+        $("btnExtract").disabled = false;
+      }).catch(function (err) {
+        setStatus("statusSplit", "err", "Could not read this PDF: " + (err && err.message ? err.message : "unknown error"));
+        $("btnExtract").disabled = false;
+      });
+    }, 30);
+  }
+
+  /* ---------------- split every page into a ZIP ---------------- */
+  var CRC = (function () {
+    var table = new Uint32Array(256), c, n, k;
+    for (n = 0; n < 256; n += 1) {
+      c = n;
+      for (k = 0; k < 8; k += 1) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i += 1) c = CRC[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipStore(entries) {
+    var parts = [], central = [], offset = 0;
+    function u16(n) { return [n & 255, (n >>> 8) & 255]; }
+    function u32(n) { return [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]; }
+    entries.forEach(function (e) {
+      var nameBytes = new TextEncoder().encode(e.name);
+      var crc = crc32(e.data);
+      var local = [].concat([0x50, 0x4B, 0x03, 0x04], u16(20), u16(0), u16(0), u16(0), u16(0),
+        u32(crc), u32(e.data.length), u32(e.data.length), u16(nameBytes.length), u16(0));
+      parts.push(new Uint8Array(local), nameBytes, e.data);
+      central.push({ name: nameBytes, crc: crc, size: e.data.length, offset: offset });
+      offset += local.length + nameBytes.length + e.data.length;
+    });
+    var cdStart = offset, cdSize = 0, cdParts = [];
+    central.forEach(function (c) {
+      var hdr = [].concat([0x50, 0x4B, 0x01, 0x02], u16(20), u16(20), u16(0), u16(0), u16(0), u16(0),
+        u32(c.crc), u32(c.size), u32(c.size), u16(c.name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(c.offset));
+      var arr = new Uint8Array(hdr);
+      cdParts.push(arr, c.name);
+      cdSize += hdr.length + c.name.length;
+    });
+    var end = new Uint8Array([].concat([0x50, 0x4B, 0x05, 0x06], u16(0), u16(0), u16(entries.length), u16(entries.length),
+      u32(cdSize), u32(cdStart), u16(0)));
+    var all = parts.concat(cdParts, [end]);
+    var total = 0;
+    all.forEach(function (p) { total += p.length; });
+    var out = new Uint8Array(total), at = 0;
+    all.forEach(function (p) { out.set(p, at); at += p.length; });
+    return out;
+  }
+
+  function splitEveryPage() {
+    var f = currentSplit();
+    if (!f) return;
+    $("btnSplitAll").disabled = true;
+    setStatus("statusSplit", "busy", "Splitting " + f.pages + " pages one by one…");
+    setTimeout(function () {
+      PDFDocument.load(f.bytes, { updateMetadata: false }).then(function (src) {
+        var total = src.getPageCount();
+        var entries = [];
+        var chain = Promise.resolve();
+        for (var i = 0; i < total; i += 1) {
+          (function (idx) {
+            chain = chain.then(function () {
+              return PDFDocument.create().then(function (out) {
+                return out.copyPages(src, [idx]).then(function (pages) {
+                  pages.forEach(function (p) { out.addPage(p); });
+                  return out.save();
+                });
+              }).then(function (bytes) {
+                var n = String(idx + 1);
+                while (n.length < String(total).length) n = "0" + n;
+                entries.push({ name: baseName(f.name) + "-p" + n + ".pdf", data: new Uint8Array(bytes) });
+                setStatus("statusSplit", "busy", "Splitting " + (idx + 1) + " / " + total + "…");
+              });
+            });
+          })(i);
+        }
+        return chain.then(function () { return zipStore(entries); }).then(function (zip) {
+          var name = baseName(f.name) + "-split.zip";
+          download(new Blob([zip], { type: "application/zip" }), name);
+          setStatus("statusSplit", "ok", total + " separate PDFs in one ZIP · " + fmtSize(zip.length) + " · downloaded as " + name);
+          $("btnSplitAll").disabled = false;
+        });
+      }).catch(function (err) {
+        setStatus("statusSplit", "err", "Could not split this PDF: " + (err && err.message ? err.message : "unknown error"));
+        $("btnSplitAll").disabled = false;
+      });
+    }, 30);
+  }
+
+  /* ---------------- wiring ---------------- */
+  var PDFDocument = null;
+  document.addEventListener("DOMContentLoaded", function () {
+    PDFDocument = (window.PDFLib && window.PDFLib.PDFDocument) || null;
+    if (!PDFDocument) {
+      setStatus("statusMerge", "err", "The PDF engine did not load. Reload the page and it will come from this site again.");
+      return;
+    }
+
+    $("fileInput").addEventListener("change", function (ev) {
+      addFiles(ev.target.files);
+      ev.target.value = "";
+    });
+
+    var drop = $("dropZone");
+    ["dragenter", "dragover"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
+    });
+    drop.addEventListener("drop", function (e) {
+      if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+    });
+
+    $("btnMerge").addEventListener("click", mergeAll);
+    $("btnExtract").addEventListener("click", extractPages);
+    $("btnSplitAll").addEventListener("click", splitEveryPage);
+    $("btnClearAll").addEventListener("click", function () {
+      state.files = [];
+      $("ranges").value = "";
+      render();
+      setStatus("statusMerge", "", "Waiting for a file");
+      setStatus("statusSplit", "", "Add a PDF to begin");
+    });
+    $("splitFile").addEventListener("change", updateSplitButtons);
+    $("ranges").addEventListener("input", function () {
+      if ($("statusSplit").className.indexOf("err") !== -1) setStatus("statusSplit", "", "");
+    });
+    $("ranges").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); extractPages(); }
+    });
+
+    render();
+  });
+
+  /* Exposed for tests/dev-pdf-merge.test.js, the way every calculator engine on
+     this site is: the range parser, the checksum and the ZIP writer can be
+     lifted out of this file and run without a DOM. Nothing else hangs off
+     window, and no other code on the page reads it. */
+  window.AutoCatPdf = { parseRanges: parseRanges, crc32: crc32, zipStore: zipStore };
+})();
+</script>
+</body>
+</html>

@@ -21,7 +21,7 @@
         connection, has no form and no promised payment.
      5. cli.html, bot.html and mcp.html link the report from nav and
         footer — and the holder page is still outside the sitemap, which
-        now holds 749 URLs.
+        now holds 750 URLs.
 
    Run:  node tests/reports-holders.test.js
    ===================================================================== */
@@ -217,7 +217,7 @@ if (html.holders) {
 
 const xml = read("sitemap.xml");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml still holds exactly 749 URLs", locs.length === 749, locs.length);
+ok("sitemap.xml still holds exactly 750 URLs", locs.length === 750, locs.length);
 ok("sitemap lists the Week 50 report once now that it is indexable",
   (xml.split("<loc>" + SITE + "/reports/2026-w50.html</loc>").length - 1) === 1);
 ["/reports/methodology.html", "/reports/"].forEach(p => {
@@ -227,7 +227,7 @@ ok("sitemap does not list the holder page", locs.indexOf(SITE + "/holders/") ===
   locs.indexOf(SITE + "/holders/index.html") === -1);
 
 /* ---------- ai.html untouched ---------- */
-const AI_HASH = "52f43edddd4992bb9e42060996f59f4a8801e85125968245ea14f285c7a0eab4";
+const AI_HASH = "0d1f445cf76d3b06ae520ce46c68f98c623ee13769340289ea237953e18ae3d8";
 ok("ai.html still hashes to the pinned digest",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

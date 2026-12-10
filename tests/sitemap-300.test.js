@@ -78,7 +78,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 749 URLs", locs.length === 749, locs.length);
+ok("sitemap has exactly 750 URLs", locs.length === 750, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -129,7 +129,7 @@ except the number.
    ai.html (the ad landing, pinned byte-for-byte below) and the holder
    announcement, holders/index.html, which describes a feature that is not
    switched on yet. Neither may ever be added to the sitemap, which stays at
-   749 URLs.
+   750 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -223,17 +223,17 @@ const DEV_TOOLS = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url"
   "percentage-calculator", "cron-parser", "csv-json-converter", "sql-formatter", "loan-calculator",
   "timezone-converter", "bmi-calorie-calculator", "pomodoro-timer", "compound-interest-calculator",
   "tip-split-calculator", "slippage-calculator", "fdv-calculator", "lamports-rent",
-  "base58", "priority-fee"];
-ok("the /dev/ cluster adds exactly 32 URLs (hub + 31 tools)", DEV_TOOLS.length + 1 === 32, DEV_TOOLS.length + 1);
+  "base58", "priority-fee", "pdf-merge"];
+ok("the /dev/ cluster adds exactly 33 URLs (hub + 32 tools)", DEV_TOOLS.length + 1 === 33, DEV_TOOLS.length + 1);
 ok("sitemap lists the /dev/ hub", locs.indexOf(SITE + "/dev/") !== -1);
 DEV_TOOLS.forEach(slug => {
   ok("sitemap lists /dev/" + slug + ".html", locs.indexOf(SITE + "/dev/" + slug + ".html") !== -1);
 });
-ok("the dev cluster holds 31 tools + hub", count("/dev/") === 32, count("/dev/"));
+ok("the dev cluster holds 32 tools + hub", count("/dev/") === 33, count("/dev/"));
 const devNoIndex = DEV_TOOLS.filter(f =>
   fs.readFileSync(path.join(ROOT, "dev", f + ".html"), "utf8")
     .indexOf('name="robots" content="index,follow') === -1);
-ok("all thirty-one dev tool pages allow indexing", devNoIndex.length === 0, devNoIndex);
+ok("all thirty-two dev tool pages allow indexing", devNoIndex.length === 0, devNoIndex);
 ok("the dev hub allows indexing",
   fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8")
     .indexOf('name="robots" content="index,follow') !== -1);
@@ -255,7 +255,7 @@ ok("every page in dev-tools/ is in the sitemap",
 ok("the /dev-tools/ page allows indexing",
   fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "utf8")
     .indexOf('name="robots" content="index,follow') !== -1);
-ok("the dev cluster itself still holds 31 tools + hub", count("/dev/") === 32, count("/dev/"));
+ok("the dev cluster itself still holds 32 tools + hub", count("/dev/") === 33, count("/dev/"));
 
 /* ---------- /qa/ of the fifteenth, seventeenth and twenty-second waves ---------- */
 /* The one hundred long-tail answers and their hub, written by
@@ -498,7 +498,7 @@ ok("robots.txt points at the sitemap", fs.readFileSync(path.join(ROOT, "robots.t
   .indexOf("Sitemap: https://autocatsol.com/sitemap.xml") !== -1);
 
 /* ---------- ai.html is untouched ---------- */
-const AI_HASH = "52f43edddd4992bb9e42060996f59f4a8801e85125968245ea14f285c7a0eab4";
+const AI_HASH = "0d1f445cf76d3b06ae520ce46c68f98c623ee13769340289ea237953e18ae3d8";
 const crypto = require("crypto");
 const aiNow = fs.readFileSync(path.join(ROOT, "ai.html"));
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",

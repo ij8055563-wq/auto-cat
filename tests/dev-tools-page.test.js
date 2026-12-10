@@ -114,11 +114,11 @@ const NOT_DEV = ["date-calculator", "unit-converter", "percentage-calculator", "
   "tip-split-calculator", "slippage-calculator", "fdv-calculator", "lamports-rent",
   "priority-fee",
   "utm-builder", "color-converter",
-  "password-generator", "qr-generator", "image-compressor", "word-counter"];
+  "password-generator", "qr-generator", "image-compressor", "word-counter", "pdf-merge"];
 
 ok("the developer selection is eleven plus one", DEV.length === 12, DEV.length);
-ok("the selection and the exclusion list cover all thirty-one /dev/ tools",
-  new Set(DEV.concat(NOT_DEV)).size === 31, new Set(DEV.concat(NOT_DEV)).size);
+ok("the selection and the exclusion list cover all thirty-two /dev/ tools",
+  new Set(DEV.concat(NOT_DEV)).size === 32, new Set(DEV.concat(NOT_DEV)).size);
 
 const cardHrefs = Array.from(html.matchAll(/<a class="card" href="([^"]+)"/g)).map(m => m[1]);
 ok("the page carries twelve tool cards", cardHrefs.length === 12, cardHrefs.length);
@@ -208,13 +208,13 @@ ok("no inline event handler on a card", !/<a class="card"[^>]*\son[a-z]+=/.test(
 const hub = fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8");
 ok("the /dev/ hub links the developer-only page",
   hub.indexOf('href="/dev-tools/"') !== -1);
-ok("the /dev/ hub still holds its thirty-two pages",
-  fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html")).length === 32);
+ok("the /dev/ hub still holds its thirty-three pages",
+  fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html")).length === 33);
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 ok("the sitemap lists /dev-tools/", locs.indexOf(SITE + "/dev-tools/") !== -1);
-ok("the sitemap holds 749 URLs", locs.length === 749, locs.length);
+ok("the sitemap holds 750 URLs", locs.length === 750, locs.length);
 ok("/dev-tools/ is listed once", locs.filter(l => l === SITE + "/dev-tools/").length === 1);
 
 /* ---------- 6. the builder writes the row, so a rebuild cannot drop it ---------- */

@@ -16,7 +16,7 @@
         canonical, index,follow, og:url and og:locale hi_IN, x-default to the
         English /dev/, the four shared stylesheets, GA4 exactly twice in the
         source (one config line) and the AdSense site code.
-     2. The three groups hold the twenty-six /dev/ tools that exist on disk,
+     2. The three groups hold the thirty-two /dev/ tools that exist on disk,
         the eighteen cheat sheets and the twenty-five answers, each href
         pointing at a file in this repository, none listed twice.
      3. The collection data agrees with the cards: CollectionPage + ItemList
@@ -102,7 +102,7 @@ const qaOnDisk = fs.readdirSync(path.join(ROOT, "qa")).filter(f => f.endsWith(".
 /* each tool URL appears twice by design — once as the card's href and once
    in the ItemList — so the unique set is what has to hold twenty-six. */
 const devSlugs = Array.from(new Set(slugsIn(html, "/dev/").filter(s => s !== ""))).sort();
-ok("thirty-one /dev/ tools are linked", devSlugs.length === 31, devSlugs.length);
+ok("thirty-two /dev/ tools are linked", devSlugs.length === 32, devSlugs.length);
 ok("the linked tools are exactly the pages in dev/", JSON.stringify(devSlugs) === JSON.stringify(devOnDisk),
   { missing: devOnDisk.filter(s => devSlugs.indexOf(s) === -1), extra: devSlugs.filter(s => devOnDisk.indexOf(s) === -1) });
 
@@ -126,7 +126,7 @@ ok("every linked answer is a page in qa/", qaSlugs.every(s => qaOnDisk.indexOf(s
 
 /* every card states a name, a line of Hindi and a way in */
 const cards = Array.from(html.matchAll(/<a class="hub-card"[\s\S]*?<\/a>/g)).map(m => m[0]);
-ok("the grids hold forty-nine cards (31 tools + 18 sheets)", cards.length === 49, cards.length);
+ok("the grids hold fifty cards (32 tools + 18 sheets)", cards.length === 50, cards.length);
 ok("every card has a kicker, a name, a description and a link line",
   cards.every(c => /<span class="hk">[^<]{2,}<\/span>/.test(c) && /<b>[^<]{4,}<\/b>/.test(c) &&
     /<p>[^<]{20,}<\/p>/.test(c) && /class="go"/.test(c)));
@@ -146,7 +146,7 @@ if (graph) {
   ok("CollectionPage points at the canonical", page && page.url === URL_SELF, page && page.url);
   ok("CollectionPage declares inLanguage hi", page && page.inLanguage === "hi", page && page.inLanguage);
   const list = graph.filter(n => n["@type"] === "ItemList")[0];
-  ok("the ItemList lists the thirty-one tools", list && list.numberOfItems === 31 && list.itemListElement.length === 31,
+  ok("the ItemList lists the thirty-two tools", list && list.numberOfItems === 32 && list.itemListElement.length === 32,
     list && list.itemListElement && list.itemListElement.length);
   const listSlugs = list ? list.itemListElement.map(i => i.url.replace(SITE + "/dev/", "").replace(/\.html$/, "")).sort() : [];
   ok("the ItemList holds the same URLs as the cards", JSON.stringify(listSlugs) === JSON.stringify(devOnDisk), listSlugs);
@@ -203,4 +203,4 @@ if (failures) {
   console.error("\n" + failures + " Hindi dev-hub check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll Hindi dev-hub checks passed (31 tools, 18 sheets, 25 answers, one sitemap row, the Hindi footer line).");
+console.log("\nAll Hindi dev-hub checks passed (32 tools, 18 sheets, 25 answers, one sitemap row, the Hindi footer line).");

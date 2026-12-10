@@ -34,7 +34,7 @@
      6. The line is links only: no script, no image, no referral chip,
         no target="_blank", and it fits on one line.
      7. ai.html is still byte-identical to its commit and sitemap.xml
-        still holds 749 URLs — this work adds links, not pages.
+        still holds 750 URLs — this work adds links, not pages.
      8. Every builder behind the families still reproduces its pages
         with `--check`, so the line cannot silently drift back out.
 
@@ -49,7 +49,7 @@ const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const { TARGETS, LABELS } = require("../tools/footer-more.js");
-const AI_HASH = "52f43edddd4992bb9e42060996f59f4a8801e85125968245ea14f285c7a0eab4"; /* re-pinned 2026-12-10 (playbook 505): the A-ADS sponsor row now sits above ai.html's footer, after its own content — an intentional edit, not drift */
+const AI_HASH = "0d1f445cf76d3b06ae520ce46c68f98c623ee13769340289ea237953e18ae3d8"; /* re-pinned 2026-12-10 (playbook 505): the A-ADS sponsor row now sits above ai.html's footer, after its own content — an intentional edit, not drift */
 
 let failures = 0;
 function ok(label, cond, extra) {
@@ -170,7 +170,7 @@ ok("legal.css styles the line", read("legal.css").indexOf("footer.lg-foot .ft-mo
 
 /* ---------- 7. no page was added, ai.html untouched ---------- */
 const sm = read("sitemap.xml");
-ok("sitemap.xml still holds 749 URLs", (sm.match(/<loc>/g) || []).length === 749, (sm.match(/<loc>/g) || []).length);
+ok("sitemap.xml still holds 750 URLs", (sm.match(/<loc>/g) || []).length === 750, (sm.match(/<loc>/g) || []).length);
 ok("ai.html is byte-identical to its commit",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

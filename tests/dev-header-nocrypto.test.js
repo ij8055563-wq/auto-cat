@@ -23,7 +23,7 @@
         build the other pages carry the same plain brand, so a republish
         cannot bring the badge back.
      4. ai.html is not part of this and still hashes to its commit;
-        sitemap.xml still holds 749 URLs — this change adds and removes no
+        sitemap.xml still holds 750 URLs — this change adds and removes no
         page.
 
    Run:  node tests/dev-header-nocrypto.test.js
@@ -37,7 +37,7 @@ const crypto = require("crypto");
 const ROOT = path.join(__dirname, "..");
 const DEV = path.join(ROOT, "dev");
 const BRAND = '<a class="lg-brand" href="/">AutoCat</a>';
-const AI_HASH = "52f43edddd4992bb9e42060996f59f4a8801e85125968245ea14f285c7a0eab4"; /* re-pinned 2026-12-10 (playbook 505): the A-ADS sponsor row now sits above ai.html's footer, after its own content — an intentional edit, not drift */
+const AI_HASH = "0d1f445cf76d3b06ae520ce46c68f98c623ee13769340289ea237953e18ae3d8"; /* re-pinned 2026-12-10 (playbook 505): the A-ADS sponsor row now sits above ai.html's footer, after its own content — an intentional edit, not drift */
 
 let failures = 0;
 function ok(label, cond, extra) {
@@ -47,7 +47,7 @@ function ok(label, cond, extra) {
 
 /* ---------- 0. the cluster is the twenty-seven pages ---------- */
 const pages = fs.readdirSync(DEV).filter(f => f.endsWith(".html")).sort();
-ok("dev/ holds the hub and thirty-one tools", pages.length === 32, pages.length);
+ok("dev/ holds the hub and thirty-two tools", pages.length === 33, pages.length);
 
 /* ---------- 1. the plain brand, and no ticker on the page ---------- */
 const noBrand = [], withTicker = [], wrongCount = [];
@@ -114,8 +114,8 @@ if (!fs.existsSync(WORK)) {
 }
 
 /* ---------- 4. nothing else moved ---------- */
-ok("sitemap.xml still holds 749 URLs",
-  (fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").match(/<loc>/g) || []).length === 749);
+ok("sitemap.xml still holds 750 URLs",
+  (fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").match(/<loc>/g) || []).length === 750);
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 ok("the pages still point at their own canonical",

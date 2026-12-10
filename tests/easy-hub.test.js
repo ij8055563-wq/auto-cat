@@ -16,7 +16,7 @@
      3. ai.html — the same six jobs, as a shelf inside the hero under the
         three pinned doors (playbook 502), with the link to /easy/.
      4. /dev-tools/ — the count nobody could trust: the developer page
-        says twelve, the hub says thirty-one, and the note now states
+        says twelve, the hub says thirty-two, and the note now states
         both asks (playbook 503).
      5. sitemap.xml lists /easy/ once and llms.txt names it, with
         llms.txt still inside its 12,288-byte cap.
@@ -147,10 +147,15 @@ var jargonHits = JARGON.filter(function (w) {
 });
 check("no developer word in the visible text", jargonHits.join(", "), "");
 
-/* the page's own script is the language switch, and nothing else */
+/* the page's own script is the language switch, the GA4 pair, and the one
+   shared file behind the pinned & recent strip (2026-12-10: a card can be
+   starred and the last four tools remember themselves, in localStorage on
+   the device — the strip is /assets/js/pin-recent.js, one file for both hubs) */
 var plain = Array.from(easy.matchAll(/<script([^>]*)>/g)).map(function (m) { return m[1].trim(); })
   .filter(function (a) { return a.indexOf("application/ld+json") === -1 && a.indexOf("pagead2") === -1; });
-check("the plain script blocks are the GA4 pair and the language switch", plain.length, 3);
+check("the plain script blocks are the GA4 pair, the language switch and the strip", plain.length, 4);
+check("the fourth is the shared pinned & recent file",
+  plain.filter(function (a) { return a.indexOf('src="/assets/js/pin-recent.js"') !== -1; }).length, 1);
 var ld = Array.from(easy.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(function (m) { return m[1]; });
 ok("three JSON-LD blocks", ld.length === 3, ld.length);
 var parsed = [];
@@ -238,15 +243,15 @@ console.log("\n== counts ==");
 var devTools = fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "utf8");
 var devHub = fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8");
 var devPages = fs.readdirSync(path.join(ROOT, "dev")).filter(function (f) { return /\.html$/.test(f); });
-check("the /dev/ folder holds the hub plus thirty-one tools", devPages.length, 32);
-check("the hub's own JSON-LD counts thirty-one", count(devHub, '"numberOfItems":31'), 1);
-ok("the hub titles itself thirty-one tools", /31 Browser Tools/.test(devHub));
+check("the /dev/ folder holds the hub plus thirty-two tools", devPages.length, 33);
+check("the hub's own JSON-LD counts thirty-two", count(devHub, '"numberOfItems":32'), 1);
+ok("the hub titles itself thirty-two tools", /32 Browser Tools/.test(devHub));
 ok("the /dev-tools/ page still says twelve", /12 Free Developer Tools/.test(devTools) && /twelve/i.test(devTools));
-ok("the /dev-tools/ note states the whole shelf, twelve plus nineteen",
-  /thirty-one tools: these twelve and nineteen others/.test(devTools));
-ok("the /dev-tools/ note says 'Twelve developer tools plus nineteen everyday ones'",
-  /Twelve developer tools plus nineteen everyday ones/.test(devTools));
-ok("every page states the same thirty-one", /31 free dev tools/.test(ai) && /31 tools/.test(devHub));
+ok("the /dev-tools/ note states the whole shelf, twelve plus twenty",
+  /thirty-two tools: these twelve and twenty others/.test(devTools));
+ok("the /dev-tools/ note says 'Twelve developer tools plus twenty everyday ones'",
+  /Twelve developer tools plus twenty everyday ones/.test(devTools));
+ok("every page states the same thirty-two", /32 free dev tools/.test(ai) && /32 tools/.test(devHub));
 
 /* =====================================================================
    5. sitemap and llms.txt
@@ -255,7 +260,7 @@ console.log("\n== discovery ==");
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 check("the sitemap lists /easy/ once", count(sm, "<loc>" + SITE + "/easy/</loc>"), 1);
 ok("the sitemap row carries this week's date", /<loc>https:\/\/autocatsol\.com\/easy\/<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/.test(sm));
-check("the sitemap holds 749 URLs", (sm.match(/<loc>/g) || []).length, 749);
+check("the sitemap holds 750 URLs", (sm.match(/<loc>/g) || []).length, 750);
 var llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
 ok("llms.txt names /easy/", llms.indexOf("(https://autocatsol.com/easy/)") !== -1);
 ok("llms.txt says what the page is", /12 everyday jobs in plain words/i.test(llms));

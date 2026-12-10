@@ -562,7 +562,13 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     </div>
     <p class="hintline" id="extraNote"></p>
 
-    <hr class="tool-sep">
+        <div class="sharebar" id="shareBar" role="group" aria-label="Share this result">
+      <button type="button" class="sbtn sbtn-primary" id="btnShareResult" hidden><span aria-hidden="true">📤</span> Share result</button>
+      <button type="button" class="sbtn" id="btnCopyResult"><span aria-hidden="true">📋</span> Copy result</button>
+      <span class="smsg" id="shareMsg" role="status" aria-live="polite"></span>
+    </div>
+
+<hr class="tool-sep">
 
     <div class="toolbar">
       <div class="seg" role="group" aria-label="Schedule view">
@@ -700,6 +706,20 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   .acsp-slot{display:block;width:100%;max-width:100%;min-height:150px;overflow:hidden}
   .acsp-slot iframe{display:block;width:70%;max-width:100%;min-height:150px;margin:0 auto}
   @media (max-width:560px){.acsp-row{margin-top:26px;padding:0 12px}.acsp-slot iframe{width:100%}}
+
+/* one-tap share bar (copy + the phone's own share sheet) */
+.sharebar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:16px 0 4px}
+.sharebar .sbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;
+  border-radius:12px;border:1px solid rgba(153,69,255,.45);background:rgba(153,69,255,.16);color:var(--text);
+  font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.sharebar .sbtn:hover{background:rgba(153,69,255,.26)}
+.sharebar .sbtn-primary{background:linear-gradient(180deg,#a764ff,#8a35ff);border-color:#a764ff;color:#fff}
+.sharebar .sbtn-primary:hover{filter:brightness(1.06)}
+.sharebar .sbtn:active{transform:translateY(1px)}
+.sharebar .sbtn[hidden]{display:none!important}
+.sharebar .smsg{font-size:12.5px;color:var(--green);min-height:18px}
+.sharebar .smsg.err{color:#FFB3B3}
+@media (max-width:520px){.sharebar .sbtn{flex:1 1 46%}}
 </style>
 <footer class="lg-foot">
   <div class="wrap">
@@ -1425,6 +1445,107 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+<script>
+/*! One-tap share — the numbers on screen as one plain-text line.
+ *
+ * "Copy result" puts a short summary on the clipboard (with a textarea
+ * fallback for browsers that withhold the clipboard API), and "Share result"
+ * opens the phone's own share sheet through navigator.share, which is how a
+ * Korean phone reaches KakaoTalk and every other app installed on it. Nothing
+ * here touches the network: no request, no analytics event, no server.
+ */
+(function () {
+  "use strict";
+  function text(el) {
+    var out = "";
+    if (!el) return out;
+    Array.prototype.forEach.call(el.childNodes, function (n) {
+      if (n.nodeType === 3) out += n.nodeValue;
+      else if (n.nodeType === 1) out += " " + (n.textContent || "");
+    });
+    return out.replace(/\s+/g, " ").trim();
+  }
+  function visible(el) {
+    return !!(el && el.offsetParent !== null && !el.hidden);
+  }
+  function summary() {
+    var title = (document.querySelector("h1") || {}).textContent || document.title;
+    title = title.replace(/\s+/g, " ").trim();
+    var lines = [];
+    Array.prototype.forEach.call(document.querySelectorAll("section.tool .stat"), function (s) {
+      if (!visible(s)) return;
+      var k = s.querySelector(".k"), n = s.querySelector(".n");
+      var val = text(n);
+      if (k && val && val !== "—" && val !== "–") lines.push(text(k) + ": " + val);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("section.tool .result"), function (r) {
+      if (!visible(r)) return;
+      var eq = r.querySelector(".eq"), v = r.querySelector("b");
+      if (eq && v) lines.push(text(eq) + " = " + text(v));
+    });
+    if (!lines.length) return title + " — AutoCat";
+    return title + "\n" + lines.slice(0, 8).join("\n") + "\n— AutoCat free tools";
+  }
+  function say(msg, bad) {
+    var el = document.getElementById("shareMsg");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "smsg" + (bad ? " err" : "");
+    clearTimeout(say.t);
+    say.t = setTimeout(function () { el.textContent = ""; }, 2600);
+  }
+  function copy(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(txt);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error("copy blocked"));
+      } catch (e) { reject(e); }
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var shareBtn = document.getElementById("btnShareResult");
+    var copyBtn = document.getElementById("btnCopyResult");
+    if (!shareBtn || !copyBtn) return;
+    var canShare = !!(navigator.share);
+    shareBtn.hidden = !canShare;
+
+    copyBtn.addEventListener("click", function () {
+      var txt = summary();
+      copy(txt).then(function () {
+        copyBtn.innerHTML = '<span aria-hidden="true">✓</span> Copied';
+        say("Copied — paste it wherever you need it.");
+        setTimeout(function () { copyBtn.innerHTML = '<span aria-hidden="true">📋</span> Copy result'; }, 2200);
+      }).catch(function () {
+        say("This browser blocked the clipboard. Select the numbers and copy them by hand.", true);
+      });
+    });
+
+    if (canShare) {
+      shareBtn.addEventListener("click", function () {
+        var txt = summary();
+        navigator.share({ title: "AutoCat free tools", text: txt, url: location.href })
+          .then(function () { say("Shared."); })
+          .catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            copy(txt).then(function () { say("The share sheet is unavailable, so the result was copied instead."); })
+              .catch(function () { say("Sharing is blocked in this browser.", true); });
+          });
+      });
+    }
+  });
 })();
 </script>
 </body>

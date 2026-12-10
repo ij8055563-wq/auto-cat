@@ -18,7 +18,7 @@
    Nothing was dropped, renamed or re-linked: this is a regrouping of the
    cards that were already there. This test holds it down:
 
-     1. Exactly twenty-six cards, all still plain <a href="/dev/…"> links,
+     1. Exactly thirty-two cards, all still plain <a href="/dev/…"> links,
         one per tool, none twice — and the set equals the twenty-six tool
         pages that exist in the folder.
      2. Three sections, holding 11 / 9 / 6 cards, each heading stating its
@@ -51,13 +51,13 @@ function ok(label, cond, extra) {
 const GROUPS = [
   { cat: "developer", id: "developer-tools", label: "Developer tools", count: 12 },
   { cat: "calculators", id: "calculators", label: "Calculators &amp; converters", count: 13 },
-  { cat: "creator", id: "creator-utilities", label: "General &amp; creator utilities", count: 6 },
+  { cat: "creator", id: "creator-utilities", label: "General &amp; creator utilities", count: 7 },
 ];
 
 /* ---------- 1. twenty-six cards, twenty-six tools ---------- */
 const cards = Array.from(html.matchAll(/<a class="card" href="([^"]+)"([^>]*)>/g))
   .map(m => ({ href: m[1], attrs: m[2] }));
-ok("the hub carries thirty-one cards", cards.length === 31, cards.length);
+ok("the hub carries thirty-two cards", cards.length === 32, cards.length);
 
 const slugs = cards.map(c => c.href.replace(/^\/dev\//, "").replace(/\.html$/, ""));
 ok("every card is a /dev/ tool page", cards.every(c => /^\/dev\/[a-z0-9-]+\.html$/.test(c.href)),
@@ -102,7 +102,7 @@ GROUPS.forEach(g => {
 });
 
 const groupSums = GROUPS.reduce((n, g) => n + g.count, 0);
-ok("the three groups add up to the thirty-one cards", groupSums === 31, groupSums);
+ok("the three groups add up to the thirty-two cards", groupSums === 32, groupSums);
 const tagged = Array.from(html.matchAll(/<a class="card"[^>]*data-cat="([a-z]+)"/g)).map(m => m[1]);
 ok("no card carries an unknown group", tagged.every(c => GROUPS.some(g => g.cat === c)), tagged.filter(c => !GROUPS.some(g => g.cat === c)));
 ok("the old five categories are gone", !/data-cat="(data|security|files|marketing|everyday)"/.test(html));
@@ -124,13 +124,13 @@ const chips = Array.from(html.matchAll(/<button class="fchip" type="button" data
   .map(m => ({ cat: m[1], pressed: m[2], label: m[3], count: Number(m[4]) }));
 ok("the finder has four chips: All plus three groups", chips.length === 4, chips.map(c => c.cat));
 ok("All is the pressed one on load", chips[0].cat === "all" && chips[0].pressed === "true", chips[0]);
-ok("the All chip says 31", chips[0].count === 31, chips[0].count);
+ok("the All chip says 32", chips[0].count === 32, chips[0].count);
 ok("the three group chips carry the group counts",
   JSON.stringify(chips.slice(1).map(c => [c.cat, c.count])) === JSON.stringify(GROUPS.map(g => [g.cat, g.count])),
   chips.slice(1).map(c => [c.cat, c.count]));
 ok("the chips name the groups the sections use",
   JSON.stringify(chips.slice(1).map(c => c.label)) === JSON.stringify(GROUPS.map(g => g.label)), chips.slice(1).map(c => c.label));
-ok("the count line still reads 31", /Showing all <b>31<\/b> tools/.test(html));
+ok("the count line still reads 32", /Showing all <b>32<\/b> tools/.test(html));
 ok("the inline script still starts from all and reads data-cat",
   /var activeCat = "all";/.test(html) && /getAttribute\("data-cat"\)/.test(html));
 ok("the script still hides empty sections by their .cat class",
@@ -142,12 +142,12 @@ ok("the hub is still self-canonical", head.indexOf('<link rel="canonical" href="
 ok("the hub still allows indexing", head.indexOf('<meta name="robots" content="index,follow">') !== -1);
 ok("GA4 is still configured once", (html.split("gtag('config', 'G-HHENTPNWC8')").length - 1) === 1);
 ok("the hub still links the developer-only page", html.indexOf('href="/dev-tools/"') !== -1);
-ok("the hub still holds its thirty-two pages",
-  fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html")).length === 32);
+ok("the hub still holds its thirty-three pages",
+  fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html")).length === 33);
 ok("the hub is still a plain-brand page", html.indexOf('<a class="lg-brand" href="/">AutoCat</a>') !== -1 && html.indexOf("$AUTOCAT") === -1);
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("the sitemap is still 749 URLs", (sitemap.match(/<loc>/g) || []).length === 749,
+ok("the sitemap is still 750 URLs", (sitemap.match(/<loc>/g) || []).length === 750,
   (sitemap.match(/<loc>/g) || []).length);
 ok("the hub is still in the sitemap", sitemap.indexOf("<loc>https://autocatsol.com/dev/</loc>") !== -1);
 
@@ -158,9 +158,9 @@ const broken = [];
 ld.forEach((b, i) => { try { parsed.push(JSON.parse(b)); } catch (e) { broken.push(i + ": " + e.message); } });
 ok("every JSON-LD block still parses", broken.length === 0, broken);
 const collection = parsed.find(o => o["@type"] === "CollectionPage");
-ok("the ItemList still counts thirty-one", !!collection && collection.mainEntity.numberOfItems === 31,
+ok("the ItemList still counts thirty-two", !!collection && collection.mainEntity.numberOfItems === 32,
   collection && collection.mainEntity.numberOfItems);
-ok("the ItemList still lists the same thirty-one URLs as the cards",
+ok("the ItemList still lists the same thirty-two URLs as the cards",
   !!collection && JSON.stringify(collection.mainEntity.itemListElement.map(x => x.url.replace("https://autocatsol.com", "")).sort()) ===
     JSON.stringify(cards.map(c => c.href).sort()));
 
@@ -168,4 +168,4 @@ if (failures) {
   console.error("\n" + failures + " dev hub group check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll dev hub group checks passed (31 cards in 12 / 13 / 6, three anchors, finder intact).");
+console.log("\nAll dev hub group checks passed (32 cards in 12 / 13 / 7, three anchors, finder intact).");

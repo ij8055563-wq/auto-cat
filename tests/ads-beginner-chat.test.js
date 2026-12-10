@@ -5,7 +5,7 @@
    What this holds down:
 
      1. THE SPONSOR ROW. Every page the brief named — /ai.html, /easy/,
-        /bot.html, /mcp.html, /guides.html, /dev/ and the thirty-one tool
+        /bot.html, /mcp.html, /guides.html, /dev/ and the thirty-two tool
         pages under /dev/ — carries exactly one A-ADS row above its footer.
         The tags are copied from the home page: the adaptive unit 2464504 and
         nothing else, no invented unit id, no second network. The row is a
@@ -48,7 +48,7 @@ var PAGES = ["ai.html", "easy/index.html", "bot.html", "mcp.html", "guides.html"
 fs.readdirSync(path.join(ROOT, "dev")).forEach(function (f) {
   if (/\.html$/.test(f) && f !== "index.html") PAGES.push("dev/" + f);
 });
-ok("the sweep covers the six hubs and the thirty-one tool pages", PAGES.length === 37, PAGES.length);
+ok("the sweep covers the six hubs and the thirty-two tool pages", PAGES.length === 38, PAGES.length);
 
 var badRows = [];
 PAGES.forEach(function (rel) {
