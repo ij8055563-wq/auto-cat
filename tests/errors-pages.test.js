@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /errors/ cluster — sixty-five Solana error pages plus a hub.
+   Tests for the /errors/ cluster — seventy Solana error pages plus a hub.
 
    What the brief asks of each page: the message explained in plain words,
    a cause table, the fix as a numbered HowTo, the four referral desks,
@@ -40,7 +40,7 @@ var REF = [
 ];
 
 /* ---------- the data ---------- */
-ok("the error data has exactly 65 entries", ERRORS.length === 65, ERRORS.length);
+ok("the error data has exactly 70 entries", ERRORS.length === 70, ERRORS.length);
 ok("every slug is unique", new Set(ERRORS.map(function (t) { return t.slug; })).size === ERRORS.length);
 ok("the first ten slugs are the ones the first brief named", [
   "custom-program-error-0x1", "slippage-tolerance-exceeded-6001", "blockhash-not-found-expired",
@@ -131,6 +131,23 @@ ok("the sixth wave repeats no slug, code label or title", (function () {
     var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
     if (!e || seen[e.code] || seen[e.title]) return false;
     seen[e.code] = 1; seen[e.title] = 1;
+    return true;
+  });
+})());
+var SEVENTH = ["sanitize-failure", "max-loaded-accounts-data-size-exceeded",
+  "anchor-constraint-raw-2003", "json-rpc-internal-error-32603",
+  "external-account-data-modified"];
+ok("the five runtime-layer messages are the seventh wave", SEVENTH.length === 5 &&
+  SEVENTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the seventh wave repeats no slug, code label or title — against all sixty-five before it", (function () {
+  var before = ERRORS.filter(function (e) { return SEVENTH.indexOf(e.slug) === -1; });
+  var codes = {}, titles = {};
+  before.forEach(function (e) { codes[e.code] = 1; titles[e.title] = 1; });
+  var mine = {};
+  return SEVENTH.every(function (s) {
+    var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
+    if (!e || codes[e.code] || titles[e.title] || mine[e.code] || mine[e.title]) return false;
+    mine[e.code] = 1; mine[e.title] = 1;
     return true;
   });
 })());

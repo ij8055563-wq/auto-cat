@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExternalAccountDataModified: data written by a foreign program</title>
+<meta name="description" content="InstructionError ExternalAccountDataModified means an instruction changed data in an account owned by another program: the runtime rule, the usual causes and the CPI that fixes it.">
+<meta name="keywords" content="externalaccountdatamodified, instruction modified data of an account it does not own, solana instruction error, account ownership rule solana, solana program wrote foreign account, external account lamport spend, cpi owner check">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-errors70a">
+<link rel="canonical" href="https://autocatsol.com/errors/external-account-data-modified.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="ExternalAccountDataModified: data written by a foreign program">
+<meta property="og:description" content="InstructionError ExternalAccountDataModified means an instruction changed data in an account owned by another program: the runtime rule, the usual causes and the CPI that fixes it.">
+<meta property="og:url" content="https://autocatsol.com/errors/external-account-data-modified.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="ExternalAccountDataModified: data written by a foreign program">
+<meta name="twitter:description" content="InstructionError ExternalAccountDataModified means an instruction changed data in an account owned by another program: the runtime rule, the usual causes and the CPI that fixes it.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/external-account-data-modified.html#webpage",
+      "url": "https://autocatsol.com/errors/external-account-data-modified.html",
+      "name": "ExternalAccountDataModified: data written by a foreign program",
+      "description": "InstructionError ExternalAccountDataModified means an instruction changed data in an account owned by another program: the runtime rule, the usual causes and the CPI that fixes it.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "EADM — ExternalAccountDataModified — an instruction changed data in an account it does not own"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/external-account-data-modified.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/external-account-data-modified.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/external-account-data-modified.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "EADM error",
+          "item": "https://autocatsol.com/errors/external-account-data-modified.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/external-account-data-modified.html#howto",
+      "name": "Write through the owner, not around it",
+      "description": "Find the account, find its owner, and replace the direct write with that owner's instruction.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Find the instruction index",
+          "text": "The error names the instruction that returned; count from zero across the transaction and open that call's log block.",
+          "url": "https://autocatsol.com/errors/external-account-data-modified.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Name the accounts that instruction wrote",
+          "text": "Compare the before-and-after state in simulation output, or log the writable accounts and their owners at entry when you control the program.",
+          "url": "https://autocatsol.com/errors/external-account-data-modified.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Replace the write with a CPI",
+          "text": "Send the owner's own instruction — the token program for a token account, the system program for a wallet — and let it change the data.",
+          "url": "https://autocatsol.com/errors/external-account-data-modified.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Reload after the call",
+          "text": "Your in-memory copy of an account is stale once the callee writes it; re-read before using the value or you will write back the old bytes.",
+          "url": "https://autocatsol.com/errors/external-account-data-modified.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Check for aliasing",
+          "text": "If the failure names an unexpected account, verify that the addresses in the instruction are distinct; two parameters resolving to one address produces this error.",
+          "url": "https://autocatsol.com/errors/external-account-data-modified.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/external-account-data-modified.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does ExternalAccountDataModified mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It means the runtime found that a program changed the data of an account owned by a different program. Solana allows only the owner to modify an account's data, and the check runs after each instruction, comparing the account with its state before that instruction. The transaction is rolled back entirely, and the error carries the index of the instruction that returned."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is it different from AccountOwnedByWrongProgram?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AccountOwnedByWrongProgram fires when the account owner does not match what the instruction expects, which is a precondition check. ExternalAccountDataModified fires after the instruction ran, because the data actually changed on a foreign account. One is the wrong account being passed in; the other is a write that should have gone through the owner."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can my program write a token account directly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Token accounts and mints belong to the token program, so changes go through its instructions: transfer, mint to, burn, approve, set authority. Writing the account bytes yourself produces exactly this error, and the runtime restores the account when it rolls the transaction back, so nothing partial is left behind."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the error name an account I never passed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually because two accounts in the instruction resolved to the same address. The write intended for one landed on the other, which belongs to a different program, and the runtime reports the account by position rather than by the name you used. Validate that the addresses are distinct before writing anything."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/external-account-data-modified.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>EADM</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 70 · Runtime</p>
+      <h1>ExternalAccountDataModified — an instruction changed data in an account it does not own</h1>
+      <p class="lg-meta">Checked 10 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Solana has one ownership rule that holds everywhere: only the program that owns an account may change that account's data. The runtime does not trust a program to follow it; after every instruction it compares the accounts against the state they started from and rolls the whole transaction back if a program wrote outside its own property. ExternalAccountDataModified is that check firing. The message reads like a formality, but the diagnosis is concrete: your instruction, or a program it called, wrote into an account whose owner is somebody else — usually a token account written without going through the token program.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">EADM</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">ExternalAccountDataModified is the instruction error raised when the runtime finds that a program modified the data of an account it does not own, so the transaction is rolled back along with every instruction in it.</p>
+    </section>
+
+    <div class="toc">
+      <a href="account-owned-by-wrong-program.html">AccountOwnedByWrongProgram</a>
+      <a href="privilege-escalation-error.html">PrivilegeEscalation</a>
+      <a href="unbalanced-instruction.html">UnbalancedInstruction</a>
+      <a href="/errors/">All 70 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Only the owner may write an account's data — a foreign write was detected and rolled back</h2>
+      <ul>
+        <li><b>What you see:</b> <code>InstructionError [n, {&quot;ExternalAccountDataModified&quot;:null}]</code>, or a wallet line ending in <code>instruction modified data of an account it does not own</code>.</li>
+        <li><b>What it means:</b> during instruction n, a program changed the data bytes of an account whose owner field names another program.</li>
+        <li><b>The usual cause:</b> writing a token account, mint or other program's state directly instead of asking the owning program to do it through a cross-program call.</li>
+        <li><b>The scope:</b> the whole transaction is rolled back, including instructions that ran correctly before the offending one.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The rule, and when it is checked</h2>
+      <p>An account carries two things a program can change: its lamports and its data. The runtime lets any program add lamports to an account, but spending them, or touching the data at all, is reserved to the owner. Every instruction therefore runs with a before-and-after record, and the posted checks run after each instruction returns — not when the write happens.</p>
+      <ul>
+        <li><b>Data writes</b> are compared byte-wise for every account the instruction marked writable, and a change to a foreign account is this error.</li>
+        <li><b>Lamport spends</b> from a foreign account are a separate error, ExternalAccountLamportSpend.</li>
+        <li><b>Writable flags</b> are checked as well: if the account was passed read-only, the error is ReadonlyDataModified instead.</li>
+        <li><b>The check is per instruction,</b> so the index in the error names the instruction that returned, not necessarily the one that first attempted the write.</li>
+      </ul>
+      <p>Because the check compares what the account looked like before the instruction with what it looks like after, a program cannot hide a write by restoring the bytes it changed — but it also cannot make a legitimate change to a foreign account look legitimate by asking for it politely. The owner has to do the writing.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Five ways a program ends up writing someone else's account</h2>
+      <table>
+        <thead><tr><th>Cause</th><th>What the code does</th><th>The repair</th></tr></thead>
+        <tbody>
+          <tr><td>Direct token account write</td><td>Sets amount or state bytes on a token account instead of calling the token program.</td><td>CPI into the token program's instruction for the change you want.</td></tr>
+          <tr><td>Mint written by a custom program</td><td>Updates supply or authority fields on a mint it does not own.</td><td>Use the token program, or own the mint by creating it from your own program.</td></tr>
+          <tr><td>Foreign state account mutated</td><td>Writes a struct into another program's config or registry account.</td><td>Add an instruction to that program, or store your own copy in your own account.</td></tr>
+          <tr><td>Zero-copy write after a CPI</td><td>Keeps a mutable reference to an account the callee already wrote, then modifies it again.</td><td>Reorder: CPI first, then reload the account and write only what you own.</td></tr>
+          <tr><td>Parallel account aliasing</td><td>Two accounts in the instruction resolve to the same address, so a write lands on a foreign one.</td><td>Validate the addresses are distinct before writing.</td></tr>
+        </tbody>
+      </table>
+      <p>The first two account for most real failures. Both come from treating an account as a data structure you may edit, when on Solana it is a file that belongs to another program and accepts edits only through that program's instructions.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The two errors that sit beside it</h2>
+      <p>This error is one of three in the same family, and the runtime picks the one that matches what was changed. Reading which one appeared tells you what to look for in the code.</p>
+      <ul>
+        <li><b>ExternalAccountLamportSpend:</b> the instruction moved lamports out of a foreign account — the common form is a program trying to pay from an account it does not own.</li>
+        <li><b>ModifiedProgramId:</b> the instruction rewrote the owner field, which no program may do to an account it does not own.</li>
+        <li><b>ExternalAccountDataModified:</b> this page; the data bytes changed, the owner did not.</li>
+      </ul>
+      <div class="note"><p>An error that names a different account than the one you expected is usually an aliasing bug: two parameters resolved to the same address and the write landed where the other parameter lived.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why the cross-program call is the answer, not a workaround</h2>
+      <p>The obvious shortcut — grant yourself the write by changing the account's owner first — is exactly what ModifiedProgramId refuses. The designed path is a cross-program call: your program invokes the owner's instruction with the accounts it needs, and the owner writes its own data while your program waits.</p>
+      <ol>
+        <li>Identify the owner from the account: a token account's owner is the token program id, a wallet's is the system program, a PDA's is whichever program created it.</li>
+        <li>Build a CPI instruction for that owner with the data it expects, rather than the bytes you wanted to write.</li>
+        <li>Pass the same account through as writable in your own instruction so the callee's write is permitted.</li>
+        <li>After the CPI returns, re-read the account if you need the new value; your in-memory copy is stale.</li>
+      </ol>
+      <div class="warn"><p>A program cannot make a foreign account writable on its own. Only the transaction's caller grants writability, so a missing writable flag surfaces as a privilege error before it ever gets here.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading which instruction failed</h2>
+      <p>The error carries an instruction index, and the program log carries a per-instruction trace, but neither names the account. In a transaction with several instructions into the same program, the index is what tells you which call to open.</p>
+      <ul>
+        <li><b>Start from the index</b> in the instruction error; count from zero across the whole transaction, including compute budget instructions.</li>
+        <li><b>Read the program log for that invocation's</b> account list and its last log line before the failure.</li>
+        <li><b>Simulate with one instruction at a time</b> if the index is ambiguous; the failure is deterministic and reproduces without any state change.</li>
+      </ul>
+      <p class="fine">If it only fails when two instructions are in the same transaction, the cause is aliasing rather than a write in either of them alone.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It cannot tell you which account was written, what bytes changed, or whether the write was intentional. It also cannot tell you whether the transaction would otherwise have succeeded: everything is rolled back, so no partial effect remains to inspect.</p>
+      <p>And it cannot tell you that the owning program rejected the change — this error means the owner was never asked. A write that went through the owner program and was refused comes back as that program's own error code instead.</p>
+      <p class="fine">A local test that passes and a mainnet run that fails this way usually differ in account order, not in code: print the resolved addresses in both.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Write through the owner, not around it</h2>
+      <p>Find the account, find its owner, and replace the direct write with that owner's instruction.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Find the instruction index.</b> The error names the instruction that returned; count from zero across the transaction and open that call's log block.</li>
+        <li id="step-2"><b>Name the accounts that instruction wrote.</b> Compare the before-and-after state in simulation output, or log the writable accounts and their owners at entry when you control the program.</li>
+        <li id="step-3"><b>Replace the write with a CPI.</b> Send the owner's own instruction — the token program for a token account, the system program for a wallet — and let it change the data.</li>
+        <li id="step-4"><b>Reload after the call.</b> Your in-memory copy of an account is stale once the callee writes it; re-read before using the value or you will write back the old bytes.</li>
+        <li id="step-5"><b>Check for aliasing.</b> If the failure names an unexpected account, verify that the addresses in the instruction are distinct; two parameters resolving to one address produces this error.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/errors/account-owned-by-wrong-program.html">AccountOwnedByWrongProgram</a></b><span>When the account is owned by a different program than the instruction expected, before any write.</span></div>
+        <div class="tool"><b><a href="/errors/privilege-escalation-error.html">Privilege escalation</a></b><span>When a program asks to write an account the transaction did not mark writable.</span></div>
+        <div class="tool"><b><a href="/errors/account-borrow-failed.html">AccountBorrowFailed</a></b><span>When the same account is borrowed twice inside one instruction, which often precedes an unexpected write.</span></div>
+        <div class="tool"><b><a href="/errors/unbalanced-instruction.html">Unbalanced instruction</a></b><span>The neighbouring rolled-back check: lamports in did not equal lamports out.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>EADM: questions people ask</h2>
+      <div class="qa"><b>What does ExternalAccountDataModified mean?</b><p>It means the runtime found that a program changed the data of an account owned by a different program. Solana allows only the owner to modify an account's data, and the check runs after each instruction, comparing the account with its state before that instruction. The transaction is rolled back entirely, and the error carries the index of the instruction that returned.</p></div>
+      <div class="qa"><b>How is it different from AccountOwnedByWrongProgram?</b><p>AccountOwnedByWrongProgram fires when the account owner does not match what the instruction expects, which is a precondition check. ExternalAccountDataModified fires after the instruction ran, because the data actually changed on a foreign account. One is the wrong account being passed in; the other is a write that should have gone through the owner.</p></div>
+      <div class="qa"><b>Can my program write a token account directly?</b><p>No. Token accounts and mints belong to the token program, so changes go through its instructions: transfer, mint to, burn, approve, set authority. Writing the account bytes yourself produces exactly this error, and the runtime restores the account when it rolls the transaction back, so nothing partial is left behind.</p></div>
+      <div class="qa"><b>Why does the error name an account I never passed?</b><p>Usually because two accounts in the instruction resolved to the same address. The write intended for one landed on the other, which belongs to a different program, and the runtime reports the account by position rather than by the name you used. Validate that the addresses are distinct before writing anything.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 70 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="account-owned-by-wrong-program.html"><b>Owner · AccountOwnedByWrongProgram</b><span>Why Solana returns AccountOwnedByWrongProgram when a Token account meets a Token-2022 instruction (or the reverse), how to read a mint's owner, and what to do.</span></a></li>
+          <li><a href="privilege-escalation-error.html"><b>PRIV · PrivilegeEscalation</b><span>Why Solana returns PrivilegeEscalation — a CPI asking for a signer or writable flag the caller did not have, a PDA signer without invoke_signed — and the fix.</span></a></li>
+          <li><a href="unbalanced-instruction.html"><b>UNB · UnbalancedInstruction</b><span>Why Solana returns unbalanced instruction when a program moves lamports without a matching debit and credit — direct lamport edits, closed accounts, fee skims.</span></a></li>
+          <li><a href="/errors/"><b>All 70 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 70 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      <a href="sanitize-failure.html"><code>Sanitize</code> Transaction failed to sanitize</a>
+      <a href="max-loaded-accounts-data-size-exceeded.html"><code>MLA</code> Loaded accounts data cap exceeded</a>
+      <a href="anchor-constraint-raw-2003.html"><code>2003</code> AnchorError 2003 ConstraintRaw</a>
+      <a href="json-rpc-internal-error-32603.html"><code>-32603</code> Internal error (-32603)</a>
+      <a href="external-account-data-modified.html" aria-current="page"><code>EADM</code> ExternalAccountDataModified</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 10 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

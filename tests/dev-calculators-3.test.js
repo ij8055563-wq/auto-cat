@@ -13,7 +13,7 @@
      dev/lamports-rent.html         lamports to SOL, rent-exempt deposit
 
    The /dev/ hub, its three groups, /hi/dev/, sitemap.xml and llms.txt all
-   move with them (26 tools to 29, 646 URLs to 736). This test holds the
+   move with them (26 tools to 29, 646 URLs to 741). This test holds the
    pages and the arithmetic down:
 
      1. Three self-contained files: no external script, no stylesheet, no
@@ -27,7 +27,7 @@
         guide's $2,000 and $20,000 into $200,000, the four rent rates the
         network has used, and the dilution defaults.
      5. The cluster is consistent: 29 cards on the hub (11 / 12 / 6), 30
-        pages in dev/, 736 URLs in sitemap.xml with these three rows, and
+        pages in dev/, 741 URLs in sitemap.xml with these three rows, and
         no /dev-tools/ or Hindi-hub page linking anything that does not
         exist.
      6. The copy keeps the promises: no "zero tracking" / "no analytics"
@@ -265,7 +265,7 @@ ok("dev/ holds thirty-two pages", devFiles.length === 32, devFiles.length);
 
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("the sitemap holds 736 URLs", locs.length === 736, locs.length);
+ok("the sitemap holds 741 URLs", locs.length === 741, locs.length);
 ["slippage-calculator", "fdv-calculator", "lamports-rent"].forEach(slug => {
   ok("the sitemap lists /dev/" + slug + ".html once",
     locs.filter(l => l === SITE + "/dev/" + slug + ".html").length === 1);
@@ -310,4 +310,4 @@ if (failures) {
   console.error("\n" + failures + " calculator check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll three calculator checks passed (3 self-contained pages, 3 engines computing, 31 cards, 736 URLs, llms.txt inside its cap).");
+console.log("\nAll three calculator checks passed (3 self-contained pages, 3 engines computing, 31 cards, 741 URLs, llms.txt inside its cap).");

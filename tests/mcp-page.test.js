@@ -76,20 +76,20 @@ check("the server registers exactly three tools", (guide.match(/name: '[a-z_]+',
 /* ---- one real reply, with the numbers the server printed ---- */
 ok("the real BONK mint is on the page", html.indexOf("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263") !== -1);
 ok("price and market cap are the live read",
-  html.indexOf("$0.0000019") !== -1 && html.indexOf("$167.27M") !== -1);
+  html.indexOf("$0.000001906") !== -1 && html.indexOf("$169.44M") !== -1);
 ok("liquidity, volume and holders are the live read",
-  html.indexOf("$661.7K") !== -1 && html.indexOf("$514.0K") !== -1 && html.indexOf("2,129,457") !== -1);
+  html.indexOf("$662.7K") !== -1 && html.indexOf("$337.2K") !== -1 && html.indexOf("2,130,397") !== -1);
 ok("the RugCheck score and its one open flag are shown",
   html.indexOf("7/100") !== -1 && html.indexOf("Mutable metadata") !== -1);
 ok("the contract safety lines are shown",
-  html.indexOf("mint authority") !== -1 && html.indexOf("23.0%") !== -1 && html.indexOf("10.40%") !== -1);
+  html.indexOf("mint authority") !== -1 && html.indexOf("38.2%") !== -1 && html.indexOf("10.62%") !== -1);
 ok("the capture is dated and timed, not passed off as evergreen",
-  html.indexOf("Captured 9 December 2026 at 05:20 KST") !== -1 && html.indexOf("1,546 ms") !== -1);
+  html.indexOf("Captured 10 December 2026 at 16:36 KST") !== -1 && html.indexOf("25,264 ms") !== -1);
 ok("the reply shape is explained: text plus structuredContent",
   html.indexOf("structuredContent") !== -1 && html.indexOf("content[0].text") !== -1);
 
 /* ---- config block ① : the release tarball, which resolves today ---- */
-var TGZ = "https://github.com/ij8055563-wq/auto-cat/releases/download/mcp-v1.0/autocat-mcp-1.0.0.tgz";
+var TGZ = "https://github.com/ij8055563-wq/Autocat-mec/releases/download/v1.0.1/autocat-mcp-1.0.1.tgz";
 ok("the release tarball URL is exact", html.indexOf(TGZ) !== -1);
 check("the tarball URL is offered once as the copy-paste argument", count(html, '"' + TGZ + '"'), 1);
 ok("the npx form carries -y", html.indexOf('<span class="s">"-y"</span>') !== -1);
@@ -97,9 +97,9 @@ ok("the page says the npm name is not published yet, rather than pretending",
   html.indexOf("is not on the npm registry yet") !== -1 && html.indexOf("404") !== -1);
 
 /* ---- config block ② : the local checkout ---- */
-ok("the local form launches node on mcp/index.js",
+ok("the local form launches node on the v1.0.1 entry point",
   html.indexOf('<span class="k">"command"</span>: <span class="s">"node"</span>') !== -1 &&
-  html.indexOf("/absolute/path/to/auto-cat/mcp/index.js") !== -1);
+  html.indexOf("/absolute/path/to/Autocat-mec/index.js") !== -1);
 ok("the server really is at mcp/index.js", fs.existsSync(path.join(ROOT, "mcp", "index.js")));
 check("the three config blocks use the mcpServers shape", count(html, '"mcpServers"'), 3);
 
@@ -108,6 +108,11 @@ var DENO_URL = "https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/
 var DENO_FLAGS = "--allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag";
 ok("the Deno one-liner is on the page",
   html.indexOf("deno run " + DENO_FLAGS + " " + DENO_URL) !== -1);
+ok("no stale 1.0.0 marker survives on the page", html.indexOf("1.0.0") === -1);
+ok("the page names the version the server prints", html.indexOf("autocat-mcp 1.0.1") !== -1);
+ok("the Scoop and Homebrew installs are on the page",
+  html.indexOf("scoop bucket add autocat-mec https://github.com/ij8055563-wq/Autocat-mec") !== -1 &&
+  html.indexOf("brew tap ij8055563-wq/autocat-mec https://github.com/ij8055563-wq/Autocat-mec") !== -1);
 ok("the Deno block names deno as the command",
   html.indexOf('<span class="k">"command"</span>: <span class="s">"deno"</span>') !== -1);
 check("the four-host allow-net flag appears in the one-liner, the args and the verify line", count(html, DENO_FLAGS), 3);
@@ -145,7 +150,7 @@ ok("cli.html footer links the MCP page", cli.indexOf('<a href="/mcp.html">MCP se
 
 /* ---- in the sitemap since 2026-12-10 ---- */
 var xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-check("the sitemap still holds 736 URLs", (xml.match(/<loc>/g) || []).length, 736);
+check("the sitemap still holds 741 URLs", (xml.match(/<loc>/g) || []).length, 741);
 ok("mcp.html is listed in the sitemap once", xml.split("<loc>https://autocatsol.com/mcp.html</loc>").length - 1 === 1);
 
 if (failures) {

@@ -8,7 +8,7 @@
 <meta name="keywords" content="solana mcp server, mcp server solana, claude desktop solana, cursor mcp solana, windsurf mcp, model context protocol solana, free solana tool for ai agents, autocat mcp, solana token scan mcp, rugcheck mcp">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-09-mcp1">
+<meta name="autocat-build" content="2026-12-10-mcp101">
 <link rel="canonical" href="https://autocatsol.com/mcp.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
@@ -125,7 +125,7 @@ h2[id]{scroll-margin-top:96px}
 
       <div class="cta">
         <a class="btn" href="#setup">Copy the config ↓</a>
-        <a class="btn ghost" href="https://github.com/ij8055563-wq/auto-cat/releases/tag/mcp-v1.0">Release mcp-v1.0 →</a>
+        <a class="btn ghost" href="https://github.com/ij8055563-wq/Autocat-mec/releases/tag/v1.0.1">Release v1.0.1 →</a>
       </div>
       <p class="cta-note">Node 18.17+, Deno 2 or Bun · the whole install is one JSON block · read-only, it cannot sign or send</p>
 
@@ -148,10 +148,10 @@ h2[id]{scroll-margin-top:96px}
     </p>
 
     <h2 id="scan">What the client gets back — a real BONK scan</h2>
-    <p>One <code>tools/call</code> for <b>$BONK</b>, run through the published <code>mcp-v1.0</code> tarball. The numbers below are the live reply, not a mock-up: the server resolved the ticker to a mint, read DexScreener and RugCheck, and printed this in <b>1.55 s</b>.</p>
+    <p>One <code>tools/call</code> for <b>$BONK</b>, run through the published <code>v1.0.1</code> release tarball. The numbers below are the live reply, not a mock-up: the server resolved the ticker to a mint, read DexScreener and RugCheck, and printed this in <b>25.3 s</b> on this connection — RugCheck's ~2.5 MB report is most of it.</p>
 
     <div class="term" role="figure" aria-label="Real scan_solana_token output for BONK">
-      <pre>initialize  <span class="dim">autocat-mcp 1.0.0 · protocol 2025-06-18</span>
+      <pre>initialize  <span class="dim">autocat-mcp 1.0.1 · protocol 2025-06-18</span>
 tools/list  <span class="dim">scan_solana_token, get_autocat_tools_info, check_solana_error_hint</span>
 tools/call  scan_solana_token("BONK")
 
@@ -160,17 +160,17 @@ mint DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
 resolved from <span class="dim">“ticker search”</span>
 
 PRICE &amp; MARKET
-  price             $0.0000019   -1.58% 24h  · +0.37% 1h
-  market cap        $167.27M
-  liquidity         $661.7K <span class="dim">across 30 pairs (meteora, orca, raydium)</span>
-  24h volume        $514.0K
-  holders           2,129,457
+  price             $0.000001906   +0.60% 24h  · +0.55% 1h
+  market cap        $169.44M
+  liquidity         $662.7K <span class="dim">across 30 pairs (orca, meteora, raydium)</span>
+  24h volume        $337.2K
+  holders           2,130,397
 
 CONTRACT SAFETY
   mint authority    <span class="ok">revoked ✓</span>
   freeze authority  <span class="ok">revoked ✓</span>
-  LP locked         23.0%
-  top holder        10.40%
+  LP locked         38.2%
+  top holder        10.62%
   token program     SPL Token
 
 RISK <span class="dim">(RugCheck)</span>
@@ -180,10 +180,10 @@ RISK <span class="dim">(RugCheck)</span>
 LINKS
   full 176-tool report https://autocatsol.com/ai.html
   Bonk scan page       https://autocatsol.com/scan/bonk.html
-  chart                https://dexscreener.com/solana/31p1hptjhfo6zd8obqkfutnxqkggpyi7yceafsykw777
+  chart                https://dexscreener.com/solana/5zpyutju9ee6jfymdgok7f6s5kczqtc9fomp3uekuya9
   rugcheck             https://rugcheck.xyz/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263</pre>
     </div>
-    <p class="cap">Captured 9 December 2026 at 05:20 KST · <code>node test/pipe.js BONK</code> against autocat-mcp 1.0.0 · 1,546 ms. Prices move; the shape of the reply does not.</p>
+    <p class="cap">Captured 10 December 2026 at 16:36 KST · <code>node index.js</code> from the v1.0.1 tarball, three JSON-RPC lines on stdin · 25,264 ms end to end. Prices move; the shape of the reply does not.</p>
 
     <div class="note">
       <p><b>Text for the model, JSON for the agent.</b> Every scan returns both: the readable report above as <code>content[0].text</code>, and a <code>structuredContent</code> object with <code>mint</code>, <code>price.usd</code>, <code>marketCap</code>, <code>liquidityUsd</code>, <code>authorities</code>, <code>risk.score</code> and <code>links</code> — so an agent reasons over numbers instead of re-parsing a paragraph.</p>
@@ -246,16 +246,16 @@ LINKS
     </div>
 
     <h2 id="setup">Copy the config</h2>
-    <p>One block, pasted into the client's config file. Three forms — the first needs nothing on your disk, the second is for a clone of this repository, and the third is one URL when Deno is what you already run.</p>
+    <p>One block, pasted into the client's config file. The first three are the server, in the order most people need them: nothing on your disk, a clone, or one URL when Deno is what you already run. The fourth installs the command-line scan with Scoop or Homebrew.</p>
 
     <div class="cfg">
       <h3>① Release tarball <span class="tag">works today</span></h3>
-      <p><code>npx -y</code> fetches the published <code>mcp-v1.0</code> tarball straight from GitHub Releases and runs it. This is the line to copy if you have not cloned anything.</p>
+      <p><code>npx -y</code> fetches the published <code>v1.0.1</code> tarball straight from GitHub Releases and runs it. This is the line to copy if you have not cloned anything.</p>
       <pre>{
   <span class="k">"mcpServers"</span>: {
     <span class="k">"autocat"</span>: {
       <span class="k">"command"</span>: <span class="s">"npx"</span>,
-      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"https://github.com/ij8055563-wq/auto-cat/releases/download/mcp-v1.0/autocat-mcp-1.0.0.tgz"</span>]
+      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"https://github.com/ij8055563-wq/Autocat-mec/releases/download/v1.0.1/autocat-mcp-1.0.1.tgz"</span>]
     }
   }
 }</pre>
@@ -264,23 +264,23 @@ LINKS
 
     <div class="cfg">
       <h3>② Local checkout <span class="tag alt">fastest after the first run</span></h3>
-      <p>Clone <code>https://github.com/ij8055563-wq/auto-cat</code> and point <code>node</code> at the server's entry point. Put your own absolute path in — no dependencies to install first.</p>
+      <p>Clone <code>https://github.com/ij8055563-wq/Autocat-mec</code> and point <code>node</code> at the server's entry point, <code>index.js</code> at the repository root. Put your own absolute path in — no dependencies to install first.</p>
       <pre>{
   <span class="k">"mcpServers"</span>: {
     <span class="k">"autocat"</span>: {
       <span class="k">"command"</span>: <span class="s">"node"</span>,
-      <span class="k">"args"</span>: [<span class="s">"/absolute/path/to/auto-cat/mcp/index.js"</span>]
+      <span class="k">"args"</span>: [<span class="s">"/absolute/path/to/Autocat-mec/index.js"</span>]
     }
   }
 }</pre>
-      <p class="why">Windows example path: <code>C:\\Users\\you\\auto-cat\\mcp\\index.js</code> (double the backslashes inside JSON).</p>
+      <p class="why">Windows example path: <code>C:\\Users\\you\\Autocat-mec\\index.js</code> (double the backslashes inside JSON). The same checkout also holds <code>bin/autocat-scan.js</code>, the CLI that Scoop and Homebrew install.</p>
     </div>
 
     <div class="cfg">
       <h3>③ Deno, one URL <span class="tag alt">no checkout, no npm</span></h3>
       <p>With <a href="https://deno.land">Deno 2</a> installed there is nothing to unpack and no path to edit: Deno fetches <code>index.js</code> and its <code>lib/*.js</code> modules over https and runs the server. This is the whole command — it starts the MCP server on stdio, which is what a client launches.</p>
       <pre>deno run --allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js</pre>
-      <p class="why">Add <code>--version</code> at the end and the same line prints <code>autocat-mcp 1.0.0</code> and exits — a one-second check that the URL resolves before a client tries it.</p>
+      <p class="why">Add <code>--version</code> at the end and the same line prints <code>autocat-mcp 1.0.1</code> and exits — a one-second check that the URL resolves before a client tries it.</p>
       <p>Point the client at it with this block. The same four hosts are the only permission the server needs: three for the live feeds and <code>raw.githubusercontent.com</code> for the <code>data/*.json</code> catalogues, so nothing is read from your disk.</p>
       <pre>{
   <span class="k">"mcpServers"</span>: {
@@ -292,6 +292,19 @@ LINKS
   }
 }</pre>
       <p class="why">Save it as <code>.mcp.json</code> at the project root for Claude Code and current VS Code (project scope); Cursor and Windsurf take the same block in their own config. On 2026-12-10 this exact block answered <code>initialize</code> → <code>tools/list</code> → <code>tools/call</code> with live BONK data. Prefer npm over Deno? The repository's own <code>.mcp.json</code> runs <code>npx -y github:ij8055563-wq/Autocat-mec</code> instead of the Deno line.</p>
+    </div>
+
+    <div class="cfg">
+      <h3>④ Scoop or Homebrew <span class="tag alt">the CLI, no npm</span></h3>
+      <p>The same v1.0.1 release also ships <code>autocat-scan</code>, the terminal scan behind <a href="/cli.html">/cli.html</a>, as a package for Windows (Scoop) and macOS or Linux (Homebrew). Both install <code>bin/autocat-scan.js</code> from that release and verify its SHA256.</p>
+      <pre><span class="dim"># Windows — Scoop</span>
+scoop bucket add autocat-mec https://github.com/ij8055563-wq/Autocat-mec
+scoop install autocat-scan
+
+<span class="dim"># macOS / Linux — Homebrew</span>
+brew tap ij8055563-wq/autocat-mec https://github.com/ij8055563-wq/Autocat-mec
+brew install autocat-scan</pre>
+      <p class="why"><code>autocat-scan --version</code> prints <code>autocat-scan 1.0.1</code>, and <code>autocat-scan &lt;mint&gt; --json</code> prints the scan as JSON for a script. This installs the CLI only — the MCP server is launched by your client from one of the three blocks above.</p>
     </div>
 
     <h2 id="where">Where the config lives</h2>
@@ -308,7 +321,7 @@ LINKS
         <tr><td><b>Windsurf</b></td><td><code>~/.codeium/windsurf/mcp_config.json</code></td><td>Cascade → MCP → refresh; <code>autocat</code> shows three tools.</td></tr>
       </tbody>
     </table>
-    <p class="cap">Any other MCP client: it speaks MCP over stdio (newline-delimited JSON-RPC 2.0, protocol <code>2025-06-18</code>, older versions negotiated down). Launch <code>node mcp/index.js</code> and frame requests on stdin.</p>
+    <p class="cap">Any other MCP client: it speaks MCP over stdio (newline-delimited JSON-RPC 2.0, protocol <code>2025-06-18</code>, older versions negotiated down). Launch <code>node index.js</code> from the v1.0.1 checkout and frame requests on stdin.</p>
 
     <h2 id="verify">Check it works</h2>
     <ol class="steps">
@@ -318,21 +331,20 @@ LINKS
     </ol>
     <p>No client at hand? The same three calls run from any shell, and print exactly what Claude Desktop would see:</p>
     <div class="term">
-      <pre><span class="dim"># the release tarball, no clone, no install</span>
+      <pre><span class="dim"># the v1.0.1 release tarball, no clone, no install</span>
 printf '%s\n' \
 '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"claude-desktop","version":"0.7.0"}}}' \
 '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
 '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
 '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"scan_solana_token","arguments":{"token":"BONK"}}}' \
-| npx -y https://github.com/ij8055563-wq/auto-cat/releases/download/mcp-v1.0/autocat-mcp-1.0.0.tgz
+| npx -y https://github.com/ij8055563-wq/Autocat-mec/releases/download/v1.0.1/autocat-mcp-1.0.1.tgz
 
-<span class="dim"># or one URL, with Deno — --version prints autocat-mcp 1.0.0 and exits</span>
+<span class="dim"># or one URL, with Deno — --version prints autocat-mcp 1.0.1 and exits</span>
 deno run --allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js --version
 
 <span class="dim"># or against a clone, with the server's own helpers</span>
-node mcp/test/pipe.js BONK          <span class="dim"># initialize → tools/list → tools/call, readable</span>
-node mcp/index.js --tools           <span class="dim"># the tool list as JSON</span>
-node mcp/index.js --version         <span class="dim"># autocat-mcp 1.0.0</span></pre>
+node index.js --tools               <span class="dim"># the three tool definitions as JSON</span>
+node index.js --version             <span class="dim"># autocat-mcp 1.0.1</span></pre>
     </div>
 
     <h2 id="limits">What it is not</h2>
@@ -369,7 +381,7 @@ node mcp/index.js --version         <span class="dim"># autocat-mcp 1.0.0</span>
 
     <div class="cta" style="margin-top:26px">
       <a class="btn" href="#setup">Copy the config ↑</a>
-      <a class="btn ghost" href="https://github.com/ij8055563-wq/auto-cat/tree/main/mcp">Read the source →</a>
+      <a class="btn ghost" href="https://github.com/ij8055563-wq/Autocat-mec">Read the source →</a>
     </div>
 
     <p class="powered"><span>🐱 Powered by <a href="/">autocatsol.com</a> — free public data, no wallet, no paywall.</span><span>·</span><span><a href="https://x.com/autocat_ai">@autocat_ai</a></span><span>·</span><span><a href="https://t.me/autocat_sol">t.me/autocat_sol</a></span></p>

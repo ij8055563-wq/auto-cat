@@ -15,7 +15,7 @@
         zero ad or analytics code: no ad slot, no publisher id, no tag
         manager, no pixel.
      3. DEPLOYED WITH THE OTHER SIXTEEN TOOLS. robots is index,follow, the
-        page is listed in sitemap.xml (which holds 736 URLs), and
+        page is listed in sitemap.xml (which holds 741 URLs), and
         tests/sitemap-300.test.js no longer treats it as unindexed. Its
         header carries the /dev/ All Tools link, and it is also linked from
         the footer of cli.html, bot.html and mcp.html, once each.
@@ -140,7 +140,7 @@ ok("the header carries the /dev/ All Tools link",
 
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("the sitemap holds 736 URLs", locs.length === 736, locs.length);
+ok("the sitemap holds 741 URLs", locs.length === 741, locs.length);
 ok("the sitemap lists this page", locs.indexOf(SITE + "/" + REL) !== -1);
 const sitemapTest = fs.readFileSync(path.join(ROOT, "tests", "sitemap-300.test.js"), "utf8");
 ok("tests/sitemap-300.test.js no longer treats the page as unindexed",
