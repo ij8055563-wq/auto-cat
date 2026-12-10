@@ -87,8 +87,8 @@ ok("labels are a single 12px size", html.indexOf("font-size:12px;font-weight:600
 ok("the Follow the cat text button stays out of the bar",
   html.indexOf("  .nav-actions .btn{display:none}") !== -1);
 ok("the LIVE pill drops its · Auto 20s sub-label", html.indexOf("  .live-toggle em{display:none}") !== -1);
-ok("the brand sub-label folds away under 1240px",
-  html.indexOf("@media (max-width:1240px){ .brand em{display:none} }") !== -1);
+ok("the brand sub-label stays out of the bar at every width",
+  html.indexOf("  .brand em{display:none}") !== -1);
 
 /* ---------- 3. the strip takes over before the row runs out of room ---------- */
 var stripBlock = html.slice(html.indexOf("@media (max-width:1120px){\n    .nav-links{display:none}"));

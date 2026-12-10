@@ -226,7 +226,17 @@
   .nav-links>*, .nav-links .nav-dd-btn{flex:0 0 auto}
   .nav-actions .btn{display:none}
   .live-toggle em{display:none}
-  @media (max-width:1240px){ .brand em{display:none} }
+  /* 2026-12-10: the row gained its beginner door (🧰 Easy tools, first item),
+     which needs ~87px. The $AUTOCAT tag beside the logo was already folding away
+     under 1240px for the same reason; from 1241px up it was the last 74px the row
+     did not have, and Spanish and Japanese only cleared the globe by ten. The tag
+     keeps its place in the hero, the title and the footer, and the header brand
+     reads "AutoCat" at every width, so no language (nor a font ~7% wider than
+     this machine's) can push a label into the language button. Measured at 1280px
+     with the tag out: en 51 / ko 93 / ja 36 / zh 102 / es 47 / vi 58 / id 76px of
+     air before the globe, and 29 / 73 / 9 / 84 / 25 / 35 / 56px with every label
+     7% wider. */
+  .brand em{display:none}
   .nav-links a:hover{color:var(--text);background:rgba(255,255,255,.05)}
   /* Under 1121px the bar keeps the brand and the two social buttons, and the
      sections move to a single scrollable strip right below it — never a second
@@ -2678,6 +2688,10 @@
       <span>AutoCat <em>$AUTOCAT</em></span>
     </a>
     <nav class="nav-links" aria-label="Main">
+      <!-- The beginner door, first in the row (2026-12-10): a first-time reader
+           who has no CA to paste starts on the twelve plain-word tools, not on
+           a whale tracker. One link, no menu, same 12px label as its sisters. -->
+      <a class="nav-dd-btn" href="easy/">🧰 Easy tools</a>
       <div class="nav-dd" data-dd="ddOnchain">
         <button class="nav-dd-btn" type="button" aria-expanded="false" aria-controls="ddOnchain" aria-haspopup="true">🔍 On-Chain <span class="cv" aria-hidden="true">▾</span></button>
         <div class="nav-dd-panel" id="ddOnchain" role="group" aria-label="On-chain tools">
@@ -2784,6 +2798,7 @@
 <nav class="nav-strip" id="navStrip" aria-label="Sections">
   <div class="wrap">
     <div class="nav-strip-inner" role="group" aria-label="Open a tool menu">
+      <a class="nav-strip-flat" href="easy/">🧰 Easy tools</a>
       <button class="nav-strip-btn" type="button" data-dd="ddOnchain" aria-expanded="false" aria-controls="stripPanel">🔍 On-Chain <span class="cv" aria-hidden="true">▾</span></button>
       <button class="nav-strip-btn" type="button" data-dd="ddWhale" aria-expanded="false" aria-controls="stripPanel">🐋 Whale <span class="cv" aria-hidden="true">▾</span></button>
       <button class="nav-strip-btn" type="button" data-dd="ddRadar" aria-expanded="false" aria-controls="stripPanel">⚔️ Radars <span class="cv" aria-hidden="true">▾</span></button>
@@ -15470,6 +15485,8 @@ window.AutoCatSurvive = (function () {
   });
   reg('.nav-strip-flat[href="#tools"]', "n.tools", "label");
   reg('.nav-links > a.nav-dd-btn[href="#tools"]', "n.tools", "label");
+  reg('.nav-strip-flat[href="easy/"]', "n.easy", "label");
+  reg('.nav-links > a.nav-dd-btn[href="easy/"]', "n.easy", "label");
 
   reg("section.hero .badge", "hero.badge", "label");
   reg("section.hero h1", "hero.h1", "html");

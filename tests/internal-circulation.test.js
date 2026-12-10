@@ -49,7 +49,7 @@ const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const { TARGETS, LABELS } = require("../tools/footer-more.js");
-const AI_HASH = "0d1f445cf76d3b06ae520ce46c68f98c623ee13769340289ea237953e18ae3d8"; /* re-pinned 2026-12-10 (playbook 505): the A-ADS sponsor row now sits above ai.html's footer, after its own content — an intentional edit, not drift */
+const AI_HASH = "e7bea5f88b956fbbd8c4662b58fff2943ff44a0bf5e6252dffb0826a89f790bd"; /* re-pinned 2026-12-10 (header easy door): ai.html's section nav now carries /easy/ (Easy tools) like every other page header — an intentional edit, not drift, with the playbook 505 sponsor row still in place */
 
 let failures = 0;
 function ok(label, cond, extra) {

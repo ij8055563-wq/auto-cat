@@ -226,6 +226,7 @@ function header(current) {
     <a class="lg-brand" href="/">AutoCat</a>
     <nav aria-label="Site">
       <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
       <a href="/qa/"${on("/qa/")}>Q&amp;A</a>
       <a href="/dev/"${on("/dev/")}>Free tools</a>
       <a href="/guides/"${on("/guides/")}>Guides</a>
