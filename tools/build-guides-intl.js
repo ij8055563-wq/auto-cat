@@ -35,7 +35,7 @@ const { UI, GUIDES_INTL, TODAY, LANGS, HUBS, TOPIC_EN } = require("./guides-intl
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-10-guides-intl9";
+const BUILD = "2026-12-10-guides-intl10";
 /* Languages whose hand-written hub exists at /<lang>/guides/. A guide in one
    of these languages walks its breadcrumb through its own door instead of
    the English /guides/: the hub is where that reader's cluster starts, and
@@ -129,7 +129,16 @@ const TOPIC_LANGS = {
   "solana-wallet-drainer-signatures": ["hi", "pt", "vi", "id", "tl", "de", "ja", "es", "fr"],
   /* batch 12 — the last two clusters close: the pre-buy order and sniping
      in Vietnamese, the holder distribution in Filipino. */
-  "read-solana-token-holder-distribution": ["de", "id", "tl"]
+  "read-solana-token-holder-distribution": ["de", "id", "tl"],
+  /* batch 15 — the six Korean developer guides. Korean-only topics read
+     from the pages they cite, so each slug has one member and no English
+     or x-default alternate is emitted for it. */
+  "solana-custom-error-0x1770-decode": ["ko"],
+  "solana-priority-fee-compute-unit-cost": ["ko"],
+  "solana-base58-hex-address-conversion": ["ko"],
+  "solana-token-2022-extension-authority-check": ["ko"],
+  "deno-one-line-mcp-autocat": ["ko"],
+  "browser-devtools-31-tools-guide": ["ko"]
 };
 function langsFor(slug) {
   return LANGS.filter(l => (TOPIC_LANGS[slug] || []).indexOf(l) !== -1);

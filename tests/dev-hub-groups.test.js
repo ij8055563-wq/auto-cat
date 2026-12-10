@@ -29,7 +29,7 @@
         the cards have, and the inline script still starts from `all`.
      5. The head, the /dev-tools/ door and the cluster are untouched: GA4
         once, canonical, index,follow, the developer-only page linked, the
-        twenty-seven pages and the 741-URL sitemap unchanged.
+        twenty-seven pages and the 748-URL sitemap unchanged.
 
    Run:  node tests/dev-hub-groups.test.js
    ===================================================================== */
@@ -147,7 +147,7 @@ ok("the hub still holds its thirty-two pages",
 ok("the hub is still a plain-brand page", html.indexOf('<a class="lg-brand" href="/">AutoCat</a>') !== -1 && html.indexOf("$AUTOCAT") === -1);
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("the sitemap is still 741 URLs", (sitemap.match(/<loc>/g) || []).length === 741,
+ok("the sitemap is still 748 URLs", (sitemap.match(/<loc>/g) || []).length === 748,
   (sitemap.match(/<loc>/g) || []).length);
 ok("the hub is still in the sitemap", sitemap.indexOf("<loc>https://autocatsol.com/dev/</loc>") !== -1);
 

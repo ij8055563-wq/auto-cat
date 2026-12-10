@@ -67,7 +67,7 @@ const LABELS = {
     qa: "Q&amp;A",
     cheatsheets: "치트시트",
     devtools: "개발자 도구 전체",
-    dev: "개발자 도구 26개",
+    dev: "개발자 도구 31개",
     cli: "CLI",
     guides: "가이드",
     scan: "토큰 스캔"

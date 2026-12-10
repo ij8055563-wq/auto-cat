@@ -26,9 +26,9 @@
         the trail still ends where the reader is.
      4. The head a re-run must never lose: GA4 G-HHENTPNWC8, the Ads
         conversion tag AW-1861737372, and the AdSense site code, on all
-        84 localized pages.
+        90 localized pages.
      5. The builder reads the hub list from the data rather than carrying
-        a second copy, and the data itself names all nine hubs.
+        a second copy, and the data itself names all ten hubs.
      6. The hub pages link down to the guides they hold, so the trail is
         reciprocal.
 
@@ -49,8 +49,8 @@ const ADSENSE = "ca-pub-5516996710274122";
 const DATA = require("../tools/guides-intl.data.js");
 const { UI, GUIDES_INTL, HUBS } = DATA;
 
-const HUB_LANGS = ["hi", "vi", "id", "tl", "pt", "de", "ja", "es", "fr"];
-const PLAIN_LANGS = ["ko", "zh", "tr"];
+const HUB_LANGS = ["ko", "hi", "vi", "id", "tl", "pt", "de", "ja", "es", "fr"];
+const PLAIN_LANGS = ["zh", "tr"];
 
 let failures = 0;
 function ok(label, cond, extra) {
@@ -83,7 +83,7 @@ function rel(lang, slug) { return lang + "/guides/" + slug + ".html"; }
 
 /* ---------- 1. the data names the five hubs, and only the languages that
    really have a page on disk ---------- */
-ok("INTL_DATA.HUBS lists nine hubs", (HUBS || []).length === 9, HUBS && HUBS.map(h => h.lang));
+ok("INTL_DATA.HUBS lists ten hubs", (HUBS || []).length === 10, HUBS && HUBS.map(h => h.lang));
 HUB_LANGS.forEach(lang => {
   ok("HUBS names " + lang, (HUBS || []).some(h => h.lang === lang), HUBS);
   const p = path.join(ROOT, lang, "guides", "index.html");
@@ -173,4 +173,4 @@ if (failures) {
   console.error("\n" + failures + " hub-breadcrumb check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll hub-breadcrumb checks passed (" + GUIDES_INTL.length + " pages, nine hubs reverse-linked).");
+console.log("\nAll hub-breadcrumb checks passed (" + GUIDES_INTL.length + " pages, ten hubs reverse-linked).");

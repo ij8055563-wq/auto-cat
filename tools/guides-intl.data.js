@@ -2710,6 +2710,13 @@ const { GUIDES_INTL_JA } = require("./guides-intl.jabatch.js");
    Spanish or French half of an hreflang pair. */
 const { GUIDES_INTL_ESFR } = require("./guides-intl.esfrbatch.js");
 
+/* Batch 15 — the Korean developer set. Six topics that Korean search asks
+   about and no other market carries: 0x1770 decoding, the priority-fee and
+   CU-limit arithmetic, Base58 ⇄ hex, Token-2022 extensions, the Deno
+   one-line MCP server and the 31 /dev/ tools. They are written in Korean
+   first, have no English twin, and give /ko/ its own door. */
+const { GUIDES_INTL_KO_DEV } = require("./guides-intl.kodevbatch.js");
+
 /* ---------- HI (Hindi) ---------- */
 const GUIDES_INTL_HI = [
 
@@ -3230,6 +3237,7 @@ const GUIDES_INTL_HI = [
    itself is hand-written, and tools/build-scan-pages.js writes the row so
    a scan rebuild never drops it from sitemap.xml. */
 const HUBS = [
+  { lang: "ko", today: "2026-12-10" },
   { lang: "hi", today: "2026-12-10" },
   { lang: "vi", today: "2026-12-10" },
   { lang: "id", today: "2026-12-10" },
@@ -3269,7 +3277,7 @@ const TOPIC_EN = {
 const GUIDES_ALL = GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID,
   GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2, GUIDES_INTL_PT, GUIDES_INTL_VI,
   GUIDES_INTL_ID2, GUIDES_INTL_TL3, GUIDES_INTL_VI2, GUIDES_INTL_TL4, GUIDES_INTL_DE, GUIDES_INTL_JA,
-  GUIDES_INTL_ESFR);
+  GUIDES_INTL_ESFR, GUIDES_INTL_KO_DEV);
 /* Every localized page whose English counterpart is enPath, in LANGS order. */
 function intlAltsFor(enPath) {
   const out = [];
