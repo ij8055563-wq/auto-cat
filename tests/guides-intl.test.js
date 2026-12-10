@@ -186,7 +186,7 @@ GUIDES_INTL.forEach(g => {
 
 /* ---------- coverage: every declared page exists, and the switcher agrees ---------- */
 const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
-ok("seventy-six localized pages in total", GUIDES_INTL.length === 76, GUIDES_INTL.length);
+ok("eighty-four localized pages in total", GUIDES_INTL.length === 84, GUIDES_INTL.length);
 ok("eleven topics across twelve languages", slugs.length === 11 && LANGS.length === 12, slugs.length + "/" + LANGS.length);
 ok("Indonesian carries both base topics", ["solana-rugpull-check", "solana-bundle-wallet-check"].every(slug =>
   GUIDES_INTL.some(g => g.lang === "id" && g.slug === slug)));

@@ -8,7 +8,7 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 651 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 661 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave, the twenty error pages of the eleventh, the
@@ -41,7 +41,7 @@
         the two hubs /de/guides/ and /ja/guides/ — which take it from 626
         to 649, and the two /dev/ pages of the eleventh pack on the same
         day — /dev/base58.html and /dev/priority-fee.html — which take it
-        from 649 to 651).
+        from 649 to 661).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the two
         exceptions are ai.html, the ad landing page, which is deliberately
@@ -77,7 +77,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 651 URLs", locs.length === 651, locs.length);
+ok("sitemap has exactly 661 URLs", locs.length === 661, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -128,7 +128,7 @@ except the number.
    ai.html (the ad landing, pinned byte-for-byte below) and the holder
    announcement, holders/index.html, which describes a feature that is not
    switched on yet. Neither may ever be added to the sitemap, which stays at
-   651 URLs.
+   661 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -199,17 +199,20 @@ ok("the guide cluster now holds 22 guides + hub", count("/guides/") === 23, coun
 ok("the comparison cluster now holds 31 pages + hub", count("/compare/") === 32, count("/compare/"));
 ok("the error cluster now holds 65 pages + hub", count("/errors/") === 66, count("/errors/"));
 ok("the scan cluster now holds 289 tokens + hub", count("/scan/") === 290, count("/scan/"));
-/* 76 localized pages plus the seven hand-written hubs; Filipino is counted
-   below because its language tag is two letters the alternation above does
-   not carry. German and Japanese joined the hub list on 2026-12-10. */
-ok("the localized guide cluster holds 76 pages + the seven hubs", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi)\/guides\//.test(l)).length === 74,
-  locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi)\/guides\//.test(l)).length);
+/* 84 localized pages plus the nine hand-written hubs. The alternation now
+   carries tl as well, so the count is the whole cluster rather than the
+   cluster minus Filipino: German, Japanese, Spanish and French joined the
+   hub list on 2026-12-10, and the last two closed the nine-language set. */
+ok("the localized guide cluster holds 84 pages + the nine hubs", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi|tl)\/guides\//.test(l)).length === 93,
+  locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi|tl)\/guides\//.test(l)).length);
 ok("the German guides have a hub at /de/guides/", locs.indexOf(SITE + "/de/guides/") !== -1);
 ok("the Japanese guides have a hub at /ja/guides/", locs.indexOf(SITE + "/ja/guides/") !== -1);
 ok("the Hindi guides have a hub at /hi/guides/", locs.indexOf(SITE + "/hi/guides/") !== -1);
 ok("the Vietnamese guides have a hub at /vi/guides/", locs.indexOf(SITE + "/vi/guides/") !== -1);
 ok("the Indonesian guides have a hub at /id/guides/", locs.indexOf(SITE + "/id/guides/") !== -1);
 ok("the Portuguese guides have a hub at /pt/guides/", locs.indexOf(SITE + "/pt/guides/") !== -1);
+ok("the Spanish guides have a hub at /es/guides/", locs.indexOf(SITE + "/es/guides/") !== -1);
+ok("the French guides have a hub at /fr/guides/", locs.indexOf(SITE + "/fr/guides/") !== -1);
 
 /* ---------- the /dev/ URLs of the thirteenth wave and after ---------- */
 const DEV_TOOLS = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url", "password-generator",
@@ -435,4 +438,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (651 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html clean, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (661 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html clean, the holder page outside the index on purpose).");

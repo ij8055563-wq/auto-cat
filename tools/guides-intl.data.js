@@ -2701,6 +2701,15 @@ const { GUIDES_INTL_TL4 } = require("./guides-intl.tlbatch4.js");
 const { GUIDES_INTL_DE } = require("./guides-intl.debatch.js");
 const { GUIDES_INTL_JA } = require("./guides-intl.jabatch.js");
 
+/* Batch 14 — the eight pages that close the last two clusters: /es/ and /fr/
+   each get the pre-buy order, the mint authority, LP burned-or-locked and the
+   wallet-drainer signatures, so all nine global clusters now hold eight
+   guides and a hand-written door. Spain and France are the two markets where
+   the four opening guides were already written rather than translated, and
+   every topic here already lives in another market, so each page is the
+   Spanish or French half of an hreflang pair. */
+const { GUIDES_INTL_ESFR } = require("./guides-intl.esfrbatch.js");
+
 /* ---------- HI (Hindi) ---------- */
 const GUIDES_INTL_HI = [
 
@@ -3227,7 +3236,9 @@ const HUBS = [
   { lang: "tl", today: "2026-12-10" },
   { lang: "pt", today: "2026-12-10" },
   { lang: "de", today: "2026-12-10" },
-  { lang: "ja", today: "2026-12-10" }
+  { lang: "ja", today: "2026-12-10" },
+  { lang: "es", today: "2026-12-10" },
+  { lang: "fr", today: "2026-12-10" }
 ];
 
 /* ---------------- English ↔ localized pairing (hreflang) ----------------
@@ -3257,7 +3268,8 @@ const TOPIC_EN = {
 };
 const GUIDES_ALL = GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID,
   GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2, GUIDES_INTL_PT, GUIDES_INTL_VI,
-  GUIDES_INTL_ID2, GUIDES_INTL_TL3, GUIDES_INTL_VI2, GUIDES_INTL_TL4, GUIDES_INTL_DE, GUIDES_INTL_JA);
+  GUIDES_INTL_ID2, GUIDES_INTL_TL3, GUIDES_INTL_VI2, GUIDES_INTL_TL4, GUIDES_INTL_DE, GUIDES_INTL_JA,
+  GUIDES_INTL_ESFR);
 /* Every localized page whose English counterpart is enPath, in LANGS order. */
 function intlAltsFor(enPath) {
   const out = [];

@@ -7,7 +7,7 @@
 
    It was outside the index (noindex,follow) until 2026-12-10, when the
    playbook 251 work found an outside article pointing its canonical here;
-   it is index,follow now and listed in the 651-URL sitemap, so this test
+   it is index,follow now and listed in the 661-URL sitemap, so this test
    is the one place that holds the page honest: every one of the bot's 26
    menu commands must be described, the one-click group link must be
    exact, and the page must stay clean — no scripts, no trackers, no
