@@ -57,7 +57,7 @@ const PAGES = [
         "   parameter: \\\"maxSupportedTransactionVersion\\\": 0\"}}",
         "",
         "# the same six, counted",
-        "5 of 6  -> -32015 (four said version (1), one said version (0))",
+        "5 of 6  -> -32015 (three said version (1), two said version (0))",
         "1 of 6  -> a full transaction object: blockTime, meta, slot"
       ] }, p: [
         "The signature that answered with a transaction was a legacy one, which carries no version prefix and therefore needs no version parameter. The other five were version 0 or version 1, and the endpoint refused to guess what shape to return. A one-line client wrapper — <code>return res.result || null</code> — turns that refusal into the null a dashboard shows.",
@@ -149,7 +149,7 @@ const PAGES = [
         "last log line",
         "  Program 35BCHkjbN1hkMV2wtkDHDKrT2sqC3raaWnBF1cbhBWzY failed: custom program error: 0x5f"
       ] }, p: [
-        "The index and the logs agree, and the pair is what makes the error usable. <code>4</code> alone says where in the message to look; <code>0x5f</code> alone says what the program complained about. Neither tells you what the user did wrong, and the instruction's own data — the eighth entry of the decoded message, truncated in the table above — is the next thing to read."
+        "The index and the logs agree, and the pair is what makes the error usable. <code>4</code> alone says where in the message to look; <code>0x5f</code> alone says what the program complained about. Neither tells you what the user did wrong, and the instruction's own <code>data</code> field — <code>3b6yUUmgaEtCdh8djybgvt7sd8EZmNqZGFVR4gyZ</code> for this one, truncated in the listing above — is the next thing to read."
       ] },
       { h: "95 and 0x5f are the same number", code: { lines: [
         "(95).toString(16)     // \"5f\"",
@@ -509,7 +509,7 @@ const PAGES = [
         rows: [
           ["USDC mint (classic)", "82 bytes", "540,750", "564,001,705,209"],
           ["PYUSD mint (Token-2022)", "866 bytes", "2,559,550", "2,078,412,094"],
-          ["A classic token account", "165 bytes", "754,475", "2,039,280 at creation"]
+          ["A classic token account", "165 bytes", "754,475", "2,039,280 in accounts created before SIMD-0437"]
         ]
       }, p: [
         "The rent figures are the endpoint's own <code>getMinimumBalanceForRentExemption</code> answers for those sizes, read the same day. The USDC mint holds about a thousand times its rent, and the only way lamports get into an account that never spends them is a transfer someone made to the address — a mistake, a vanity send, or a rounding loss swept somewhere. Either way it is not backing for the token, and it is not withdrawable by the mint authority."
@@ -538,7 +538,7 @@ const PAGES = [
         "Four reads, four different questions, and no conversion between them. A tool that shows one of these under the label of another is the reason the question gets asked."
       ], warn: "Do not treat a large lamport balance on a mint as evidence of anything about the token's value, its backing, or its safety. Lamports at an address are public and anyone may add or remove them; the mint's authority and freeze authority are the reads that describe control." },
       { h: "The same mistake on a token account", p: [
-        "A token account has the same split: <code>getBalance</code> on it returns the lamports that keep it rent-exempt, which is 2,039,280 for a 165-byte account, while the token amount is inside <code>data.parsed.info.tokenAmount</code>. Wallets show the second and hide the first, because the first is a storage deposit rather than money."
+        "A token account has the same split: <code>getBalance</code> on it returns the lamports that keep it rent-exempt — 754,475 for a 165-byte account under today's rate, and 2,039,280 in the accounts that were created before the rate changed — while the token amount is inside <code>data.parsed.info.tokenAmount</code>. Wallets show the second and hide the first, because the first is a storage deposit rather than money."
       ] }
     ],
     faq: [
