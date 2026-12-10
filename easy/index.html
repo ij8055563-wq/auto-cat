@@ -223,6 +223,7 @@ footer.lg-foot a{color:var(--muted)}
     <button type="button" id="langEn" aria-pressed="true">English</button>
     <button type="button" id="langKo" aria-pressed="false">한국어</button>
     <span><span class="t-en">Same page, two languages. Nothing is translated by a machine while you read.</span><span class="t-ko">같은 페이지를 두 언어로. 읽는 동안 기계가 번역하지 않습니다.</span></span>
+    <span><span class="t-en">More: <a href="/#langPick" style="color:var(--green)">日本語 · 中文 · Español · Tiếng Việt · Bahasa Indonesia</a></span><span class="t-ko">다른 언어: <a href="/#langPick" style="color:var(--green)">日本語 · 中文 · Español · Tiếng Việt · Bahasa Indonesia</a></span></span>
   </div>
 
   <p class="lg-eyebrow"><span class="t-en">Easy tools · 12 everyday jobs · no sign-up</span><span class="t-ko">쉬운 도구 · 생활 일 12가지 · 회원가입 없음</span></p>
@@ -427,8 +428,13 @@ footer.lg-foot a{color:var(--muted)}
 <script>
 /* AutoCat /easy/ — the one control on this page: English or 한국어.
  * Both languages are already in the HTML, so the switch only changes which
- * spans show and the page's own lang. Nothing is fetched, nothing is stored,
- * and the page is complete with JavaScript turned off (English shows). */
+ * spans show and the page's own lang. Nothing is fetched, and the page is
+ * complete with JavaScript turned off (English shows).
+ *
+ * 2026-12-10: the page now opens in the language the reader already chose on
+ * the terminal (localStorage "autocat_lang"), so a Korean reader who tapped
+ * 한국어 on the home page does not land on English here. Only en/ko exist on
+ * this page; the other five languages live behind the switch on the terminal. */
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -443,6 +449,10 @@ footer.lg-foot a{color:var(--muted)}
   }
   en.addEventListener("click", function () { set("en"); });
   ko.addEventListener("click", function () { set("ko"); });
+  try {
+    var stored = localStorage.getItem("autocat_lang");
+    if (stored === "ko") set("ko");
+  } catch (e) { /* private mode: the page stays English */ }
 })();
 </script>
 </body>

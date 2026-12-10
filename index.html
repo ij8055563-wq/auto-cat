@@ -11863,21 +11863,31 @@ window.AutoCatGraduating = (function () {
 
   const RAID_TONES = [
     { key: "HUMOUR", lines: [
-      function (t) { return t + "? Bold words from someone still waiting on a withdrawal. The cat shipped at 3AM while you were typing. $AUTOCAT"; },
-      function (t) { return "\"" + t + "\" — cool story. The cat has been awake 47 hours and still has better receipts than your thread. $AUTOCAT"; },
-      function (t) { return "you: \"" + t + "\"\nthe cat: already shipped it, went to sleep, shipped it again 🐱 $AUTOCAT"; }
+      function (t) { return T("raid.h1", { t: t }, t + "? Bold words from someone still waiting on a withdrawal. The cat shipped at 3AM while you were typing. $AUTOCAT"); },
+      function (t) { return T("raid.h2", { t: t }, "\"" + t + "\" — cool story. The cat has been awake 47 hours and still has better receipts than your thread. $AUTOCAT"); },
+      function (t) { return T("raid.h3", { t: t }, "you: \"" + t + "\"\nthe cat: already shipped it, went to sleep, shipped it again 🐱 $AUTOCAT"); }
     ] },
     { key: "ALPHA", lines: [
-      function (t) { return t + " is noise. The signal is on-chain: fair launch, 0% team, every dev move public. $AUTOCAT"; },
-      function (t) { return "While the timeline argues about " + t + ", liquidity moves quietly. Check the chart, then check the cat. $AUTOCAT"; },
-      function (t) { return t + " will not pay you. A desk that never logs off might. $AUTOCAT — 24/7, on-chain receipts."; }
+      function (t) { return T("raid.a1", { t: t }, t + " is noise. The signal is on-chain: fair launch, 0% team, every dev move public. $AUTOCAT"); },
+      function (t) { return T("raid.a2", { t: t }, "While the timeline argues about " + t + ", liquidity moves quietly. Check the chart, then check the cat. $AUTOCAT"); },
+      function (t) { return T("raid.a3", { t: t }, t + " will not pay you. A desk that never logs off might. $AUTOCAT — 24/7, on-chain receipts."); }
     ] },
     { key: "MEME", lines: [
-      function (t) { return t + " 🐱→📈 human sleeps, cat ships. $AUTOCAT"; },
-      function (t) { return t + ".\ncat.exe has stopped responding to your bear case. $AUTOCAT"; },
-      function (t) { return t + "? no brakes, no naps, no team allocation. $AUTOCAT"; }
+      function (t) { return T("raid.m1", { t: t }, t + " 🐱→📈 human sleeps, cat ships. $AUTOCAT"); },
+      function (t) { return T("raid.m2", { t: t }, t + ".\ncat.exe has stopped responding to your bear case. $AUTOCAT"); },
+      function (t) { return T("raid.m3", { t: t }, t + "? no brakes, no naps, no team allocation. $AUTOCAT"); }
     ] }
   ];
+  /* The raid lines are sentence templates, so a copy map cannot reach them: they
+     ride the D table with {t} standing in for the topic the reader typed. */
+  function T(key, vars, fallback) {
+    if (window.AutoCatI18n && typeof window.AutoCatI18n.t === "function") {
+      var out = window.AutoCatI18n.t(key, vars);
+      if (out && out !== key) return out;
+    }
+    return fallback;
+  }
+  const RAID_TONE_LABEL = function (k) { return T("raid.tone." + k.toLowerCase(), {}, k); };
   const RAID_DEFAULTS = ["your bags", "this timeline", "the bear case", "that chart", "the night shift"];
 
   const raidForm = document.getElementById("raidForm");
@@ -11890,8 +11900,9 @@ window.AutoCatGraduating = (function () {
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
   function generateRaid() {
-    const topic = String((raidInput && raidInput.value) || "").replace(/\s+/g, " ").trim().slice(0, 90) || pick(RAID_DEFAULTS);
-    raidLines = RAID_TONES.map(function (tone) { return { key: tone.key, text: pick(tone.lines)(topic) }; });
+    const topic = String((raidInput && raidInput.value) || "").replace(/\s+/g, " ").trim().slice(0, 90) ||
+      T("raid.topic." + (1 + Math.floor(Math.random() * 5)), {}, pick(RAID_DEFAULTS));
+    raidLines = RAID_TONES.map(function (tone) { return { key: RAID_TONE_LABEL(tone.key), text: pick(tone.lines)(topic) }; });
     const img = pick(MEMES);
     if (raidImg) raidImg.setAttribute("href", img);
     if (raidPost) {
@@ -11923,6 +11934,9 @@ window.AutoCatGraduating = (function () {
   if (raidForm) {
     raidForm.addEventListener("submit", function (e) { e.preventDefault(); generateRaid(); });
     generateRaid();
+    /* the three sample lines are sentences, not labels: redraw them in the new
+       language when the reader switches instead of leaving the old one behind */
+    document.addEventListener("autocat:lang", function () { generateRaid(); });
   }
 })();
 </script>
@@ -13371,6 +13385,23 @@ window.AutoCatSurvive = (function () {
      every key ship as JSON under /i18n/ so an English visitor downloads none
      of them. */
   var DEN = {
+    "raid.h1": "{t}? Bold words from someone still waiting on a withdrawal. The cat shipped at 3AM while you were typing. $AUTOCAT",
+    "raid.h2": "“{t}” — cool story. The cat has been awake 47 hours and still has better receipts than your thread. $AUTOCAT",
+    "raid.h3": "you: “{t}”\nthe cat: already shipped it, went to sleep, shipped it again 🐱 $AUTOCAT",
+    "raid.a1": "{t} is noise. The signal is on-chain: fair launch, 0% team, every dev move public. $AUTOCAT",
+    "raid.a2": "While the timeline argues about {t}, liquidity moves quietly. Check the chart, then check the cat. $AUTOCAT",
+    "raid.a3": "{t} will not pay you. A desk that never logs off might. $AUTOCAT — 24/7, on-chain receipts.",
+    "raid.m1": "{t} 🐱→📈 human sleeps, cat ships. $AUTOCAT",
+    "raid.m2": "{t}.\ncat.exe has stopped responding to your bear case. $AUTOCAT",
+    "raid.m3": "{t}? no brakes, no naps, no team allocation. $AUTOCAT",
+    "raid.tone.humour": "HUMOUR",
+    "raid.tone.alpha": "ALPHA",
+    "raid.tone.meme": "MEME",
+    "raid.topic.1": "your bags",
+    "raid.topic.2": "this timeline",
+    "raid.topic.3": "the bear case",
+    "raid.topic.4": "that chart",
+    "raid.topic.5": "the night shift",
     "ft.ctxClean": "Clean read — {score}/100. If you are going in, Trojan Bot is the quickest route and 10% cheaper on fees; set your exit before you buy.",
     "ft.ctxMixed": "Mixed read — {score}/100. Compare what the trade costs before you route: Bybit for spot and perps in one account, OKX Web3 for an on-chain swap from your own wallet.",
     "ft.ctxRisky": "Risky read — {score}/100 with {flags} open flag(s). Watch it on GMGN first; the fast desks are not where a risky read belongs.",
@@ -15507,6 +15538,16 @@ window.AutoCatSurvive = (function () {
   var lang = "en";
   var listeners = [];
   var packsLoaded = { en: true };
+  /* Copy map: the last mile for text that has no key of its own. Every pack
+     carries T = {"English sentence": "translated sentence"}, and paintCopy()
+     swaps those exact strings in the live DOM — text nodes and the four
+     attributes a reader sees (placeholder, aria-label, title, alt). English
+     keeps the markup; each node's own English is remembered so a second
+     switch works from the source, not from the previous translation. */
+  var COPY = {};
+  var ATTRS = ["placeholder", "aria-label", "title", "alt"];
+  var copyBusy = false;
+  var copyTimer = null;
   var inflight = {};
   var want = "en";
 
@@ -15572,12 +15613,74 @@ window.AutoCatSurvive = (function () {
     }
   }
 
-  /* i18n/<lang>.json is { lang, L: {key: text}, D: {key: text} }; one slot of
-     the shared tables is filled per language, on first use only. */
+  /* The copy map pass: text that has no key of its own (a long paragraph, a
+     button, a status line, a tool chip label) is matched by its exact English
+     text. The first English seen on a node is remembered, so switching
+     ko → ja → en always reads from the source instead of from the language it
+     is leaving. Nothing runs on a plain English page. */
+  function paintCopy() {
+    if (!document.createTreeWalker || !document.body) return;
+    if (copyBusy) return;
+    var map = lang === "en" ? null : COPY[lang];
+    if (lang !== "en" && !map) return;
+    copyBusy = true;
+    try {
+    var tw = document.createTreeWalker(document.body, 4, null, false);
+    var n = tw.nextNode();
+    while (n) {
+      var el = n.parentNode;
+      var tag = el && el.nodeType === 1 ? el.tagName : "";
+      if (tag !== "SCRIPT" && tag !== "STYLE" && tag !== "TEXTAREA") {
+        if (n.__l8copy === undefined) n.__l8copy = n.nodeValue;
+        var raw = n.__l8copy;
+        var keyRaw = raw.trim();
+        var key = keyRaw.replace(/\s+/g, " ");
+        if (key) {
+          var at = raw.indexOf(keyRaw);
+          var lead = raw.slice(0, at), trail = raw.slice(at + keyRaw.length);
+          var hit = map && typeof map[key] === "string" && map[key];
+          var out = hit ? lead + hit + trail : raw;
+          if (n.nodeValue !== out) n.nodeValue = out;
+        }
+      }
+      n = tw.nextNode();
+    }
+    var nodes = document.querySelectorAll("[placeholder],[aria-label],[title],[alt]");
+    for (var i = 0; i < nodes.length; i += 1) {
+      for (var a = 0; a < ATTRS.length; a += 1) {
+        var name = ATTRS[a];
+        if (!nodes[i].hasAttribute(name)) continue;
+        var prop = "__l8c_" + name;
+        if (nodes[i][prop] === undefined) nodes[i][prop] = nodes[i].getAttribute(name);
+        var orig = nodes[i][prop];
+        var av = orig ? orig.trim() : "";
+        var want2 = map && av && typeof map[av] === "string" && map[av] ? map[av] : orig;
+        if (want2 !== null && nodes[i].getAttribute(name) !== want2) nodes[i].setAttribute(name, want2);
+      }
+    }
+    } finally { copyBusy = false; }
+  }
+
+  /* Panels redraw themselves after the switch (a scan lands, a feed refreshes).
+     Those new text nodes get the same map applied, 250ms after the change, so
+     a status line written by a panel is translated too — and the pass is
+     idempotent, so a second run writes nothing and the loop settles. */
+  function scheduleCopy() {
+    if (copyBusy || lang === "en" || copyTimer) return;
+    copyTimer = setTimeout(function () {
+      copyTimer = null;
+      if (lang === "en") return;
+      try { paintCopy(); } catch (e) { /* a redraw is not fatal */ }
+    }, 250);
+  }
+
+  /* i18n/<lang>.json is { lang, L: {key: text}, D: {key: text}, T: {english: text} };
+     one slot of the shared tables is filled per language, on first use only. */
   function fillPack(code, pack) {
     var i = idxOf(code);
     if (i < 0 || !pack) return;
     var lq = pack.L || {}, dq = pack.D || {};
+    COPY[code] = pack.T || {};
     Object.keys(lq).forEach(function (k) {
       var row = L[k] || (L[k] = [null, null, null, null, null, null]);
       row[i] = lq[k];
@@ -15629,6 +15732,7 @@ window.AutoCatSurvive = (function () {
       }
     }
     paintDataset();
+    paintCopy();
     if (remember) {
       try { localStorage.setItem(KEY, lang); } catch (e) { /* private mode: this tab only */ }
     }
@@ -15738,6 +15842,12 @@ window.AutoCatSurvive = (function () {
   }
   if (LANGS.indexOf(saved) < 0 || saved === "en") render("en", false);
   else apply(saved);
+  if (window.MutationObserver && document.body) {
+    try {
+      new MutationObserver(function () { scheduleCopy(); })
+        .observe(document.body, { childList: true, subtree: true, characterData: true });
+    } catch (e) { /* no observer: the switch still paints once */ }
+  }
 })();
 
 </script>

@@ -52,7 +52,12 @@ LANGS.forEach((code) => {
   ok(code + ".json names its language", pack.lang === code, pack.lang);
   ok(code + ".json carries static copy", !!pack.L && Object.keys(pack.L).length > 500, pack.L && Object.keys(pack.L).length);
   ok(code + ".json carries runtime copy", !!pack.D && Object.keys(pack.D).length > 1900, pack.D && Object.keys(pack.D).length);
-  ok(code + ".json is a fair size (gzip < 70 KB)", zlib.gzipSync(Buffer.from(raw)).length < 70 * 1024,
+  /* 2026-12-10: each pack also carries T, the copy map — the last mile of
+     visible text that has no key of its own (long paragraphs, chips, status
+     lines). That is ~640 strings per language, about 9 KB gzipped, so the fair
+     size moves from 70 KB to 90 KB; the seven-language payload a reader pays
+     for is still one pack, fetched only when that language is chosen. */
+  ok(code + ".json is a fair size (gzip < 90 KB)", zlib.gzipSync(Buffer.from(raw)).length < 90 * 1024,
     zlib.gzipSync(Buffer.from(raw)).length);
 });
 
