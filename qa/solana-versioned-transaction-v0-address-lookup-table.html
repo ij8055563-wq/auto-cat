@@ -199,10 +199,10 @@
 
     <article>
       <h2>The transaction this page was written from</h2>
-      <p>This is a Jupiter swap that landed in slot 479,687,399 on 10 December 2026, read back from a public RPC. It is a version 0 transaction with two signatures, and it touches 23 accounts — far more than a legacy message could have carried:</p>
+      <p>This is a Jupiter swap that landed in slot 479,687,399 on 10 December 2026, read back from a public RPC. It is a version 0 transaction with two signatures and it touches 23 accounts, eight of which are written into the message:</p>
       <pre><code>getTransaction("5aZxhLpX4iaG2hnBDm8Lv3hMCuGSLs7eckzTjNErWPZQTWj4JHDeVKFY2oKFsQ1vnkmwNhwtNLJhthCQCM4KHKR9")
   version           0
-  wire size         886 bytes        (base64 length 1,184)
+  wire size         890 bytes        (1 signature-count byte + 128 + a 761-byte message)
   signatures        2
   account keys      23               (jsonParsed)
   header            2 required · 0 readonly signed · 6 readonly unsigned
@@ -212,7 +212,7 @@
       <div class="note"><p>The header is read straight out of the message: after the signature count and the signatures, byte 0 is the version prefix <code>0x80</code> for v0, and the next four bytes are the counts above. The script that does it is in the last section.</p></div>
 
       <h2>Where the bytes actually go</h2>
-      <p>Add it up and the message is about 758 bytes, the two signatures 128, and the whole thing 886 — comfortably under the cap. The twelve accounts that are not in the message are the ones the table supplies.</p>
+      <p>Add it up and the message is 761 bytes, the two signatures 128, and the whole thing 890 — comfortably under the cap. The fifteen accounts that are not in the message are the ones the table supplies.</p>
       <table>
         <thead><tr><th>Part of the transaction</th><th>Bytes</th><th>Note</th></tr></thead>
         <tbody>
@@ -221,15 +221,15 @@
           <tr><td>Version prefix + header</td><td>4</td><td><code>0x80</code>, then three counts</td></tr>
           <tr><td>Static account keys</td><td>256</td><td>8 × 32</td></tr>
           <tr><td>Recent blockhash</td><td>32</td><td>always 32</td></tr>
-          <tr><td>Instructions</td><td>≈ 300</td><td>the swap, its compute budget and the transfer</td></tr>
-          <tr><td>Address table lookups</td><td>≈ 40</td><td>one 32-byte table address plus 15 indices</td></tr>
+          <tr><td>Instructions</td><td>≈ 419</td><td>the swap, its compute budget and the transfer, with the count byte</td></tr>
+          <tr><td>Address table lookups</td><td>50</td><td>one 32-byte table address, two count bytes and 15 one-byte indices</td></tr>
         </tbody>
       </table>
 
       <h2>What the table buys, in bytes</h2>
-      <p>Fifteen addresses at 32 bytes each would be 480 bytes written into the message. As lookup-table indices they cost one byte each, plus one 32-byte reference to the table and two bytes of counts: 49 bytes in total. The saving is 431 bytes.</p>
-      <pre><code>886 + 431 = 1,317 bytes   // the same swap as a legacy message
-1,317 &gt; 1,232             // and therefore not sendable at all</code></pre>
+      <p>Fifteen addresses at 32 bytes each would be 480 bytes written into the message. As lookup-table indices they cost one byte each, plus one 32-byte reference to the table and two bytes of counts: 49 bytes in total. The saving is 431 bytes — 430 within a byte of rounding, which is what the arithmetic below uses.</p>
+      <pre><code>890 + 430 = 1,320 bytes   // the same swap written as a legacy message
+1,320 &gt; 1,232             // and therefore not sendable at all</code></pre>
       <div class="warn"><p><b>Careful.</b> This is why a wallet that builds legacy transactions fails on a routed swap while the same route through a v0 builder succeeds. The failure is not a fee problem and not a slippage problem: the transaction does not fit in one packet.</p></div>
 
       <h2>Version 1 is already on chain</h2>

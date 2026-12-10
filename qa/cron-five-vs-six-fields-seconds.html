@@ -92,7 +92,7 @@
           "name": "Is `0 0 12 * * ?` valid in crontab?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It parses as five fields and a command: minute 0, hour 0? No — minute 0, hour 0, day 12, every month, every weekday, and the command starts with \"?\". It will run at midnight on the 12th with a command that is almost certainly not what you meant. Use the five-field form `0 12 * * *`."
+            "text": "It parses, and not as you meant it. crontab reads five fields — minute 0, hour 0, day 12, every month, every weekday — and hands the rest to the shell, so the command begins with \"?\". The job runs at midnight on the 12th with a command that is almost certainly not a program. The five-field form of the same schedule is `0 12 * * *`."
           }
         },
         {
@@ -203,9 +203,9 @@
       <table>
         <thead><tr><th>Expression</th><th>Five-field (crontab)</th><th>Six-field (Quartz family)</th></tr></thead>
         <tbody>
-          <tr><td><code>0 12 * * *</code></td><td>12:00 every day</td><td>12:00:00 every minute of every hour — no, the sixth field has no hour to read</td></tr>
-          <tr><td><code>0 0 12 * * ?</code></td><td>12:00 daily, and the command starts with <code>?</code></td><td>12:00:00 daily</td></tr>
-          <tr><td><code>*/10 * * * * *</code></td><td>invalid minute field</td><td>every 10 seconds</td></tr>
+          <tr><td><code>0 12 * * *</code></td><td>12:00 every day</td><td>rejected: six fields are required, and this has five</td></tr>
+          <tr><td><code>0 0 12 * * ?</code></td><td>00:00 on the 12th, and the command starts with <code>?</code></td><td>12:00:00 daily</td></tr>
+          <tr><td><code>*/10 * * * * *</code></td><td>every 10 minutes, and the command starts with <code>*</code></td><td>every 10 seconds</td></tr>
           <tr><td><code>0 0 12 ? * MON#2</code></td><td>not cron syntax at all</td><td>the second Monday of each month at noon</td></tr>
         </tbody>
       </table>
@@ -263,7 +263,7 @@ TZ=America/New_York 2026-12-10T03:00:00Z -&gt; Wed Dec 09 2026 22:00:00 GMT-0500
       </details>
       <details>
         <summary>Is `0 0 12 * * ?` valid in crontab?</summary>
-        <p>It parses as five fields and a command: minute 0, hour 0? No — minute 0, hour 0, day 12, every month, every weekday, and the command starts with "?". It will run at midnight on the 12th with a command that is almost certainly not what you meant. Use the five-field form `0 12 * * *`.</p>
+        <p>It parses, and not as you meant it. crontab reads five fields — minute 0, hour 0, day 12, every month, every weekday — and hands the rest to the shell, so the command begins with "?". The job runs at midnight on the 12th with a command that is almost certainly not a program. The five-field form of the same schedule is `0 12 * * *`.</p>
       </details>
       <details>
         <summary>What is the difference between L and W?</summary>

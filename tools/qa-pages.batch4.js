@@ -119,9 +119,9 @@ const PAGES = [
       { h: "The same line in the two languages", table: {
         head: ["Expression", "Five-field (crontab)", "Six-field (Quartz family)"],
         rows: [
-          ["<code>0 12 * * *</code>", "12:00 every day", "12:00:00 every minute of every hour — no, the sixth field has no hour to read"],
-          ["<code>0 0 12 * * ?</code>", "12:00 daily, and the command starts with <code>?</code>", "12:00:00 daily"],
-          ["<code>*/10 * * * * *</code>", "invalid minute field", "every 10 seconds"],
+          ["<code>0 12 * * *</code>", "12:00 every day", "rejected: six fields are required, and this has five"],
+          ["<code>0 0 12 * * ?</code>", "00:00 on the 12th, and the command starts with <code>?</code>", "12:00:00 daily"],
+          ["<code>*/10 * * * * *</code>", "every 10 minutes, and the command starts with <code>*</code>", "every 10 seconds"],
           ["<code>0 0 12 ? * MON#2</code>", "not cron syntax at all", "the second Monday of each month at noon"]
         ]
       }, p: [
@@ -160,7 +160,7 @@ const PAGES = [
     ],
     faq: [
       { q: "How many fields does a Unix crontab take?", a: "Five: minute, hour, day of month, month, day of week. The rest of the line is the command, which is why a six-field line is accepted and then runs something unexpected — the sixth field becomes the first word of the command." },
-      { q: "Is `0 0 12 * * ?` valid in crontab?", a: "It parses as five fields and a command: minute 0, hour 0? No — minute 0, hour 0, day 12, every month, every weekday, and the command starts with \"?\". It will run at midnight on the 12th with a command that is almost certainly not what you meant. Use the five-field form `0 12 * * *`." },
+      { q: "Is `0 0 12 * * ?` valid in crontab?", a: "It parses, and not as you meant it. crontab reads five fields — minute 0, hour 0, day 12, every month, every weekday — and hands the rest to the shell, so the command begins with \"?\". The job runs at midnight on the 12th with a command that is almost certainly not a program. The five-field form of the same schedule is `0 12 * * *`." },
       { q: "What is the difference between L and W?", a: "L is the last day of the month; W is the nearest weekday to a given day. `15W` is the weekday closest to the 15th, so a 15th that falls on a Saturday fires on the 14th, and one that falls on a Sunday fires on the 16th." },
       { q: "Why does my cron run at the wrong hour after a deploy?", a: "Because the new container's timezone is different. A base image with no TZ set runs in UTC, and a schedule written for local time is then off by the offset — nine hours for Seoul, five or four for New York depending on the season." },
       { q: "Do systemd timers have the same problem?", a: "They have a different syntax and the same class of problem. systemd takes OnCalendar expressions and a timezone, and it will happily run a five-field cron string through a compatibility flag — which is one more reason to name the system before writing the line." }

@@ -9,7 +9,7 @@
    number quoted here was produced on 2026-12-10 on this machine or read
    from a public Solana RPC that day:
 
-     - the 23-account v0 transaction (2 signatures, 886 bytes on the wire,
+     - the 23-account v0 transaction (2 signatures, 890 bytes on the wire,
        8 static keys, fee 11,116 lamports, 60,863 CU) came from
        getTransaction on api.mainnet-beta.solana.com, and its header bytes
        were decoded by the script printed on the page;
@@ -55,11 +55,11 @@ const PAGES = [
     ],
     blocks: [
       { h: "The transaction this page was written from", p: [
-        "This is a Jupiter swap that landed in slot 479,687,399 on 10 December 2026, read back from a public RPC. It is a version 0 transaction with two signatures, and it touches 23 accounts — far more than a legacy message could have carried:"
+        "This is a Jupiter swap that landed in slot 479,687,399 on 10 December 2026, read back from a public RPC. It is a version 0 transaction with two signatures and it touches 23 accounts, eight of which are written into the message:"
       ], code: { lines: [
         "getTransaction(\"5aZxhLpX4iaG2hnBDm8Lv3hMCuGSLs7eckzTjNErWPZQTWj4JHDeVKFY2oKFsQ1vnkmwNhwtNLJhthCQCM4KHKR9\")",
         "  version           0",
-        "  wire size         886 bytes        (base64 length 1,184)",
+        "  wire size         890 bytes        (1 signature-count byte + 128 + a 761-byte message)",
         "  signatures        2",
         "  account keys      23               (jsonParsed)",
         "  header            2 required · 0 readonly signed · 6 readonly unsigned",
@@ -75,17 +75,17 @@ const PAGES = [
           ["Version prefix + header", "4", "<code>0x80</code>, then three counts"],
           ["Static account keys", "256", "8 × 32"],
           ["Recent blockhash", "32", "always 32"],
-          ["Instructions", "≈ 300", "the swap, its compute budget and the transfer"],
-          ["Address table lookups", "≈ 40", "one 32-byte table address plus 15 indices"]
+          ["Instructions", "≈ 419", "the swap, its compute budget and the transfer, with the count byte"],
+          ["Address table lookups", "50", "one 32-byte table address, two count bytes and 15 one-byte indices"]
         ]
       }, p: [
-        "Add it up and the message is about 758 bytes, the two signatures 128, and the whole thing 886 — comfortably under the cap. The twelve accounts that are not in the message are the ones the table supplies."
+        "Add it up and the message is 761 bytes, the two signatures 128, and the whole thing 890 — comfortably under the cap. The fifteen accounts that are not in the message are the ones the table supplies."
       ] },
       { h: "What the table buys, in bytes", p: [
-        "Fifteen addresses at 32 bytes each would be 480 bytes written into the message. As lookup-table indices they cost one byte each, plus one 32-byte reference to the table and two bytes of counts: 49 bytes in total. The saving is 431 bytes."
+        "Fifteen addresses at 32 bytes each would be 480 bytes written into the message. As lookup-table indices they cost one byte each, plus one 32-byte reference to the table and two bytes of counts: 49 bytes in total. The saving is 431 bytes — 430 within a byte of rounding, which is what the arithmetic below uses."
       ], code: { lines: [
-        "886 + 431 = 1,317 bytes   // the same swap as a legacy message",
-        "1,317 > 1,232             // and therefore not sendable at all"
+        "890 + 430 = 1,320 bytes   // the same swap written as a legacy message",
+        "1,320 > 1,232             // and therefore not sendable at all"
       ] }, warn: "This is why a wallet that builds legacy transactions fails on a routed swap while the same route through a v0 builder succeeds. The failure is not a fee problem and not a slippage problem: the transaction does not fit in one packet." },
       { h: "Version 1 is already on chain", p: [
         "The same endpoint now serves transactions whose <code>version</code> is <code>1</code>, and two things about them are worth knowing before you parse one. Their message carries a <code>transactionConfig</code> field instead of <code>addressTableLookups</code>, and a client that pins version 0 gets an error rather than a silent downgrade:"
@@ -402,9 +402,9 @@ const PAGES = [
           ["SPL token account", "165", "754,475 lamports"],
           ["Token-2022 account with withheld-fee state", "182", "798,250 lamports"],
           ["SPL mint", "82", "540,750 lamports"],
-          ["Token-2022 mint with five extensions", "866", "6,027,360 lamports (165 × 36,528 at the current rate)"]
+          ["Token-2022 mint with five extensions", "866", "2,559,550 lamports"]
         ]
-      }, note: "The rent numbers in the last row are the extension cost, not the derivation: an 866-byte mint has more state to hold, and whoever creates it pays for that state. The address is free; the account is not." }
+      }, note: "The rent numbers in the last row are the extension cost, not the derivation: at the 2,575-lamports-per-byte rate SIMD-0437 set, every 866-byte account holds (128 + 866) × 2,575 = 2,559,550 lamports, which is what getMinimumBalanceForRentExemption(866) answered on the day. The address is free; the account is not." }
     ],
     faq: [
       { q: "Can I compute an ATA without the SDK?", a: "Yes. The derivation is SHA-256 over the owner, the token program, the mint, a bump and the ATA program id, and the only non-obvious part is the off-curve test, which is arithmetic on the ed25519 field. The twenty lines on this page are the whole of it." },
@@ -489,7 +489,7 @@ const PAGES = [
           ["SPL token account", "165", "754,475"],
           ["Token-2022 token account, fee extension", "182", "798,250"],
           ["SPL mint", "82", "540,750"],
-          ["Token-2022 mint, five extensions", "866", "6,027,360"]
+          ["Token-2022 mint, five extensions", "866", "2,559,550"]
         ]
       }, p: [
         "That is also why an airdrop of a Token-2022 token can cost the sender more than expected: the recipient's associated account is bigger, and the sender pays to create it."
