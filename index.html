@@ -6082,6 +6082,28 @@
             <span class="stamp">Meme 03</span>
           </figcaption>
         </figure>
+        <figure class="meme reveal" style="margin:0" data-time-art="01:00 AM">
+          <picture>
+            <source type="image/webp" srcset="autocat_meme_04-480.webp 480w, autocat_meme_04-960.webp 960w" sizes="(max-width:620px) 100vw, (max-width:980px) 50vw, 25vw">
+            <img src="autocat_meme_04.png" alt="AutoCat in a neon green hoodie and sunglasses drinking an energy can at a laptop, 01:00 AM on the wall, caption STILL SHIPPING $AUTOCAT" width="1254" height="1254" loading="lazy" decoding="async">
+          </picture>
+          <figcaption class="meme-cap">
+            <p>01:00 AM · Still Shipping</p>
+            <span class="stamp">Meme 04</span>
+          </figcaption>
+        </figure>
+
+        <figure class="meme reveal" style="margin:0" data-time-art="04:00 AM">
+          <picture>
+            <source type="image/webp" srcset="autocat_meme_05-480.webp 480w, autocat_meme_05-960.webp 960w" sizes="(max-width:620px) 100vw, (max-width:980px) 50vw, 25vw">
+            <img src="autocat_meme_05.png" alt="AutoCat in a green hoodie and sunglasses working a laptop while a purple clock reads 4:00 AM, caption SLEEP IS FOR HUMANS" width="1080" height="1080" loading="lazy" decoding="async">
+          </picture>
+          <figcaption class="meme-cap">
+            <p>04:00 AM · Sleep Is for Humans</p>
+            <span class="stamp">Meme 05</span>
+          </figcaption>
+        </figure>
+
         <figure class="meme reveal" style="margin:0" data-time-art="03:00 AM">
           <picture>
             <source type="image/webp" srcset="autocat_meme_06-480.webp 480w, autocat_meme_06-960.webp 960w" sizes="(max-width:620px) 100vw, (max-width:980px) 50vw, 25vw">
@@ -6697,13 +6719,13 @@
              recorded, plus the 7 vote boards in the row below = 42.
              Telegram: the official room sat at ~342 members on 2026-12-08, so
              the cell reads 340+ and never a made-up exact number. Meme frames
-             = autocat_meme_*.png (11), reaction stickers = autocat_react_*.png
+             = autocat_meme_*.png (13), reaction stickers = autocat_react_*.png
              (4). drafts/listings-100-progress.md tracks ~17 more submissions
              that are not on this page yet; add them here before counting them.
              Never put the on-chain holder count in this row. -->
         <div class="live-strip reveal">
           <div class="live-cell"><b>340+</b><span data-i18n-key="vote.c1">Cats in the Telegram</span></div>
-          <div class="live-cell"><b>11</b><span data-i18n-key="vote.c2">Meme frames shipped</span></div>
+          <div class="live-cell"><b>13</b><span data-i18n-key="vote.c2">Meme frames shipped</span></div>
           <div class="live-cell"><b>4</b><span data-i18n-key="vote.c3">Reaction stickers</span></div>
           <div class="live-cell"><b>42</b><span data-i18n-key="vote.c4">Free listings &amp; boards</span></div>
         </div>
@@ -17036,6 +17058,54 @@ window.AutoCatHotCore = (function () {
   }
   window.addEventListener("hashchange", fromHash);
   fromHash();
+})();
+</script>
+<script>
+/* A <picture> gives the WebP it picks one attempt: if that file comes back
+   broken — a deploy purge, a dropped mobile connection — the browser paints the
+   broken-image icon and never falls through to the PNG underneath. The gallery
+   is the page's whole distribution strategy, so every frame gets two more tries:
+   the other WebP width, then the full 1080px PNG. Nothing else on the page is
+   touched, and a frame that loads first time is left alone. */
+(function () {
+  "use strict";
+  var frames = document.querySelectorAll("#memes picture img");
+  if (!frames.length) return;
+  var NEXT = ["-960.webp", "-480.webp", ".png"];
+
+  function rescue(img) {
+    var base = (img.getAttribute("src") || "").replace(/\.png$/, "");
+    var tried = parseInt(img.getAttribute("data-tried") || "0", 10);
+    var picture = img.parentElement;
+    while (tried < NEXT.length) {
+      var url = base + NEXT[tried];
+      tried += 1;
+      if (url === img.currentSrc) continue;   /* that is the one that just failed */
+      img.setAttribute("data-tried", String(tried));
+      if (picture) {
+        var sources = picture.querySelectorAll('source[type="image/webp"]');
+        for (var i = 0; i < sources.length; i += 1) sources[i].remove();
+      }
+      img.src = url;
+      return;
+    }
+  }
+
+  for (var i = 0; i < frames.length; i += 1) {
+    frames[i].addEventListener("error", function () { rescue(this); });
+  }
+
+  /* an image that failed before this script reached the page still shows the
+     broken icon, so sweep once the page has settled instead of waiting for a
+     second error event that will never come */
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      for (var j = 0; j < frames.length; j += 1) {
+        var img = frames[j];
+        if (img.complete && img.naturalWidth === 0 && !img.getAttribute("data-tried")) rescue(img);
+      }
+    }, 1200);
+  });
 })();
 </script>
 </body>

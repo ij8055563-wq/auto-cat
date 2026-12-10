@@ -45,7 +45,7 @@ var cards = gallery.split('<figure class="meme reveal"').slice(1).map(function (
   };
 });
 
-check("the gallery holds every meme frame", cards.length, 11);
+check("the gallery holds every meme frame", cards.length, 13);
 
 /* ---- the clock itself: HH:MM AM/PM, at the head of the caption ---- */
 var TIME = /^(\d{1,2}):(\d{2}) (AM|PM)/;
@@ -72,7 +72,7 @@ cards.forEach(function (card) {
 });
 
 check("frames that needed an overlay got one", overlays, 3);
-check("frames with the clock in the art stay untouched", baked, 8);
+check("frames with the clock in the art stay untouched", baked, 10);
 
 /* ---- the exact request: the top row was the row without a time ---- */
 var byFile = {};

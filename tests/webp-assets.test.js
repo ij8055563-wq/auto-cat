@@ -15,7 +15,7 @@ function check(name, actual, expected) { ok(name + " -> " + JSON.stringify(expec
 
 const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
-const MEMES = ["autocat_meme_01", "autocat_meme_02", "autocat_meme_03", "autocat_meme_06", "autocat_meme_07",
+const MEMES = ["autocat_meme_01", "autocat_meme_02", "autocat_meme_03", "autocat_meme_04", "autocat_meme_05", "autocat_meme_06", "autocat_meme_07",
   "autocat_meme_08", "autocat_meme_09", "autocat_meme_10", "autocat_meme_11", "autocat_meme_12", "autocat_meme_13",
   "autocat_react_gm", "autocat_react_hodl", "autocat_react_lfg", "autocat_react_ship"];
 
@@ -50,9 +50,9 @@ MEMES.forEach((base) => {
   webp480Total += size(base + "-480.webp");
   webp960Total += size(base + "-960.webp");
 });
-ok("the 15 memes drop at least 95% at 480w", webp480Total < pngTotal * 0.05, [webp480Total, pngTotal]);
-ok("the 15 memes drop at least 90% at 960w", webp960Total < pngTotal * 0.1, [webp960Total, pngTotal]);
-ok("the whole 480w meme set is under 600 KB", webp480Total < 600 * 1024, webp480Total);
+ok("the 17 memes drop at least 95% at 480w", webp480Total < pngTotal * 0.05, [webp480Total, pngTotal]);
+ok("the 17 memes drop at least 90% at 960w", webp960Total < pngTotal * 0.1, [webp960Total, pngTotal]);
+ok("the whole 480w meme set is under 700 KB", webp480Total < 700 * 1024, webp480Total);
 
 /* ---------------- 2 · the page points at them ---------------- */
 check("no img still loads the 1.1 MB logo PNG", (html.match(/src="autocat_logo\.png"/g) || []).length, 0);
@@ -72,15 +72,15 @@ ok("the head preloads the responsive logo",
   html.indexOf('<link rel="preload" as="image" type="image/webp" imagesrcset="autocat_logo-320.webp 320w, autocat_logo-480.webp 480w, autocat_logo-960.webp 960w"') !== -1);
 
 const sources = html.match(/<source type="image\/webp" srcset="[^"]+"/g) || [];
-check("one WebP source per meme", sources.length, 15);
+check("one WebP source per meme", sources.length, 17);
 MEMES.forEach((base) => {
   ok("the " + base + " picture offers WebP at 480 and 960",
     html.indexOf('<source type="image/webp" srcset="' + base + '-480.webp 480w, ' + base + '-960.webp 960w"') !== -1);
 });
-ok("every WebP source carries its own sizes", (html.match(/<source type="image\/webp"[^>]*sizes="\(max-width:620px\) 100vw/g) || []).length === 15);
+ok("every WebP source carries its own sizes", (html.match(/<source type="image\/webp"[^>]*sizes="\(max-width:620px\) 100vw/g) || []).length === 17);
 
 /* the PNG fallback the old browsers and the download button still use */
-check("the meme fallback stays a PNG", (html.match(/<img src="autocat_(?:meme|react)_[a-z0-9]+\.png"/g) || []).length, 15);
+check("the meme fallback stays a PNG", (html.match(/<img src="autocat_(?:meme|react)_[a-z0-9]+\.png"/g) || []).length, 17);
 
 /* ---------------- 3 · the social card keeps what crawlers need ---------------- */
 ok("og:image stays a PNG (the 1200x630 share card)", html.indexOf('<meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">') !== -1);

@@ -115,7 +115,7 @@ function cellValue(n) {
 }
 
 ok("Telegram cell reads 340+", cellValue(1) === "340+", cellValue(1));
-ok("meme frames cell reads 11", cellValue(2) === "11", cellValue(2));
+ok("meme frames cell reads 13", cellValue(2) === "13", cellValue(2));
 ok("reaction stickers cell reads 4", cellValue(3) === "4", cellValue(3));
 var boardsCell = cellValue(4);
 ok("listings + boards cell reads 42", boardsCell === "42", boardsCell);
