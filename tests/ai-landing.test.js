@@ -245,13 +245,19 @@ check("no external stylesheets", count(html, '<link rel="stylesheet"'), 0);
 check("no remote fonts", count(html, "fonts.googleapis.com") + count(html, "fonts.gstatic.com"), 0);
 check("no remote images in the body", count(html, '<img src="http'), 0);
 ok("no update-banner leftovers", !/updateBar|update-bar|New build/i.test(html));
-ok("the only outbound links are the workspace, privacy, terms and social",
+/* every absolute link leaves for the site itself, except the one chat-app
+   door the 2026-12-10 conversion pass added: the AI bot on Telegram. Kept as
+   an explicit allow-list, so a new outside host still fails this check. */
+var ALLOWED_OUTSIDE = ["t.me/autocat_sol_ai_bot"];
+ok("the only outbound links are the workspace, the bot, privacy, terms and social",
   (function () {
     var ext = all(html, /href="https?:\/\/([^"]+)"/g).map(function (m) { return m[1]; });
     return ext.every(function (u) {
-      return u.indexOf("autocatsol.com") === 0;
+      return u.indexOf("autocatsol.com") === 0 || ALLOWED_OUTSIDE.indexOf(u) !== -1;
     });
-  })());
+  })(),
+  all(html, /href="https?:\/\/([^"]+)"/g).map(function (m) { return m[1]; })
+    .filter(function (u) { return u.indexOf("autocatsol.com") !== 0 && ALLOWED_OUTSIDE.indexOf(u) === -1; }));
 
 /* the workspace hand-off the brief asks for */
 var ctaLinks = all(html, /<a class="btn btn-primary[^"]*" href="(https?:\/\/[^"]+)">([^<]*)/g)

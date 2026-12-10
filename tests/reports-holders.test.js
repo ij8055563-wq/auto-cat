@@ -227,7 +227,7 @@ ok("sitemap does not list the holder page", locs.indexOf(SITE + "/holders/") ===
   locs.indexOf(SITE + "/holders/index.html") === -1);
 
 /* ---------- ai.html untouched ---------- */
-const AI_HASH = "a45a2c7c27458770441323b7c565c17d9d2680b78f1a67315e1fcf8eddb64f49";
+const AI_HASH = "8bc6620e457a075c7e74c364301bb233b750fc4ae99f9218cfc0529534397cf8";
 ok("ai.html still hashes to the pinned digest",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

@@ -261,17 +261,25 @@ ok("the hand-off is above the paragraph", hubAt !== -1 && heroLede > hubAt, { hu
 ok("the hand-off is the primary button", /class="btn btn-primary btn-hub" href="https:\/\/autocatsol\.com\/"/.test(hero));
 check("the hand-off appears four times (hero, instant result, middle, closing CTA)", count(ai, "Open Full 176-Tool Terminal"), 4);
 
-var doors = (hero.match(/<a href="https:\/\/autocatsol\.com\/#[a-zA-Z0-9_-]+">/g) || []);
-check("three quick doors under the hand-off", doors.length, 3);
-ok("every door points at a real section of the terminal",
-  doors.every(function (d) {
-    var id = (d.match(/#([a-zA-Z0-9_-]+)/) || [])[1];
-    return index.indexOf('id="' + id + '"') !== -1;
-  }), doors);
-ok("the doors stay in the page's own vocabulary",
-  !/(crypto|token|coin|wallet|rug|solana|memecoin|profit|investment)/i.test((hero.match(/<nav class="quick"[\s\S]*?<\/nav>/) || [""])[0]));
+/* the three doors under the hand-off: the free dev shelf, the one-second risk
+   read and the AI bot. They were deep links into the terminal's sections
+   until 2026-12-10; the campaign's 390px first screen converts better on a
+   shelf the reader can open without an install, and the Hindi hub sits on the
+   line right under them. */
+var quick = (hero.match(/<nav class="quick"[\s\S]*?<\/nav>/) || [""])[0] || "";
+var doors = (quick.match(/<a href="([^"]+)"/g) || []).map(function (d) { return d.slice(9, -1); });
+check("three doors under the hand-off", doors.length, 3);
+check("the doors open the dev shelf, the risk read and the bot",
+  doors.join(","), "/dev/,/scan/,https://t.me/autocat_sol_ai_bot");
+ok("the dev shelf door exists on disk", fs.existsSync(path.join(ROOT, "dev", "index.html")));
+ok("the risk-read door exists on disk", fs.existsSync(path.join(ROOT, "scan", "index.html")));
+ok("the Hindi hub sits on its own line under the doors",
+  /class="hero-lang"[\s\S]*?href="\/hi\/guides\/"[\s\S]*?href="\/hi\/dev\/"[\s\S]*?href="\/qa\/"/.test(hero),
+  (hero.match(/<p class="hero-lang">[\s\S]*?<\/p>/) || [""])[0].slice(0, 160));
+ok("the doors and that line stay in the page's own vocabulary",
+  !/(crypto|token|coin|wallet|rug|solana|memecoin|profit|investment)/i.test(quick + (hero.match(/<p class="hero-lang">[\s\S]*?<\/p>/) || [""])[0]));
 ok("the doors are not primary buttons (the ad-review CTA test stays true)",
-  (hero.match(/<a href="https:\/\/autocatsol\.com\/#[^"]+" class="btn/) || []).length === 0);
+  (quick.match(/<a href="[^"]+" class="btn/) || []).length === 0);
 
 /* 375px: the nav hand-off used to run 13px past the right edge */
 ok("a 520px breakpoint exists for the phone", /@media \(max-width:520px\)\{/.test(ai));

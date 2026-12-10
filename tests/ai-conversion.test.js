@@ -178,7 +178,21 @@ var plain = outbound.filter(function (h) { return h === "https://autocatsol.com/
 var deep = outbound.filter(function (h) { return h !== "https://autocatsol.com/"; });
 
 ok("the page carries six plain hand-off buttons", plain.length === 6, plain.length);
-ok("the page carries three deep doors", deep.length === 3, deep);
+/* The three doors under the hand-off were absolute deep links into the
+   terminal (#scanPanel, #whale-cluster, #smartEntrySignalPanel) until
+   2026-12-10; they are now the free shelves (/dev/, /scan/) and the AI bot,
+   on site-relative paths, so no hand-off counter follows a shelf tap. What
+   this block still holds is that nothing else leaves for the main site. */
+ok("no absolute deep door is left to be tagged", deep.length === 0, deep);
+var quick = (body.match(/<nav class="quick"[\s\S]*?<\/nav>/) || [""])[0];
+var doors = (quick.match(/<a href="([^"]+)"/g) || []).map(function (a) {
+  return a.slice(9, -1);
+});
+ok("three doors sit under the hand-off", doors.length === 3, doors);
+ok("the doors are the dev shelf, the risk read and the AI bot",
+  JSON.stringify(doors.slice().sort()) === JSON.stringify(["/dev/", "/scan/", "https://t.me/autocat_sol_ai_bot"].sort()), doors);
+ok("every door is a plain link, not a hand-off button",
+  !/<a href="[^"]+" class="btn/.test(quick), quick.slice(0, 120));
 ok("the primary hand-off is one of them",
   outbound.indexOf("https://autocatsol.com/") !== -1);
 

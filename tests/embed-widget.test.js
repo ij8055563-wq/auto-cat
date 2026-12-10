@@ -135,7 +135,7 @@ ok("embed.html is listed in the sitemap once",
 
 /* ---------------- 8. ai.html was not touched ---------------- */
 const crypto = require("crypto");
-const AI_HASH = "a45a2c7c27458770441323b7c565c17d9d2680b78f1a67315e1fcf8eddb64f49";
+const AI_HASH = "8bc6620e457a075c7e74c364301bb233b750fc4ae99f9218cfc0529534397cf8"; /* re-pinned 2026-12-10 after the /ai.html conversion pass (shelf doors + Hindi line); the page was edited on purpose, not drifted */
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

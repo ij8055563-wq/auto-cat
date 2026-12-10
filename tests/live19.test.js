@@ -346,11 +346,13 @@ check("version.json names the Live 19 build", ver.build, "2026-12-08-live20b");
    click tag now matches the root and its deep links only, so a future link
    to /ai.html cannot be counted as a hand-off. Still no coin words, still
    the same two counters; the hash below moved with it, and the first screen
-   at 375px is measured in tests/ai-conversion.test.js.
+   at 375px is measured in tests/ai-conversion.test.js. It moved again on
+   2026-12-10, when the three hero doors became the shelf doors (/dev/, /scan/,
+   the AI bot) and a Hindi + Q&A line landed under them.
    Nothing else may move. */
 var crypto = require("crypto");
 var aiHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "..", "ai.html"))).digest("hex");
-check("ai.html is byte-for-byte unchanged", aiHash, "a45a2c7c27458770441323b7c565c17d9d2680b78f1a67315e1fcf8eddb64f49");
+check("ai.html is byte-for-byte unchanged", aiHash, "8bc6620e457a075c7e74c364301bb233b750fc4ae99f9218cfc0529534397cf8");
 
 /* ---------------- seven-language copy ---------------- */
 function readDict(name) {

@@ -37,7 +37,7 @@ const crypto = require("crypto");
 const ROOT = path.join(__dirname, "..");
 const DEV = path.join(ROOT, "dev");
 const BRAND = '<a class="lg-brand" href="/">AutoCat</a>';
-const AI_HASH = "a45a2c7c27458770441323b7c565c17d9d2680b78f1a67315e1fcf8eddb64f49";
+const AI_HASH = "8bc6620e457a075c7e74c364301bb233b750fc4ae99f9218cfc0529534397cf8"; /* re-pinned 2026-12-10 after the /ai.html conversion pass (shelf doors + Hindi line); the page was edited on purpose, not drifted */
 
 let failures = 0;
 function ok(label, cond, extra) {
