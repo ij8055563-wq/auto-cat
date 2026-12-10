@@ -250,7 +250,7 @@ ok("the scan cluster still has 71 tokens", fs.readdirSync(path.join(__dirname, "
 ok("the build stamp is live18a", html.indexOf('content="2026-12-08-live20b"') !== -1);
 ok("the page now says 171 free tools", html.indexOf("176 free tools") !== -1 && html.indexOf("61 free tools") === -1);
 ok("the navigation count moved with it", html.indexOf("🤖 176 Tools") !== -1 && html.indexOf("🤖 61 Tools") === -1);
-ok("the roadmap counts the new desks", html.indexOf("152 free browser desks") !== -1);
+ok("the roadmap states the 176-tool shelf the plan actually ships", html.indexOf("176 tools</b> in the browser") !== -1 && html.indexOf("12 everyday") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
 ok("version.json has moved on to the Live 18 build", ver.build.indexOf("live20") !== -1, ver.build);
 ok("the quick-jump row reaches the new desks", ["#lpHeatmapPanel", "#costBasisPanel", "#stressTestPanel", "#overlapPanel", "#rugRadarPanel"].every(function (h) {

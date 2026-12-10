@@ -201,7 +201,7 @@ ok("the whitepaper line reads 176", ddMore.indexOf("the 176-tool spec") !== -1);
 ok("the page says 176 free tools", html.indexOf("176 free tools") !== -1 && html.indexOf("171 free tools") === -1);
 ok("the navigation says 176 Tools", html.indexOf("🤖 176 Tools") !== -1);
 ok("the split is 26 bot commands + 152 desks", html.indexOf("26 commands") !== -1 && html.indexOf("152 browser desks") !== -1);
-ok("the roadmap counts 176 tools in all", html.indexOf("176 tools in all") !== -1);
+ok("the roadmap states the 176-tool shelf", html.indexOf("176 tools</b> in the browser") !== -1 && html.indexOf("12 everyday") !== -1);
 ok("the build stamp is live20a", html.indexOf('content="2026-12-08-live20b"') !== -1 && html.indexOf('var BUILD = "2026-12-08-live20b";') !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(ROOT, "version.json"), "utf8"));
 check("version.json names the Live 20 build", ver.build, "2026-12-08-live20b");

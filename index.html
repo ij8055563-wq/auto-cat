@@ -914,6 +914,27 @@
   .scan-score{font-family:var(--mono);font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:6px 0 2px}
   .scan-score small{font-size:13px;color:var(--muted-2);font-weight:600;margin-left:3px}
   .scan-sub{font-size:11.5px;color:var(--muted-2)}
+  /* ============ 1b. THE THREE-COLOUR READ (playbook 525) ============
+     A beginner does not ask "what is the score"; they ask "is this safe".
+     The colour and one sentence answer that, and the 0-100 number stays as
+     the footnote under it. Same three names everywhere on the site:
+     green = no known red flag, yellow = the maker still holds a lever,
+     red = do not buy from this screen. */
+  .sig3{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;font-size:11.5px;line-height:1.5}
+  .sig3-i{display:inline-flex;align-items:flex-start;gap:6px;padding:6px 9px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);max-width:100%}
+  .sig3-i b{color:var(--text);font-weight:800}
+  .sig3-i.g{border-color:rgba(20,241,149,.35)}
+  .sig3-i.y{border-color:rgba(255,214,110,.35)}
+  .sig3-i.r{border-color:rgba(255,95,87,.35)}
+  .sig3-verdict{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;margin:0 0 12px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);min-width:0}
+  .sig3-verdict .em{font-size:20px;line-height:1.1;flex:0 0 auto}
+  .sig3-verdict>div{min-width:0}
+  .sig3-verdict b{display:block;font-size:14.5px;line-height:1.35;color:var(--text)}
+  .sig3-verdict span{display:block;font-size:12.5px;line-height:1.55;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  .sig3-verdict.is-g{border-color:rgba(20,241,149,.5);background:rgba(20,241,149,.08)}
+  .sig3-verdict.is-y{border-color:rgba(255,214,110,.5);background:rgba(255,214,110,.07)}
+  .sig3-verdict.is-r{border-color:rgba(255,95,87,.55);background:rgba(255,95,87,.09)}
+  .sig3-verdict.is-u{border-color:rgba(167,159,196,.4);background:rgba(167,159,196,.06)}
   .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:14px}
   .kv div{border-radius:11px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);padding:9px 11px}
   .kv span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
@@ -1566,8 +1587,12 @@
   .hof-msg.err{color:#ffb3b3}
   @media (max-width:820px){
     .hof{padding:16px;border-radius:20px}
-    .hof-grid{grid-template-columns:1fr}
-    .hof-row{grid-template-columns:26px 1fr auto;font-size:12px}
+    /* minmax(0,1fr), not 1fr: a bare 1fr keeps the widest child's min-content
+       width, and at 320 px the input and the long note pushed the board 40 px
+       past the screen edge */
+    .hof-grid{grid-template-columns:minmax(0,1fr)}
+    .hof-board,.hof-form{min-width:0}
+    .hof-row{grid-template-columns:26px minmax(0,1fr) auto;font-size:12px}
     .hof-row .hof-eq{display:none}
   }
 
@@ -4262,6 +4287,14 @@
             </form>
             <p class="scan-msg" id="scanMsg">Runs in your browser — the CA is never stored.</p>
 
+            <!-- What the three colours mean, before any scan runs: the reader
+                 learns to read the answer while they paste the address. -->
+            <div class="sig3" aria-label="How to read the colour of a result">
+              <span class="sig3-i g">🟢 <span><b>Green</b> — no known red flag. The price can still fall, so read the chart.</span></span>
+              <span class="sig3-i y">🟡 <span><b>Yellow</b> — be careful: the maker still holds a lever. Read the flags first.</span></span>
+              <span class="sig3-i r">🔴 <span><b>Red</b> — don't buy from this screen: a thin pool or a rugged flag.</span></span>
+            </div>
+
             <!-- ======================= POPULAR SCANS TODAY ======================= -->
             <div class="topscans" aria-label="Popular scans today">
               <span class="topscans-k">🔥 Popular scans today</span>
@@ -6627,7 +6660,7 @@
       <div class="reveal">
         <p class="eyebrow">Roadmap</p>
         <h2>Four phases. One cat. <span class="grad">Shipped in public.</span></h2>
-        <p class="lede">Milestones, not dates. Two phases are already on-chain and live, one is running right now, and one is next on the desk.</p>
+        <p class="lede" data-i18n-key="road.lede">Milestones, not dates. Two phases are already on-chain and live, one is running right now, and one is next on the desk.</p>
         <div class="road-legend">
           <span class="rl done">✅ Done</span>
           <span class="rl now">🚀 In progress</span>
@@ -6638,45 +6671,46 @@
       <div class="road">
         <article class="phase is-done reveal">
           <div class="ph-top"><span class="pin">01</span><span class="chip">✅ Done</span></div>
-          <h3>Fair Launch &amp; Foundation</h3>
+          <h3 data-i18n-key="road.p1h">Fair Launch &amp; Foundation</h3>
           <ul>
-            <li>Fair launch on <b>pump.fun</b> — 0% team, no presale</li>
-            <li>Mint &amp; freeze authority revoked</li>
-            <li>X <b>@autocat_ai</b> verified — blue badge</li>
-            <li>Official Telegram room &amp; the first community</li>
+            <li data-i18n-key="road.p1a">Fair launch on <b>pump.fun</b> — 0% team, no presale</li>
+            <li data-i18n-key="road.p1b">Mint &amp; freeze authority revoked</li>
+            <li data-i18n-key="road.p1c">X <b>@autocat_ai</b> verified — blue badge</li>
+            <li data-i18n-key="road.p1d">Official Telegram room &amp; the first community</li>
           </ul>
         </article>
 
         <article class="phase is-done reveal">
           <div class="ph-top"><span class="pin">02</span><span class="chip">✅ Done</span></div>
-          <h3>71-Tool AI Utility &amp; Arena</h3>
+          <h3 data-i18n-key="road.p2h">176+ AI Tools, Everyday &amp; Dev Hub</h3>
           <ul>
-            <li>Official domain <b>autocatsol.com</b> on HTTPS</li>
-            <li>Whitepaper v1.0 published</li>
-            <li><b>26 free commands</b> in <b>@autocat_sol_ai_bot</b> (24 of them with a card here) and <b>152 free browser desks</b> — 176 tools in all</li>
-            <li>3-second web rug scanner, <b>$10,000</b> live paper-trading arena &amp; weekly leaderboard</li>
+            <li data-i18n-key="road.p2a">Official domain <b>autocatsol.com</b> on HTTPS, whitepaper v1.0 published</li>
+            <li data-i18n-key="road.p2b"><b>26 free commands</b> in <b>@autocat_sol_ai_bot</b> — a 3-second check on any token, no wallet, no sign-up</li>
+            <li data-i18n-key="road.p2c"><b>176 tools</b> in the browser: <b>12 everyday</b> ones at <b>/easy/</b>, <b>31</b> dev tools at <b>/dev/</b>, <b>100</b> Q&amp;A pages, <b>70</b> error pages</li>
+            <li data-i18n-key="road.p2d"><b>10 language guide hubs</b> and <b>749 pages</b> in the sitemap — a beginner door in Korean, Hindi, Indonesian, Vietnamese, Tagalog, Portuguese, Japanese, Spanish, German and French</li>
+            <li data-i18n-key="road.p2e">A <b>$10,000</b> paper-trading arena with a weekly leaderboard — virtual money, live prices</li>
           </ul>
         </article>
 
         <article class="phase is-now reveal">
           <div class="ph-top"><span class="pin">03</span><span class="chip">🚀 In progress</span></div>
-          <h3>Organic Adoption &amp; Group Flywheel</h3>
+          <h3 data-i18n-key="road.p3h">Organic Adoption &amp; Growth Flywheel</h3>
           <ul>
-            <li>Free bot spreading across other Telegram groups — every scan signs <b>Powered by $AUTOCAT</b></li>
-            <li>X scan-and-share campaign bringing in new traffic</li>
-            <li>Climbing free listings &amp; community vote rankings</li>
-            <li>SEO fixes and free tool-directory submissions</li>
+            <li data-i18n-key="road.p3a"><b>Global search SEO</b> — <b>749 pages</b> and <b>10 language hubs</b>, each written for the words people search</li>
+            <li data-i18n-key="road.p3b"><b>Meta and YouTube Shorts</b> sending everyday visitors — one short a day, in three languages</li>
+            <li data-i18n-key="road.p3c"><b>Global tech and developer media outreach</b> — <b>100+</b> outlets contacted, one story per reply</li>
+            <li data-i18n-key="road.p3d"><b>AdSense monetisation</b> and affiliate partners on every page, so the free tools pay for themselves</li>
           </ul>
         </article>
 
         <article class="phase is-next reveal">
           <div class="ph-top"><span class="pin">04</span><span class="chip">💎 Upcoming</span></div>
-          <h3>PumpSwap Graduation &amp; Ecosystem</h3>
+          <h3 data-i18n-key="road.p4h">January 2027 — DexScreener, Liquidity &amp; Ecosystem</h3>
           <ul>
-            <li>Graduating the <b>pump.fun</b> bonding curve (~<b>$30K</b>)</li>
-            <li>Liquidity migrated to the <b>PumpSwap</b> DEX</li>
-            <li>Verified listings on <b>Jupiter</b>, <b>Birdeye</b> &amp; <b>DEXTools</b></li>
-            <li>AI tools keep shipping — same desk, new utilities</li>
+            <li data-i18n-key="road.p4a"><b>DexScreener token profile</b> claimed and verified, then a paid boost when the January budget lands</li>
+            <li data-i18n-key="road.p4b"><b>Deeper liquidity</b> on the traded pair, so a normal order no longer moves the price</li>
+            <li data-i18n-key="road.p4c"><b>Ecosystem expansion</b>: more verified listings and integrations beyond the free directories</li>
+            <li data-i18n-key="road.p4d">The tools keep shipping — same desk, new utilities, still free</li>
           </ul>
         </article>
       </div>
@@ -6945,6 +6979,7 @@
         <a href="#buy">How to Buy</a>
         <a href="#memes">Memes</a>
         <a href="#roadmap">Roadmap</a>
+        <a href="easy/">Easy Tools</a>
         <a href="#listings">Listings</a>
         <a href="#faqSection" data-i18n-key="foot.faq">FAQ</a>
         <a href="whitepaper.html">Whitepaper</a>
@@ -11183,6 +11218,35 @@ window.AutoCatGraduating = (function () {
     }).join("");
 
     const rugTxt = rugScore === null ? "RugCheck n/a" : "RugCheck " + Math.round(rugScore) + "/100 · " + band(rugScore).label + " risk";
+
+    /* The one thing a beginner reads (playbook 525): a colour and a sentence.
+       Every branch is built from data already in this card — the RugCheck
+       score, the two authorities, the rugged flag and pool depth against the
+       market cap — so it never invents a hazard the panels below do not show. */
+    const sig3 = (function () {
+      const n = rugScore === null ? null : Math.round(rugScore);
+      const reasons = [];
+      if (mintAuth === true) reasons.push("the maker can still print more coins");
+      if (freezeAuth === true) reasons.push("the maker can freeze your coins");
+      if (rugged) reasons.push("RugCheck has flagged it as rugged");
+      const thin = liq !== null && mc !== null && mc > 0 && liq < mc * 0.01;
+      if (thin) reasons.push("the pool is under 1% of the market cap, so one sell moves the price hard");
+      let key, icon, head, line;
+      if (rugged || (n !== null && n > 60) || mintAuth === true || thin) {
+        key = "r"; icon = "🔴"; head = "Red — don't buy from this screen";
+        line = "What the public record shows: " + (reasons.length ? reasons.join("; ") : "a high risk score") + ". A cheap price is not a reason to buy.";
+      } else if ((n !== null && n > 5) || freezeAuth === true || (risks || 0) > 0) {
+        key = "y"; icon = "🟡"; head = "Yellow — be careful";
+        line = "Read the flags below before you buy" + (reasons.length ? ": " + reasons.join("; ") : ": the risk list is not empty") + "";
+      } else if (n !== null) {
+        key = "g"; icon = "🟢"; head = "Green — no known red flag";
+        line = "Nobody can print more or freeze it, and the pool is not thin. That says nothing about the price — it can still fall.";
+      } else {
+        key = "u"; icon = "⚪"; head = "Not read yet";
+        line = "The free feeds did not answer this browser. The bot runs the same check server-side.";
+      }
+      return '<div class="sig3-verdict is-' + key + '"><span class="em" aria-hidden="true">' + icon + '</span><div><b>' + head + '</b><span>' + esc(line) + '</span></div></div>';
+    })();
     const authTxt =
       (mintAuth === null ? "mint n/a" : mintAuth ? "mint still open ⚠️" : "mint revoked ✅") + " · " +
       (freezeAuth === null ? "freeze n/a" : freezeAuth ? "freeze still open ⚠️" : "freeze revoked ✅") +
@@ -11199,6 +11263,7 @@ window.AutoCatGraduating = (function () {
     scanOut.innerHTML =
       '<div class="ai-card">' +
         (quick3 ? quick3.html : "") +
+        sig3 +
         '<div class="ai-head">' +
           '<span class="ai-sym">$' + esc(sym) + '</span>' +
           '<span class="ai-grade" style="color:' + ai.gradeColor + ';border-color:' + ai.gradeColor + '66"><b>' + ai.grade + '</b>GRADE</span>' +
@@ -15384,7 +15449,7 @@ window.AutoCatSurvive = (function () {
     ["buy", "buy.eb", "buy.h2", null],
     ["memes", "memes.eb", "memes.h2", null],
     ["listings", "list.eb", "list.h2", null],
-    ["roadmap", "road.eb", "road.h2", null],
+    ["roadmap", "road.eb", "road.h2", "road.lede"],
     ["vote", "vote.eb", "vote.h2", null]
   ];
   SECTIONS.forEach(function (s) {

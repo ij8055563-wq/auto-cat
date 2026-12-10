@@ -39,7 +39,12 @@ ok("the one-click group link is exact",
   (html.match(/t\.me\/autocat_sol_ai_bot\?startgroup=true/g) || []).length >= 2,
   (html.match(/startgroup=true/g) || []).length);
 ok("the DM link is offered as the low-commitment option", html.indexOf("https://t.me/autocat_sol_ai_bot?start=1") !== -1);
-ok("the headline names the job", /Add a free Solana security &amp; AI bot to your Telegram group/.test(html));
+ok("the headline names the job in plain words", /A free Telegram bot that tells your group which coins are scams/.test(html));
+ok("the opening sentence is beginner language, not scanner jargon",
+  /answers in about three seconds with one colour and one sentence/.test(html));
+ok("the first screen states the three colours",
+  html.indexOf("🟢") !== -1 && html.indexOf("🟡") !== -1 && html.indexOf("🔴") !== -1);
+ok("a reader is sent to the everyday hub too", html.indexOf('href="/easy/"') !== -1);
 ok("the page says who runs it", html.indexOf("Powered by") !== -1 && html.indexOf('href="/">autocatsol.com</a>') !== -1);
 
 /* ---- in the index since 2026-12-10 (playbook 251) ---- */
