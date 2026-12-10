@@ -2691,6 +2691,15 @@ const { GUIDES_INTL_TL3 } = require("./guides-intl.tlbatch3.js");
    market. */
 const { GUIDES_INTL_VI2 } = require("./guides-intl.vibatch2.js");
 const { GUIDES_INTL_TL4 } = require("./guides-intl.tlbatch4.js");
+/* Batch 13 — the eight pages that take the two high-RPM markets from four to
+   eight: /de/ and /ja/ each get the pre-buy order, the mint authority, LP
+   burned-or-locked and the wallet-drainer signatures. German and Japanese
+   are the two AdSense markets where a search for a token check is answered
+   by a translated page rather than a written one, and every topic already
+   lives in another market, so each new page is the other half of an
+   hreflang pair instead of an invention. */
+const { GUIDES_INTL_DE } = require("./guides-intl.debatch.js");
+const { GUIDES_INTL_JA } = require("./guides-intl.jabatch.js");
 
 /* ---------- HI (Hindi) ---------- */
 const GUIDES_INTL_HI = [
@@ -3216,7 +3225,9 @@ const HUBS = [
   { lang: "vi", today: "2026-12-10" },
   { lang: "id", today: "2026-12-10" },
   { lang: "tl", today: "2026-12-10" },
-  { lang: "pt", today: "2026-12-10" }
+  { lang: "pt", today: "2026-12-10" },
+  { lang: "de", today: "2026-12-10" },
+  { lang: "ja", today: "2026-12-10" }
 ];
 
 /* ---------------- English ↔ localized pairing (hreflang) ----------------
@@ -3246,7 +3257,7 @@ const TOPIC_EN = {
 };
 const GUIDES_ALL = GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID,
   GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2, GUIDES_INTL_PT, GUIDES_INTL_VI,
-  GUIDES_INTL_ID2, GUIDES_INTL_TL3, GUIDES_INTL_VI2, GUIDES_INTL_TL4);
+  GUIDES_INTL_ID2, GUIDES_INTL_TL3, GUIDES_INTL_VI2, GUIDES_INTL_TL4, GUIDES_INTL_DE, GUIDES_INTL_JA);
 /* Every localized page whose English counterpart is enPath, in LANGS order. */
 function intlAltsFor(enPath) {
   const out = [];

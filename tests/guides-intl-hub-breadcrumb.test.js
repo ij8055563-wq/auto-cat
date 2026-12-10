@@ -11,7 +11,9 @@
 
    tools/build-guides-intl.js now answers with INTL_DATA.HUBS: a language
    whose hub exists gets /{lang}/guides/ in both the HTML crumb and the
-   BreadcrumbList JSON-LD; the six languages without a hub keep /guides/.
+   BreadcrumbList JSON-LD; the languages without a hub keep /guides/.
+   German and Japanese got their doors later the same day, which is why the
+   hub list below is seven and the plain list five.
 
    This test holds that down, page by page:
 
@@ -24,9 +26,9 @@
         the trail still ends where the reader is.
      4. The head a re-run must never lose: GA4 G-HHENTPNWC8, the Ads
         conversion tag AW-1861737372, and the AdSense site code, on all
-        50 localized pages.
+        76 localized pages.
      5. The builder reads the hub list from the data rather than carrying
-        a second copy, and the data itself names all five hubs.
+        a second copy, and the data itself names all seven hubs.
      6. The hub pages link down to the guides they hold, so the trail is
         reciprocal.
 
@@ -47,8 +49,8 @@ const ADSENSE = "ca-pub-5516996710274122";
 const DATA = require("../tools/guides-intl.data.js");
 const { UI, GUIDES_INTL, HUBS } = DATA;
 
-const HUB_LANGS = ["hi", "vi", "id", "tl", "pt"];
-const PLAIN_LANGS = ["ko", "ja", "zh", "fr", "es", "de", "tr"];
+const HUB_LANGS = ["hi", "vi", "id", "tl", "pt", "de", "ja"];
+const PLAIN_LANGS = ["ko", "zh", "fr", "es", "tr"];
 
 let failures = 0;
 function ok(label, cond, extra) {
@@ -81,7 +83,7 @@ function rel(lang, slug) { return lang + "/guides/" + slug + ".html"; }
 
 /* ---------- 1. the data names the five hubs, and only the languages that
    really have a page on disk ---------- */
-ok("INTL_DATA.HUBS lists five hubs", (HUBS || []).length === 5, HUBS && HUBS.map(h => h.lang));
+ok("INTL_DATA.HUBS lists seven hubs", (HUBS || []).length === 7, HUBS && HUBS.map(h => h.lang));
 HUB_LANGS.forEach(lang => {
   ok("HUBS names " + lang, (HUBS || []).some(h => h.lang === lang), HUBS);
   const p = path.join(ROOT, lang, "guides", "index.html");
@@ -171,4 +173,4 @@ if (failures) {
   console.error("\n" + failures + " hub-breadcrumb check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll hub-breadcrumb checks passed (" + GUIDES_INTL.length + " pages, five hubs reverse-linked).");
+console.log("\nAll hub-breadcrumb checks passed (" + GUIDES_INTL.length + " pages, seven hubs reverse-linked).");

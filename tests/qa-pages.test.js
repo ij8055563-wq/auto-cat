@@ -28,7 +28,7 @@
         claim, no referral chip, no external link off autocatsol.com.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 626 URLs, the twenty-six /qa/ URLs once each
+     7. Sitemap and hub agree: 636 URLs, the twenty-six /qa/ URLs once each
         with 2026-12-10 as lastmod, the hub listing all twenty-five, and each
         answer linking the hub and the other twenty-four.
      8. The builders are reproducible and the scan builder owns the rows:
@@ -281,7 +281,7 @@ ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] ===
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 626 URLs", locs.length === 626, locs.length);
+ok("sitemap.xml holds 636 URLs", locs.length === 636, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
 ok("the sitemap lists the twenty-six /qa/ URLs", qaUrls.length === 26, qaUrls);
 ok("each /qa/ URL is listed once", new Set(qaUrls).size === 26, qaUrls.length - new Set(qaUrls).size);
