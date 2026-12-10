@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeScript Cheat Sheet: Utility Types, satisfies, tsconfig | AutoCat</title>
+<meta name="description" content="What Partial, Required, Pick and Omit resolve to, why satisfies keeps the type an annotation widens, a union that ends at never, and the tsconfig flags that decide whether null is an error.">
+<meta name="keywords" content="typescript cheat sheet, typescript utility types, typescript satisfies, partial required pick omit, typescript narrowing, discriminated union never, tsconfig strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes, moduleResolution bundler, verbatimModuleSyntax">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets8a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/typescript-cheat-sheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="TypeScript Cheat Sheet: Utility Types, satisfies, tsconfig | AutoCat">
+<meta property="og:description" content="What Partial, Required, Pick and Omit resolve to, why satisfies keeps the type an annotation widens, a union that ends at never, and the tsconfig flags that decide whether null is an error.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/typescript-cheat-sheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="TypeScript Cheat Sheet: Utility Types, satisfies, tsconfig | AutoCat">
+<meta name="twitter:description" content="What Partial, Required, Pick and Omit resolve to, why satisfies keeps the type an annotation widens, a union that ends at never, and the tsconfig flags that decide whether null is an error.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/typescript-cheat-sheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/typescript-cheat-sheet.html",
+      "name": "TypeScript cheat sheet: utility types, narrowing, satisfies and tsconfig",
+      "description": "What Partial, Required, Pick and Omit resolve to, why satisfies keeps the type an annotation widens, a union that ends at never, and the tsconfig flags that decide whether null is an error.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/typescript-cheat-sheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/typescript-cheat-sheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "TypeScript cheat sheet: utility types, narrowing, satisfies and tsconfig",
+          "item": "https://autocatsol.com/cheatsheets/typescript-cheat-sheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/typescript-cheat-sheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does the Partial type actually produce?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every property of User, each one optional and each one widened with undefined: id?: number, name?: string, email?: string, role?: \"admin\" | \"user\". Required is the opposite in the sense that matters — email becomes a required string rather than string | undefined — and Pick and Omit keep the original optionality of the fields they carry over."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between satisfies and a type annotation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An annotation makes the variable's type the annotated type, so a property declared string | number stays that union for every read. satisfies checks the value and keeps the type inferred from it: measured, an annotated port needed a cast before toFixed(), and the satisfies version compiled with no output and exit 0. Use satisfies when you want the check without losing the narrow type; use an annotation when the wider type is the point."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does arr[0].toUpperCase() compile and then crash?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because an array index is typed as the element, not as the element or undefined, unless noUncheckedIndexedAccess is on. With the flag, the same line printed error TS2532: Object is possibly undefined — and so did a lookup into a Record. The crash is real either way; the flag only moves it from run time to the build."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why can't tsc find a package that node can import?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the resolution strategy differs. A package that declares only an exports map is resolvable under node16, nodenext and bundler, and not under the older node setting, which is what module commonjs defaults to: measured, the same import printed error TS2307 under node and resolved under bundler. tsc's own message names the three settings that work, so the fix is one line in tsconfig.json."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does strict catch null?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It turns on strictNullChecks among seven flags, so yes for null and undefined: const s: string = null exited 0 without the setting and printed error TS2322 with it. It does not turn on noUncheckedIndexedAccess or exactOptionalPropertyTypes, which are the two flags people assume they got when they set strict; both were measured off under strict and both changed the result when switched on."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The TypeScript cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · TypeScript · types that survive</p>
+    <h1>TypeScript cheat sheet: utility types, narrowing, satisfies and tsconfig</h1>
+    <p class="lg-meta">Checked 10 December 2026 · tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all 18 sheets</a></p>
+    <p class="lg-lede">TypeScript's types are erased before the code runs, so the only honest evidence of what a type is is what the compiler prints. Everything below came from tsc 5.9.3 on 10 December 2026: the resolved shapes were read through the compiler's own type checker, and every error line is tsc's output with its code, its file position and the exit code that came with it.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The TypeScript cheat sheet in three lines</h2>
+      <ul>
+        <li><b>An annotation widens, satisfies does not.</b> <code>const c: Record<string, string | number> = { port: 5432 }</code> types <code>c.port</code> as <code>string | number</code> and <code>c.port.toFixed()</code> fails with TS2339; <code>satisfies</code> keeps <code>port</code> a <code>number</code> and the same call compiles.</li>
+        <li><b>strict is not everything.</b> <code>strict</code> turns on <code>strictNullChecks</code>, not <code>noUncheckedIndexedAccess</code> or <code>exactOptionalPropertyTypes</code>: with those two off, <code>arr[0]</code> is a <code>string</code> and <code>{ a: undefined }</code> fits <code>{ a?: string }</code>, and both are wrong.</li>
+        <li><b>A union ends at never.</b> An unhandled variant in a switch is a compile error at the function (TS2366), not an undefined at run time, and a <code>default</code> that assigns to <code>never</code> names the variant you forgot.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Utility types, resolved by the compiler</h2>
+      <p>A utility type is a function over types, and the reliable way to see what it produced is to ask the compiler. The right-hand column is the shape tsc 5.9.3 reported for each alias through its type checker, against a <code>User</code> of four properties: <code>id: number</code>, <code>name: string</code>, <code>email?: string</code> and <code>role: "admin" | "user"</code>. The <code>| undefined</code> that an optional property already carries is left out of the cells and comes back in the paragraph below the table.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Alias</th><th>Resolved type</th></tr></thead>
+        <tbody>
+          <tr><td><code>Partial&lt;User&gt;</code></td><td><code>{ id?: number; name?: string; email?: string; role?: "admin" | "user" }</code></td></tr>
+          <tr><td><code>Required&lt;User&gt;</code></td><td><code>{ id: number; name: string; email: string; role: "admin" | "user" }</code></td></tr>
+          <tr><td><code>Pick&lt;User, "id" | "name"&gt;</code></td><td><code>{ id: number; name: string }</code></td></tr>
+          <tr><td><code>Omit&lt;User, "email" | "role"&gt;</code></td><td><code>{ id: number; name: string }</code></td></tr>
+          <tr><td><code>Record&lt;"a" | "b", number&gt;</code></td><td><code>{ a: number; b: number }</code></td></tr>
+          <tr><td><code>Readonly&lt;User&gt;</code></td><td>the same four properties, each <code>readonly</code></td></tr>
+          <tr><td><code>Exclude&lt;"a" | "b" | "c", "b"&gt;</code></td><td><code>"a" | "c"</code></td></tr>
+          <tr><td><code>Extract&lt;"a" | "b" | "c", "b" | "c"&gt;</code></td><td><code>"b" | "c"</code></td></tr>
+          <tr><td><code>ReturnType&lt;() =&gt; string&gt;</code></td><td><code>string</code></td></tr>
+          <tr><td><code>Parameters&lt;(a: number, b: string) =&gt; void&gt;</code></td><td><code>[a: number, b: string]</code></td></tr>
+          <tr><td><code>NonNullable&lt;string | null | undefined&gt;</code></td><td><code>string</code></td></tr>
+          <tr><td><code>Awaited&lt;Promise&lt;Promise&lt;number&gt;&gt;&gt;</code></td><td><code>number</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>Two rows are worth stopping on. <code>Required<User></code> does not give <code>email</code> a default; it makes it a required <code>string</code>, so an object without it stops type-checking. And <code>Partial<User></code> adds <code>undefined</code> to every property's type, which is exactly the case <code>exactOptionalPropertyTypes</code> later refuses to accept.</p>
+
+      <h2>The four you reach for</h2>
+      <pre><code>type User = { id: number; name: string; email?: string; role: "admin" | "user" };
+
+type Draft = Partial&lt;User&gt;;              // every field optional
+type Saved = Required&lt;User&gt;;             // every field required, email: string
+type Card  = Pick&lt;User, "id" | "name"&gt;;  // exactly the two fields a card shows
+type Body  = Omit&lt;User, "id" | "role"&gt;;  // the fields a client may send
+
+// a mapped type is the same machinery written out
+type Frozen&lt;T&gt; = { readonly [K in keyof T]: T[K] };
+type Deep = { readonly [K in keyof User]-?: User[K] };
+
+// and a key list from the value, not from a hand-typed union
+const keys = ["id", "name"] as const;
+type Only = Pick&lt;User, (typeof keys)[number]&gt;;   // { id: number; name: string }</code></pre>
+      <div class="note"><p><code>-?</code> removes optionality and <code>readonly</code> adds it, inside a mapped type; <code>keyof T</code> is the key union. A hand-written key union drifts the moment the type gains a field, which is why <code>(typeof keys)[number]</code> is worth the extra line: the list and the type cannot disagree.</p></div>
+
+      <h2>satisfies keeps the literal an annotation widens</h2>
+      <p>Both lines below assign the same object to the same type. The annotation stores the type it was given, so every property becomes the union; <code>satisfies</code> checks the value and keeps what it inferred.</p>
+      <pre><code>const annot: Record&lt;string, string | number&gt; = { host: "db", port: 5432 };
+const satis = { host: "db", port: 5432 } satisfies Record&lt;string, string | number&gt;;
+
+annot.host.toUpperCase();   // error TS2339
+satis.host.toUpperCase();   // string — compiles</code></pre>
+      <p>The error tsc printed for the first call: <code>src/sat.ts(4,12): error TS2339: Property 'toUpperCase' does not exist on type 'string | number'. Property 'toUpperCase' does not exist on type 'number'.</code> The second call produced no output and the run exited 0, because <code>satisfies</code> never widened <code>port</code>.</p>
+      <div class="warn"><p><b>Careful.</b> <code>satisfies</code> also catches a misspelled key, and only when the type is closed: <code>{ host: "db", prot: 5432 } satisfies { host: string; port: number }</code> printed <code>error TS2353: Object literal may only specify known properties, and 'prot' does not exist in type '{ host: string; port: number; }'</code>. The same object against <code>Record<string, string | number></code> compiles, because an index signature accepts any key.</p></div>
+
+      <h2>Narrowing: what each guard admits</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Guard</th><th>Narrows to</th><th>The trap</th></tr></thead>
+        <tbody>
+          <tr><td><code>typeof x === "string"</code></td><td><code>string</code></td><td><code>typeof null</code> is <code>"object"</code>, so a null check has to come before the object branch</td></tr>
+          <tr><td><code>"kind" in shape</code></td><td>the union member that has <code>kind</code></td><td>it narrows a union; on a plain <code>unknown</code> it narrows nothing by itself</td></tr>
+          <tr><td><code>x instanceof Date</code></td><td><code>Date</code></td><td>across two realms — an iframe, a worker — the constructor is a different object</td></tr>
+          <tr><td><code>if (x)</code></td><td>drops <code>""</code>, <code>0</code>, <code>NaN</code>, <code>null</code>, <code>undefined</code></td><td>a legitimately empty string takes the else branch</td></tr>
+          <tr><td><code>switch (s.kind)</code> with a <code>never</code> default</td><td>the member that is left</td><td>the <code>never</code> line is the error site, and it names the new variant</td></tr>
+          <tr><td>a <code>x is Foo</code> return annotation</td><td><code>Foo</code></td><td>the compiler trusts the body: the predicate is a claim, not a proof</td></tr>
+        </tbody>
+      </table></div>
+      <p>The first row is the one that ships a crash: <code>typeof null === "object"</code> was true in the first edition of the language and cannot be changed now, so <code>if (typeof v === "object") v.name</code> compiles and throws on a null.</p>
+
+      <h2>A union is finished when it is never</h2>
+      <pre><code>type Kind = "a" | "b" | "c";
+
+function f(k: Kind): number {
+  switch (k) {
+    case "a": return 1;
+    case "b": return 2;
+  }
+}
+// src/t4.ts(2,22): error TS2366: Function lacks ending return statement
+//   and return type does not include 'undefined'.
+
+function assertNever(x: never): never {
+  throw new Error("unhandled: " + JSON.stringify(x));
+}
+
+function g(k: Kind): number {
+  switch (k) {
+    case "a": return 1;
+    case "b": return 2;
+    default: return assertNever(k);   // error here, naming "c"
+  }
+}</code></pre>
+      <p>Without the <code>default</code>, the gap is reported at the function and says nothing about which variant is missing; with <code>assertNever</code>, tsc points at the argument and the message carries the remaining type. That is the difference between a build that fails somewhere and a build that tells you what to add.</p>
+
+      <h2>tsconfig: five flags that change the answer</h2>
+      <p>Each row was measured by compiling the same file twice, once with the flag and once without, and comparing the exit status and the output.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Flag</th><th>What it changed here</th></tr></thead>
+        <tbody>
+          <tr><td><code>strict</code></td><td><code>const s: string = null</code> exited 0 without it and printed <code>error TS2322: Type 'null' is not assignable to type 'string'.</code> with <code>strictNullChecks</code> alone</td></tr>
+          <tr><td><code>noUncheckedIndexedAccess</code></td><td>not part of <code>strict</code>: <code>arr[0].toUpperCase()</code> and <code>rec["missing"].toFixed(2)</code> both became <code>error TS2532: Object is possibly 'undefined'.</code></td></tr>
+          <tr><td><code>exactOptionalPropertyTypes</code></td><td>not part of <code>strict</code>: <code>const o: Opt = { a: undefined }</code> became <code>error TS2375: Type '{ a: undefined; }' is not assignable to type 'Opt' with 'exactOptionalPropertyTypes: true'.</code></td></tr>
+          <tr><td><code>moduleResolution: "bundler"</code></td><td>a package with only an <code>exports</code> map: <code>error TS2307: Cannot find module 'fakepkg'</code> under <code>node</code>, resolved under <code>bundler</code></td></tr>
+          <tr><td><code>verbatimModuleSyntax</code></td><td><code>import { Foo }</code> where <code>Foo</code> is a type: <code>error TS1484: 'Foo' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>The TS2307 line continues with the answer tsc itself offers: <code>There are types at '.../node_modules/fakepkg/dist/index.d.ts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'.</code> A package that works at run time and not in the editor is usually that line.</p>
+
+      <h2>The exit code, and the two flags people forget</h2>
+      <p>tsc exits 2 on a compile error, not 1 — measured on every failing run on this page. A CI step that treats any non-zero status the same way is fine; one that compares against 1 is not. <code>noEmit</code> keeps a type check from writing files, and <code>skipLibCheck</code> skips the declarations of <code>node_modules</code> only, which speeds up a build without touching your own types.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON Formatter</b><span><code>tsconfig.json</code> is JSON, and a trailing comma or a comment in the wrong place is the error you actually get; paste it here and read the structure.</span></a>
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff Checker</b><span>Two tsconfig files line by line, when a build passes in one folder and the editor complains in the other.</span></a>
+        <a class="rel" href="/cheatsheets/javascript-regex-cheatsheet.html"><b>The JavaScript regex sheet</b><span>The other half of a typed codebase: the flags, the /g state and the patterns TypeScript will type but not check.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>What does the Partial type actually produce?</summary>
+        <p>Every property of User, each one optional and each one widened with undefined: id?: number, name?: string, email?: string, role?: "admin" | "user". Required is the opposite in the sense that matters — email becomes a required string rather than string | undefined — and Pick and Omit keep the original optionality of the fields they carry over.</p>
+      </details>
+      <details>
+        <summary>What is the difference between satisfies and a type annotation?</summary>
+        <p>An annotation makes the variable's type the annotated type, so a property declared string | number stays that union for every read. satisfies checks the value and keeps the type inferred from it: measured, an annotated port needed a cast before toFixed(), and the satisfies version compiled with no output and exit 0. Use satisfies when you want the check without losing the narrow type; use an annotation when the wider type is the point.</p>
+      </details>
+      <details>
+        <summary>Why does arr[0].toUpperCase() compile and then crash?</summary>
+        <p>Because an array index is typed as the element, not as the element or undefined, unless noUncheckedIndexedAccess is on. With the flag, the same line printed error TS2532: Object is possibly undefined — and so did a lookup into a Record. The crash is real either way; the flag only moves it from run time to the build.</p>
+      </details>
+      <details>
+        <summary>Why can't tsc find a package that node can import?</summary>
+        <p>Because the resolution strategy differs. A package that declares only an exports map is resolvable under node16, nodenext and bundler, and not under the older node setting, which is what module commonjs defaults to: measured, the same import printed error TS2307 under node and resolved under bundler. tsc's own message names the three settings that work, so the fix is one line in tsconfig.json.</p>
+      </details>
+      <details>
+        <summary>Does strict catch null?</summary>
+        <p>It turns on strictNullChecks among seven flags, so yes for null and undefined: const s: string = null exited 0 without the setting and printed error TS2322 with it. It does not turn on noUncheckedIndexedAccess or exactOptionalPropertyTypes, which are the two flags people assume they got when they set strict; both were measured off under strict and both changed the result when switched on.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All 18 sheets, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

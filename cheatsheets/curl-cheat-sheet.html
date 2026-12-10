@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>curl Cheat Sheet: POST JSON, Headers, Auth, Timeouts, -w | AutoCat</title>
+<meta name="description" content="curl 8.14.1 measured against a local echo server: GET and POST JSON, --data against --data-binary, -u and bearer tokens, --max-time with exit 28, --fail-with-body with exit 22, -v and -w.">
+<meta name="keywords" content="curl cheat sheet, curl post json, curl -H authorization bearer, curl basic auth -u, curl --max-time, curl -w write-out, curl -G data-urlencode, curl --fail-with-body, curl -v verbose, curl exit code 28">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets8a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/curl-cheat-sheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="curl Cheat Sheet: POST JSON, Headers, Auth, Timeouts, -w | AutoCat">
+<meta property="og:description" content="curl 8.14.1 measured against a local echo server: GET and POST JSON, --data against --data-binary, -u and bearer tokens, --max-time with exit 28, --fail-with-body with exit 22, -v and -w.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/curl-cheat-sheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="curl Cheat Sheet: POST JSON, Headers, Auth, Timeouts, -w | AutoCat">
+<meta name="twitter:description" content="curl 8.14.1 measured against a local echo server: GET and POST JSON, --data against --data-binary, -u and bearer tokens, --max-time with exit 28, --fail-with-body with exit 22, -v and -w.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/curl-cheat-sheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/curl-cheat-sheet.html",
+      "name": "curl cheat sheet: GET, POST JSON, headers, auth, timeouts and -w",
+      "description": "curl 8.14.1 measured against a local echo server: GET and POST JSON, --data against --data-binary, -u and bearer tokens, --max-time with exit 28, --fail-with-body with exit 22, -v and -w.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/curl-cheat-sheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/curl-cheat-sheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "curl cheat sheet: GET, POST JSON, headers, auth, timeouts and -w",
+          "item": "https://autocatsol.com/cheatsheets/curl-cheat-sheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/curl-cheat-sheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I POST JSON with curl?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use --json '{\"a\":1}', which sets Content-Type: application/json and Accept: application/json and sends the body as given, or set the header yourself with -H 'Content-Type: application/json' and -d. Measured against the local server, -d 'a=1&b=two' arrived as application/x-www-form-urlencoded and the JSON flag arrived as application/json with the body intact."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does curl exit with 28?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a timeout ran out: --max-time 1 against a two-second endpoint printed curl: (28) Operation timed out after 1001 milliseconds with 0 bytes received and exited 28. It is the only signal that separates a timeout from an empty response, since both leave stdout empty. Raise --max-time for slow uploads and use --connect-timeout to bound only the connection."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between --fail and --fail-with-body?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Both exit 22 on an HTTP error. --fail discards the body, so the JSON explaining the 401 is lost and the next command in the pipe complains about invalid input; --fail-with-body (curl 7.76 and later) prints the body and then exits 22, which is what you want in a script that reports the server's own error message. Both were measured on a 404 returning {\"error\":\"not found\",\"code\":404}."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does -d strip newlines from a file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. -d @body.txt sends the file with carriage returns and newlines removed: measured, a two-line file arrived as line1line2. --data-binary @body.txt sends the bytes unchanged, measured as line1\\nline2\\n. Use --data-binary for PEM keys, NDJSON, multipart bodies and anything where a line break is data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I send a bearer token without putting it in my shell history?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Keep it in a file and use -H @headers.txt, or put the credentials in ~/.netrc and use --netrc, so the value never becomes a command-line argument. A token in -H \"Authorization: Bearer ...\" is readable from ps for the life of the process and lands in the shell's history file; curl itself sends the header exactly as given and does not validate it."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The curl cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · curl · HTTP from the shell</p>
+    <h1>curl cheat sheet: GET, POST JSON, headers, auth, timeouts and -w</h1>
+    <p class="lg-meta">Checked 10 December 2026 · tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all 18 sheets</a></p>
+    <p class="lg-lede">curl is one binary with a few hundred options, and most days need four answers: how to send JSON, how to send a token, how to stop it hanging, and how to see what actually happened. Every line below was run with curl 8.14.1 on 10 December 2026 against a local server written for this page, whose echo of the request is quoted, plus one HTTPS request to this site for the HTTP/2 case.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The curl cheat sheet in three lines</h2>
+      <ul>
+        <li><b>-d is not JSON.</b> <code>-d 'a=1'</code> sends <code>application/x-www-form-urlencoded</code>; for a JSON body you set the header yourself or use <code>--json</code>, which sets <code>Content-Type</code> and <code>Accept</code> to <code>application/json</code> for you.</li>
+        <li><b>A hang is exit 28.</b> <code>--max-time 1</code> on a two-second endpoint printed <code>curl: (28) Operation timed out after 1001 milliseconds with 0 bytes received</code> — nothing else in a script tells a timeout from an empty body.</li>
+        <li><b>--fail is not a status.</b> curl exits 0 on a 404 unless you ask it not to: <code>--fail</code> returns 22 and prints nothing, <code>--fail-with-body</code> returns 22 and still prints the body, which is usually the part you need.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The four requests you make</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Job</th><th>Command</th><th>What to remember</th></tr></thead>
+        <tbody>
+          <tr><td>read the status, not the body</td><td><code>curl -sS -o /dev/null -w '%{http_code}\n' URL</code></td><td>measured 200 in 0.010s against the local server</td></tr>
+          <tr><td>POST a JSON body</td><td><code>curl -sS --json '{"a":1}' URL</code></td><td>sets both the request Content-Type and the Accept header</td></tr>
+          <tr><td>send a token</td><td><code>curl -sS -H "Authorization: Bearer $TOKEN" URL</code></td><td>the header is sent as given; curl does not validate it</td></tr>
+          <tr><td>stop waiting</td><td><code>curl -sS --max-time 5 --retry 2 URL</code></td><td>exit 28 when the budget runs out, and the body is empty</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Sending a body: -d, --data-binary, --json, -G</h2>
+      <p>The flag decides the Content-Type, whether newlines survive, and whether the data goes into the body or the query string. The server's echo of the request is the evidence in each case.</p>
+      <pre><code>curl -sS -X POST -H 'Content-Type: application/json' -d '{"name":"june","n":2}' http://127.0.0.1:8099/post
+# {"method":"POST",...,"contentType":"application/json","body":"{\"name\":\"june\",\"n\":2}"}
+
+curl -sS --json '{"a":1}' http://127.0.0.1:8099/post
+# contentType application/json, Accept application/json, body {"a":1}
+
+curl -sS -d 'a=1&amp;b=two' http://127.0.0.1:8099/post
+# contentType application/x-www-form-urlencoded, body a=1&amp;b=two
+
+curl -sS -G --data-urlencode 'q=a b&amp;c' --data-urlencode 'x=1' http://127.0.0.1:8099/search
+# GET, query {"q":"a b&amp;c","x":"1"} — encoded, then decoded by the server
+
+printf 'line1\nline2\n' &gt; body.txt
+curl -sS -d @body.txt http://127.0.0.1:8099/post
+# body "line1line2"            newlines stripped by -d
+curl -sS --data-binary @body.txt http://127.0.0.1:8099/post
+# body "line1\nline2\n"        bytes sent as they are</code></pre>
+      <p><code>-d</code> strips carriage returns and newlines from a file, which is fatal for a PEM key, an NDJSON batch or any line-oriented payload — that is what <code>--data-binary</code> is for, and the two measured bodies above differ by exactly those bytes. <code>-G</code> moves the same data into the query string, and <code>--data-urlencode</code> is what makes a space and an ampersand survive the trip.</p>
+
+      <h2>Headers, auth and cookies</h2>
+      <pre><code>curl -sS -H 'X-Trace: 1' -H 'Content-Type: application/json' -d '{}' URL
+curl -sS -u june:s3cret http://127.0.0.1:8099/basic         # {"user":"june"}
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8099/basic   # 401
+
+curl -sS -H "Authorization: Bearer $TOKEN" URL
+
+curl -sS -c jar.txt -o /dev/null URL      # write the cookies
+curl -sS -b jar.txt URL                   # send them back
+# cookie: sid=abc123</code></pre>
+      <p><code>-u</code> sends <code>user:password</code> as Base64 in an <code>Authorization: Basic</code> header — it is encoding, not encryption, so over plain http anyone on the path reads it. A bearer token on the command line is visible to <code>ps</code> for as long as the process runs; <code>-H @headers.txt</code> reads the header from a file and <code>--netrc</code> keeps credentials out of the argument list entirely.</p>
+
+      <h2>Timeouts, retries and redirects</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Flag</th><th>Measured</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td><code>--max-time 1</code> on a 2s endpoint</td><td><code>curl: (28) Operation timed out after 1001 milliseconds with 0 bytes received</code>, exit 28</td><td>the whole transfer, connect included</td></tr>
+          <tr><td><code>--connect-timeout 2</code></td><td>not run here</td><td>the connect phase only; the body may still take minutes</td></tr>
+          <tr><td><code>-L</code> on a 302</td><td>without it <code>302 0 .../redirect</code>; with it <code>200 1 .../get?from=redirect</code></td><td>printed with <code>-w '%{http_code} %{num_redirects} %{url_effective}'</code></td></tr>
+          <tr><td><code>--fail</code> on a 404</td><td>exit 22, nothing printed</td><td>the body is dropped, so the error message is lost</td></tr>
+          <tr><td><code>--fail-with-body</code> on a 404</td><td>the body printed, then exit 22</td><td>curl 7.76 and later</td></tr>
+          <tr><td><code>--retry 2</code></td><td>not run here</td><td>retries transient errors and 5xx; a 404 is not retried</td></tr>
+        </tbody>
+      </table></div>
+      <p>A redirect is not an error to curl: without <code>-L</code> it reports 302 and stops, and a script that checks for 200 sees a failure that is really a moved page. <code>--fail</code> is the opposite trap in disguise: it turns a 4xx into exit 22 with an empty stdout, so <code>curl --fail ... | jq</code> reports a JSON parse error instead of a 401.</p>
+
+      <h2>Seeing what happened: -v, -i, -w</h2>
+      <pre><code>curl -sv http://127.0.0.1:8099/get
+*   Trying 127.0.0.1:8099...
+* Connected to 127.0.0.1 (127.0.0.1) port 8099
+* using HTTP/1.x
+&gt; GET /get HTTP/1.1
+&gt; Host: 127.0.0.1:8099
+&gt; User-Agent: curl/8.14.1
+&gt; Accept: */*
+&lt; HTTP/1.1 200 OK
+&lt; Content-Type: application/json
+
+curl -sS -o /dev/null -w 'code=%{http_code} dns=%{time_namelookup} connect=%{time_connect} total=%{time_total} size=%{size_download}\n' URL
+# code=200 dns=0.000015 connect=0.000133 total=0.001292 size=107
+
+curl -sS -o /dev/null -w '%{json}' URL      # curl 7.70+
+# {"content_type":"application/json","http_code":200,"http_version":"1.1",
+#  "local_ip":"127.0.0.1","num_connects":1,"num_redirects":0,...}
+
+curl -sSI https://autocatsol.com/cheatsheets/ | head -3
+# HTTP/2 200
+# server: GitHub.com
+# content-type: text/html; charset=utf-8</code></pre>
+      <p>Lines beginning with <code>></code> are what curl sent and <code><</code> what it received; the <code>*</code> lines are curl's own connection story, which is where a TLS, proxy or DNS problem actually appears. <code>-w '%{json}'</code> prints every variable curl knows as one JSON object, so a script can read <code>http_version</code>, <code>num_redirects</code> and <code>time_total</code> without inventing a format string per field.</p>
+
+      <h2>Exit codes worth knowing</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Code</th><th>Means</th><th>Measured here</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>the transfer completed</td><td>yes, on every 2xx</td></tr>
+          <tr><td>6</td><td>could not resolve host</td><td>no, from the curl manual</td></tr>
+          <tr><td>7</td><td>could not connect</td><td>no, from the curl manual</td></tr>
+          <tr><td>22</td><td>HTTP error with <code>--fail</code> or <code>--fail-with-body</code></td><td>yes, on a 404</td></tr>
+          <tr><td>28</td><td>operation timed out</td><td>yes, <code>--max-time 1</code> on a 2-second endpoint</td></tr>
+          <tr><td>35</td><td>TLS handshake failed</td><td>no, from the curl manual</td></tr>
+          <tr><td>52</td><td>empty reply from server</td><td>no, from the curl manual</td></tr>
+          <tr><td>56</td><td>failure receiving the network data</td><td>no, from the curl manual</td></tr>
+        </tbody>
+      </table></div>
+      <p>The rows marked no are read from curl's own manual rather than produced: reaching them on purpose means a broken DNS server, a closed port and a stopped TLS listener. What matters for a script is that 22 and 28 are distinguishable from 0, which is the only way an empty body and a timeout stop looking the same.</p>
+      <div class="note"><p><code>jq</code> was not installed on the machine this sheet was written on, so the pipe <code>curl -sS URL | jq '.data[].id'</code> is documented, not run. The pipe that did run was <code>curl -sS URL | python3 -m json.tool</code>, which indented the same response into eight lines — proof that the response was JSON, without filtering it.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON Formatter</b><span>The response curl just printed, indented and validated — the fastest way to tell a broken server from a broken pipe.</span></a>
+        <a class="rel" href="/dev/base64-url.html"><b>Base64 and URL encoder</b><span>What <code>-u</code> actually sends, and what <code>--data-urlencode</code> does to a value before it reaches the query string.</span></a>
+        <a class="rel" href="/cheatsheets/http-status-codes-cheatsheet.html"><b>The HTTP status code sheet</b><span>The code curl prints in <code>-w %{http_code}</code>, and the header each one owes.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>How do I POST JSON with curl?</summary>
+        <p>Use --json '{"a":1}', which sets Content-Type: application/json and Accept: application/json and sends the body as given, or set the header yourself with -H 'Content-Type: application/json' and -d. Measured against the local server, -d 'a=1&b=two' arrived as application/x-www-form-urlencoded and the JSON flag arrived as application/json with the body intact.</p>
+      </details>
+      <details>
+        <summary>Why does curl exit with 28?</summary>
+        <p>Because a timeout ran out: --max-time 1 against a two-second endpoint printed curl: (28) Operation timed out after 1001 milliseconds with 0 bytes received and exited 28. It is the only signal that separates a timeout from an empty response, since both leave stdout empty. Raise --max-time for slow uploads and use --connect-timeout to bound only the connection.</p>
+      </details>
+      <details>
+        <summary>What is the difference between --fail and --fail-with-body?</summary>
+        <p>Both exit 22 on an HTTP error. --fail discards the body, so the JSON explaining the 401 is lost and the next command in the pipe complains about invalid input; --fail-with-body (curl 7.76 and later) prints the body and then exits 22, which is what you want in a script that reports the server's own error message. Both were measured on a 404 returning {"error":"not found","code":404}.</p>
+      </details>
+      <details>
+        <summary>Does -d strip newlines from a file?</summary>
+        <p>Yes. -d @body.txt sends the file with carriage returns and newlines removed: measured, a two-line file arrived as line1line2. --data-binary @body.txt sends the bytes unchanged, measured as line1\nline2\n. Use --data-binary for PEM keys, NDJSON, multipart bodies and anything where a line break is data.</p>
+      </details>
+      <details>
+        <summary>How do I send a bearer token without putting it in my shell history?</summary>
+        <p>Keep it in a file and use -H @headers.txt, or put the credentials in ~/.netrc and use --netrc, so the value never becomes a command-line argument. A token in -H "Authorization: Bearer ..." is readable from ps for the life of the process and lands in the shell's history file; curl itself sends the header exactly as given and does not validate it.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All 18 sheets, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

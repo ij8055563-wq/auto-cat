@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Cheat Sheet: chmod, chown, ps, ss, df, du, tar, systemd | AutoCat</title>
+<meta name="description" content="chmod bits as the kernel checks them, the setgid that survived 0777, chown and root, ps and kill, ss and lsof, df against du, tar with and without a path, and the systemctl pair for a service.">
+<meta name="keywords" content="linux cheat sheet, chmod 755 644, chmod setgid 2775, chown permission denied, ps aux vs ps -ef, kill -9 SIGTERM, ss -tulpn, lsof -i, df vs du, tar -czf extract, systemctl status restart, journalctl -u">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-sheets8a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/linux-cheat-sheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Linux Cheat Sheet: chmod, chown, ps, ss, df, du, tar, systemd | AutoCat">
+<meta property="og:description" content="chmod bits as the kernel checks them, the setgid that survived 0777, chown and root, ps and kill, ss and lsof, df against du, tar with and without a path, and the systemctl pair for a service.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/linux-cheat-sheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Linux Cheat Sheet: chmod, chown, ps, ss, df, du, tar, systemd | AutoCat">
+<meta name="twitter:description" content="chmod bits as the kernel checks them, the setgid that survived 0777, chown and root, ps and kill, ss and lsof, df against du, tar with and without a path, and the systemctl pair for a service.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/linux-cheat-sheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/linux-cheat-sheet.html",
+      "name": "Linux cheat sheet: chmod, chown, ps, ss, df, du, tar and systemd",
+      "description": "chmod bits as the kernel checks them, the setgid that survived 0777, chown and root, ps and kill, ss and lsof, df against du, tar with and without a path, and the systemctl pair for a service.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/linux-cheat-sheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/linux-cheat-sheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Linux cheat sheet: chmod, chown, ps, ss, df, du, tar and systemd",
+          "item": "https://autocatsol.com/cheatsheets/linux-cheat-sheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/linux-cheat-sheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between chmod 755 and chmod 644?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "755 is owner read-write-execute, group and other read-execute; 644 is owner read-write, everyone else read only. A file gets 644 because it only needs to be read; a directory gets 755 because entering it needs the x bit, and so does a script. Measured here: chmod 444 on a directory still allowed ls and refused cat of a file inside it, which is the x bit doing its job."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did chmod 1777 give 3777?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a four-digit mode sets the bits it names and leaves the other special bits alone. On a directory that was already setgid, chmod 1777 added the sticky bit and kept setgid, so stat printed 3777; chmod 0777 printed 2777 for the same reason. Use chmod g-s to clear setgid, or the five-digit 00777, which states every bit including the special ones."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does df say the disk is full when du finds nothing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A deleted file that a running process still holds open keeps its blocks, and df counts blocks while du walks names — the file has no name. lsof +L1 lists exactly those files; restart the process that holds them, or truncate the file through /proc/PID/fd/N. Inodes are the other cause: df -i shows a filesystem with free space and no inodes left, which happens with millions of tiny files."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I see why a service failed to start?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "systemctl status app.service first: it prints the unit state, the last log lines and the exit code, and for a start that failed it names the error. journalctl -u app.service -p err -n 50 gives the error lines alone, and journalctl -u app.service --since \"10 min ago\" covers a restart you just did. This section is read from the systemd reference, not run: systemctl is not installed in the container this page was measured in."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does kill -9 actually do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It sends SIGKILL, which the kernel acts on without asking the process, so no handler, no cleanup and no flush runs: measured here, SIGTERM ended the sleep and the process was gone. That is right for a process stuck in an uninterruptible loop and wrong for a database, which needs to write its files first. Send the default SIGTERM, wait, and reach for -9 only after that."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/" aria-current="page">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The Linux cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Linux · files, processes, disks</p>
+    <h1>Linux cheat sheet: chmod, chown, ps, ss, df, du, tar and systemd</h1>
+    <p class="lg-meta">Checked 10 December 2026 · tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all 18 sheets</a></p>
+    <p class="lg-lede">The commands below were run on a Linux container on 10 December 2026: chmod, chown, stat, tar, df, du, ss and kill are their real output, and every mode number is what stat printed. Three of the tools this page covers — ps, lsof and systemctl — are not installed in that container, so those rows are marked as read from the procps-ng and systemd references rather than run.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The Linux cheat sheet in three lines</h2>
+      <ul>
+        <li><b>A directory needs x, not just r.</b> <code>chmod 444 dir</code> still lists the names and refuses <code>cat dir/file</code>; mode 000 refuses both. Listing a directory is one permission and entering it is another.</li>
+        <li><b>Setting a bit is not clearing one.</b> <code>chmod 1777</code> on a setgid directory printed 3777 — setgid stayed — and only <code>chmod g-s</code> or the five-digit <code>00777</code> took it off; the mode you type is applied, not the whole mode you meant.</li>
+        <li><b>df counts the filesystem, du counts the files.</b> <code>df -h /</code> read 1.0M with 4.0K used while <code>du -sh</code> said 16K for a tree inside it: one asks the kernel for free blocks, the other walks the files it can see.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Permissions, digit by digit</h2>
+      <p>Three bits per class — user, group, other — and the meaning of each bit depends on whether the target is a file or a directory.</p>
+      <pre><code>umask                                              # 0022
+chmod 644 d/a.txt; stat -c '%a %A' d/a.txt          # 644 -rw-r--r--
+chmod +x d/a.txt;  stat -c '%a %A' d/a.txt          # 755 -rwxr-xr-x
+chmod u=rw,g=r,o= d/a.txt; stat -c '%a %A' d/a.txt  # 640 -rw-r-----
+chmod 000 d/a.txt; stat -c '%a' d/a.txt             # 0
+cat d/a.txt                                         # cat: d/a.txt: Permission denied
+
+chmod 444 d/sub; ls d/sub                           # b.txt      listing works
+cat d/sub/b.txt                                     # cat: d/sub/b.txt: Permission denied
+
+chmod -R 644 tree; ls tree                          # x          the names are readable
+cat tree/x/f                                        # cat: tree/x/f: Permission denied
+# and chmod itself printed: chmod: cannot access 'tree/x': Permission denied</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Bit</th><th>On a file</th><th>On a directory</th></tr></thead>
+        <tbody>
+          <tr><td><code>r</code> (4)</td><td>read the contents</td><td>list the names, which is what <code>ls</code> needs</td></tr>
+          <tr><td><code>w</code> (2)</td><td>change the contents</td><td>create, rename and delete entries</td></tr>
+          <tr><td><code>x</code> (1)</td><td>execute it, if it is a program</td><td>traverse it, which is what opening a file by name needs</td></tr>
+        </tbody>
+      </table></div>
+      <p>The last block is the whole argument against <code>chmod -R 644</code>: with no execute bit on the directory, <code>chmod</code> cannot descend into it either, so the tree is left half-changed and every program that walks it fails. Files are 644 and directories are 755 because the x bit means two different things; <code>find . -type d -exec chmod 755 {} +</code> is the repair.</p>
+
+      <h2>The three special bits</h2>
+      <pre><code>chmod 2775 dd; stat -c '%a %A' dd          # 2775 drwxrwsr-x
+chmod 1777 dd; stat -c '%a %A' dd          # 3777 drwxrwsrwt   setgid stayed
+chmod 0777 dd; stat -c '%a %A' dd          # 2777 drwxrwsrwx
+chmod g-s,o+t dd; stat -c '%a %A' dd       # 1777 drwxrwxrwt
+chmod 00777 dd; stat -c '%a' dd            # 777             five digits clears it
+stat -c '%a %A %n' /tmp                    # 1777 drwxrwxrwt /tmp</code></pre>
+      <p>A four-digit octal mode sets the bits it names and leaves setuid and setgid as they were — measured twice above, 1777 on a setgid directory produced 3777, and 0777 produced 2777. The five-digit form <code>00777</code> states the special bits explicitly and clears them. The three bits themselves: setuid on an executable runs it as the file's owner, setgid on a directory makes new files inherit the group, and the sticky bit on a directory lets only an owner delete their own file, which is why /tmp is 1777.</p>
+      <div class="warn"><p><b>Careful.</b> 777 is not a fix. It lets every account on the machine rewrite a script that a service or root may later run. A directory several people must write to wants setgid — <code>chmod 2775 dir</code> — so new files inherit its group, and the group is the one thing you then have to get right.</p></div>
+
+      <h2>Ownership: chown, chgrp and root</h2>
+      <pre><code>id                                   # uid=1000 gid=1000 groups=1000
+chown root:root d/a.txt             # chown: invalid user: 'root:root'   exit 1
+chown 1000:1000 d/a.txt             # exit 0 — giving a file to yourself
+stat -c '%U %G %n' d/a.txt          # UNKNOWN UNKNOWN d/a.txt
+
+# on a normal host, as a normal user:
+# chown other:other file -&gt; chown: changing ownership: Operation not permitted
+# sudo chown -R app:app /srv/app    # root may, and only root may</code></pre>
+      <p>Ownership changes are the kernel's to allow: a normal user may not give a file to another user, and <code>sudo</code> is the usual answer. <code>chgrp</code> is the exception — a file can be given to a group you belong to. <code>chmod</code> never changes an owner, and a file whose owner shows as UNKNOWN in <code>stat</code> is one whose uid has no entry in the passwd file, which is what a container built on a host uid looks like from inside.</p>
+
+      <h2>Processes: ps, kill, and /proc when ps is missing</h2>
+      <pre><code>sleep 30 &amp; P=$!
+kill -0 $P &amp;&amp; echo alive        # alive 50
+kill -TERM $P
+kill -0 $P 2&gt;/dev/null || echo gone   # gone
+
+head -3 /proc/$$/status
+# Name:   sh
+# Umask:  0022
+# State:  S (sleeping)
+tr '\0' ' ' &lt; /proc/$$/cmdline   # the command line, NUL-separated on disk
+ulimit -n                       # 1024   open file descriptors, this shell</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>Gives you</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td><code>ps aux</code></td><td>every process, user-oriented columns</td><td>reference: procps-ng; BSD syntax, the columns are %CPU %MEM VSZ RSS STAT</td></tr>
+          <tr><td><code>ps -ef</code></td><td>every process, full command line, PPID</td><td>reference: procps-ng; the POSIX-flavoured form, easier to grep for a parent</td></tr>
+          <tr><td><code>ps -o pid,ppid,stat,etime,cmd -p PID</code></td><td>exactly the columns you asked for</td><td>reference: procps-ng</td></tr>
+          <tr><td><code>kill PID</code></td><td>SIGTERM, signal 15</td><td>measured: the sleep exited with the default signal</td></tr>
+          <tr><td><code>kill -9 PID</code></td><td>SIGKILL, signal 9</td><td>uncatchable — no cleanup, no flush, no handler</td></tr>
+          <tr><td><code>kill -0 PID</code></td><td>nothing, only a status</td><td>measured: 0 while the process lived and 1 after it was gone</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>ps</code> was not installed in the container this page was written on, so the three <code>ps</code> rows come from the procps-ng documentation and the rest was run. When <code>ps</code> is missing, <code>/proc/PID/status</code> and <code>/proc/PID/cmdline</code> carry the same facts, measured above: the process name, the umask, the state letter and the full command line with its arguments separated by NUL bytes. The STAT letter is the one to learn: R running, S sleeping, D uninterruptible sleep (usually disk), Z zombie, T stopped.</p>
+      <div class="note"><p><code>kill</code> takes a signal name or a number, and <code>kill -l</code> lists them. A process that ignores SIGTERM is usually one whose main thread is blocked in a way it never handles; SIGKILL ends it but leaves its temporary files, its lock and its half-written output where they were. Send SIGTERM first and wait, which is what <code>systemctl stop</code> and <code>docker stop</code> do for you.</p></div>
+
+      <h2>Ports: ss and lsof</h2>
+      <pre><code>ss -tuln
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+tcp   LISTEN 0      0          127.0.0.1:37937      0.0.0.0:*
+tcp   LISTEN 0      0          127.0.0.1:42699      0.0.0.0:*
+
+ss -tlnp | grep 8099        # who owns the port, when you may see it
+# lsof -i :8099             # the same question, lsof not installed here</code></pre>
+      <p><code>-t</code> tcp, <code>-u</code> udp, <code>-l</code> listening, <code>-n</code> numeric ports and addresses, <code>-p</code> processes — the last one shows other users' processes only as root. The container this was measured in printed <code>Cannot open netlink socket: Protocol not supported</code> twice before the table because the sandbox hides part of netlink; the rows that follow are still real. <code>lsof</code> answers three more questions when it is there: <code>lsof -i :8080</code> for a port, <code>lsof -p PID</code> for a process's open files, and <code>lsof +L1</code> for the deleted files a process still holds open — the usual reason a disk is full and <code>du</code> cannot find the file.</p>
+
+      <h2>Disk: df, du, and the number that disagrees</h2>
+      <pre><code>df -h /                 # Filesystem Size Used Avail Use% Mounted on
+                        # tmpfs       1.0M 4.0K 1020K   1% /
+df -i /                 # inodes: 502974 total, 17 used, 502957 free
+
+du -sh d                # 16K   the blocks the files occupy
+du -sh --apparent-size d # 6    the bytes the files say they hold
+du -h --max-depth=1 d | sort -h
+# 8.0K  d/sub
+# 16K   d</code></pre>
+      <p><code>df</code> asks the filesystem and <code>du</code> walks the directory tree, so a deleted file that a process still holds open occupies blocks <code>df</code> counts and <code>du</code> cannot see; <code>lsof +L1</code> is how it is found. The 16K against 6 bytes is the block size: a 3-byte file still takes a 4K block, and <code>--apparent-size</code> reports the number <code>ls -l</code> shows. <code>du -x</code> stays on one filesystem, which is what you want when a mount point sits inside the directory you are measuring.</p>
+
+      <h2>tar: with and without a leading path</h2>
+      <pre><code>tar -czf d.tgz d            # 176 bytes, gzip
+tar -cf d.tar d             # 10240 bytes — block padding, not the content
+tar -tzf d.tgz             # list: d/  d/sub/  d/sub/b.txt  d/a.txt
+mkdir x &amp;&amp; tar -xzf d.tgz -C x      # x/d/sub/b.txt  x/d/a.txt
+tar -czf flat.tgz -C d .            # ./  ./sub/  ./sub/b.txt  ./a.txt
+tar -xzf d.tgz -C y --strip-components=1   # y/sub/b.txt  y/a.txt
+tar -xzf d.tgz -C z ./d/sub/b.txt   # one member, by its exact name</code></pre>
+      <p><code>-C</code> changes directory before working, so <code>tar -czf flat.tgz -C d .</code> writes an archive with no <code>d/</code> prefix — the difference between unpacking into the current directory and unpacking into a new one. <code>--strip-components=1</code> drops the first path element on extract, which is how a release tarball lands without its version directory. <code>-z</code> gzip, <code>-j</code> bzip2, <code>-J</code> xz, <code>-p</code> keep permissions, <code>-v</code> list as it goes; a plain <code>-cf</code> is 10240 bytes for six bytes of content because tar works in 512-byte blocks and pads the last record.</p>
+
+      <h2>systemd: status, logs, and the reload everybody forgets</h2>
+      <pre><code>systemctl status app.service
+systemctl restart app.service
+systemctl enable --now app.service      # enable at boot and start now
+systemctl disable --now app.service
+
+systemctl daemon-reload                 # after editing a unit file
+systemctl --failed                      # everything that is not running
+
+journalctl -u app.service -f
+journalctl -u app.service --since "10 min ago"
+journalctl -u app.service -p err -n 50</code></pre>
+      <p>systemd was not running in the container this page was written in — <code>systemctl</code> is not installed — so this section is read from the systemd reference rather than run. What the reference is clear about: a local unit lives in <code>/etc/systemd/system/</code>, <code>enable</code> writes a symlink into the wants directory while <code>start</code> runs the process now, and an edited unit is not picked up until <code>daemon-reload</code>. <code>journalctl -u</code> is where a failed start explains itself, and <code>status</code> shows the last few lines of that same journal plus the exit code.</p>
+      <div class="note"><p><code>Restart=on-failure</code> with <code>RestartSec=</code> is what turns a crash into a loop, and a loop is visible in <code>systemctl status</code> as a climbing restart counter. <code>Type=simple</code> is the default and assumes the process stays in the foreground; a program that forks has to be <code>Type=forking</code> or systemd thinks it exited immediately.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/uuid-hash.html"><b>UUID and hash generator</b><span>What <code>sha256sum</code> prints and what a hash proves — the check before a tarball is unpacked as root.</span></a>
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff Checker</b><span>Two unit files or two configs line by line, when the only difference is a line that systemd did not reload.</span></a>
+        <a class="rel" href="/cheatsheets/bash-cheat-sheet.html"><b>The Bash cheat sheet</b><span>The same shell one level up: pipes, redirection, quoting and the read loop that keeps its variable.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>What is the difference between chmod 755 and chmod 644?</summary>
+        <p>755 is owner read-write-execute, group and other read-execute; 644 is owner read-write, everyone else read only. A file gets 644 because it only needs to be read; a directory gets 755 because entering it needs the x bit, and so does a script. Measured here: chmod 444 on a directory still allowed ls and refused cat of a file inside it, which is the x bit doing its job.</p>
+      </details>
+      <details>
+        <summary>Why did chmod 1777 give 3777?</summary>
+        <p>Because a four-digit mode sets the bits it names and leaves the other special bits alone. On a directory that was already setgid, chmod 1777 added the sticky bit and kept setgid, so stat printed 3777; chmod 0777 printed 2777 for the same reason. Use chmod g-s to clear setgid, or the five-digit 00777, which states every bit including the special ones.</p>
+      </details>
+      <details>
+        <summary>Why does df say the disk is full when du finds nothing?</summary>
+        <p>A deleted file that a running process still holds open keeps its blocks, and df counts blocks while du walks names — the file has no name. lsof +L1 lists exactly those files; restart the process that holds them, or truncate the file through /proc/PID/fd/N. Inodes are the other cause: df -i shows a filesystem with free space and no inodes left, which happens with millions of tiny files.</p>
+      </details>
+      <details>
+        <summary>How do I see why a service failed to start?</summary>
+        <p>systemctl status app.service first: it prints the unit state, the last log lines and the exit code, and for a start that failed it names the error. journalctl -u app.service -p err -n 50 gives the error lines alone, and journalctl -u app.service --since "10 min ago" covers a restart you just did. This section is read from the systemd reference, not run: systemctl is not installed in the container this page was measured in.</p>
+      </details>
+      <details>
+        <summary>What does kill -9 actually do?</summary>
+        <p>It sends SIGKILL, which the kernel acts on without asking the process, so no handler, no cleanup and no flush runs: measured here, SIGTERM ended the sleep and the process was gone. That is right for a process stuck in an uninterruptible loop and wrong for a database, which needs to write its files first. Send the default SIGTERM, wait, and reach for -9 only after that.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All 18 sheets, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /* =====================================================================
-   The /cheatsheets/ cluster — six cheat sheets for developer long-tail
-   searches, written for a page a search result can quote.
+   The /cheatsheets/ cluster — eighteen cheat sheets for developer
+   long-tail searches, written for a page a search result can quote.
+   Four of them live in cheatsheets-pages.batch2.js (Git, Docker, SQL,
+   Bash) and four in cheatsheets-pages.batch3.js (TypeScript, Python,
+   curl, Linux); this file keeps the ten written here.
 
    What this cluster is for (playbook 1209 #116): a developer searching
    "cron expressions cheat sheet", "javascript regex cheat sheet" or "jwt
@@ -35,10 +38,10 @@
 const TODAY = "2026-12-10";
 
 const HUB = {
-  title: "Developer Cheat Sheets: Git, Docker, SQL, Bash, Cron, Regex | AutoCat",
-  desc: "Fourteen cheat sheets: Git branches, reset and the reflog, Docker ports and prune, SQL joins, NULLs and window functions, Bash pipes and permissions, plus cron, JavaScript regex, JWT claims, Base64, Unix time, SemVer, CSV and HTTP status codes.",
-  keywords: "developer cheat sheets, git cheat sheet, docker cheat sheet, sql cheat sheet, bash cheat sheet, cron expressions cheat sheet, javascript regex cheat sheet, jwt claims cheat sheet, base64url cheat sheet, unix timestamp cheat sheet, http status codes cheat sheet, semver ranges cheat sheet, iso 8601 cheat sheet, csv escaping cheat sheet, bash quoting cheat sheet",
-  lede: "Fourteen sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — the three reset modes and the reflog that undoes them, a port published on every interface, a LEFT JOIN cancelled by a WHERE clause, a counter lost in a subshell, the cron day-of-month OR rule, a /g regex that remembers where it stopped, a JWT that decodes perfectly and verifies to nothing, a semver range that never installs the rc, a date-only string that is UTC while its time is local, a CSV quote that shifts every field after it, and an unquoted variable that becomes five arguments. Every example was run or read on 10 December 2026 and names the runtime it came from."
+  title: "Developer Cheat Sheets: TypeScript, Python, curl, Linux, Git, SQL | AutoCat",
+  desc: "Eighteen cheat sheets: TypeScript utility types and tsconfig, Python asyncio and pathlib, curl POST JSON and timeouts, Linux chmod and systemd, plus Git, Docker, SQL, Bash, Cron, Regex, JWT, Base64, time, HTTP, SemVer, ISO 8601, CSV and the shell.",
+  keywords: "developer cheat sheets, typescript cheat sheet, python cheat sheet, curl cheat sheet, linux cheat sheet, git cheat sheet, docker cheat sheet, sql cheat sheet, bash cheat sheet, cron expressions cheat sheet, javascript regex cheat sheet, jwt claims cheat sheet, base64url cheat sheet, unix timestamp cheat sheet, http status codes cheat sheet, semver ranges cheat sheet, iso 8601 cheat sheet, csv escaping cheat sheet, bash quoting cheat sheet",
+  lede: "Eighteen sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — a Partial that adds undefined, a satisfies that does not widen, a default argument that keeps its list, an await in a loop that never overlaps, a -d that strips the newlines out of a file, a timeout that exits 28, a directory without an x bit, a setgid bit that survives 0777, the three reset modes and the reflog that undoes them, a port published on every interface, a LEFT JOIN cancelled by a WHERE clause, a counter lost in a subshell, the cron day-of-month OR rule, a /g regex that remembers where it stopped, a JWT that decodes perfectly and verifies to nothing, a semver range that never installs the rc, a date-only string that is UTC while its time is local, a CSV quote that shifts every field after it, and an unquoted variable that becomes five arguments. Every example was run or read on 10 December 2026 and names the runtime it came from."
 };
 
 const PAGES = [
@@ -2547,5 +2550,12 @@ const PAGES = [
    changes. */
 const { PAGES2 } = require("./cheatsheets-pages.batch2.js");
 PAGES.unshift(...PAGES2);
+
+/* the four sheets a developer searches for by language and by shell tool —
+   TypeScript, Python, curl and Linux — live in their own file for the same
+   reason: they go first on the hub, because a language page is the shortest
+   path from a search to an answer. */
+const { PAGES3 } = require("./cheatsheets-pages.batch3.js");
+PAGES.unshift(...PAGES3);
 
 module.exports = { TODAY, HUB, PAGES };
