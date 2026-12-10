@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account not executable: the CPI target holds no code</title>
+<meta name="description" content="InstructionError AccountNotExecutable means an account passed as a program is not executable on this cluster. How wrong ids, wrong clusters and the ProgramData account produce it.">
+<meta name="keywords" content="accountnotexecutable, account not executable solana, instruction expected an executable account, solana cpi program id wrong, programdata account not executable, solana program not deployed executable">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-errors65a">
+<link rel="canonical" href="https://autocatsol.com/errors/instruction-error-account-not-executable.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Account not executable: the CPI target holds no code">
+<meta property="og:description" content="InstructionError AccountNotExecutable means an account passed as a program is not executable on this cluster. How wrong ids, wrong clusters and the ProgramData account produce it.">
+<meta property="og:url" content="https://autocatsol.com/errors/instruction-error-account-not-executable.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Account not executable: the CPI target holds no code">
+<meta name="twitter:description" content="InstructionError AccountNotExecutable means an account passed as a program is not executable on this cluster. How wrong ids, wrong clusters and the ProgramData account produce it.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#webpage",
+      "url": "https://autocatsol.com/errors/instruction-error-account-not-executable.html",
+      "name": "Account not executable: the CPI target holds no code",
+      "description": "InstructionError AccountNotExecutable means an account passed as a program is not executable on this cluster. How wrong ids, wrong clusters and the ProgramData account produce it.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "NotExec — Account not executable — the address is real, the code behind it is not"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "NotExec error",
+          "item": "https://autocatsol.com/errors/instruction-error-account-not-executable.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#howto",
+      "name": "Point the instruction at code in four steps",
+      "description": "Read the two fields the runtime read, then find which of the five cases you are in.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read executable and owner",
+          "text": "getAccountInfo on the exact address in the instruction; a null value is a different case from executable false.",
+          "url": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Check the cluster",
+          "text": "The RPC endpoint, the wallet and the program id must belong to the same cluster; a devnet id on mainnet is the classic mismatch.",
+          "url": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Separate program from ProgramData",
+          "text": "If the address is the upgradeable loader's data account, replace it with the program address that clients invoke.",
+          "url": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Check the account mapping",
+          "text": "If the address is a wallet or token account, the client put it in the program's position; fix the mapping, not the program.",
+          "url": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Validate in the handler",
+          "text": "Assert executable and owner before your own CPI, so a wrong address becomes your error with your message.",
+          "url": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does AccountNotExecutable mean on Solana?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It means an instruction or a cross-program invocation named an account as a program, and that account's executable flag is false, so the runtime had no code to run. The account can exist and hold data; it simply is not invocable, and the check happens before the target program would have started."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my program address not executable?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Three answers cover almost every case: the program is deployed on a different cluster than the endpoint you are using, the address is the upgradeable loader's ProgramData account rather than the program address, or the program was closed and its account reset. getAccountInfo on the exact address tells you which."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the ProgramData address the same as the program address?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. With the upgradeable loader the program address is executable and is what you invoke, while ProgramData is a separate, non-executable account holding the bytecode and the upgrade authority. Both look like program ids in tooling, which is why passing the wrong one produces this error."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can this error come from a program I did not write?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. If your instruction passes a program account to another program, the refusal can happen inside that call while the failing instruction index still points at yours. The target's empty logs and the invoke chain in your logs are how you tell the two apart."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/instruction-error-account-not-executable.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>NotExec</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 60 · Runtime</p>
+      <h1>Account not executable — the address is real, the code behind it is not</h1>
+      <p class="lg-meta">Checked 10 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A Solana address is just a public key; whether it holds a wallet, a token account, a program or nothing at all depends on what the ledger has at that address. When an instruction or a CPI expects a program and gets an account that is not executable, the runtime stops with AccountNotExecutable before running any of the caller's next work. The address usually turns out to be one of five things, and only one of them is a deployment that never happened.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">NotExec</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">AccountNotExecutable is a Solana InstructionError returned when an instruction or CPI expects a program account and the account it was given is not executable, so there is no code to run.</p>
+    </section>
+
+    <div class="toc">
+      <a href="incorrect-program-id.html">IncorrectProgramId</a>
+      <a href="program-does-not-exist.html">ProgramAccountNotFound</a>
+      <a href="call-depth-exceeded.html">Call depth</a>
+      <a href="/errors/">All 65 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The account exists and cannot be run — check the cluster, the address and which of the two program accounts you passed</h2>
+      <ul>
+        <li><b>What you see:</b> <code>The instruction expected an executable account</code>, usually as <code>{&quot;InstructionError&quot;:[0,&quot;AccountNotExecutable&quot;]}</code>.</li>
+        <li><b>What the runtime checked:</b> the account's executable flag and its owner, before the target program's code would have started.</li>
+        <li><b>The common miss:</b> the program's ProgramData address instead of the program address, or a program id from another cluster.</li>
+        <li><b>What to do:</b> read <code>executable</code> and <code>owner</code> from getAccountInfo for the exact address you pass.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the runtime checks before any code runs</h2>
+      <p>Every account carries an executable flag and an owner. A program account is executable and owned by a loader; a data account is neither. When an instruction names a program, or a program passes a program account to a CPI, the runtime reads that flag first and refuses the call if it is false.</p>
+      <ul>
+        <li><b>Executable means there is bytecode to run,</b> not that the address is a program's public key in your config.</li>
+        <li><b>Owner matters too.</b> An executable account must be owned by one of the loaders to be invoked.</li>
+        <li><b>The refusal is immediate,</b> so nothing inside the target program is attempted and its logs are empty.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The five ways an address ends up without code</h2>
+      <table>
+        <thead><tr><th>What you passed</th><th>Why it is not executable</th><th>How to tell</th></tr></thead>
+        <tbody>
+          <tr><td>A program id from another cluster</td><td>The deployment exists on devnet, not on mainnet, or the reverse</td><td>getAccountInfo returns null on this cluster, or executable false for an unrelated account</td></tr>
+          <tr><td>A truncated or mistyped id</td><td>It decodes to an address with no program at it</td><td>The address in your config is not the one in the deployed program's keypair file</td></tr>
+          <tr><td>The ProgramData account</td><td>It holds bytecode and is not executable itself</td><td>executable false, owner is the upgradeable loader, data starts with the loader header</td></tr>
+          <tr><td>A wallet or token account</td><td>A client mapped accounts to the wrong positions</td><td>The address is one you also pass as a signer or a token account</td></tr>
+          <tr><td>A program that was closed</td><td>Its owner was set back to the system program and its data cleared</td><td>executable false and lamports returned; the deployment is gone, not paused</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>The first three are configuration; the last two are code. Which one you have decides whether you edit a constant or a mapping function.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Two accounts for one program</h2>
+      <p>A program deployed with the upgradeable loader has two addresses, and only one of them is invocable. Confusing them is the single most common cause of this error in CI pipelines, because both addresses look like a program id and both are returned by tooling.</p>
+      <table>
+        <thead><tr><th>Address</th><th>Executable</th><th>Owner</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td>The program address</td><td>true</td><td>The upgradeable loader</td><td>The address you invoke and the one clients use</td></tr>
+          <tr><td>The ProgramData address</td><td>false</td><td>The upgradeable loader</td><td>Where the bytecode and upgrade authority are stored</td></tr>
+          <tr><td>A loader-v2 program</td><td>true</td><td>The BPF loader v2</td><td>A frozen deployment with no separate data address</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">invoke takes the program address, and the runtime follows the loader to the data account itself; you never pass ProgramData by hand.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Confirming in one call</h2>
+      <p>getAccountInfo for the exact address you pass settles it in one request, and the two fields you need are in the response.</p>
+      <ol>
+        <li>Request the account with base64 or jsonParsed encoding and read value.executable and value.owner.</li>
+        <li>A null value means there is no account at that address on this cluster at all, which is a different problem from not executable.</li>
+        <li>Compare the owner with the loader ids your cluster uses; an executable account owned by something else is not invocable.</li>
+        <li>Check the cluster for the RPC endpoint, the wallet and the program in the same breath, because two of the three being right is the usual state.</li>
+      </ol>
+      <div class="note"><p>solana program show prints the program id, the owner, the data address and the authority from one command, which is faster than three RPC calls by hand.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When the error arrives from inside a CPI</h2>
+      <p>If your instruction passes a program account to another program, the failing instruction index points at yours while the refusal happened deeper. The invoke chain in the logs shows the caller and the frame that failed, and the target program has no logs of its own because it never ran.</p>
+      <ul>
+        <li><b>Empty target logs</b> are the tell: a program that started and failed would have printed something.</li>
+        <li><b>Check the account you forwarded,</b> not the one your instruction took: a CPI can be pointed at the wrong position by a client.</li>
+        <li><b>Validate before you invoke.</b> Checking executable and owner at the top of your handler turns a runtime error into a clear program error of your own.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It cannot tell you whether the program exists on another cluster, whether it was upgraded, or whether the code behind a valid program account is the version you wrote. It says one thing only: this address, on this cluster, is not something the runtime can run.</p>
+      <div class="warn"><p>An address that worked yesterday and not today is worth checking for a closed or redeployed program, because a deployment can be closed and re-created at a different address without any client change.</p></div>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Point the instruction at code in four steps</h2>
+      <p>Read the two fields the runtime read, then find which of the five cases you are in.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read executable and owner.</b> getAccountInfo on the exact address in the instruction; a null value is a different case from executable false.</li>
+        <li id="step-2"><b>Check the cluster.</b> The RPC endpoint, the wallet and the program id must belong to the same cluster; a devnet id on mainnet is the classic mismatch.</li>
+        <li id="step-3"><b>Separate program from ProgramData.</b> If the address is the upgradeable loader's data account, replace it with the program address that clients invoke.</li>
+        <li id="step-4"><b>Check the account mapping.</b> If the address is a wallet or token account, the client put it in the program's position; fix the mapping, not the program.</li>
+        <li id="step-5"><b>Validate in the handler.</b> Assert executable and owner before your own CPI, so a wrong address becomes your error with your message.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/errors/incorrect-program-id.html">Incorrect program id</a></b><span>The neighbour error when the id is right but the program disagrees about its own address.</span></div>
+        <div class="tool"><b><a href="/errors/program-does-not-exist.html">Program does not exist</a></b><span>What you see when there is no account at the address at all.</span></div>
+        <div class="tool"><b><a href="/errors/call-depth-exceeded.html">Call depth exceeded</a></b><span>The other CPI-side stop: nesting too deep rather than aiming at nothing.</span></div>
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Program account, ProgramData, loader and upgrade authority defined.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>NotExec: questions people ask</h2>
+      <div class="qa"><b>What does AccountNotExecutable mean on Solana?</b><p>It means an instruction or a cross-program invocation named an account as a program, and that account's executable flag is false, so the runtime had no code to run. The account can exist and hold data; it simply is not invocable, and the check happens before the target program would have started.</p></div>
+      <div class="qa"><b>Why is my program address not executable?</b><p>Three answers cover almost every case: the program is deployed on a different cluster than the endpoint you are using, the address is the upgradeable loader's ProgramData account rather than the program address, or the program was closed and its account reset. getAccountInfo on the exact address tells you which.</p></div>
+      <div class="qa"><b>Is the ProgramData address the same as the program address?</b><p>No. With the upgradeable loader the program address is executable and is what you invoke, while ProgramData is a separate, non-executable account holding the bytecode and the upgrade authority. Both look like program ids in tooling, which is why passing the wrong one produces this error.</p></div>
+      <div class="qa"><b>Can this error come from a program I did not write?</b><p>Yes. If your instruction passes a program account to another program, the refusal can happen inside that call while the failing instruction index still points at yours. The target's empty logs and the invoke chain in your logs are how you tell the two apart.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 65 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="incorrect-program-id.html"><b>IPI · IncorrectProgramId</b><span>What IncorrectProgramId means on Solana, why a Token-2022 mint breaks SPL Token code, and the one account read that names which program owns what.</span></a></li>
+          <li><a href="program-does-not-exist.html"><b>PRG · ProgramAccountNotFound</b><span>Transaction simulation failed with Attempt to load a program that does not exist: the program id has no executable account on this cluster. How to find which one, and why.</span></a></li>
+          <li><a href="call-depth-exceeded.html"><b>CPI · Call depth</b><span>Why Solana returns exceeded maximum call depth — programmer-to-program calls nested past four levels, routers inside routers — and how to flatten a chain that is too deep.</span></a></li>
+          <li><a href="/errors/"><b>All 65 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 65 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html" aria-current="page"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 10 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

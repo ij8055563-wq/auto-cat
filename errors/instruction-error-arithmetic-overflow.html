@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArithmeticOverflow: the program's own sum did not fit its type</title>
+<meta name="description" content="Solana's ArithmeticOverflow variant is a program reporting that an arithmetic operation went past its type's limit. Where it comes from, why Anchor shows 6000+ instead, and the fix.">
+<meta name="keywords" content="arithmeticoverflow, solana arithmetic overflow, program arithmetic overflowed, instructionerror arithmeticoverflow, checked_add solana, math overflow anchor, u64 overflow token amount">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-errors65a">
+<link rel="canonical" href="https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="ArithmeticOverflow: the program's own sum did not fit its type">
+<meta property="og:description" content="Solana's ArithmeticOverflow variant is a program reporting that an arithmetic operation went past its type's limit. Where it comes from, why Anchor shows 6000+ instead, and the fix.">
+<meta property="og:url" content="https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="ArithmeticOverflow: the program's own sum did not fit its type">
+<meta name="twitter:description" content="Solana's ArithmeticOverflow variant is a program reporting that an arithmetic operation went past its type's limit. Where it comes from, why Anchor shows 6000+ instead, and the fix.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#webpage",
+      "url": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html",
+      "name": "ArithmeticOverflow: the program's own sum did not fit its type",
+      "description": "Solana's ArithmeticOverflow variant is a program reporting that an arithmetic operation went past its type's limit. Where it comes from, why Anchor shows 6000+ instead, and the fix.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Arith — Arithmetic overflow — the number that was computed is not a number the type can hold"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Arith error",
+          "item": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#howto",
+      "name": "Turn an overflow into a diagnosis in four steps",
+      "description": "Locate the instruction, then the expression, then the type — in that order, because the message names none of them.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Find the failing instruction index",
+          "text": "The simulation result carries it; map it to the instruction you built and to the program whose code ran.",
+          "url": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Search that handler for arithmetic",
+          "text": "Addition, subtraction and multiplication on amounts, and every cast between u64, i64 and u128.",
+          "url": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Replace the operator with a checked method",
+          "text": "Map None to a named error so the next failure says which operation overflowed instead of only that something did.",
+          "url": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Widen or bound the inputs",
+          "text": "Use a u128 intermediate for products and reject amounts outside the supply at the entry point.",
+          "url": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Add the boundary test",
+          "text": "Zero, one, maximum and supply cap, asserting the error rather than a panic.",
+          "url": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does my Anchor program show MathOverflow 6018 instead of ArithmeticOverflow?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the program defines its own error enum and maps the failed operation to it. Anchor assigns those codes from 6000 upward, so the message is Custom(u32) rather than the runtime variant. The bug is the same arithmetic overflow; only the number you match on is different."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does overflow-checks = true in Cargo.toml prevent this error?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It changes it rather than preventing it. With overflow checks on, an overflowing operator panics, and the runtime reports ProgramFailedToComplete with the panic line in the logs. Checked methods that return an error give you a better message, because you choose the code and can log the operands."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a token amount really overflow a u64?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The type can hold up to about 18.4 quintillion raw units, which is large but not out of reach once decimals and a price multiply together. Nine-decimal mints and basis-point fee math are where it happens; a u128 intermediate for the product and a checked conversion back is the usual fix."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is anything left half-done after this failure?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A failed instruction rolls back its account changes, and a failed transaction rolls back every instruction in it. The fee for the attempt is still charged, and any accounts created earlier in the same transaction are gone with the rest."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/instruction-error-arithmetic-overflow.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>Arith</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 58 · Runtime</p>
+      <h1>Arithmetic overflow — the number that was computed is not a number the type can hold</h1>
+      <p class="lg-meta">Checked 10 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">ArithmeticOverflow is a runtime verdict about arithmetic your program did. It says an operation exceeded the range of its type, so the instruction stopped rather than storing a wrapped value that looks plausible and is wrong. Where it lands in the logs depends on how the program was written: a program that returns the runtime variant prints Program arithmetic overflowed, an Anchor program with its own error enum prints a custom code in the 6000s, and an overflow check that panics prints something else again.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Arith</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">ArithmeticOverflow is a Solana InstructionError variant meaning the program reported that an arithmetic operation exceeded the range of its type, so the instruction stopped instead of continuing with a wrapped value.</p>
+    </section>
+
+    <div class="toc">
+      <a href="custom-program-error-0x1770.html">Custom program error 6000</a>
+      <a href="program-failed-to-complete.html">Program failed to complete</a>
+      <a href="slippage-tolerance-exceeded-6001.html">Slippage tolerance exceeded</a>
+      <a href="/errors/">All 65 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>One bug, three different messages — find which one your program is emitting before you change the arithmetic</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Program arithmetic overflowed</code>, or <code>{&quot;InstructionError&quot;:[0,&quot;ArithmeticOverflow&quot;]}</code> in a simulation result.</li>
+        <li><b>Where it comes from:</b> a program returning <code>ProgramError::ArithmeticOverflow</code> after a checked operation failed.</li>
+        <li><b>What Anchor shows instead:</b> its own custom code in the 6000 block, for example MathOverflow 6018, because the program maps the failure to its own error enum.</li>
+        <li><b>What it is not:</b> a Rust panic from an overflow-checked operator, which normally surfaces as ProgramFailedToComplete rather than this variant.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>One variant, three different messages</h2>
+      <p>The runtime has a single ArithmeticOverflow variant, but a program has three ways to report bad arithmetic, and only one of them produces that variant's exact text.</p>
+      <table>
+        <thead><tr><th>How the program fails</th><th>What the logs show</th><th>What it is called</th></tr></thead>
+        <tbody>
+          <tr><td>Returns ProgramError::ArithmeticOverflow</td><td>Program arithmetic overflowed</td><td>InstructionError ArithmeticOverflow, this page</td></tr>
+          <tr><td>Maps the failure to its own error enum</td><td>AnchorError ... Error Number: 6018</td><td>Custom(u32) in the 6000 block, a different code</td></tr>
+          <tr><td>Panics on an overflow-checked operator</td><td>Program failed to complete</td><td>ProgramFailedToComplete, with the panic line in the logs</td></tr>
+        </tbody>
+      </table>
+      <p>All three are the same class of bug, and that is the useful part: whatever the message, look for arithmetic on amounts before you look anywhere else.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the numbers come from</h2>
+      <p>On-chain amounts are integers. A token amount is a u64 of raw units, so a mint with six decimals stores one token as 1000000, and a mint with nine decimals stores it as 1000000000. Multiply by a price in lamports and the product reaches the u64 ceiling far sooner than most people expect.</p>
+      <table>
+        <thead><tr><th>Calculation</th><th>Typical type</th><th>Where it breaks</th></tr></thead>
+        <tbody>
+          <tr><td>Token amount with decimals</td><td>u64 raw units</td><td>Supply times price, before any division by decimals</td></tr>
+          <tr><td>Lamport balance change</td><td>u64 lamports</td><td>Adding a fee or rent to a balance near the maximum</td></tr>
+          <tr><td>Signed difference</td><td>i64</td><td>Subtracting a larger value from a smaller one in a signed type</td></tr>
+          <tr><td>Price with a basis-point fee</td><td>u64 or u128</td><td>Multiplying before dividing by 10,000 rounds up past the type</td></tr>
+          <tr><td>Liquidity or reserve product</td><td>u128</td><td>Two u64 reserves multiplied, then compared or divided</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>Division before multiplication avoids most of these, at the cost of precision; widening to u128 avoids the rest, at the cost of a conversion check.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading it in a simulation</h2>
+      <p>The InstructionError index in the simulation result tells you which instruction failed, counting from zero in the transaction you built. If your instruction is the failing one, the overflow is in the program it invoked; if an inner instruction failed, the log shows the invoke depth.</p>
+      <ul>
+        <li><b>Instruction index first.</b> It narrows the search to one instruction before you read any code.</li>
+        <li><b>Then the program id</b> from the invoke line, so you know whose arithmetic overflowed.</li>
+        <li><b>Then the log lines just before the failure,</b> which is where a program that logs its operands has already told you the answer.</li>
+        <li><b>Consumed compute</b> hints at how far the program got; a failure after a large fraction of the budget rarely comes from the first line of the handler.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Checked arithmetic as a policy, not a patch</h2>
+      <p>Rust's operators do not check in release builds unless the profile says so, and Solana programs are built in release. Anchor's workspace template sets overflow-checks = true, which turns an overflowing operator into a panic; the panic is caught by the runtime as ProgramFailedToComplete, which is honest but hard to attribute. Explicit checked methods give a better message because you choose it.</p>
+      <ul>
+        <li><b>checked_add, checked_sub, checked_mul, checked_div</b> return an Option, so the compiler forces you to decide what a failure means.</li>
+        <li><b>and_then chains</b> keep a multi-step formula readable without a nest of matches.</li>
+        <li><b>u128 intermediates</b> for products of two u64 values, converted back with try_from and an explicit error.</li>
+        <li><b>Bounds before arithmetic</b> are cheaper than arithmetic after: rejecting an absurd amount at the entry point removes most overflow paths.</li>
+      </ul>
+      <div class="warn"><p>Saturating arithmetic is for counters, not balances. A balance that silently stops at the maximum is a different kind of wrong, and a harder one to see.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Making the failure legible next time</h2>
+      <p>An overflow that produces a named error with its operands in the log is a five-minute fix. The same overflow with a bare variant can cost an afternoon, because the variant does not say which expression produced it.</p>
+      <ol>
+        <li>Define an error variant for arithmetic that carries a name for the operation, not just overflow.</li>
+        <li>Log the two operands and the type's limit just before returning it, using the program's own log macro.</li>
+        <li>Add boundary tests at zero, one, the maximum and the supply cap, since overflow bugs live at the edges.</li>
+        <li>Property-test the formula against a u128 reference implementation so a new factor cannot silently break it.</li>
+      </ol>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It does not name the expression, the operands or the type. It also does not say whether a wider type would have produced a correct answer or a correct-looking wrong one: a product that does not fit is a real signal that the formula needs reordering, not just a bigger box.</p>
+      <p class="fine">Everything in the transaction is rolled back when this happens, so there is no half-applied state to clean up — only a fee to account for.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Turn an overflow into a diagnosis in four steps</h2>
+      <p>Locate the instruction, then the expression, then the type — in that order, because the message names none of them.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Find the failing instruction index.</b> The simulation result carries it; map it to the instruction you built and to the program whose code ran.</li>
+        <li id="step-2"><b>Search that handler for arithmetic.</b> Addition, subtraction and multiplication on amounts, and every cast between u64, i64 and u128.</li>
+        <li id="step-3"><b>Replace the operator with a checked method.</b> Map None to a named error so the next failure says which operation overflowed instead of only that something did.</li>
+        <li id="step-4"><b>Widen or bound the inputs.</b> Use a u128 intermediate for products and reject amounts outside the supply at the entry point.</li>
+        <li id="step-5"><b>Add the boundary test.</b> Zero, one, maximum and supply cap, asserting the error rather than a panic.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/errors/custom-program-error-0x1770.html">Custom program error 0x1770</a></b><span>How Anchor's 6000 block works, so a 6018 MathOverflow reads as a program error rather than a runtime one.</span></div>
+        <div class="tool"><b><a href="/errors/program-failed-to-complete.html">Program failed to complete</a></b><span>Where an overflow-checked operator that panics appears instead of this variant.</span></div>
+        <div class="tool"><b><a href="/errors/slippage-tolerance-exceeded-6001.html">Slippage exceeded 6001</a></b><span>The other custom code that shows up in the same swap logs, often next to a math failure.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>Longer walkthroughs on building, signing and testing Solana programs.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Arith: questions people ask</h2>
+      <div class="qa"><b>Why does my Anchor program show MathOverflow 6018 instead of ArithmeticOverflow?</b><p>Because the program defines its own error enum and maps the failed operation to it. Anchor assigns those codes from 6000 upward, so the message is Custom(u32) rather than the runtime variant. The bug is the same arithmetic overflow; only the number you match on is different.</p></div>
+      <div class="qa"><b>Does overflow-checks = true in Cargo.toml prevent this error?</b><p>It changes it rather than preventing it. With overflow checks on, an overflowing operator panics, and the runtime reports ProgramFailedToComplete with the panic line in the logs. Checked methods that return an error give you a better message, because you choose the code and can log the operands.</p></div>
+      <div class="qa"><b>Can a token amount really overflow a u64?</b><p>The type can hold up to about 18.4 quintillion raw units, which is large but not out of reach once decimals and a price multiply together. Nine-decimal mints and basis-point fee math are where it happens; a u128 intermediate for the product and a checked conversion back is the usual fix.</p></div>
+      <div class="qa"><b>Is anything left half-done after this failure?</b><p>No. A failed instruction rolls back its account changes, and a failed transaction rolls back every instruction in it. The fee for the attempt is still charged, and any accounts created earlier in the same transaction are gone with the rest.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 65 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="custom-program-error-0x1770.html"><b>0x1770 · Custom program error 6000</b><span>Custom program error 0x1770 is decimal 6000, the first error a program defines for itself. Find the failing program, read its IDL, and see what 6000 names there.</span></a></li>
+          <li><a href="program-failed-to-complete.html"><b>PFC · Program failed to complete</b><span>Why a Solana program returns Program failed to complete — the compute limit, a panic in the program, or a runtime fault — and how unitsConsumed from a simulation names the fix.</span></a></li>
+          <li><a href="slippage-tolerance-exceeded-6001.html"><b>6001 · Slippage tolerance exceeded</b><span>Why a Solana swap fails with 0x1771 or 6001 on Jupiter and Raydium, what price impact and pool depth have to do with it, and how to size the trade instead of raising slippage.</span></a></li>
+          <li><a href="/errors/"><b>All 65 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 65 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html" aria-current="page"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 10 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

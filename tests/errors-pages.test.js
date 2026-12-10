@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /errors/ cluster — fifty-five Solana error pages plus a hub.
+   Tests for the /errors/ cluster — sixty-five Solana error pages plus a hub.
 
    What the brief asks of each page: the message explained in plain words,
    a cause table, the fix as a numbered HowTo, the four referral desks,
@@ -40,7 +40,7 @@ var REF = [
 ];
 
 /* ---------- the data ---------- */
-ok("the error data has exactly 55 entries", ERRORS.length === 55, ERRORS.length);
+ok("the error data has exactly 65 entries", ERRORS.length === 65, ERRORS.length);
 ok("every slug is unique", new Set(ERRORS.map(function (t) { return t.slug; })).size === ERRORS.length);
 ok("the first ten slugs are the ones the first brief named", [
   "custom-program-error-0x1", "slippage-tolerance-exceeded-6001", "blockhash-not-found-expired",
@@ -112,6 +112,22 @@ ok("the five final slugs are the fifth wave", FIFTH.length === 5 &&
 ok("the fifth wave repeats no slug, code label or title", (function () {
   var seen = {};
   return FIFTH.every(function (s) {
+    var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
+    if (!e || seen[e.code] || seen[e.title]) return false;
+    seen[e.code] = 1; seen[e.title] = 1;
+    return true;
+  });
+})());
+var SIXTH = ["already-processed", "anchor-instruction-fallback-not-found-101",
+  "instruction-error-arithmetic-overflow", "instruction-error-reentrancy-not-allowed",
+  "instruction-error-account-not-executable", "json-rpc-method-not-found-32601",
+  "json-rpc-invalid-params-32602", "block-not-available-for-slot-32004",
+  "unsupported-transaction-version-32015", "transaction-history-not-available-32011"];
+ok("the ten developer messages are the sixth wave", SIXTH.length === 10 &&
+  SIXTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the sixth wave repeats no slug, code label or title", (function () {
+  var seen = {};
+  return SIXTH.every(function (s) {
     var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
     if (!e || seen[e.code] || seen[e.title]) return false;
     seen[e.code] = 1; seen[e.title] = 1;

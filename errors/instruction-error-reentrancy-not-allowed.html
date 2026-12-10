@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reentrancy not allowed: A cannot call B that calls A back</title>
+<meta name="description" content="ReentrancyNotAllowed is Solana's CPI rule: a program may re-enter itself directly, but not through another program. How the invoke chain proves it, and how to restructure the call.">
+<meta name="keywords" content="reentrancynotallowed, reentrancy not allowed solana, cross-program invocation reentrancy, solana cpi reentrancy, program calls itself solana, transfer hook reentrancy">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-errors65a">
+<link rel="canonical" href="https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Reentrancy not allowed: A cannot call B that calls A back">
+<meta property="og:description" content="ReentrancyNotAllowed is Solana's CPI rule: a program may re-enter itself directly, but not through another program. How the invoke chain proves it, and how to restructure the call.">
+<meta property="og:url" content="https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Reentrancy not allowed: A cannot call B that calls A back">
+<meta name="twitter:description" content="ReentrancyNotAllowed is Solana's CPI rule: a program may re-enter itself directly, but not through another program. How the invoke chain proves it, and how to restructure the call.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#webpage",
+      "url": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html",
+      "name": "Reentrancy not allowed: A cannot call B that calls A back",
+      "description": "ReentrancyNotAllowed is Solana's CPI rule: a program may re-enter itself directly, but not through another program. How the invoke chain proves it, and how to restructure the call.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Reentry — Reentrancy not allowed — a program was reached again while it was still running"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Reentry error",
+          "item": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#howto",
+      "name": "Untangle the call path in four steps",
+      "description": "The logs already contain the whole diagram; the work is deciding which frame to delete.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the invoke chain",
+          "text": "List the program ids by depth and find the one that appears twice; that is the re-entered program.",
+          "url": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Name the second half",
+          "text": "Decide which part of the re-entered program's work had to happen inside the callback, and whether it needs the callback's data at all.",
+          "url": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Move the work or the caller",
+          "text": "Compute before the CPI, or move the second half into a program that is not on the stack, or into a following instruction.",
+          "url": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Keep atomicity on purpose",
+          "text": "If both halves must be atomic, keep them in one instruction and rearrange the programs rather than the transactions.",
+          "url": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Test the path, not just the result",
+          "text": "Assert the invoke order in a test, because a passing result can still hide a callback that only works by accident.",
+          "url": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does Cross-program invocation reentrancy not allowed mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It means program B tried to invoke program A while A was already on the instruction stack, and A was not B's immediate caller. Solana allows a program to call itself directly but refuses to let a program be reached again through a third program, so the push onto the stack is rejected and the whole instruction fails."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a program allowed to call itself with a CPI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, when it is the immediate caller. A calling A is a direct recursion and passes the runtime check, and deeper chains of the form A to A to A are allowed until the depth limit. What fails is A calling B and B calling A, which is indirect reentrancy."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can this come from a Token-2022 transfer hook?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The token program invokes the hook inside the frame of whichever program started the transfer, so a hook program that is the same program that initiated it is exactly the A to B to A shape. A hook deployed as its own program avoids it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a failed reentrancy cost anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The transaction was processed before it failed, so the fee is charged and the compute spent up to the refusal is consumed. Account changes from the instruction are rolled back, so the cost is the fee and the attempt rather than any half-applied state."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/instruction-error-reentrancy-not-allowed.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>Reentry</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 59 · Runtime</p>
+      <h1>Reentrancy not allowed — a program was reached again while it was still running</h1>
+      <p class="lg-meta">Checked 10 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Cross-program invocation builds a stack of programs inside one instruction, and Solana restricts what may be pushed onto it. A program may call itself directly, and it may recurse that way within the depth limit, but it may not be reached again through another program: A calling B that calls A is refused at the moment B tries to invoke A. The refusal is ReentrancyNotAllowed, and it is one of the few errors where the logs show the entire cause — the invoke chain is right there, one line per frame.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Reentry</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">ReentrancyNotAllowed is a Solana InstructionError returned when a CPI pushes a program that is already on the instruction stack but is not the immediate caller, so a program was reached again indirectly.</p>
+    </section>
+
+    <div class="toc">
+      <a href="call-depth-exceeded.html">Call depth</a>
+      <a href="privilege-escalation-error.html">PrivilegeEscalation</a>
+      <a href="token-2022-transfer-hook-failed.html">TransferHook</a>
+      <a href="/errors/">All 65 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The call came back to a program that has not finished — restructure the path, not the accounts</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Cross-program invocation reentrancy not allowed for this instruction</code>.</li>
+        <li><b>The rule:</b> direct self-recursion A to A is allowed; indirect reentrancy A to B to A is refused.</li>
+        <li><b>How to confirm:</b> read the invoke chain in the logs. <code>invoke [1]</code> A, <code>invoke [2]</code> B, <code>invoke [3]</code> A is exactly this shape.</li>
+        <li><b>The fix:</b> do the second half before the call, or move it into a program that is not already on the stack.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The rule, exactly</h2>
+      <p>Each CPI pushes a frame onto the instruction stack, and the push enforces one condition: the program being entered may already be on the stack only if the program at the top of it is the same program. Direct recursion passes because A is the immediate caller of A. Anything reached through a third program fails, however short the chain.</p>
+      <ul>
+        <li><b>A to A is allowed,</b> and A to A to A is allowed, until the depth limit stops it.</li>
+        <li><b>A to B to A is refused</b> at the third push, with this error.</li>
+        <li><b>Depth is a different limit.</b> A chain that is not reentrant can still fail with CallDepth when it nests too far; the two errors point at different design problems.</li>
+      </ul>
+      <div class="note"><p>The rule is enforced by the runtime, not by your program, so no account layout or signer arrangement can make an indirect re-entry legal.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The shapes that hit it</h2>
+      <p>Reentrancy almost always arrives with a design that looks reasonable on a whiteboard: a program that wants to be notified when something finishes.</p>
+      <ul>
+        <li><b>A callback pattern.</b> A asks B to do work and B calls A back to settle. The settle step is the third frame.</li>
+        <li><b>A router.</b> A route or vault program invokes a pool, and the pool invokes the same route program to record volume.</li>
+        <li><b>A transfer hook that points home.</b> A program initiates a Token-2022 transfer whose hook is itself, so the token program invokes the hook inside the initiating program's own frame.</li>
+        <li><b>An escrow that calls its parent.</b> A marketplace escrow releases funds by calling back into the marketplace that created it.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading the invoke chain</h2>
+      <p>The program log is a stack trace with indentation by depth, which makes this the most diagnosable runtime error in the set.</p>
+      <ol>
+        <li>Find the line that failed, which names the program and the reason.</li>
+        <li>Walk upwards to the invoke lines and note the depth in brackets for each program id.</li>
+        <li>Find the program id that appears twice at different depths; that is the one that re-entered.</li>
+        <li>Check the instruction index to know which top-level instruction started the chain.</li>
+        <li>Compare consumed compute per frame to see how far each program got before the refusal.</li>
+      </ol>
+      <p class="fine">A refused push costs the compute spent so far in the transaction but changes no account state, because the whole instruction fails.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Restrategising without changing the outcome</h2>
+      <p>The constraint is on the call graph, not on what the programs do, so the repair is almost always a rearrangement.</p>
+      <ul>
+        <li><b>Compute before you call.</b> If the second half only needs data, calculate it before the CPI and write it afterwards in the same frame.</li>
+        <li><b>Split into two instructions.</b> Two transactions or two instructions in one transaction are separate stacks, and the state between them is visible to both.</li>
+        <li><b>Use a third program as the settlement layer.</b> A program that is not on the stack can be called by both sides without re-entry.</li>
+        <li><b>Make the hook a separate program.</b> A transfer hook that only reads and validates is a different program from the one initiating the transfer, and that is what the design expects.</li>
+      </ul>
+      <div class="warn"><p>Splitting one atomic step into two transactions gives up atomicity: the first can succeed and the second can fail. If the two halves must succeed together, keep them in one instruction and move the work instead.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What it costs, and what it does not</h2>
+      <p>This error is reported after the transaction reached a block and the runtime began executing it, so the fee is charged and the compute spent up to the refusal is consumed. Nothing partial survives: the instruction's account changes are rolled back with it.</p>
+      <ul>
+        <li><b>No state change.</b> The re-entered program never started, so it wrote nothing.</li>
+        <li><b>A real fee.</b> Unlike a preflight rejection, this one was processed before it failed.</li>
+        <li><b>Partly spent compute.</b> Which matters on a congested cluster where the limit is the scarce resource.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It names the mechanism, not your intention: the logs show which program re-entered and from where, but not why the design wanted it. Nor does it tell you whether removing the re-entry preserves the behaviour you intended — that is a design decision the chain cannot make for you.</p>
+      <p class="fine">What it does prove is that two of your programs or clients disagree about who owns the second half of an operation, which is worth fixing even when a workaround exists.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Untangle the call path in four steps</h2>
+      <p>The logs already contain the whole diagram; the work is deciding which frame to delete.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the invoke chain.</b> List the program ids by depth and find the one that appears twice; that is the re-entered program.</li>
+        <li id="step-2"><b>Name the second half.</b> Decide which part of the re-entered program's work had to happen inside the callback, and whether it needs the callback's data at all.</li>
+        <li id="step-3"><b>Move the work or the caller.</b> Compute before the CPI, or move the second half into a program that is not on the stack, or into a following instruction.</li>
+        <li id="step-4"><b>Keep atomicity on purpose.</b> If both halves must be atomic, keep them in one instruction and rearrange the programs rather than the transactions.</li>
+        <li id="step-5"><b>Test the path, not just the result.</b> Assert the invoke order in a test, because a passing result can still hide a callback that only works by accident.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/errors/call-depth-exceeded.html">Call depth exceeded</a></b><span>The other stack limit: too many nested invocations rather than a repeat of the same program.</span></div>
+        <div class="tool"><b><a href="/errors/privilege-escalation-error.html">Privilege escalation</a></b><span>The neighbour error when a CPI tries to widen what the caller passed.</span></div>
+        <div class="tool"><b><a href="/errors/token-2022-transfer-hook-failed.html">Transfer hook failed</a></b><span>The Token-2022 hook path where a hook that points back at the caller produces this error.</span></div>
+        <div class="tool"><b><a href="/guides/">Guides</a></b><span>Longer guides on CPI, account types and program structure.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Reentry: questions people ask</h2>
+      <div class="qa"><b>What does Cross-program invocation reentrancy not allowed mean?</b><p>It means program B tried to invoke program A while A was already on the instruction stack, and A was not B's immediate caller. Solana allows a program to call itself directly but refuses to let a program be reached again through a third program, so the push onto the stack is rejected and the whole instruction fails.</p></div>
+      <div class="qa"><b>Is a program allowed to call itself with a CPI?</b><p>Yes, when it is the immediate caller. A calling A is a direct recursion and passes the runtime check, and deeper chains of the form A to A to A are allowed until the depth limit. What fails is A calling B and B calling A, which is indirect reentrancy.</p></div>
+      <div class="qa"><b>Can this come from a Token-2022 transfer hook?</b><p>Yes. The token program invokes the hook inside the frame of whichever program started the transfer, so a hook program that is the same program that initiated it is exactly the A to B to A shape. A hook deployed as its own program avoids it.</p></div>
+      <div class="qa"><b>Does a failed reentrancy cost anything?</b><p>The transaction was processed before it failed, so the fee is charged and the compute spent up to the refusal is consumed. Account changes from the instruction are rolled back, so the cost is the fee and the attempt rather than any half-applied state.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 65 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="call-depth-exceeded.html"><b>CPI · Call depth</b><span>Why Solana returns exceeded maximum call depth — programmer-to-program calls nested past four levels, routers inside routers — and how to flatten a chain that is too deep.</span></a></li>
+          <li><a href="privilege-escalation-error.html"><b>PRIV · PrivilegeEscalation</b><span>Why Solana returns PrivilegeEscalation — a CPI asking for a signer or writable flag the caller did not have, a PDA signer without invoke_signed — and the fix.</span></a></li>
+          <li><a href="token-2022-transfer-hook-failed.html"><b>T22H · TransferHook</b><span>Why a Token-2022 transfer fails in a hook program, how to read the hook's own error from the logs, and why some hooks are allowlists that block a wallet.</span></a></li>
+          <li><a href="/errors/"><b>All 65 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 65 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html" aria-current="page"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 10 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

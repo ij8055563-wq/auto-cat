@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Already processed: why resending a Solana transaction is refused</title>
+<meta name="description" content="AlreadyProcessed means the signature you sent is already in the bank's record, so the runtime will not run those exact bytes twice. How to read the status, and what a rebuild costs.">
+<meta name="keywords" content="transaction has already been processed, alreadyprocessed solana, solana duplicate transaction, sendtransaction already processed, -32002 already processed, solana resend same transaction, solana double swap">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-errors65a">
+<link rel="canonical" href="https://autocatsol.com/errors/already-processed.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Already processed: why resending a Solana transaction is refused">
+<meta property="og:description" content="AlreadyProcessed means the signature you sent is already in the bank's record, so the runtime will not run those exact bytes twice. How to read the status, and what a rebuild costs.">
+<meta property="og:url" content="https://autocatsol.com/errors/already-processed.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Already processed: why resending a Solana transaction is refused">
+<meta name="twitter:description" content="AlreadyProcessed means the signature you sent is already in the bank's record, so the runtime will not run those exact bytes twice. How to read the status, and what a rebuild costs.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/already-processed.html#webpage",
+      "url": "https://autocatsol.com/errors/already-processed.html",
+      "name": "Already processed: why resending a Solana transaction is refused",
+      "description": "AlreadyProcessed means the signature you sent is already in the bank's record, so the runtime will not run those exact bytes twice. How to read the status, and what a rebuild costs.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Processed — Already processed — the chain has seen these exact bytes, so it will not run them again"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/already-processed.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/already-processed.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/already-processed.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Solana errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Processed error",
+          "item": "https://autocatsol.com/errors/already-processed.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/already-processed.html#howto",
+      "name": "Resolve the signature in four steps",
+      "description": "Read first, build second — the order matters more here than for any other error in this set, because the wrong order costs money twice.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Capture the signature",
+          "text": "Copy it from the send error, the wallet's transaction detail or your own log before anything is rebuilt or signed again.",
+          "url": "https://autocatsol.com/errors/already-processed.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Query its status",
+          "text": "Call getSignatureStatuses on the signature and read err and confirmationStatus; this is the only authoritative answer to whether it ran.",
+          "url": "https://autocatsol.com/errors/already-processed.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Branch on the result",
+          "text": "A null err is a finished transaction: report success. A non-null err is a finished failure: read the instruction index and the program error.",
+          "url": "https://autocatsol.com/errors/already-processed.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Rebuild only to change the intent",
+          "text": "If you need a different action, fetch a fresh blockhash and sign a new message; if you need the same action again, there is nothing to send.",
+          "url": "https://autocatsol.com/errors/already-processed.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Make retries distinguishable",
+          "text": "In code that retries, resend the same signature and poll status instead of rebuilding, so one intent can never become two transactions.",
+          "url": "https://autocatsol.com/errors/already-processed.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/already-processed.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does Solana say my transaction was already processed when my wallet shows it failed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the wallet reports the send as failed while the chain reports the first copy as seen. The signature is what the chain tracks, so the duplicate is refused before any program runs. Query getSignatureStatuses for that signature: if err is null and the status is confirmed or finalized, the transaction succeeded and only the display failed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I resend a signed transaction safely?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — resending the identical signed bytes is idempotent. The network either has it already or takes it once, and one signature can never execute twice. What is not safe is rebuilding and sending again without checking, because a new blockhash produces a new signature and therefore a second transaction that can execute the same effect."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do two identical calls in my Anchor test hit this?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The provider sets a recent blockhash and both calls can reuse it inside the same slot window, so the messages are identical and so are the signatures. Adding a memo or a one-lamport transfer, or fetching a fresh blockhash between the calls, makes the second one a different transaction and lets the program decide the outcome."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the duplicate cost a fee?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The fee is charged to the first transaction that is processed; the duplicate is rejected during preflight or discarded later without executing, so it pays nothing. Only the original paid its 5,000 lamports per signature plus whatever priority fee it set."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/already-processed.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>Processed</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 56 · Submission</p>
+      <h1>Already processed — the chain has seen these exact bytes, so it will not run them again</h1>
+      <p class="lg-meta">Checked 10 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A transaction's identity on Solana is its first signature, and the runtime keeps a record of every signature it has processed. Send the same signed transaction twice and the second copy is refused before any program sees it. That refusal comes back as AlreadyProcessed, inside a message that reads like a failure — a red wallet screen and the words This transaction has already been processed. Most of the time it is the opposite of a failure, because it says the first copy is in a block already; but only a status query can tell you whether that first copy succeeded or failed.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Processed</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">AlreadyProcessed is the Solana transaction error returned when a submitted transaction carries a signature the bank has already processed, so the runtime refuses to execute the same signed message a second time.</p>
+    </section>
+
+    <div class="toc">
+      <a href="transaction-not-confirmed.html">Transaction not confirmed</a>
+      <a href="send-transaction-error.html">SendTransactionError</a>
+      <a href="blockhash-not-found-expired.html">Blockhash not found / expired</a>
+      <a href="/errors/">All 65 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The first copy was seen, the second was not needed — resolve the signature before you rebuild anything</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Transaction simulation failed: This transaction has already been processed</code>, usually inside a wallet or web3.js send error.</li>
+        <li><b>What it means:</b> this signed message is already on record. No program ran on the duplicate, and the duplicate paid no fee.</li>
+        <li><b>What to do first:</b> call <code>getSignatureStatuses</code> with that signature. A null <code>err</code> means the transaction succeeded; a non-null one means it failed on chain.</li>
+        <li><b>What not to do:</b> rebuild and resend before you know the result. A new blockhash makes a new signature, and that is how one swap becomes two.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the runtime is actually rejecting</h2>
+      <p>A transaction is identified by its first signature, and a signature is a function of the whole signed message: the account list, every instruction and the recent blockhash. Two sends of the same signed bytes therefore carry the same identity, and the bank's record of processed signatures is what stops them executing twice.</p>
+      <p>The rejection is not a program error. No instruction is attempted on the second copy, no compute is spent on it, and only the first copy's fee was ever charged. The RPC reports it as a preflight failure — code -32002, the send-transaction preflight failure — because the simulation that runs before sending is what noticed the duplicate.</p>
+      <ul>
+        <li><b>Same bytes, same signature.</b> A retry that resends a signed transaction unchanged cannot become a second transaction, however many times it is sent.</li>
+        <li><b>A new blockhash makes a new transaction.</b> Change the blockhash and the signature changes, which is exactly why a careless rebuild after this error can execute the same effect twice.</li>
+        <li><b>A record, not a verdict.</b> The bank knows the signature; it never says in this error whether that transaction succeeded.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The same reply, from four places</h2>
+      <p>The underlying error is one value, but the text you see depends on which layer caught it. Matching on the wording alone is unreliable; the signature is the identifier that never changes.</p>
+      <table>
+        <thead><tr><th>Where you see it</th><th>What it says</th><th>What is happening</th></tr></thead>
+        <tbody>
+          <tr><td>RPC, from sendTransaction</td><td>Transaction simulation failed: This transaction has already been processed (-32002)</td><td>The node's preflight found the signature in its record and returned it instead of forwarding the bytes again.</td></tr>
+          <tr><td>web3.js</td><td>SendTransactionError: failed to send transaction: ...</td><td>The RPC's preflight error wrapped in the client's send error; the signature is still the one in your transaction.</td></tr>
+          <tr><td>A wallet</td><td>Transaction already processed, on a red screen</td><td>The wallet shows the send as failed, which reads like a failed trade when it is a duplicate of a send.</td></tr>
+          <tr><td>A test suite</td><td>the second identical call throws</td><td>Both calls reused the blockhash the provider set, so the two messages, and therefore the two signatures, were identical.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>This is the error behind most reports of a double swap: the wallet says failed, the user retries, and the retry is a genuinely different transaction with the same effect.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading the real outcome in one call</h2>
+      <p>getSignatureStatuses answers what the error cannot. Pass the signature and a commitment, then read confirmationStatus and err for that entry.</p>
+      <ol>
+        <li>Take the signature from the send error or your own client log before you change anything.</li>
+        <li>Call getSignatureStatuses with it. A null err at confirmed or finalized means the transaction executed and succeeded.</li>
+        <li>A non-null err means it executed and failed: read the instruction index and the program error, not the duplicate message.</li>
+        <li>A status stuck at processed with no confirmation is usually a fork that dropped it, not a transaction still running.</li>
+        <li>A null entry means this node has not seen the signature; ask a second endpoint before concluding anything.</li>
+      </ol>
+      <p class="fine">A status query is cheaper than any rebuild, and it is the only step that turns this message into a fact.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why identical sends keep colliding</h2>
+      <p>The window is the recent blockhash. A blockhash stays usable for roughly 150 slots — about a minute — and everything signed inside that window can share it.</p>
+      <ul>
+        <li><b>Provider defaults.</b> A client that sets the blockhash once and sends twice produces one signature twice; Anchor's provider and many retry helpers do exactly this unless configured otherwise.</li>
+        <li><b>Retry loops that resend the same bytes.</b> Resending is deliberately idempotent on Solana: the network will not turn it into a second transaction for you.</li>
+        <li><b>Two processes, one job.</b> A cron job and an operator clicking send can build the same instruction set against the same blockhash.</li>
+        <li><b>Load-balanced endpoints.</b> Different backend nodes share the chain's record, so the duplicate is caught wherever it lands.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Making the next attempt a different transaction</h2>
+      <p>If a second attempt is meant to be a second transaction, change its identity on purpose:</p>
+      <ul>
+        <li><b>Fetch a fresh blockhash</b> immediately before building. It is the cheapest way to make a different signature.</li>
+        <li><b>Add something unique</b> — a memo instruction with a timestamp, or a one-lamport transfer to yourself — when a test needs two sends of the same intent.</li>
+        <li><b>Use a durable nonce</b> for offline or pre-signed flows, where advancing the nonce changes the identity deliberately.</li>
+        <li><b>Treat this error as terminal in retry code.</b> Retrying cannot help; only resolving can.</li>
+      </ul>
+      <div class="warn"><p>Never treat it as success without the status query, and never retry it with a fresh blockhash until you know what the first copy did.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It cannot say which attempt landed, what the first transaction cost, or whether the record it matched is the one you wanted. Nor can it see a duplicate that was signed differently: if a retry did pick up a new blockhash, the chain holds two transactions, both valid, and this error will never appear.</p>
+      <p class="fine">The message is a duplicate notice, not an outcome. One status call per signature is the discipline that keeps the two apart.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Resolve the signature in four steps</h2>
+      <p>Read first, build second — the order matters more here than for any other error in this set, because the wrong order costs money twice.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Capture the signature.</b> Copy it from the send error, the wallet's transaction detail or your own log before anything is rebuilt or signed again.</li>
+        <li id="step-2"><b>Query its status.</b> Call getSignatureStatuses on the signature and read err and confirmationStatus; this is the only authoritative answer to whether it ran.</li>
+        <li id="step-3"><b>Branch on the result.</b> A null err is a finished transaction: report success. A non-null err is a finished failure: read the instruction index and the program error.</li>
+        <li id="step-4"><b>Rebuild only to change the intent.</b> If you need a different action, fetch a fresh blockhash and sign a new message; if you need the same action again, there is nothing to send.</li>
+        <li id="step-5"><b>Make retries distinguishable.</b> In code that retries, resend the same signature and poll status instead of rebuilding, so one intent can never become two transactions.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/errors/send-transaction-error.html">Send-transaction errors</a></b><span>The wrapper this message usually arrives in, and what its logs do and do not contain.</span></div>
+        <div class="tool"><b><a href="/errors/transaction-not-confirmed.html">Confirmation and retries</a></b><span>How polling and resending relate to a signature that has not confirmed yet.</span></div>
+        <div class="tool"><b><a href="/dev/">JSON formatter</a></b><span>Paste a getSignatureStatuses response and read the nested value and err as a tree, in the browser.</span></div>
+        <div class="tool"><b><a href="/glossary/">Glossary</a></b><span>Signature, blockhash, commitment and confirmation status defined in one place.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Processed: questions people ask</h2>
+      <div class="qa"><b>Why does Solana say my transaction was already processed when my wallet shows it failed?</b><p>Because the wallet reports the send as failed while the chain reports the first copy as seen. The signature is what the chain tracks, so the duplicate is refused before any program runs. Query getSignatureStatuses for that signature: if err is null and the status is confirmed or finalized, the transaction succeeded and only the display failed.</p></div>
+      <div class="qa"><b>Can I resend a signed transaction safely?</b><p>Yes — resending the identical signed bytes is idempotent. The network either has it already or takes it once, and one signature can never execute twice. What is not safe is rebuilding and sending again without checking, because a new blockhash produces a new signature and therefore a second transaction that can execute the same effect.</p></div>
+      <div class="qa"><b>Why do two identical calls in my Anchor test hit this?</b><p>The provider sets a recent blockhash and both calls can reuse it inside the same slot window, so the messages are identical and so are the signatures. Adding a memo or a one-lamport transfer, or fetching a fresh blockhash between the calls, makes the second one a different transaction and lets the program decide the outcome.</p></div>
+      <div class="qa"><b>Does the duplicate cost a fee?</b><p>No. The fee is charged to the first transaction that is processed; the duplicate is rejected during preflight or discarded later without executing, so it pays nothing. Only the original paid its 5,000 lamports per signature plus whatever priority fee it set.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 65 Solana errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related Solana errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="transaction-not-confirmed.html"><b>NCF · Transaction not confirmed</b><span>&quot;Transaction was not confirmed in 30.00 seconds&quot; and exceeded retries on Solana: how to check the signature, why it may still land, and when to rebuild with a fresh blockhash.</span></a></li>
+          <li><a href="send-transaction-error.html"><b>STE · SendTransactionError</b><span>What SendTransactionError means in @solana/web3.js — the preflight logs it carries, the six inner failures behind it, and how to read them without an explorer.</span></a></li>
+          <li><a href="blockhash-not-found-expired.html"><b>Blockhash · Blockhash not found / expired</b><span>Why Solana returns &quot;Blockhash not found&quot; or &quot;Transaction expired&quot;, how long a blockhash lives, and how to resubmit so the transaction lands the first time.</span></a></li>
+          <li><a href="/errors/"><b>All 65 Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All Solana errors">
+      <h2>All 65 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html" aria-current="page"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 10 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

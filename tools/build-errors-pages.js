@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /errors/ cluster — the fifty-five Solana error messages
+   Builds the /errors/ cluster — the sixty-five Solana error messages
    people search for most, plus a hub.
 
      node tools/build-errors-pages.js            # write pages, hub, sitemap, footer rows
@@ -52,7 +52,7 @@ const SCAN_COUNT = SCAN_DATA.ORIGINAL.length + SCAN_DATA.ADDED.length + SCAN_DAT
 const fillScans = s => String(s).split("%SCANS%").join(String(SCAN_COUNT));
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-10-errors55a";
+const BUILD = "2026-12-10-errors65a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -501,13 +501,13 @@ ${footerNav()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/errors/";
-  const title = "Solana Errors Explained: 55 Messages and Their Fixes";
-  const desc = "Fifty-five Solana errors decoded: 0x1, custom program error 0x1770 (6000), slippage 6001, Anchor 2000/2002/2006/2019/3003, token error 0x4, ProgramAccountNotFound, unknown signer, RPC 403/429/504 — cause and fix for each.";
+  const title = "Solana Errors Explained: 65 Messages and Their Fixes";
+  const desc = "Sixty-five Solana errors decoded: AlreadyProcessed, Anchor 101, ArithmeticOverflow, ReentrancyNotAllowed, AccountNotExecutable, JSON-RPC -32601/-32602/-32004/-32011/-32015, 0x1770 (6000), 6001, 0x1, token 0x4, RPC 403/429/504 — cause and fix.";
   const GROUPS = [
     ["Amounts and fees", ["custom-program-error-0x1", "insufficient-funds-for-fee", "no-record-of-prior-credit", "insufficient-lamports-for-rent", "compute-budget-exceeded", "program-failed-to-complete", "unbalanced-instruction", "token-2022-transfer-fee-withheld"]],
     ["Accounts and tokens", ["account-not-initialized", "token-account-not-found", "account-owned-by-wrong-program", "account-frozen-error", "invalid-account-data", "incorrect-program-id", "account-already-in-use", "anchor-account-discriminator-mismatch-3002", "anchor-account-did-not-deserialize-3003", "token-error-0x4-owner-mismatch", "not-enough-account-keys", "account-borrow-failed", "token-2022-non-transferable", "token-mint-mismatch"]],
-    ["Execution and simulation", ["transaction-simulation-failed", "slippage-tolerance-exceeded-6001", "custom-program-error-0x1770", "transaction-too-large", "transaction-not-confirmed", "jito-bundle-not-landed", "invalid-instruction-data", "token-2022-transfer-hook-failed", "pumpfun-transaction-failed", "jupiter-no-route-found", "call-depth-exceeded", "program-does-not-exist"]],
-    ["Network and RPC", ["blockhash-not-found-expired", "rpc-429-rate-limit", "solana-rpc-504-gateway-timeout", "address-lookup-table-not-found", "network-request-failed", "node-is-behind", "rpc-403-forbidden", "transaction-expired-nonce"]],
+    ["Execution and simulation", ["transaction-simulation-failed", "slippage-tolerance-exceeded-6001", "custom-program-error-0x1770", "transaction-too-large", "transaction-not-confirmed", "jito-bundle-not-landed", "invalid-instruction-data", "token-2022-transfer-hook-failed", "pumpfun-transaction-failed", "jupiter-no-route-found", "call-depth-exceeded", "program-does-not-exist", "already-processed", "instruction-error-arithmetic-overflow", "instruction-error-reentrancy-not-allowed", "instruction-error-account-not-executable", "anchor-instruction-fallback-not-found-101"]],
+    ["Network and RPC", ["blockhash-not-found-expired", "rpc-429-rate-limit", "solana-rpc-504-gateway-timeout", "address-lookup-table-not-found", "network-request-failed", "node-is-behind", "rpc-403-forbidden", "transaction-expired-nonce", "json-rpc-method-not-found-32601", "json-rpc-invalid-params-32602", "block-not-available-for-slot-32004", "unsupported-transaction-version-32015", "transaction-history-not-available-32011"]],
     ["Signing and program constraints", ["signature-verification-failed", "wallet-sign-transaction-error", "wallet-not-connected-error", "send-transaction-error", "unknown-signer-error", "anchor-constraint-seeds-2006", "anchor-constraint-mut-2000", "anchor-constraint-signer-2002", "missing-required-signature", "invalid-seeds", "wallet-not-ready-error", "anchor-error-account-space-2019", "privilege-escalation-error"]]
   ];
   const HUB_FAQ = [
@@ -639,7 +639,7 @@ ${headerNav()}
       <p class="lg-eyebrow">Error codes · ${ERRORS.length} messages · free public data</p>
       <h1>The message is the diagnosis</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · AutoCat research desk · every explanation runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Most Solana failures are five or six conditions wearing a hundred different sentences. This dictionary takes the fifty-five messages people search for most — from 0x1 and custom program error 0x1770 (6000) to slippage 6001, a failed simulation, a missing token account, an Anchor seed, space, mut or discriminator mismatch, an account whose layout will not parse (3003), a token account whose owner signature is missing (0x4), a program that is not deployed on this cluster, a wallet that would not sign, a keypair with no signature slot, a fee the payer could not cover, a Jito bundle that never landed, a Token-2022 fee or hook, a 403 from an RPC, a used durable nonce and a CPI that ran too deep — says what each one actually checks, and gives the fix in the order the runtime checks it, plus the part a fix cannot tell you: whether the token is worth the trade at all.</p>
+      <p class="lg-lede">Most Solana failures are five or six conditions wearing a hundred different sentences. This dictionary takes the sixty-five messages people search for most — from 0x1 and custom program error 0x1770 (6000) to slippage 6001, a failed simulation, a missing token account, an Anchor seed, space, mut or discriminator mismatch, an account whose layout will not parse (3003), a token account whose owner signature is missing (0x4), a program that is not deployed on this cluster, a wallet that would not sign, a keypair with no signature slot, a fee the payer could not cover, a Jito bundle that never landed, a Token-2022 fee or hook, a 403 from an RPC, a used durable nonce and a CPI that ran too deep, and the developer-side messages the RPC layer answers before any program runs: AlreadyProcessed, Anchor 101, ArithmeticOverflow, ReentrancyNotAllowed, AccountNotExecutable and the JSON-RPC codes -32601, -32602, -32004, -32011 and -32015 — says what each one actually checks, and gives the fix in the order the runtime checks it, plus the part a fix cannot tell you: whether the token is worth the trade at all.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">${ERRORS.length} errors</span>
         <span class="cmp-badge free">176 tools · $0</span>
@@ -784,7 +784,25 @@ function updateSitemap() {
     <priority>${e.priority}</priority>
   </url>`).join("\n");
   if (xml.indexOf("</urlset>") === -1) { bad("sitemap.xml has no </urlset>"); return; }
-  xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
+  /* Insert after the error cluster's own rows, not at the end of the file: the
+     scan builder writes the error block inside its row list, ahead of the
+     hand-written landing rows, and a rebuild has to reproduce this file byte
+     for byte. With no error row present yet, the end of the file is the only
+     safe place. */
+  let at = -1, from = 0;
+  for (;;) {
+    const i = xml.indexOf("<loc>" + SITE + "/errors/", from);
+    if (i === -1) break;
+    const close = xml.indexOf("</url>", i);
+    if (close === -1) break;
+    at = close + "</url>".length;
+    from = at;
+  }
+  if (at === -1) {
+    xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
+  } else {
+    xml = xml.slice(0, at) + "\n" + block + xml.slice(at);
+  }
   if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (" + missing.length + " error URLs)"); }
 }
 
@@ -831,7 +849,7 @@ function guidesCard() {
   return `    <!-- errors-card:start -->
     <section class="card" aria-label="Solana error codes">
       <h3>When the transaction fails, the message is a diagnosis</h3>
-      <p>Fifty-five Solana errors decoded in the order the runtime checks them: too few lamports or tokens (0x1), custom program error 0x1770 (6000), a transaction the fee payer cannot fund, an address that already exists, an account that was never funded, slippage beyond tolerance (6001 / 0x1771), a failed simulation, a rejected or failed wallet signature, a send the RPC refused, an expired blockhash, an uninitialised or missing token account, the owner field disagreeing with the signer (token 0x4), Token vs Token-2022, a compute limit, rent, the 1232-byte packet limit, a frozen account, a signature that does not match, a missing address lookup table, an Anchor seed, mut, signer, space (2019), discriminator (3002) or deserialize (3003) mismatch, a Jito bundle that never landed, RPC 403, 429 and 504, a stale node, a used durable nonce, an instruction whose data would not parse, a missing signer, a short account list, an unbalanced lamport move, a double borrow, invalid seeds, a WalletNotReady wallet, a keypair with no signature slot, a program that is not deployed on the cluster, a CPI deeper than four, and an instruction that widened a privilege. Each page gives the fix and what the fix cannot prove.</p>
+      <p>Sixty-five Solana errors decoded in the order the runtime checks them: too few lamports or tokens (0x1), custom program error 0x1770 (6000), a transaction the fee payer cannot fund, an address that already exists, an account that was never funded, slippage beyond tolerance (6001 / 0x1771), a failed simulation, a rejected or failed wallet signature, a send the RPC refused, an expired blockhash, an uninitialised or missing token account, the owner field disagreeing with the signer (token 0x4), Token vs Token-2022, a compute limit, rent, the 1232-byte packet limit, a frozen account, a signature that does not match, a missing address lookup table, an Anchor seed, mut, signer, space (2019), discriminator (3002) or deserialize (3003) mismatch, a Jito bundle that never landed, RPC 403, 429 and 504, a stale node, a used durable nonce, an instruction whose data would not parse, a missing signer, a short account list, an unbalanced lamport move, a double borrow, invalid seeds, a WalletNotReady wallet, a keypair with no signature slot, a program that is not deployed on the cluster, a CPI deeper than four, an instruction that widened a privilege, a signed transaction the bank had already processed, an Anchor discriminator that matched no handler (101), an arithmetic operation that exceeded its type, a CPI that re-entered a program already on the stack, a program account that holds no code, and the JSON-RPC answers a request meets before any program runs (-32601 method not found, -32602 invalid params, -32004 block not available, -32011 history not available, -32015 unsupported transaction version). Each page gives the fix and what the fix cannot prove.</p>
       <div class="toc">
 ${chips}
         <a href="errors/">All ${ERRORS.length} errors</a>
