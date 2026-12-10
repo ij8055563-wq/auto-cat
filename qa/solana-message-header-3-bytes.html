@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Header Bytes Decide Who Signs and Who Pays | AutoCat</title>
+<meta name="description" content="A message header is three counts: required signatures, read-only signers, read-only non-signers. They are not decoration — they divide the account list, and the fee is charged on the first.">
+<meta name="keywords" content="solana message header, numRequiredSignatures numReadonlySignedAccounts numReadonlyUnsignedAccounts, account order message, solana transaction layout, readonly signer, message header bytes">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa100a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-message-header-3-bytes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Three Header Bytes Decide Who Signs and Who Pays | AutoCat">
+<meta property="og:description" content="A message header is three counts: required signatures, read-only signers, read-only non-signers. They are not decoration — they divide the account list, and the fee is charged on the first.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-message-header-3-bytes.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Three Header Bytes Decide Who Signs and Who Pays | AutoCat">
+<meta name="twitter:description" content="A message header is three counts: required signatures, read-only signers, read-only non-signers. They are not decoration — they divide the account list, and the fee is charged on the first.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-message-header-3-bytes.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-message-header-3-bytes.html",
+      "name": "What do the three header bytes of a Solana message mean?",
+      "description": "A message header is three counts: required signatures, read-only signers, read-only non-signers. They are not decoration — they divide the account list, and the fee is charged on the first.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-message-header-3-bytes.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-message-header-3-bytes.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "What do the three header bytes of a Solana message mean?",
+          "item": "https://autocatsol.com/qa/solana-message-header-3-bytes.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-message-header-3-bytes.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is the first account always the fee payer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The fee payer is the first writable signer, and the base fee is deducted from it before the instructions run, which is why a transaction whose first account has no lamports fails with insufficient funds for fee before doing any work."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a read-only signer for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A signature that proves something without granting a write: an off-chain approval, a co-signer on a multisig that is not paying, or a proof-of-ownership check. The block had five such transactions; in each the second signature covered a key that never appears as writable."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do the three bytes count loaded addresses?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. For a version 0 transaction with an address lookup table, the header counts the static keys, and the loaded keys are appended after them. A reader that applies the header to the combined list will mark loaded writable accounts as read-only and see impossible program IDs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does adding an extra signature raise the fee?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if it is required. The fee is charged on numRequiredSignatures, so a three-of-five multisig configured to require three pays 15,000 lamports whether it collects three signatures or five; the third count in the header does not enter the fee at all."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>The three header bytes and the order they impose</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · transactions</p>
+    <h1>What do the three header bytes of a Solana message mean?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all one hundred answers</a></p>
+    <p class="lg-lede">Before a single instruction, a Solana message opens with three numbers, and everything after them is read against them. They are small enough to look like metadata, but they decide which accounts sign, which can be written, and how many times 5,000 lamports the fee is. A decoder that skips them reads a wallet's balance out of the wrong slot.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">The three header bytes and the order they impose</h2>
+      <ul>
+        <li><b>Three counts, then the accounts.</b> <code>numRequiredSignatures</code>, <code>numReadonlySignedAccounts</code> and <code>numReadonlyUnsignedAccounts</code> divide the key list into four runs: writable signers, read-only signers, writable non-signers, read-only non-signers.</li>
+        <li><b>The first count is the fee.</b> The base fee is 5,000 lamports times <code>numRequiredSignatures</code>. In block 479,706,568 the most common triple was <code>1 / 0 / 2</code>, in 103 of 523 transactions.</li>
+        <li><b>The tail holds the programs.</b> The last <code>numReadonlyUnsigned</code> keys are the read-only non-signers, which is where a program ID sits: in a two-signer transaction the tail was the ComputeBudget program and the program being called.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The three numbers and what they divide</h2>
+      <p>The header is three bytes in the wire format and three counts in the JSON encoding. The account list that follows is read in this order, and the runs are contiguous:</p>
+      <table>
+        <thead><tr><th>Byte</th><th>Field</th><th>Selects</th><th>Writable</th><th>Signs</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td><code>numRequiredSignatures</code></td><td>the first n keys</td><td>yes, until the read-only signers start</td><td>yes</td></tr>
+          <tr><td>1</td><td><code>numReadonlySignedAccounts</code></td><td>the next m keys</td><td>no</td><td>yes</td></tr>
+          <tr><td>2</td><td><code>numReadonlyUnsignedAccounts</code></td><td>the last k keys</td><td>no</td><td>no</td></tr>
+          <tr><td>—</td><td>the remainder</td><td>the keys between m and k</td><td>yes</td><td>no</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>So <code>keys.length = numRequiredSignatures + numReadonlySignedAccounts + (writable non-signers) + numReadonlyUnsignedAccounts</code>. The middle run is not in the header; it is whatever is left over, which is why a decoder has to count the keys to find it.</p></div>
+
+      <h2>Two transactions, decomposed</h2>
+      <p>Both are from the same block, and both add up exactly. The first is the ordinary case; the second carries a read-only signer, which most transactions never do.</p>
+      <pre><code>tx 0    version legacy   15 keys   header 1 / 0 / 2
+        1 signed + 0 read-only signed + 12 writable + 2 read-only
+        keys[13] T1pyyaTNZsKv2WcRAB8oVnk93mLJw2XzjtVYqCsaHqt   &lt;- the program
+        keys[14] FSimHioS5NEwbeoaob7ZdA6TN7ec9aNJJNSnzZXM364u
+
+tx 328  version 0         5 keys   header 2 / 1 / 2
+        2 signed + 1 read-only signed + 0 writable + 2 read-only
+        keys[0] 3o5AEJKGBuWuXvZwHmh2QKwMvcpou3qfhSTYrcR7rsRZ   fee payer
+        keys[1] NTYeYJ1wr4bpM5xo6zx5En44SvJFAd35zTxxNoERYqd   read-only signer
+        keys[2] E7Rs3co4QxQZRaPr4Sjznx8Xam1qreSopat1qbasqe2Y
+        keys[3] ComputeBudget111111111111111111111111111111
+        keys[4] mmm3XBJg5gk8XJxEKBvdgptZz6SgK4tXvn36sodowMc
+        fee    11,518 = 5,000 × 2 + 1,518 priority</code></pre>
+
+      <h2>What the block's headers looked like</h2>
+      <p>523 transactions, and the triples repeat because most transactions are built the same way. Read-only signers are rare enough that a whole block contains five of them:</p>
+      <table>
+        <thead><tr><th>Header (signers / ro-signed / ro-unsigned)</th><th>Transactions</th></tr></thead>
+        <tbody>
+          <tr><td><code>1 / 0 / 2</code></td><td>103</td></tr>
+          <tr><td><code>1 / 0 / 3</code></td><td>47</td></tr>
+          <tr><td><code>1 / 0 / 1</code></td><td>44</td></tr>
+          <tr><td><code>1 / 0 / 12</code></td><td>42</td></tr>
+          <tr><td><code>2 / 1 / 2</code></td><td>in the five with a read-only signer</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Why the order cannot be arbitrary</h2>
+      <p>The runtime checks the account list once and then trusts the indices, so the order is what makes a single byte index safe. A mutable account in a read-only run, or a signer outside the first run, is a privilege escalation and fails with <code>PrivilegeEscalation</code> rather than being silently reinterpreted.</p>
+      <div class="warn"><p><b>Careful.</b> When you build a message by hand, the header and the order have to agree. If you list a read-only account before a writable one and leave <code>numReadonlyUnsignedAccounts</code> at its old value, the runtime reads the writable account as read-only and the instruction fails on a write, or passes while writing somewhere you did not expect.</p></div>
+
+      <h2>Version 1 keeps the header</h2>
+      <p>Version 1 messages still export the same three counts in JSON, and the fee is still charged on the first one: 251 of the block's transactions were version 1, all signed once, and all paid the 5,000 lamport base fee plus their <code>transactionConfig</code> priority. What changed is the fee instruction, not the header.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/qa/solana-v0-loaded-addresses-index-mapping.html"><b>The list after the header</b><span>How a v0 message appends lookup-table keys, and which index the 18th one lands on.</span></a>
+        <a class="rel" href="/qa/solana-base-fee-5000-lamports-signature.html"><b>The fee the first byte sets</b><span>5,000 lamports per required signature, measured across 523 transactions.</span></a>
+        <a class="rel" href="/qa/solana-versioned-transaction-v0-address-lookup-table.html"><b>Why a v0 transaction needs a table</b><span>The 1,232-byte limit that forces the account list out of the message.</span></a>
+        <a class="rel" href="/glossary/program-derived-address.html"><b>The addresses that never sign</b><span>Why a PDA has no private key and cannot appear in the first run.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is the first account always the fee payer?</summary>
+        <p>Yes. The fee payer is the first writable signer, and the base fee is deducted from it before the instructions run, which is why a transaction whose first account has no lamports fails with insufficient funds for fee before doing any work.</p>
+      </details>
+      <details>
+        <summary>What is a read-only signer for?</summary>
+        <p>A signature that proves something without granting a write: an off-chain approval, a co-signer on a multisig that is not paying, or a proof-of-ownership check. The block had five such transactions; in each the second signature covered a key that never appears as writable.</p>
+      </details>
+      <details>
+        <summary>Do the three bytes count loaded addresses?</summary>
+        <p>No. For a version 0 transaction with an address lookup table, the header counts the static keys, and the loaded keys are appended after them. A reader that applies the header to the combined list will mark loaded writable accounts as read-only and see impossible program IDs.</p>
+      </details>
+      <details>
+        <summary>Does adding an extra signature raise the fee?</summary>
+        <p>Only if it is required. The fee is charged on numRequiredSignatures, so a three-of-five multisig configured to require three pays 15,000 lamports whether it collects three signatures or five; the third count in the header does not enter the fee at all.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed.html">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index.html">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs.html">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction.html">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit.html">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply.html">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount.html">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc.html">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null.html">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting.html">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes.html">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order.html">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach.html">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005.html">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex.html">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/solana-mint-account-82-byte-layout.html">Where supply and decimals live in an 82-byte mint<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-getsignaturesforaddress-before-until.html">Paging getSignaturesForAddress with before and until<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed.html">base64+zstd against jsonParsed on getAccountInfo<em>Solana · RPC encoding</em></a></li>
+        <li><a href="/qa/solana-v0-loaded-addresses-index-mapping.html">Mapping an account index through address table lookups<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-system-transfer-12-byte-instruction-data.html">The 12 bytes of a System transfer<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-memo-utf8-bytes-1232-limit.html">How many Korean characters fit in a memo<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-getslot-vs-getblockheight-skipped-slots.html">Why getSlot runs ahead of getBlockHeight<em>Solana · slots</em></a></li>
+        <li><a href="/qa/solana-getblocktime-null-vs-skipped-slot.html">Why getBlockTime answers null or -32007<em>Solana · blocks</em></a></li>
+        <li><a href="/qa/solana-token-2022-account-type-byte-165.html">Why a Token-2022 account is not 165 bytes<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-epochinfo-slotindex-432000.html">Reading epoch progress from getEpochInfo<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/javascript-object-keys-integer-order.html">Why Object.keys puts integers first<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/javascript-promise-all-vs-allsettled.html">What Promise.all does when one promise fails<em>JavaScript · promises</em></a></li>
+        <li><a href="/qa/javascript-structuredclone-vs-json-roundtrip.html">structuredClone against a JSON round trip<em>JavaScript · copying</em></a></li>
+        <li><a href="/qa/python-dict-insertion-order-defaultdict.html">When a dict read inserts a key<em>Python · dictionaries</em></a></li>
+        <li><a href="/qa/sql-order-by-nulls-first-last.html">Where NULLs sort, and why engines differ<em>SQL · sorting</em></a></li>
+        <li><a href="/qa/sql-limit-without-order-by.html">Why LIMIT without ORDER BY picks a new row<em>SQL · queries</em></a></li>
+        <li><a href="/qa/http-301-302-vs-307-308-post-body.html">Why a 301 or 302 turns a POST into a GET<em>HTTP · redirects</em></a></li>
+        <li><a href="/qa/http-content-length-vs-chunked-transfer.html">Why a streamed response has no Content-Length<em>HTTP · responses</em></a></li>
+        <li><a href="/qa/git-detached-head-commit-recovery.html">Where a commit on a detached HEAD goes<em>Git · history</em></a></li>
+        <li><a href="/qa/shell-set-e-does-not-exit.html">Why set -e does not stop the script<em>Shell · scripts</em></a></li>
+        <li><a href="/qa/solana-computebudget-instruction-tags.html">Four ComputeBudget tags, and the bytes behind them<em>Solana · ComputeBudget</em></a></li>
+        <li><a href="/qa/solana-base-fee-5000-lamports-signature.html">The 5,000 lamports nobody sets and everybody pays<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-token-account-165-byte-layout.html">The 165 bytes of a token account, field by field<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-transferchecked-4-accounts.html">Transfer takes three accounts, TransferChecked four<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-anchor-instruction-discriminator-8-bytes.html">The eight bytes that name an Anchor instruction<em>Solana · Anchor</em></a></li>
+        <li><a href="/qa/solana-getleaderschedule-432000-assignments.html">Why the leader schedule is 432,000 entries long<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/solana-getrecentprioritizationfees-zero-median.html">Why the fee sample is mostly zero, and what to do with it<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-version1-transaction-config.html">Version 1: the fee moved into the message<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-failed-transaction-census.html">238 of 523 failed: a block's failure census<em>Solana · failures</em></a></li>
+        <li><a href="/qa/node-readfile-vs-createreadstream.html">readFile takes the whole file, a stream does not<em>Node · files</em></a></li>
+        <li><a href="/qa/node-fetch-timeout-abortsignal.html">fetch has no timeout until you give it one<em>Node · HTTP</em></a></li>
+        <li><a href="/qa/python-mutable-default-argument.html">A default is evaluated once, at def time<em>Python · functions</em></a></li>
+        <li><a href="/qa/bash-double-bracket-vs-single-bracket.html">[ is a command; [[ is syntax<em>Shell · tests</em></a></li>
+        <li><a href="/qa/curl-silent-vs-fail-flags.html">-s hides, -S shows, -f fails<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/git-revert-vs-reset-soft.html">revert adds a commit; reset moves the branch<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-join-fanout-double-count.html">One order, three items, three times the total<em>SQL · joins</em></a></li>
+        <li><a href="/qa/node-event-loop-microtask-timer-order.html">Microtasks run before the timer, all of them<em>Node · event loop</em></a></li>
+        <li><a href="/qa/regex-catastrophic-backtracking.html">Nested quantifiers backtrack exponentially<em>Regex · performance</em></a></li>
+        <li><a href="/qa/sql-union-vs-union-all.html">UNION sorts to remove duplicates; UNION ALL does not<em>SQL · set operators</em></a></li>
+        <li><a href="/qa/">All one hundred, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

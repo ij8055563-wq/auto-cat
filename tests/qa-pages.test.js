@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   /qa/ — the eighty long-tail answer pages and their hub.
+   /qa/ — the one hundred long-tail answer pages and their hub.
 
    What this cluster is for (playbook 1209 #107): Quora was answered eight
    times, then blocked the account and showed the answers to nobody. The
@@ -10,8 +10,9 @@
 
    This test holds down what makes those pages safe to publish:
 
-     1. Eighty-one files, and only eighty-one: the hub and the eighty
-        questions the briefs named (forty-four developer, thirty-six Solana).
+     1. One hundred and one files, and only that: the hub and the one
+        hundred questions the briefs named (fifty-four developer, forty-six
+        Solana).
         qa.css is the only other file.
      2. The head a search result and a link preview read: title, a
         description of the right length, self canonical, index,follow, an
@@ -28,9 +29,9 @@
         claim, no referral chip, no external link off autocatsol.com.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 716 URLs, the eighty-one /qa/ URLs once each
-        with 2026-12-10 as lastmod, the hub listing all eighty, and each
-        answer linking the hub and the other seventy-nine.
+     7. Sitemap and hub agree: 736 URLs, the one hundred and one /qa/ URLs
+        once each with 2026-12-10 as lastmod, the hub listing all one
+        hundred, and each answer linking the hub and the other ninety-nine.
      8. The builders are reproducible and the scan builder owns the rows:
         build-qa-pages.js --check passes, and build-scan-pages.js reads
         qa/ at build time and prints its block before the /dev/ blocks so
@@ -144,10 +145,32 @@ const SLUGS = [
   "http-301-302-vs-307-308-post-body",
   "http-content-length-vs-chunked-transfer",
   "git-detached-head-commit-recovery",
-  "shell-set-e-does-not-exit"
+  "shell-set-e-does-not-exit",
+  /* batch 8, 2026-12-10: the ten Solana answers that take the cluster to ninety */
+  "solana-computebudget-instruction-tags",
+  "solana-base-fee-5000-lamports-signature",
+  "solana-message-header-3-bytes",
+  "solana-token-account-165-byte-layout",
+  "solana-transferchecked-4-accounts",
+  "solana-anchor-instruction-discriminator-8-bytes",
+  "solana-getleaderschedule-432000-assignments",
+  "solana-getrecentprioritizationfees-zero-median",
+  "solana-version1-transaction-config",
+  "solana-failed-transaction-census",
+  /* batch 9, 2026-12-10: the ten developer answers that finish it at one hundred */
+  "node-readfile-vs-createreadstream",
+  "node-fetch-timeout-abortsignal",
+  "python-mutable-default-argument",
+  "bash-double-bracket-vs-single-bracket",
+  "curl-silent-vs-fail-flags",
+  "git-revert-vs-reset-soft",
+  "sql-join-fanout-double-count",
+  "node-event-loop-microtask-timer-order",
+  "regex-catastrophic-backtracking",
+  "sql-union-vs-union-all"
 ];
-ok("qa/ holds the hub and eighty answer pages", htmls.length === 81, htmls);
-ok("the eighty answers are the ones the briefs named",
+ok("qa/ holds the hub and one hundred answer pages", htmls.length === 101, htmls);
+ok("the one hundred answers are the ones the briefs named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("qa/ holds one stylesheet and nothing else",
@@ -235,7 +258,27 @@ const TARGET = {
   "http-301-302-vs-307-308-post-body": "/cheatsheets/http-status-codes-cheatsheet.html",
   "http-content-length-vs-chunked-transfer": "/cheatsheets/http-status-codes-cheatsheet.html",
   "git-detached-head-commit-recovery": "/cheatsheets/git-cheat-sheet.html",
-  "shell-set-e-does-not-exit": "/cheatsheets/bash-cheat-sheet.html"
+  "shell-set-e-does-not-exit": "/cheatsheets/bash-cheat-sheet.html",
+  "solana-computebudget-instruction-tags": "/dev/priority-fee.html",
+  "solana-base-fee-5000-lamports-signature": "/dev/lamports-rent.html",
+  "solana-message-header-3-bytes": "/qa/solana-v0-loaded-addresses-index-mapping.html",
+  "solana-token-account-165-byte-layout": "/glossary/associated-token-account.html",
+  "solana-transferchecked-4-accounts": "/glossary/token-decimals.html",
+  "solana-anchor-instruction-discriminator-8-bytes": "/errors/anchor-instruction-fallback-not-found-101.html",
+  "solana-getleaderschedule-432000-assignments": "/qa/solana-epochinfo-slotindex-432000.html",
+  "solana-getrecentprioritizationfees-zero-median": "/dev/priority-fee.html",
+  "solana-version1-transaction-config": "/errors/unsupported-transaction-version-32015.html",
+  "solana-failed-transaction-census": "/errors/slippage-tolerance-exceeded-6001.html",
+  "node-readfile-vs-createreadstream": "/cheatsheets/linux-cheat-sheet.html",
+  "node-fetch-timeout-abortsignal": "/cheatsheets/curl-cheat-sheet.html",
+  "python-mutable-default-argument": "/cheatsheets/python-cheat-sheet.html",
+  "bash-double-bracket-vs-single-bracket": "/cheatsheets/bash-cheat-sheet.html",
+  "curl-silent-vs-fail-flags": "/cheatsheets/curl-cheat-sheet.html",
+  "git-revert-vs-reset-soft": "/cheatsheets/git-cheat-sheet.html",
+  "sql-join-fanout-double-count": "/cheatsheets/sql-cheat-sheet.html",
+  "node-event-loop-microtask-timer-order": "/qa/javascript-await-inside-foreach.html",
+  "regex-catastrophic-backtracking": "/dev/regex-tester.html",
+  "sql-union-vs-union-all": "/dev/sql-formatter.html"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -360,7 +403,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/qa/' + s + '.html"') !== -1);
-  ok(slug + ": the page links the other seventy-nine answers", sisters.length === 79, sisters);
+  ok(slug + ": the page links the other ninety-nine answers", sisters.length === 99, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about.html", "/contact.html", "/privacy.html", "/terms.html"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -373,14 +416,14 @@ const hub = readHtml("index.html");
 const hubHead = headOf(hub);
 ok("the hub is self-canonical", hubHead.indexOf('<link rel="canonical" href="' + SITE + "/qa/\">") !== -1);
 ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,follow') !== -1);
-ok("the hub names the eighty answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Eighty|80/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
+ok("the hub names the one hundred answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Hundred|100/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)\.html"/g)).map(m => m[1]);
-ok("the hub carries one card per answer", hubCards.length === 80, hubCards);
-ok("the hub's cards are the eighty answers",
+ok("the hub carries one card per answer", hubCards.length === 100, hubCards);
+ok("the hub's cards are the one hundred answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 80 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
+  cardDescs.length === 100 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
@@ -388,22 +431,22 @@ try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts eighty", !!list && list.numberOfItems === 80, list && list.numberOfItems);
-ok("the hub's ItemList lists the same eighty URLs",
+ok("the hub's ItemList counts one hundred", !!list && list.numberOfItems === 100, list && list.numberOfItems);
+ok("the hub's ItemList lists the same hundred URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s + ".html").sort()), list && list.itemListElement.map(i => i.url));
 ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] === "CollectionPage"));
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 716 URLs", locs.length === 716, locs.length);
+ok("sitemap.xml holds 736 URLs", locs.length === 736, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
-ok("the sitemap lists the eighty-one /qa/ URLs", qaUrls.length === 81, qaUrls);
-ok("each /qa/ URL is listed once", new Set(qaUrls).size === 81, qaUrls.length - new Set(qaUrls).size);
+ok("the sitemap lists the one hundred and one /qa/ URLs", qaUrls.length === 101, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 101, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + "/qa/" + s + ".html") !== -1));
 ok("every /qa/ row carries the 2026-12-10 lastmod",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 81);
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 101);
 
 /* ---------- 8. the builders ---------- */
 const build = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-qa-pages.js"), "--check"],
@@ -433,4 +476,4 @@ if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /qa/ checks passed (hub + 80 answers, FAQPage matches the page, 81 sitemap URLs, links resolve).");
+console.log("\nAll /qa/ checks passed (hub + 100 answers, FAQPage matches the page, 101 sitemap URLs, links resolve).");
