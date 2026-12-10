@@ -11229,18 +11229,18 @@ window.AutoCatGraduating = (function () {
       if (mintAuth === true) reasons.push("the maker can still print more coins");
       if (freezeAuth === true) reasons.push("the maker can freeze your coins");
       if (rugged) reasons.push("RugCheck has flagged it as rugged");
-      const thin = liq !== null && mc !== null && mc > 0 && liq < mc * 0.01;
-      if (thin) reasons.push("the pool is under 1% of the market cap, so one sell moves the price hard");
+      const thin = liq !== null && (liq < 25000 || (mc !== null && mc > 0 && liq < mc * 0.002 && liq < 100000));
+      if (thin) reasons.push("the trading pool is too small to absorb a normal sell, so one order moves the price hard");
       let key, icon, head, line;
       if (rugged || (n !== null && n > 60) || mintAuth === true || thin) {
         key = "r"; icon = "🔴"; head = "Red — don't buy from this screen";
         line = "What the public record shows: " + (reasons.length ? reasons.join("; ") : "a high risk score") + ". A cheap price is not a reason to buy.";
       } else if ((n !== null && n > 5) || freezeAuth === true || (risks || 0) > 0) {
         key = "y"; icon = "🟡"; head = "Yellow — be careful";
-        line = "Read the flags below before you buy" + (reasons.length ? ": " + reasons.join("; ") : ": the risk list is not empty") + "";
+        line = "Read the flags below before you buy" + (reasons.length ? ": " + reasons.join("; ") : ": the free report lists a risk flag") + "";
       } else if (n !== null) {
         key = "g"; icon = "🟢"; head = "Green — no known red flag";
-        line = "Nobody can print more or freeze it, and the pool is not thin. That says nothing about the price — it can still fall.";
+        line = "Nobody can print more or freeze it, and a normal sell still goes through. That says nothing about the price — it can still fall.";
       } else {
         key = "u"; icon = "⚪"; head = "Not read yet";
         line = "The free feeds did not answer this browser. The bot runs the same check server-side.";

@@ -98,7 +98,7 @@ ok("the reasons come from the card's own data",
   home.indexOf("the maker can still print more coins") !== -1 &&
   home.indexOf("the maker can freeze your coins") !== -1 &&
   home.indexOf("RugCheck has flagged it as rugged") !== -1 &&
-  home.indexOf("the pool is under 1% of the market cap") !== -1);
+  home.indexOf("the trading pool is too small to absorb a normal sell") !== -1);
 ok("the colour never claims the price will rise",
   /That says nothing about the price — it can still fall\./.test(home) &&
   home.indexOf("safe to buy") === -1);
