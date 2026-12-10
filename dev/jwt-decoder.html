@@ -34,7 +34,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Does this page verify the signature?","acceptedAnswer":{"@type":"Answer","text":"No, and it never says it did. Verification needs the issuer's secret or public key, and the tool has neither. Decoding proves only that the parts are Base64URL and that the payload is JSON. A token can decode perfectly and still be forged, expired or issued by someone else."}},
-{"@type":"Question","name":"Is it safe to paste a real token here?","acceptedAnswer":{"@type":"Answer","text":"The token is decoded by JavaScript in this tab. There is no upload call, no analytics and no storage, so it does not leave your computer. That said, a live token is a password: anyone holding it can act as the user until it expires. Prefer a test token, and treat any token you paste into any website as exposed."}},
+{"@type":"Question","name":"Is it safe to paste a real token here?","acceptedAnswer":{"@type":"Answer","text":"The token is decoded by JavaScript in this tab. There is no upload call and no server storage, so it does not leave your computer. That said, a live token is a password: anyone holding it can act as the user until it expires. Prefer a test token, and treat any token you paste into any website as exposed."}},
 {"@type":"Question","name":"The payload is readable — is a JWT not encrypted?","acceptedAnswer":{"@type":"Answer","text":"A normal JWT is signed, not encrypted. Base64URL is an encoding, not a cipher: it hides nothing. Anyone who sees the token, including the browser, a proxy log or a crash report, can read every claim. Only a JWE, which has five parts, encrypts the payload."}},
 {"@type":"Question","name":"Why does exp show 1970 or a date far in the past?","acceptedAnswer":{"@type":"Answer","text":"exp is defined as seconds since the Unix epoch. If a service writes milliseconds instead, every date moves about 50,000 years into the future; if it writes a string, some tools misread it. This decoder shows the value it actually parsed and flags anything that is not a number."}},
 {"@type":"Question","name":"What are the five parts I sometimes see?","acceptedAnswer":{"@type":"Answer","text":"That is a JWE, an encrypted token: protected header, encrypted key, initialization vector, ciphertext and authentication tag. Only the header is readable without the key, so the claims cannot be shown by any decoder."}}
@@ -427,7 +427,7 @@ details.rawjson .out{margin-top:8px;height:auto;max-height:240px;border:1px soli
   <h2 id="safety">Handling tokens without leaking them</h2>
   <ul>
     <li><b>Treat a token as a password.</b> Anyone who copies it can act as that user until <code>exp</code>. Do not paste production tokens into chat, tickets or screenshots.</li>
-    <li><b>Know what a decoder can and cannot promise.</b> This one makes no network calls, but "runs locally" is a claim you should verify for any tool you use — open the network panel, or disconnect and reload.</li>
+    <li><b>Know what a decoder can and cannot promise.</b> This one makes no network calls of its own, but "runs locally" is a claim you should verify for any tool you use — open the network panel, or disconnect and reload.</li>
     <li><b>Reject <code>alg: none</code> and unexpected algorithms.</b> A verifier that honours the algorithm named by the token itself is the classic JWT vulnerability.</li>
     <li><b>Keep lifetimes short.</b> Minutes for access tokens, with a refresh token for the rest. A stolen ten-minute token is a much smaller problem.</li>
     <li><b>Redact before sharing.</b> When you need help debugging, replace the signature and sensitive claims; the structure and the timing are what usually explain the bug.</li>
@@ -440,7 +440,7 @@ details.rawjson .out{margin-top:8px;height:auto;max-height:240px;border:1px soli
   </details>
   <details>
     <summary>Is it safe to paste a real token here?</summary>
-    <p>The token is decoded by JavaScript in this tab. There is no upload call, no analytics and no storage, so it does not leave your computer. That said, a live token is a password: anyone holding it can act as the user until it expires. Prefer a test token, and treat any token you paste into any website as exposed.</p>
+    <p>The token is decoded by JavaScript in this tab. There is no upload call and no server storage, so it does not leave your computer. That said, a live token is a password: anyone holding it can act as the user until it expires. Prefer a test token, and treat any token you paste into any website as exposed.</p>
   </details>
   <details>
     <summary>The payload is readable — is a JWT not encrypted?</summary>

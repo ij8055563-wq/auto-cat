@@ -2677,6 +2677,12 @@ const { GUIDES_INTL_PT } = require("./guides-intl.ptbatch.js");
    guides (rug pull, bundle wallets, LP burned or locked) are the front door;
    these two are the questions a reader asks next. */
 const { GUIDES_INTL_VI } = require("./guides-intl.vibatch.js");
+/* Batch 11 — the five pages that take /id/ from five to eight and /tl/ from
+   five to seven: the honeypot and wallet-drainer topics in both markets,
+   plus LP burned-or-locked in Indonesian. Each topic already lives in
+   another market, so the hreflang pairs this batch adds have twins. */
+const { GUIDES_INTL_ID2 } = require("./guides-intl.idbatch2.js");
+const { GUIDES_INTL_TL3 } = require("./guides-intl.tlbatch3.js");
 
 /* ---------- HI (Hindi) ---------- */
 const GUIDES_INTL_HI = [
@@ -3228,10 +3234,11 @@ const TOPIC_EN = {
   "solana-sniper-bot-detection": "/guides/solana-sniper-bot-detection.html",
   "solana-wallet-drainer-signatures": "/guides/solana-wallet-drainer-signatures.html",
   "what-is-mint-authority": "/glossary/mint-authority.html",
-  "solana-token-check-before-buying": null
+  "solana-token-check-before-buying": "/guides/solana-token-check-before-buying.html"
 };
 const GUIDES_ALL = GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID,
-  GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2, GUIDES_INTL_PT, GUIDES_INTL_VI);
+  GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2, GUIDES_INTL_PT, GUIDES_INTL_VI,
+  GUIDES_INTL_ID2, GUIDES_INTL_TL3);
 /* Every localized page whose English counterpart is enPath, in LANGS order. */
 function intlAltsFor(enPath) {
   const out = [];

@@ -84,16 +84,19 @@ ok("the AdSense site code is on the page", head.indexOf("ca-pub-5516996710274122
 ok("it has one ft card and one footer row",
   count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
 
-/* ---------- 2. the five cards ---------- */
+/* ---------- 2. the eight cards ---------- */
 const GUIDES = [
   "solana-token-check-before-buying",
   "solana-rugpull-check",
   "solana-bundle-wallet-check",
   "read-solana-token-holder-distribution",
-  "what-is-mint-authority"
+  "what-is-mint-authority",
+  "solana-honeypot-check",
+  "solana-lp-burn-vs-lock-check",
+  "solana-wallet-drainer-signatures"
 ];
 const cards = Array.from(html.matchAll(/<a class="hub-card" href="([^"]+)">([\s\S]*?)<\/a>/g));
-ok("the hub carries five cards", cards.length === 5, cards.length);
+ok("the hub carries eight cards", cards.length === 8, cards.length);
 const cardHrefs = cards.map(c => c[1]);
 ok("every card points at an Indonesian guide",
   cardHrefs.every(h => GUIDES.some(s => h === "/id/guides/" + s + ".html")), cardHrefs);
@@ -120,7 +123,7 @@ if (graph) {
   ok("CollectionPage points at the canonical", page && page.url === URL_SELF, page && page.url);
   ok("CollectionPage declares inLanguage id", page && page.inLanguage === "id", page && page.inLanguage);
   const list = graph.filter(n => n["@type"] === "ItemList")[0];
-  ok("the ItemList lists the five guides", list && list.numberOfItems === 5 && list.itemListElement.length === 5,
+  ok("the ItemList lists the eight guides", list && list.numberOfItems === 8 && list.itemListElement.length === 8,
     list && list.itemListElement && list.itemListElement.length);
   ok("the ItemList holds the same URLs as the cards",
     list && list.itemListElement.map(i => i.url).sort().join(",") === GUIDES.map(s => URL_SELF + s + ".html").sort().join(","),
@@ -134,7 +137,7 @@ ok("the page links the comparisons", html.indexOf('href="/compare/"') !== -1);
 /* ---------- 3. playbook 143's three queries each land on a page ---------- */
 const data = require("../tools/guides-intl.data.js");
 const idGuides = data.GUIDES_INTL.filter(g => g.lang === "id");
-ok("the cluster carries at least five Indonesian guides", idGuides.length >= 5, idGuides.length);
+ok("the cluster carries at least eight Indonesian guides", idGuides.length >= 8, idGuides.length);
 function idPageFor(slug) { return fs.readFileSync(path.join(ROOT, "id", "guides", slug + ".html"), "utf8"); }
 const t = idPageFor("solana-token-check-before-buying");
 ok("the token-check page targets 'cek token solana'",
@@ -212,4 +215,4 @@ if (failures) {
   console.error("\n" + failures + " Indonesian-cluster check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll Indonesian-cluster checks passed (five cards, one sitemap row, the three queries of 143).");
+console.log("\nAll Indonesian-cluster checks passed (eight cards, one sitemap row, the three queries of 143 plus the honeypot, LP and drainer pages).");

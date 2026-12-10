@@ -33,7 +33,7 @@
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Is my photo uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The page opens the file with the browser's own file reader, draws it on a canvas inside the tab and exports the result locally. There is no upload call, no analytics and no account. You can open the page, switch off Wi-Fi and it still works."}},
+{"@type":"Question","name":"Is my photo uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The page opens the file with the browser's own file reader, draws it on a canvas inside the tab and exports the result locally. There is no upload call, no server storage and no account. You can open the page, switch off Wi-Fi and it still works."}},
 {"@type":"Question","name":"Why is my compressed photo bigger than the original?","acceptedAnswer":{"@type":"Answer","text":"Re-encoding an already optimised file at a high quality setting can add bytes. With Keep the original switched on, the page compares the result with the source and gives you the smaller of the two, so a file never grows. At the same time a JPEG has already lost detail that cannot be restored, so quality 90 on an old thumbnail mostly adds weight."}},
 {"@type":"Question","name":"Does compressing remove the location and camera information?","acceptedAnswer":{"@type":"Answer","text":"Yes. The re-encode keeps pixels only. EXIF data such as GPS coordinates, the camera model and the capture time is not copied to the new file, which is one reason to run a photo through this page before posting it publicly."}},
 {"@type":"Question","name":"Which format should I choose?","acceptedAnswer":{"@type":"Answer","text":"Keep Auto for everyday photos: JPEG stays JPEG and PNG stays PNG. Choose WebP when you publish on the web and want the smallest photo with good quality. Choose PNG for screenshots, logos, charts and anything with text, because JPEG blurs sharp edges around letters. JPEG turns transparent areas white."}},
@@ -428,7 +428,7 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
   <p>Signs you went too far: coloured halos around dark edges, banding in a smooth sky, and mushy letters in a screenshot. If any of those appear, raise the quality or switch the output to PNG. For line art, charts and text, PNG at a sensible size is usually smaller <em>and</em> sharper than a heavily compressed JPEG.</p>
 
   <h2 id="privacy">Why nothing is uploaded</h2>
-  <p>The page is a single static HTML file with no upload endpoint, no analytics and no cookie. Your browser reads the file, draws it on a canvas, asks its own encoder for a new image and hands you the bytes back. That matters for photos of documents, ID cards and children: there is no server that could keep a copy, and no account that ties the file to you. Close the tab and the images are gone from memory.</p>
+  <p>The page is a single static HTML file with no upload endpoint and no server storage. Your browser reads the file, draws it on a canvas, asks its own encoder for a new image and hands you the bytes back. That matters for photos of documents, ID cards and children: there is no server that could keep a copy, and no account that ties the file to you. Close the tab and the images are gone from memory.</p>
   <p>The re-encode also drops metadata. Phone photos carry the capture time, the device model and often the GPS coordinates of where the picture was taken; a canvas export keeps the pixels and none of that. If you want the location to survive, keep the original file.</p>
 
   <h2 id="formatnotes">Formats and limits, stated plainly</h2>
@@ -443,7 +443,7 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
   <h2 id="faq">Frequently asked questions</h2>
   <details open>
     <summary>Is my photo uploaded to a server?</summary>
-    <p>No. The page opens the file with the browser's own file reader, draws it on a canvas inside the tab and exports the result locally. There is no upload call, no analytics and no account. You can open the page, switch off Wi-Fi and it still works.</p>
+    <p>No. The page opens the file with the browser's own file reader, draws it on a canvas inside the tab and exports the result locally. There is no upload call, no server storage and no account. You can open the page, switch off Wi-Fi and it still works.</p>
   </details>
   <details>
     <summary>Why is my compressed photo bigger than the original?</summary>
@@ -885,7 +885,7 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
  * AutoCat Free Tools — Image compressor UI.
  * -------------------------------------------------
  * Everything here happens in the tab: FileReader/Blob, <canvas>, toBlob.
- * There is deliberately no network request of any kind in this file.
+ * There is deliberately no network request in this file's own code.
  */
 (function (root) {
   'use strict';

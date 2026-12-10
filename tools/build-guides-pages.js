@@ -6,7 +6,7 @@
      node tools/build-guides-pages.js --check    # validate only, no writes
 
    What it writes:
-     guides/<slug>.html   twenty-one long-tail guides (data: tools/guides-pages.data.js
+     guides/<slug>.html   twenty-two long-tail guides (data: tools/guides-pages.data.js
                           and its batch2/3/4 files)
      guides/index.html    the guide hub
      guides/guides.css    the guide-only styles (shared palette, shared chrome)
@@ -40,7 +40,7 @@ const { ftMore } = require("./footer-more.js");
 const POPULAR_SCANS = ["sol", "bonk", "wif", "pengu", "usdc", "trump", "popcat"];
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-08-guides20a";
+const BUILD = "2026-12-10-guides22a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -491,7 +491,7 @@ function intlCards() {
 function hub() {
   const url = SITE + "/guides/";
   const title = "Free Solana Guides: " + GUIDES.length + " Checks Before You Buy, No Wallet | AutoCat";
-  const desc = "Twenty-one free, in-depth Solana guides — bundles, honeypots, fake contract addresses, approvals, holder distribution, slippage math, pump.fun migration, fees and unprotected exits. No sign-up, no wallet connection.";
+  const desc = "Twenty-two free, in-depth Solana guides — bundles, honeypots, fake contract addresses, approvals, holder distribution, slippage math, pump.fun migration, fees and unprotected exits. No sign-up, no wallet connection.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -605,7 +605,7 @@ ${headerNav()}
       <p class="lg-eyebrow">Guide library · ${GUIDES.length} long-tail reads</p>
       <h1>Solana guides that answer the question before the buy</h1>
       <p class="lg-meta">Published ${LAST_CHECKED} · AutoCat research desk · every method runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Twenty-one guides for the questions that come up between seeing a ticker and pressing buy: is this token a rug, is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost, what happens at a migration, and what should I pay to land the transaction. Each one is written to be checked, not believed.</p>
+      <p class="lg-lede">Twenty-two guides for the questions that come up between seeing a ticker and pressing buy: is this token a rug, is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost, what happens at a migration, and what should I pay to land the transaction. Each one is written to be checked, not believed.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">${GUIDES.length} guides</span>
         <span class="cmp-badge free">176 tools · $0</span>
@@ -618,7 +618,7 @@ ${headerNav()}
       <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
       <h2>Every method here is a check you can run free, before you press buy.</h2>
       <ul>
-        <li><b>Twenty-one guides, one question each:</b> is this token a rug, is this launch bundled, is this the real contract address, can it be sold, what approvals am I carrying, who holds the supply, what will my exit cost, what happens at a pump.fun migration, what fee lands the transaction.</li>
+        <li><b>Twenty-two guides, one question each:</b> is this token a rug, is this launch bundled, is this the real contract address, can it be sold, what approvals am I carrying, who holds the supply, what will my exit cost, what happens at a pump.fun migration, what fee lands the transaction.</li>
         <li><b>No wallet, no sign-up, no paid data.</b> Every step uses free public sources — RugCheck, DexScreener, GeckoTerminal, a public Solana RPC — and the matching AutoCat tool does the read in one paste.</li>
         <li><b>Written to be checked, not believed.</b> Each guide says what the number means, where it can be wrong, and which of the 176 free tools prints it.</li>
       </ul>

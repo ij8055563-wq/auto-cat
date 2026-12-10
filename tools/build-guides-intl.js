@@ -115,10 +115,10 @@ function guideDate(g) { return g.date || TODAY; }
 const TOPIC_LANGS = {
   "solana-rugpull-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi", "tl"],
   "solana-bundle-wallet-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi", "tl"],
-  "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr", "hi"],
+  "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr", "hi", "id", "tl"],
   /* batch 3 — one high-intent topic per market */
   "token-2022-freeze-authority-risks": ["ja", "pt"],
-  "solana-lp-burn-vs-lock-check": ["ko", "vi", "hi", "tl", "pt"],
+  "solana-lp-burn-vs-lock-check": ["ko", "vi", "hi", "tl", "pt", "id"],
   "solana-slippage-mev-protection": ["es", "tr"],
   "read-solana-token-holder-distribution": ["de", "id"],
   "solana-sniper-bot-detection": ["fr", "zh", "hi"],
@@ -127,7 +127,7 @@ const TOPIC_LANGS = {
   "what-is-mint-authority": ["id", "hi", "tl", "pt", "vi"],
   /* batch 7 — the four pages that take /hi/ from four to eight: the two
      above plus LP burned-or-locked and the wallet-drainer signatures. */
-  "solana-wallet-drainer-signatures": ["hi", "pt", "vi"]
+  "solana-wallet-drainer-signatures": ["hi", "pt", "vi", "id", "tl"]
 };
 function langsFor(slug) {
   return LANGS.filter(l => (TOPIC_LANGS[slug] || []).indexOf(l) !== -1);

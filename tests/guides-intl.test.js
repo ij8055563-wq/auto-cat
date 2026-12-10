@@ -186,7 +186,7 @@ GUIDES_INTL.forEach(g => {
 
 /* ---------- coverage: every declared page exists, and the switcher agrees ---------- */
 const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
-ok("fifty-nine localized pages in total", GUIDES_INTL.length === 59, GUIDES_INTL.length);
+ok("sixty-four localized pages in total", GUIDES_INTL.length === 64, GUIDES_INTL.length);
 ok("eleven topics across twelve languages", slugs.length === 11 && LANGS.length === 12, slugs.length + "/" + LANGS.length);
 ok("Indonesian carries both base topics", ["solana-rugpull-check", "solana-bundle-wallet-check"].every(slug =>
   GUIDES_INTL.some(g => g.lang === "id" && g.slug === slug)));
@@ -234,7 +234,11 @@ const BATCH4_LANGS = ["pt", "vi", "tr", "id", "zh"];
    batch-4 selection has to name them out rather than count everything
    tagged in those five languages. */
 const BATCH5_SLUGS = ["solana-token-check-before-buying", "what-is-mint-authority"];
-const BATCH4 = GUIDES_INTL.filter(g => !!g.utm && BATCH4_LANGS.indexOf(g.lang) !== -1 && BATCH5_SLUGS.indexOf(g.slug) === -1);
+/* batch 11 adds three Indonesian topics (honeypot, LP burn-or-lock, drainer
+   signatures) and two Filipino ones. They carry a utm tag as well, so the
+   batch-4 selection has to name them out too. */
+const BATCH11_SLUGS = ["solana-honeypot-check", "solana-lp-burn-vs-lock-check", "solana-wallet-drainer-signatures"];
+const BATCH4 = GUIDES_INTL.filter(g => !!g.utm && BATCH4_LANGS.indexOf(g.lang) !== -1 && BATCH5_SLUGS.indexOf(g.slug) === -1 && !(g.lang === "id" && BATCH11_SLUGS.indexOf(g.slug) !== -1));
 ok("five tagged batch-4 pages", BATCH4.length === 5, BATCH4.length);
 ok("one batch-4 page per remaining market", BATCH4_LANGS.every(l => BATCH4.filter(g => g.lang === l).length === 1),
   BATCH4.map(g => g.lang));
