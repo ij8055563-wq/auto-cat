@@ -272,7 +272,9 @@ var foot = html.slice(footStart, html.indexOf("</div>", footStart));
    Tulimoa joined it, so the floor moved from fifty badges to fifty-eight, and otra.city joined it as fifty-nine. */
 /* 2026-12-10: directree.io hands a listing a do-follow link once its "Verified on directree"
    badge sits on the site, so that badge joined the row as sixty. */
-check("the footer now keeps sixty directory badges", (foot.match(/<a /g) || []).length, 60);
+/* 2026-12-10: TheSaaSDir drops a free submission on day 21 unless its "Featured on TheSaaSDir"
+   badge links back, so that badge joined the row as sixty-one. */
+check("the footer now keeps sixty-one directory badges", (foot.match(/<a /g) || []).length, 61);
 
 /* ---- i18n: every new key in all seven languages ---- */
 var L = readDict("L");
