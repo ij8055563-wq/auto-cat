@@ -106,12 +106,13 @@ const DEV = ["json-formatter", "csv-json-converter", "sql-formatter", "base64-ur
    general-purpose file/security utilities. */
 const NOT_DEV = ["date-calculator", "unit-converter", "percentage-calculator", "loan-calculator",
   "timezone-converter", "bmi-calorie-calculator", "pomodoro-timer", "compound-interest-calculator",
-  "tip-split-calculator", "utm-builder", "color-converter",
+  "tip-split-calculator", "slippage-calculator", "fdv-calculator", "lamports-rent",
+  "utm-builder", "color-converter",
   "password-generator", "qr-generator", "image-compressor", "word-counter"];
 
 ok("the developer selection is ten plus one", DEV.length === 11, DEV.length);
-ok("the selection and the exclusion list cover all twenty-six /dev/ tools",
-  new Set(DEV.concat(NOT_DEV)).size === 26, new Set(DEV.concat(NOT_DEV)).size);
+ok("the selection and the exclusion list cover all twenty-nine /dev/ tools",
+  new Set(DEV.concat(NOT_DEV)).size === 29, new Set(DEV.concat(NOT_DEV)).size);
 
 const cardHrefs = Array.from(html.matchAll(/<a class="card" href="([^"]+)"/g)).map(m => m[1]);
 ok("the page carries eleven tool cards", cardHrefs.length === 11, cardHrefs.length);
@@ -133,6 +134,9 @@ const everydayLinked = ["date-calculator", "unit-converter", "percentage-calcula
   "timezone-converter", "bmi-calorie-calculator", "pomodoro-timer", "compound-interest-calculator",
   "tip-split-calculator"].filter(s => html.indexOf('href="/dev/' + s + ".html\"") !== -1);
 ok("everyday calculator links on this page: 0", everydayLinked.length === 0, everydayLinked);
+const newCalcLinked = ["slippage-calculator", "fdv-calculator", "lamports-rent"]
+  .filter(s => html.indexOf('href="/dev/' + s + '.html"') !== -1);
+ok("the three 2026-12-10 calculators are not linked from the developer page", newCalcLinked.length === 0, newCalcLinked);
 
 /* every card points at a page that is really deployed */
 const dead = expected.filter(h => !fs.existsSync(path.join(ROOT, h.replace(/^\//, ""))));
@@ -198,13 +202,13 @@ ok("no inline event handler on a card", !/<a class="card"[^>]*\son[a-z]+=/.test(
 const hub = fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8");
 ok("the /dev/ hub links the developer-only page",
   hub.indexOf('href="/dev-tools/"') !== -1);
-ok("the /dev/ hub still holds its twenty-seven pages",
-  fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html")).length === 27);
+ok("the /dev/ hub still holds its thirty pages",
+  fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html")).length === 30);
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 ok("the sitemap lists /dev-tools/", locs.indexOf(SITE + "/dev-tools/") !== -1);
-ok("the sitemap holds 646 URLs", locs.length === 646, locs.length);
+ok("the sitemap holds 649 URLs", locs.length === 649, locs.length);
 ok("/dev-tools/ is listed once", locs.filter(l => l === SITE + "/dev-tools/").length === 1);
 
 /* ---------- 6. the builder writes the row, so a rebuild cannot drop it ---------- */

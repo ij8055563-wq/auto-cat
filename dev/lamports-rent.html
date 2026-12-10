@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lamports to SOL Converter &amp; Rent-Exempt Calculator | AutoCat</title>
+<meta name="description" content="Convert lamports to SOL and back, then work out the rent-exempt deposit an account needs: (128 + bytes) x lamports per byte, at today's mainnet rate and the rate history.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/lamports-rent.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Lamports to SOL Converter &amp; Rent-Exempt Calculator">
+<meta property="og:description" content="1 SOL is 1,000,000,000 lamports; a 165-byte token account needs 754,475 of them at today's rate. Convert, and size the deposit before you create the account.">
+<meta property="og:url" content="https://autocatsol.com/dev/lamports-rent.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — Lamports, SOL and rent-exempt balance calculator">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Lamports to SOL Converter &amp; Rent-Exempt Calculator">
+<meta name="twitter:description" content="Lamports, SOL and the rent-exempt deposit in one page — with the rate mainnet actually charges today, and the five steps it is being cut in.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Lamports, SOL and Rent-Exempt Balance Calculator","url":"https://autocatsol.com/dev/lamports-rent.html","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Convert lamports to SOL and SOL to lamports, with an optional dollar value, and compute the rent-exempt minimum balance for any account data size: (128 + bytes) x lamports per byte, at the current mainnet rate or any rate in the SIMD-0437 schedule.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Lamports to SOL and SOL to lamports, both directions","Optional dollar value at any SOL price","Rent-exempt deposit from a data size in bytes","The current mainnet rate, measured on 10 December 2026","Rate presets for every step of SIMD-0437 and the legacy 6,960","Deposits for wallet, nonce, mint, token account, stake and multisig","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How many lamports are in one SOL?","acceptedAnswer":{"@type":"Answer","text":"One SOL is 1,000,000,000 lamports — a billion, not a million. One lamport is 0.000000001 SOL. That is why figures on Solana explorers are usually printed in both: 754,475 lamports and 0.000754475 SOL are the same number, and mistaking the nine decimal places for six is the most common conversion error on the network."}},
+{"@type":"Question","name":"How much SOL does a token account need to hold?","acceptedAnswer":{"@type":"Answer","text":"The rent-exempt minimum for a 165-byte SPL token account is (128 + 165) x the network's lamports-per-byte rate. At the rate mainnet charged on 10 December 2026, 2,575, that is 754,475 lamports, or 0.000754475 SOL. The figure is a deposit, not a fee: closing the account returns it to the owner's wallet."}},
+{"@type":"Question","name":"Why do older guides say 6,960 lamports per byte when mainnet is on 2,575?","acceptedAnswer":{"@type":"Answer","text":"Because the rate is being cut in five stages by SIMD-0437 and the guides are describing different stages. 6,960 was the rate until 3 September 2026; 6,333 followed that day, 5,080 on 11 September, and 2,575 is what mainnet and devnet returned on 10 December 2026. Two more steps, 1,322 and 696, are planned without a date. Local test validators such as solana-test-validator still use the legacy 6,960, so a local number and a mainnet number will not agree."}},
+{"@type":"Question","name":"Is rent charged over time on Solana?","acceptedAnswer":{"@type":"Answer","text":"No. Ongoing rent collection is disabled and the rent_epoch field that tracked it is deprecated. An account must hold the minimum balance to exist, which is why the runtime and the RPC still call it the rent-exempt minimum, but nothing is deducted each epoch and the full balance comes back when the account is closed."}},
+{"@type":"Question","name":"Why does my token account hold more than the minimum?","acceptedAnswer":{"@type":"Answer","text":"Because anyone can send lamports to any address, and because the rate has fallen since the account was opened — an account created at 6,960 keeps the extra it was funded with. Nothing refunds that excess on its own. A token account or mint can give it back with the WithdrawExcessLamports instruction, or you close the account and the whole balance goes to the destination you name. Neither happens automatically."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"Lamports, SOL and Rent-Exempt Balance Calculator","item":"https://autocatsol.com/dev/lamports-rent.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:5px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+
+/* =====================================================================
+   Calculator components (date calculator, unit converter, percentage)
+   Same palette as above; only the shapes a calculator needs.
+   ===================================================================== */
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025)}
+.mode{flex:1 1 150px;min-width:0;font-family:var(--font);font-size:13px;font-weight:700;color:var(--muted);background:transparent;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;line-height:1.25;text-align:center}
+.mode:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.mode.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a)}
+.mode:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 4px}
+.irow{display:flex;gap:8px;align-items:stretch;min-width:0}
+.irow>input,.irow>select{flex:1 1 auto;min-width:0}
+.cgrid .irow>input{flex:1 1 0;min-width:0}
+.cgrid .irow>select{flex:0 0 auto;min-width:132px;max-width:62%}
+.irow>.btn{flex:0 0 auto}
+.field input[type="date"],.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="date"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:13.5px;min-height:38px}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer;opacity:.75}
+.verdict{font-size:15px;color:var(--text);margin:16px 0 14px;line-height:1.55}
+.verdict.big{font-family:var(--mono);font-size:clamp(18px,2.6vw,23px);font-weight:800;letter-spacing:-.01em;color:#9dfbd0;margin:18px 0 14px;overflow-wrap:anywhere}
+.stat.big{grid-column:span 2}
+.stat.big .n{font-size:28px}
+.statgrid.two{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.statgrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.statgrid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid .field>label,.cgrid .field>span{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0 0;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right;overflow-wrap:anywhere}
+.kv.stack{grid-template-columns:1fr;gap:0}
+.kv.stack dt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin-top:10px}
+.kv.stack dd{text-align:left;font-size:13.5px;margin-top:1px}
+.side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 0}
+.side-by-side>.wide{grid-column:span 2}
+.card{border:1px solid var(--line-soft);border-radius:15px;background:rgba(255,255,255,.03);padding:14px 16px;min-width:0}
+.card h3{margin:0 0 4px;font-size:15px;color:var(--text)}
+.card .sub{display:block;font-size:12.5px;color:var(--muted-2);margin:0 0 12px;line-height:1.5}
+.card .cgrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.card .result{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:15px;line-height:1.5;color:var(--muted)}
+.card .result b{display:block;font-size:22px;color:#9dfbd0;letter-spacing:-.01em;margin-top:2px;overflow-wrap:anywhere}
+.card .result .eq{font-size:12px;color:var(--muted-2);display:block;margin-bottom:2px;letter-spacing:.04em}
+.ucols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.utable{margin:14px 0 0}
+.utable table{margin:0;font-size:13.5px}
+.utable tbody tr{cursor:pointer}
+.utable tbody tr:hover td{background:rgba(20,241,149,.05)}
+.utable td.val{font-family:var(--mono);color:var(--text);text-align:right;white-space:nowrap}
+.utable td.unit{color:var(--muted);white-space:nowrap}
+.utable td.unit small{display:inline;font-size:11px;color:var(--muted-2);letter-spacing:.04em;margin-left:8px}
+.utable tr.base td.val{color:#9dfbd0;font-weight:800}
+.tabsline{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tab{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tab:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.tab.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.tab:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+@media (max-width:760px){
+  .side-by-side{grid-template-columns:1fr}
+  .side-by-side>.wide{grid-column:span 1}
+}
+@media (max-width:560px){
+  .stat.big{grid-column:span 2}
+  .stat.big .n{font-size:23px}
+  .mode{flex:1 1 100%;padding:8px}
+  .verdict{font-size:14px}
+  .verdict.big{font-size:17px}
+  .irow>.btn{padding:8px 10px;font-size:12px}
+  .card{padding:12px 13px}
+  .card .result b{font-size:19px}
+}
+
+/* =====================================================================
+   Pack 7 components — loan amortisation, world clock, BMI & calories.
+   Same palette and radii as everything above.
+   ===================================================================== */
+.tablewrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.tablewrap table{margin:0;min-width:520px}
+.tablewrap th{position:sticky;top:0;background:#0b0718;z-index:1}
+.sched{max-height:430px;overflow:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.sched table{margin:0;min-width:600px}
+.sched th{position:sticky;top:0;background:#0b0718;z-index:2}
+.sched td.num,.sched th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.sched tr.year td{background:rgba(153,69,255,.09);color:var(--text);font-weight:700;border-top:1px solid var(--line)}
+.sched tr.payoff td{color:#9dfbd0}
+.split-bar{display:flex;height:11px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);margin:4px 0 8px}
+.split-bar span{display:block;height:100%;min-width:2px}
+.split-bar .sp-p{background:linear-gradient(90deg,#14F195,#0fd18a)}
+.split-bar .sp-i{background:linear-gradient(90deg,#9945FF,#7a2fd6)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted-2);font-family:var(--mono)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.legend .lp{background:#14F195}
+.legend .li{background:#9945FF}
+.tzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;margin:14px 0 4px}
+.tzcard{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:10px 12px;min-width:0}
+.tzcard.home{border-color:rgba(20,241,149,.42);background:rgba(20,241,149,.06)}
+.tzcard .tz-city{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.tzcard .tz-city b{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tzcard .tz-abbr{font-family:var(--mono);font-size:10.5px;color:var(--purple-soft);white-space:nowrap}
+.tzcard .tz-time{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1.25;margin-top:2px}
+.tzcard .tz-date{display:block;font-size:11.5px;color:var(--muted-2);margin-top:1px}
+.daytag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:1px}
+.daytag.next{color:#9dfbd0;background:rgba(20,241,149,.14);border:1px solid rgba(20,241,149,.3)}
+.daytag.prev{color:#ffc98a;background:rgba(255,162,77,.12);border:1px solid rgba(255,162,77,.3)}
+.daytag.same{color:var(--muted-2);background:rgba(255,255,255,.05);border:1px solid var(--line-soft)}
+.worktag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:1px 6px;border:1px solid var(--line-soft);color:var(--muted-2)}
+.worktag.on{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.1)}
+.worktag.off{color:#ffc98a;border-color:rgba(255,162,77,.32);background:rgba(255,162,77,.08)}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin:6px 0 0}
+.hours button{appearance:none;border:1px solid transparent;border-radius:4px;height:22px;padding:0;cursor:pointer;background:rgba(255,255,255,.06)}
+.hours button.h-work{background:rgba(20,241,149,.42);border-color:rgba(20,241,149,.55)}
+.hours button.h-edge{background:rgba(255,162,77,.34);border-color:rgba(255,162,77,.45)}
+.hours button.h-night{background:rgba(255,255,255,.055)}
+.hours button.on{outline:2px solid #F3F0FF;outline-offset:1px}
+.hours button:focus-visible{outline:2px solid rgba(20,241,149,.8);outline-offset:1px}
+.hours-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-top:6px}
+.hours-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.hours-legend .hw{background:rgba(20,241,149,.5)}
+.hours-legend .he{background:rgba(255,162,77,.45)}
+.hours-legend .hn{background:rgba(255,255,255,.1)}
+.cityrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025);padding:9px 12px;margin:0 0 8px}
+.cityrow .pick{min-width:0;display:flex;flex-direction:column;gap:4px}
+.cityrow .cityout{min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.cityrow .cityout .t{font-family:var(--mono);font-size:17px;font-weight:800;color:var(--text);white-space:nowrap;line-height:1.2}
+.cityrow .cityout .d{font-size:11.5px;color:var(--muted-2);white-space:nowrap}
+.cityrow .strip{grid-column:1 / -1;margin-top:2px}
+@media (max-width:560px){
+  .cityrow{grid-template-columns:minmax(0,1fr);gap:6px}
+  .cityrow .cityout{align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:4px 8px}
+  .tzcard .tz-time{font-size:19px}
+}
+.gauge{position:relative;height:14px;border-radius:999px;margin:20px 0 6px;
+  background:linear-gradient(90deg,#4fb3ff 0%,#4fb3ff 14%,#14F195 14%,#14F195 40%,#ffc24d 40%,#ffc24d 60%,#ff6b6b 60%,#ff6b6b 100%)}
+.gauge .mark{position:absolute;top:-6px;width:3px;height:26px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(6,4,15,.8);transform:translateX(-1.5px)}
+.gauge-labels{position:relative;height:14px;font-family:var(--mono);font-size:10.5px;color:var(--muted-2);margin-bottom:10px}
+.gauge-labels span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.gauge-labels span:first-child{transform:none}
+.gauge-labels span:last-child{transform:translateX(-100%)}
+.kcal-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:2px 0 4px}
+.kcal-main .n{font-family:var(--mono);font-size:clamp(26px,4vw,34px);font-weight:800;color:#9dfbd0;letter-spacing:-.02em}
+.kcal-main .u{font-family:var(--mono);font-size:12px;color:var(--muted-2);letter-spacing:.06em;text-transform:uppercase}
+.kcal-table td.num,.kcal-table th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.kcal-table tr.hi td{background:rgba(20,241,149,.07);color:var(--text)}
+.kcal-table tr.hi td b{color:#9dfbd0}
+.formula{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:8px 0 0;overflow-wrap:anywhere}
+.sched tr.work td{background:rgba(20,241,149,.05)}
+.cityrow .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin:0 0 2px}
+.cityrow .pick select{width:100%}
+.strip .hours{margin-top:2px}
+.meet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
+.meet-time{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:700}
+.meet-head .linkish{margin-left:12px}
+@media (max-width:560px){
+  .tzgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tzcard{padding:8px 10px}
+  .tzcard .tz-time{font-size:17px}
+  .tzcard .tz-abbr{font-size:9.5px}
+  .tzcard .tz-date{font-size:10.5px}
+  .tzcard .tz-city b{font-size:12px}
+}
+
+/* =====================================================================
+   Pack 8 components — pomodoro clock, growth chart, bill split.
+   Same palette, radii and type scale as everything above.
+   ===================================================================== */
+
+/* ---- pomodoro ------------------------------------------------------- */
+.pomolayout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:14px;align-items:start}
+.clockbox{border:1px solid var(--line-soft);border-radius:16px;background:#07040f;padding:16px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.clockring{position:relative;width:min(258px,70vw);aspect-ratio:1/1;display:grid;place-items:center}
+.clockring svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.clockring .ring-bg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:6}
+.clockring .ring-fg{fill:none;stroke:#14F195;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.clockbox.phase-short .ring-fg{stroke:#7BD3FF}
+.clockbox.phase-long .ring-fg{stroke:#C9A8FF}
+.clockbox .modes{width:100%;margin:0 0 2px;align-self:stretch}
+.clockbox .modes .mode{flex:1 1 auto;padding:8px 6px;font-size:12.5px}
+.clockbox.phase-focus .clockface{color:var(--text)}
+.clockbox.phase-short .clockface,.clockbox.phase-long .clockface{color:#DCD4F5}
+.ringface{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:0 10px}
+.ringface .plabel{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2)}
+.clockface{font-family:var(--mono);font-size:clamp(42px,10.5vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.ringface .round{font-family:var(--mono);font-size:11px;color:var(--muted-2);letter-spacing:.04em}
+.transport{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.dots{display:flex;gap:7px;align-items:center}
+.dots i{width:9px;height:9px;border-radius:50%;border:1px solid var(--line-soft);background:rgba(255,255,255,.06);display:block}
+.dots i.on{background:#14F195;border-color:#14F195;box-shadow:0 0 0 3px rgba(20,241,149,.14)}
+.dots i.now{border-color:rgba(20,241,149,.8)}
+.daycount{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.daycount b{color:var(--text);font-size:14px}
+.daycount .sep{opacity:.45}
+.pomoside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pomoside .card{padding:13px 14px}
+.tasklist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;scrollbar-width:thin}
+.tasklist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:9px;border:1px solid var(--line-soft);border-radius:11px;background:rgba(255,255,255,.03);padding:8px 10px}
+.tasklist li.done{opacity:.6}
+.tasklist li.done .ttext{text-decoration:line-through;color:var(--muted-2)}
+.tasklist input[type="checkbox"]{flex:0 0 auto;width:17px;height:17px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.ttext{font-size:13.5px;color:var(--text);overflow-wrap:anywhere;word-break:break-word;cursor:pointer;line-height:1.45;text-align:left;background:none;border:0;padding:0;font-family:var(--font);width:100%}
+.ttext:hover{color:#fff}
+.tdel{background:none;border:0;color:var(--muted-2);cursor:pointer;font-size:16px;line-height:1;padding:1px 3px;border-radius:6px}
+.tdel:hover{color:#ff9e9e;background:rgba(255,90,90,.1)}
+.addtask{display:flex;gap:8px;margin-top:10px}
+.addtask input{flex:1 1 auto;min-width:0}
+.empty{font-size:13px;color:var(--muted-2);margin:10px 0 0;font-family:var(--mono)}
+.setgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 0}
+.setgrid .field>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.soundline{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:12px}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.switch input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.22);background:#0d0a1a;position:relative;cursor:pointer;margin:0;flex:0 0 auto}
+.switch input:checked{background:#14F195;border-color:#14F195}
+.switch input:checked::after{content:'';position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid #04120c;border-top:0;border-left:0;transform:rotate(42deg)}
+.switch input:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.pomoflash{border-color:rgba(20,241,149,.55)!important;background:rgba(20,241,149,.07)!important}
+.pomoflash .clockface{color:#9dfbd0}
+@media (max-width:820px){.pomolayout{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .clockbox{padding:12px 8px}
+  .clockring{width:min(224px,64vw)}
+  .clockface{font-size:clamp(38px,12vw,50px)}
+  .setgrid{grid-template-columns:1fr 1fr;gap:8px}
+  .tasklist{max-height:260px}
+}
+
+/* ---- growth chart --------------------------------------------------- */
+.chartbox{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;padding:10px 10px 6px;margin:14px 0 6px;overflow:hidden}
+.chartbox svg{display:block;width:100%;height:auto;max-height:330px}
+.chart-axis{font-family:var(--mono);font-size:10px;fill:#7C749B}
+.chart-bar-c{fill:#14F195}
+.chart-bar-i{fill:#9945FF;opacity:.92}
+.chart-grid{stroke:rgba(255,255,255,.08);stroke-width:1}
+.chart-total{stroke:rgba(255,255,255,.22);stroke-width:1;stroke-dasharray:3 3}
+.chart-note{font-family:var(--mono);font-size:11px;color:var(--muted-2);margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.chart-note i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.chart-note .nc{background:#14F195}
+.chart-note .ni{background:#9945FF}
+.keyline{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 0}
+
+/* ---- bill split ----------------------------------------------------- */
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.preset{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.preset:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.preset.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.preset:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.paytable th.num,.paytable td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.paytable tr.total td{border-top:1px solid var(--line);color:var(--text);font-weight:800;background:rgba(153,69,255,.07)}
+.paytable tr.total td.num{color:#9dfbd0}
+.paytable tr.total td:first-child{font-family:var(--font);font-weight:800}
+.paytable td.mono{font-family:var(--mono)}
+.bigpay{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin:2px 0 2px}
+.bigpay .n{font-family:var(--mono);font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.02em;color:#9dfbd0;line-height:1.1;overflow-wrap:anywhere}
+.bigpay .u{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2)}
+.bigpay .note{font-size:12.5px;color:var(--muted-2);font-family:var(--mono)}
+.roundline{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.roundline b{color:var(--text)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.step{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:10px;padding:6px 11px;cursor:pointer;min-width:52px}
+.step:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.step.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.split-bar .sp-bill{background:linear-gradient(90deg,#14F195,#0fd18a)}
+.split-bar .sp-tax{background:#ffc24d}
+.split-bar .sp-tip{background:linear-gradient(90deg,#9945FF,#7a2fd6)}
+.legend .lb{background:#14F195}
+.legend .lt{background:#ffc24d}
+.legend .lp2{background:#9945FF}
+.kvline{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:12px 0 0;font-size:13.5px}
+.kvline dt{color:var(--muted)}
+.kvline dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right}
+.kvline dt.big,.kvline dd.big{color:#9dfbd0;font-weight:800;border-top:1px solid var(--line-soft);padding-top:8px;margin-top:4px}
+
+/* Six-number row (compound interest): keep money on one line. */
+.statgrid.six{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.statgrid.six .stat .n{font-size:clamp(15px,1.6vw,19px);white-space:nowrap;overflow-wrap:normal;letter-spacing:-.01em}
+.statgrid.six .stat.big .n{font-size:clamp(20px,3vw,26px)}
+@media (max-width:380px){
+  .statgrid.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .statgrid.six .stat .n{font-size:14px}
+}
+
+/* Tip split: four stats on one row, and a table that fits its card. */
+.statgrid.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.statgrid.five .stat .n{font-size:clamp(16px,1.9vw,21px)}
+.statgrid.five .stat.big .n{font-size:clamp(22px,3.2vw,28px)}
+@media (max-width:760px){
+  .statgrid.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .statgrid.five .stat.big{grid-column:span 2}
+}
+.side-by-side>.card{display:flex;flex-direction:column}
+.side-by-side>.card>.soundline{margin-top:auto}
+.card .sched table{min-width:0;font-size:12.5px}
+.card .sched th,.card .sched td{padding:7px 6px}
+.card .sched th{font-size:9.5px;letter-spacing:.06em}
+
+.paytable td:first-child,.paytable th:first-child{white-space:nowrap}
+@media (max-width:760px){
+  .statgrid.five .stat.span2{grid-column:span 2}
+}
+@media (max-width:560px){
+  .daycount .sep{display:none}
+  .daycount{gap:4px 12px}
+}
+
+@media (max-width:560px){
+  .sched.fit table{min-width:0;font-size:12px}
+  .sched.fit th,.sched.fit td{padding:7px 5px}
+  .sched.fit td:first-child,.sched.fit th:first-child{white-space:nowrap}
+  .sched.fit th:nth-child(5),.sched.fit td:nth-child(5),
+  .sched.fit th:nth-child(6),.sched.fit td:nth-child(6){display:none}
+  .chartbox{padding:8px 6px 4px}
+}
+
+
+/* ---- page-specific ---- */
+.rate-tag{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(20,241,149,.35);background:rgba(20,241,149,.08);color:#9dfbd0;
+  border-radius:999px;padding:4px 12px;font-family:var(--mono);font-size:11.5px;font-weight:700;margin:0 0 8px}
+.rate-tag i{width:7px;height:7px;border-radius:50%;background:#14F195;display:inline-block}
+.convline{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0 0}
+.convline .cv{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:12px 14px;min-width:0}
+.convline .cv .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.convline .cv .n{display:block;font-family:var(--mono);font-size:20px;font-weight:800;color:var(--text);overflow-wrap:anywhere;letter-spacing:-.01em}
+.convline .cv.big{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.convline .cv.big .n{color:#9dfbd0;font-size:24px}
+.arrowline{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:8px 0 0}
+.arrowline b{color:var(--text)}
+.sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0 0}
+.sizes .sz{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.sizes .sz b{display:block;font-size:13.5px;color:var(--text)}
+.sizes .sz span{display:block;font-family:var(--mono);font-size:12px;color:var(--muted-2);margin-top:2px}
+.sizes .sz .amt{display:block;font-family:var(--mono);font-size:16px;font-weight:800;color:#9dfbd0;margin-top:5px;overflow-wrap:anywhere}
+.sizes .sz p{margin:3px 0 0;font-size:12px;color:var(--muted-2)}
+pre.cmd{font-family:var(--mono);font-size:12px;line-height:1.8;background:#0b0718;border:1px solid var(--line-soft);border-radius:12px;
+  padding:12px 14px;overflow-x:auto;color:#DCD4F5;margin:12px 0}
+pre.cmd b{color:#9dfbd0}
+.paytable tr.on td{color:var(--text);background:rgba(20,241,149,.07)}
+</style>
+<!-- Google tag (gtag.js) — Google Analytics 4. The file is fetched after the
+     first paint (or the first tap), so measuring a visit never holds the page up. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/lamports-rent.html" aria-current="page">Lamports &amp; rent</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>Lamports, SOL &amp; Rent-Exempt Calculator</p>
+  <p class="lg-eyebrow">Free Solana math · no wallet, no signup</p>
+  <h1>Lamports, SOL &amp; Rent-Exempt Balance Calculator</h1>
+  <p class="lg-lede">Solana counts in lamports and people talk in SOL, and every account has to hold a deposit that depends on how many bytes it stores. This page does both jobs: convert in either direction, and work out exactly how much an account of a given size must hold at the rate the network is charging — a rate that has fallen twice in 2026 and is due to fall three more times.</p>
+
+  <div class="chips">
+    <div class="chip"><b>1 SOL = 10⁹</b>Lamports, nine decimals</div>
+    <div class="chip"><b>2,575 / byte</b>Mainnet rate, read 2026-12-10</div>
+    <div class="chip"><b>128 bytes</b>Overhead every account pays</div>
+    <div class="chip"><b>Rate history</b>6,960 down to 696</div>
+  </div>
+
+  <section class="tool" aria-label="Lamports and SOL converter">
+    <p class="rate-tag"><i></i>Mainnet rate today: 2,575 lamports per byte</p>
+    <h2 style="margin-top:0">1. Convert lamports and SOL</h2>
+    <p class="mini" style="margin:0 0 10px">Type in any field and the others follow. The dollar line uses whatever SOL price you enter — it is not fetched.</p>
+    <div class="cgrid">
+      <div class="field">
+        <label for="lamports">Lamports</label>
+        <input type="text" id="lamports" inputmode="numeric" value="754475" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="sol">SOL</label>
+        <input type="text" id="sol" inputmode="decimal" value="0.000754475" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="usd">USD (optional)</label>
+        <input type="text" id="usd" inputmode="decimal" value="" placeholder="—" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="solPrice">SOL price in USD</label>
+        <input type="text" id="solPrice" inputmode="decimal" value="" placeholder="e.g. 190" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+
+    <div class="convline">
+      <div class="cv big">
+        <span class="k">Lamports</span>
+        <span class="n" id="cvLamports">—</span>
+      </div>
+      <div class="cv">
+        <span class="k">SOL</span>
+        <span class="n" id="cvSol">—</span>
+      </div>
+      <div class="cv">
+        <span class="k">USD</span>
+        <span class="n" id="cvUsd">—</span>
+      </div>
+    </div>
+    <p class="verdict" id="convVerdict">—</p>
+  </section>
+
+  <section class="tool" aria-label="Rent-exempt deposit calculator">
+    <h2 style="margin-top:0">2. Rent-exempt deposit by data size</h2>
+    <p class="mini" style="margin:0 0 10px">The formula is (128 + data bytes) × lamports per byte. The 128 bytes are account metadata that every account pays for, which is why an empty wallet still has a minimum.</p>
+
+    <div class="cgrid">
+      <div class="field">
+        <label for="bytes">Account data size (bytes)</label>
+        <input type="text" id="bytes" inputmode="numeric" value="165" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="rate">Lamports per byte</label>
+        <input type="text" id="rate" inputmode="decimal" value="2575" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+
+    <div class="presets" role="group" aria-label="Account sizes">
+      <button type="button" class="preset on" data-bytes="165">Token account · 165 B</button>
+      <button type="button" class="preset" data-bytes="82">Mint · 82 B</button>
+      <button type="button" class="preset" data-bytes="0">Wallet · 0 B</button>
+      <button type="button" class="preset" data-bytes="80">Nonce · 80 B</button>
+      <button type="button" class="preset" data-bytes="200">Stake · 200 B</button>
+      <button type="button" class="preset" data-bytes="355">Multisig · 355 B</button>
+    </div>
+
+    <div class="presets" role="group" aria-label="Lamports per byte" style="margin-top:8px">
+      <button type="button" class="preset on" data-rate="2575">2,575 live</button>
+      <button type="button" class="preset" data-rate="5080">5,080</button>
+      <button type="button" class="preset" data-rate="6333">6,333</button>
+      <button type="button" class="preset" data-rate="6960">6,960 legacy</button>
+      <button type="button" class="preset" data-rate="1322">1,322 planned</button>
+      <button type="button" class="preset" data-rate="696">696 planned</button>
+    </div>
+    <p class="hintline" id="rateNote">2,575 is what mainnet and devnet returned for a 165-byte account on 10 December 2026 (754,475 lamports).</p>
+
+    <div class="statgrid" style="margin-top:14px">
+      <div class="stat accent big">
+        <span class="n" id="statRent">—</span>
+        <span class="k">Rent-exempt minimum</span>
+      </div>
+      <div class="stat">
+        <span class="n" id="statRentSol">—</span>
+        <span class="k">In SOL</span>
+      </div>
+      <div class="stat">
+        <span class="n" id="statEffBytes">—</span>
+        <span class="k">Bytes charged</span>
+      </div>
+      <div class="stat">
+        <span class="n" id="statRentUsd">—</span>
+        <span class="k">In USD</span>
+      </div>
+    </div>
+
+    <div class="side-by-side" style="margin-top:16px">
+      <div class="card">
+        <h3>The same size at every rate</h3>
+        <span class="sub">One account size, the whole SIMD-0437 schedule, so you can see what a change would do.</span>
+        <div class="tablewrap">
+          <table class="paytable">
+            <thead><tr><th>Lamports / byte</th><th>When</th><th class="num">Deposit</th></tr></thead>
+            <tbody id="rateRows"></tbody>
+          </table>
+        </div>
+        <p class="hintline">Dates are activation dates; the last two steps have no scheduled date.</p>
+      </div>
+      <div class="card">
+        <h3>Common accounts at this rate</h3>
+        <span class="sub">Data sizes fixed by each program; the deposit moves with the rate above.</span>
+        <div class="sizes" id="sizeCards"></div>
+        <div class="soundline" style="margin-top:12px">
+          <button type="button" class="btn tiny" id="btnCopy">Copy summary</button>
+          <button type="button" class="btn tiny" id="btnReset">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill ok" id="statusPill"><span id="status">Ready</span></span>
+      <span class="mini">A deposit, not a fee — closing the account returns it.</span>
+    </div>
+  </section>
+
+  <h2 id="how">How to use the page</h2>
+  <ol>
+    <li><b>Convert first, then read the deposit.</b> One SOL is 1,000,000,000 lamports. Both boxes are live: typing lamports fills SOL, typing SOL fills lamports, and the dollar line appears once you give a SOL price. Nothing is fetched, so the price is yours to type — the number you care about is usually the one in your wallet, not the one on a chart.</li>
+    <li><b>Enter the account's data size in bytes.</b> Not the size of the key, the size of the data the account stores: 0 for a system account (a plain wallet), 165 for an SPL token account or an associated token account, 82 for a mint, 80 for a nonce, 200 for a stake account, 355 for a Token program multisig. The six buttons put those in for you.</li>
+    <li><b>Leave the rate at 2,575 unless you have a reason.</b> That is what mainnet returned on 10 December 2026. Use 5,080 or 6,333 to reproduce a guide written in the autumn, 6,960 for a local test validator or a number from before September 2026, and 1,322 or 696 to see where the schedule is headed.</li>
+    <li><b>Read the deposit, not just the lamports.</b> The page shows lamports, SOL and dollars for the same figure. 754,475 lamports and 0.000754475 SOL are one number in two notations, and the dollar column is what most people actually need when they are deciding whether to open a hundred accounts or ten.</li>
+  </ol>
+
+  <h2 id="rate">The rate is not a constant any more</h2>
+  <p>Until September 2026 the figure every tutorial printed was 6,960 lamports per byte. SIMD-0437 then set out five staged cuts to 696, each behind its own feature gate, each released only after the previous one was measured. The rate mainnet and devnet returned on 10 December 2026 was <b>2,575 lamports per byte</b> — the third step — which makes a 165-byte token account 754,475 lamports (0.000754475 SOL) rather than the 2,039,280 lamports (0.00203928 SOL) that older guides give.</p>
+  <p>The official documentation still prints 5,080 in places, because it was written in October 2026 and a third step landed after it. That is not a reason to distrust the documentation; it is the reason the documentation tells you not to hard-code the number and to ask the cluster instead:</p>
+  <pre class="cmd">curl https://api.mainnet-beta.solana.com -X POST -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"getMinimumBalanceForRentExemption","params":[<b>165</b>]}'
+<b>{"jsonrpc":"2.0","result":754475,"id":1}</b>
+# 754475 / (128 + 165) = 2575 lamports per byte</pre>
+  <p>Run that for any size and divide by (128 + size) to recover the rate in force. If it comes back as 6,960 per byte, you are talking to a local validator rather than mainnet — solana-test-validator still uses the legacy value, which is why a number from your own machine and a number from a block explorer will not agree.</p>
+
+  <h2 id="deposit">What the deposit is, and how it comes back</h2>
+  <p>Solana used to charge rent over time to accounts that did not hold enough SOL. That collection is switched off: an account either holds the minimum balance and is left alone, or it cannot be created. The runtime and the RPC still call the figure the rent-exempt minimum, and the <code>rent_epoch</code> field that once tracked rent is deprecated, so the honest description is a refundable storage deposit.</p>
+  <p>Closing an account returns the whole balance to the destination you name. Nothing else returns it automatically: when the rate falls, the extra lamports in an older account simply sit there, and only the <code>WithdrawExcessLamports</code> instruction (on token accounts and mints) or a close gives them back. A wallet funded to the minimum at 6,960 holds 890,880 lamports against a 329,600 minimum today; those 561,280 lamports are still yours, and still doing nothing.</p>
+  <p>Two more deposits sit beside the rent on a normal transaction: the base fee of 5,000 lamports per signature, which is spent rather than deposited, and an optional priority fee that goes to the validator. Neither is refundable, and neither is part of the balance an account has to hold.</p>
+
+  <h2 id="limits">What this page does not do</h2>
+  <p>It does not query the network — the rate is the measured value from 10 December 2026 and a preset, not a live read, so check with <code>getMinimumBalanceForRentExemption</code> before you build a transfer you cannot easily undo. It does not know about Token-2022 extensions, which add their own bytes to a mint or an account and therefore their own deposit. It does not price a token, size a swap or estimate a fee; the swap side of the maths lives on the <a href="/dev/slippage-calculator.html">slippage calculator</a>, and valuation on the <a href="/dev/fdv-calculator.html">FDV calculator</a>.</p>
+
+  <h2 id="privacy">Nothing you type leaves the page</h2>
+  <p>One static file, arithmetic in the tab. No wallet, no address, no amount is sent anywhere, and there is no record kept of what you converted.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>How many lamports are in one SOL?</summary>
+    <p>One SOL is 1,000,000,000 lamports — a billion, not a million. One lamport is 0.000000001 SOL. That is why figures on Solana explorers are usually printed in both: 754,475 lamports and 0.000754475 SOL are the same number, and mistaking the nine decimal places for six is the most common conversion error on the network.</p>
+  </details>
+  <details>
+    <summary>How much SOL does a token account need to hold?</summary>
+    <p>The rent-exempt minimum for a 165-byte SPL token account is (128 + 165) × the network's lamports-per-byte rate. At the rate mainnet charged on 10 December 2026, 2,575, that is 754,475 lamports, or 0.000754475 SOL. The figure is a deposit, not a fee: closing the account returns it to the owner's wallet.</p>
+  </details>
+  <details>
+    <summary>Why do older guides say 6,960 lamports per byte when mainnet is on 2,575?</summary>
+    <p>Because the rate is being cut in five stages by SIMD-0437 and the guides are describing different stages. 6,960 was the rate until 3 September 2026; 6,333 followed that day, 5,080 on 11 September, and 2,575 is what mainnet and devnet returned on 10 December 2026. Two more steps, 1,322 and 696, are planned without a date. Local test validators such as solana-test-validator still use the legacy 6,960, so a local number and a mainnet number will not agree.</p>
+  </details>
+  <details>
+    <summary>Is rent charged over time on Solana?</summary>
+    <p>No. Ongoing rent collection is disabled and the <code>rent_epoch</code> field that tracked it is deprecated. An account must hold the minimum balance to exist, which is why the runtime and the RPC still call it the rent-exempt minimum, but nothing is deducted each epoch and the full balance comes back when the account is closed.</p>
+  </details>
+  <details>
+    <summary>Why does my token account hold more than the minimum?</summary>
+    <p>Because anyone can send lamports to any address, and because the rate has fallen since the account was opened — an account created at 6,960 keeps the extra it was funded with. Nothing refunds that excess on its own. A token account or mint can give it back with the <code>WithdrawExcessLamports</code> instruction, or you close the account and the whole balance goes to the destination you name. Neither happens automatically.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/slippage-calculator.html"><b>Slippage &amp; Price Impact Calculator</b><span>What a buy or sell costs in a pool, before you sign it.</span></a>
+    <a class="tool-link" href="/dev/fdv-calculator.html"><b>FDV &amp; Dilution Calculator</b><span>Market cap, FDV and what an unlock does to the price.</span></a>
+    <a class="tool-link" href="/dev/unit-converter.html"><b>Unit Converter</b><span>Nine categories, both directions, exact definitions.</span></a>
+    <a class="tool-link" href="/dev/"><b>All Tools</b><span>Every converter and calculator on the site, in one list.</span></a>
+  </div>
+  <p class="next">Also in this pack: slippage calculator · FDV calculator · unit converter.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * Lamports / SOL / rent-exempt engine.
+ *
+ * The network rule, read from Solana's own documentation and confirmed against
+ * getMinimumBalanceForRentExemption on 10 December 2026:
+ *
+ *     minimum balance = (128 + data bytes) x lamports per byte
+ *
+ * The 128 is account metadata charged to every account. The rate is not a
+ * constant any more: SIMD-0437 cuts it in five stages from 6,960 to 696, and
+ * mainnet answered 2,575 on the day this page was written. So the rate is an
+ * input with the historical steps as presets, never a hard-coded answer.
+ */
+(function (root) {
+  'use strict';
+
+  var OVERHEAD = 128;
+  var LAMPORTS_PER_SOL = 1e9;
+  var RATES = [
+    { rate: 6960, when: 'until 2026-09-03' },
+    { rate: 6333, when: '2026-09-03 · step 1' },
+    { rate: 5080, when: '2026-09-11 · step 2' },
+    { rate: 2575, when: 'live · measured 2026-12-10' },
+    { rate: 1322, when: 'planned' },
+    { rate: 696, when: 'planned' }
+  ];
+  var SIZES = [
+    { label: 'System account (wallet)', bytes: 0, note: 'no data at all' },
+    { label: 'Nonce account', bytes: 80, note: 'durable nonce state' },
+    { label: 'SPL mint', bytes: 82, note: 'supply, decimals, authorities' },
+    { label: 'Token account / ATA', bytes: 165, note: 'the usual one' },
+    { label: 'Stake account', bytes: 200, note: 'stake state' },
+    { label: 'Token multisig', bytes: 355, note: 'up to 11 signers' }
+  ];
+
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (typeof v !== 'string') return null;
+    var s = v.trim().replace(/[$€£₩¥₹,%]/g, '').replace(/,/g, '').replace(/\s/g, '');
+    if (!s) return null;
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  function clamp(n, lo, hi) { return n < lo ? lo : (n > hi ? hi : n); }
+
+  function group(n, dec) {
+    if (n === null || !isFinite(n)) return '—';
+    return n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function solText(lamports) {
+    if (lamports === null || !isFinite(lamports)) return '—';
+    var s = lamports / LAMPORTS_PER_SOL;
+    if (s === 0) return '0 SOL';
+    if (s < 0.000001) return s.toFixed(12).replace(/0+$/, '') + ' SOL';
+    if (s < 0.001) return s.toFixed(9).replace(/0+$/, '') + ' SOL';
+    return s.toFixed(6).replace(/0+$/, '') + ' SOL';
+  }
+
+  function usdText(lamports, price) {
+    if (!(price > 0) || lamports === null) return '—';
+    var v = lamports / LAMPORTS_PER_SOL * price;
+    if (v >= 1) return '$' + group(v, 2);
+    if (v >= 0.01) return '$' + v.toFixed(3);
+    return '$' + v.toFixed(5);
+  }
+
+  function rent(bytes, rate) {
+    var eff = OVERHEAD + bytes;
+    return { effective: eff, lamports: eff * rate };
+  }
+
+  /* ---- converter ------------------------------------------------------ */
+
+  var cLam = document.getElementById('lamports');
+  var cSol = document.getElementById('sol');
+  var cUsd = document.getElementById('usd');
+  var cPrice = document.getElementById('solPrice');
+  var cvLam = document.getElementById('cvLamports');
+  var cvSol = document.getElementById('cvSol');
+  var cvUsd = document.getElementById('cvUsd');
+  var cvVerdict = document.getElementById('convVerdict');
+  var convLamports = 754475;
+
+  function renderConv() {
+    var price = num(cPrice.value);
+    cvLam.textContent = group(Math.round(convLamports), 0);
+    cvSol.textContent = solText(convLamports);
+    cvUsd.textContent = usdText(convLamports, price);
+    if (!(convLamports > 0)) {
+      cvVerdict.textContent = 'Enter an amount to convert.';
+      return;
+    }
+    var accts = convLamports / rent(165, 2575).lamports;
+    cvVerdict.textContent = group(Math.round(convLamports), 0) + ' lamports is ' +
+      solText(convLamports) + (price > 0 ? ' (' + usdText(convLamports, price) + ')' : '') +
+      ' — ' + (accts >= 1
+        ? (Math.abs(accts - 1) < 0.005
+          ? 'one token-account deposit at today\'s rate.'
+          : 'about ' + (accts >= 100 ? group(accts, 0) : accts.toFixed(1)) +
+            ' token-account deposits of 754,475 lamports each at today\'s rate.')
+        : (accts * 100).toFixed(1) + '% of one token-account deposit at today\'s rate.');
+  }
+
+  function fromLamports(v) {
+    convLamports = v;
+    cSol.value = v / LAMPORTS_PER_SOL === 0 ? '0' : String(+(v / LAMPORTS_PER_SOL).toFixed(12));
+    renderConv();
+  }
+  function fromSol(v) {
+    convLamports = Math.round(v * LAMPORTS_PER_SOL);
+    cLam.value = String(convLamports);
+    renderConv();
+  }
+  function fromUsdV(v) {
+    var price = num(cPrice.value);
+    if (!(price > 0)) { renderConv(); return; }
+    convLamports = Math.round(v / price * LAMPORTS_PER_SOL);
+    cLam.value = String(convLamports);
+    cSol.value = String(+(convLamports / LAMPORTS_PER_SOL).toFixed(12));
+    renderConv();
+  }
+
+  cLam.addEventListener('input', function () {
+    var v = num(cLam.value);
+    if (v === null) return;
+    fromLamports(Math.max(0, Math.round(v)));
+  });
+  cSol.addEventListener('input', function () {
+    var v = num(cSol.value);
+    if (v === null) return;
+    fromSol(Math.max(0, v));
+  });
+  cUsd.addEventListener('input', function () {
+    var v = num(cUsd.value);
+    if (v === null) return;
+    fromUsdV(Math.max(0, v));
+  });
+  cPrice.addEventListener('input', function () {
+    var price = num(cPrice.value);
+    cUsd.disabled = !(price > 0);
+    cUsd.placeholder = price > 0 ? 'type an amount' : 'enter a SOL price first';
+    if (price > 0) cUsd.value = (convLamports / LAMPORTS_PER_SOL * price).toFixed(2);
+    renderConv();
+  });
+
+  /* ---- rent ----------------------------------------------------------- */
+
+  var bBytes = document.getElementById('bytes');
+  var bRate = document.getElementById('rate');
+  var statRent = document.getElementById('statRent');
+  var statRentSol = document.getElementById('statRentSol');
+  var statEffBytes = document.getElementById('statEffBytes');
+  var statRentUsd = document.getElementById('statRentUsd');
+  var rateRows = document.getElementById('rateRows');
+  var sizeCards = document.getElementById('sizeCards');
+  var rateNote = document.getElementById('rateNote');
+  var status = document.getElementById('status');
+
+  var DEFAULTS = { bytes: '165', rate: '2575' };
+
+  function renderRent() {
+    var bytes = num(bBytes.value);
+    var rate = num(bRate.value);
+    bytes = bytes === null ? 165 : clamp(Math.round(bytes), 0, 10485760);
+    rate = rate === null ? 2575 : clamp(rate, 0, 1e7);
+    var price = num(cPrice.value);
+    var r = rent(bytes, rate);
+
+    statRent.textContent = group(r.lamports, 0);
+    statRentSol.textContent = solText(r.lamports);
+    statEffBytes.textContent = group(r.effective, 0) + ' B';
+    statRentUsd.textContent = usdText(r.lamports, price);
+
+    var live = RATES[3].rate;
+    rateNote.textContent = rate === live
+      ? '2,575 is what mainnet and devnet returned for a 165-byte account on 10 December 2026 (754,475 lamports).'
+      : rate === 6960
+        ? '6,960 is the legacy rate — a local test validator still uses it, and so did mainnet until 3 September 2026.'
+        : group(rate, 0) + ' lamports per byte is a rate from the SIMD-0437 schedule, or one you typed.';
+
+    var html = '';
+    RATES.forEach(function (row) {
+      var rr = rent(bytes, row.rate);
+      var on = Math.abs(row.rate - rate) < 0.5;
+      html += '<tr' + (on ? ' class="on"' : '') + '><td>' + group(row.rate, 0) + '</td><td>' +
+        row.when + '</td><td class="num">' + group(rr.lamports, 0) + '<br><span class="mini">' +
+        solText(rr.lamports) + '</span></td></tr>';
+    });
+    rateRows.innerHTML = html;
+
+    var cards = '';
+    SIZES.forEach(function (s) {
+      var rr = rent(s.bytes, rate);
+      cards += '<div class="sz"><b>' + s.label + '</b><span>' + s.bytes + ' bytes · ' + s.note + '</span>' +
+        '<span class="amt">' + group(rr.lamports, 0) + '</span><p>' + solText(rr.lamports) + '</p></div>';
+    });
+    sizeCards.innerHTML = cards;
+
+    status.textContent = 'Rent ' + group(r.lamports, 0) + ' · ' + solText(r.lamports);
+  }
+
+  bBytes.addEventListener('input', renderRent);
+  bRate.addEventListener('input', renderRent);
+
+  Array.prototype.forEach.call(document.querySelectorAll('.preset[data-bytes]'), function (btn) {
+    btn.addEventListener('click', function () {
+      bBytes.value = btn.getAttribute('data-bytes');
+      Array.prototype.forEach.call(document.querySelectorAll('.preset[data-bytes]'), function (o) {
+        o.classList.toggle('on', o === btn);
+      });
+      renderRent();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.preset[data-rate]'), function (btn) {
+    btn.addEventListener('click', function () {
+      bRate.value = btn.getAttribute('data-rate');
+      Array.prototype.forEach.call(document.querySelectorAll('.preset[data-rate]'), function (o) {
+        o.classList.toggle('on', o === btn);
+      });
+      renderRent();
+    });
+  });
+
+  document.getElementById('btnReset').addEventListener('click', function () {
+    bBytes.value = DEFAULTS.bytes;
+    bRate.value = DEFAULTS.rate;
+    Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (o) { o.classList.remove('on'); });
+    document.querySelector('.preset[data-bytes="165"]').classList.add('on');
+    document.querySelector('.preset[data-rate="2575"]').classList.add('on');
+    renderRent();
+  });
+
+  document.getElementById('btnCopy').addEventListener('click', function () {
+    var bytes = clamp(Math.round(num(bBytes.value) === null ? 165 : num(bBytes.value)), 0, 10485760);
+    var rate = clamp(num(bRate.value) === null ? 2575 : num(bRate.value), 0, 1e7);
+    var r = rent(bytes, rate);
+    var text = 'Rent-exempt deposit for a ' + bytes + '-byte account\n' +
+      'Rate: ' + group(rate, 0) + ' lamports per byte\n' +
+      'Bytes charged: ' + r.effective + ' (128 + ' + bytes + ')\n' +
+      'Deposit: ' + group(r.lamports, 0) + ' lamports (' + solText(r.lamports) + ')\n' +
+      'autocatsol.com/dev/lamports-rent.html';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { status.textContent = 'Summary copied'; },
+        function () { status.textContent = 'Copy failed — select the figures instead'; });
+    } else {
+      status.textContent = 'Copy needs a secure page — select the figures instead';
+    }
+  });
+
+  cUsd.disabled = true;
+  fromLamports(754475);
+  renderRent();
+  if (root) { root.AutoCatRent = { rent: rent, RATES: RATES, OVERHEAD: OVERHEAD, LAMPORTS_PER_SOL: LAMPORTS_PER_SOL }; }
+})(typeof window !== 'undefined' ? window : null);
+</script>
+</body>
+</html>

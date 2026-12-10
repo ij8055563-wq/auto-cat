@@ -69,7 +69,7 @@ const DEV = path.join(ROOT, "dev");
 const DEV_TOOLS = path.join(ROOT, "dev-tools");
 /* one date for the cluster: bump it here when a /dev/ page changes (none of
    them carries a date of its own that this builder could read). */
-const DEV_TODAY = "2026-12-09";
+const DEV_TODAY = "2026-12-10";
 const DEV_TOOLS_TODAY = "2026-12-09";
 /* the /qa/ cluster — the twenty-five long-tail answers and their hub, opened
    2026-12-10 — is written by tools/build-qa-pages.js. Like dev/ and

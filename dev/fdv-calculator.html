@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDV &amp; Market Cap Calculator — Dilution and Unlocks | AutoCat</title>
+<meta name="description" content="Market cap, FDV, the dilution multiple and the price that dilution implies: price and supply in, plus what an unlock schedule does to the token you hold.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#06040F">
+<link rel="canonical" href="https://autocatsol.com/dev/fdv-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="FDV &amp; Market Cap Calculator — Dilution and Unlocks">
+<meta property="og:description" content="A token at $0.85 with 12% of supply circulating has a $102M market cap and an $850M FDV. This page shows the gap, the unlock and what it does to your position.">
+<meta property="og:url" content="https://autocatsol.com/dev/fdv-calculator.html">
+<meta property="og:image" content="https://autocatsol.com/og/ai-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat free tools — FDV and market cap dilution calculator">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="FDV &amp; Market Cap Calculator — Dilution and Unlocks">
+<meta name="twitter:description" content="Market cap prices the float, FDV prices the whole supply. Enter both supplies and an unlock schedule, and read the multiple, the implied price and the monthly emission.">
+<meta name="twitter:image" content="https://autocatsol.com/og/ai-og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"FDV and Dilution Calculator","url":"https://autocatsol.com/dev/fdv-calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"description":"Compute market cap, fully diluted valuation, the dilution multiple, the price implied by full dilution at a constant market cap, and what an unlock schedule does to the price and to a position: price, circulating supply, total supply and unlock amount in.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Market cap from price and circulating supply","FDV from price and total supply","The dilution multiple and the percentage of supply circulating","The price that full dilution implies at a constant market cap","An unlock scenario: new float, new multiple, monthly emission","What a position is worth after dilution","The same arithmetic for stocks, private companies and tokens","Nothing uploaded, no account"],"publisher":{"@type":"Organization","name":"AutoCat","url":"https://autocatsol.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is the difference between market cap and FDV?","acceptedAnswer":{"@type":"Answer","text":"Market cap is the price multiplied by the supply that exists and can be traded today. FDV, fully diluted valuation, is the price multiplied by the supply that will exist once every locked, vested and reserved token is out. On a token where 12% of supply circulates, the same price gives a market cap of 102 million and an FDV of 850 million — the gap is a statement about how much supply has not been sold yet."}},
+{"@type":"Question","name":"Which one should I use?","acceptedAnswer":{"@type":"Answer","text":"Both, for different questions. Market cap tells you what the tradeable float is priced at now, and it is the number that moves when people buy. FDV tells you what the whole supply would be worth at that price, which is the number to compare against a project's revenue, its competitors and the money that would have to arrive to hold the price through the unlocks. If you plan to hold past an unlock, FDV is the one that describes the supply competing with your exit."}},
+{"@type":"Question","name":"Does a high FDV mean the price will fall?","acceptedAnswer":{"@type":"Answer","text":"Not by itself. A high FDV with a long lock, a funded treasury and real demand can hold, and some tokens have. What tends to fall is a high FDV whose supply is held by the team and early buyers, whose schedule is short and whose float was priced by buyers who never saw the number. The page cannot tell you which case you are in; it can tell you how much supply is coming and when."}},
+{"@type":"Question","name":"Where do I get the circulating supply for a Solana token?","acceptedAnswer":{"@type":"Answer","text":"Total supply and the mint's decimals come from the chain — the supply field of the mint account, which you can read in any explorer or with getTokenSupply. Circulating supply is not on-chain: it is a figure the team or a data provider publishes, usually as total supply minus treasury, team, investor and liquidity allocations. Treat it as a claim, and check whether the provider's number matches the project's own disclosure; the two disagree more often than not."}},
+{"@type":"Question","name":"How does this apply to a stock or a private company?","acceptedAnswer":{"@type":"Answer","text":"The same shape with different names. A public company's market cap is price times shares outstanding; its fully diluted figure adds options, restricted stock units, warrants and convertibles, which is the same dilution idea. A private company's post-money valuation is the FDV analogue, and a venture term sheet quotes price per share on a fully diluted basis for exactly this reason. A SaaS company is usually compared on enterprise value divided by annual recurring revenue rather than either number, but the fully diluted share count still decides what each share is worth."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"AutoCat","item":"https://autocatsol.com/"},
+{"@type":"ListItem","position":2,"name":"Free tools","item":"https://autocatsol.com/ai.html"},
+{"@type":"ListItem","position":3,"name":"FDV and Dilution Calculator","item":"https://autocatsol.com/dev/fdv-calculator.html"}]}
+</script>
+<style>/* AutoCat Dev Tools — shared shell + controls.
+   Palette and type scale are copied from autocat-gh/legal.css so the /dev/
+   pages sit next to the rest of the site without looking bolted on. */
+:root{
+  --bg:#06040f;--bg-2:#0b0718;--panel:rgba(255,255,255,.035);--panel-2:rgba(255,255,255,.055);
+  --line:rgba(153,69,255,.24);--line-soft:rgba(255,255,255,.08);--purple:#9945FF;--purple-soft:#c9a8ff;
+  --green:#14F195;--text:#F3F0FF;--muted:#A79FC4;--muted-2:#7C749B;--radius:18px;--max:1000px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--text);line-height:1.7;
+  background:radial-gradient(1100px 600px at 82% -12%,rgba(153,69,255,.16),transparent 60%),
+             radial-gradient(900px 520px at 0% 0%,rgba(20,241,149,.07),transparent 55%),var(--bg);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+header.lg-head{border-bottom:1px solid var(--line-soft);background:rgba(6,4,15,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.lg-head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 22px;max-width:1120px}
+.lg-brand{font-weight:800;letter-spacing:-.01em;color:var(--text);font-size:16px}
+.lg-brand span{font-family:var(--mono);font-size:11px;color:var(--purple-soft);margin-left:6px;letter-spacing:.08em}
+.lg-head nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;font-weight:700}
+.lg-head nav a{color:var(--muted)}
+.lg-head nav a:hover,.lg-head nav a[aria-current="page"]{color:var(--text)}
+main{padding:40px 0 20px}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:0 0 16px}
+.crumbs a{color:var(--muted-2)}
+.crumbs span{margin:0 6px;opacity:.6}
+.lg-eyebrow{font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin:0 0 10px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.6vw,25px);line-height:1.25;letter-spacing:-.01em;margin:38px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+strong,b{color:var(--text)}
+.lg-lede{font-size:17px;color:#CFC8E6;max-width:780px}
+ul,ol{color:var(--muted);padding-left:22px;margin:0 0 16px}
+li{margin:6px 0}
+li b{color:var(--text)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:6px;color:#DCD4F5}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--green);padding:12px 16px;background:rgba(20,241,149,.06);border-radius:0 12px 12px 0;margin:18px 0}
+.note p{margin:0;color:#CFE9DE}
+.note p+p{margin-top:8px}
+.warn{border-left:3px solid #FFA24D;padding:12px 16px;background:rgba(255,162,77,.07);border-radius:0 12px 12px 0;margin:18px 0}
+.warn p{margin:0;color:#F3D8BC}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+td{color:var(--muted)}
+td b{color:var(--text)}
+details{border:1px solid var(--line-soft);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+details summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14.5px}
+details p{margin:8px 0 0;font-size:14.5px}
+details[open]{background:rgba(255,255,255,.045)}
+
+/* ---- hero chips ---- */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 18px;max-width:880px}
+.chip{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{display:block;font-size:13px;color:var(--text);margin-bottom:1px}
+@media (max-width:720px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- tool shell ---- */
+.tool{border:1px solid var(--line);background:linear-gradient(180deg,rgba(153,69,255,.06),rgba(255,255,255,.02));border-radius:20px;padding:14px;margin:8px 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-family:var(--font);padding:9px 16px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:rgba(20,241,149,.45);background:rgba(255,255,255,.08)}
+.btn.primary{background:linear-gradient(135deg,#14F195,#0fd18a);color:#04120c;border-color:transparent}
+.btn.primary:hover{background:linear-gradient(135deg,#2bffae,#14F195)}
+.btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line-soft);background:rgba(255,255,255,.03)}
+.btn.tiny{padding:6px 12px;font-size:12px}
+.linkish{background:none;border:0;color:var(--muted);font-size:12.5px;cursor:pointer;padding:3px 0;font-family:var(--mono)}
+.linkish:hover{color:var(--text);text-decoration:underline}
+.linkish:disabled{opacity:.4;cursor:not-allowed;text-decoration:none}
+.btn:focus-visible,.linkish:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,pre:focus-visible,summary:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+select{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--mono)}
+input[type="text"],input[type="search"],input[type="datetime-local"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pane{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pane.drag{border-color:rgba(20,241,149,.7);background:rgba(20,241,149,.06)}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.02);min-height:34px}
+.pane-title{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pane-hint{font-family:var(--mono);font-size:11px;color:var(--muted-2);white-space:nowrap}
+.editor{display:flex;height:320px;min-width:0}
+textarea.code{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:13px;line-height:21px;padding:10px 12px;resize:none;outline:none;white-space:pre;overflow:auto;tab-size:2}
+textarea.code::placeholder{color:#544d70}
+.out{height:320px;overflow:auto;padding:10px 12px;min-width:0;margin:0;font-family:var(--mono);font-size:13px;line-height:21px;color:#DCD4F5;white-space:pre;tab-size:2}
+.out .ph{color:#544d70}
+.pane-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.pane-foot .dot{color:var(--muted-2);font-size:11px}
+.statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding-top:2px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;color:var(--muted)}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9;flex:0 0 auto}
+.pill.ok{color:#8ef7c3;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+.pill.bad{color:#ff9e9e;border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+.pill.warn{color:#ffc98a;border-color:rgba(255,162,77,.38);background:rgba(255,162,77,.09)}
+.pill.idle{color:var(--muted-2)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted-2);font-family:var(--mono);font-size:11.5px}
+.stats b{color:var(--text);font-weight:700}
+.err{margin-top:12px;border:1px solid rgba(255,110,110,.35);background:rgba(255,90,90,.06);border-radius:14px;padding:14px 16px}
+.err-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.err-top b{color:#ffb3b3;font-size:14px}
+.err p{color:#ffd7d7;margin:8px 0 0;font-size:14.5px}
+.err p.hint{color:#e5b6b6;font-size:13px;margin:2px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- related tools ---- */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tool-link{display:block;border:1px solid var(--line-soft);background:var(--panel);border-radius:14px;padding:14px 16px}
+.tool-link:hover{border-color:rgba(20,241,149,.4);text-decoration:none}
+.tool-link b{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+.tool-link span{font-size:13px;color:var(--muted-2)}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+.next{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:0}
+footer.lg-foot{border-top:1px solid var(--line-soft);margin-top:36px;padding:22px 0 40px}
+footer.lg-foot .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;font-size:12px;color:var(--muted-2);max-width:1120px}
+footer.lg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+footer.lg-foot a{color:var(--muted)}
+
+@media (max-width:900px){
+  .panes{grid-template-columns:1fr}
+  .editor,.out{height:260px}
+}
+@media (max-width:560px){
+  .lg-head .wrap{padding:11px 16px;gap:8px 10px}
+  .lg-head nav{gap:6px 11px;font-size:12px}
+  main{padding:26px 0 10px}
+  .tool{padding:10px;border-radius:16px}
+  .btn{padding:9px 13px;font-size:13px}
+  table{font-size:13px}
+  th,td{padding:8px 6px}
+  .stats{gap:10px}
+}
+
+/* =====================================================================
+   Consumer-tool components (image compressor, word counter, diff checker)
+   Same palette as above; only the shapes people expect from a utility page.
+   ===================================================================== */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 4px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.field>label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.field .sub{font-family:var(--font);font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--muted-2);font-weight:400}
+.field select,.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="number"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:13.5px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;accent-color:#14F195}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:linear-gradient(135deg,#14F195,#0fd18a);border:2px solid #04120c;box-shadow:0 0 0 3px rgba(20,241,149,.18)}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(20,241,149,.3)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#14F195;border:2px solid #04120c}
+.check{display:inline-flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);cursor:pointer;line-height:1.45;user-select:none}
+.check input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.check b{color:var(--text);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 2px}
+.seg{display:inline-flex;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#0d0a1a}
+.seg label{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg span{display:inline-block;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-soft)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:rgba(20,241,149,.14);color:#9dfbd0}
+.seg input:focus-visible+span{outline:2px solid rgba(20,241,149,.7);outline-offset:-3px}
+.filehint{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.dropzone{border:1.5px dashed rgba(153,69,255,.42);border-radius:16px;background:rgba(153,69,255,.05);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover{border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.05)}
+.dropzone.drag{border-color:#14F195;background:rgba(20,241,149,.1)}
+.dropzone:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.dz-icon{font-size:28px;line-height:1;margin-bottom:8px;display:block}
+.dz-title{display:block;font-weight:800;color:var(--text);font-size:15px;margin-bottom:3px}
+.dz-sub{display:block;font-size:12.5px;color:var(--muted-2)}
+.rows{display:flex;flex-direction:column;gap:8px;margin:14px 0 0}
+.row-item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.03);padding:9px 12px}
+.row-item.err{border-color:rgba(255,110,110,.35);background:rgba(255,90,90,.06)}
+.thumb{width:60px;height:60px;border-radius:9px;object-fit:cover;background:#0b0718;border:1px solid var(--line-soft);display:block}
+.row-main{min-width:0}
+.row-main b{display:block;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px}
+.row-meta .was{color:#8d85ab}
+.row-meta .now{color:#dcd4f5}
+.row-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.save{font-family:var(--mono);font-size:11.5px;font-weight:800;color:#8ef7c3;background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.save.flat{color:var(--muted-2);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.save.big{color:#ffd08a;background:rgba(255,162,77,.12);border-color:rgba(255,162,77,.32)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:14px 0 0}
+.stat{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:11px 13px;min-width:0}
+.stat .n{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .n small{font-size:11.5px;font-weight:700;color:var(--muted-2);margin-left:5px}
+.stat .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800;margin-top:2px}
+.stat.accent{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.stat.accent .n{color:#9dfbd0}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
+.hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline b{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
+.toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
+.tool-sep{height:1px;background:var(--line-soft);margin:18px 0 4px;border:0}
+.mini{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line-soft);color:var(--muted)}
+.tag.lossy{color:#ffd08a;border-color:rgba(255,162,77,.35);background:rgba(255,162,77,.08)}
+.tag.lossless{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.08)}
+@media (max-width:560px){
+  .pane-foot{row-gap:4px}
+  .pane-foot .dot{display:none}
+  .pane-foot .linkish{padding:2px 0}
+  .pane-foot .pane-hint{margin-left:auto}
+  .row-item{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"t m" "a a"}
+  .thumb{width:46px;height:46px}
+  .row-act{grid-area:a;justify-content:flex-start;padding-top:2px}
+  .row-item>.thumb{grid-area:t}
+  .row-item>.row-main{grid-area:m}
+  .stat .n{font-size:19px}
+  .dropzone{padding:24px 14px}
+}
+
+/* =====================================================================
+   Calculator components (date calculator, unit converter, percentage)
+   Same palette as above; only the shapes a calculator needs.
+   ===================================================================== */
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025)}
+.mode{flex:1 1 150px;min-width:0;font-family:var(--font);font-size:13px;font-weight:700;color:var(--muted);background:transparent;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;line-height:1.25;text-align:center}
+.mode:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.mode.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a)}
+.mode:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 4px}
+.irow{display:flex;gap:8px;align-items:stretch;min-width:0}
+.irow>input,.irow>select{flex:1 1 auto;min-width:0}
+.cgrid .irow>input{flex:1 1 0;min-width:0}
+.cgrid .irow>select{flex:0 0 auto;min-width:132px;max-width:62%}
+.irow>.btn{flex:0 0 auto}
+.field input[type="date"],.field input[type="number"],.field input[type="text"]{width:100%}
+input[type="date"]{background:#0d0a1a;color:var(--text);border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:13.5px;min-height:38px}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:pointer;opacity:.75}
+.verdict{font-size:15px;color:var(--text);margin:16px 0 14px;line-height:1.55}
+.verdict.big{font-family:var(--mono);font-size:clamp(18px,2.6vw,23px);font-weight:800;letter-spacing:-.01em;color:#9dfbd0;margin:18px 0 14px;overflow-wrap:anywhere}
+.stat.big{grid-column:span 2}
+.stat.big .n{font-size:28px}
+.statgrid.two{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.statgrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.statgrid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid .field>label,.cgrid .field>span{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0 0;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right;overflow-wrap:anywhere}
+.kv.stack{grid-template-columns:1fr;gap:0}
+.kv.stack dt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin-top:10px}
+.kv.stack dd{text-align:left;font-size:13.5px;margin-top:1px}
+.side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 0}
+.side-by-side>.wide{grid-column:span 2}
+.card{border:1px solid var(--line-soft);border-radius:15px;background:rgba(255,255,255,.03);padding:14px 16px;min-width:0}
+.card h3{margin:0 0 4px;font-size:15px;color:var(--text)}
+.card .sub{display:block;font-size:12.5px;color:var(--muted-2);margin:0 0 12px;line-height:1.5}
+.card .cgrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.card .result{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:15px;line-height:1.5;color:var(--muted)}
+.card .result b{display:block;font-size:22px;color:#9dfbd0;letter-spacing:-.01em;margin-top:2px;overflow-wrap:anywhere}
+.card .result .eq{font-size:12px;color:var(--muted-2);display:block;margin-bottom:2px;letter-spacing:.04em}
+.ucols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.utable{margin:14px 0 0}
+.utable table{margin:0;font-size:13.5px}
+.utable tbody tr{cursor:pointer}
+.utable tbody tr:hover td{background:rgba(20,241,149,.05)}
+.utable td.val{font-family:var(--mono);color:var(--text);text-align:right;white-space:nowrap}
+.utable td.unit{color:var(--muted);white-space:nowrap}
+.utable td.unit small{display:inline;font-size:11px;color:var(--muted-2);letter-spacing:.04em;margin-left:8px}
+.utable tr.base td.val{color:#9dfbd0;font-weight:800}
+.tabsline{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tab{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tab:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.tab.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.tab:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+@media (max-width:760px){
+  .side-by-side{grid-template-columns:1fr}
+  .side-by-side>.wide{grid-column:span 1}
+}
+@media (max-width:560px){
+  .stat.big{grid-column:span 2}
+  .stat.big .n{font-size:23px}
+  .mode{flex:1 1 100%;padding:8px}
+  .verdict{font-size:14px}
+  .verdict.big{font-size:17px}
+  .irow>.btn{padding:8px 10px;font-size:12px}
+  .card{padding:12px 13px}
+  .card .result b{font-size:19px}
+}
+
+/* =====================================================================
+   Pack 7 components — loan amortisation, world clock, BMI & calories.
+   Same palette and radii as everything above.
+   ===================================================================== */
+.tablewrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.tablewrap table{margin:0;min-width:520px}
+.tablewrap th{position:sticky;top:0;background:#0b0718;z-index:1}
+.sched{max-height:430px;overflow:auto;border:1px solid var(--line-soft);border-radius:14px;margin:14px 0 6px;background:rgba(255,255,255,.02)}
+.sched table{margin:0;min-width:600px}
+.sched th{position:sticky;top:0;background:#0b0718;z-index:2}
+.sched td.num,.sched th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.sched tr.year td{background:rgba(153,69,255,.09);color:var(--text);font-weight:700;border-top:1px solid var(--line)}
+.sched tr.payoff td{color:#9dfbd0}
+.split-bar{display:flex;height:11px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);margin:4px 0 8px}
+.split-bar span{display:block;height:100%;min-width:2px}
+.split-bar .sp-p{background:linear-gradient(90deg,#14F195,#0fd18a)}
+.split-bar .sp-i{background:linear-gradient(90deg,#9945FF,#7a2fd6)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted-2);font-family:var(--mono)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.legend .lp{background:#14F195}
+.legend .li{background:#9945FF}
+.tzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;margin:14px 0 4px}
+.tzcard{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:10px 12px;min-width:0}
+.tzcard.home{border-color:rgba(20,241,149,.42);background:rgba(20,241,149,.06)}
+.tzcard .tz-city{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.tzcard .tz-city b{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tzcard .tz-abbr{font-family:var(--mono);font-size:10.5px;color:var(--purple-soft);white-space:nowrap}
+.tzcard .tz-time{display:block;font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1.25;margin-top:2px}
+.tzcard .tz-date{display:block;font-size:11.5px;color:var(--muted-2);margin-top:1px}
+.daytag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:1px}
+.daytag.next{color:#9dfbd0;background:rgba(20,241,149,.14);border:1px solid rgba(20,241,149,.3)}
+.daytag.prev{color:#ffc98a;background:rgba(255,162,77,.12);border:1px solid rgba(255,162,77,.3)}
+.daytag.same{color:var(--muted-2);background:rgba(255,255,255,.05);border:1px solid var(--line-soft)}
+.worktag{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:1px 6px;border:1px solid var(--line-soft);color:var(--muted-2)}
+.worktag.on{color:#9dfbd0;border-color:rgba(20,241,149,.35);background:rgba(20,241,149,.1)}
+.worktag.off{color:#ffc98a;border-color:rgba(255,162,77,.32);background:rgba(255,162,77,.08)}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin:6px 0 0}
+.hours button{appearance:none;border:1px solid transparent;border-radius:4px;height:22px;padding:0;cursor:pointer;background:rgba(255,255,255,.06)}
+.hours button.h-work{background:rgba(20,241,149,.42);border-color:rgba(20,241,149,.55)}
+.hours button.h-edge{background:rgba(255,162,77,.34);border-color:rgba(255,162,77,.45)}
+.hours button.h-night{background:rgba(255,255,255,.055)}
+.hours button.on{outline:2px solid #F3F0FF;outline-offset:1px}
+.hours button:focus-visible{outline:2px solid rgba(20,241,149,.8);outline-offset:1px}
+.hours-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:11px;color:var(--muted-2);margin-top:6px}
+.hours-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.hours-legend .hw{background:rgba(20,241,149,.5)}
+.hours-legend .he{background:rgba(255,162,77,.45)}
+.hours-legend .hn{background:rgba(255,255,255,.1)}
+.cityrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line-soft);border-radius:13px;background:rgba(255,255,255,.025);padding:9px 12px;margin:0 0 8px}
+.cityrow .pick{min-width:0;display:flex;flex-direction:column;gap:4px}
+.cityrow .cityout{min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.cityrow .cityout .t{font-family:var(--mono);font-size:17px;font-weight:800;color:var(--text);white-space:nowrap;line-height:1.2}
+.cityrow .cityout .d{font-size:11.5px;color:var(--muted-2);white-space:nowrap}
+.cityrow .strip{grid-column:1 / -1;margin-top:2px}
+@media (max-width:560px){
+  .cityrow{grid-template-columns:minmax(0,1fr);gap:6px}
+  .cityrow .cityout{align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:4px 8px}
+  .tzcard .tz-time{font-size:19px}
+}
+.gauge{position:relative;height:14px;border-radius:999px;margin:20px 0 6px;
+  background:linear-gradient(90deg,#4fb3ff 0%,#4fb3ff 14%,#14F195 14%,#14F195 40%,#ffc24d 40%,#ffc24d 60%,#ff6b6b 60%,#ff6b6b 100%)}
+.gauge .mark{position:absolute;top:-6px;width:3px;height:26px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(6,4,15,.8);transform:translateX(-1.5px)}
+.gauge-labels{position:relative;height:14px;font-family:var(--mono);font-size:10.5px;color:var(--muted-2);margin-bottom:10px}
+.gauge-labels span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.gauge-labels span:first-child{transform:none}
+.gauge-labels span:last-child{transform:translateX(-100%)}
+.kcal-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:2px 0 4px}
+.kcal-main .n{font-family:var(--mono);font-size:clamp(26px,4vw,34px);font-weight:800;color:#9dfbd0;letter-spacing:-.02em}
+.kcal-main .u{font-family:var(--mono);font-size:12px;color:var(--muted-2);letter-spacing:.06em;text-transform:uppercase}
+.kcal-table td.num,.kcal-table th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.kcal-table tr.hi td{background:rgba(20,241,149,.07);color:var(--text)}
+.kcal-table tr.hi td b{color:#9dfbd0}
+.formula{font-family:var(--mono);font-size:12px;color:var(--muted-2);margin:8px 0 0;overflow-wrap:anywhere}
+.sched tr.work td{background:rgba(20,241,149,.05)}
+.cityrow .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin:0 0 2px}
+.cityrow .pick select{width:100%}
+.strip .hours{margin-top:2px}
+.meet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
+.meet-time{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:700}
+.meet-head .linkish{margin-left:12px}
+@media (max-width:560px){
+  .tzgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tzcard{padding:8px 10px}
+  .tzcard .tz-time{font-size:17px}
+  .tzcard .tz-abbr{font-size:9.5px}
+  .tzcard .tz-date{font-size:10.5px}
+  .tzcard .tz-city b{font-size:12px}
+}
+
+/* =====================================================================
+   Pack 8 components — pomodoro clock, growth chart, bill split.
+   Same palette, radii and type scale as everything above.
+   ===================================================================== */
+
+/* ---- pomodoro ------------------------------------------------------- */
+.pomolayout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:14px;align-items:start}
+.clockbox{border:1px solid var(--line-soft);border-radius:16px;background:#07040f;padding:16px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.clockring{position:relative;width:min(258px,70vw);aspect-ratio:1/1;display:grid;place-items:center}
+.clockring svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.clockring .ring-bg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:6}
+.clockring .ring-fg{fill:none;stroke:#14F195;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.clockbox.phase-short .ring-fg{stroke:#7BD3FF}
+.clockbox.phase-long .ring-fg{stroke:#C9A8FF}
+.clockbox .modes{width:100%;margin:0 0 2px;align-self:stretch}
+.clockbox .modes .mode{flex:1 1 auto;padding:8px 6px;font-size:12.5px}
+.clockbox.phase-focus .clockface{color:var(--text)}
+.clockbox.phase-short .clockface,.clockbox.phase-long .clockface{color:#DCD4F5}
+.ringface{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:0 10px}
+.ringface .plabel{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2)}
+.clockface{font-family:var(--mono);font-size:clamp(42px,10.5vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.ringface .round{font-family:var(--mono);font-size:11px;color:var(--muted-2);letter-spacing:.04em}
+.transport{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.dots{display:flex;gap:7px;align-items:center}
+.dots i{width:9px;height:9px;border-radius:50%;border:1px solid var(--line-soft);background:rgba(255,255,255,.06);display:block}
+.dots i.on{background:#14F195;border-color:#14F195;box-shadow:0 0 0 3px rgba(20,241,149,.14)}
+.dots i.now{border-color:rgba(20,241,149,.8)}
+.daycount{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.daycount b{color:var(--text);font-size:14px}
+.daycount .sep{opacity:.45}
+.pomoside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pomoside .card{padding:13px 14px}
+.tasklist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;scrollbar-width:thin}
+.tasklist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:9px;border:1px solid var(--line-soft);border-radius:11px;background:rgba(255,255,255,.03);padding:8px 10px}
+.tasklist li.done{opacity:.6}
+.tasklist li.done .ttext{text-decoration:line-through;color:var(--muted-2)}
+.tasklist input[type="checkbox"]{flex:0 0 auto;width:17px;height:17px;margin:2px 0 0;accent-color:#14F195;cursor:pointer}
+.ttext{font-size:13.5px;color:var(--text);overflow-wrap:anywhere;word-break:break-word;cursor:pointer;line-height:1.45;text-align:left;background:none;border:0;padding:0;font-family:var(--font);width:100%}
+.ttext:hover{color:#fff}
+.tdel{background:none;border:0;color:var(--muted-2);cursor:pointer;font-size:16px;line-height:1;padding:1px 3px;border-radius:6px}
+.tdel:hover{color:#ff9e9e;background:rgba(255,90,90,.1)}
+.addtask{display:flex;gap:8px;margin-top:10px}
+.addtask input{flex:1 1 auto;min-width:0}
+.empty{font-size:13px;color:var(--muted-2);margin:10px 0 0;font-family:var(--mono)}
+.setgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 0}
+.setgrid .field>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.soundline{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:12px}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.switch input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.22);background:#0d0a1a;position:relative;cursor:pointer;margin:0;flex:0 0 auto}
+.switch input:checked{background:#14F195;border-color:#14F195}
+.switch input:checked::after{content:'';position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid #04120c;border-top:0;border-left:0;transform:rotate(42deg)}
+.switch input:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.pomoflash{border-color:rgba(20,241,149,.55)!important;background:rgba(20,241,149,.07)!important}
+.pomoflash .clockface{color:#9dfbd0}
+@media (max-width:820px){.pomolayout{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .clockbox{padding:12px 8px}
+  .clockring{width:min(224px,64vw)}
+  .clockface{font-size:clamp(38px,12vw,50px)}
+  .setgrid{grid-template-columns:1fr 1fr;gap:8px}
+  .tasklist{max-height:260px}
+}
+
+/* ---- growth chart --------------------------------------------------- */
+.chartbox{border:1px solid var(--line-soft);border-radius:14px;background:#07040f;padding:10px 10px 6px;margin:14px 0 6px;overflow:hidden}
+.chartbox svg{display:block;width:100%;height:auto;max-height:330px}
+.chart-axis{font-family:var(--mono);font-size:10px;fill:#7C749B}
+.chart-bar-c{fill:#14F195}
+.chart-bar-i{fill:#9945FF;opacity:.92}
+.chart-grid{stroke:rgba(255,255,255,.08);stroke-width:1}
+.chart-total{stroke:rgba(255,255,255,.22);stroke-width:1;stroke-dasharray:3 3}
+.chart-note{font-family:var(--mono);font-size:11px;color:var(--muted-2);margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.chart-note i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.chart-note .nc{background:#14F195}
+.chart-note .ni{background:#9945FF}
+.keyline{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 0}
+
+/* ---- bill split ----------------------------------------------------- */
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.preset{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:999px;padding:6px 12px;cursor:pointer}
+.preset:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.preset.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.preset:focus-visible{outline:2px solid rgba(20,241,149,.7);outline-offset:2px}
+.paytable th.num,.paytable td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.paytable tr.total td{border-top:1px solid var(--line);color:var(--text);font-weight:800;background:rgba(153,69,255,.07)}
+.paytable tr.total td.num{color:#9dfbd0}
+.paytable tr.total td:first-child{font-family:var(--font);font-weight:800}
+.paytable td.mono{font-family:var(--mono)}
+.bigpay{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin:2px 0 2px}
+.bigpay .n{font-family:var(--mono);font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.02em;color:#9dfbd0;line-height:1.1;overflow-wrap:anywhere}
+.bigpay .u{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2)}
+.bigpay .note{font-size:12.5px;color:var(--muted-2);font-family:var(--mono)}
+.roundline{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.roundline b{color:var(--text)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.step{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--muted);border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:10px;padding:6px 11px;cursor:pointer;min-width:52px}
+.step:hover{color:var(--text);border-color:rgba(20,241,149,.4)}
+.step.on{color:#04120c;background:linear-gradient(135deg,#14F195,#0fd18a);border-color:transparent}
+.split-bar .sp-bill{background:linear-gradient(90deg,#14F195,#0fd18a)}
+.split-bar .sp-tax{background:#ffc24d}
+.split-bar .sp-tip{background:linear-gradient(90deg,#9945FF,#7a2fd6)}
+.legend .lb{background:#14F195}
+.legend .lt{background:#ffc24d}
+.legend .lp2{background:#9945FF}
+.kvline{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:12px 0 0;font-size:13.5px}
+.kvline dt{color:var(--muted)}
+.kvline dd{margin:0;font-family:var(--mono);color:var(--text);font-weight:700;text-align:right}
+.kvline dt.big,.kvline dd.big{color:#9dfbd0;font-weight:800;border-top:1px solid var(--line-soft);padding-top:8px;margin-top:4px}
+
+/* Six-number row (compound interest): keep money on one line. */
+.statgrid.six{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.statgrid.six .stat .n{font-size:clamp(15px,1.6vw,19px);white-space:nowrap;overflow-wrap:normal;letter-spacing:-.01em}
+.statgrid.six .stat.big .n{font-size:clamp(20px,3vw,26px)}
+@media (max-width:380px){
+  .statgrid.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .statgrid.six .stat .n{font-size:14px}
+}
+
+/* Tip split: four stats on one row, and a table that fits its card. */
+.statgrid.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.statgrid.five .stat .n{font-size:clamp(16px,1.9vw,21px)}
+.statgrid.five .stat.big .n{font-size:clamp(22px,3.2vw,28px)}
+@media (max-width:760px){
+  .statgrid.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .statgrid.five .stat.big{grid-column:span 2}
+}
+.side-by-side>.card{display:flex;flex-direction:column}
+.side-by-side>.card>.soundline{margin-top:auto}
+.card .sched table{min-width:0;font-size:12.5px}
+.card .sched th,.card .sched td{padding:7px 6px}
+.card .sched th{font-size:9.5px;letter-spacing:.06em}
+
+.paytable td:first-child,.paytable th:first-child{white-space:nowrap}
+@media (max-width:760px){
+  .statgrid.five .stat.span2{grid-column:span 2}
+}
+@media (max-width:560px){
+  .daycount .sep{display:none}
+  .daycount{gap:4px 12px}
+}
+
+@media (max-width:560px){
+  .sched.fit table{min-width:0;font-size:12px}
+  .sched.fit th,.sched.fit td{padding:7px 5px}
+  .sched.fit td:first-child,.sched.fit th:first-child{white-space:nowrap}
+  .sched.fit th:nth-child(5),.sched.fit td:nth-child(5),
+  .sched.fit th:nth-child(6),.sched.fit td:nth-child(6){display:none}
+  .chartbox{padding:8px 6px 4px}
+}
+
+
+/* ---- page-specific ---- */
+.supplybar{display:flex;height:18px;border-radius:9px;overflow:hidden;margin:16px 0 8px;border:1px solid var(--line-soft);position:relative}
+.supplybar .float{background:linear-gradient(90deg,rgba(20,241,149,.6),rgba(20,241,149,.38))}
+.supplybar .locked{background:rgba(153,69,255,.22)}
+.supplybar .unlock{background:repeating-linear-gradient(45deg,rgba(153,69,255,.55),rgba(153,69,255,.55) 6px,rgba(153,69,255,.3) 6px,rgba(153,69,255,.3) 12px)}
+.legend-row{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted-2)}
+.legend-row i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.lg-float{background:rgba(20,241,149,.55)}
+.lg-unlock{background:rgba(153,69,255,.65)}
+.lg-locked{background:rgba(153,69,255,.25)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0 0}
+.duo .bx{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:12px 14px;min-width:0}
+.duo .bx .k{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.duo .bx .n{display:block;font-family:var(--mono);font-size:22px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
+.duo .bx p{margin:4px 0 0;font-size:12.5px;color:var(--muted-2)}
+.duo .bx.hi{border-color:rgba(20,241,149,.3);background:rgba(20,241,149,.06)}
+.duo .bx.hi .n{color:#9dfbd0}
+.formula{border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.03);padding:12px 14px;margin:12px 0;font-family:var(--mono);font-size:12.5px;line-height:1.9;color:#DCD4F5;overflow-wrap:anywhere}
+.formula b{color:#9dfbd0}
+.paytable tr.on td{color:var(--text);background:rgba(20,241,149,.07)}
+</style>
+<!-- Google tag (gtag.js) — Google Analytics 4. The file is fetched after the
+     first paint (or the first tap), so measuring a visit never holds the page up. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+</head>
+<body>
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/dev/">All Tools</a>
+      <a href="/dev/fdv-calculator.html" aria-current="page">FDV</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="/">AutoCat</a><span>›</span><a href="/ai.html">Free tools</a><span>›</span>FDV &amp; Dilution Calculator</p>
+  <p class="lg-eyebrow">Free valuation math · no wallet, no signup</p>
+  <h1>FDV, Market Cap &amp; Dilution Calculator</h1>
+  <p class="lg-lede">Market cap prices the tokens that exist. FDV prices all of them. On a launch where a tenth of the supply is trading, those two numbers can differ by a factor of eight — and the chart headline quotes the smaller one. Put the price and both supplies in and read the gap, the price that dilution implies, and what an unlock schedule does to the position you are holding.</p>
+
+  <div class="chips">
+    <div class="chip"><b>FDV ÷ MC</b>The dilution multiple</div>
+    <div class="chip"><b>Implied price</b>If market cap held still</div>
+    <div class="chip"><b>Unlock scenario</b>New float, monthly emission</div>
+    <div class="chip"><b>Any asset</b>Token, stock, private company</div>
+  </div>
+
+  <section class="tool" aria-label="FDV and dilution calculator">
+    <div class="cgrid" style="margin-top:0">
+      <div class="field">
+        <label for="price">Price per token (USD)</label>
+        <input type="text" id="price" inputmode="decimal" value="0.85" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="circ">Circulating supply</label>
+        <input type="text" id="circ" inputmode="decimal" value="120000000" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="total">Total supply</label>
+        <input type="text" id="total" inputmode="decimal" value="1000000000" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="unlock">Unlocking later (tokens)</label>
+        <input type="text" id="unlock" inputmode="decimal" value="240000000" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="months">Unlock over (months)</label>
+        <input type="text" id="months" inputmode="numeric" value="18" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="position">Your position (USD, optional)</label>
+        <input type="text" id="position" inputmode="decimal" value="1000" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <p class="hintline" id="inputNote">Unlocking later is the supply still to come out beyond what circulates today; leave it at 0 to price the full supply as if it were all out now.</p>
+
+    <div class="statgrid" style="margin-top:14px">
+      <div class="stat">
+        <span class="n" id="statMc">—</span>
+        <span class="k">Market cap</span>
+      </div>
+      <div class="stat accent big">
+        <span class="n" id="statFdv">—</span>
+        <span class="k">FDV</span>
+      </div>
+      <div class="stat">
+        <span class="n" id="statMultiple">—</span>
+        <span class="k">FDV ÷ market cap</span>
+      </div>
+      <div class="stat">
+        <span class="n" id="statFloat">—</span>
+        <span class="k">Supply circulating</span>
+      </div>
+      <div class="stat">
+        <span class="n" id="statImplied">—</span>
+        <span class="k">Price at full dilution</span>
+      </div>
+    </div>
+
+    <p class="verdict big" id="verdict">—</p>
+
+    <div class="supplybar" aria-hidden="true">
+      <span class="float" id="barFloat" style="width:12%"></span>
+      <span class="unlock" id="barUnlock" style="width:24%"></span>
+      <span class="locked" id="barLocked" style="width:64%"></span>
+    </div>
+    <div class="legend-row">
+      <span><i class="lg-float"></i><span id="lgFloat">Circulating 12%</span></span>
+      <span><i class="lg-unlock"></i><span id="lgUnlock">Unlocking 24%</span></span>
+      <span><i class="lg-locked"></i><span id="lgLocked">Locked 64%</span></span>
+    </div>
+
+    <div class="side-by-side" style="margin-top:16px">
+      <div class="card">
+        <h3>The valuation, line by line</h3>
+        <span class="sub">Every figure computed from the price and supplies you entered.</span>
+        <dl class="kvline">
+          <dt>Price per token</dt><dd id="outPrice">—</dd>
+          <dt>Circulating supply</dt><dd id="outCirc">—</dd>
+          <dt>Market cap</dt><dd id="outMc">—</dd>
+          <dt>Total supply</dt><dd id="outTotal">—</dd>
+          <dt>FDV</dt><dd id="outFdv">—</dd>
+          <dt>Supply still to come</dt><dd id="outToCome">—</dd>
+          <dt>Price with the market cap unchanged</dt><dd id="outImplied">—</dd>
+          <dt class="big">FDV ÷ market cap</dt><dd class="big" id="outMultiple">—</dd>
+        </dl>
+        <div class="soundline">
+          <button type="button" class="btn tiny" id="btnCopy">Copy summary</button>
+          <button type="button" class="btn tiny" id="btnReset">Reset</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>If the float grew to…</h3>
+        <span class="sub">The same total supply and market cap, at six levels of circulation.</span>
+        <div class="tablewrap">
+          <table class="paytable">
+            <thead>
+              <tr><th>Circulating</th><th class="num">Price held</th><th class="num">FDV ÷ MC</th><th class="num">Change</th></tr>
+            </thead>
+            <tbody id="floatRows"></tbody>
+          </table>
+        </div>
+        <p class="hintline">“Price held” is the price that keeps the market cap at today's figure as more supply becomes tradeable.</p>
+      </div>
+    </div>
+
+    <div class="tool-sep"></div>
+    <h3 style="margin-top:12px">The unlock, and what it does to you</h3>
+    <div class="duo">
+      <div class="bx">
+        <span class="k">Circulating after the unlock</span>
+        <span class="n" id="uCirc">—</span>
+        <p id="uCircSub">—</p>
+      </div>
+      <div class="bx">
+        <span class="k">Price if market cap holds</span>
+        <span class="n" id="uPrice">—</span>
+        <p id="uPriceSub">—</p>
+      </div>
+      <div class="bx">
+        <span class="k">Monthly emission</span>
+        <span class="n" id="uMonthly">—</span>
+        <p id="uMonthlySub">—</p>
+      </div>
+      <div class="bx">
+        <span class="k">Your position after dilution</span>
+        <span class="n" id="uPosition">—</span>
+        <p id="uPositionSub">—</p>
+      </div>
+    </div>
+    <p class="verdict" id="unlockVerdict">—</p>
+
+    <div class="statusbar">
+      <span class="pill ok" id="statusPill"><span id="status">Ready</span></span>
+      <span class="mini">FDV is arithmetic, not a forecast — and it says nothing about whether the market will pay it.</span>
+    </div>
+  </section>
+
+  <h2 id="how">How to use the calculator</h2>
+  <ol>
+    <li><b>Enter the price you would pay, not the one in the tweet.</b> Any price works — the ratios are what matter — but the market cap and FDV come out in dollars, so use the price on the pair you would actually trade.</li>
+    <li><b>Enter the circulating supply.</b> This is the figure the team or a data provider publishes, and it is a claim rather than an on-chain fact. If two sites disagree, enter both and see how far apart the market caps land.</li>
+    <li><b>Enter the total supply.</b> On Solana this is the <code>supply</code> field of the mint account, readable in any explorer. If the mint authority has been revoked, the total is fixed; if it is still live, FDV is a floor rather than a ceiling, because the supply can grow.</li>
+    <li><b>Say how much is still to come and over how long.</b> Leave the amount at 0 to price the full supply as if it were out now. Fill it in to see the unlock: the new float, the price the same market cap would pay for it, and the tokens arriving each month.</li>
+    <li><b>Add your position if you want the personal number.</b> A $1,000 position at today's price holds a fixed number of tokens; the unlock does not take them away, it changes what they are worth if the money in the market does not grow.</li>
+    <li><b>Read the verdict, then look at the float ladder.</b> If the multiple is eight, the market has to grow eightfold in dollars just to hold the price as the supply comes out. That is the whole question FDV asks, and it is a question, not a prediction.</li>
+  </ol>
+
+  <h2 id="math">The arithmetic</h2>
+  <div class="formula">
+    market cap <b>= price × circulating supply</b><br>
+    FDV <b>= price × total supply</b><br>
+    dilution multiple <b>= FDV ÷ market cap = total ÷ circulating</b><br>
+    price at full dilution, market cap held <b>= market cap ÷ total supply</b><br>
+    after an unlock of U tokens <b>= price × circulating ÷ (circulating + U)</b>
+  </div>
+  <p>With the default figures — $0.85, 120,000,000 circulating, 1,000,000,000 total — the market cap is $102,000,000 and the FDV is $850,000,000, a multiple of 8.33. Holding the market cap at $102,000,000 while all 1,000,000,000 tokens circulate gives a price of $0.102, which is why the multiple is also the size of the fall a holder takes if no outside money arrives. An unlock of 240,000,000 tokens over 18 months raises the float to 360,000,000 (36% of supply) and cuts that same price to $0.283: a 66.7% fall against today, with the market cap unchanged, and 13,333,333 tokens a month arriving on the sell side.</p>
+  <p>The formula is deliberately simple, and the simplicity is the point: it assumes the only thing that changes is the supply, and it holds the market's total dollars fixed. Everything the calculator does not know — new buyers, a product that ships, a treasury that buys back, a team that sells faster than promised — lives in that held-fixed assumption. Read the output as “what the supply has to be paid for”, not as a price target.</p>
+
+  <h2 id="sectors">The same idea in stocks, private companies and SaaS</h2>
+  <table>
+    <thead><tr><th>Asset</th><th>“Market cap”</th><th>“FDV”</th><th>What the gap is</th></tr></thead>
+    <tbody>
+      <tr><td><b>Token</b></td><td>Price × circulating supply</td><td>Price × total supply</td><td>Team, investor and treasury allocations; emissions; a live mint</td></tr>
+      <tr><td><b>Public stock</b></td><td>Price × shares outstanding</td><td>Price × fully diluted shares</td><td>Options, restricted stock units, warrants, convertibles</td></tr>
+      <tr><td><b>Private company</b></td><td>Last round's price × shares outstanding</td><td>Post-money valuation</td><td>The option pool, and any shares the next round will issue</td></tr>
+      <tr><td><b>SaaS business</b></td><td>Enterprise value</td><td>Enterprise value ÷ ARR is quoted instead</td><td>Nothing intrinsic — the multiple replaces FDV as the yardstick, but the fully diluted share count still decides each share's worth</td></tr>
+    </tbody>
+  </table>
+  <p>The analogy is not perfect, and it is worth knowing where it breaks. A stock's fully diluted count rarely grows by a factor of eight, because a company that issues that much is punished by its own shareholders; a token launch can do it in a schedule. A stock also has earnings and a balance sheet, so its market cap can be compared against something real. A token's FDV has no numerator other than the price itself, which is why the question “what would have to be true for this FDV to be justified?” is more useful than any ratio.</p>
+
+  <h2 id="supply">Where the supply numbers come from</h2>
+  <p>On Solana the total supply is on-chain and unambiguous: the mint account carries a supply field and a decimals field, and a read of it answers the question for every token. Circulating supply is not on-chain at all. No program knows which tokens are “in circulation”, so the number is published by the team or by a data provider applying its own definition: total minus treasury, minus team and investor allocations, minus liquidity that is locked. That definition is the single most contested number in any token's valuation, and this page takes whatever you type.</p>
+  <p>Two checks worth doing before you trust a market cap: does the provider's circulating figure plus the announced locked allocations add up to the on-chain total, and is the mint authority revoked? The first catches a provider that has stopped updating; the second catches a supply that can change under the calculation entirely. An FDV built on a circulating supply that no longer matches the total is a number about a different token.</p>
+
+  <h2 id="limits">What this page does not do</h2>
+  <p>It does not fetch a price, a supply or a schedule; every number is yours to enter, and nothing is stored. It does not model demand, so it cannot say whether an FDV is high or low for a particular project — that comparison needs revenue, competitors and the cost of the money, none of which this page has. It prices dilution with the market cap held constant, which is one assumption among many: the other extreme, where the FDV is held constant, gives a smaller fall and a market cap that grows with the float. And it ignores liquidity: the price a big position can actually be sold at is lower than the price on the chart, which is the subject of the <a href="/dev/slippage-calculator.html">slippage calculator</a>. The glossary entries for <a href="/glossary/fdv-dilution.html">FDV dilution</a> and <a href="/glossary/market-cap-vs-fdv.html">market cap versus FDV</a> go into the definitions, and the <a href="/guides/market-cap-vs-fdv-dilution-trap.html">dilution guide</a> works one launch through end to end.</p>
+
+  <h2 id="privacy">Nothing you type leaves the page</h2>
+  <p>One static HTML file; the arithmetic runs in the tab. No wallet, no address, no position size is sent anywhere, and closing the tab ends it.</p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <details open>
+    <summary>What is the difference between market cap and FDV?</summary>
+    <p>Market cap is the price multiplied by the supply that exists and can be traded today. FDV, fully diluted valuation, is the price multiplied by the supply that will exist once every locked, vested and reserved token is out. On a token where 12% of supply circulates, the same price gives a market cap of 102 million and an FDV of 850 million — the gap is a statement about how much supply has not been sold yet.</p>
+  </details>
+  <details>
+    <summary>Which one should I use?</summary>
+    <p>Both, for different questions. Market cap tells you what the tradeable float is priced at now, and it is the number that moves when people buy. FDV tells you what the whole supply would be worth at that price, which is the number to compare against a project's revenue, its competitors and the money that would have to arrive to hold the price through the unlocks. If you plan to hold past an unlock, FDV is the one that describes the supply competing with your exit.</p>
+  </details>
+  <details>
+    <summary>Does a high FDV mean the price will fall?</summary>
+    <p>Not by itself. A high FDV with a long lock, a funded treasury and real demand can hold, and some tokens have. What tends to fall is a high FDV whose supply is held by the team and early buyers, whose schedule is short and whose float was priced by buyers who never saw the number. The page cannot tell you which case you are in; it can tell you how much supply is coming and when.</p>
+  </details>
+  <details>
+    <summary>Where do I get the circulating supply for a Solana token?</summary>
+    <p>Total supply and the mint's decimals come from the chain — the supply field of the mint account, which you can read in any explorer or with <code>getTokenSupply</code>. Circulating supply is not on-chain: it is a figure the team or a data provider publishes, usually as total supply minus treasury, team, investor and liquidity allocations. Treat it as a claim, and check whether the provider's number matches the project's own disclosure; the two disagree more often than not.</p>
+  </details>
+  <details>
+    <summary>How does this apply to a stock or a private company?</summary>
+    <p>The same shape with different names. A public company's market cap is price times shares outstanding; its fully diluted figure adds options, restricted stock units, warrants and convertibles, which is the same dilution idea. A private company's post-money valuation is the FDV analogue, and a venture term sheet quotes price per share on a fully diluted basis for exactly this reason. A SaaS company is usually compared on enterprise value divided by annual recurring revenue rather than either number, but the fully diluted share count still decides what each share is worth.</p>
+  </details>
+
+  <h2 id="more">More free tools</h2>
+  <div class="tools">
+    <a class="tool-link" href="/dev/slippage-calculator.html"><b>Slippage &amp; Price Impact Calculator</b><span>What a buy or sell costs in a pool, before you sign it.</span></a>
+    <a class="tool-link" href="/dev/lamports-rent.html"><b>Lamports &amp; Rent Calculator</b><span>Lamports to SOL, and the deposit an account needs at today's rate.</span></a>
+    <a class="tool-link" href="/dev/compound-interest-calculator.html"><b>Compound Interest Calculator</b><span>What a lump sum and monthly deposits become, year by year.</span></a>
+    <a class="tool-link" href="/dev/"><b>All Tools</b><span>Every converter and calculator on the site, in one list.</span></a>
+  </div>
+  <p class="next">Also in this pack: slippage calculator · lamports and rent calculator · compound interest calculator.</p>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools, no paywall.</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/ai.html">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/*!
+ * FDV and dilution engine.
+ *
+ * Five numbers in: price, circulating supply, total supply, an amount still to
+ * unlock and the months it unlocks over. Everything else is arithmetic.
+ *
+ *   market cap    price x circulating
+ *   FDV           price x total
+ *   multiple      FDV / market cap = total / circulating
+ *   implied       market cap / total   (price if the market's dollars stay put)
+ *   after unlock  price x circulating / (circulating + U)
+ *
+ * The implied price is the honest half of the idea: it holds the market cap
+ * constant, so the number describes the supply and nothing about demand.
+ */
+(function (root) {
+  'use strict';
+
+  var FLOATS = [0.1, 0.25, 0.5, 0.75, 1];
+
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (typeof v !== 'string') return null;
+    var s = v.trim().replace(/[$€£₩¥₹,%]/g, '').replace(/,/g, '').replace(/\s/g, '');
+    if (!s) return null;
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  function money(n) {
+    if (n === null || !isFinite(n)) return '—';
+    var a = Math.abs(n);
+    if (a >= 1e12) return '$' + (n / 1e12).toFixed(2) + 'T';
+    if (a >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
+    if (a >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+    if (a >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'k';
+    if (a >= 1) return '$' + n.toFixed(2);
+    return '$' + n.toPrecision(3);
+  }
+
+  function moneyFull(n) {
+    if (n === null || !isFinite(n)) return '—';
+    return '$' + Math.round(n).toLocaleString('en-US');
+  }
+
+  function supply(n) {
+    if (n === null || !isFinite(n)) return '—';
+    if (n >= 1e12) return (n / 1e12).toFixed(3) + 'T';
+    if (n >= 1e9) return (n / 1e9).toFixed(3) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(2) + 'k';
+    return String(Math.round(n));
+  }
+
+  function priceText(n) {
+    if (n === null || !isFinite(n)) return '—';
+    if (n >= 1) return '$' + n.toFixed(2);
+    if (n >= 0.01) return '$' + n.toFixed(4);
+    return '$' + n.toPrecision(4);
+  }
+
+  function pct(f) {
+    if (f === null || !isFinite(f)) return '—';
+    return (f * 100).toFixed(f * 100 >= 10 ? 1 : 2) + '%';
+  }
+
+  function compute(s) {
+    var mc = s.price * s.circ;
+    var fdv = s.price * s.total;
+    var multiple = s.circ > 0 ? s.total / s.circ : null;
+    var implied = s.total > 0 ? mc / s.total : null;
+    var toCome = Math.max(0, s.total - s.circ);
+    var afterCirc = s.circ + s.unlock;
+    var afterPrice = afterCirc > 0 ? s.price * s.circ / afterCirc : null;
+    var monthly = s.months > 0 ? s.unlock / s.months : null;
+    var monthlyUsd = monthly !== null ? monthly * s.price : null;
+    var posTokens = s.price > 0 && s.position > 0 ? s.position / s.price : null;
+    var posAfter = posTokens !== null ? posTokens * implied : null;
+    return {
+      mc: mc, fdv: fdv, multiple: multiple, implied: implied, toCome: toCome,
+      floatPct: s.total > 0 ? s.circ / s.total : 0,
+      unlockPct: s.total > 0 ? s.unlock / s.total : 0,
+      afterCirc: afterCirc, afterPrice: afterPrice,
+      afterDrop: s.price > 0 && afterPrice !== null ? 1 - afterPrice / s.price : null,
+      monthly: monthly, monthlyUsd: monthlyUsd,
+      posTokens: posTokens, posAfter: posAfter,
+      rows: FLOATS.map(function (f) {
+        var c = s.total * f;
+        // price that keeps the market cap at today's figure when c tokens circulate
+        var p = c > 0 ? mc / c : null;
+        return { frac: f, circ: c, price: p, multiple: f > 0 ? 1 / f : null, change: s.price > 0 && p !== null ? p / s.price - 1 : null };
+      })
+    };
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    price: $('price'), circ: $('circ'), total: $('total'), unlock: $('unlock'),
+    months: $('months'), position: $('position')
+  };
+  var DEFAULTS = { price: '0.85', circ: '120000000', total: '1000000000', unlock: '240000000', months: '18', position: '1000' };
+
+  function val(k, dflt) { var n = num(el[k].value); return n === null ? dflt : n; }
+
+  function render() {
+    var s = {
+      price: Math.max(0, val('price', 0)),
+      circ: Math.max(0, val('circ', 0)),
+      total: Math.max(0, val('total', 0)),
+      unlock: Math.max(0, val('unlock', 0)),
+      months: Math.max(0, Math.min(1200, Math.round(val('months', 0)))),
+      position: Math.max(0, val('position', 0))
+    };
+    if (s.total > 0 && s.circ > s.total) s.circ = s.total;
+    var r = compute(s);
+
+    $('statMc').textContent = money(r.mc);
+    $('statFdv').textContent = money(r.fdv);
+    $('statMultiple').textContent = r.multiple === null ? '—' : r.multiple.toFixed(2) + '×';
+    $('statFloat').textContent = pct(r.floatPct);
+    $('statImplied').textContent = priceText(r.implied);
+
+    $('outPrice').textContent = priceText(s.price);
+    $('outCirc').textContent = supply(s.circ);
+    $('outMc').textContent = money(r.mc) + ' (' + moneyFull(r.mc) + ')';
+    $('outTotal').textContent = supply(s.total);
+    $('outFdv').textContent = money(r.fdv) + ' (' + moneyFull(r.fdv) + ')';
+    $('outToCome').textContent = supply(r.toCome);
+    $('outImplied').textContent = priceText(r.implied);
+    $('outMultiple').textContent = r.multiple === null ? '—' : r.multiple.toFixed(2) + '×';
+
+    var fPct = Math.max(0, Math.min(100, r.floatPct * 100));
+    var uPct = Math.max(0, Math.min(100 - fPct, r.unlockPct * 100));
+    $('barFloat').style.width = fPct.toFixed(2) + '%';
+    $('barUnlock').style.width = uPct.toFixed(2) + '%';
+    $('barLocked').style.width = Math.max(0, 100 - fPct - uPct).toFixed(2) + '%';
+    $('lgFloat').textContent = 'Circulating ' + pct(r.floatPct);
+    $('lgUnlock').textContent = 'Unlocking ' + pct(r.unlockPct);
+    $('lgLocked').textContent = 'Locked ' + pct(Math.max(0, 1 - r.floatPct - r.unlockPct));
+
+    var v;
+    if (!(s.price > 0) || !(s.circ > 0) || !(s.total > 0)) {
+      v = 'Enter a price, a circulating supply and a total supply.';
+    } else if (r.multiple !== null && r.multiple < 1.05) {
+      v = 'FDV and market cap are the same number here: ' + pct(r.floatPct) +
+        ' of supply is circulating, so there is nothing left to dilute.';
+    } else {
+      v = 'The market pays ' + money(r.mc) + ' for ' + pct(r.floatPct) + ' of the supply; at the same price the whole ' +
+        supply(s.total) + ' would be worth ' + money(r.fdv) + ' — ' + (r.multiple).toFixed(2) +
+        '× the money that is actually in it.';
+    }
+    $('verdict').textContent = v;
+
+    var rows = '';
+    r.rows.forEach(function (row) {
+      var on = Math.abs(row.frac - r.floatPct) < 0.02;
+      rows += '<tr' + (on ? ' class="on"' : '') + '><td>' + (row.frac * 100).toFixed(0) + '% · ' +
+        supply(row.circ) + '</td><td class="num">' + priceText(row.price) + '</td><td class="num">' +
+        (row.multiple === null ? '—' : row.multiple.toFixed(2) + '×') + '</td><td class="num">' +
+        (row.change === null ? '—' : (row.change >= 0 ? '+' : '') + pct(row.change)) + '</td></tr>';
+    });
+    $('floatRows').innerHTML = rows;
+
+    $('uCirc').textContent = s.unlock > 0 ? supply(r.afterCirc) : '—';
+    $('uCircSub').textContent = s.unlock > 0
+      ? pct(s.total > 0 ? r.afterCirc / s.total : 0) + ' of total supply, ' +
+        supply(r.afterCirc - s.circ) + ' new tokens'
+      : 'No unlock entered.';
+    $('uPrice').textContent = s.unlock > 0 ? priceText(r.afterPrice) : '—';
+    $('uPriceSub').textContent = s.unlock > 0 && r.afterDrop !== null
+      ? pct(Math.abs(r.afterDrop)) + ' below today, with the market cap unchanged'
+      : 'Add an unlock amount to see it.';
+    $('uMonthly').textContent = r.monthly ? supply(r.monthly) : '—';
+    $('uMonthlySub').textContent = r.monthly
+      ? (r.monthlyUsd ? money(r.monthlyUsd) + ' a month at today\'s price' : 'tokens a month')
+      : 'Set the months to divide by.';
+    $('uPosition').textContent = r.posAfter === null && r.posTokens === null ? '—'
+      : (s.unlock > 0 ? money(r.posAfter) : money(s.position));
+    $('uPositionSub').textContent = r.posTokens === null
+      ? 'Add a position to follow it.'
+      : supply(r.posTokens) + ' tokens; worth ' + money(s.position) + ' today' +
+        (s.unlock > 0 ? ', ' + money(r.posAfter) + ' after the unlock at a constant market cap' : '');
+
+    var uv;
+    if (!(s.unlock > 0)) {
+      uv = 'No unlock entered: the calculation covers the supply that exists today.';
+    } else if (r.afterDrop === null) {
+      uv = 'Enter a price and supplies to see what the unlock implies.';
+    } else {
+      uv = 'If ' + supply(s.unlock) + ' tokens reach the market over ' + s.months + ' months, the float goes from ' +
+        supply(s.circ) + ' to ' + supply(r.afterCirc) + '. Holding the market cap where it is, that is ' +
+        pct(Math.abs(r.afterDrop)) + ' off the price — and ' + supply(r.monthly) + ' tokens a month (' +
+        money(r.monthlyUsd) + ' at today\'s price) arriving on the sell side.';
+    }
+    $('unlockVerdict').textContent = uv;
+
+    $('status').textContent = 'MC ' + money(r.mc) + ' · FDV ' + money(r.fdv) +
+      (r.multiple === null ? '' : ' · ' + r.multiple.toFixed(2) + '×');
+  }
+
+  ['price', 'circ', 'total', 'unlock', 'months', 'position'].forEach(function (k) {
+    el[k].addEventListener('input', render);
+    el[k].addEventListener('change', render);
+  });
+
+  $('btnReset').addEventListener('click', function () {
+    Object.keys(DEFAULTS).forEach(function (k) { el[k].value = DEFAULTS[k]; });
+    render();
+  });
+
+  $('btnCopy').addEventListener('click', function () {
+    var s = {
+      price: Math.max(0, val('price', 0)), circ: Math.max(0, val('circ', 0)),
+      total: Math.max(0, val('total', 0)), unlock: Math.max(0, val('unlock', 0)),
+      months: Math.max(0, Math.round(val('months', 0))), position: Math.max(0, val('position', 0))
+    };
+    var r = compute(s);
+    var text = 'FDV — ' + priceText(s.price) + ' per token\n' +
+      'Market cap: ' + moneyFull(r.mc) + ' on ' + supply(s.circ) + ' circulating (' + pct(r.floatPct) + ')\n' +
+      'FDV: ' + moneyFull(r.fdv) + ' on ' + supply(s.total) + ' total (' + r.multiple.toFixed(2) + 'x)\n' +
+      'Price at full dilution, market cap held: ' + priceText(r.implied) + '\n' +
+      (s.unlock > 0 ? 'After a ' + supply(s.unlock) + ' unlock: ' + supply(r.afterCirc) + ' circulating, ' +
+        priceText(r.afterPrice) + ' at a constant market cap\n' : '') +
+      'autocatsol.com/dev/fdv-calculator.html';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { $('status').textContent = 'Summary copied'; },
+        function () { $('status').textContent = 'Copy failed — select the figures instead'; });
+    } else {
+      $('status').textContent = 'Copy needs a secure page — select the figures instead';
+    }
+  });
+
+  /* the month field drives a helper line only when it is zero */
+  el.months.addEventListener('input', function () {
+    $('inputNote').textContent = num(el.months.value) === 0
+      ? 'No months entered: the monthly figure needs a period to divide by.'
+      : 'Unlocking later is the supply still to come out beyond what circulates today; leave it at 0 to price the full supply as if it were all out now.';
+  });
+
+  render();
+  if (root) { root.AutoCatFdv = { compute: compute, FLOATS: FLOATS }; }
+})(typeof window !== 'undefined' ? window : null);
+</script>
+</body>
+</html>
