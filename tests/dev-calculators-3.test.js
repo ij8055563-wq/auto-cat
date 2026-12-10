@@ -44,6 +44,7 @@ const vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
+const ADSENSE_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122";
 
 let failures = 0;
 function ok(label, cond, extra) {
@@ -76,9 +77,10 @@ PAGES.forEach(p => {
   ok(p.file + " is one substantial file", bytes >= 60000 && bytes <= 130000, bytes);
   ok(p.file + " is an HTML5 document", h.indexOf("<!DOCTYPE html>") === 0);
   ok(p.file + " declares en", /<html lang="en">/.test(h));
-  ok(p.file + ": no external script, stylesheet, font or iframe",
-    !/<script[^>]+src=/i.test(h) && !/<link[^>]+rel="?stylesheet/i.test(h) &&
-    h.indexOf("fonts.googleapis") === -1 && !/<iframe/i.test(h));
+  const ext = Array.from(h.matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1]);
+  ok(p.file + ": the only external script is the AdSense site tag, no stylesheet, font or iframe",
+    ext.every(u => u === ADSENSE_SRC) && !/<link[^>]+rel="?stylesheet/i.test(h) &&
+    h.indexOf("fonts.googleapis") === -1 && !/<iframe/i.test(h), ext);
   const scripts = Array.from(h.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]).join("\n");
   const NET = ["fetch(", "XMLHttpRequest", "sendBeacon", "new WebSocket", "EventSource", "importScripts"];
   ok(p.file + ": the page's own scripts never reach the network",

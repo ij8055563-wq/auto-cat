@@ -56,7 +56,10 @@ ok("it starts as an HTML5 document", html.indexOf("<!DOCTYPE html>") === 0);
 ok("it declares its language", /<html lang="en">/.test(html));
 
 /* ---------- 1. one self-contained file, no network ---------- */
-ok("no external <script src>", !/<script[^>]+src=/i.test(html));
+const ADSENSE_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122";
+const externalScripts = Array.from(html.matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1]);
+ok("the only external <script src> is the AdSense site tag",
+  externalScripts.every(u => u === ADSENSE_SRC), externalScripts);
 ok("no stylesheet link at all", !/<link[^>]+rel="?stylesheet/i.test(html));
 ok("no CSS @import", html.indexOf("@import") === -1);
 ok("no remote url() in CSS", !/url\(\s*["']?https?:\/\//i.test(html));
@@ -81,15 +84,19 @@ ok("nothing is stored and no cookie is touched", storeHits.length === 0, storeHi
 
 /* every absolute URL on the page must be this domain (or JSON-LD/schema text) */
 const abs = Array.from(new Set(Array.from(html.matchAll(/https?:\/\/[^\s"'<>)]+/g)).map(m => m[0])));
-const offSite = abs.filter(u => u.indexOf(SITE) !== 0 && u.indexOf("schema.org") === -1);
+const offSite = abs.filter(u => u.indexOf(SITE) !== 0 && u.indexOf("schema.org") === -1 &&
+  u.indexOf("https://pagead2.googlesyndication.com") !== 0);
 ok("no off-site resource URL", offSite.length === 0, offSite.slice(0, 5));
 
-/* ---------- 2. no ads, no analytics ---------- */
-const AD_MARKERS = ["adsbygoogle", "googlesyndication", "doubleclick", "pagead2", "ca-pub-",
-  "data-ad-slot", "amazon-adsystem", "a-ads", "gtag(", "googletagmanager", "google-analytics",
-  "clarity.ms", "facebook.net", "hotjar", "plausible.io", "umami", "matomo"];
+/* ---------- 2. no ad units, no analytics beyond the site AdSense tag ---------- */
+const AD_MARKERS = ["doubleclick", "data-ad-slot", "amazon-adsystem", "a-ads", "gtag(",
+  "googletagmanager", "google-analytics", "clarity.ms", "facebook.net", "hotjar", "plausible.io",
+  "umami", "matomo"];
 const adHits = AD_MARKERS.filter(t => html.toLowerCase().indexOf(t.toLowerCase()) !== -1);
-ok("zero ad, tag-manager or analytics markers", adHits.length === 0, adHits);
+ok("zero ad-network, tag-manager or analytics markers beyond the site AdSense tag", adHits.length === 0, adHits);
+ok("the AdSense site code appears once, as the site tag only",
+  (html.split("ca-pub-5516996710274122").length - 1) === 1 &&
+  (html.split("adsbygoogle").length - 1) === 1, html.split("adsbygoogle").length - 1);
 ok("no ad container is reserved for later", !/class="[^"]*\bad(slot|unit|banner)?\b/i.test(html.replace(/<script[\s\S]*?<\/script>/g, "")));
 
 /* ---------- 3. it says what it is ---------- */
@@ -258,7 +265,7 @@ ok("the UI script defines initJsonFormatter",
   scriptBlocks.some(b => b.indexOf("root.initJsonFormatter = initJsonFormatter") !== -1));
 
 /* ---------- 7. ai.html is not part of this deployment ---------- */
-const AI_HASH = "31fd00d490e5572ba3b33cfae55366067692b55f02b98c0f37cdb8b2a811b3a9";
+const AI_HASH = "a45a2c7c27458770441323b7c565c17d9d2680b78f1a67315e1fcf8eddb64f49";
 const crypto = require("crypto");
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);

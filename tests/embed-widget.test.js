@@ -135,8 +135,8 @@ ok("embed.html is listed in the sitemap once",
 
 /* ---------------- 8. ai.html was not touched ---------------- */
 const crypto = require("crypto");
-const AI_HASH = "31fd00d490e5572ba3b33cfae55366067692b55f02b98c0f37cdb8b2a811b3a9";
-ok("ai.html still hashes to 31fd00d4…",
+const AI_HASH = "a45a2c7c27458770441323b7c565c17d9d2680b78f1a67315e1fcf8eddb64f49";
+ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 
 /* ---------------- 9. optional live check ---------------- */

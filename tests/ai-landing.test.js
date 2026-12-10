@@ -233,9 +233,14 @@ ok("the page respects reduced motion", /prefers-reduced-motion/.test(html));
 ok("a keyboard skip link is offered", /class="skip"/.test(html));
 
 /* ------------------------------------------------------------------ */
-/* 6. self-contained: no external JS/CSS, no banner; the one tag is GA4 */
+/* 6. self-contained: no external JS/CSS, no banner; the tags are GA4 + AdSense */
 /* ------------------------------------------------------------------ */
-check("no external script tags", count(html, "<script src="), 0);
+var EXT_SCRIPTS = all(html, /<script[^>]+src="([^"]+)"/g).map(function (m) { return m[1]; });
+check("the only external script tag is the AdSense site code",
+  EXT_SCRIPTS.filter(function (u) {
+    return u !== "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122";
+  }).length, 0);
+check("the AdSense site code is on the page once", count(html, "ca-pub-5516996710274122"), 1);
 check("no external stylesheets", count(html, '<link rel="stylesheet"'), 0);
 check("no remote fonts", count(html, "fonts.googleapis.com") + count(html, "fonts.gstatic.com"), 0);
 check("no remote images in the body", count(html, '<img src="http'), 0);

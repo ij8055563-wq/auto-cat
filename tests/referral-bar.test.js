@@ -8,8 +8,8 @@
       exact URLs, target="_blank" and rel="noopener noreferrer".
    2. The bar is translated into all seven languages of the terminal: every
       ft.* key in the static dictionary carries six non-English strings.
-   3. ai.html stays ad-safe: zero coin / finance words, and no referral
-      link, ad unit or ad script sneaks into the page Meta reviews.
+   3. ai.html stays ad-safe: zero coin / finance words, no referral link and
+      nothing but the site AdSense tag — no ad unit — on the page Meta reviews.
    4. The ad slots on the main site are still where they were: both A-ADS
       units and the AdSense site code, with the adaptive unit under the
       scanner.
@@ -286,8 +286,11 @@ BANNED.forEach(function (w) {
 });
 ok("ai.html has zero coin / finance words", hits.length === 0, hits.join(", "));
 ok("ai.html has no referral link", REF.every(function (r) { return ai.indexOf(r[1]) === -1; }));
-ok("ai.html has no ad unit or ad script",
-  ai.indexOf("a-ads.com") === -1 && ai.indexOf("adsbygoogle") === -1);
+var aiAdScripts = (ai.match(/<script[^>]+src="([^"]+)"/g) || []);
+ok("ai.html runs only the AdSense site tag, no ad unit",
+  ai.indexOf("a-ads.com") === -1 && aiAdScripts.length === 1 &&
+  aiAdScripts[0].indexOf("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122") !== -1 &&
+  !/data-ad-slot|data-ad-client|adsbygoogle\s*=\s*window/.test(ai), aiAdScripts);
 ok("ai.html carries the GA4 tag once, deferred",
   (ai.split("G-HHENTPNWC8").length - 1) >= 2 && ai.indexOf("setTimeout(loadTag, 1200)") !== -1 &&
   ai.indexOf("googletagmanager.com/gtag/js?id=G-HHENTPNWC8") !== -1);
