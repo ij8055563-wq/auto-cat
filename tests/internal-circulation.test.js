@@ -48,7 +48,7 @@ const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const { TARGETS, LABELS } = require("../tools/footer-more.js");
-const AI_HASH = "130bf1d70d9a251899f74c5378b8433cf97cc9d7becd2fcd5e3a658af55cdbac";
+const AI_HASH = "31fd00d490e5572ba3b33cfae55366067692b55f02b98c0f37cdb8b2a811b3a9";
 
 let failures = 0;
 function ok(label, cond, extra) {

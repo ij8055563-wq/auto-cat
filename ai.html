@@ -578,6 +578,13 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
   .quick{grid-template-columns:1fr;gap:8px;margin-top:20px}
   .hero-cta{gap:10px}
 }
+/* iOS Safari zooms into a field that takes focus at less than 16px and then
+   leaves the whole page wider than the screen. Every text field, textarea and
+   select is 16px on a phone or a small tablet; the slider and the button-like
+   inputs keep their own size. */
+@media (max-width:768px){
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="reset"]), textarea, select { font-size: 16px !important; }
+}
 /* 375px: the nav hand-off used to run 13px past the right edge because the
    brand's "AI Terminal" sub-label and 20px pill padding still had room only
    for a 1440px window. Both give way here, so the hub button is never cut. */
@@ -1795,20 +1802,49 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
   /* =========================================================
      5. One quiet page view — the same free counter the main site
      uses, so a visit to this page adds to that one public total.
-     Nothing is drawn: no badge, no cookie, no personal data. One
-     POST per tab session; a self-announced browser driver is skipped.
+     Nothing is drawn: no badge, no cookie, no personal data, and a
+     self-announced browser driver is skipped.
+     The rule is the home page's rule, one hit per reader per KST day,
+     and it shares the home page's `autocat_visit_day` key: a reader
+     already counted on autocatsol.com today is not counted twice here
+     (and the other way round), while a reader who comes back tomorrow
+     is counted again. A blocked store only means this load counts
+     once, and the tab keeps its own note so a reload inside one
+     session asks for nothing.
      `type=ai_view` tags the load inside that same hit (one worker
-     write, no second call), so the landing can be read on its own.
+     write, no second call), so the landing can be read on its own,
+     and `hit=1` says outright that the call is a count.
      ========================================================= */
   var VISIT_API = "https://autocat-tg-bot.ij8055563.workers.dev/api/visit";
   (function () {
     if (navigator.webdriver) return;
+    var day = "";
     try {
-      if (window.sessionStorage.getItem("autocat_visit_ai") === "1") return;
-      window.sessionStorage.setItem("autocat_visit_ai", "1");
-    } catch (e) { /* storage blocked: count this load once */ }
+      day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    } catch (e) { day = ""; }
+    var seen = false;
+    /* the home page's key — this reader was counted there today */
+    try { seen = !!day && window.localStorage.getItem("autocat_visit_day") === day; } catch (e) { seen = false; }
+    /* this tab's note — already counted here, today or earlier in the session */
+    if (!seen) {
+      try {
+        var note = window.sessionStorage.getItem("autocat_visit_ai");
+        seen = note === "1" || (!!day && note === day);
+      } catch (e) { seen = false; }
+    }
+    if (seen) return;
+    try { window.sessionStorage.setItem("autocat_visit_ai", day || "1"); } catch (e) { /* storage blocked: count this load once */ }
     try {
-      fetch(VISIT_API + "?type=ai_view", { method: "POST", headers: { accept: "application/json" }, keepalive: true })
+      fetch(VISIT_API + "?type=ai_view&hit=1", { method: "POST", headers: { accept: "application/json" }, keepalive: true })
+        .then(function (res) { return res && res.json ? res.json() : null; })
+        .then(function (d) {
+          /* the shared day is written only when the counter answered: a
+             blocked endpoint costs this reader nothing, because either
+             page still counts the day on its next answer. */
+          if (d && d.ok === true && day) {
+            try { window.localStorage.setItem("autocat_visit_day", day); } catch (e) {}
+          }
+        })
         .catch(function () { /* the counter is optional */ });
     } catch (e) { /* no fetch here: the counter is optional */ }
   })();

@@ -6,8 +6,11 @@
    (autocat-tg-bot /api/visit), neither of them personal and neither of
    them visible:
 
-     1. one `type=ai_view` POST per tab session, when the page loads —
-        the same single hit that already counted the visit;
+     1. one `type=ai_view&hit=1` POST per reader per KST day, when the page
+        loads — the same single hit that already counted the visit, and the
+        same day key the home page uses, so one reader who sees both pages
+        in a day is counted once and a reader who comes back tomorrow counts
+        again;
      2. one `type=ai_cta` beacon when a button leaves for the main site,
         with `?from=ai` added to the link as it is clicked.
 
@@ -37,7 +40,9 @@ var end = html.indexOf("/* expose a tiny handle");
 ok("ai.html carries the counter block", start !== -1 && end > start, start + "/" + end);
 var code = html.slice(start, end);
 
-ok("page load asks for type=ai_view", /fetch\(VISIT_API \+ "\?type=ai_view"/.test(code));
+ok("page load asks for type=ai_view and says it is a count",
+  /fetch\(VISIT_API \+ "\?type=ai_view&hit=1"/.test(code));
+ok("page load reads the home page's shared day key", code.indexOf('localStorage.getItem("autocat_visit_day")') !== -1);
 ok("the old untagged POST is gone", !/fetch\(VISIT_API, \{/.test(code));
 ok("hand-off sends type=ai_cta", /VISIT_API \+ "\?type=ai_cta"/.test(code));
 ok("hand-off uses sendBeacon", /navigator\.sendBeacon\(VISIT_API \+ "\?type=ai_cta"\)/.test(code));
@@ -113,7 +118,46 @@ load.click({ target: inner });
 ok("an in-page link is left alone", inner.getAttribute("href") === "#demo");
 ok("an in-page click sends no beacon", load.calls.beacon.length === 2, load.calls.beacon.length);
 
-/* 6. an announced browser driver is not counted (as before) */
+/* 6. one count per reader per KST day, on the home page's own key */
+function thenable(v) {
+  return {
+    then: function (fn) { return thenable(fn ? fn(v) : v); },
+    catch: function () { return this; }
+  };
+}
+function dayLoad(local, session, answer) {
+  var calls = [];
+  var nav = { webdriver: false, sendBeacon: function () { return true; } };
+  function store(bag) {
+    return {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(bag, k) ? bag[k] : null; },
+      setItem: function (k, v) { bag[k] = String(v); }
+    };
+  }
+  var win = { localStorage: store(local), sessionStorage: store(session) };
+  var doc = { addEventListener: function () {} };
+  var fetchStub = function (u) {
+    calls.push(u);
+    return thenable({ json: function () { return answer; } });
+  };
+  new Function("window", "document", "navigator", "fetch", code)(win, doc, nav, fetchStub);
+  return { calls: calls };
+}
+var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+var local = {}, session = {};
+var first = dayLoad(local, session, { ok: true, today: 5, total: 50 });
+ok("a first load counts once", first.calls.length === 1, first.calls.length);
+ok("a counted load writes the shared day", local.autocat_visit_day === today, local.autocat_visit_day);
+var second = dayLoad(local, {}, { ok: true, today: 5, total: 50 });
+ok("a reader already counted today (home page or here) is not counted again",
+  second.calls.length === 0, second.calls);
+var local2 = {}, session2 = {};
+dayLoad(local2, session2, { ok: false });
+ok("a failed answer leaves the shared day unwritten, so a retry can still count",
+  !local2.autocat_visit_day && session2.autocat_visit_ai === today,
+  [local2.autocat_visit_day, session2.autocat_visit_ai]);
+
+/* 7. an announced browser driver is not counted (as before) */
 (function () {
   var store2 = {};
   var calls = [];
