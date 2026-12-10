@@ -97,8 +97,20 @@ const DEV_ORDER = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url"
 const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
 const NEW = ADDED.concat(ADDED2, ADDED3, ADDED4, ADDED5, ADDED6, WAVEA2, AUTOCAT);
 const ALL = ORIGINAL.concat(NEW);
-const TODAY = "2026-12-08";
-const BUILD = "2026-12-09-scan289a";
+/* The cluster's own dates. TODAY is when this build last changed the pages,
+   so it is what sitemap lastmod, the hub's "Updated" line and every page's
+   JSON-LD dateModified carry. PUBLISHED is the date the pages already say
+   they were published on, and it is not advanced by a rebuild: a title fix
+   is not a new page. The per-page "verified against DexScreener and RugCheck"
+   line is a third thing — the date that token's address and report were read
+   — and it stays whatever the token's own entry says. */
+const TODAY = "2026-12-10";
+const PUBLISHED = "2026-12-08";
+const BUILD = "2026-12-10-scan-titles";
+/* the tail every generated token title ends with — see titleHead() below.
+   Declared here because the validation loop reads titleFor() before the
+   helpers are reached. */
+const TITLE_TAIL = " Rug Check: Mint &amp; Freeze Authority, Holders | AutoCat";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 let problems = 0;
@@ -136,27 +148,55 @@ function esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+/* Playbook 4-314 (2026-12-10): the /scan/ head is written to the query a
+   token page is actually searched for, instead of the same template with the
+   ticker swapped in. What a searcher types is the ticker plus an intent —
+   "BONK rug check", "dogwifhat rug check", "is SOL safe", "mint authority" —
+   so the title leads with the ticker (and the name when the name is the thing
+   people type, as dogwifhat is for WIF), then names the three fields the risk
+   table above prints for that exact mint: the RugCheck score and flags, the
+   mint authority, the freeze authority, the holder count.
+
+   Length is held inside the 40-75 character check below. The name goes in
+   only when it still fits, so a 51-character long-tail name falls back to the
+   ticker rather than pushing the title past 75. No number is interpolated:
+   every figure on the page is fetched live at read time, and a holder count
+   or liquidity depth frozen into a meta tag would be stale within the hour —
+   the rule names the fields, the panel prints the numbers. */
+function titleHead(t) {
+  const withName = t.sym + " (" + t.name + ")";
+  const nameIsQuery = t.name && t.name.toLowerCase() !== t.sym.toLowerCase();
+  return nameIsQuery && (withName + TITLE_TAIL).length <= 75 ? withName : t.sym;
+}
 function titleFor(t) {
-  return t.titleOverride || (t.sym + " Whale Tracker, Rug Check &amp; Sniper Analysis | AutoCat");
+  return t.titleOverride || (titleHead(t) + TITLE_TAIL);
 }
 function h1For(t) {
-  return t.h1Override || (t.sym + " whale tracker, rug check &amp; sniper analysis");
+  return t.h1Override || (titleHead(t) + " rug check — mint &amp; freeze authority, top holders, liquidity");
 }
 function appNameFor(t) {
-  return t.appNameOverride || ("AutoCat " + t.sym + " Whale Tracker & Rug Check");
+  return t.appNameOverride || ("AutoCat " + t.sym + " Rug Check & Authority Monitor");
 }
 function descFor(t) {
-  return t.descOverride || ("Live " + t.sym + " price, volume, liquidity and a RugCheck risk summary on one page, with one-click links to the AutoCat terminal scan, whale cluster map and bundle X-ray.");
+  return t.descOverride || (t.sym + " rug check from free public data: RugCheck risk score and flags, mint and freeze authority, top holders, pool depth, price and 24h volume — no wallet, no sign-up.");
 }
 function catLabel(cat) { const c = CATS_ALL.find(x => x[0] === cat); return c ? c[1] : cat; }
+/* "2026-12-10" -> "10 December 2026", for the lines that address a reader. */
+function longDate(iso) {
+  const MON = ["January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December"];
+  const p = iso.split("-").map(Number);
+  return p[2] + " " + MON[p[1] - 1] + " " + p[0];
+}
 function keywordsFor(t) {
   /* the head keywords follow the same split as the title: a dollar token is
-     searched as a reserve/supply monitor, a memecoin as a whale tracker. */
+     searched as a reserve/supply monitor, a memecoin as a rug and authority
+     check (4-314). */
   const s = t.sym.toLowerCase(), n = t.name.toLowerCase();
   const lead = t.titleOverride
     ? [s + " " + t.titleOverride.replace(t.sym + " ", "").split(",")[0].toLowerCase() + " monitor",
        s + " freeze authority", s + " liquidity"]
-    : [s + " whale tracker", s + " rug check"];
+    : [s + " rug check", s + " mint authority", s + " freeze authority", s + " rug pull check", s + " holders"];
   return lead.concat([
     s + " contract address", s + " price",
     "solana " + n + " scanner", n + " analysis", "autocat"
@@ -193,7 +233,7 @@ function head(t) {
         isPartOf: { "@id": "https://autocatsol.com/#website" },
         about: { "@type": "Thing", name: t.name + " (" + t.sym + ")", description: t.name + " token on Solana, mint " + t.mint },
         inLanguage: "en",
-        datePublished: TODAY,
+        datePublished: PUBLISHED,
         dateModified: TODAY,
         breadcrumb: { "@id": url + "#breadcrumb" }
       },
@@ -470,7 +510,7 @@ function related(t) {
   let out = `    <!-- ======================= RELATED SCANS ======================= -->
     <section class="related" aria-label="Solana token scans">
       <h2>All ${ALL.length} Solana token scans</h2>
-      <p class="fine">The same live panel and risk table, one page per token. Every address on this list is the token's canonical Solana mint, checked against DexScreener and RugCheck on 8 December 2026.</p>
+      <p class="fine">The same live panel and risk table, one page per token. Every address on this list is the token's canonical Solana mint, checked against DexScreener and RugCheck — the date of that check is printed under each page's name.</p>
 `;
   CATS_ALL.forEach(c => {
     const group = ALL.filter(x => x.cat === c[0]);
@@ -778,7 +818,7 @@ ${JSON.stringify(ld, null, 2)}
     </nav>
     <p class="lg-eyebrow">${ALL.length} live scans · free public data</p>
     <h1>Popular Solana token scans</h1>
-    <p class="lg-meta">Updated 8 December 2026 · <span data-hub-updated>prices load in a moment</span></p>
+    <p class="lg-meta">Updated ${longDate(TODAY)} · <span data-hub-updated>prices load in a moment</span></p>
     <p class="lg-lede">${ALL.length} tokens that get asked about most — memecoins, AI agents, DeFi and DePIN — each with its own page: live price and tape from DexScreener, a RugCheck risk summary, and a one-tap jump into the AutoCat terminal scan with the address already filled in. No wallet, no sign-up, nothing to install.</p>
 
     <!-- 🔥 Popular scans today (playbook #86) — the five pages a returning
@@ -802,7 +842,7 @@ ${fastTrade()}
       <p>From there each page hands off to the terminal, which adds the parts that need wallet-level work: the bundle X-ray, the early sniper and dev exit tracker, and the whale cluster map. Those panels print their sources and their limits, and so do these.</p>
 
       <h2>Start with the address, not the ticker</h2>
-      <p>Tickers are not unique on Solana. Every page on this list names the canonical mint in its header and in its structured data, and each one was checked against DexScreener and RugCheck on 8 December 2026. If a wallet, a post or a video gives you a different address for any token here, it is a different token — several names on this list have more than one mint in circulation, and one of them has a dozen.</p>
+      <p>Tickers are not unique on Solana. Every page on this list names the canonical mint in its header and in its structured data, and every address here was read back from DexScreener and RugCheck before its page was written — each page prints the date of its own check. If a wallet, a post or a video gives you a different address for any token here, it is a different token — several names on this list have more than one mint in circulation, and one of them has a dozen.</p>
 
       <h2>What this is not</h2>
       <p>None of these pages is a signal, a rating or a recommendation. RugCheck's score covers token-level hazards such as mint authority, freeze authority and LP locks; it says nothing about whether a token will go up, and a clean score on a memecoin with no product is still a memecoin with no product. Read the panel, then read the chart, then decide for yourself.</p>
@@ -1004,6 +1044,72 @@ function writeIfChanged(file, content) {
 if (CHECK_ONLY) process.exit(0);
 
 NEW.forEach(t => writeIfChanged(path.join(SCAN, t.slug + ".html"), page(t)));
+
+/* ---------------- head sync: one title rule, every page ----------------
+   page() writes the head of the generated pages, but ten pages in this
+   cluster were written by hand and three more (SOL, JUP, RAY) had their head
+   edited after the fact, so a change to titleFor/descFor used to reach only
+   the generated ones and leave the most-searched tickers on the old line.
+   This pass rewrites the fields the head rule owns — <title>, the three
+   descriptions, the two share titles, the h1, the build stamp, and the names
+   and dates inside the JSON-LD graph — on any page whose copy is not what
+   the rule now returns. Everything else on the page is left as it is: the
+   article, the panels, the address and the check date stay put. It is a
+   no-op on a page already in line, so a second rebuild writes nothing. */
+function syncHead(t) {
+  const file = path.join(SCAN, t.slug + ".html");
+  if (!fs.existsSync(file)) return;
+  const title = titleFor(t), desc = descFor(t), h1 = h1For(t), app = appNameFor(t);
+  let html = fs.readFileSync(file, "utf8");
+  const before = html;
+  const put = (re, next) => { html = html.replace(re, function () { return next; }); };
+  if (html.indexOf("<title>" + title + "</title>") === -1) put(/<title>[\s\S]*?<\/title>/, "<title>" + title + "</title>");
+  if (html.indexOf('<meta property="og:title" content="' + title + '">') === -1)
+    put(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + title + '">');
+  if (html.indexOf('<meta name="twitter:title" content="' + title + '">') === -1)
+    put(/<meta name="twitter:title" content="[^"]*">/, '<meta name="twitter:title" content="' + title + '">');
+  if (html.indexOf('<meta name="description" content="' + desc + '">') === -1)
+    put(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + desc + '">');
+  if (html.indexOf('<meta property="og:description" content="' + desc + '">') === -1)
+    put(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + desc + '">');
+  if (html.indexOf('<meta name="twitter:description" content="' + desc + '">') === -1)
+    put(/<meta name="twitter:description" content="[^"]*">/, '<meta name="twitter:description" content="' + desc + '">');
+  if (html.indexOf('<meta name="autocat-build" content="' + BUILD + '">') === -1)
+    put(/<meta name="autocat-build" content="[^"]*">/, '<meta name="autocat-build" content="' + BUILD + '">');
+  if (html.indexOf('<meta name="keywords" content="' + esc(keywordsFor(t)) + '">') === -1)
+    put(/<meta name="keywords" content="[^"]*">/, '<meta name="keywords" content="' + esc(keywordsFor(t)) + '">');
+  if (html.indexOf("<h1>" + h1 + "</h1>") === -1) put(/<h1>[\s\S]*?<\/h1>/, "<h1>" + h1 + "</h1>");
+
+  /* the JSON-LD graph repeats the head three times (WebPage name and
+     description, SoftwareApplication name and description). It is parsed
+     rather than pattern-matched so a node that moved cannot be skipped. */
+  const ldRe = /(<script type="application\/ld\+json">\n)([\s\S]*?)(\n<\/script>)/;
+  const ld = html.match(ldRe);
+  if (ld) {
+    let graph;
+    try { graph = JSON.parse(ld[2]); } catch (e) { graph = null; }
+    if (graph && Array.isArray(graph["@graph"])) {
+      let touched = false;
+      graph["@graph"].forEach(n => {
+        const set = (k, v) => { if (n[k] !== v) { n[k] = v; touched = true; } };
+        if (n["@type"] === "WebPage") {
+          set("name", title); set("description", desc);
+          /* datePublished is the page's own history and a title fix is not a
+             new publication, so only the modified date moves. */
+          set("dateModified", TODAY);
+        }
+        if (n["@type"] === "SoftwareApplication") { set("name", app); set("description", desc); }
+      });
+      if (touched) put(ldRe, ld[1] + JSON.stringify(graph, null, 2) + ld[3]);
+    } else {
+      console.log("  ! JSON-LD not parsed in " + t.slug + ".html — head kept as it is");
+    }
+  }
+  if (html === before) return;
+  fs.writeFileSync(file, html);
+  console.log("  ~ head: " + t.slug + ".html");
+}
+ALL.forEach(syncHead);
 
 /* the full-list patch below finds its block by the RELATED SCANS marker;
    the first pass of the three-scan row consumed it on a few pages, so put it

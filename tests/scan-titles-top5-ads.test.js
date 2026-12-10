@@ -4,7 +4,8 @@
 
      88  the eight stablecoin pages say what a dollar token is read for
          (reserve, freeze authority, liquidity) instead of the memecoin
-         "whale tracker, rug check & sniper analysis" line.
+         "rug check, mint & freeze authority, holders" line the cluster
+         now writes for every other token (that line changed on 2026-12-10).
      18  no page's share surface still carries the old terminal size:
          171 tools is gone, 176 is what the home page, ai.html, the
          whitepaper and the structured data say.
@@ -170,12 +171,20 @@ STABLE6.forEach(function (slug) {
     !/whale tracker/i.test(head6) && !/sniper analysis/i.test(head6));
 });
 
-/* a memecoin page keeps the old line — the override is per token */
+/* a memecoin page carries the cluster's own title rule, not a per-token
+   override. The rule moved on 2026-12-10 (playbook 4-314): the head now leads
+   with the ticker and the query a token page is searched for — "BONK rug
+   check", mint and freeze authority, holders — instead of the shared
+   "whale tracker, rug check & sniper analysis" template. What this block has
+   always guarded is unchanged: an override written for a dollar or stock
+   token must not spread to the memecoins. */
 var bonk = read("scan/bonk.html");
-ok("BONK keeps the whale-tracker title",
-  bonk.indexOf("<title>BONK Whale Tracker, Rug Check &amp; Sniper Analysis | AutoCat</title>") !== -1);
-ok("BONK keeps the whale-tracker h1",
-  bonk.indexOf("<h1>BONK whale tracker, rug check &amp; sniper analysis</h1>") !== -1);
+ok("BONK carries the rug-check title rule",
+  bonk.indexOf("<title>BONK Rug Check: Mint &amp; Freeze Authority, Holders | AutoCat</title>") !== -1);
+ok("BONK h1 is the rug-check line",
+  bonk.indexOf("<h1>BONK rug check — mint &amp; freeze authority, top holders, liquidity</h1>") !== -1);
+ok("BONK head is not a dollar-token monitor line",
+  !/Reserve|Custodian|Backing|Treasury|Collateral/.test(bonk.slice(0, bonk.indexOf("</head>"))));
 
 ok("the token data rows count 288", ALL.length === 288, ALL.length);
 ok("only the sixteen dollar-token pages and the seventeen stock pages carry a title override",
