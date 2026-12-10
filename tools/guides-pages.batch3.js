@@ -246,6 +246,7 @@ const GUIDES3 = [
   {
     slug: "solana-wallet-drainer-signatures",
     key: "Wallet drainer signatures",
+    partner: "vpn",
     short: ["Spot a drainer signature", "The four things to never sign"],
     title: "Solana Wallet Drainers: Free Signature Checks",
     desc: "A drainer does not need your seed phrase, only one signature. The four request types that empty a Solana wallet, how to read them, and what to do after a mistake. Free check.",

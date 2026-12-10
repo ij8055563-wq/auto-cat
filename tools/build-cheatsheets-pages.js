@@ -499,6 +499,20 @@ ${PAGES.map(p => `      <li>
       </div>
     </article>
 
+    <!-- ======================= PARTNER TOOLS ======================= -->
+    <aside class="prtn" aria-label="Partner tools">
+      <p class="prtn-k">Partner tools</p>
+      <div>
+        <h3>Two things a sheet cannot do for you</h3>
+        <p>Every sheet here is a page: it teaches the syntax, prints the output it was checked against, and asks for nothing. The two partner tools below cover what a page cannot — holding the logins, keys and notes that sit around a config in one place, and putting an encrypted tunnel under the connection when you open a shell from a network you do not administer.</p>
+      </div>
+      <div class="prtn-links">
+        <a class="prtn-btn" href="https://go.nordpass.io/aff_c?offer_id=488&amp;aff_id=163146&amp;url_id=33221" target="_blank" rel="sponsored noopener noreferrer">NordPass ↗</a>
+        <a class="prtn-btn" href="https://go.nordvpn.net/aff_c?offer_id=15&amp;aff_id=163146&amp;url_id=23180" target="_blank" rel="sponsored noopener noreferrer">NordVPN ↗</a>
+      </div>
+      <p class="prtn-note">Affiliate links · AutoCat earns a commission if you subscribe, and what you pay is unchanged. Every sheet above works without them.</p>
+    </aside>
+
 ${disclaimer()}
   </div>
 </main>

@@ -122,6 +122,49 @@ ${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="
     </div>`;
 }
 
+/* ---------------- partner note ---------------- */
+/* One affiliate box, on the two guides whose subject is a signature or a
+   check made over a network the reader does not administer. The links are
+   Nord Security's own tracking links, served from go.nordvpn.net /
+   go.nordpass.io; each one opens in a new tab with
+   rel="sponsored noopener noreferrer", and the note under it states the
+   commission on the page. No banner, no image, no script, no claim that the
+   product does the guide's job for the reader — the copy says the opposite. */
+const PARTNER = {
+  vpn: {
+    k: "Partner · Network",
+    href: "https://go.nordvpn.net/aff_c?offer_id=15&amp;aff_id=163146&amp;url_id=23180",
+    btn: "See NordVPN ↗",
+    product: "NordVPN"
+  }
+};
+const PARTNER_COPY = {
+  "solana-wallet-drainer-signatures": {
+    h: "The drainer needs your signature. The page that asks for it arrives over a network.",
+    p: "Nothing here replaces the domain check and a VPN does not stop a drainer or turn a lookalike into the real site. What NordVPN changes is the line between your device and the page you are reading: on a hotspot, a coworking Wi-Fi or a hotel router, traffic goes through an encrypted tunnel to the VPN server, so the network in front of you sees that tunnel instead of the sites and endpoints you open."
+  },
+  "solana-token-check-before-buying": {
+    h: "Where you run the check changes who can watch it",
+    p: "Every check in this guide reads public data, so it is safe to run anywhere — the accounts and sites you sign into around it are not. NordVPN encrypts the traffic between your device and its server, which matters most on a café, airport or hotel network you do not administer. It does not make a token safe and it does not replace a single step below; it only keeps the network in front of you from reading the connection."
+  }
+};
+function partner(p) {
+  if (!p.partner) return "";
+  const c = PARTNER[p.partner];
+  const t = PARTNER_COPY[p.slug];
+  if (!c || !t) { bad(p.slug + ": partner note has no copy"); return ""; }
+  return `    <!-- ======================= PARTNER ======================= -->
+    <aside class="prtn" aria-label="Partner">
+      <p class="prtn-k">${c.k}</p>
+      <div>
+        <h3>${t.h}</h3>
+        <p>${t.p}</p>
+      </div>
+      <a class="prtn-btn" href="${c.href}" target="_blank" rel="sponsored noopener noreferrer">${c.btn}</a>
+      <p class="prtn-note">Affiliate link · AutoCat earns a commission if you subscribe, and what you pay is unchanged. This guide works without it.</p>
+    </aside>`;
+}
+
 /* ---------------- structured data ---------------- */
 function ldFor(p) {
   const url = urlFor(p.slug);
@@ -420,6 +463,8 @@ ${tools}
     </div>
 
 ${fastTrade()}
+
+${partner(p)}
 
     <!-- ======================= FAQ ======================= -->
     <section class="article">

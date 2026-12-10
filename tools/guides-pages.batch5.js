@@ -24,6 +24,7 @@ const GUIDES5 = [
   {
     slug: "solana-token-check-before-buying",
     key: "Pre-buy token check",
+    partner: "vpn",
     short: ["Check a token before buying", "Eight steps, cheapest first"],
     title: "Solana Token Check Before Buying: the 8-Step Order",
     desc: "The eight checks a Solana buyer runs before pressing buy — the mint address, both authorities, Token-2022 extensions, LP and pool depth, holder concentration and a sell test, all on free public data.",
