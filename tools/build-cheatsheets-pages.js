@@ -249,7 +249,7 @@ function crossLinks(p) {
       <h2>The other cheat sheets</h2>
       <ul>
 ${others.map(x => `        <li><a href="/cheatsheets/${x.slug}.html">${esc(x.shortQ)}<em>${esc(x.tag)}</em></a></li>`).join("\n")}
-        <li><a href="/cheatsheets/">All ${PAGES.length} sheets, on the cheat-sheet hub<em>One page each</em></a></li>
+        <li><a href="/cheatsheets/">All eighteen, on the cheat-sheet hub<em>One page each</em></a></li>
       </ul>
     </section>`;
 }
@@ -295,7 +295,7 @@ ${header("/cheatsheets/")}
 
     <p class="lg-eyebrow">Cheat sheet · ${esc(p.tag)}</p>
     <h1>${inline(p.question)}</h1>
-    <p class="lg-meta">Checked 10 December 2026 · tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all ${PAGES.length} sheets</a></p>
+    <p class="lg-meta">Checked 10 December 2026 · tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all eighteen sheets</a></p>
     <p class="lg-lede">${inline(p.lede)}</p>
 
     <!-- ======================= THE THREE LINES ======================= -->
