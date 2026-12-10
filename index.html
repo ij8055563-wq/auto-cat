@@ -1493,17 +1493,32 @@
      click. It is hidden until the endpoint answers, so a slow or missing
      API leaves the footer exactly as it is. */
   .visit-count{
-    margin:12px 0 0;font-size:11px;line-height:1.5;letter-spacing:.01em;
-    color:var(--muted-2);font-weight:500;opacity:.85;
+    margin:14px 0 0;display:flex;justify-content:center;font-size:11px;line-height:1.5;letter-spacing:.01em;
+    color:var(--muted-2);font-weight:500;opacity:.9;
   }
   .visit-count[hidden]{display:none}
   .visit-count .vh{
     position:absolute;width:1px;height:1px;margin:-1px;padding:0;
     overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
   }
+  /* The pill the owner asked for: one centred badge, a live dot, and the
+     word the number belongs to, so "96 today · 867 all time" reads as
+     visitors without a caption above it. */
+  .vc-badge{
+    display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+    border:1px solid rgba(20,241,149,.26);background:rgba(20,241,149,.055);
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);white-space:nowrap;
+  }
+  .vc-badge i{
+    width:6px;height:6px;border-radius:999px;background:var(--green);
+    box-shadow:0 0 9px rgba(20,241,149,.85);flex:0 0 auto;
+  }
+  .vc-badge .vc-label{color:var(--muted-2);font-weight:700}
+  .vc-badge b{color:var(--text);font-weight:800}
   @media (max-width:620px){
     .to-top{right:12px;bottom:12px;padding:9px 12px;font-size:11px}
     .visit-count{font-size:10.5px}
+    .vc-badge{padding:4px 10px;font-size:9.6px;gap:5px}
   }
 
   /* ============ 13j. WEEKLY ARENA HALL OF FAME ============ */
@@ -2544,7 +2559,24 @@
     .acw-log{padding:12px 12px 4px}
     .acw-chiprow{padding:8px 12px 0}
     .acw-form{padding:9px 12px}
-    .to-top{right:12px;bottom:80px;padding:9px 12px;font-size:11px}
+    .to-top{right:10px;bottom:74px;padding:8px 10px;font-size:10.5px;gap:4px}
+    .to-top.is-on{opacity:.78}
+  }
+
+  /* ============ 31. iOS SAFARI FIELD ZOOM (2026-12-10) ============
+     Safari on iOS zooms the whole page in when a focused field's text is
+     smaller than 16px, and it never zooms back out — on a 390px phone that
+     leaves the page half off-screen after the first tap in a tool panel.
+     Every field on the page is now 16px on a phone; the desktop sizes
+     (11.5–14px, mono) stay exactly as they are. Radio, checkbox, range and
+     the button-ish inputs carry no text, so they are left alone. */
+  @media (max-width:768px){
+    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+    textarea,
+    select{font-size:16px !important}
+    /* The tool search keeps the smaller hint so the whole sentence still reads
+       on a phone; only the 16px on the field itself stops the zoom. */
+    .l19-search input::placeholder{font-size:12.5px}
   }
 </style>
 <!-- Google tag (gtag.js) -->
@@ -2739,7 +2771,7 @@
     flex:1 1 210px;min-width:0;padding:12px 13px;border-radius:12px;border:1px solid var(--line-soft);
     background:rgba(3,2,8,.72);color:var(--text);font-family:var(--mono);font-size:13px
   }
-  .hc-row input::placeholder{color:#7F7A97;font-family:var(--font);font-size:12.5px}
+  .hc-row input::placeholder{color:#7F7A97;font-family:var(--font);font-size:inherit}
   .hc-row input:focus{outline:none;border-color:rgba(20,241,149,.6);box-shadow:0 0 0 3px rgba(20,241,149,.14)}
   .hc-row .btn{flex:0 0 auto;white-space:nowrap}
   .hc-samples{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}
@@ -5539,7 +5571,7 @@
 
 /* --- toolbar --- */
 .l19-bar{position:relative;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 44px;gap:10px;padding:16px 22px 0}
-.l19-search{display:flex;align-items:center;gap:8px;border:1px solid var(--line-soft);border-radius:14px;
+.l19-search{display:flex;align-items:center;gap:8px;border:1px solid var(--line-soft);border-radius:14px;min-width:0;
   background:rgba(255,255,255,.03);padding:0 12px}
 .l19-search span{color:var(--muted-2);font-size:16px}
 .l19-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);
@@ -7366,7 +7398,7 @@
       <span>© 2026 AutoCat. Built by a cat. Obviously.</span>
       <span>Solana · pump.fun · 24/7</span>
     </div>
-    <p class="visit-count" id="visitCount" hidden><span class="vh">AutoCat visitors:</span> <span data-visit>—</span></p>
+    <p class="visit-count" id="visitCount" hidden><span class="vh">AutoCat visitors:</span><span class="vc-badge"><i aria-hidden="true"></i><span class="vc-label" aria-hidden="true">Visitors:</span> <span data-visit>—</span></span></p>
   </div>
 </footer>
 
@@ -11719,20 +11751,35 @@ window.AutoCatGraduating = (function () {
 
 <script>
 /* =====================================================================
-   Back-to-top. Plus the footer visitor line: the number is asked for once
-   per reader per KST day (localStorage holds the day), and repainted only
-   when the endpoint answers ok. Anything else — a slow worker, the free
-   KV write budget spent, an offline reader — leaves the line hidden: no
-   error, no console noise, no layout jump.
+   Back-to-top. Plus the footer visitor line: one counted visit per reader
+   per KST day (localStorage holds the day), repainted only when the endpoint
+   answers ok, and refreshed every 35 seconds while the page is in front of
+   the reader. Anything else — a slow worker, the free KV write budget spent,
+   an offline reader — leaves the line hidden: no error, no console noise, no
+   layout jump.
    ===================================================================== */
 (function () {
   "use strict";
   var top = document.getElementById("toTop");
   if (!top) return;
+  /* On a phone the pill sits over the tail of a line or a card label. It still
+     answers a tap, but after 2.6 seconds of not scrolling it fades away and
+     comes back on the next scroll — so nothing stays covered. Desktop keeps
+     the pill on for good. */
+  var phone = window.matchMedia ? window.matchMedia("(max-width:768px)") : null;
+  var idle = null;
+  function idleOff() {
+    clearTimeout(idle);
+    if (!phone || !phone.matches) return;
+    idle = setTimeout(function () {
+      top.classList.remove("is-on");
+    }, 2600);
+  }
 
   function onScroll() {
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
     top.classList.toggle("is-on", y > 640);
+    idleOff();
   }
   top.addEventListener("click", function (e) {
     e.preventDefault();
@@ -11746,12 +11793,37 @@ window.AutoCatGraduating = (function () {
   onScroll();
 })();
 
+/* ---------------- the hero check placeholder ----------------
+   The desktop sentence is true but long: at 390px, with the field now 16px
+   (no Safari zoom), it cuts off mid-word. A phone gets the short version; the
+   markup keeps the full one, so the copy and its test are unchanged. */
+(function () {
+  "use strict";
+  var input = document.getElementById("heroCheckInput");
+  if (!input) return;
+  var full = input.getAttribute("placeholder");
+  var short = "Paste a Solana CA";
+  var mq = window.matchMedia ? window.matchMedia("(max-width:620px)") : null;
+  function sync() {
+    input.setAttribute("placeholder", mq && mq.matches ? short : full);
+  }
+  sync();
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener("change", sync);
+    else if (mq.addListener) mq.addListener(sync);
+  }
+})();
+
 /* ---------------- the footer visitor line ---------------- */
-/* One request per reader per KST day. The day is kept in localStorage, so a
-   reader who comes back today asks for the number (GET) instead of being
+/* One counted visit per reader per KST day. The day is kept in localStorage,
+   so a reader who comes back today asks for the number (GET) instead of being
    counted again (POST); the counter itself lives on the AutoCat worker and
    stores no address. The line is hidden in the markup and only painted on an
-   ok answer: a failing endpoint costs the reader nothing. */
+   ok answer: a failing endpoint costs the reader nothing.
+   Since 2026-12-10 the number is also re-read every 35 seconds while the page
+   is open (owner request: a phone left on the footer kept showing 85). The
+   refresh is a GET, so it is a read and not a visit — the daily POST stays the
+   only write — and a hidden tab asks for nothing until it is looked at again. */
 (function () {
   "use strict";
   var el = document.getElementById("visitCount");
@@ -11760,6 +11832,8 @@ window.AutoCatGraduating = (function () {
   if (!slot) return;
   var API = "https://autocat-tg-bot.ij8055563.workers.dev/api/visit";
   var DAY_KEY = "autocat_visit_day";
+  var POLL_MS = 35000;
+  var poll = null;
 
   function kstDay() {
     return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
@@ -11773,8 +11847,56 @@ window.AutoCatGraduating = (function () {
   }
   function paint(d) {
     if (!d || d.ok !== true || typeof d.today !== "number" || typeof d.total !== "number") return;
-    slot.textContent = count(d.today) + " today · " + count(d.total) + " all time";
+    var today = document.createElement("b");
+    today.textContent = count(d.today);
+    var total = document.createElement("b");
+    total.textContent = count(d.total);
+    slot.textContent = "";
+    slot.appendChild(today);
+    slot.appendChild(document.createTextNode(" today · "));
+    slot.appendChild(total);
+    slot.appendChild(document.createTextNode(" all time"));
     el.hidden = false;
+    startPoll();
+  }
+  function onScreen() {
+    return document.visibilityState !== "hidden";
+  }
+  /* A refresh: the same endpoint, read-only, only while the page is in front
+     of the reader. Six seconds is plenty for a number and keeps a dead worker
+     from stacking requests up. */
+  function read() {
+    if (!onScreen()) return;
+    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (ctl) {
+        try {
+          ctl.abort();
+        } catch (err) {}
+      }
+    }, 6000);
+    var opts = { method: "GET", headers: { accept: "application/json" }, cache: "no-store" };
+    if (ctl) opts.signal = ctl.signal;
+    fetch(API, opts)
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (d) {
+        clearTimeout(timer);
+        paint(d);
+      })
+      .catch(function () {
+        clearTimeout(timer);
+      });
+  }
+  /* Starts once, after the first answer painted: a visitor line that never
+     loaded has nothing to keep fresh. */
+  function startPoll() {
+    if (poll || typeof setInterval !== "function") return;
+    poll = setInterval(read, POLL_MS);
+    document.addEventListener("visibilitychange", function () {
+      if (onScreen()) read();
+    });
   }
   function load() {
     if (navigator.webdriver) return; // a bot that announces itself is not a reader

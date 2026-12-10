@@ -15,9 +15,12 @@
 
      1. One #visitCount line, after the copyright, hidden in the markup,
         11px and grey, nothing to click, with a screen-reader sentence.
-     2. One request to the counter API per page load, a POST only when
-        this browser has not been counted today (localStorage holds the
-        KST day), a GET otherwise — never a poll, never a per-section hit.
+     2. One counted visit per reader per KST day, a POST only when this
+        browser has not been counted today (localStorage holds the KST day),
+        a GET otherwise. Since 2026-12-10 the owner asked for the number to
+        keep moving while the page is open, so the same GET is repeated every
+        35 s — but only while the tab is in front of the reader, never as a
+        second write, and never before the first answer painted.
      3. Failure is silent: the line stays hidden, the catch is empty, and
         nothing is logged to the console.
      4. GA4 is still on the page once, and the neighbours in the footer
@@ -60,6 +63,11 @@ ok("the line sits after the copyright in the footer",
   home.indexOf('class="copyright"') < home.indexOf('id="visitCount"'));
 ok("the line is nothing to click",
   !/<a[^>]*id="visitCount"|<button[^>]*id="visitCount"/.test(home));
+ok("the line is centred in the footer", /justify-content:center/.test(css), css);
+ok("a visible Visitors label sits beside the numbers",
+  home.indexOf('<span class="vc-label" aria-hidden="true">Visitors:</span>') !== -1);
+ok("the numbers ride in one pill with a live dot",
+  /<span class="vc-badge"><i aria-hidden="true"><\/i>/.test(home) && /\.vc-badge\{[\s\S]*?border-radius:999px/.test(home));
 
 /* ---------- 2. one request per load, a hit once a day ---------- */
 ok("the line calls the counter API once", count(home, API) === 1, count(home, API));
@@ -71,7 +79,15 @@ ok("a reader who was already counted is not counted again",
   /if \(!seen\) \{[\s\S]{0,120}localStorage\.setItem\(DAY_KEY, day\)/.test(home));
 ok("the request gives up after six seconds", home.indexOf("6000") !== -1 && home.indexOf("ctl.abort()") !== -1);
 ok("a bot that announces itself is not counted", home.indexOf("navigator.webdriver") !== -1);
-ok("there is no poll and no interval", !/setInterval\([\s\S]{0,200}visitCount/.test(home));
+ok("the number is re-read every 35 seconds",
+  /var POLL_MS = 35000;/.test(home) && /setInterval\(read, POLL_MS\)/.test(home));
+ok("a re-read is a GET, never a second count", /var opts = \{ method: "GET"/.test(home));
+ok("a hidden tab asks for nothing",
+  /document\.visibilityState !== "hidden"/.test(home) &&
+  home.indexOf('addEventListener("visibilitychange"') !== -1);
+ok("the timer starts only after the first answer painted",
+  /el\.hidden = false;\s*startPoll\(\);/.test(home));
+ok("one interval for the visitor line", count(home, "setInterval(read") === 1, count(home, "setInterval(read"));
 
 /* ---------- 3. failure is silent ---------- */
 ok("the line only paints an ok answer with numbers",
