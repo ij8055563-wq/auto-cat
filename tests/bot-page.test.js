@@ -96,7 +96,7 @@ ok("no admin rights needed is said plainly", html.indexOf("no admin rights neede
 ok("removal is explained", html.indexOf("Removing it is the same two taps") !== -1);
 
 /* ---- the trust block ---- */
-["No wallet connection", "Read-only data", "No ads, no sponsored pushes", "Commands only", "Not financial advice"]
+["No wallet connection", "Read-only data", "No spam DMs, no group blasts", "Commands only", "Not financial advice"]
   .forEach(function (line) { ok("trust: " + line, html.indexOf(line) !== -1); });
 
 /* ---- the site's other doors ---- */
