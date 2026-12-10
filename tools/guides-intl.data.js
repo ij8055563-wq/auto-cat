@@ -3193,11 +3193,50 @@ const HUBS = [
   { lang: "pt", today: "2026-12-10" }
 ];
 
+/* ---------------- English ↔ localized pairing (hreflang) ----------------
+   One English URL per localized topic. hreflang needs a single English
+   member per cluster: where the English guide carries a different slug the
+   value is that page, and where there is no English page yet it is null so
+   the localized copies emit neither en nor x-default instead of pointing
+   at a hub that is not their twin. `solana-rugpull-check` used the glossary
+   entry /glossary/rug-pull.html until the English guide existed; it now
+   points at the guide, which is the same document in English. */
+const SITE = "https://autocatsol.com";
+const LANG_ORDER = ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi", "tl"];
+const HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de",
+  pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi", tl: "tl" };
+const TOPIC_EN = {
+  "solana-rugpull-check": "/guides/solana-rugpull-check.html",
+  "solana-bundle-wallet-check": "/guides/how-to-spot-solana-bundler.html",
+  "solana-honeypot-check": "/guides/how-to-check-solana-token-honeypot.html",
+  "token-2022-freeze-authority-risks": "/guides/token-2022-freeze-authority-risks.html",
+  "solana-lp-burn-vs-lock-check": "/guides/solana-lp-burn-vs-lock-check.html",
+  "solana-slippage-mev-protection": "/guides/calculate-amm-slippage-before-selling.html",
+  "read-solana-token-holder-distribution": "/guides/read-solana-token-holder-distribution.html",
+  "solana-sniper-bot-detection": "/guides/solana-sniper-bot-detection.html",
+  "solana-wallet-drainer-signatures": "/guides/solana-wallet-drainer-signatures.html",
+  "what-is-mint-authority": "/glossary/mint-authority.html",
+  "solana-token-check-before-buying": null
+};
+const GUIDES_ALL = GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID,
+  GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2);
+/* Every localized page whose English counterpart is enPath, in LANGS order. */
+function intlAltsFor(enPath) {
+  const out = [];
+  LANG_ORDER.forEach(lang => {
+    const g = GUIDES_ALL.find(x => x.lang === lang && TOPIC_EN[x.slug] === enPath);
+    if (g) out.push({ lang, hreflang: HREFLANG[lang], href: SITE + "/" + lang + "/guides/" + g.slug + ".html" });
+  });
+  return out;
+}
+
 module.exports = {
   UI,
-  GUIDES_INTL: GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID, GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2),
+  GUIDES_INTL: GUIDES_ALL,
   TODAY,
   LAST_CHECKED,
   HUBS,
-  LANGS: ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi", "tl"]
+  TOPIC_EN,
+  intlAltsFor,
+  LANGS: LANG_ORDER
 };

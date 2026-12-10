@@ -1420,4 +1420,4 @@ const GUIDES = [
   },
 ];
 
-module.exports = { GUIDES: GUIDES.concat(require("./guides-pages.batch2.js").GUIDES2, require("./guides-pages.batch3.js").GUIDES3), TODAY, LAST_CHECKED: "8 December 2026" };
+module.exports = { GUIDES: GUIDES.concat(require("./guides-pages.batch2.js").GUIDES2, require("./guides-pages.batch3.js").GUIDES3, require("./guides-pages.batch4.js").GUIDES4), TODAY, LAST_CHECKED: "8 December 2026" };

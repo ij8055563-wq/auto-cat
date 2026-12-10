@@ -32,6 +32,7 @@ const OUT = path.join(ROOT, "glossary");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { TERMS, TODAY, LAST_CHECKED } = require("./glossary-pages.data.js");
+const { intlAltsFor } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
 /* The scan count printed in the "live token scans" cross-links comes from
    the scan cluster itself, so adding a batch of /scan/ pages never leaves
@@ -233,6 +234,17 @@ function ldFor(p) {
 function head(p) {
   const url = urlFor(p.slug);
   const t = esc(p.title), d = esc(p.desc);
+  /* Two terms answer a topic the localized guides also carry: rug pull (the
+     English guide now, not this page) and mint authority. Where a localized
+     cluster points at this term, the term points back with the same set, so
+     the cluster is reciprocal. Everything else emits nothing. */
+  const intlAlts = intlAltsFor("/glossary/" + p.slug + ".html");
+  const altTags = intlAlts.length
+    ? `  <link rel="alternate" hreflang="en" href="${url}">\n`
+      + intlAlts.map(a => `  <link rel="alternate" hreflang="${a.hreflang}" href="${a.href}">`).join("\n")
+      + `\n  <link rel="alternate" hreflang="x-default" href="${url}">`
+      + "\n"
+    : "";
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -245,7 +257,7 @@ function head(p) {
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="article">
+${altTags}<meta property="og:type" content="article">
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="${t}">

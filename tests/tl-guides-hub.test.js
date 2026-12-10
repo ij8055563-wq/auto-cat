@@ -160,7 +160,10 @@ GUIDES.forEach(slug => {
   ok(slug + ": self canonical", h.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
   ok(slug + ": og:locale tl_PH", h.indexOf('property="og:locale" content="tl_PH">') !== -1);
   ok(slug + ": og:url is itself", h.indexOf('property="og:url" content="' + url + '">') !== -1);
-  ok(slug + ": x-default to the English hub", h.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + '/guides/">') !== -1);
+  const enPath = data.TOPIC_EN[slug];
+  ok(slug + ": x-default names its English twin, or nothing when there is none",
+    enPath ? h.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + enPath + '">') !== -1
+      : h.indexOf('hreflang="x-default"') === -1);
   ok(slug + ": tl alternate to itself", h.indexOf('<link rel="alternate" hreflang="tl" href="' + url + '">') !== -1);
   ok(slug + ": GA4 exactly once", count(page, "gtag('config', '" + GA4 + "')") === 1);
   ok(slug + ": AdSense present", h.indexOf("ca-pub-5516996710274122") !== -1);

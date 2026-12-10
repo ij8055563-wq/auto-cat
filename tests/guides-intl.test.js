@@ -23,7 +23,7 @@ const cp = require("child_process");
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
 const DATA = require("../tools/guides-intl.data.js");
-const { UI, GUIDES_INTL, LANGS } = DATA;
+const { UI, GUIDES_INTL, LANGS, TOPIC_EN } = DATA;
 
 /* A topic does not have to exist in every language: the test reads the
    coverage from the data and asserts that hreflang and the switcher point
@@ -107,8 +107,22 @@ GUIDES_INTL.forEach(g => {
   ok(rel + " does not declare an hreflang for a missing language",
     LANGS.filter(l => peers.indexOf(l) === -1).every(l =>
       head.indexOf('hreflang="' + HREFLANG[l] + '" href="' + SITE + "/" + l + "/guides/" + g.slug + '.html"') === -1));
-  ok(rel + " declares x-default to the English hub",
-    head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + '/guides/">') !== -1);
+  /* The English member of the cluster is the same topic in English — a guide
+     with the same slug, or the guide that covers it under another slug. Where
+     no English page exists yet the page emits neither en nor x-default rather
+     than naming a hub that is not its twin. */
+  const enPath = TOPIC_EN[g.slug];
+  if (enPath) {
+    ok(rel + " declares hreflang en to its English twin",
+      head.indexOf('<link rel="alternate" hreflang="en" href="' + SITE + enPath + '">') !== -1);
+    ok(rel + " names its English twin as x-default",
+      head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + enPath + '">') !== -1);
+    ok(rel + " switcher opens the English twin",
+      html.indexOf('href="' + enPath + '" hreflang="en" lang="en">English</a>') !== -1);
+  } else {
+    ok(rel + " declares neither en nor x-default, having no English page",
+      head.indexOf('hreflang="en"') === -1 && head.indexOf('hreflang="x-default"') === -1);
+  }
   ok(rel + " shows the language switcher for every language that has this topic", peers.every(l =>
     html.indexOf('href="' + SITE + "/" + l + "/guides/" + g.slug + '.html"') !== -1));
 

@@ -18,7 +18,8 @@
    Structured data per page: WebPage + BreadcrumbList + HowTo + FAQPage +
    SoftwareApplication + Organization, with inLanguage set to the page's
    language. Every page carries hreflang alternates for the same topic in
-   the other languages, plus x-default to the English /guides/ hub.
+   the other languages and for the English twin of that topic, which is also
+   the page x-default names; a topic with no English page yet emits neither.
 
    ai.html is never read or written by this builder.
    ===================================================================== */
@@ -30,7 +31,7 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
-const { UI, GUIDES_INTL, TODAY, LANGS, HUBS } = require("./guides-intl.data.js");
+const { UI, GUIDES_INTL, TODAY, LANGS, HUBS, TOPIC_EN } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
@@ -336,6 +337,14 @@ function head(g) {
   const t = esc(g.title), d = esc(g.desc);
   const alts = langsFor(g.slug).map(l =>
     `  <link rel="alternate" hreflang="${HREFLANG[l]}" href="${urlFor(l, g.slug)}">`).join("\n");
+  /* The English twin of this topic, and the page x-default names. Where the
+     English guide has a different slug it is TOPIC_EN's value; where no
+     English page exists yet the topic emits neither, rather than declaring
+     a hub that is not the same document. */
+  const enPath = TOPIC_EN[g.slug] || null;
+  const enTags = enPath
+    ? `  <link rel="alternate" hreflang="en" href="${SITE}${enPath}">\n  <link rel="alternate" hreflang="x-default" href="${SITE}${enPath}">\n`
+    : "";
   return `<!DOCTYPE html>
 <html lang="${ui.htmlLang}">
 <head>
@@ -348,8 +357,7 @@ function head(g) {
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
 <link rel="canonical" href="${url}">
-  <link rel="alternate" hreflang="x-default" href="${SITE}/guides/">
-${alts}
+${enTags}${alts}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="${ui.locale}">
@@ -488,7 +496,7 @@ ${s.blocks.map(renderBlock).join("\n")}
     l === g.lang
       ? `        <a href="${urlFor(l, g.slug)}" aria-current="page">${LANG_LABEL[l]}</a>`
       : `        <a href="${urlFor(l, g.slug)}" hreflang="${HREFLANG[l]}" lang="${UI[l].htmlLang}">${LANG_LABEL[l]}</a>`
-  ).concat([`        <a href="/guides/" hreflang="en" lang="en">English</a>`]).join("\n");
+  ).concat([`        <a href="${TOPIC_EN[g.slug] || "/guides/"}" hreflang="en" lang="en">English</a>`]).join("\n");
 
   const siblings = others.map(x => `          <li><a href="/${x.lang}/guides/${x.slug}.html"><b>${esc(x.h1)}</b><span>${esc(x.desc)}</span></a></li>`).join("\n");
 

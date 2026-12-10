@@ -6,7 +6,8 @@
      node tools/build-guides-pages.js --check    # validate only, no writes
 
    What it writes:
-     guides/<slug>.html   twenty long-tail guides (data: tools/guides-pages.data.js)
+     guides/<slug>.html   twenty-one long-tail guides (data: tools/guides-pages.data.js
+                          and its batch2/3/4 files)
      guides/index.html    the guide hub
      guides/guides.css    the guide-only styles (shared palette, shared chrome)
      sitemap.xml          ensures one <url> per guide + the hub (idempotent)
@@ -30,7 +31,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { GUIDES, TODAY, LAST_CHECKED } = require("./guides-pages.data.js");
 const { TERMS } = require("./glossary-pages.data.js");
-const { GUIDES_INTL, LANGS } = require("./guides-intl.data.js");
+const { GUIDES_INTL, LANGS, HUBS, intlAltsFor } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
 
 /* the token pages people look up most (playbook #176-200): the guide and
@@ -223,6 +224,7 @@ function head(p) {
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
 <link rel="canonical" href="${url}">
+${altTagsFor("/guides/" + p.slug + ".html")}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
@@ -425,7 +427,7 @@ ${fastTrade()}
 ${faqHtml}
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
-        <a class="btn" href="/guides/">All 20 guides →</a>
+        <a class="btn" href="/guides/">All ${GUIDES.length} guides →</a>
       </div>
     </section>
 
@@ -458,6 +460,24 @@ ${footerNav()}
 const INTL_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia", hi: "हिन्दी", tl: "Filipino" };
 const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi", tl: "tl" };
 const INTL_TOPIC = { "solana-rugpull-check": "rug check", "solana-bundle-wallet-check": "bundle check", "solana-honeypot-check": "honeypot check", "token-2022-freeze-authority-risks": "Token-2022 authority", "solana-lp-burn-vs-lock-check": "LP burn vs lock", "solana-slippage-mev-protection": "slippage & MEV", "read-solana-token-holder-distribution": "holder distribution", "solana-sniper-bot-detection": "sniper bots", "solana-token-check-before-buying": "token check", "what-is-mint-authority": "mint authority", "solana-wallet-drainer-signatures": "wallet drainer" };
+/* The English page's alternate set: itself as en, every localized page whose
+   topic maps to this URL, and x-default to this same page (English is the
+   default). A guide no localized cluster points at emits nothing, because a
+   cluster of one needs no hreflang. */
+function altTagsFor(enPath) {
+  const alts = intlAltsFor(enPath);
+  if (!alts.length) return "";
+  const url = SITE + enPath;
+  return `  <link rel="alternate" hreflang="en" href="${url}">\n`
+    + alts.map(a => `  <link rel="alternate" hreflang="${a.hreflang}" href="${a.href}">`).join("\n")
+    + `\n  <link rel="alternate" hreflang="x-default" href="${url}">`;
+}
+/* The hub's own cluster: English /guides/ plus the five hand-written doors.
+   The articles inside each language are a separate cluster per topic; this
+   one exists so the six hub pages point at each other as one set. */
+const hubAlts = `  <link rel="alternate" hreflang="en" href="${SITE}/guides/">\n`
+  + HUBS.map(h => `  <link rel="alternate" hreflang="${INTL_HREF[h.lang]}" href="${SITE}/${h.lang}/guides/">`).join("\n")
+  + `\n  <link rel="alternate" hreflang="x-default" href="${SITE}/guides/">`;
 function intlCards() {
   return GUIDES_INTL.map(g => `        <li><a class="hub-card" href="/${g.lang}/guides/${g.slug}.html" hreflang="${INTL_HREF[g.lang]}" lang="${g.lang === "zh" ? "zh-Hans" : g.lang}">
           <span class="hk">${INTL_LABEL[g.lang]} · ${esc(INTL_TOPIC[g.slug] || "guide")}</span>
@@ -470,8 +490,8 @@ function intlCards() {
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/guides/";
-  const title = "Free Solana Guides: 20 Checks Before You Buy, No Wallet | AutoCat";
-  const desc = "Twenty free, in-depth Solana guides — bundles, honeypots, fake contract addresses, approvals, holder distribution, slippage math, pump.fun migration, fees and unprotected exits. No sign-up, no wallet connection.";
+  const title = "Free Solana Guides: " + GUIDES.length + " Checks Before You Buy, No Wallet | AutoCat";
+  const desc = "Twenty-one free, in-depth Solana guides — bundles, honeypots, fake contract addresses, approvals, holder distribution, slippage math, pump.fun migration, fees and unprotected exits. No sign-up, no wallet connection.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -534,6 +554,7 @@ function hub() {
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
 <link rel="canonical" href="${url}">
+${hubAlts}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
@@ -581,12 +602,12 @@ ${headerNav()}
       <a href="/">AutoCat</a><span class="sep">/</span><span>Guides</span>
     </nav>
     <div class="cmp-hero g-hero">
-      <p class="lg-eyebrow">Guide library · 20 long-tail reads</p>
+      <p class="lg-eyebrow">Guide library · ${GUIDES.length} long-tail reads</p>
       <h1>Solana guides that answer the question before the buy</h1>
       <p class="lg-meta">Published ${LAST_CHECKED} · AutoCat research desk · every method runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Twenty guides for the questions that come up between seeing a ticker and pressing buy: is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost, what happens at a migration, and what should I pay to land the transaction. Each one is written to be checked, not believed.</p>
+      <p class="lg-lede">Twenty-one guides for the questions that come up between seeing a ticker and pressing buy: is this token a rug, is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost, what happens at a migration, and what should I pay to land the transaction. Each one is written to be checked, not believed.</p>
       <div class="cmp-badges">
-        <span class="cmp-badge free">20 guides</span>
+        <span class="cmp-badge free">${GUIDES.length} guides</span>
         <span class="cmp-badge free">176 tools · $0</span>
         <span class="cmp-badge free">No wallet</span>
         <span class="cmp-badge free">No sign-up</span>
@@ -597,7 +618,7 @@ ${headerNav()}
       <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
       <h2>Every method here is a check you can run free, before you press buy.</h2>
       <ul>
-        <li><b>Twenty guides, one question each:</b> is this launch bundled, is this the real contract address, can it be sold, what approvals am I carrying, who holds the supply, what will my exit cost, what happens at a pump.fun migration, what fee lands the transaction.</li>
+        <li><b>Twenty-one guides, one question each:</b> is this token a rug, is this launch bundled, is this the real contract address, can it be sold, what approvals am I carrying, who holds the supply, what will my exit cost, what happens at a pump.fun migration, what fee lands the transaction.</li>
         <li><b>No wallet, no sign-up, no paid data.</b> Every step uses free public sources — RugCheck, DexScreener, GeckoTerminal, a public Solana RPC — and the matching AutoCat tool does the read in one paste.</li>
         <li><b>Written to be checked, not believed.</b> Each guide says what the number means, where it can be wrong, and which of the 176 free tools prints it.</li>
       </ul>

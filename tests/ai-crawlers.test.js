@@ -115,10 +115,10 @@ ok("every llms.txt link resolves to a file", missing.length === 0, missing);
 ok("llms.txt stays small (< 12 KB)", Buffer.byteLength(llms, "utf8") < 12288, Buffer.byteLength(llms, "utf8"));
 
 /* ------------------------------------------------------------------ */
-/* 3. the sitemap keeps its 585 URLs and llms.txt out           */
+/* 3. the sitemap keeps its 586 URLs and llms.txt out           */
 /* ------------------------------------------------------------------ */
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("sitemap still holds 585 URLs", (sm.match(/<loc>/g) || []).length === 585, (sm.match(/<loc>/g) || []).length);
+ok("sitemap still holds 586 URLs", (sm.match(/<loc>/g) || []).length === 586, (sm.match(/<loc>/g) || []).length);
 ok("llms.txt is not a sitemap URL", sm.indexOf("llms.txt") === -1);
 
 /* ------------------------------------------------------------------ */
