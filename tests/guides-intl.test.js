@@ -186,7 +186,7 @@ GUIDES_INTL.forEach(g => {
 
 /* ---------- coverage: every declared page exists, and the switcher agrees ---------- */
 const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
-ok("sixty-four localized pages in total", GUIDES_INTL.length === 64, GUIDES_INTL.length);
+ok("sixty-eight localized pages in total", GUIDES_INTL.length === 68, GUIDES_INTL.length);
 ok("eleven topics across twelve languages", slugs.length === 11 && LANGS.length === 12, slugs.length + "/" + LANGS.length);
 ok("Indonesian carries both base topics", ["solana-rugpull-check", "solana-bundle-wallet-check"].every(slug =>
   GUIDES_INTL.some(g => g.lang === "id" && g.slug === slug)));
@@ -317,6 +317,41 @@ ok("two batch-10 pages were added", VI2_SLUGS.every(s => GUIDES_INTL.some(g => g
 ok("each batch-10 topic already lives in another market, so hreflang has a twin",
   VI2_SLUGS.every(s => GUIDES_INTL.filter(g => g.slug === s && g.lang !== "vi").length >= 1),
   VI2_SLUGS.map(s => s + ":" + GUIDES_INTL.filter(g => g.slug === s && g.lang !== "vi").length));
+
+/* ---------- batch 12: the four pages that close the last two clusters ---------- */
+/* /vi/ goes five to eight (honeypot, the pre-buy order, sniping) and /tl/
+   seven to eight (the holder distribution). With this batch the five markets
+   the Meta ads run in — India, Brazil, Indonesia, the Philippines and Vietnam
+   — each carry the same eight guides. */
+const VI3_SLUGS = ["solana-honeypot-check", "solana-token-check-before-buying", "solana-sniper-bot-detection"];
+const TL4_SLUGS = ["read-solana-token-holder-distribution"];
+ok("the Vietnamese cluster now carries eight guides",
+  GUIDES_INTL.filter(g => g.lang === "vi").length === 8, GUIDES_INTL.filter(g => g.lang === "vi").length);
+ok("the three batch-12 Vietnamese pages were added",
+  VI3_SLUGS.every(s => GUIDES_INTL.some(g => g.lang === "vi" && g.slug === s)),
+  VI3_SLUGS.filter(s => !GUIDES_INTL.some(g => g.lang === "vi" && g.slug === s)));
+ok("the Filipino cluster now carries eight guides",
+  GUIDES_INTL.filter(g => g.lang === "tl").length === 8, GUIDES_INTL.filter(g => g.lang === "tl").length);
+ok("the batch-12 Filipino page was added",
+  TL4_SLUGS.every(s => GUIDES_INTL.some(g => g.lang === "tl" && g.slug === s)));
+ok("each batch-12 topic already lives in another market, so hreflang has a twin",
+  VI3_SLUGS.concat(TL4_SLUGS).every(s => GUIDES_INTL.filter(g => g.slug === s && ["vi", "tl"].indexOf(g.lang) === -1).length >= 1),
+  VI3_SLUGS.concat(TL4_SLUGS).map(s => s + ":" + GUIDES_INTL.filter(g => g.slug === s && ["vi", "tl"].indexOf(g.lang) === -1).length));
+/* The five Meta markets now hold the same eight topics, which is the point of
+   the batch: a reader in any of them never falls back to the English page. */
+const EIGHT = ["solana-rugpull-check", "solana-bundle-wallet-check", "solana-honeypot-check",
+  "solana-lp-burn-vs-lock-check", "what-is-mint-authority", "solana-wallet-drainer-signatures",
+  "solana-token-check-before-buying"];
+["hi", "pt", "vi"].forEach(lang => {
+  ok(lang + " carries the seven shared topics",
+    EIGHT.every(s => GUIDES_INTL.some(g => g.lang === lang && g.slug === s)),
+    EIGHT.filter(s => !GUIDES_INTL.some(g => g.lang === lang && g.slug === s)));
+});
+[["id", "read-solana-token-holder-distribution"], ["tl", "read-solana-token-holder-distribution"],
+ ["pt", "token-2022-freeze-authority-risks"], ["vi", "solana-sniper-bot-detection"]].forEach(pair => {
+  ok(pair[0] + " carries its own eighth topic " + pair[1],
+    GUIDES_INTL.some(g => g.lang === pair[0] && g.slug === pair[1]));
+});
 
 /* ---------- sitemap ---------- */
 const sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");

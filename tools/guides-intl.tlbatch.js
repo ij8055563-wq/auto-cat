@@ -41,7 +41,7 @@ const GUIDES_INTL_TL = [
     title: "Libreng Solana token check bago bumili: 8 hakbang",
     desc: "Paano i-check ang Solana token nang libre bago bumili: mint at freeze authority, liquidity at LP, distribusyon ng supply, hanggang sell simulation. Publikong datos, walang wallet.",
     keywords: "libreng solana token check, solana token check, paano i-check ang solana token, ligtas ba ang token, rugcheck solana, liquidity ng token, sell simulation",
-    eyebrow: "Gabay 04 · Ayos ng pagsusuri",
+    eyebrow: "Gabay 05 · Ayos ng pagsusuri",
     h1: "Libreng Solana token check bago bumili: walong hakbang na sunod-sunod",
     lede: "Sa pagitan ng pagkakita mo sa ticker at ng pagpindot sa buy button may isang minuto na nagdedesisyon. Ang walong pagsusuri sa ibaba ay nakaayos mula sa pinakamurang gawin hanggang sa pinakamahal, at isang tanong lang ang sinasagot ng bawat isa — para sa tamang lugar ka tumigil, hindi sa pinaka-maingay na usapan.",
     badges: ["8 hakbang", "176 tool · libre", "Publikong datos", "Walang wallet"],

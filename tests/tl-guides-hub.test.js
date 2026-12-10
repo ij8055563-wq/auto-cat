@@ -16,8 +16,8 @@
      1. The hub head: lang="tl", self canonical, index,follow, og:url and
         og:locale tl_PH, hreflang to the English hub as x-default and to
         itself, the shared stylesheets, GA4 exactly once, AdSense.
-     2. Five cards, each pointing at a Filipino guide that exists on disk
-        and in sitemap.xml, with CollectionPage + ItemList of 5 +
+     2. Eight cards, each pointing at a Filipino guide that exists on disk
+        and in sitemap.xml, with CollectionPage + ItemList of 8 +
         BreadcrumbList + Organization agreeing with them.
      3. The two queries of playbook 146 each land on a page in the
         cluster (token check, rug pull), and the three added topics each
@@ -86,12 +86,13 @@ ok("the AdSense site code is on the page", head.indexOf("ca-pub-5516996710274122
 ok("it has one ft card and one footer row",
   count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
 
-/* ---------- 2. the seven cards ---------- */
+/* ---------- 2. the eight cards ---------- */
 const GUIDES = ["solana-token-check-before-buying", "solana-rugpull-check",
   "what-is-mint-authority", "solana-bundle-wallet-check", "solana-lp-burn-vs-lock-check",
-  "solana-honeypot-check", "solana-wallet-drainer-signatures"];
+  "solana-honeypot-check", "solana-wallet-drainer-signatures",
+  "read-solana-token-holder-distribution"];
 const cards = Array.from(html.matchAll(/<a class="hub-card" href="([^"]+)">([\s\S]*?)<\/a>/g));
-ok("the hub carries seven cards", cards.length === 7, cards.length);
+ok("the hub carries eight cards", cards.length === 8, cards.length);
 const cardHrefs = cards.map(c => c[1]);
 ok("every card points at a Filipino guide",
   cardHrefs.every(h => GUIDES.some(s => h === "/tl/guides/" + s + ".html")), cardHrefs);
@@ -118,7 +119,7 @@ if (graph) {
   ok("CollectionPage points at the canonical", page && page.url === URL_SELF, page && page.url);
   ok("CollectionPage declares inLanguage tl", page && page.inLanguage === "tl", page && page.inLanguage);
   const list = graph.filter(n => n["@type"] === "ItemList")[0];
-  ok("the ItemList lists the seven guides", list && list.numberOfItems === 7 && list.itemListElement.length === 7,
+  ok("the ItemList lists the eight guides", list && list.numberOfItems === 8 && list.itemListElement.length === 8,
     list && list.itemListElement && list.itemListElement.length);
   ok("the ItemList holds the same URLs as the cards",
     list && list.itemListElement.map(i => i.url).sort().join(",") === GUIDES.map(s => URL_SELF + s + ".html").sort().join(","),
@@ -132,7 +133,7 @@ ok("the page links the comparisons", html.indexOf('href="/compare/"') !== -1);
 /* ---------- 3. playbook 146's two queries each land on a page ---------- */
 const data = require("../tools/guides-intl.data.js");
 const tlGuides = data.GUIDES_INTL.filter(g => g.lang === "tl");
-ok("the cluster carries seven Filipino guides", tlGuides.length === 7, tlGuides.length);
+ok("the cluster carries eight Filipino guides", tlGuides.length === 8, tlGuides.length);
 ok("Filipino is a declared language of the cluster", data.LANGS.indexOf("tl") !== -1, data.LANGS);
 ok("the data has Filipino interface strings", !!data.UI.tl && data.UI.tl.locale === "tl_PH", data.UI.tl && data.UI.tl.locale);
 function tlPageFor(slug) { return fs.readFileSync(path.join(ROOT, "tl", "guides", slug + ".html"), "utf8"); }
@@ -237,4 +238,4 @@ if (failures) {
   console.error("\n" + failures + " Filipino-cluster check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll Filipino-cluster checks passed (seven cards, one sitemap row, the two queries of 146 plus the five added topics).");
+console.log("\nAll Filipino-cluster checks passed (eight cards, one sitemap row, the two queries of 146 plus the six added topics).");

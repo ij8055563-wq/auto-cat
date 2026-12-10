@@ -115,19 +115,21 @@ function guideDate(g) { return g.date || TODAY; }
 const TOPIC_LANGS = {
   "solana-rugpull-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi", "tl"],
   "solana-bundle-wallet-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "vi", "tr", "id", "hi", "tl"],
-  "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr", "hi", "id", "tl"],
+  "solana-honeypot-check": ["ko", "ja", "zh", "fr", "es", "de", "pt", "tr", "hi", "id", "tl", "vi"],
   /* batch 3 — one high-intent topic per market */
   "token-2022-freeze-authority-risks": ["ja", "pt"],
   "solana-lp-burn-vs-lock-check": ["ko", "vi", "hi", "tl", "pt", "id"],
   "solana-slippage-mev-protection": ["es", "tr"],
-  "read-solana-token-holder-distribution": ["de", "id"],
-  "solana-sniper-bot-detection": ["fr", "zh", "hi"],
+  "solana-sniper-bot-detection": ["fr", "zh", "hi", "vi"],
   /* batch 5 — the two Indonesian pages playbook 143 asked for */
-  "solana-token-check-before-buying": ["id", "tl", "hi", "pt"],
+  "solana-token-check-before-buying": ["id", "tl", "hi", "pt", "vi"],
   "what-is-mint-authority": ["id", "hi", "tl", "pt", "vi"],
   /* batch 7 — the four pages that take /hi/ from four to eight: the two
      above plus LP burned-or-locked and the wallet-drainer signatures. */
-  "solana-wallet-drainer-signatures": ["hi", "pt", "vi", "id", "tl"]
+  "solana-wallet-drainer-signatures": ["hi", "pt", "vi", "id", "tl"],
+  /* batch 12 — the last two clusters close: the pre-buy order and sniping
+     in Vietnamese, the holder distribution in Filipino. */
+  "read-solana-token-holder-distribution": ["de", "id", "tl"]
 };
 function langsFor(slug) {
   return LANGS.filter(l => (TOPIC_LANGS[slug] || []).indexOf(l) !== -1);
@@ -603,7 +605,9 @@ ${footerNav(g.lang)}
 
 /* ---------------- sitemap (insert missing rows, keep everything else) ---------------- */
 function sitemapEntries() {
-  return GUIDES_INTL.map(g => ({ loc: urlFor(g.lang, g.slug), priority: "0.8" }));
+  /* lastmod is the page's own date, not the cluster's: a batch written on a
+     later day than the first one should not claim the older stamp. */
+  return GUIDES_INTL.map(g => ({ loc: urlFor(g.lang, g.slug), lastmod: guideDate(g), priority: "0.8" }));
 }
 function updateSitemap() {
   const file = path.join(ROOT, "sitemap.xml");
@@ -612,7 +616,7 @@ function updateSitemap() {
   if (!missing.length) { console.log("  = sitemap already lists the localized guides"); return; }
   const block = missing.map(e => `  <url>
     <loc>${e.loc}</loc>
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${e.lastmod || TODAY}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${e.priority}</priority>
   </url>`).join("\n");

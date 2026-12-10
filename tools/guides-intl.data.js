@@ -2683,6 +2683,14 @@ const { GUIDES_INTL_VI } = require("./guides-intl.vibatch.js");
    another market, so the hreflang pairs this batch adds have twins. */
 const { GUIDES_INTL_ID2 } = require("./guides-intl.idbatch2.js");
 const { GUIDES_INTL_TL3 } = require("./guides-intl.tlbatch3.js");
+/* Batch 12 — the four pages that close the last two clusters: /vi/ from five
+   to eight (honeypot, the pre-buy order, sniping) and /tl/ from seven to
+   eight (the holder distribution). With them the five markets the Meta ads
+   run in — India, Brazil, Indonesia, the Philippines and Vietnam — each
+   carry the same eight guides, and every topic has a twin in another
+   market. */
+const { GUIDES_INTL_VI2 } = require("./guides-intl.vibatch2.js");
+const { GUIDES_INTL_TL4 } = require("./guides-intl.tlbatch4.js");
 
 /* ---------- HI (Hindi) ---------- */
 const GUIDES_INTL_HI = [
@@ -3238,7 +3246,7 @@ const TOPIC_EN = {
 };
 const GUIDES_ALL = GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID,
   GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2, GUIDES_INTL_PT, GUIDES_INTL_VI,
-  GUIDES_INTL_ID2, GUIDES_INTL_TL3);
+  GUIDES_INTL_ID2, GUIDES_INTL_TL3, GUIDES_INTL_VI2, GUIDES_INTL_TL4);
 /* Every localized page whose English counterpart is enPath, in LANGS order. */
 function intlAltsFor(enPath) {
   const out = [];
