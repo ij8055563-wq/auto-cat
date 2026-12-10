@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chunked vs Content-Length: 3 Bytes, Then 2 | AutoCat</title>
+<meta name="description" content="A response that does not know its length sends Transfer-Encoding: chunked and no Content-Length, and the body arrives as sized chunks. Measured on the wire, with the client that hangs.">
+<meta name="keywords" content="transfer-encoding chunked, content-length missing, chunked vs content-length, http streaming response, content-length wrong hangs, both headers bad request">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa80a">
+<link rel="canonical" href="https://autocatsol.com/qa/http-content-length-vs-chunked-transfer.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Chunked vs Content-Length: 3 Bytes, Then 2 | AutoCat">
+<meta property="og:description" content="A response that does not know its length sends Transfer-Encoding: chunked and no Content-Length, and the body arrives as sized chunks. Measured on the wire, with the client that hangs.">
+<meta property="og:url" content="https://autocatsol.com/qa/http-content-length-vs-chunked-transfer.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Chunked vs Content-Length: 3 Bytes, Then 2 | AutoCat">
+<meta name="twitter:description" content="A response that does not know its length sends Transfer-Encoding: chunked and no Content-Length, and the body arrives as sized chunks. Measured on the wire, with the client that hangs.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/http-content-length-vs-chunked-transfer.html#webpage",
+      "url": "https://autocatsol.com/qa/http-content-length-vs-chunked-transfer.html",
+      "name": "Why does a response have Transfer-Encoding and no Content-Length?",
+      "description": "A response that does not know its length sends Transfer-Encoding: chunked and no Content-Length, and the body arrives as sized chunks. Measured on the wire, with the client that hangs.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/http-content-length-vs-chunked-transfer.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/http-content-length-vs-chunked-transfer.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does a response have Transfer-Encoding and no Content-Length?",
+          "item": "https://autocatsol.com/qa/http-content-length-vs-chunked-transfer.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/http-content-length-vs-chunked-transfer.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does my API response have no Content-Length?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the body was streamed or compressed by the runtime, which cannot know the final size before it finishes. The client reads until the terminating chunk or the connection closes; nothing is missing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I set Content-Length on a chunked response?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not validly. A message with both headers is malformed, and a proxy may answer 400 or, worse, forward it. Let the runtime decide: set the length for a buffer you have, and stream without it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does gzip change this?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It changes which length is known. A gzipped body sent from a buffer has a Content-Length of the compressed size; a gzipped stream has neither. The header describes the bytes on the wire, not the bytes after decompression."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is chunked still used in HTTP/2?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. HTTP/2 has its own framing and no chunked transfer coding, so a client that only knows chunks sees a different shape when the connection upgrades. Most libraries handle both and expose the body as a stream either way."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why a streamed response has no Content-Length</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · HTTP · responses</p>
+    <h1>Why does a response have Transfer-Encoding and no Content-Length?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all eighty answers</a></p>
+    <p class="lg-lede">One header says how many bytes follow; the other says the bytes come in pieces and the last piece is zero. A response may have one, may have the other, and may not have both — and the client that reads the wrong one waits forever for bytes that were never sent.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why a streamed response has no Content-Length</h2>
+      <ul>
+        <li><b>Chunked means the length is not known yet.</b> The server sends each piece as <code>size CRLF data CRLF</code> and ends with a zero-size chunk, so a stream can start before its total is known.</li>
+        <li><b>The same body was two chunks here.</b> Writing <code>hel</code> and then <code>lo</code> produced <code>3\r\nhel\r\n2\r\nlo\r\n0\r\n\r\n</code> on the wire — the chunk sizes are the writes, not the words.</li>
+        <li><b>A short body with a Content-Length hangs the client.</b> Content-Length 10 and five bytes written left curl waiting until its timeout, exit 28, because five more bytes were promised and never arrived.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Two responses, two headers</h2>
+      <p>Both responses carried the same five bytes, <code>hello</code>. The first set a length; the second wrote in two pieces and let the runtime choose chunked.</p>
+      <pre><code>HTTP/1.1 200 OK
+content-type: text/plain
+content-length: 5
+
+HTTP/1.1 200 OK
+content-type: text/plain
+transfer-encoding: chunked</code></pre>
+      <div class="note"><p>The second response has no content-length at all. That absence is legal and is the normal shape of a streamed response, an SSE feed, or a gzip stream whose length is not known until it ends.</p></div>
+
+      <h2>What chunked looks like on the wire</h2>
+      <p>The bytes below are the body as curl received it with <code>--raw</code>. Each chunk is its size in hexadecimal, CRLF, the data, CRLF; the zero-size chunk ends the message.</p>
+      <pre><code>3\r\nhel\r\n
+2\r\nlo\r\n
+0\r\n\r\n</code></pre>
+
+      <h2>The two failure modes</h2>
+      <p>A Content-Length that is larger than the body is the worst of them, because the client has no way to know the body ended: it waits for the rest until a timeout. A Content-Length that is smaller truncates the body and leaves the remainder as the start of the next response on a keep-alive connection — which is the mechanism behind request smuggling when a proxy and a server disagree about which header to trust.</p>
+      <pre><code>content-length: 10, five bytes written, connection left open
+  -&gt; curl: exit 28 (operation timed out)
+
+content-length: 5 and transfer-encoding: chunked
+  -&gt; both headers on the wire; a proxy is expected to reject this</code></pre>
+      <div class="warn"><p><b>Careful.</b> Never send both headers. If a framework adds Content-Length for a small body while a middleware streams it, the two disagree and the response is invalid; pick one and let the runtime set it.</p></div>
+
+      <h2>What a client should do</h2>
+      <p>Read <code>Transfer-Encoding</code> first: if it is present, the body is chunked and any Content-Length is to be ignored — and a message with both is a reason to fail rather than guess. In HTTP/2 there is no chunked encoding at all; the framing is per frame and a Content-Length is optional metadata.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/http-status-codes-cheatsheet.html"><b>Status codes and their bodies</b><span>The 204 and 304 cases where a body is forbidden, which is the same question from the other side.</span></a>
+        <a class="rel" href="/qa/http-301-302-vs-307-308-post-body.html"><b>Where a body goes missing</b><span>Redirects that drop the entity, and the codes that replay it.</span></a>
+        <a class="rel" href="/qa/http-304-no-body-conditional-request.html"><b>A response with no body at all</b><span>Why a 304 carries no entity and must not carry a length for one.</span></a>
+        <a class="rel" href="/cheatsheets/curl-cheat-sheet.html"><b>Reading headers with curl</b><span>The flags that print the status line, the headers and the raw body separately.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Why does my API response have no Content-Length?</summary>
+        <p>Because the body was streamed or compressed by the runtime, which cannot know the final size before it finishes. The client reads until the terminating chunk or the connection closes; nothing is missing.</p>
+      </details>
+      <details>
+        <summary>Can I set Content-Length on a chunked response?</summary>
+        <p>Not validly. A message with both headers is malformed, and a proxy may answer 400 or, worse, forward it. Let the runtime decide: set the length for a buffer you have, and stream without it.</p>
+      </details>
+      <details>
+        <summary>Does gzip change this?</summary>
+        <p>It changes which length is known. A gzipped body sent from a buffer has a Content-Length of the compressed size; a gzipped stream has neither. The header describes the bytes on the wire, not the bytes after decompression.</p>
+      </details>
+      <details>
+        <summary>Is chunked still used in HTTP/2?</summary>
+        <p>No. HTTP/2 has its own framing and no chunked transfer coding, so a client that only knows chunks sees a different shape when the connection upgrades. Most libraries handle both and expose the body as a stream either way.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed.html">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index.html">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs.html">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction.html">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit.html">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply.html">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount.html">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc.html">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null.html">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting.html">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes.html">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order.html">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach.html">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005.html">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex.html">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/solana-mint-account-82-byte-layout.html">Where supply and decimals live in an 82-byte mint<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-getsignaturesforaddress-before-until.html">Paging getSignaturesForAddress with before and until<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed.html">base64+zstd against jsonParsed on getAccountInfo<em>Solana · RPC encoding</em></a></li>
+        <li><a href="/qa/solana-v0-loaded-addresses-index-mapping.html">Mapping an account index through address table lookups<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-system-transfer-12-byte-instruction-data.html">The 12 bytes of a System transfer<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-memo-utf8-bytes-1232-limit.html">How many Korean characters fit in a memo<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-getslot-vs-getblockheight-skipped-slots.html">Why getSlot runs ahead of getBlockHeight<em>Solana · slots</em></a></li>
+        <li><a href="/qa/solana-getblocktime-null-vs-skipped-slot.html">Why getBlockTime answers null or -32007<em>Solana · blocks</em></a></li>
+        <li><a href="/qa/solana-token-2022-account-type-byte-165.html">Why a Token-2022 account is not 165 bytes<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-epochinfo-slotindex-432000.html">Reading epoch progress from getEpochInfo<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/javascript-object-keys-integer-order.html">Why Object.keys puts integers first<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/javascript-promise-all-vs-allsettled.html">What Promise.all does when one promise fails<em>JavaScript · promises</em></a></li>
+        <li><a href="/qa/javascript-structuredclone-vs-json-roundtrip.html">structuredClone against a JSON round trip<em>JavaScript · copying</em></a></li>
+        <li><a href="/qa/python-dict-insertion-order-defaultdict.html">When a dict read inserts a key<em>Python · dictionaries</em></a></li>
+        <li><a href="/qa/sql-order-by-nulls-first-last.html">Where NULLs sort, and why engines differ<em>SQL · sorting</em></a></li>
+        <li><a href="/qa/sql-limit-without-order-by.html">Why LIMIT without ORDER BY picks a new row<em>SQL · queries</em></a></li>
+        <li><a href="/qa/http-301-302-vs-307-308-post-body.html">Why a 301 or 302 turns a POST into a GET<em>HTTP · redirects</em></a></li>
+        <li><a href="/qa/git-detached-head-commit-recovery.html">Where a commit on a detached HEAD goes<em>Git · history</em></a></li>
+        <li><a href="/qa/shell-set-e-does-not-exit.html">Why set -e does not stop the script<em>Shell · scripts</em></a></li>
+        <li><a href="/qa/">All eighty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

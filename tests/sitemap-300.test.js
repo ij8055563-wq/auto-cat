@@ -8,7 +8,7 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 696 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 716 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave, the twenty error pages of the eleventh, the
@@ -42,7 +42,7 @@
         to 649, and the two /dev/ pages of the eleventh pack on the same
         day — /dev/base58.html and /dev/priority-fee.html — and the /qa/
         cluster's growth from thirty to forty-five answers and then to
-        sixty, which with their hub take it from 649 to 696).
+        eighty, which with their hub take it from 649 to 716).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the two
         exceptions are ai.html, the ad landing page, which is deliberately
@@ -78,7 +78,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 696 URLs", locs.length === 696, locs.length);
+ok("sitemap has exactly 716 URLs", locs.length === 716, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -129,7 +129,7 @@ except the number.
    ai.html (the ad landing, pinned byte-for-byte below) and the holder
    announcement, holders/index.html, which describes a feature that is not
    switched on yet. Neither may ever be added to the sitemap, which stays at
-   696 URLs.
+   716 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -257,9 +257,9 @@ ok("the /dev-tools/ page allows indexing",
 ok("the dev cluster itself still holds 31 tools + hub", count("/dev/") === 32, count("/dev/"));
 
 /* ---------- /qa/ of the fifteenth, seventeenth and twenty-second waves ---------- */
-/* The sixty long-tail answers and their hub, written by
+/* The eighty long-tail answers and their hub, written by
    tools/build-qa-pages.js on 2026-12-10. The folder is read by
-   tools/build-scan-pages.js at build time, so these sixty-one rows survive
+   tools/build-scan-pages.js at build time, so these eighty-one rows survive
    any rebuild of the scan cluster; tests/qa-pages.test.js holds the pages
    themselves. */
 const QA_DIR = path.join(ROOT, "qa");
@@ -273,25 +273,33 @@ const QA_EXPECT = [
   "cron-five-vs-six-fields-seconds.html",
   "csv-quoting-comma-quote-linebreak.html",
   "curl-data-implies-post-vs-get.html",
+  "git-detached-head-commit-recovery.html",
   "git-rebase-rewrites-commit-hashes.html",
+  "http-301-302-vs-307-308-post-body.html",
   "http-304-no-body-conditional-request.html",
   "http-401-vs-403-api-auth.html",
   "http-429-retry-after-header-handling.html",
   "http-502-bad-gateway-vs-504-timeout.html",
+  "http-content-length-vs-chunked-transfer.html",
   "index.html",
   "javascript-await-inside-foreach.html",
   "javascript-date-only-string-parsed-as-utc.html",
+  "javascript-object-keys-integer-order.html",
+  "javascript-promise-all-vs-allsettled.html",
   "javascript-regex-global-lastindex.html",
   "javascript-sort-default-string-order.html",
+  "javascript-structuredclone-vs-json-roundtrip.html",
   "javascript-tofixed-rounding-1-005.html",
   "json-bigint-precision-loss-javascript.html",
   "json-stringify-undefined-nan-null.html",
   "jwt-alg-none-verification-bypass.html",
   "jwt-decode-vs-verify-security.html",
   "jwt-exp-nbf-timezone-utc-bug.html",
+  "python-dict-insertion-order-defaultdict.html",
   "regex-greedy-vs-lazy-matching.html",
   "run-solana-mcp-deno-zero-install.html",
   "semver-caret-vs-tilde-0x-versions.html",
+  "shell-set-e-does-not-exit.html",
   "shell-unquoted-variable-word-splitting.html",
   "solana-associated-token-account-derivation.html",
   "solana-base58-no-checksum-pitfalls.html",
@@ -299,13 +307,20 @@ const QA_EXPECT = [
   "solana-bundle-wallets-vs-organic-buyers.html",
   "solana-commitment-processed-confirmed-finalized.html",
   "solana-durable-nonce-first-instruction.html",
+  "solana-epochinfo-slotindex-432000.html",
   "solana-freeze-authority-honeypot-risk.html",
+  "solana-getaccountinfo-base64-zstd-vs-jsonparsed.html",
   "solana-getbalance-mint-lamports-not-supply.html",
+  "solana-getblocktime-null-vs-skipped-slot.html",
   "solana-getmultipleaccounts-100-limit.html",
   "solana-getprogramaccounts-dataslice-memcmp.html",
+  "solana-getsignaturesforaddress-before-until.html",
+  "solana-getslot-vs-getblockheight-skipped-slots.html",
   "solana-gettransaction-null-status-confirmed.html",
   "solana-instruction-error-index.html",
   "solana-jito-tip-vs-priority-fee.html",
+  "solana-memo-utf8-bytes-1232-limit.html",
+  "solana-mint-account-82-byte-layout.html",
   "solana-mint-authority-revoked-check.html",
   "solana-priority-fee-cu-limit-explained.html",
   "solana-priority-fee-to-validator-simd-0096.html",
@@ -313,13 +328,18 @@ const QA_EXPECT = [
   "solana-rpc-429-rate-limit-backoff.html",
   "solana-setauthority-drainer-signature-check.html",
   "solana-simulate-transaction-passes-onchain-fails.html",
+  "solana-system-transfer-12-byte-instruction-data.html",
+  "solana-token-2022-account-type-byte-165.html",
   "solana-token-2022-transfer-fee-extension.html",
   "solana-token-2022-vs-spl-token-swap-fails.html",
   "solana-token-amount-decimals-uiamount.html",
   "solana-two-calls-token-accounts-both-programs.html",
+  "solana-v0-loaded-addresses-index-mapping.html",
   "solana-versioned-transaction-v0-address-lookup-table.html",
   "sql-count-star-vs-count-column-null.html",
   "sql-left-join-filter-where-becomes-inner.html",
+  "sql-limit-without-order-by.html",
+  "sql-order-by-nulls-first-last.html",
   "unix-timestamp-seconds-vs-milliseconds-bug.html",
   "url-encode-percent20-vs-plus-query.html",
   "utf8-bom-excel-garbled-korean-csv.html",
@@ -327,9 +347,9 @@ const QA_EXPECT = [
   "uuid-v4-vs-v7-index-locality.html",
   "why-json-parse-breaks-18-digit-ids.html"
 ];
-ok("the /qa/ cluster is the hub and sixty answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
+ok("the /qa/ cluster is the hub and eighty answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
 ok("sitemap lists the /qa/ hub", locs.indexOf(SITE + "/qa/") !== -1);
-ok("the /qa/ cluster holds sixty-one URLs", count("/qa/") === 61, count("/qa/"));
+ok("the /qa/ cluster holds eighty-one URLs", count("/qa/") === 81, count("/qa/"));
 QA_EXPECT.filter(f => f !== "index.html").forEach(f => {
   ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f) !== -1);
 });
@@ -480,4 +500,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (696 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html clean, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (716 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html clean, the holder page outside the index on purpose).");

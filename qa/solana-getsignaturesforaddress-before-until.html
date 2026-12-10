@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>getSignaturesForAddress Paging: before, until, 1000 | AutoCat</title>
+<meta name="description" content="before and until are both exclusive, limit stops at 1000, and a page does not tell you it was cut short. How to walk a history without dropping or repeating a signature.">
+<meta name="keywords" content="getsignaturesforaddress pagination, before until solana rpc, getsignaturesforaddress limit 1000, invalid limit max 1000, solana transaction history paging, signature cursor">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa80a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-getsignaturesforaddress-before-until.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="getSignaturesForAddress Paging: before, until, 1000 | AutoCat">
+<meta property="og:description" content="before and until are both exclusive, limit stops at 1000, and a page does not tell you it was cut short. How to walk a history without dropping or repeating a signature.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-getsignaturesforaddress-before-until.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="getSignaturesForAddress Paging: before, until, 1000 | AutoCat">
+<meta name="twitter:description" content="before and until are both exclusive, limit stops at 1000, and a page does not tell you it was cut short. How to walk a history without dropping or repeating a signature.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-getsignaturesforaddress-before-until.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-getsignaturesforaddress-before-until.html",
+      "name": "How do I page through getSignaturesForAddress without missing rows?",
+      "description": "before and until are both exclusive, limit stops at 1000, and a page does not tell you it was cut short. How to walk a history without dropping or repeating a signature.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-getsignaturesforaddress-before-until.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-getsignaturesforaddress-before-until.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How do I page through getSignaturesForAddress without missing rows?",
+          "item": "https://autocatsol.com/qa/solana-getsignaturesforaddress-before-until.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-getsignaturesforaddress-before-until.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does before include the signature I pass?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Both cursors are exclusive. In the six-row walk above, the signature carried from page one appeared in neither page two nor any later page, which is exactly what makes it a cursor rather than a duplicate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the largest limit the RPC accepts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "1000. 1001 answers -32602 \"Invalid limit; max 1000\", and 0 answers the same error rather than an empty list, so clamp a computed limit into 1..1000 before sending it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I page with until instead of before?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can bound a backfill with until, but not walk with it: until is the older edge, so the rows it returns are newer than the cursor and the second call with the same until returns the same rows. Use before to advance and until to stop."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do the slots jump between pages?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the address takes part in a small share of all transactions. The RPC returns the signatures for this address in slot order, not every slot; the gap between 479700269 and 479700211 is other people's traffic."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Paging getSignaturesForAddress with before and until</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · RPC</p>
+    <h1>How do I page through getSignaturesForAddress without missing rows?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all eighty answers</a></p>
+    <p class="lg-lede">The method returns newest first and takes two cursors that look like the same idea. They are not: one is where the next page starts, the other is where the walk stops, and both exclude the signature you hand them. Get that wrong and a history silently loses its oldest page.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Paging getSignaturesForAddress with before and until</h2>
+      <ul>
+        <li><b>before is exclusive and moves the window.</b> Pass the last signature of the page you just read and the next page begins with the row after it; in a six-row walk on BONK, the two pages shared zero signatures.</li>
+        <li><b>until is exclusive and stops the walk.</b> It is the older bound: the call returns rows newer than that signature and never the signature itself, so a loop that uses until to page reads nothing on its second pass.</li>
+        <li><b>limit stops at 1000, and 0 is an error.</b> 1001 and 0 both answer <code>-32602 Invalid limit; max 1000</code>, so a caller that computes a limit from a page size can fail on the edges rather than on the data.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Six rows, two pages, one cursor</h2>
+      <p>The address was BONK's mint, which sees a steady stream of transfers. Page one asked for three rows with no cursor; page two asked for three more with <code>before</code> set to the last signature page one returned:</p>
+      <pre><code># page 1
+{ "method": "getSignaturesForAddress",
+  "params": ["DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", { "limit": 3 }] }
+  -&gt; 479700307 3Rpz7DBxxyAR…
+     479700295 3eiW66F5hzN4…
+     479700269 4Q5vhGmCv37e…   &lt;- carry this one
+
+# page 2
+{ "method": "getSignaturesForAddress",
+  "params": ["DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+             { "limit": 3, "before": "4Q5vhGmCv37e…" }] }
+  -&gt; 479700211 4pNnAEoRuHSb…
+     479700204 2ysNPLFcqAum…
+     479700203 4Fm4EtdJYfsR…
+
+# signatures present in both pages: 0</code></pre>
+      <div class="note"><p>Slots are not contiguous even across a page boundary: 479700269 followed by 479700211 is 58 slots of other activity that this address was not part of. Order is specified; adjacency is not.</p></div>
+
+      <h2>until is the other end of the same window</h2>
+      <p>Asking for ten rows with <code>until</code> set to the third signature of page one returned two rows and stopped: the two slots newer than that signature and older than the default start. The signature passed as <code>until</code> was not in the result. On its own that is the useful behaviour — give me everything after this point — but a paging loop needs <code>before</code>, because only <code>before</code> moves with the page you just read.</p>
+      <table>
+        <thead><tr><th>Call</th><th>Rows</th><th>Contains the cursor</th><th>Use it for</th></tr></thead>
+        <tbody>
+          <tr><td><code>limit: 3</code></td><td>3</td><td>—</td><td>the first page</td></tr>
+          <tr><td><code>limit: 3, before: last</code></td><td>3</td><td>no</td><td>the next page</td></tr>
+          <tr><td><code>limit: 10, until: third</code></td><td>2</td><td>no</td><td>a bounded backfill</td></tr>
+          <tr><td><code>limit: 1001</code></td><td><code>-32602</code></td><td>—</td><td>nothing</td></tr>
+          <tr><td><code>limit: 0</code></td><td><code>-32602</code></td><td>—</td><td>nothing</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The loop that cannot drop a row</h2>
+      <p>Keep the last signature, ask again, stop when a page comes back shorter than the limit or empty. Do not advance by slot, and do not send the first signature of the page you just read as <code>before</code> — that repeats the whole page minus one row.</p>
+      <pre><code>let before = null, all = [];
+for (;;) {
+  const params = [{ limit: 1000 }];
+  if (before) params[0].before = before;
+  const page = await rpc("getSignaturesForAddress", [address, ...params]);
+  if (!page.length) break;
+  all.push(...page);
+  if (page.length &lt; 1000) break;      // the short page is the end
+  before = page[page.length - 1].signature;
+}</code></pre>
+      <div class="warn"><p><b>Careful.</b> A page of exactly 1000 rows does not mean there are more: the next call may return zero. Stop on the empty page, not on the assumption that a full page implies a next one.</p></div>
+
+      <h2>What a row carries and what it does not</h2>
+      <p>Each row has <code>signature</code>, <code>slot</code>, <code>err</code>, <code>memo</code> and <code>blockTime</code>. <code>err</code> null means the transaction succeeded; a non-null value is the failure, which is why a history built from this call should count failures rather than drop them. <code>blockTime</code> can be null on an old row — the same retention limit that makes <code>getBlockTime</code> answer null.</p>
+      <p>What the row does not carry is any instruction, amount or counterparty. Those need <code>getTransaction</code> per signature, which is a second rate-limited call per row; a thousand-row page becomes a thousand calls, so budget the paging and the detail fetch separately.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/curl-cheat-sheet.html"><b>Calling the RPC from a shell</b><span>The POST body, the content-type header and how to read a JSON-RPC error without a client library.</span></a>
+        <a class="rel" href="/errors/transaction-history-not-available-32011.html"><b>When a node has no history</b><span>The error a node returns when it cannot serve the history at all, which is a different answer from an empty page.</span></a>
+        <a class="rel" href="/qa/solana-getblocktime-null-vs-skipped-slot.html"><b>The blockTime that is not there</b><span>Why a row can carry a signature and a null time, and the two errors behind it.</span></a>
+        <a class="rel" href="/errors/rpc-429-rate-limit.html"><b>Paging against a rate limit</b><span>What a 429 does to a thousand-row walk and how to back off without losing the cursor.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Does before include the signature I pass?</summary>
+        <p>No. Both cursors are exclusive. In the six-row walk above, the signature carried from page one appeared in neither page two nor any later page, which is exactly what makes it a cursor rather than a duplicate.</p>
+      </details>
+      <details>
+        <summary>What is the largest limit the RPC accepts?</summary>
+        <p>1000. 1001 answers -32602 "Invalid limit; max 1000", and 0 answers the same error rather than an empty list, so clamp a computed limit into 1..1000 before sending it.</p>
+      </details>
+      <details>
+        <summary>Can I page with until instead of before?</summary>
+        <p>You can bound a backfill with until, but not walk with it: until is the older edge, so the rows it returns are newer than the cursor and the second call with the same until returns the same rows. Use before to advance and until to stop.</p>
+      </details>
+      <details>
+        <summary>Why do the slots jump between pages?</summary>
+        <p>Because the address takes part in a small share of all transactions. The RPC returns the signatures for this address in slot order, not every slot; the gap between 479700269 and 479700211 is other people's traffic.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed.html">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index.html">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs.html">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction.html">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit.html">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply.html">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount.html">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc.html">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null.html">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting.html">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes.html">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order.html">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach.html">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005.html">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex.html">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/solana-mint-account-82-byte-layout.html">Where supply and decimals live in an 82-byte mint<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed.html">base64+zstd against jsonParsed on getAccountInfo<em>Solana · RPC encoding</em></a></li>
+        <li><a href="/qa/solana-v0-loaded-addresses-index-mapping.html">Mapping an account index through address table lookups<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-system-transfer-12-byte-instruction-data.html">The 12 bytes of a System transfer<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-memo-utf8-bytes-1232-limit.html">How many Korean characters fit in a memo<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-getslot-vs-getblockheight-skipped-slots.html">Why getSlot runs ahead of getBlockHeight<em>Solana · slots</em></a></li>
+        <li><a href="/qa/solana-getblocktime-null-vs-skipped-slot.html">Why getBlockTime answers null or -32007<em>Solana · blocks</em></a></li>
+        <li><a href="/qa/solana-token-2022-account-type-byte-165.html">Why a Token-2022 account is not 165 bytes<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-epochinfo-slotindex-432000.html">Reading epoch progress from getEpochInfo<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/javascript-object-keys-integer-order.html">Why Object.keys puts integers first<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/javascript-promise-all-vs-allsettled.html">What Promise.all does when one promise fails<em>JavaScript · promises</em></a></li>
+        <li><a href="/qa/javascript-structuredclone-vs-json-roundtrip.html">structuredClone against a JSON round trip<em>JavaScript · copying</em></a></li>
+        <li><a href="/qa/python-dict-insertion-order-defaultdict.html">When a dict read inserts a key<em>Python · dictionaries</em></a></li>
+        <li><a href="/qa/sql-order-by-nulls-first-last.html">Where NULLs sort, and why engines differ<em>SQL · sorting</em></a></li>
+        <li><a href="/qa/sql-limit-without-order-by.html">Why LIMIT without ORDER BY picks a new row<em>SQL · queries</em></a></li>
+        <li><a href="/qa/http-301-302-vs-307-308-post-body.html">Why a 301 or 302 turns a POST into a GET<em>HTTP · redirects</em></a></li>
+        <li><a href="/qa/http-content-length-vs-chunked-transfer.html">Why a streamed response has no Content-Length<em>HTTP · responses</em></a></li>
+        <li><a href="/qa/git-detached-head-commit-recovery.html">Where a commit on a detached HEAD goes<em>Git · history</em></a></li>
+        <li><a href="/qa/shell-set-e-does-not-exit.html">Why set -e does not stop the script<em>Shell · scripts</em></a></li>
+        <li><a href="/qa/">All eighty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

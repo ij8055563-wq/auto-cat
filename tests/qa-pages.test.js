@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   /qa/ — the sixty long-tail answer pages and their hub.
+   /qa/ — the eighty long-tail answer pages and their hub.
 
    What this cluster is for (playbook 1209 #107): Quora was answered eight
    times, then blocked the account and showed the answers to nobody. The
@@ -10,8 +10,8 @@
 
    This test holds down what makes those pages safe to publish:
 
-     1. Sixty-one files, and only sixty-one: the hub and the sixty
-        questions the briefs named (thirty-four developer, twenty-six Solana).
+     1. Eighty-one files, and only eighty-one: the hub and the eighty
+        questions the briefs named (forty-four developer, thirty-six Solana).
         qa.css is the only other file.
      2. The head a search result and a link preview read: title, a
         description of the right length, self canonical, index,follow, an
@@ -28,9 +28,9 @@
         claim, no referral chip, no external link off autocatsol.com.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 696 URLs, the sixty-one /qa/ URLs once each
-        with 2026-12-10 as lastmod, the hub listing all sixty, and each
-        answer linking the hub and the other fifty-nine.
+     7. Sitemap and hub agree: 716 URLs, the eighty-one /qa/ URLs once each
+        with 2026-12-10 as lastmod, the hub listing all eighty, and each
+        answer linking the hub and the other seventy-nine.
      8. The builders are reproducible and the scan builder owns the rows:
         build-qa-pages.js --check passes, and build-scan-pages.js reads
         qa/ at build time and prints its block before the /dev/ blocks so
@@ -123,10 +123,31 @@ const SLUGS = [
   "javascript-sort-default-string-order",
   "javascript-await-inside-foreach",
   "javascript-tofixed-rounding-1-005",
-  "javascript-regex-global-lastindex"
+  "javascript-regex-global-lastindex",
+  /* batch 7, 2026-12-10: the twenty that take the cluster to eighty */
+  "solana-mint-account-82-byte-layout",
+  "solana-getsignaturesforaddress-before-until",
+  "solana-getaccountinfo-base64-zstd-vs-jsonparsed",
+  "solana-v0-loaded-addresses-index-mapping",
+  "solana-system-transfer-12-byte-instruction-data",
+  "solana-memo-utf8-bytes-1232-limit",
+  "solana-getslot-vs-getblockheight-skipped-slots",
+  "solana-getblocktime-null-vs-skipped-slot",
+  "solana-token-2022-account-type-byte-165",
+  "solana-epochinfo-slotindex-432000",
+  "javascript-object-keys-integer-order",
+  "javascript-promise-all-vs-allsettled",
+  "javascript-structuredclone-vs-json-roundtrip",
+  "python-dict-insertion-order-defaultdict",
+  "sql-order-by-nulls-first-last",
+  "sql-limit-without-order-by",
+  "http-301-302-vs-307-308-post-body",
+  "http-content-length-vs-chunked-transfer",
+  "git-detached-head-commit-recovery",
+  "shell-set-e-does-not-exit"
 ];
-ok("qa/ holds the hub and sixty answer pages", htmls.length === 61, htmls);
-ok("the sixty answers are the ones the briefs named",
+ok("qa/ holds the hub and eighty answer pages", htmls.length === 81, htmls);
+ok("the eighty answers are the ones the briefs named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("qa/ holds one stylesheet and nothing else",
@@ -194,7 +215,27 @@ const TARGET = {
   "javascript-sort-default-string-order": "/dev/word-counter.html",
   "javascript-await-inside-foreach": "/dev/pomodoro-timer.html",
   "javascript-tofixed-rounding-1-005": "/dev/percentage-calculator.html",
-  "javascript-regex-global-lastindex": "/dev/regex-tester.html"
+  "javascript-regex-global-lastindex": "/dev/regex-tester.html",
+  "solana-mint-account-82-byte-layout": "/glossary/token-decimals.html",
+  "solana-getsignaturesforaddress-before-until": "/cheatsheets/curl-cheat-sheet.html",
+  "solana-getaccountinfo-base64-zstd-vs-jsonparsed": "/dev/base58.html",
+  "solana-v0-loaded-addresses-index-mapping": "/glossary/address-lookup-table.html",
+  "solana-system-transfer-12-byte-instruction-data": "/dev/lamports-rent.html",
+  "solana-memo-utf8-bytes-1232-limit": "/errors/transaction-too-large.html",
+  "solana-getslot-vs-getblockheight-skipped-slots": "/errors/block-not-available-for-slot-32004.html",
+  "solana-getblocktime-null-vs-skipped-slot": "/cheatsheets/unix-timestamp-epoch-cheatsheet.html",
+  "solana-token-2022-account-type-byte-165": "/glossary/token-2022.html",
+  "solana-epochinfo-slotindex-432000": "/dev/timestamp-converter.html",
+  "javascript-object-keys-integer-order": "/dev/json-formatter.html",
+  "javascript-promise-all-vs-allsettled": "/qa/javascript-await-inside-foreach.html",
+  "javascript-structuredclone-vs-json-roundtrip": "/dev/json-formatter.html",
+  "python-dict-insertion-order-defaultdict": "/cheatsheets/python-cheat-sheet.html",
+  "sql-order-by-nulls-first-last": "/cheatsheets/sql-cheat-sheet.html",
+  "sql-limit-without-order-by": "/dev/sql-formatter.html",
+  "http-301-302-vs-307-308-post-body": "/cheatsheets/http-status-codes-cheatsheet.html",
+  "http-content-length-vs-chunked-transfer": "/cheatsheets/http-status-codes-cheatsheet.html",
+  "git-detached-head-commit-recovery": "/cheatsheets/git-cheat-sheet.html",
+  "shell-set-e-does-not-exit": "/cheatsheets/bash-cheat-sheet.html"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -319,7 +360,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/qa/' + s + '.html"') !== -1);
-  ok(slug + ": the page links the other fifty-nine answers", sisters.length === 59, sisters);
+  ok(slug + ": the page links the other seventy-nine answers", sisters.length === 79, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about.html", "/contact.html", "/privacy.html", "/terms.html"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -332,14 +373,14 @@ const hub = readHtml("index.html");
 const hubHead = headOf(hub);
 ok("the hub is self-canonical", hubHead.indexOf('<link rel="canonical" href="' + SITE + "/qa/\">") !== -1);
 ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,follow') !== -1);
-ok("the hub names the sixty answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Sixty|60/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
+ok("the hub names the eighty answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Eighty|80/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)\.html"/g)).map(m => m[1]);
-ok("the hub carries one card per answer", hubCards.length === 60, hubCards);
-ok("the hub's cards are the sixty answers",
+ok("the hub carries one card per answer", hubCards.length === 80, hubCards);
+ok("the hub's cards are the eighty answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 60 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
+  cardDescs.length === 80 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
@@ -347,22 +388,22 @@ try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts sixty", !!list && list.numberOfItems === 60, list && list.numberOfItems);
-ok("the hub's ItemList lists the same sixty URLs",
+ok("the hub's ItemList counts eighty", !!list && list.numberOfItems === 80, list && list.numberOfItems);
+ok("the hub's ItemList lists the same eighty URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s + ".html").sort()), list && list.itemListElement.map(i => i.url));
 ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] === "CollectionPage"));
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 696 URLs", locs.length === 696, locs.length);
+ok("sitemap.xml holds 716 URLs", locs.length === 716, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
-ok("the sitemap lists the sixty-one /qa/ URLs", qaUrls.length === 61, qaUrls);
-ok("each /qa/ URL is listed once", new Set(qaUrls).size === 61, qaUrls.length - new Set(qaUrls).size);
+ok("the sitemap lists the eighty-one /qa/ URLs", qaUrls.length === 81, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 81, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + "/qa/" + s + ".html") !== -1));
 ok("every /qa/ row carries the 2026-12-10 lastmod",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 61);
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 81);
 
 /* ---------- 8. the builders ---------- */
 const build = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-qa-pages.js"), "--check"],
@@ -392,4 +433,4 @@ if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /qa/ checks passed (hub + 60 answers, FAQPage matches the page, 61 sitemap URLs, links resolve).");
+console.log("\nAll /qa/ checks passed (hub + 80 answers, FAQPage matches the page, 81 sitemap URLs, links resolve).");
