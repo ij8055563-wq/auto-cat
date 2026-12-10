@@ -131,6 +131,13 @@ ok("the three group chips carry the group counts",
 ok("the chips name the groups the sections use",
   JSON.stringify(chips.slice(1).map(c => c.label)) === JSON.stringify(GROUPS.map(g => g.label)), chips.slice(1).map(c => c.label));
 ok("the count line still reads 32", /Showing all <b>32<\/b> tools/.test(html));
+/* the finder hides cards with `card.hidden = true`, and a card's own
+   display:flex would beat the hidden attribute — so the page carries one rule
+   that makes hidden mean hidden again (2026-12-10: a search for "pdf" used to
+   leave the whole creator group on screen) */
+ok("a hidden card is really hidden",
+  /\[hidden\]\{display:none!important\}/.test(html) &&
+  html.indexOf("card.hidden = !show") !== -1);
 ok("the inline script still starts from all and reads data-cat",
   /var activeCat = "all";/.test(html) && /getAttribute\("data-cat"\)/.test(html));
 ok("the script still hides empty sections by their .cat class",
