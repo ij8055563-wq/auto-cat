@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How One SetAuthority Signature Drains a Solana Wallet | AutoCat</title>
+<meta name="description" content="A SetAuthority instruction rewrites who controls a token account with one signature, and a revoke cannot undo it. The four authority types, what the wallet shows, and the check before signing.">
+<meta name="keywords" content="solana setauthority drainer, set authority scam, solana wallet drained one signature, authority type accountowner, token account owner changed, solana drainer signatures, revoke setauthority">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa25a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-setauthority-drainer-signature-check.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="How One SetAuthority Signature Drains a Solana Wallet | AutoCat">
+<meta property="og:description" content="A SetAuthority instruction rewrites who controls a token account with one signature, and a revoke cannot undo it. The four authority types, what the wallet shows, and the check before signing.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-setauthority-drainer-signature-check.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="How One SetAuthority Signature Drains a Solana Wallet | AutoCat">
+<meta name="twitter:description" content="A SetAuthority instruction rewrites who controls a token account with one signature, and a revoke cannot undo it. The four authority types, what the wallet shows, and the check before signing.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-setauthority-drainer-signature-check.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-setauthority-drainer-signature-check.html",
+      "name": "How does one SetAuthority signature empty a Solana wallet?",
+      "description": "A SetAuthority instruction rewrites who controls a token account with one signature, and a revoke cannot undo it. The four authority types, what the wallet shows, and the check before signing.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-setauthority-drainer-signature-check.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-setauthority-drainer-signature-check.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How does one SetAuthority signature empty a Solana wallet?",
+          "item": "https://autocatsol.com/qa/solana-setauthority-drainer-signature-check.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-setauthority-drainer-signature-check.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is SetAuthority the same as a token approval?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. An approval (Approve) names a delegate who may move up to an amount, and Revoke clears it. SetAuthority rewrites the authority field itself — the owner of the account, the mint authority, the freeze authority or the close authority — and only the current authority, or the new one afterwards, can change it again."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a wallet block a SetAuthority?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Some wallets label it, and a few refuse it outright on an account you do not control. None of them can tell you whether the site is honest. The protection that holds is a wallet that shows the instruction list, plus reading the program, the type and the new address before you sign."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does SetAuthority take my SOL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not by itself: an SPL Token instruction cannot touch the SOL in the wallet's system account. A drainer pairs it with a System transfer, or asks you to swap or send as a second step, and that request carries its own signature. Losing the token accounts is what the SetAuthority alone achieves."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if the mint authority is already null?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Then no one can set one again, because assigning a mint authority requires the current authority's signature and there is none. The same is true of the freeze authority. A null authority is permanent, which is why renouncing is used as evidence and why a drainer targets a mint that still has one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why would a legitimate site ask for this?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A mint page can legitimately ask the mint's creator to hand minting to a program, or to renounce it, and a wallet's own cleanup can close an account. Both cases name a purpose and an address you recognise. A visitor with no mint and nothing to close has no legitimate reason to see this instruction."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>How a SetAuthority signature drains a wallet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · Wallet safety</p>
+    <h1>How does one SetAuthority signature empty a Solana wallet?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all thirty answers</a></p>
+    <p class="lg-lede">Most drained Solana wallets were never asked for a seed phrase. They were asked for one signature on a transaction that looked like a mint or a claim and contained an instruction that reassigned control of a token account. This page is about that instruction.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">How a SetAuthority signature drains a wallet</h2>
+      <ul>
+        <li><b>It rewrites who controls the account.</b> <code>SetAuthority</code> is instruction 6 of the SPL Token program: it changes a mint authority, a freeze authority, a token account's owner or its close authority, using the current authority's signature.</li>
+        <li><b>One signature is enough, because the new authority needs none.</b> Once the transaction lands, the attacker holds the authority. Moving the tokens or closing the account after that is their own transaction, not yours.</li>
+        <li><b>A revoke cannot undo it.</b> Revoking an approval clears a delegate. It cannot restore an authority that was reassigned, which makes this the one drain the usual post-incident cleanup does not fix.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The instruction, in bytes</h2>
+      <p>It is small enough to hide inside a transaction that does something else, and it is read by the runtime rather than by the page you are on:</p>
+      <pre><code>SetAuthority — SPL Token instruction 6
+  [ 6, authority_type, has_new_authority, new_authority …32 bytes ]
+
+authority_type   0 = mint tokens        1 = freeze an account
+                 2 = account owner      3 = close an account
+
+// handing one token account to another key
+  [ 6, 2, 1, &lt;32-byte new owner&gt; ]   // 35 bytes of instruction data</code></pre>
+
+      <p>The transaction that carries it may also carry a transfer, an approve, a memo that says “verify” and a second instruction from the System program. The wallet renders a summary of all of it; the runtime executes each instruction in order.</p>
+
+      <h2>What each authority type hands over</h2>
+      <table>
+        <thead><tr><th>Type</th><th>Field it rewrites</th><th>What the new holder can do</th></tr></thead>
+        <tbody>
+          <tr><td>0 — MintTokens</td><td><code>mint_authority</code></td><td>Mint any supply to any account, including into a pool to sell against</td></tr>
+          <tr><td>1 — FreezeAccount</td><td><code>freeze_authority</code></td><td>Freeze any holder's token account — a honeypot switch</td></tr>
+          <tr><td>2 — AccountOwner</td><td><code>owner</code> of a token account</td><td>Transfer or close that account's whole balance, with no further signature from you</td></tr>
+          <tr><td>3 — CloseAccount</td><td><code>close_authority</code></td><td>Close the account and send its rent deposit to any destination</td></tr>
+        </tbody>
+      </table>
+
+      <p>Two of the four take a balance, and only one of them takes a balance that is already yours. The SOL in the wallet's system account is a different matter — no SPL Token instruction can move it — so a drainer asks for that with a separate System transfer, in the same transaction or the next one, and that needs your signature too. That is why the page asks twice.</p>
+
+      <h2>What it looks like from the wallet side</h2>
+      <p>Four details separate a legitimate request from a drain, and all four are visible before you sign:</p>
+      <ul>
+        <li><b>The program.</b> A website has little reason to ask for a Token program <code>SetAuthority</code> on your account. The legitimate case is the mint's creator managing their own mint, and that is exactly the case a drainer imitates.</li>
+        <li><b>The type and the new address.</b> A new authority you do not recognise, for MintTokens or AccountOwner, is the end of the review — not a detail to confirm.</li>
+        <li><b>The account list.</b> One instruction over one token account is one change. A dozen token accounts in a single request is a sweep, whatever the summary calls it.</li>
+        <li><b>The words.</b> “Confirm”, “verify wallet”, “enable trading” and “claim” are not instruction names. If the wallet shows only a summary and no detail, the summary is the whole of what you are agreeing to.</li>
+      </ul>
+
+      <p>A wallet that cannot render the instruction list cannot show you any of this. That is a reason to choose a wallet, not a reason to trust a page.</p>
+
+      <h2>The checks before you sign</h2>
+      <ol>
+        <li>Read the instruction list, not the page's button label. The two are written by different people.</li>
+        <li>Check the program id: the Token program is <code>TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA</code> and Token-2022 is <code>TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb</code>. A “token” request that names neither is something else.</li>
+        <li>If you are not the mint's creator and not closing an account, refuse any <code>SetAuthority</code>. There is no ordinary use of it for a visitor.</li>
+        <li>Run the same transaction through <code>simulateTransaction</code> in a script first when you can: the inner instructions show a <code>SetAuthority</code> that the summary left out.</li>
+        <li>Use a separate wallet with a balance you would not miss for anything unfamiliar, and keep the mint's authority in a wallet you never connect.</li>
+      </ol>
+      <div class="warn"><p><b>Careful.</b> The transaction is final once signed, and the authority change cannot be reversed by you — only by the new authority. No support channel can undo it, and anyone who offers to is running the second half of the scam.</p></div>
+
+      <h2>After you sign</h2>
+      <ol>
+        <li><b>Revoke approvals first.</b> Every delegate on the affected wallet, starting with the tokens that still hold value: that stops an approve-based drain, not this one, but the two usually arrive together.</li>
+        <li><b>Then read the token accounts.</b> <code>getTokenAccountsByOwner</code> with <code>jsonParsed</code> shows each account's <code>owner</code> and <code>delegate</code>; an owner that is not your wallet means that account is gone.</li>
+        <li><b>Move what is left, SOL first,</b> to a key that never touched the site. Do it before investigating: a drainer often waits.</li>
+        <li><b>Check the mint.</b> <code>mintAuthority</code> and <code>freezeAuthority</code> on a mint you control can be reassigned, and nothing you sign can force them back.</li>
+        <li><b>Treat the wallet as burned</b> even after it looks clean, and never reuse the site that asked.</li>
+      </ol>
+      <pre><code>// what to read after a suspicious signature
+getTokenAccountsByOwner(me, {programId: TOKEN_PROGRAM}, {encoding:'jsonParsed'})
+  // value[].account.data.parsed.info.owner     -&gt; should be my wallet
+  // value[].account.data.parsed.info.delegate  -&gt; should be null
+getAccountInfo(mint, {encoding:'jsonParsed'})
+  // value.data.parsed.info.mintAuthority       -&gt; null if renounced
+  // value.data.parsed.info.freezeAuthority     -&gt; null if renounced</code></pre>
+
+      <p>A mint authority that is already null can never be set again, because assigning one requires the current authority's signature. That is why “authority renounced” is a real answer and not a cushion.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/guides/solana-wallet-drainer-signatures.html"><b>The signatures that empty a wallet</b><span>The four request types a drainer uses, how to read each one in the wallet, and the first five minutes after a signature you regret.</span></a>
+        <a class="rel" href="/errors/missing-required-signature.html"><b>Why it needs your signature at all</b><span>The authority change is signed by the current authority; this is the error a program returns when that signature is missing.</span></a>
+        <a class="rel" href="/glossary/token-approval.html"><b>Token approval, defined</b><span>What a delegate can move, how it is revoked, and where the approval screen is in the two wallets most people use.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is SetAuthority the same as a token approval?</summary>
+        <p>No. An approval (Approve) names a delegate who may move up to an amount, and Revoke clears it. SetAuthority rewrites the authority field itself — the owner of the account, the mint authority, the freeze authority or the close authority — and only the current authority, or the new one afterwards, can change it again.</p>
+      </details>
+      <details>
+        <summary>Can a wallet block a SetAuthority?</summary>
+        <p>Some wallets label it, and a few refuse it outright on an account you do not control. None of them can tell you whether the site is honest. The protection that holds is a wallet that shows the instruction list, plus reading the program, the type and the new address before you sign.</p>
+      </details>
+      <details>
+        <summary>Does SetAuthority take my SOL?</summary>
+        <p>Not by itself: an SPL Token instruction cannot touch the SOL in the wallet's system account. A drainer pairs it with a System transfer, or asks you to swap or send as a second step, and that request carries its own signature. Losing the token accounts is what the SetAuthority alone achieves.</p>
+      </details>
+      <details>
+        <summary>What if the mint authority is already null?</summary>
+        <p>Then no one can set one again, because assigning a mint authority requires the current authority's signature and there is none. The same is true of the freeze authority. A null authority is permanent, which is why renouncing is used as evidence and why a drainer targets a mint that still has one.</p>
+      </details>
+      <details>
+        <summary>Why would a legitimate site ask for this?</summary>
+        <p>A mint page can legitimately ask the mint's creator to hand minting to a program, or to renounce it, and a wallet's own cleanup can close an account. Both cases name a purpose and an address you recognise. A visitor with no mint and nothing to close has no legitimate reason to see this instruction.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/">All thirty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

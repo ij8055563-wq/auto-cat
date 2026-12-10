@@ -11,7 +11,7 @@
      dev/base58.html         Base58 <-> hex <-> byte array, both ways
 
    The /dev/ hub, its three groups, /hi/dev/, sitemap.xml and llms.txt
-   move with them (29 tools to 31, 649 URLs to 661). This test holds the
+   move with them (29 tools to 31, 649 URLs to 666). This test holds the
    pages and the arithmetic down:
 
      1. Two self-contained files: no external script, no stylesheet, no
@@ -27,7 +27,7 @@
         ones and a real mint address; hex and byte-array parsing with the
         invalid character reported.
      5. The cluster is consistent: 31 cards on the hub (12 / 13 / 6), 32
-        pages in dev/, 661 URLs in sitemap.xml with these two rows, both
+        pages in dev/, 666 URLs in sitemap.xml with these two rows, both
         tools on the Hindi hub, neither on the developer-only page.
      6. The copy keeps the promises: no "zero tracking" / "no analytics"
         claim, no profit or price promise, and the limits each page states.
@@ -295,7 +295,7 @@ ok("dev/ holds thirty-two pages", devFiles.length === 32, devFiles.length);
 
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("the sitemap holds 661 URLs", locs.length === 661, locs.length);
+ok("the sitemap holds 666 URLs", locs.length === 666, locs.length);
 ["base58", "priority-fee"].forEach(slug => {
   ok("the sitemap lists /dev/" + slug + ".html once",
     locs.filter(l => l === SITE + "/dev/" + slug + ".html").length === 1);
@@ -311,8 +311,11 @@ ok("llms.txt names the two new tools", /Base58/.test(llms) && /priority fee/i.te
 ok("llms.txt still fits its 12,288-byte cap", Buffer.byteLength(llms, "utf8") <= 12288, Buffer.byteLength(llms, "utf8"));
 
 const devTools = fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "utf8");
-ok("the developer-only page does not link the two new tools",
-  ["base58", "priority-fee"].every(s => devTools.indexOf('href="/dev/' + s + '.html"') === -1));
+/* base58 was promoted to the twelfth card of /dev-tools/ on 2026-12-10, so
+   only the fee calculator stays out of that hand-curated list; the card
+   count and the exclusion are held by tests/dev-tools-page.test.js. */
+ok("the developer-only page still keeps the fee calculator off",
+  devTools.indexOf('href="/dev/priority-fee.html"') === -1);
 const hiDev = fs.readFileSync(path.join(ROOT, "hi", "dev", "index.html"), "utf8");
 ok("the Hindi hub links the two new tools",
   ["base58", "priority-fee"].every(s => hiDev.indexOf('href="' + SITE + "/dev/" + s + '.html"') !== -1));
@@ -338,4 +341,4 @@ if (failures) {
   console.error("\n" + failures + " developer-tool check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll two-tool checks passed (2 self-contained pages, 2 engines computing, 31 cards, 661 URLs, llms.txt inside its cap).");
+console.log("\nAll two-tool checks passed (2 self-contained pages, 2 engines computing, 31 cards, 666 URLs, llms.txt inside its cap).");

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Solana Base58 Addresses Have No Checksum | AutoCat</title>
+<meta name="description" content="Solana writes a 32-byte key as plain Base58 with no check digits, so a mistyped address decodes perfectly into a different account. Where the typo shows up and how to catch it first.">
+<meta name="keywords" content="solana base58 checksum, base58 no checksum, mistyped solana address, invalid solana address, base58check, solana address validation, address poisoning, base58 alphabet">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa25a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-base58-no-checksum-pitfalls.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why Solana Base58 Addresses Have No Checksum | AutoCat">
+<meta property="og:description" content="Solana writes a 32-byte key as plain Base58 with no check digits, so a mistyped address decodes perfectly into a different account. Where the typo shows up and how to catch it first.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-base58-no-checksum-pitfalls.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why Solana Base58 Addresses Have No Checksum | AutoCat">
+<meta name="twitter:description" content="Solana writes a 32-byte key as plain Base58 with no check digits, so a mistyped address decodes perfectly into a different account. Where the typo shows up and how to catch it first.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-base58-no-checksum-pitfalls.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-base58-no-checksum-pitfalls.html",
+      "name": "Why do Solana Base58 addresses have no checksum, and what happens when one character is wrong?",
+      "description": "Solana writes a 32-byte key as plain Base58 with no check digits, so a mistyped address decodes perfectly into a different account. Where the typo shows up and how to catch it first.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-base58-no-checksum-pitfalls.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-base58-no-checksum-pitfalls.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why do Solana Base58 addresses have no checksum, and what happens when one character is wrong?",
+          "item": "https://autocatsol.com/qa/solana-base58-no-checksum-pitfalls.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-base58-no-checksum-pitfalls.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is a Solana address validated at all?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By shape only. A client decodes Base58 and checks that the result is 32 bytes. Anything a wallet refuses is usually a character outside the alphabet, a wrong length or a value that is not decodable — never a checksum, because there is none to fail."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can two real addresses differ by one character?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Base58 is positional arithmetic, so one changed character changes the integer and therefore the bytes. Nothing in the string says which of the two was intended, and both are as long and as plausible as the other."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Solana not use Base58Check?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The address is the public key itself, produced by key generation, and the chain treats those 32 bytes as the identity. A checksum would be extra characters carried in every instruction and every account key for error detection a ledger lookup already provides, so the trade accepted is a shorter string for silent typos. It is a trade, not an accident."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Base58 hide my address?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is an encoding: anyone holding the string has the bytes, and a converter turns it back into them in either direction. Nothing is encrypted, nothing is compressed and there is no key."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What can I do about address poisoning?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Send to an address you chose, not one that appeared in your history. Check the middle as well as the ends, keep a contact list, and treat a zero-value transfer from an unfamiliar address as a marker placed for you rather than as noise."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why Solana addresses have no checksum</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · Base58</p>
+    <h1>Why do Solana Base58 addresses have no checksum, and what happens when one character is wrong?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all thirty answers</a></p>
+    <p class="lg-lede">An address on Solana is a 32-byte public key written in Base58 — no version byte, no padding, no check digits. That is a choice of alphabet over error detection, and it moves the job of catching a typo from the decoder to you.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why Solana addresses have no checksum</h2>
+      <ul>
+        <li><b>Base58 is an encoding, not a format.</b> The 58 symbols are the digits and letters with 0, O, I and l removed. Nothing is added to the 32 bytes — no checksum to verify, no padding to get wrong.</li>
+        <li><b>A typo decodes cleanly.</b> Change one character to another valid symbol and you get a different, well-formed 32-byte key. The decoder cannot tell you it is wrong; the only place it surfaces is a lookup that finds nothing.</li>
+        <li><b>The wrong address can still receive.</b> A transfer to a mistyped address is sent and final. If nobody holds that key the lamports are unspendable, and nothing in the runtime compares the destination with the one on your screen.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What is actually inside an address</h2>
+      <p>Decoding an address gives bytes and nothing else. The converter prints all three forms of the same value, which makes the absence visible — there is no fourth field to check:</p>
+      <pre><code>EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
+  base58 -&gt; 32 bytes
+  hex    c6fa7af3bedbad3a…452f5d61
+  bytes  [198, 250, 122, 243, …]   // [u8; 32]
+
+alphabet  123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz
+bits/char log2(58) = 5.858  -&gt;  256 / 5.858 = 43.7 for 32 bytes</code></pre>
+
+      <p>The four characters a person misreads — zero against capital O, capital I against lower-case l — are excluded by construction. That removes the loudest class of typo and none of the quiet ones: two letters swapped, one letter replaced by its neighbour, or a character dropped all decode to something.</p>
+      <p>Leading zero bytes are written as leading <code>1</code> characters, which is why the System program is thirty-two <code>1</code>s and why a 32-byte key can be 32, 33 or up to 44 characters long.</p>
+
+      <h2>What a checksum would have done</h2>
+      <p>Other encodings spend characters on error detection. Solana spends none, so the comparison is not about which alphabet is better but about what a decoder can answer:</p>
+      <table>
+        <thead><tr><th>Encoding</th><th>What is added to the payload</th><th>A single-character typo</th></tr></thead>
+        <tbody>
+          <tr><td>Base58 (a Solana key)</td><td>nothing — the raw 32 bytes</td><td>decodes to a different key; no error anywhere</td></tr>
+          <tr><td>Base58Check (Bitcoin legacy)</td><td>4 checksum bytes from a double SHA-256</td><td>rejected before use; about 1 in 4.3 billion slips through</td></tr>
+          <tr><td>bech32 / bech32m</td><td>6 checksum characters over the data</td><td>rejected, and the position can be named</td></tr>
+          <tr><td>Base58 without the exclusions</td><td>nothing</td><td>0/O and I/l typos are easy to make and impossible to see</td></tr>
+        </tbody>
+      </table>
+
+      <p>The effect of the choice is a string with no punctuation, no padding and no case ambiguity, roughly a third longer than the raw bytes — and a class of failure that only a ledger lookup can catch. Nothing in the encoding is a verdict on whether the account exists.</p>
+
+      <h2>Where the typo surfaces</h2>
+      <p>Every read on the JSON-RPC treats an address that decodes as a legitimate address. A mistyped key is therefore not an error — it is a question about a different account:</p>
+      <ul>
+        <li><code>getAccountInfo</code> for a key with no account answers <code>{context, value: null}</code>, not an error. A client that does not check <code>value</code> for null reads that as an empty account.</li>
+        <li><code>getBalance</code> answers 0 lamports for an address that was never used, which is exactly what a funded address answers after it has been emptied.</li>
+        <li>A transfer of SOL to a mistyped address succeeds. The runtime creates the destination account if it has to, and the lamports are gone.</li>
+        <li>A transfer of a token is caught only when the destination token account does not exist. A client that creates the associated token account first creates it for the wrong key, and the tokens land there.</li>
+      </ul>
+
+      <p>The failure is quiet in the other direction too: an address that was never used and one that exists but holds nothing answer differently only if you read <code>owner</code>, and a wallet's history shows a send to a string that looks exactly like every other string.</p>
+
+      <h2>Checking an address before it costs you something</h2>
+      <ol>
+        <li><b>Paste, never retype.</b> A copy is the only route with no typo; the excluded characters do not protect a keyboard.</li>
+        <li><b>Compare the ends, and then the middle.</b> First four and last four catch most edits, and the middle catches the ones built to survive that check.</li>
+        <li><b>Decode it and read the byte length.</b> 32 bytes is a key; 31 or 33 means the string was edited, and the converter says so before you send anything.</li>
+        <li><b>Ask the cluster and read the answer, not just the absence of an error.</b> <code>getAccountInfo</code> with <code>value: null</code> on a mint address is a reason to stop, not a blank to fill in.</li>
+        <li><b>Check the owner of what you found.</b> A token mint and a token account are owned by the Token program, a plain address by the System program. A mint address that resolves to a system account is the wrong address.</li>
+        <li><b>Compare against a second source</b> for an amount you cannot lose — the project's own page, not the link that brought you there.</li>
+      </ol>
+      <div class="warn"><p><b>Careful.</b> There is no undo. A signed transfer is final: the runtime has no recall and no support channel can reverse it. A wrong address is a decision made before the signature, not a problem to fix after it.</p></div>
+
+      <h2>Why the missing checksum matters more than the alphabet suggests</h2>
+      <p>Because the alphabet removes only the characters people misread. The typos that survive are silent ones, and the trick built on them has a name: address poisoning. An attacker sends a tiny transfer from an address whose first and last characters match one you use, so it appears in your history and gets copied next time. Both addresses are valid, both decode, and the wallet has nothing to compare.</p>
+      <p>None of that is a flaw in Base58, and none of it is fixed by a checksum: a checksum catches a random typo, not a deliberately similar address. Reading the middle of an address, or pasting from a contact list rather than from history, is the actual counter. For a vanity address, remember that the resemblance is the product, not a coincidence.</p>
+      <div class="note"><p>A string that decodes to 32 bytes is not necessarily a usable key. The converter does not check whether the bytes are a valid ed25519 point, so it cannot tell you whether a string is an on-curve address or an off-curve program-derived address — and <code>getAccountInfo</code> does not care either way, which is why the lookup is the check.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/base58.html"><b>Base58 ⇄ hex ⇄ byte converter</b><span>Paste any of the three forms and read the other two, with the byte length and the exact position of a character that cannot be in a Base58 string.</span></a>
+        <a class="rel" href="/glossary/address-poisoning.html"><b>Address poisoning, defined</b><span>The lookalike-address trick that pairs with a checksum-less alphabet, and what to compare before you send.</span></a>
+        <a class="rel" href="/qa/base64-vs-base64url-jwt-padding.html"><b>The other encoding with a padding rule</b><span>Base64 and Base64URL carry the characters Base58 removes, and their failure mode is the equals sign rather than a typo.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is a Solana address validated at all?</summary>
+        <p>By shape only. A client decodes Base58 and checks that the result is 32 bytes. Anything a wallet refuses is usually a character outside the alphabet, a wrong length or a value that is not decodable — never a checksum, because there is none to fail.</p>
+      </details>
+      <details>
+        <summary>Can two real addresses differ by one character?</summary>
+        <p>Yes. Base58 is positional arithmetic, so one changed character changes the integer and therefore the bytes. Nothing in the string says which of the two was intended, and both are as long and as plausible as the other.</p>
+      </details>
+      <details>
+        <summary>Why does Solana not use Base58Check?</summary>
+        <p>The address is the public key itself, produced by key generation, and the chain treats those 32 bytes as the identity. A checksum would be extra characters carried in every instruction and every account key for error detection a ledger lookup already provides, so the trade accepted is a shorter string for silent typos. It is a trade, not an accident.</p>
+      </details>
+      <details>
+        <summary>Does Base58 hide my address?</summary>
+        <p>No. It is an encoding: anyone holding the string has the bytes, and a converter turns it back into them in either direction. Nothing is encrypted, nothing is compressed and there is no key.</p>
+      </details>
+      <details>
+        <summary>What can I do about address poisoning?</summary>
+        <p>Send to an address you chose, not one that appeared in your history. Check the middle as well as the ends, keep a contact list, and treat a zero-value transfer from an unfamiliar address as a marker placed for you rather than as noise.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/">All thirty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -4,7 +4,7 @@
 
    What happened on 2026-12-09: marcelscruz/dev-resources rejected PR #1726
    for https://autocatsol.com/dev/ because that hub mixes the seven (now
-   eleven) programming tools with nine everyday calculators and two
+   twelve) programming tools with nine everyday calculators and two
    marketing utilities, so about a third of the page is a general-purpose
    calculator site. The maintainer's note said a developer-only page would
    be welcome on resubmission.
@@ -12,22 +12,22 @@
    So the site now has one: /dev-tools/ lists the tools whose input is
    something a program or a running system produced — JSON, a regex, a JWT,
    a cron line, an epoch number, a SQL query, a CSV export, an encoded
-   string, a UUID, a file hash, a diff, a README — and links each one to
-   the tool's own page under /dev/. This test holds that page and its
-   selection down:
+   string, a Base58 id, a UUID, a file hash, a diff, a README — and links
+   each one to the tool's own page under /dev/. This test holds that page
+   and its selection down:
 
      1. One page, dev-tools/index.html, with the full head a search result
         and a link preview need: title, description, self canonical,
         index,follow, Open Graph, Twitter card, a share image that exists
         in the repo, and the site's GA4 measurement.
-     2. Eleven cards, all plain <a> links to /dev/{tool}.html, and the set
+     2. Twelve cards, all plain <a> links to /dev/{tool}.html, and the set
         is exactly the developer selection — no everyday calculator, no
-        marketing utility, no general file utility, and no link carrying a
-        query string.
+        marketing utility, no general file utility, no fee calculator, and
+        no link carrying a query string.
      3. No coin vocabulary and no $AUTOCAT ticker anywhere on the page:
         a directory editor reads the header first and a ticker there reads
         as a token page.
-     4. The structured data agrees with the cards (ItemList of 11, same
+     4. The structured data agrees with the cards (ItemList of 12, same
         URLs, all blocks parse), and the page needs no script of its own
         besides the GA4 tag.
      5. /dev/ points at it, sitemap.xml lists it, and the wider hub still
@@ -95,37 +95,39 @@ ok("GA4 is configured exactly once", (html.split("gtag('config', '" + GA4 + "')"
 ok("the GA4 loader is deferred rather than blocking the first paint",
   head.indexOf("setTimeout(loadTag, 1200)") !== -1 && head.indexOf('document.createElement("script")') !== -1);
 
-/* ---------- 2. eleven cards, exactly the developer selection ---------- */
-/* The eleven, in the order the page reads them. A tool joins this list only
-   if its input is something a program or a running system produced. */
+/* ---------- 2. twelve cards, exactly the developer selection ---------- */
+/* The twelve, in the order the page reads them. A tool joins this list only
+   if its input is something a program or a running system produced. base58
+   joined on 2026-12-10 — an id in a base that is not a power of two is the
+   same kind of value a UUID or a checksum is. */
 const DEV = ["json-formatter", "csv-json-converter", "sql-formatter", "base64-url",
   "regex-tester", "jwt-decoder", "cron-parser", "timestamp-converter",
-  "uuid-hash", "diff-checker", "markdown-preview"];
+  "uuid-hash", "diff-checker", "markdown-preview", "base58"];
 /* Everything else on /dev/, named so the test can prove it is absent: the
    everyday and trading calculators, the two marketing utilities and the
-   four general-purpose file/security utilities. base58 and priority-fee
-   joined on 2026-12-10; the developer-only page is a hand-curated eleven
-   and was left as it is, so the pair sits here and the count below proves
-   the two lists still cover every page on disk. */
+   four general-purpose file/security utilities. base58 was promoted to the
+   twelfth card on 2026-12-10; its three sibling calculators from that day
+   (priority-fee, slippage and fdv, plus lamports-rent) stay off this page,
+   and the count below proves the two lists still cover every page on disk. */
 const NOT_DEV = ["date-calculator", "unit-converter", "percentage-calculator", "loan-calculator",
   "timezone-converter", "bmi-calorie-calculator", "pomodoro-timer", "compound-interest-calculator",
   "tip-split-calculator", "slippage-calculator", "fdv-calculator", "lamports-rent",
-  "base58", "priority-fee",
+  "priority-fee",
   "utm-builder", "color-converter",
   "password-generator", "qr-generator", "image-compressor", "word-counter"];
 
-ok("the developer selection is ten plus one", DEV.length === 11, DEV.length);
+ok("the developer selection is eleven plus one", DEV.length === 12, DEV.length);
 ok("the selection and the exclusion list cover all thirty-one /dev/ tools",
   new Set(DEV.concat(NOT_DEV)).size === 31, new Set(DEV.concat(NOT_DEV)).size);
 
 const cardHrefs = Array.from(html.matchAll(/<a class="card" href="([^"]+)"/g)).map(m => m[1]);
-ok("the page carries eleven tool cards", cardHrefs.length === 11, cardHrefs.length);
+ok("the page carries twelve tool cards", cardHrefs.length === 12, cardHrefs.length);
 
 const expected = DEV.map(s => "/dev/" + s + ".html");
 const wrongTarget = cardHrefs.filter(h => expected.indexOf(h) === -1);
-ok("every card links to one of the eleven developer tools", wrongTarget.length === 0, wrongTarget);
+ok("every card links to one of the twelve developer tools", wrongTarget.length === 0, wrongTarget);
 const missingCard = expected.filter(h => cardHrefs.indexOf(h) === -1);
-ok("every one of the eleven has a card", missingCard.length === 0, missingCard);
+ok("every one of the twelve has a card", missingCard.length === 0, missingCard);
 ok("no card is printed twice", new Set(cardHrefs).size === cardHrefs.length, cardHrefs.length - new Set(cardHrefs).size);
 ok("no card link carries a query string", cardHrefs.every(h => h.indexOf("?") === -1));
 
@@ -181,12 +183,12 @@ const collection = parsed.find(o => o["@type"] === "CollectionPage");
 ok("a CollectionPage block describes the page", !!collection);
 if (collection) {
   const list = collection.mainEntity && collection.mainEntity.itemListElement;
-  ok("the ItemList counts eleven", collection.mainEntity.numberOfItems === 11, collection.mainEntity.numberOfItems);
-  ok("the ItemList holds eleven entries", Array.isArray(list) && list.length === 11, list && list.length);
+  ok("the ItemList counts twelve", collection.mainEntity.numberOfItems === 12, collection.mainEntity.numberOfItems);
+  ok("the ItemList holds twelve entries", Array.isArray(list) && list.length === 12, list && list.length);
   const listUrls = (list || []).map(x => x.url.replace(SITE, ""));
-  ok("the ItemList lists the same eleven tools as the cards",
+  ok("the ItemList lists the same twelve tools as the cards",
     JSON.stringify(listUrls.slice().sort()) === JSON.stringify(expected.slice().sort()), listUrls);
-  ok("the ItemList is numbered 1..11 in order", (list || []).every((x, i) => x.position === i + 1));
+  ok("the ItemList is numbered 1..12 in order", (list || []).every((x, i) => x.position === i + 1));
 }
 const faq = parsed.find(o => o["@type"] === "FAQPage");
 ok("a FAQPage block answers the questions the section opens", !!faq && faq.mainEntity.length >= 4,
@@ -212,7 +214,7 @@ ok("the /dev/ hub still holds its thirty-two pages",
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 ok("the sitemap lists /dev-tools/", locs.indexOf(SITE + "/dev-tools/") !== -1);
-ok("the sitemap holds 661 URLs", locs.length === 661, locs.length);
+ok("the sitemap holds 666 URLs", locs.length === 666, locs.length);
 ok("/dev-tools/ is listed once", locs.filter(l => l === SITE + "/dev-tools/").length === 1);
 
 /* ---------- 6. the builder writes the row, so a rebuild cannot drop it ---------- */
@@ -226,4 +228,4 @@ if (failures) {
   console.error("\n" + failures + " dev-tools page check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll dev-tools checks passed (one page, eleven developer tools, 0 calculator links, clean head, ItemList agrees).");
+console.log("\nAll dev-tools checks passed (one page, twelve developer tools, 0 calculator links, clean head, ItemList agrees).");

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Gets the Solana Priority Fee? SIMD-0096, Explained | AutoCat</title>
+<meta name="description" content="SIMD-0096 pays 100% of a Solana priority fee to the validator that lands the block; before it, half was burned. What changed, what the base fee still burns, and how to read your own fee.">
+<meta name="keywords" content="who gets solana priority fee, simd-0096, priority fee burned, reward full priority fee to validator, solana fee burn, base fee burn, validator revenue, solana transaction fee breakdown">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa25a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-priority-fee-to-validator-simd-0096.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Who Gets the Solana Priority Fee? SIMD-0096, Explained | AutoCat">
+<meta property="og:description" content="SIMD-0096 pays 100% of a Solana priority fee to the validator that lands the block; before it, half was burned. What changed, what the base fee still burns, and how to read your own fee.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-priority-fee-to-validator-simd-0096.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Who Gets the Solana Priority Fee? SIMD-0096, Explained | AutoCat">
+<meta name="twitter:description" content="SIMD-0096 pays 100% of a Solana priority fee to the validator that lands the block; before it, half was burned. What changed, what the base fee still burns, and how to read your own fee.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-priority-fee-to-validator-simd-0096.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-priority-fee-to-validator-simd-0096.html",
+      "name": "Who receives the Solana priority fee, and is any of it burned any more?",
+      "description": "SIMD-0096 pays 100% of a Solana priority fee to the validator that lands the block; before it, half was burned. What changed, what the base fee still burns, and how to read your own fee.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-priority-fee-to-validator-simd-0096.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-priority-fee-to-validator-simd-0096.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Who receives the Solana priority fee, and is any of it burned any more?",
+          "item": "https://autocatsol.com/qa/solana-priority-fee-to-validator-simd-0096.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-priority-fee-to-validator-simd-0096.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does any part of my transaction fee still get burned?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Part of the base fee does. Every signature costs 5,000 lamports, of which half is burned and half goes to the validator, and that split is unchanged. The priority fee is not burned at all since SIMD-0096. A plain transfer with no priority fee therefore still destroys 2,500 lamports per signature."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When did the split change?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The feature gate 3opE3EzAKnUftUDURkzMgwpNgimBAypW1mNDYH4x4Zg7 that implements SIMD-0096 is active on mainnet from epoch 741, on devnet from epoch 805 and on testnet from epoch 744, and it needs Agave 2.0 or later. Validators activate a feature at an epoch boundary, so the change arrived per cluster rather than on one calendar day for everyone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the validator get the whole fee, base part included?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Half of the base fee, and all of the priority fee. The base fee of 5,000 lamports per signature is still split evenly between the burn and the leader, while the priority fee the ComputeBudget instructions produce goes to the leader in full."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a Jito tip affected by SIMD-0096?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A Jito tip is a separate SOL transfer to a tip account inside a bundle, and it is paid under the bundle's own rules to the block engine and the leader. SIMD-0096 concerns the priority fee that the runtime calculates from the two ComputeBudget instructions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a validator inflate the priority fees it reports?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, and the SIMD names it as the drawback: a leader can include a transaction paying itself a high priority fee at almost no cost, since it ends up with the fee. Estimators that read one provider's recent blocks can therefore be nudged upward. Compare more than one provider and treat a single high reading as a sample rather than as a price."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Who receives the Solana priority fee</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · Fees</p>
+    <h1>Who receives the Solana priority fee, and is any of it burned any more?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all thirty answers</a></p>
+    <p class="lg-lede">Every Solana transaction that carries a priority fee hands all of it to the validator that schedules it. That was not always true: until SIMD-0096 activated, half of the priority fee was burned and half went to the leader, and a guide written before then describes a split that no longer exists.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Who receives the Solana priority fee</h2>
+      <ul>
+        <li><b>The validator receives all of it.</b> With the SIMD-0096 feature gate <code>3opE3EzA…</code> active on mainnet, 100% of the priority fee is paid to the validator that produces the block, where the earlier rule burned half and paid half.</li>
+        <li><b>The base fee still burns half.</b> 5,000 lamports per signature is split down the middle — half destroyed, half to the validator — and SIMD-0096 did not touch that part.</li>
+        <li><b>A failed transaction pays it too.</b> Both parts are collected whether the transaction lands or aborts, and a transaction with no <code>SetComputeUnitPrice</code> pays only the base fee.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What changed, in one table</h2>
+      <p>A transaction pays two separate fees, and only one of them changed. They are collected separately in the runtime, which is why a fee report and a burn report stopped agreeing with each other:</p>
+      <table>
+        <thead><tr><th>Fee</th><th>Before SIMD-0096</th><th>Now</th><th>Set by</th></tr></thead>
+        <tbody>
+          <tr><td>Priority fee</td><td>50% burned, 50% to the validator</td><td>100% to the validator</td><td><code>SetComputeUnitPrice</code> × <code>SetComputeUnitLimit</code></td></tr>
+          <tr><td>Base fee</td><td>50% burned, 50% to the validator</td><td>Unchanged: 50% burned, 50% to the validator</td><td>5,000 lamports per signature</td></tr>
+          <tr><td>Jito tip</td><td>A transfer to a tip account</td><td>Unchanged</td><td>A transfer instruction the transaction carries</td></tr>
+        </tbody>
+      </table>
+
+      <p>The priority fee is the bid for block space, so moving all of it to the leader changes who profits from congestion. The base fee is the flat cost of a signature and stays where it was: half of it is still destroyed, and that is the only part of an ordinary transfer that removes SOL from supply.</p>
+
+      <h2>Why the change was made</h2>
+      <p>The proposal's own example is the clearest way to see the motive. A trader willing to pay for priority had a cheaper route than the fee mechanism: pay the leader 75% directly, rather than pay a 100% priority fee of which the leader received 50%. The mechanism rewarded the side deal, and the fix was to pay the leader the whole fee so that the visible, auditable bid is also the best one.</p>
+      <p>SIMD-0096 was merged in January 2024, is implemented in Agave 2.0 and later, is listed as implemented in Firedancer, and its feature gate is active on mainnet from epoch 741 (devnet 805, testnet 744). A page that still describes a 50/50 burn of the priority fee is describing code from before that gate.</p>
+
+      <h2>What it costs the network</h2>
+      <p>The SIMD states its own drawback rather than leaving it to be discovered: with no burn, a leader can include a transaction that pays itself an inflated priority fee at almost no cost, because it collects what it reports. Inflated reporting can make wallets and fee estimators believe the market price is higher than it is.</p>
+      <p>That is worth holding on to when an estimate looks high. The number an estimator prints is derived from recent blocks, and recent blocks are chosen by the same validators who collect the bid — so it is a sample of other people's bids, not a price anybody set.</p>
+
+      <h2>Reading the fee you actually paid</h2>
+      <p>The RPC reports one number for the whole fee, <code>meta.fee</code>. The split is arithmetic on it, because the base fee is fixed per signature:</p>
+      <pre><code>// getTransaction, one signature, fee 7,108 lamports
+base fee      = 5_000 * 1     = 5,000 lamports
+priority fee  = 7_108 - 5_000 = 2,108 lamports
+
+// the same transaction under the old 50/50 split would have burned
+2_108 / 2 = 1_054 lamports    // and paid the leader the other 1,054</code></pre>
+
+      <p>The 4,805 compute units the same transaction consumed do not appear in that arithmetic at all: the priority part came from the limit the transaction requested, not from the work it did. That rule is older than SIMD-0096 and unchanged by it, and it has its own answer here.</p>
+      <p>If you are reconciling a ledger against an older note that says half of every priority fee burned, the difference is the note, not your transaction.</p>
+
+      <h2>Where this shows up in your own numbers</h2>
+      <ul>
+        <li><b>A fee estimator.</b> <code>getRecentPrioritizationFees</code> returns what recent blocks charged per compute unit; under the old rule a fraction of that was destroyed, and now none of it is, so a private model that still discounts for burn will bid low.</li>
+        <li><b>A burn report.</b> Only the base fee contributes to the SOL destroyed by ordinary transfers. A dashboard that adds half of every priority fee to a burn total overstates it by exactly that half.</li>
+        <li><b>A retry loop.</b> Both parts are charged on a failed transaction, so a loop that re-signs a high price until something lands pays the validator on every attempt, including the ones that abort.</li>
+        <li><b>A treasury that pays the fee.</b> Nothing is refunded and nothing is shared: the lamports leave the fee payer and arrive at one address, the leader of that slot.</li>
+      </ul>
+      <div class="warn"><p><b>Careful.</b> A priority fee is not a promise that a transaction lands. It changes the order a scheduler prefers, and a transaction can still fail on a stale blockhash or a slippage bound after paying both parts of the fee.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/priority-fee.html"><b>Priority fee and compute unit calculator</b><span>Type a compute unit limit and a price and read the lamports, the SOL and the dollar cost of the whole fee, both parts, before you sign.</span></a>
+        <a class="rel" href="/qa/solana-priority-fee-cu-limit-explained.html"><b>The formula behind that number</b><span>Why the fee is charged on the compute unit limit a transaction requests rather than on the compute it uses.</span></a>
+        <a class="rel" href="/glossary/priority-fee.html"><b>Priority fee, defined</b><span>The glossary entry: what each part of a Solana fee pays for, and what it does not buy.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Does any part of my transaction fee still get burned?</summary>
+        <p>Part of the base fee does. Every signature costs 5,000 lamports, of which half is burned and half goes to the validator, and that split is unchanged. The priority fee is not burned at all since SIMD-0096. A plain transfer with no priority fee therefore still destroys 2,500 lamports per signature.</p>
+      </details>
+      <details>
+        <summary>When did the split change?</summary>
+        <p>The feature gate 3opE3EzAKnUftUDURkzMgwpNgimBAypW1mNDYH4x4Zg7 that implements SIMD-0096 is active on mainnet from epoch 741, on devnet from epoch 805 and on testnet from epoch 744, and it needs Agave 2.0 or later. Validators activate a feature at an epoch boundary, so the change arrived per cluster rather than on one calendar day for everyone.</p>
+      </details>
+      <details>
+        <summary>Does the validator get the whole fee, base part included?</summary>
+        <p>Half of the base fee, and all of the priority fee. The base fee of 5,000 lamports per signature is still split evenly between the burn and the leader, while the priority fee the ComputeBudget instructions produce goes to the leader in full.</p>
+      </details>
+      <details>
+        <summary>Is a Jito tip affected by SIMD-0096?</summary>
+        <p>No. A Jito tip is a separate SOL transfer to a tip account inside a bundle, and it is paid under the bundle's own rules to the block engine and the leader. SIMD-0096 concerns the priority fee that the runtime calculates from the two ComputeBudget instructions.</p>
+      </details>
+      <details>
+        <summary>Can a validator inflate the priority fees it reports?</summary>
+        <p>Yes, and the SIMD names it as the drawback: a leader can include a transaction paying itself a high priority fee at almost no cost, since it ends up with the fee. Estimators that read one provider's recent blocks can therefore be nudged upward. Compare more than one provider and treat a single high reading as a sample rather than as a price.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/">All thirty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
