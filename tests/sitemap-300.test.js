@@ -8,7 +8,7 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 666 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 681 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave, the twenty error pages of the eleventh, the
@@ -41,7 +41,7 @@
         the two hubs /de/guides/ and /ja/guides/ — which take it from 626
         to 649, and the two /dev/ pages of the eleventh pack on the same
         day — /dev/base58.html and /dev/priority-fee.html — which take it
-        from 649 to 666).
+        from 649 to 681).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the two
         exceptions are ai.html, the ad landing page, which is deliberately
@@ -77,7 +77,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 666 URLs", locs.length === 666, locs.length);
+ok("sitemap has exactly 681 URLs", locs.length === 681, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -128,7 +128,7 @@ except the number.
    ai.html (the ad landing, pinned byte-for-byte below) and the holder
    announcement, holders/index.html, which describes a feature that is not
    switched on yet. Neither may ever be added to the sitemap, which stays at
-   666 URLs.
+   681 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -256,43 +256,17 @@ ok("the /dev-tools/ page allows indexing",
 ok("the dev cluster itself still holds 31 tools + hub", count("/dev/") === 32, count("/dev/"));
 
 /* ---------- /qa/ of the fifteenth, seventeenth and twenty-second waves ---------- */
-/* The thirty long-tail answers and their hub, written by
+/* The forty-five long-tail answers and their hub, written by
    tools/build-qa-pages.js on 2026-12-10. The folder is read by
-   tools/build-scan-pages.js at build time, so these thirty-one rows survive
+   tools/build-scan-pages.js at build time, so these forty-six rows survive
    any rebuild of the scan cluster; tests/qa-pages.test.js holds the pages
    themselves. */
 const QA_DIR = path.join(ROOT, "qa");
 const qaOnDisk = fs.readdirSync(QA_DIR).filter(f => f.endsWith(".html")).sort();
-const QA_EXPECT = ["base64-vs-base64url-jwt-padding.html",
-  "cors-preflight-options-403-404-fix.html",
-  "cron-day-of-month-day-of-week-or-rule.html",
-  "cron-every-5-minutes-vs-at-minute-5.html",
-  "curl-data-implies-post-vs-get.html",
-  "http-401-vs-403-api-auth.html",
-  "http-429-retry-after-header-handling.html",
-  "http-502-bad-gateway-vs-504-timeout.html", "index.html",
-  "json-bigint-precision-loss-javascript.html",
-  "json-stringify-undefined-nan-null.html",
-  "jwt-decode-vs-verify-security.html", "jwt-exp-nbf-timezone-utc-bug.html",
-  "regex-greedy-vs-lazy-matching.html",
-  "run-solana-mcp-deno-zero-install.html",
-  "semver-caret-vs-tilde-0x-versions.html",
-  "solana-base58-no-checksum-pitfalls.html",
-  "solana-bundle-wallets-vs-organic-buyers.html",
-  "solana-freeze-authority-honeypot-risk.html", "solana-mint-authority-revoked-check.html",
-  "solana-priority-fee-cu-limit-explained.html",
-  "solana-priority-fee-to-validator-simd-0096.html",
-  "solana-rent-2575-lamports-simd-0437.html",
-  "solana-rpc-429-rate-limit-backoff.html",
-  "solana-setauthority-drainer-signature-check.html",
-  "solana-token-2022-transfer-fee-extension.html",
-  "unix-timestamp-seconds-vs-milliseconds-bug.html",
-  "url-encode-percent20-vs-plus-query.html",
-  "utf8-bom-excel-garbled-korean-csv.html",
-  "uuid-v4-collision-and-crypto-randomuuid.html", "why-json-parse-breaks-18-digit-ids.html"];
-ok("the /qa/ cluster is the hub and thirty answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
+const QA_EXPECT = ["base64-vs-base64url-jwt-padding.html", "btoa-throws-utf8-base64.html", "cors-preflight-options-403-404-fix.html", "cron-day-of-month-day-of-week-or-rule.html", "cron-every-5-minutes-vs-at-minute-5.html", "cron-five-vs-six-fields-seconds.html", "csv-quoting-comma-quote-linebreak.html", "curl-data-implies-post-vs-get.html", "http-304-no-body-conditional-request.html", "http-401-vs-403-api-auth.html", "http-429-retry-after-header-handling.html", "http-502-bad-gateway-vs-504-timeout.html", "index.html", "json-bigint-precision-loss-javascript.html", "json-stringify-undefined-nan-null.html", "jwt-alg-none-verification-bypass.html", "jwt-decode-vs-verify-security.html", "jwt-exp-nbf-timezone-utc-bug.html", "regex-greedy-vs-lazy-matching.html", "run-solana-mcp-deno-zero-install.html", "semver-caret-vs-tilde-0x-versions.html", "solana-associated-token-account-derivation.html", "solana-base58-no-checksum-pitfalls.html", "solana-blockhash-not-found-150-blocks.html", "solana-bundle-wallets-vs-organic-buyers.html", "solana-commitment-processed-confirmed-finalized.html", "solana-freeze-authority-honeypot-risk.html", "solana-getprogramaccounts-dataslice-memcmp.html", "solana-jito-tip-vs-priority-fee.html", "solana-mint-authority-revoked-check.html", "solana-priority-fee-cu-limit-explained.html", "solana-priority-fee-to-validator-simd-0096.html", "solana-rent-2575-lamports-simd-0437.html", "solana-rpc-429-rate-limit-backoff.html", "solana-setauthority-drainer-signature-check.html", "solana-simulate-transaction-passes-onchain-fails.html", "solana-token-2022-transfer-fee-extension.html", "solana-token-2022-vs-spl-token-swap-fails.html", "solana-versioned-transaction-v0-address-lookup-table.html", "sql-left-join-filter-where-becomes-inner.html", "unix-timestamp-seconds-vs-milliseconds-bug.html", "url-encode-percent20-vs-plus-query.html", "utf8-bom-excel-garbled-korean-csv.html", "uuid-v4-collision-and-crypto-randomuuid.html", "uuid-v4-vs-v7-index-locality.html", "why-json-parse-breaks-18-digit-ids.html"];
+ok("the /qa/ cluster is the hub and forty-five answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
 ok("sitemap lists the /qa/ hub", locs.indexOf(SITE + "/qa/") !== -1);
-ok("the /qa/ cluster holds thirty-one URLs", count("/qa/") === 31, count("/qa/"));
+ok("the /qa/ cluster holds forty-six URLs", count("/qa/") === 46, count("/qa/"));
 QA_EXPECT.filter(f => f !== "index.html").forEach(f => {
   ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f) !== -1);
 });
@@ -443,4 +417,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (666 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html clean, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (681 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html clean, the holder page outside the index on purpose).");

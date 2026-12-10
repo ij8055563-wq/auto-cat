@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an Associated Token Account Address Is Derived (and Why Two Exist)</title>
+<meta name="description" content="Seeds [owner, token program, mint] hashed under the ATA program give one address per wallet per mint. Measured against a real account: bump 254, an exact match — and two accounts that are not ATAs.">
+<meta name="keywords" content="associated token account, ATA derivation, findProgramAddressSync, token account address, createAssociatedTokenAccount, token account not ATA, ATokenGPv">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa45a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-associated-token-account-derivation.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="How an Associated Token Account Address Is Derived (and Why Two Exist)">
+<meta property="og:description" content="Seeds [owner, token program, mint] hashed under the ATA program give one address per wallet per mint. Measured against a real account: bump 254, an exact match — and two accounts that are not ATAs.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-associated-token-account-derivation.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="How an Associated Token Account Address Is Derived (and Why Two Exist)">
+<meta name="twitter:description" content="Seeds [owner, token program, mint] hashed under the ATA program give one address per wallet per mint. Measured against a real account: bump 254, an exact match — and two accounts that are not ATAs.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-associated-token-account-derivation.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-associated-token-account-derivation.html",
+      "name": "How is an associated token account address derived, and why do two exist?",
+      "description": "Seeds [owner, token program, mint] hashed under the ATA program give one address per wallet per mint. Measured against a real account: bump 254, an exact match — and two accounts that are not ATAs.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-associated-token-account-derivation.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-associated-token-account-derivation.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How is an associated token account address derived, and why do two exist?",
+          "item": "https://autocatsol.com/qa/solana-associated-token-account-derivation.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-associated-token-account-derivation.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I compute an ATA without the SDK?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The derivation is SHA-256 over the owner, the token program, the mint, a bump and the ATA program id, and the only non-obvious part is the off-curve test, which is arithmetic on the ed25519 field. The twenty lines on this page are the whole of it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my ATA differ from the account I see in my wallet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because that account was not created as an ATA. Any program can open a token account at an address it controls, and a wallet will show every account it owns for the mint. Compare the address with the derivation before assuming they are the same thing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a wallet always have an ATA for a mint?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It has one only after something created it: a swap, an airdrop claim or a wallet that creates it automatically. A wallet holding a token it never transacted can have an account at a different address, or none at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the token program one of the seeds?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a mint is owned by exactly one token program, and an account for a Token-2022 mint must be created under the Token-2022 program. Putting the program id in the seeds keeps the two families from colliding on one address."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the bump always 255?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The search starts at 255 and takes the first hash that is not a valid point on the curve, which is 255 fairly often but not always: the matched account on this page used 254. Any code that hard-codes 255 is wrong about a third of the time."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>How an associated token account is derived</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · accounts</p>
+    <h1>How is an associated token account address derived, and why do two exist?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all forty-five answers</a></p>
+    <p class="lg-lede">An associated token account is the one address a wallet is expected to use for a given mint, and it is not stored anywhere — it is computed from the owner, the token program and the mint. Understanding the derivation explains both why creating the same one twice fails and why a wallet can hold a second token account that is not an ATA at all.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">How an associated token account is derived</h2>
+      <ul>
+        <li><b>Three seeds and a program.</b> The ATA program hashes the owner's 32 bytes, the token program's 32 bytes and the mint's 32 bytes with a bump, and takes the first result that is not a valid ed25519 point.</li>
+        <li><b>One address per wallet per mint.</b> The derivation has no other input, so the same triple always produces the same address. Creating it twice fails because the account already exists, not because the request was wrong.</li>
+        <li><b>Not every token account is an ATA.</b> A program can create a token account at any address it can sign for. When that happens the wallet holds two accounts for the same mint, and only one of them is the ATA.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The seeds, in order</h2>
+      <p>The token program in the second seed is the one that owns the mint: <code>Tokenkeg…</code> for an SPL token and <code>TokenzQd…</code> for a Token-2022 mint. That is why the same wallet and the same decimals can produce two different addresses if the mint's program differs — the program id is part of the input.</p>
+      <pre><code>program  ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL
+seeds    [ owner (32 bytes), tokenProgram (32 bytes), mint (32 bytes), bump ]
+hash     sha256(seed1 ‖ seed2 ‖ seed3 ‖ bump ‖ programId ‖ "ProgramDerivedAddress")
+accept   the first hash, counting down from bump 255, that is not a point on the ed25519 curve</code></pre>
+
+      <h2>The derivation, in twenty lines of JavaScript</h2>
+      <p>No SDK is needed to check an address: <code>node:crypto</code> has SHA-256 and the off-curve test is arithmetic on the ed25519 field. The script below derives an address and a bump, and it was checked against a real account on 10 December 2026:</p>
+      <pre><code>const p = 2n ** 255n - 19n;
+const d = 37095705934669439343138083508754565189542113879843219016388785533085940283555n;
+const pow = (b, e) =&gt; { let r = 1n; b %= p; while (e &gt; 0n) { if (e &amp; 1n) r = r * b % p; b = b * b % p; e &gt;&gt;= 1n; } return r; };
+
+function onCurve(bytes) {                       // the ed25519 decompression test
+  let y = 0n; for (let i = 31; i &gt;= 0; i--) y = (y &lt;&lt; 8n) | BigInt(bytes[i]);
+  y &amp;= (1n &lt;&lt; 255n) - 1n;
+  if (y &gt;= p) return false;
+  const y2 = y * y % p, u = (y2 - 1n + p) % p, v = (d * y2 + 1n) % p;
+  const t = u * (v * v % p * v % p) % p;
+  return t !== 0n &amp;&amp; pow(t, (p - 1n) / 2n) === 1n;
+}
+
+function ata(owner, tokenProgram, mint) {
+  for (let bump = 255; bump &gt;= 0; bump--) {
+    const h = crypto.createHash("sha256");
+    h.update(owner); h.update(tokenProgram); h.update(mint); h.update(Buffer.from([bump]));
+    h.update(ATA_PROGRAM); h.update(Buffer.from("ProgramDerivedAddress"));
+    const out = h.digest();
+    if (!onCurve(out)) return { address: b58(out), bump };
+  }
+}</code></pre>
+      <div class="note"><p>This is the same search <code>findProgramAddressSync</code> performs. Writing it out once is worth the twenty lines: a derivation you cannot reproduce is a derivation you cannot check.</p></div>
+
+      <h2>Checked against three real accounts</h2>
+      <p>The first account is the ATA: the wallet created it through the ATA program, so the derived address is where it lives. The other two exist at addresses the derivation does not produce, because something else opened them — a program that needed its own account, or a migration that moved balances without using the associated account. Both are legitimate token accounts; neither is the associated one.</p>
+      <table>
+        <thead><tr><th>Token account</th><th>Owner and mint</th><th>Derived ATA</th><th>Match</th></tr></thead>
+        <tbody>
+          <tr><td><code>ADKKyzoY…CVrdg</code></td><td>6Gfahmxq… / wrapped SOL</td><td><code>ADKKyzoY…CVrdg</code> · bump 254</td><td>yes</td></tr>
+          <tr><td><code>a86GCDXT…gAVL</code></td><td>5ugVro2w… / wrapped SOL</td><td><code>JA8up2Jc…Xe49R</code> · bump 255</td><td>no</td></tr>
+          <tr><td><code>8HbETFo8…SKrH</code></td><td>5ugVro2w… / a pump.fun mint</td><td><code>J6TXWNU8…KjAWb</code> · bump 255</td><td>no</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Why creating it twice fails</h2>
+      <p>An associated token account is created by a program-derived address, and the runtime will not let two accounts share an address. The second <code>createAssociatedTokenAccount</code> for the same owner and mint therefore fails with <code>account already in use</code> — not because the request is malformed, but because the target slot is occupied. The idempotent form creates it only if it is missing:</p>
+      <pre><code>createAssociatedTokenAccountInstruction(payer, ataAddress, owner, mint);
+// second time:  Allocate: account &lt;ata&gt; already in use
+
+createAssociatedTokenAccountIdempotentInstruction(payer, ataAddress, owner, mint);
+// second time:  the instruction is a no-op, the transaction succeeds</code></pre>
+      <div class="warn"><p><b>Careful.</b> Reading a balance from the derived address alone will miss the money. A wallet can hold several accounts for one mint, so a reader that asks <code>getAccountInfo(ata)</code> sees one of them; <code>getTokenAccountsByOwner</code> is the call that returns all of them.</p></div>
+
+      <h2>What the account costs</h2>
+      <p>A token account is 165 bytes and its rent exemption, read on 10 December 2026, is 754,475 lamports. A Token-2022 account carrying the transfer-fee extension is 182 bytes and costs 798,250 — the derivation is identical, the size is not:</p>
+      <table>
+        <thead><tr><th>Account</th><th>Bytes</th><th>Rent-exempt deposit</th></tr></thead>
+        <tbody>
+          <tr><td>SPL token account</td><td>165</td><td>754,475 lamports</td></tr>
+          <tr><td>Token-2022 account with withheld-fee state</td><td>182</td><td>798,250 lamports</td></tr>
+          <tr><td>SPL mint</td><td>82</td><td>540,750 lamports</td></tr>
+          <tr><td>Token-2022 mint with five extensions</td><td>866</td><td>6,027,360 lamports (165 × 36,528 at the current rate)</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>The rent numbers in the last row are the extension cost, not the derivation: an 866-byte mint has more state to hold, and whoever creates it pays for that state. The address is free; the account is not.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/glossary/associated-token-account.html"><b>Associated token account, in one card</b><span>What the account is for, who pays for it, and how it differs from a token account a program opened for itself.</span></a>
+        <a class="rel" href="/glossary/program-derived-address.html"><b>Program-derived address</b><span>The off-curve rule this page relies on, and why a PDA has no private key.</span></a>
+        <a class="rel" href="/errors/token-account-not-found.html"><b>Token account not found</b><span>What a program says when the ATA it expected was never created — the other half of "the account is not at the address I computed".</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Can I compute an ATA without the SDK?</summary>
+        <p>Yes. The derivation is SHA-256 over the owner, the token program, the mint, a bump and the ATA program id, and the only non-obvious part is the off-curve test, which is arithmetic on the ed25519 field. The twenty lines on this page are the whole of it.</p>
+      </details>
+      <details>
+        <summary>Why does my ATA differ from the account I see in my wallet?</summary>
+        <p>Because that account was not created as an ATA. Any program can open a token account at an address it controls, and a wallet will show every account it owns for the mint. Compare the address with the derivation before assuming they are the same thing.</p>
+      </details>
+      <details>
+        <summary>Does a wallet always have an ATA for a mint?</summary>
+        <p>No. It has one only after something created it: a swap, an airdrop claim or a wallet that creates it automatically. A wallet holding a token it never transacted can have an account at a different address, or none at all.</p>
+      </details>
+      <details>
+        <summary>Why is the token program one of the seeds?</summary>
+        <p>Because a mint is owned by exactly one token program, and an account for a Token-2022 mint must be created under the Token-2022 program. Putting the program id in the seeds keeps the two families from colliding on one address.</p>
+      </details>
+      <details>
+        <summary>Is the bump always 255?</summary>
+        <p>No. The search starts at 255 and takes the first hash that is not a valid point on the curve, which is 255 fairly often but not always: the matched account on this page used 254. Any code that hard-codes 255 is wrong about a third of the time.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/">All forty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

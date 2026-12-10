@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why simulateTransaction Disagrees With the Chain | AutoCat</title>
+<meta name="description" content="A landed transaction replayed a minute later simulated to Custom 6024 with 16,464 CU where it had used 60,863. A simulation runs against today's state, which is why it can be right and wrong.">
+<meta name="keywords" content="simulateTransaction, transaction simulation failed, custom program error 6024, solana simulate vs send, unitsConsumed, sigVerify false">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa45a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-simulate-transaction-passes-onchain-fails.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why simulateTransaction Disagrees With the Chain | AutoCat">
+<meta property="og:description" content="A landed transaction replayed a minute later simulated to Custom 6024 with 16,464 CU where it had used 60,863. A simulation runs against today's state, which is why it can be right and wrong.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-simulate-transaction-passes-onchain-fails.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why simulateTransaction Disagrees With the Chain | AutoCat">
+<meta name="twitter:description" content="A landed transaction replayed a minute later simulated to Custom 6024 with 16,464 CU where it had used 60,863. A simulation runs against today's state, which is why it can be right and wrong.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-simulate-transaction-passes-onchain-fails.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-simulate-transaction-passes-onchain-fails.html",
+      "name": "Why does a simulation pass when the same transaction fails on-chain?",
+      "description": "A landed transaction replayed a minute later simulated to Custom 6024 with 16,464 CU where it had used 60,863. A simulation runs against today's state, which is why it can be right and wrong.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-simulate-transaction-passes-onchain-fails.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-simulate-transaction-passes-onchain-fails.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does a simulation pass when the same transaction fails on-chain?",
+          "item": "https://autocatsol.com/qa/solana-simulate-transaction-passes-onchain-fails.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-simulate-transaction-passes-onchain-fails.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does a simulation cost anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It returns a result and writes nothing, so no fee is charged and no account changes. That is also why it cannot reserve a price or hold a slot in a pool: the state it saw is free for anyone else to change a moment later."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the simulation succeed and the sent transaction fail with slippage?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the pool state changed between the two. The simulation quoted the reserves at simulation time; by the time the transaction executed, the price had moved past the limit the transaction carried. A tighter retry loop or a wider limit changes the size of the window, not its existence."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I set replaceRecentBlockhash to true?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only when you are testing old bytes on purpose. For a transaction you are about to send, set it to false so an expired blockhash is reported rather than hidden — that is a real failure the chain would report right after you."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does sigVerify: false actually skip?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The signature check. The message is still decoded and the instructions still run, which is why it is useful for testing a client that has not signed yet — and why it cannot tell you whether the signatures you are about to send are the right ones."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a simulation of the same transaction deterministic?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In the same slot against the same state, yes. Against a later slot, no, and that is the whole answer: the inputs include account state that other transactions change every few hundred milliseconds."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why a simulation disagrees with the chain</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · simulation</p>
+    <h1>Why does a simulation pass when the same transaction fails on-chain?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all forty-five answers</a></p>
+    <p class="lg-lede">simulateTransaction runs your instructions against the accounts as they are at that moment and reports what would happen if they ran now. It is the most useful check a client has, and it is not a promise: the state it read is already a block old, and the transaction you send will execute against a later one.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why a simulation disagrees with the chain</h2>
+      <ul>
+        <li><b>A simulation is a rehearsal against current state.</b> The runtime executes the message on today's accounts and returns the result, with no fee and no commitment — nothing it does is written anywhere.</li>
+        <li><b>State moves between the rehearsal and the show.</b> A pool balance or an account's owner can change in the slots between your simulation and your send, and the same bytes then fail for a reason the simulation never saw.</li>
+        <li><b>Two flags change what is being tested.</b> replaceRecentBlockhash hides an expired blockhash and sigVerify: false skips the signature check, so both can turn a failure the chain would report into a passing simulation.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The replay that shows both sides</h2>
+      <p>This transaction landed at slot 479,687,399 on 10 December 2026 with no error, consuming 60,863 compute units and paying 11,116 lamports. Re-simulating the identical bytes minutes later gave a failure, and the reason is the state, not the bytes:</p>
+      <pre><code>// the landed run, read back from the block
+getTransaction(sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1 })
+// { err: null, meta: { computeUnitsConsumed: 60,863, fee: 11,116 } }
+
+// the same bytes, simulated again with a fresh blockhash
+simulateTransaction(b64(sig), { sigVerify: false, replaceRecentBlockhash: true })
+// { err: { InstructionError: [3, { Custom: 6024 }] },
+//   unitsConsumed: 16,464,
+//   logs: [ "Program log: Instruction: RouteV2",
+//           "Program JUP6LkbZ… consumed 1145 of 73932 compute units",
+//           "Program JUP6LkbZ… failed: custom program error: 0x1788" ] }</code></pre>
+      <div class="note"><p>0x1788 is 6024 in decimal, and the failure is at instruction 3 of a route that had filled a minute earlier. The pool moved, the quote the transaction carried was no longer executable at its limit, and the router said so. Nothing about the signed bytes had changed.</p></div>
+
+      <h2>The same bytes, without a fresh blockhash</h2>
+      <p>That is the second half of the confusion. A transaction older than 150 blocks cannot be simulated at all unless the hash is replaced, because the simulation walks the same expiry check the validator would. If your tool replaces the hash by default, a dead transaction looks alive.</p>
+      <pre><code>simulateTransaction(b64(sig), { sigVerify: false, replaceRecentBlockhash: false })
+// { err: "BlockhashNotFound", logs: [] }</code></pre>
+
+      <h2>Five reasons a simulation and the chain disagree</h2>
+      <ol>
+        <li><b>The state it read is gone.</b> The most common one by far: a price, a pool reserve or an authority changed between the rehearsal and the block that included the transaction.</li>
+        <li><b>The blockhash expired in between.</b> The simulation replaced it, the send did not, and the node answers BlockhashNotFound within a minute of the rehearsal.</li>
+        <li><b>The signatures were skipped.</b> With <code>sigVerify: false</code> a message with a missing or wrong signer simulates cleanly and fails the moment the leader checks it — which is exactly the class of bug the flag was added to help you find in the instructions.</li>
+        <li><b>The compute limit differs.</b> A simulation without a compute-budget instruction runs under the maximum budget; the real transaction carries the limit you set, and a limit under what the program needs ends in ComputeBudgetExceeded.</li>
+        <li><b>The account list differs.</b> A re-signed transaction with a different fee payer, a different writable set or a lookup table that changed produces a different message — so the simulation you ran was of another transaction.</li>
+      </ol>
+
+      <h2>unitsConsumed is not the cost</h2>
+      <p>So a simulation is a good check of the instruction and account wiring, and a poor predictor of the exact cost. Use it to find an error before you sign; read the block afterwards for what it cost.</p>
+      <table>
+        <thead><tr><th>Number</th><th>What it counts</th><th>Where it comes from</th></tr></thead>
+        <tbody>
+          <tr><td>unitsConsumed (simulation)</td><td>compute the rehearsal reached</td><td>simulateTransaction, may stop at an error</td></tr>
+          <tr><td>computeUnitsConsumed (landed)</td><td>compute the real run used</td><td>getTransaction meta</td></tr>
+          <tr><td>the fee's compute part</td><td>price × limit, whether used or not</td><td>the compute-budget instruction you sent</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What to do with the answer</h2>
+      <ul>
+        <li><b>Read the logs, not just err.</b> The failing instruction index and the program's own message are in <code>logs</code>; <code>err</code> alone sends you looking in the wrong place.</li>
+        <li><b>Simulate the bytes you will send.</b> Same message, same payer, same limit — a simulation of a differently-built message tests a different transaction.</li>
+        <li><b>Treat a pass as "not obviously wrong".</b> The state will move; that is what slippage limits, refreshed quotes and a retry loop are for.</li>
+        <li><b>Never treat a fail as final.</b> A quote that had expired by the time you simulated can be rebuilt; the replay above failed for a reason that did not exist when it landed.</li>
+      </ul>
+      <div class="warn"><p><b>Careful.</b> The dangerous direction is a simulation that passes because it is not testing what you think. Write down which encoding, which commitment and which flags you used, so a pass can be read later as evidence of something specific.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/errors/transaction-simulation-failed.html"><b>Transaction simulation failed</b><span>The wallet's version of this message, which part of it is the program's own error, and where the real cause is printed.</span></a>
+        <a class="rel" href="/errors/custom-program-error-0x1770.html"><b>Custom program errors, decoded</b><span>How 0x1788 becomes 6024 becomes a plain sentence — the same conversion this page used.</span></a>
+        <a class="rel" href="/qa/solana-blockhash-not-found-150-blocks.html"><b>The blockhash that expired</b><span>Why the same replay reports BlockhashNotFound when the hash is not replaced, and how long you have.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Does a simulation cost anything?</summary>
+        <p>No. It returns a result and writes nothing, so no fee is charged and no account changes. That is also why it cannot reserve a price or hold a slot in a pool: the state it saw is free for anyone else to change a moment later.</p>
+      </details>
+      <details>
+        <summary>Why does the simulation succeed and the sent transaction fail with slippage?</summary>
+        <p>Because the pool state changed between the two. The simulation quoted the reserves at simulation time; by the time the transaction executed, the price had moved past the limit the transaction carried. A tighter retry loop or a wider limit changes the size of the window, not its existence.</p>
+      </details>
+      <details>
+        <summary>Should I set replaceRecentBlockhash to true?</summary>
+        <p>Only when you are testing old bytes on purpose. For a transaction you are about to send, set it to false so an expired blockhash is reported rather than hidden — that is a real failure the chain would report right after you.</p>
+      </details>
+      <details>
+        <summary>What does sigVerify: false actually skip?</summary>
+        <p>The signature check. The message is still decoded and the instructions still run, which is why it is useful for testing a client that has not signed yet — and why it cannot tell you whether the signatures you are about to send are the right ones.</p>
+      </details>
+      <details>
+        <summary>Is a simulation of the same transaction deterministic?</summary>
+        <p>In the same slot against the same state, yes. Against a later slot, no, and that is the whole answer: the inputs include account state that other transactions change every few hundred milliseconds.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/">All forty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

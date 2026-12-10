@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why an alg:none JWT Passes a Naive Verifier | AutoCat</title>
+<meta name="description" content="A verifier that reads the header first accepted alg:none, and accepted an HS256 token signed with the RS256 public key. Both are three lines of node, and both are closed by pinning the algorithm.">
+<meta name="keywords" content="jwt alg none, algorithm confusion jwt, jwt verification bypass, hs256 public key attack, jwt signature none, jwt library vuln">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa45a">
+<link rel="canonical" href="https://autocatsol.com/qa/jwt-alg-none-verification-bypass.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why an alg:none JWT Passes a Naive Verifier | AutoCat">
+<meta property="og:description" content="A verifier that reads the header first accepted alg:none, and accepted an HS256 token signed with the RS256 public key. Both are three lines of node, and both are closed by pinning the algorithm.">
+<meta property="og:url" content="https://autocatsol.com/qa/jwt-alg-none-verification-bypass.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why an alg:none JWT Passes a Naive Verifier | AutoCat">
+<meta name="twitter:description" content="A verifier that reads the header first accepted alg:none, and accepted an HS256 token signed with the RS256 public key. Both are three lines of node, and both are closed by pinning the algorithm.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/jwt-alg-none-verification-bypass.html#webpage",
+      "url": "https://autocatsol.com/qa/jwt-alg-none-verification-bypass.html",
+      "name": "Why does a token with alg:none pass verification?",
+      "description": "A verifier that reads the header first accepted alg:none, and accepted an HS256 token signed with the RS256 public key. Both are three lines of node, and both are closed by pinning the algorithm.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/jwt-alg-none-verification-bypass.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/jwt-alg-none-verification-bypass.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does a token with alg:none pass verification?",
+          "item": "https://autocatsol.com/qa/jwt-alg-none-verification-bypass.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/jwt-alg-none-verification-bypass.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is alg:none still a real vulnerability?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In a maintained library, no: the well-known ones reject it. The vulnerability that survives is the shape of the mistake — a verifier that chooses its check from the token's own header — and that shape reappears in hand-written code every time someone decodes a JWT themselves."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why would an attacker have my public key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because you published it. A JWKS endpoint exists so anyone can verify your tokens, so the public key is not a secret; using it as an HMAC secret turns a verification key into a signing key for anyone who can read your endpoint."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does HTTPS fix this?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The token arrives over HTTPS and the signature check happens after it is decrypted, in your process. TLS protects the trip, not the decision you make at the end of it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if I use a library that reads alg for me?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most libraries accept an algorithms list precisely so you can pin it. Passing that list is the whole job; leaving it unset is how the default becomes the attacker's choice. Check what your library does when the list is empty."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a short signature really prove a forgery?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It proves the signature is not an RSA signature of the size the key implies, which is enough to reject the token before spending time on crypto. It is a cheap pre-check, not a replacement for verifying the signature properly."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why alg:none passes a naive verifier</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Security · JWT</p>
+    <h1>Why does a token with alg:none pass verification?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all forty-five answers</a></p>
+    <p class="lg-lede">A JWT's header tells the verifier which algorithm to use, and a verifier that trusts that field is asking the attacker which lock to pick. Two forgeries were built here with nothing but node:crypto, and both were accepted by a verifier that reads the header before it decides how to check anything.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why alg:none passes a naive verifier</h2>
+      <ul>
+        <li><b>The header is attacker-controlled.</b> It is the first segment of the token, base64url-encoded and unsigned until the signature covers it — so a verifier that chooses its check from the header is choosing on the attacker's word.</li>
+        <li><b>alg:none means no signature at all.</b> A token whose header says none and whose signature segment is empty passed a verifier that honoured the field; the third segment was literally the empty string.</li>
+        <li><b>The fix is one line.</b> Pin the expected algorithm in the verifier, then verify with it. Anything else — including a key chosen from the token — is a door held open on purpose.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The two forgeries, built and checked</h2>
+      <p>An RS256 key pair, a token with no signature, and a token signed with the public key as an HMAC secret. Then two verifiers: one that reads the header first, and one that pins <code>RS256` and never looks at the header's choice:</p>
+      <pre><code>const b64u = s =&gt; Buffer.from(s).toString("base64url");
+const jwt  = (h, p) =&gt; b64u(JSON.stringify(h)) + "." + b64u(JSON.stringify(p));
+const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+const pubPem = publicKey.export({ type: "spki", format: "pem" }).toString();
+
+// 1. alg: none, signature segment empty
+const noneTok = jwt({ alg: "none", typ: "JWT" }, { sub: "admin", exp: 9999999999 }) + ".";
+noneTok.split(".")[2]        // ""
+
+// 2. HS256, signed with the PUBLIC key as the secret
+const head = jwt({ alg: "HS256", typ: "JWT" }, { sub: "admin", role: "ops" });
+const forged = head + "." + crypto.createHmac("sha256", pubPem).update(head).digest("base64url");</code></pre>
+      <div class="note"><p>Neither forgery needs a private key. The first needs nothing at all, and the second needs only the public key — which is public by definition, published at the JWKS endpoint a verifier fetches.</p></div>
+
+      <h2>What each verifier answered</h2>
+      <p>The first row is the bug in one line of output: both forgeries accepted. The second row is the same two tokens with one change — the verifier decides the algorithm before it reads the token.</p>
+      <table>
+        <thead><tr><th>Verifier</th><th>alg:none</th><th>HS256 signed with the public key</th><th>a real RS256 token</th></tr></thead>
+        <tbody>
+          <tr><td>reads header.alg, then checks</td><td>true</td><td>true</td><td>true</td></tr>
+          <tr><td>pins RS256, ignores header.alg</td><td>false</td><td>false</td><td>true</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The verifier that pins</h2>
+      <p>The length of the signature is a second tell, and a cheap one to check before any crypto runs: an HS256 signature is 32 bytes (43 base64url characters) and an RS256 signature is 256 bytes for a 2048-bit key. A token whose header says RS256 and whose signature is 43 characters is not what it claims.</p>
+      <pre><code>function verify(token, pubPem) {
+  const [h, p, s] = token.split(".");
+  const header = JSON.parse(Buffer.from(h, "base64url"));
+  if (header.alg !== "RS256") return false;          // the fix
+  return crypto.verify("sha256", Buffer.from(h + "." + p), pubPem,
+                       Buffer.from(s, "base64url"));
+}
+
+verify(noneTok, pubPem)    // false
+verify(forged,  pubPem)    // false
+verify(realTok, pubPem)    // true</code></pre>
+
+      <h2>Where this actually comes from</h2>
+      <ul>
+        <li><b>A library default.</b> Several implementations historically accepted <code>none</code> unless configured otherwise, because the field was treated as an instruction rather than a claim.</li>
+        <li><b>A key chosen from the token.</b> A verifier that selects the key "by alg" can be pointed at the public key, and HMAC with a public key as the secret is a signature anyone can compute.</li>
+        <li><b>A jku or kid header followed blindly.</b> The token names a key URL or a key id and the verifier fetches it. That is a key you do not control, chosen by the attacker.</li>
+        <li><b>A decode used as a verify.</b> The token was read, the claims looked right, and nothing checked a signature at all — which is the same outcome as accepting <code>none</code>.</li>
+      </ul>
+
+      <h2>What to check, in order</h2>
+      <ol>
+        <li>Decide the algorithm in your code, not in the token. One value, no negotiation.</li>
+        <li>Reject a header whose <code>alg</code> differs from that value before doing anything else.</li>
+        <li>Reject <code>none</code> explicitly as well, so a future refactor that reads the header cannot quietly re-open the hole.</li>
+        <li>Verify with the key you configured — never one the token names.</li>
+        <li>Then check the claims: <code>exp</code>, <code>nbf</code>, <code>iss</code>, <code>aud</code>, and that the subject is one you issued a token to.</li>
+      </ol>
+      <div class="warn"><p><b>Careful.</b> A signature check that passes proves the token was signed with the key you were given. It does not prove the claims are sane, the issuer is yours, or the token was meant for this service. Those are separate checks, and a token without them is a login that anybody with your public key can mint.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/jwt-decoder.html"><b>Decode a token, and see the header</b><span>The three segments, the fields in each, and a clear line between decoding and verifying — the tool never claims the second.</span></a>
+        <a class="rel" href="/qa/jwt-decode-vs-verify-security.html"><b>Decode is not verify</b><span>The forge-in-three-lines demonstration, the three attacks verification exists to stop, and what is safe to do in a browser.</span></a>
+        <a class="rel" href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html"><b>JWT claims and headers</b><span>Every standard claim, its type, and which ones a verifier must check on its own side.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is alg:none still a real vulnerability?</summary>
+        <p>In a maintained library, no: the well-known ones reject it. The vulnerability that survives is the shape of the mistake — a verifier that chooses its check from the token's own header — and that shape reappears in hand-written code every time someone decodes a JWT themselves.</p>
+      </details>
+      <details>
+        <summary>Why would an attacker have my public key?</summary>
+        <p>Because you published it. A JWKS endpoint exists so anyone can verify your tokens, so the public key is not a secret; using it as an HMAC secret turns a verification key into a signing key for anyone who can read your endpoint.</p>
+      </details>
+      <details>
+        <summary>Does HTTPS fix this?</summary>
+        <p>No. The token arrives over HTTPS and the signature check happens after it is decrypted, in your process. TLS protects the trip, not the decision you make at the end of it.</p>
+      </details>
+      <details>
+        <summary>What if I use a library that reads alg for me?</summary>
+        <p>Most libraries accept an algorithms list precisely so you can pin it. Passing that list is the whole job; leaving it unset is how the default becomes the attacker's choice. Check what your library does when the list is empty.</p>
+      </details>
+      <details>
+        <summary>Does a short signature really prove a forgery?</summary>
+        <p>It proves the signature is not an RSA signature of the size the key implies, which is enough to reject the token before spending time on crypto. It is a cheap pre-check, not a replacement for verifying the signature properly.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/">All forty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

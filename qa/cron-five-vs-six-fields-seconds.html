@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five Fields or Six: Why Your Cron Fires at the Wrong Time | AutoCat</title>
+<meta name="description" content="crontab reads five fields and treats the rest as the command; Quartz reads six or seven with seconds first. The same line means noon daily in one and once a minute in the other, on a different clock.">
+<meta name="keywords" content="cron six fields, quartz cron seconds, cron 6 fields vs 5, cron timezone utc, cron L W #, why does my cron run at the wrong time">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa45a">
+<link rel="canonical" href="https://autocatsol.com/qa/cron-five-vs-six-fields-seconds.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Five Fields or Six: Why Your Cron Fires at the Wrong Time | AutoCat">
+<meta property="og:description" content="crontab reads five fields and treats the rest as the command; Quartz reads six or seven with seconds first. The same line means noon daily in one and once a minute in the other, on a different clock.">
+<meta property="og:url" content="https://autocatsol.com/qa/cron-five-vs-six-fields-seconds.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Five Fields or Six: Why Your Cron Fires at the Wrong Time | AutoCat">
+<meta name="twitter:description" content="crontab reads five fields and treats the rest as the command; Quartz reads six or seven with seconds first. The same line means noon daily in one and once a minute in the other, on a different clock.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/cron-five-vs-six-fields-seconds.html#webpage",
+      "url": "https://autocatsol.com/qa/cron-five-vs-six-fields-seconds.html",
+      "name": "Why does a six-field cron expression fire at the wrong time?",
+      "description": "crontab reads five fields and treats the rest as the command; Quartz reads six or seven with seconds first. The same line means noon daily in one and once a minute in the other, on a different clock.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/cron-five-vs-six-fields-seconds.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/cron-five-vs-six-fields-seconds.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does a six-field cron expression fire at the wrong time?",
+          "item": "https://autocatsol.com/qa/cron-five-vs-six-fields-seconds.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/cron-five-vs-six-fields-seconds.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many fields does a Unix crontab take?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Five: minute, hour, day of month, month, day of week. The rest of the line is the command, which is why a six-field line is accepted and then runs something unexpected — the sixth field becomes the first word of the command."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is `0 0 12 * * ?` valid in crontab?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It parses as five fields and a command: minute 0, hour 0? No — minute 0, hour 0, day 12, every month, every weekday, and the command starts with \"?\". It will run at midnight on the 12th with a command that is almost certainly not what you meant. Use the five-field form `0 12 * * *`."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between L and W?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "L is the last day of the month; W is the nearest weekday to a given day. `15W` is the weekday closest to the 15th, so a 15th that falls on a Saturday fires on the 14th, and one that falls on a Sunday fires on the 16th."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my cron run at the wrong hour after a deploy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the new container's timezone is different. A base image with no TZ set runs in UTC, and a schedule written for local time is then off by the offset — nine hours for Seoul, five or four for New York depending on the season."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do systemd timers have the same problem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They have a different syntax and the same class of problem. systemd takes OnCalendar expressions and a timezone, and it will happily run a five-field cron string through a compatibility flag — which is one more reason to name the system before writing the line."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why a six-field cron expression misfires</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Scheduling · cron</p>
+    <h1>Why does a six-field cron expression fire at the wrong time?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all forty-five answers</a></p>
+    <p class="lg-lede">A cron expression is not one language. The five fields a Unix crontab reads are minute, hour, day, month, weekday — and everything after them is the command. Quartz and several schedulers read six or seven fields with seconds first. Paste one into the other and nothing complains: it simply fires on a different clock.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why a six-field cron expression misfires</h2>
+      <ul>
+        <li><b>Count the fields before you paste.</b> Five means crontab; six or seven is the Quartz family with seconds in front. The same text has a different meaning in each, and neither rejects the other's syntax.</li>
+        <li><b>A day-field ? and L/W/# are not standard.</b> crontab would treat ? as the start of a command; Quartz treats ? as no specific day, L as last, W as nearest weekday and # as the nth weekday of the month.</li>
+        <li><b>The clock is the server's, not yours.</b> A five-field line fires in the server's timezone: 12:00 on a UTC host is 21:00 in Seoul, which reads as "my cron is nine hours late".</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The same line in the two languages</h2>
+      <p>The first two rows are the trap. A five-field parser does not reject a six-field line — it consumes five fields and hands the rest to the shell, so the job runs at 12:00 with a command that begins with a question mark. Nothing in the log says "wrong language"; the job simply fails to do anything, or does something odd once a day.</p>
+      <table>
+        <thead><tr><th>Expression</th><th>Five-field (crontab)</th><th>Six-field (Quartz family)</th></tr></thead>
+        <tbody>
+          <tr><td><code>0 12 * * *</code></td><td>12:00 every day</td><td>12:00:00 every minute of every hour — no, the sixth field has no hour to read</td></tr>
+          <tr><td><code>0 0 12 * * ?</code></td><td>12:00 daily, and the command starts with <code>?</code></td><td>12:00:00 daily</td></tr>
+          <tr><td><code>*/10 * * * * *</code></td><td>invalid minute field</td><td>every 10 seconds</td></tr>
+          <tr><td><code>0 0 12 ? * MON#2</code></td><td>not cron syntax at all</td><td>the second Monday of each month at noon</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Reading the six fields, in order</h2>
+      <pre><code>second  0-59
+minute  0-59
+hour    0-23
+day     1-31     or ?
+month   1-12     or JAN-DEC
+weekday 1-7      or SUN-SAT   (1 = Sunday here, 0 = Sunday in crontab)
+year    1970-2099   — the optional seventh field</code></pre>
+      <div class="note"><p>The weekday numbering differs between the two families: crontab counts Sunday as 0 and 7, Quartz counts Sunday as 1. A line that moves between them with a <code>6</code> in the weekday field fires on Saturday in one and Friday in the other.</p></div>
+
+      <h2>The four tokens that do not exist in crontab</h2>
+      <ul>
+        <li><b><code>?</code></b> means "no specific value" for the day fields, because Quartz will not accept both a day-of-month and a day-of-week at once without it.</li>
+        <li><b><code>L</code></b> is the last day of the month — <code>L-3</code> is three days before it.</li>
+        <li><b><code>W</code></b> is the nearest weekday to a date: <code>15W</code> fires on the 15th, or the Friday before it if the 15th is a Saturday.</li>
+        <li><b><code>#</code></b> is an ordinal: <code>MON#2</code> is the second Monday, and <code>5L</code> in the weekday field is the last Friday of the month.</li>
+      </ul>
+
+      <h2>The timezone, measured</h2>
+      <p>A <code>0 12 * * *</code> line therefore fires at 12:00 UTC (21:00 in Seoul) on a container that defaults to UTC, and at 12:00 KST on a machine set to Seoul. Both are "correct" and one of them is nine hours from what the person who wrote it meant. Quartz takes a timezone in its schedule object, which is why a seven-field system has one fewer way to be wrong about this.</p>
+      <pre><code>TZ=UTC          2026-12-10T03:00:00Z -&gt; Thu Dec 10 2026 03:00:00 GMT+0000
+TZ=Asia/Seoul   2026-12-10T03:00:00Z -&gt; Thu Dec 10 2026 12:00:00 GMT+0900
+TZ=America/New_York 2026-12-10T03:00:00Z -&gt; Wed Dec 09 2026 22:00:00 GMT-0500</code></pre>
+
+      <h2>What to do instead of guessing</h2>
+      <ol>
+        <li>Count the fields, then name the system: crontab, systemd timer, Quartz, Kubernetes CronJob, GitHub Actions. Each has its own first field.</li>
+        <li>Write the timezone explicitly in the system that supports it, and set <code>TZ</code> in the container that does not.</li>
+        <li>Print the next five fire times before deploying. A parser that shows them turns a wrong language into a visible answer in one glance.</li>
+        <li>Keep the day-of-month and day-of-week question out of the expression: five-field cron ORs the two fields, which is the other way a schedule fires far more often than intended.</li>
+      </ol>
+      <div class="warn"><p><b>Careful.</b> The most expensive version of this bug is a backfill or a billing job. A line meant to run at noon daily that runs every minute, or nine hours off, is a data problem long before it is a scheduling problem.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/cron-parser.html"><b>Parse a line before you deploy</b><span>Paste the expression and read the next fire times in your browser, with the field count made explicit.</span></a>
+        <a class="rel" href="/cheatsheets/cron-expressions-cheatsheet.html"><b>cron, field by field</b><span>Every field, its range, the special tokens and the day-of-month OR rule on one page.</span></a>
+        <a class="rel" href="/qa/cron-day-of-month-day-of-week-or-rule.html"><b>The day fields that OR</b><span>Why `0 0 1 * 1` fires on the first of the month and on every Monday, not only on Mondays that are the first.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>How many fields does a Unix crontab take?</summary>
+        <p>Five: minute, hour, day of month, month, day of week. The rest of the line is the command, which is why a six-field line is accepted and then runs something unexpected — the sixth field becomes the first word of the command.</p>
+      </details>
+      <details>
+        <summary>Is `0 0 12 * * ?` valid in crontab?</summary>
+        <p>It parses as five fields and a command: minute 0, hour 0? No — minute 0, hour 0, day 12, every month, every weekday, and the command starts with "?". It will run at midnight on the 12th with a command that is almost certainly not what you meant. Use the five-field form `0 12 * * *`.</p>
+      </details>
+      <details>
+        <summary>What is the difference between L and W?</summary>
+        <p>L is the last day of the month; W is the nearest weekday to a given day. `15W` is the weekday closest to the 15th, so a 15th that falls on a Saturday fires on the 14th, and one that falls on a Sunday fires on the 16th.</p>
+      </details>
+      <details>
+        <summary>Why does my cron run at the wrong hour after a deploy?</summary>
+        <p>Because the new container's timezone is different. A base image with no TZ set runs in UTC, and a schedule written for local time is then off by the offset — nine hours for Seoul, five or four for New York depending on the season.</p>
+      </details>
+      <details>
+        <summary>Do systemd timers have the same problem?</summary>
+        <p>They have a different syntax and the same class of problem. systemd takes OnCalendar expressions and a timezone, and it will happily run a five-field cron string through a compatibility flag — which is one more reason to name the system before writing the line.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/">All forty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

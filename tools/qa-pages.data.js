@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   The /qa/ cluster — thirty long-tail answers, written to be the page a
+   The /qa/ cluster — forty-five long-tail answers, written to be the page a
    search result can quote.
 
    Why this exists (playbook 1209 #107): Quora answered eight questions
@@ -38,10 +38,10 @@
 const TODAY = "2026-12-10";
 
 const HUB = {
-  title: "Developer Q&A: Thirty Long-Tail Answers With the Code | AutoCat",
-  desc: "Thirty developer questions answered with code: cron */5, 401 vs 403, JSON.stringify dropping undefined, curl -d making a POST, regex, JSON.parse digits, JWT exp, CORS, the Excel BOM, Base58, Solana rent, fees and drainers.",
+  title: "Developer Q&A: Forty-Five Long-Tail Answers With the Code | AutoCat",
+  desc: "Forty-five developer questions answered with code: cron fields, 401 vs 403, JSON precision, JWT verification, CSV quoting, UUID v7, Solana lookup tables, blockhash expiry, commitment, rent and fees.",
   keywords: "cron every 5 minutes, cron */5 vs 5, 401 vs 403, www-authenticate, json.stringify undefined, json stringify nan, curl -d post, curl -G, regex greedy vs lazy, regex backtracking, json.parse 18 digit id, javascript precision loss, jwt exp milliseconds, jwt exp timezone, cron day of month day of week, cors preflight 404, options 403, percent20 vs plus, base64url jwt padding, unix timestamp seconds vs milliseconds, math.random uuid, solana priority fee, compute unit limit, solana freeze authority, token-2022 transfer fee, solana mint authority revoked, solana bundled wallets, retry-after header 429, 502 vs 504, excel csv utf-8 bom, semver caret vs tilde 0.x, solana rpc 429, who gets solana priority fee, simd-0096, base58 checksum, solana rent 754475, simd-0437, setauthority drainer, solana mcp deno",
-  lede: "Thirty questions that come up often enough to be worth a page of their own: the cron line that fires 288 times a day instead of 24, the 401 that a client refreshes and the 403 it should not, the key JSON.stringify silently dropped, the curl command that turned a read into a POST, the regex that matched the whole line where a tag was meant, the ID that changes after JSON.parse, the token amount that loses its last digits, the JWT whose exp was written in milliseconds or in local time, the cron line whose day fields are ORed and fires 627 times instead of 15, the OPTIONS preflight that comes back 404, the %20 that arrives as a plus, the Base64 padding that breaks a token in a URL, the millisecond value sent to a seconds field, the UUID built from Math.random(), the mint authority and the freeze authority that can be read with no wallet, the priority fee charged on a limit rather than on the compute used, the transfer fee that taxes every swap, the forty wallets that are really one buyer, the 429 whose Retry-After is a date, the 502 that duplicated a POST, the Excel CSV that needs three bytes at the front, the caret that behaves like a tilde until 0.0.z, the Solana batch that spends one unit instead of a hundred, who keeps the priority fee after SIMD-0096, why a Base58 address carries no checksum, why a token account now costs 754,475 lamports, how one SetAuthority signature hands over a token account, and how to run a Solana MCP server from one Deno URL. Each answer opens with the short version, then shows the code or the numbers behind it, then hands you the free tool that does it on your machine."
+  lede: "Forty-five questions that come up often enough to be worth a page of their own: the cron line that fires 288 times a day instead of 24, the 401 that a client refreshes and the 403 it should not, the key JSON.stringify silently dropped, the curl command that turned a read into a POST, the regex that matched the whole line where a tag was meant, the ID that changes after JSON.parse, the token amount that loses its last digits, the JWT whose exp was written in milliseconds or in local time, the cron line whose day fields are ORed and fires 627 times instead of 15, the OPTIONS preflight that comes back 404, the %20 that arrives as a plus, the Base64 padding that breaks a token in a URL, the millisecond value sent to a seconds field, the UUID built from Math.random(), the mint authority and the freeze authority that can be read with no wallet, the priority fee charged on a limit rather than on the compute used, the transfer fee that taxes every swap, the forty wallets that are really one buyer, the 429 whose Retry-After is a date, the 502 that duplicated a POST, the Excel CSV that needs three bytes at the front, the caret that behaves like a tilde until 0.0.z, the Solana batch that spends one unit instead of a hundred, who keeps the priority fee after SIMD-0096, why a Base58 address carries no checksum, why a token account now costs 754,475 lamports, how one SetAuthority signature hands over a token account, how to run a Solana MCP server from one Deno URL, why a v0 transaction needs an address lookup table, how long a blockhash lives, which commitment to poll, how an associated token account is derived, why a Token-2022 balance will not swap, when to pay a Jito tip instead of a priority fee, why a simulation disagrees with the chain, why getProgramAccounts returns half a gigabyte, why alg:none verifies, why a six-field cron line misfires, why a LEFT JOIN loses rows, why one comma breaks a CSV, why btoa throws on Korean text, why a random primary key slows inserts and why a 304 has no body. Each answer opens with the short version, then shows the code or the numbers behind it, then hands you the free tool that does it on your machine."
 };
 
 const PAGES = [
@@ -2767,5 +2767,13 @@ const PAGES = [
   }
 
 ];
+
+/* Batch 2 (2026-12-10): fifteen more answers, in their own file so this one
+   stays readable. The builder, the hub, the sitemap and the tests all read the
+   merged list here. */
+PAGES.push(...require("./qa-pages.batch2.js"));
+PAGES.push(...require("./qa-pages.batch3.js"));
+PAGES.push(...require("./qa-pages.batch4.js"));
+PAGES.push(...require("./qa-pages.batch5.js"));
 
 module.exports = { TODAY, HUB, PAGES };

@@ -16,7 +16,7 @@
      4. SoftwareApplication JSON-LD (free, 176 tools) and a FAQPage whose
         answers mirror the visible questions.
      5. Links in from index.html's footer and from guides.html.
-     6. sitemap.xml lists it and the sitemap holds 666 URLs.
+     6. sitemap.xml lists it and the sitemap holds 681 URLs.
      7. The bookmarklet actually runs: this test executes the code from the
         page against a stub window for six page shapes, including one with
         no address and one carrying markup instead of a mint.
@@ -153,7 +153,7 @@ ok("the terminal accepts the ?mint= deep link the bookmarklet opens",
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok("sitemap lists /bookmarklet.html once", count(sm, "<loc>" + URL_SELF + "</loc>") === 1,
   count(sm, "<loc>" + URL_SELF + "</loc>"));
-ok("sitemap has 666 URLs", (sm.match(/<loc>/g) || []).length === 666, (sm.match(/<loc>/g) || []).length);
+ok("sitemap has 681 URLs", (sm.match(/<loc>/g) || []).length === 681, (sm.match(/<loc>/g) || []).length);
 ok("sitemap is closed properly", sm.trim().endsWith("</urlset>"));
 
 /* ---------- 7. the bookmarklet, run ---------- */
@@ -231,4 +231,4 @@ if (failures) {
   console.error("\n" + failures + " bookmarklet check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll bookmarklet checks passed (one-line code, 7 page shapes, 666-URL sitemap, footer links, ai.html clean).");
+console.log("\nAll bookmarklet checks passed (one-line code, 7 page shapes, 681-URL sitemap, footer links, ai.html clean).");

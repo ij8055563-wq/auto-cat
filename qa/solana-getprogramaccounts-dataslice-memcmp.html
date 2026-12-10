@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why getProgramAccounts Blows Up, and What dataSlice Does | AutoCat</title>
+<meta name="description" content="One scan of a popular mint exceeded Node's 512 MB string limit and the endpoint then answered 413 for every retry. dataSlice, memcmp and dataSize are what keep the reply small enough to use.">
+<meta name="keywords" content="getProgramAccounts, gpa solana, dataSlice memcmp, solana 413 data allowance, getProgramAccounts timeout, getTokenAccountsByOwner, account scan">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa45a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-getprogramaccounts-dataslice-memcmp.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why getProgramAccounts Blows Up, and What dataSlice Does | AutoCat">
+<meta property="og:description" content="One scan of a popular mint exceeded Node's 512 MB string limit and the endpoint then answered 413 for every retry. dataSlice, memcmp and dataSize are what keep the reply small enough to use.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-getprogramaccounts-dataslice-memcmp.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why getProgramAccounts Blows Up, and What dataSlice Does | AutoCat">
+<meta name="twitter:description" content="One scan of a popular mint exceeded Node's 512 MB string limit and the endpoint then answered 413 for every retry. dataSlice, memcmp and dataSize are what keep the reply small enough to use.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-getprogramaccounts-dataslice-memcmp.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-getprogramaccounts-dataslice-memcmp.html",
+      "name": "Why does getProgramAccounts return half a gigabyte?",
+      "description": "One scan of a popular mint exceeded Node's 512 MB string limit and the endpoint then answered 413 for every retry. dataSlice, memcmp and dataSize are what keep the reply small enough to use.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-getprogramaccounts-dataslice-memcmp.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-getprogramaccounts-dataslice-memcmp.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does getProgramAccounts return half a gigabyte?",
+          "item": "https://autocatsol.com/qa/solana-getprogramaccounts-dataslice-memcmp.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-getprogramaccounts-dataslice-memcmp.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does error 413 mean on a Solana RPC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "\"You have used your data allowance\" is a quota answer, not a rate limit in the per-second sense: the endpoint has decided this address has pulled too much account data in the window it tracks. Waiting a little often clears it, and a request that returns 413 will not be shortened for you — reduce the rows or change the question."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my client throw instead of returning rows?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the response was larger than the largest string the JavaScript engine can build, about 512 MB. The SDK reads the body as text before it parses JSON, so the failure comes from the string limit rather than from your code. Smaller filters are the only fix on the client side."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I sort or paginate getProgramAccounts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not server-side. The call has no ordering, offset or page parameter, and the reply is the whole matching set. Paging is done by narrowing filters, or by using a provider that documents a paged account index."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is dataSlice cheaper on the node as well as the wire?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is cheaper on the wire, which is what the quota measures. The node still finds and reads every matching account before slicing, so a scan that matches a million accounts costs a million account reads on the node whether you slice or not — another reason to filter first."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does memcmp compare text or bytes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bytes. You write the value as base58 and the node decodes it, so a comparison of one byte is a one-character base58 string and a 32-byte key is the usual 43 or 44 characters. A comparison written as plain text will simply never match."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why getProgramAccounts is so large, and the fix</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · RPC</p>
+    <h1>Why does getProgramAccounts return half a gigabyte?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all forty-five answers</a></p>
+    <p class="lg-lede">getProgramAccounts is the one Solana call that can answer with every account a program owns, and the answer is measured in hundreds of megabytes long before it is measured in rows. The filters exist to shrink that answer before it leaves the node: dataSize picks a shape, memcmp picks a value, and dataSlice throws away the bytes you were never going to read.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why getProgramAccounts is so large, and the fix</h2>
+      <ul>
+        <li><b>The reply is the problem, not the query.</b> An unfiltered scan returns every account of a program; for the token program that is millions of accounts, and the client is the part that dies first.</li>
+        <li><b>Filter on the node, not in your loop.</b> dataSize and memcmp are applied before the accounts are serialised, so a filtered scan returns tens of rows instead of millions.</li>
+        <li><b>dataSlice trims each row.</b> A token account is 165 bytes but a screen usually needs the first 72 — mint, owner and amount — and asking for those three fields cuts the reply by more than half.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What the call did</h2>
+      <p>This is a scan for one mint's token accounts, filtered to the 165-byte account shape and asking for only the first 32 bytes of each. The reply was larger than the largest string Node can hold, and every retry after it was refused:</p>
+      <pre><code>getProgramAccounts("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", {
+  encoding: "base64",
+  filters: [{ dataSize: 165 }, { memcmp: { offset: 0, bytes: "DezXAZ8z…B263" } }],
+  dataSlice: { offset: 0, length: 32 }
+})
+
+// Error: Cannot create a string longer than 0x1fffffe8 characters   (512 MB)
+// then, on every retry:
+// { code: 413, message: "You have used your data allowance" }</code></pre>
+      <div class="warn"><p><b>Careful.</b> Both failures are worth separating. The first is the client: Node cannot hold a 512 MB response as one string, so the SDK throws before any row is parsed. The second is the endpoint: a public RPC caps how much account data one address may pull in a period, and answers 413 rather than a shortened list.</p></div>
+
+      <h2>Why one million rows is 350 megabytes</h2>
+      <p>That is for the full account. With <code>dataSlice: { offset: 0, length: 32 }</code> the data part falls from 220 characters to 44, so the same million rows are about 178 MB — a big cut that is still far too much. The filter, not the slice, is what makes a scan usable.</p>
+      <table>
+        <thead><tr><th>Part of one row</th><th>Bytes</th></tr></thead>
+        <tbody>
+          <tr><td>the 32-byte address, in base58</td><td>44</td></tr>
+          <tr><td>165 bytes of account data, in base64</td><td>220</td></tr>
+          <tr><td>the JSON keys, quotes and braces</td><td>≈ 90</td></tr>
+          <tr><td>one row</td><td>≈ 354</td></tr>
+          <tr><td>1,000,000 rows</td><td>≈ 354 MB</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Filtering before anything is serialised</h2>
+      <p>Both filters run on the account bytes on the node. <code>dataSize: 165</code> keeps the token-account shape and drops mints, multisigs and every other account the program owns; <code>memcmp</code> compares the raw bytes at an offset with the bytes you name — a base58 string, decoded by the node, not a string comparison:</p>
+      <pre><code>// a token account's layout, and the offsets worth filtering on
+0    mint              32 bytes
+32   owner             32 bytes
+64   amount             8 bytes
+72   delegate          COption&lt;Pubkey&gt;
+108  state              1 byte    (1 = initialized)
+109  isNative           COption&lt;u64&gt;
+
+filters: [
+  { dataSize: 165 },                                  // shape
+  { memcmp: { offset: 0,  bytes: mint  } },            // this mint
+  { memcmp: { offset: 32, bytes: owner } },            // this owner
+  { memcmp: { offset: 108, bytes: base58("01") } }     // initialized only</code></pre>
+      <div class="note"><p><code>bytes</code> takes base58 text, so a two-byte comparison is written as the base58 of those two bytes — <code>0x01</code> alone is <code>2</code> in base58. The list is capped at four filters and every one of them is applied to every candidate account, so the cheapest, most selective filter goes first.</p></div>
+
+      <h2>dataSlice: the fields you actually read</h2>
+      <p>The slice does not change the row count, so it is never a substitute for a filter. It is what you use once the filter has done its work, and it is also a way to make reasoning about a reply possible: 72 bytes per row can be parsed with a fixed offset instead of a layout you have to remember.</p>
+      <pre><code>dataSlice: { offset: 0, length: 72 }   // mint + owner + amount
+// 72 bytes instead of 165: 96 base64 characters instead of 220
+
+dataSlice: { offset: 64, length: 8 }   // the amount alone
+// for a balance sweep where the address came from somewhere else</code></pre>
+
+      <h2>The route that does not scan at all</h2>
+      <p>When the question is "what does this wallet hold", there is an indexed call for it. <code>getTokenAccountsByOwner</code> returns the accounts of one owner, optionally for one mint, and the node answers it from an index rather than by walking the program:</p>
+      <ul>
+        <li><b>One wallet, one mint.</b> <code>getTokenAccountsByOwner</code> with a mint filter — exact, small and fast.</li>
+        <li><b>One wallet, every token.</b> <code>getTokenAccountsByOwner</code> with the program id.</li>
+        <li><b>Every holder of a mint.</b> A filtered <code>getProgramAccounts</code>, on an endpoint whose data allowance allows it, with <code>dataSlice</code> for the fields you need.</li>
+        <li><b>Every account a program owns.</b> Not on a free public endpoint. This is the call that needs a provider with an index, and the one that will otherwise answer 413.</li>
+      </ul>
+      <pre><code>getTokenAccountsByOwner(owner, { mint }, { encoding: "jsonParsed" })
+getTokenAccountsByOwner(owner, { programId: "Tokenkeg…" }, { encoding: "jsonParsed" })
+
+getProgramAccounts(TOKEN, { filters: [ … ] })   // walks the program</code></pre>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/qa/solana-rpc-429-rate-limit-backoff.html"><b>Batching reads without a 429</b><span>The other limit you meet on the same endpoint, and the batch shape that paces itself against the remaining quota.</span></a>
+        <a class="rel" href="/errors/json-rpc-invalid-params-32602.html"><b>Error -32602</b><span>What a malformed filter or a fifth memcmp returns, and which part of the params object the message points at.</span></a>
+        <a class="rel" href="/glossary/token-account-rent.html"><b>What an account costs to hold</b><span>The 165-byte shape, the rent it must hold, and why the account's size is what a scan has to pay for.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>What does error 413 mean on a Solana RPC?</summary>
+        <p>"You have used your data allowance" is a quota answer, not a rate limit in the per-second sense: the endpoint has decided this address has pulled too much account data in the window it tracks. Waiting a little often clears it, and a request that returns 413 will not be shortened for you — reduce the rows or change the question.</p>
+      </details>
+      <details>
+        <summary>Why did my client throw instead of returning rows?</summary>
+        <p>Because the response was larger than the largest string the JavaScript engine can build, about 512 MB. The SDK reads the body as text before it parses JSON, so the failure comes from the string limit rather than from your code. Smaller filters are the only fix on the client side.</p>
+      </details>
+      <details>
+        <summary>Can I sort or paginate getProgramAccounts?</summary>
+        <p>Not server-side. The call has no ordering, offset or page parameter, and the reply is the whole matching set. Paging is done by narrowing filters, or by using a provider that documents a paged account index.</p>
+      </details>
+      <details>
+        <summary>Is dataSlice cheaper on the node as well as the wire?</summary>
+        <p>It is cheaper on the wire, which is what the quota measures. The node still finds and reads every matching account before slicing, so a scan that matches a million accounts costs a million account reads on the node whether you slice or not — another reason to filter first.</p>
+      </details>
+      <details>
+        <summary>Does memcmp compare text or bytes?</summary>
+        <p>Bytes. You write the value as base58 and the node decodes it, so a comparison of one byte is a one-character base58 string and a 32-byte key is the usual 43 or 44 characters. A comparison written as plain text will simply never match.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/">All forty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -44,7 +44,10 @@ const NUMWORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven",
   "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
   "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two",
   "twenty-three", "twenty-four", "twenty-five", "twenty-six", "twenty-seven",
-  "twenty-eight", "twenty-nine", "thirty"];
+  "twenty-eight", "twenty-nine", "thirty", "thirty-one", "thirty-two", "thirty-three",
+  "thirty-four", "thirty-five", "thirty-six", "thirty-seven", "thirty-eight",
+  "thirty-nine", "forty", "forty-one", "forty-two", "forty-three", "forty-four",
+  "forty-five"];
 const COUNT = NUMWORDS[PAGES.length] || String(PAGES.length);
 const COUNT_CAP = COUNT.charAt(0).toUpperCase() + COUNT.slice(1);
 
@@ -150,7 +153,7 @@ function head(p) {
 <meta name="keywords" content="${esc(p.keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-10-qa25a">
+<meta name="autocat-build" content="2026-12-10-qa45a">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AutoCat">
@@ -384,7 +387,7 @@ function hub() {
         "@type": "FAQPage",
         "@id": url + "#faq",
         mainEntity: [
-          { "@type": "Question", name: "What is this Q&A page?", acceptedAnswer: { "@type": "Answer", text: COUNT_CAP + " questions developers search often enough that an answer deserves a page rather than a comment: a cron line that fires 288 times a day where 24 were meant and a day-field rule that ORs instead of ANDs, a 401 that must carry a challenge and the 403 a client must not retry, a key JSON.stringify drops where the same value becomes null inside an array, a curl command whose -d turned a read into a POST, a greedy quantifier that ate the whole line, a JSON ID that changes after parsing and a token amount that loses its last digits, a JWT whose time claims are in milliseconds or in local time, a CORS preflight that comes back 404, a space that travels as %20 in one place and as + in another, a Base64 padding rule, a millisecond value in a seconds field, a UUID built from Math.random(), a Solana mint authority and freeze authority that can be read without a wallet, a priority fee charged on the compute limit rather than on the compute used, a Token-2022 transfer fee, a set of bundled wallets that looks like forty buyers, a 429 whose Retry-After arrives as a date, a 502 that hides a POST the upstream already stored, an Excel CSV that needs three bytes before its Korean text, a caret that behaves like a tilde until 0.0.z, and a Solana batch that spends one method unit instead of a hundred, who keeps the priority fee since SIMD-0096, why a Base58 address has no checksum, why a token account now costs 754,475 lamports, how one SetAuthority signature hands over a token account, and how a Deno URL runs a Solana MCP server with nothing installed. Each answer opens with the short version, then shows the code or the numbers behind it." } },
+          { "@type": "Question", name: "What is this Q&A page?", acceptedAnswer: { "@type": "Answer", text: COUNT_CAP + " questions developers search often enough that an answer deserves a page rather than a comment: a cron line that fires 288 times a day where 24 were meant and a day-field rule that ORs instead of ANDs, a 401 that must carry a challenge and the 403 a client must not retry, a key JSON.stringify drops where the same value becomes null inside an array, a curl command whose -d turned a read into a POST, a greedy quantifier that ate the whole line, a JSON ID that changes after parsing and a token amount that loses its last digits, a JWT whose time claims are in milliseconds or in local time, a CORS preflight that comes back 404, a space that travels as %20 in one place and as + in another, a Base64 padding rule, a millisecond value in a seconds field, a UUID built from Math.random(), a Solana mint authority and freeze authority that can be read without a wallet, a priority fee charged on the compute limit rather than on the compute used, a Token-2022 transfer fee, a set of bundled wallets that looks like forty buyers, a 429 whose Retry-After arrives as a date, a 502 that hides a POST the upstream already stored, an Excel CSV that needs three bytes before its Korean text, a caret that behaves like a tilde until 0.0.z, and a Solana batch that spends one method unit instead of a hundred, who keeps the priority fee since SIMD-0096, why a Base58 address has no checksum, why a token account now costs 754,475 lamports, how one SetAuthority signature hands over a token account, how a Deno URL runs a Solana MCP server with nothing installed, why a v0 transaction needs an address lookup table to fit under 1,232 bytes, why a blockhash dies after 150 blocks, which commitment level to poll, how an associated token account is derived and why two exist, why a Token-2022 balance will not swap, when a Jito tip buys something a priority fee cannot, why a simulation disagrees with the chain, why getProgramAccounts returns half a gigabyte, why an alg:none token verifies, why a six-field cron line fires on the wrong clock, why a WHERE clause turns a LEFT JOIN into an inner join, why one comma breaks a CSV import, why btoa() throws on Korean text, why a random primary key slows inserts, and why a 304 has no body. Each answer opens with the short version, then shows the code or the numbers behind it." } },
           { "@type": "Question", name: "Are the tools on these pages free?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every tool linked from an answer is a static HTML file on autocatsol.com that runs in your tab: no account, no key, no usage limit, and nothing pasted into it is uploaded. The Solana reads use public JSON-RPC and public APIs, so they need a network connection but no wallet." } },
           { "@type": "Question", name: "How were the answers checked?", acceptedAnswer: { "@type": "Answer", text: "Each answer was run or read on 10 December 2026 and says where the evidence came from: node output for the JSON and JWT examples, a walk of the calendar for the cron counts, and real getAccountInfo and getTokenLargestAccounts responses from a public Solana RPC for the two on-chain answers. If something has changed since, the contact page is the way to say so." } },
           { "@type": "Question", name: "Can I quote an answer?", acceptedAnswer: { "@type": "Answer", text: "Yes, with a link to the page. The short answer at the top of each page is written to be quoted as it stands; the code blocks are short enough to paste. Attribution to AutoCat with the URL is all that is asked." } }
@@ -420,7 +423,7 @@ ${PAGES.filter(p => p.group === g).map(p => `      <li>
 <meta name="keywords" content="${esc(HUB.keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-10-qa25a">
+<meta name="autocat-build" content="2026-12-10-qa45a">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">

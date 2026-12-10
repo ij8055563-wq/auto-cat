@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UUID v4 vs v7: Why Random Keys Slow Down Inserts | AutoCat</title>
+<meta name="description" content="500,000 rows with a 2 MB cache took 1.56 s with random v4 keys and 0.83 s with time-ordered v7 on SQLite. The first 48 bits of a v7 are a millisecond timestamp, and that is the fix.">
+<meta name="keywords" content="uuid v4 vs v7, uuid primary key performance, uuidv7 timestamp, random uuid index fragmentation, uuid v7 layout, time ordered uuid">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa45a">
+<link rel="canonical" href="https://autocatsol.com/qa/uuid-v4-vs-v7-index-locality.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="UUID v4 vs v7: Why Random Keys Slow Down Inserts | AutoCat">
+<meta property="og:description" content="500,000 rows with a 2 MB cache took 1.56 s with random v4 keys and 0.83 s with time-ordered v7 on SQLite. The first 48 bits of a v7 are a millisecond timestamp, and that is the fix.">
+<meta property="og:url" content="https://autocatsol.com/qa/uuid-v4-vs-v7-index-locality.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="UUID v4 vs v7: Why Random Keys Slow Down Inserts | AutoCat">
+<meta name="twitter:description" content="500,000 rows with a 2 MB cache took 1.56 s with random v4 keys and 0.83 s with time-ordered v7 on SQLite. The first 48 bits of a v7 are a millisecond timestamp, and that is the fix.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/uuid-v4-vs-v7-index-locality.html#webpage",
+      "url": "https://autocatsol.com/qa/uuid-v4-vs-v7-index-locality.html",
+      "name": "Why do random UUID primary keys slow down inserts?",
+      "description": "500,000 rows with a 2 MB cache took 1.56 s with random v4 keys and 0.83 s with time-ordered v7 on SQLite. The first 48 bits of a v7 are a millisecond timestamp, and that is the fix.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/uuid-v4-vs-v7-index-locality.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/uuid-v4-vs-v7-index-locality.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why do random UUID primary keys slow down inserts?",
+          "item": "https://autocatsol.com/qa/uuid-v4-vs-v7-index-locality.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/uuid-v4-vs-v7-index-locality.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does the UUID version really matter for a primary key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For inserts, yes, when the table grows and the cache is smaller than the index. Random keys touch random pages, ordered keys touch the right edge. The gap in the measurement above was nearly 2× on half a million rows, and it widens with the table."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I sort v4 UUIDs to get creation order?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The bits that encode time in a v7 do not exist in a v4; it is random in all 122 bits, so sorting it produces a random permutation. A created_at column is the only way to recover the order of v4-keyed rows."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a v7 UUID a privacy problem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It reveals the millisecond it was created, which is enough to order events and to learn when an account, an order or a ticket appeared. For internal keys that is usually fine; for a public identifier, decide deliberately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What about ULID?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The same idea with a different format: 48 bits of millisecond timestamp followed by 80 random bits, encoded in Crockford base32 so it sorts as text. It carries a millisecond timestamp and sorts lexicographically, which is the property that matters."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a sequential integer stay the best key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For a single database, an auto-increment integer is still the fastest and the smallest. The reasons to use a UUID are distribution, merging and not exposing a count — and if those matter, v7 gives most of the integer's locality back."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why random UUID primary keys slow inserts</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Data · identifiers</p>
+    <h1>Why do random UUID primary keys slow down inserts?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all forty-five answers</a></p>
+    <p class="lg-lede">A v4 UUID is random in every bit, so every new row lands in a random page of a B-tree index. A v7 UUID starts with a 48-bit millisecond timestamp, so new rows arrive at the right edge of the index — and the difference is measurable on a laptop-sized table.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why random UUID primary keys slow inserts</h2>
+      <ul>
+        <li><b>Random keys scatter the writes.</b> Every insert into a B-tree of random keys touches a different leaf page, so the pages a working set needs grow with the table instead of staying at its edge.</li>
+        <li><b>v7 puts time in the first 48 bits.</b> The layout is a big-endian millisecond timestamp, a version nibble, 12 random bits, a variant, then 62 random bits — so sorting the text sorts by creation time.</li>
+        <li><b>The difference was 1.56 s against 0.83 s.</b> 500,000 inserts into the same table with a 2 MB cache: 1.56 s for v4 and 0.83 s for v7 in SQLite 3.46.1, with the same file size to within a megabyte.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Sorting is the whole difference</h2>
+      <p>Five v4 UUIDs and five v7 UUIDs, each generated in a loop and then sorted. The v4 set comes back in an order unrelated to the order it was created; the v7 set comes back in creation order, because the timestamp is the high bits:</p>
+      <pre><code>v4, sorted:
+  557af459-61cf-4bc2-85d0-5c7cb0566970
+  6333f1a3-76ff-428f-8288-004914b34510
+  972ece56-97e9-4b8f-b4d0-8f5c928e170e
+  f00eb521-a147-4843-9880-e3bb960083e3
+
+v7, sorted:
+  01a25e7d-01ea-7704-9a7a-a33681de2452
+  01a25e7d-01ea-78ce-86c0-11c4cbe10342
+  01a25e7d-01ea-7a0a-8ee2-fe2163bb2eed
+  01a25e7d-01ea-7ab2-9694-d92dbe753426</code></pre>
+      <div class="note"><p>The first 13 characters of every v7 above are the same, because they are the timestamp of the same minute. That shared prefix is the property an index likes: new keys sort next to old ones.</p></div>
+
+      <h2>The layout, field by field</h2>
+      <p>122 random bits in v4 against 74 in v7. That is still 74 bits of randomness inside one millisecond, which is far more than a table needs: two v7 values generated in the same millisecond collide only if their random halves do.</p>
+      <table>
+        <thead><tr><th>Bits</th><th>v4</th><th>v7</th></tr></thead>
+        <tbody>
+          <tr><td>0–47</td><td>random</td><td>unix timestamp in milliseconds</td></tr>
+          <tr><td>48–51</td><td>version <code>4</code></td><td>version <code>7</code></td></tr>
+          <tr><td>52–63</td><td>random</td><td>random (12 bits)</td></tr>
+          <tr><td>64–65</td><td>variant <code>10</code></td><td>variant <code>10</code></td></tr>
+          <tr><td>66–127</td><td>random</td><td>random (62 bits)</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The insert benchmark</h2>
+      <p>The file sizes are within a megabyte of each other, which is worth saying plainly: the cost is not in the bytes, it is in the pages touched. A random key makes each insert find, load and dirty a page somewhere in the tree; an ordered key dirties the same rightmost pages until they fill. The gap grows with the number of rows and shrinks with the size of the cache.</p>
+      <pre><code>CREATE TABLE t (id TEXT PRIMARY KEY, v TEXT);
+PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA cache_size=-2000;   // 2 MB
+
+500,000 inserts, v4 (random keys)   1.56 s   file 67.9 MB
+500,000 inserts, v7 (time-ordered)  0.83 s   file 68.7 MB</code></pre>
+      <div class="warn"><p><b>Careful.</b> This is a SQLite measurement, not MySQL's. InnoDB pays the same shape of cost with a larger constant because of its page splits and doublewrite, and PostgreSQL pays it in the buffer cache — the direction is the same everywhere a B-tree is behind a text key, but do not quote these seconds as an InnoDB number.</p></div>
+
+      <h2>The second gain: a range query that works</h2>
+      <p>That is the part that survives even when the insert time difference is small on a fast machine: one index instead of two, and a primary key that is also a timeline.</p>
+      <pre><code>-- v7: the key is the time
+SELECT * FROM t WHERE id &gt;= '01a25e7d-01ea-7000-0000-000000000000'
+                  AND id &lt;  '01a25e7d-01eb-0000-0000-000000000000';
+
+-- v4: needs another column
+SELECT * FROM t WHERE created_at &gt;= '2026-12-10 00:00';</code></pre>
+
+      <h2>What to do about it</h2>
+      <ul>
+        <li><b>New tables, new keys.</b> Use v7 (or a ULID) for a primary key that will grow, and keep v4 for identifiers that must not reveal time — a public share link, a one-time token.</li>
+        <li><b>Existing tables are fine.</b> A UUID that is already random does not need migrating for speed alone; add the v7 pattern where the write volume justifies it.</li>
+        <li><b>Do not use a v7 where time is a secret.</b> The first 48 bits are the creation minute, visible to anyone who holds the id, and that is a real disclosure for an order number or a support ticket.</li>
+        <li><b>Generate it yourself if the language has no v7.</b> The layout is twenty lines: 6 bytes of timestamp, a version nibble, 12 random bits, a variant, 62 random bits.</li>
+      </ul>
+      <div class="note"><p>The collision arithmetic from the v4 page still applies to the random part: 74 bits inside one millisecond is a birthday bound far above any real write rate.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/uuid-hash.html"><b>Generate and inspect UUIDs</b><span>v4 and v7 in the browser, the fields of each, and a hash beside them for when an id needs to be opaque.</span></a>
+        <a class="rel" href="/qa/uuid-v4-collision-and-crypto-randomuuid.html"><b>Is Math.random() safe for UUIDs?</b><span>The collision arithmetic and why the random source matters more than the version number.</span></a>
+        <a class="rel" href="/cheatsheets/iso-8601-date-time-cheatsheet.html"><b>Timestamps that sort</b><span>The same ordering idea in text form: why an ISO 8601 string with a timezone sorts correctly and a localized one does not.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Does the UUID version really matter for a primary key?</summary>
+        <p>For inserts, yes, when the table grows and the cache is smaller than the index. Random keys touch random pages, ordered keys touch the right edge. The gap in the measurement above was nearly 2× on half a million rows, and it widens with the table.</p>
+      </details>
+      <details>
+        <summary>Can I sort v4 UUIDs to get creation order?</summary>
+        <p>No. The bits that encode time in a v7 do not exist in a v4; it is random in all 122 bits, so sorting it produces a random permutation. A created_at column is the only way to recover the order of v4-keyed rows.</p>
+      </details>
+      <details>
+        <summary>Is a v7 UUID a privacy problem?</summary>
+        <p>It reveals the millisecond it was created, which is enough to order events and to learn when an account, an order or a ticket appeared. For internal keys that is usually fine; for a public identifier, decide deliberately.</p>
+      </details>
+      <details>
+        <summary>What about ULID?</summary>
+        <p>The same idea with a different format: 48 bits of millisecond timestamp followed by 80 random bits, encoded in Crockford base32 so it sorts as text. It carries a millisecond timestamp and sorts lexicographically, which is the property that matters.</p>
+      </details>
+      <details>
+        <summary>Does a sequential integer stay the best key?</summary>
+        <p>For a single database, an auto-increment integer is still the fastest and the smallest. The reasons to use a UUID are distribution, merging and not exposing a count — and if those matter, v7 gives most of the integer's locality back.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/">All forty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

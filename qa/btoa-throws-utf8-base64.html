@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why btoa() Throws on Non-ASCII Text (and the UTF-8 Fix) | AutoCat</title>
+<meta name="description" content="btoa() encodes one byte per character code, so a Korean name throws InvalidCharacterError and 'é' silently becomes one byte (6Q==) where UTF-8 needs two (w6k=). Use TextEncoder.">
+<meta name="keywords" content="btoa invalidcharactererror, atob utf8, btoa korean, unicode base64 javascript, textencoder base64, btoa é wrong, javascript base64 utf8">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa45a">
+<link rel="canonical" href="https://autocatsol.com/qa/btoa-throws-utf8-base64.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why btoa() Throws on Non-ASCII Text (and the UTF-8 Fix) | AutoCat">
+<meta property="og:description" content="btoa() encodes one byte per character code, so a Korean name throws InvalidCharacterError and 'é' silently becomes one byte (6Q==) where UTF-8 needs two (w6k=). Use TextEncoder.">
+<meta property="og:url" content="https://autocatsol.com/qa/btoa-throws-utf8-base64.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why btoa() Throws on Non-ASCII Text (and the UTF-8 Fix) | AutoCat">
+<meta name="twitter:description" content="btoa() encodes one byte per character code, so a Korean name throws InvalidCharacterError and 'é' silently becomes one byte (6Q==) where UTF-8 needs two (w6k=). Use TextEncoder.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/btoa-throws-utf8-base64.html#webpage",
+      "url": "https://autocatsol.com/qa/btoa-throws-utf8-base64.html",
+      "name": "Why does btoa() throw on a non-ASCII string?",
+      "description": "btoa() encodes one byte per character code, so a Korean name throws InvalidCharacterError and 'é' silently becomes one byte (6Q==) where UTF-8 needs two (w6k=). Use TextEncoder.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/btoa-throws-utf8-base64.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/btoa-throws-utf8-base64.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does btoa() throw on a non-ASCII string?",
+          "item": "https://autocatsol.com/qa/btoa-throws-utf8-base64.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/btoa-throws-utf8-base64.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does btoa throw InvalidCharacterError?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the string contains a character whose code unit is above 255. btoa treats the string as a sequence of bytes and refuses anything that cannot be one, so a Korean syllable, a euro sign or an emoji all fail before any encoding happens."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Buffer.from(x, 'utf8').toString('base64') the same as btoa?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Buffer encodes the string as UTF-8 and then base64s the bytes, which is what every other system expects. btoa base64s the character codes, so the two agree only for pure ASCII."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I decode base64 in a browser without Buffer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "atob gives a byte string, then Uint8Array.from(bin, c => c.charCodeAt(0)) and TextDecoder turn it back into text. Skipping the second step is why decoded text looks like mojibake."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does this affect Base64URL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The encoding problem is the same and the alphabet is different. Base64URL replaces + and / with - and _ and drops the padding, which matters when the value travels in a URL or a token segment; the UTF-8 conversion in front of it does not change."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is btoa a security function?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Base64 is an encoding and anyone can reverse it; the only thing it hides is the shape of the bytes. Treating an encoded value as protected is a separate bug that tends to follow this one."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why btoa() throws, and how to encode UTF-8</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Browser · encoding</p>
+    <h1>Why does btoa() throw on a non-ASCII string?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all forty-five answers</a></p>
+    <p class="lg-lede">btoa() does not encode text. It encodes a string whose every character is one byte, and anything above U+00FF makes it throw while anything between U+007F and U+00FF quietly loses bytes. Both outcomes are visible in one run of node, and both are fixed by converting to bytes before encoding.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why btoa() throws, and how to encode UTF-8</h2>
+      <ul>
+        <li><b>btoa() takes a byte string, not text.</b> Each character code must be at most 255; a Korean syllable is 0xAC00 and above, so the call throws InvalidCharacterError: Invalid character.</li>
+        <li><b>'é' does not throw, and that is worse.</b> btoa('é') returns 6Q==, one byte, while the same character in UTF-8 is two bytes and encodes to w6k= — different lengths, both "valid" base64.</li>
+        <li><b>Encode the bytes, then base64.</b> TextEncoder turns a string into UTF-8 bytes and a small loop or Buffer.from does the rest; atob() then needs the reverse, a byte string decoded back through TextDecoder.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The throw and the silence, side by side</h2>
+      <p>The Korean name is nine bytes of UTF-8 and twelve base64 characters. <code>btoa</code> never gets that far: it walks the string one UTF-16 code unit at a time and refuses any code above 255. 'é' is U+00E9, which is under the limit, so the call succeeds and writes a single byte <code>0xE9</code> — not the two bytes UTF-8 would use. The output decodes cleanly on the other side into a character that is not the one you sent.</p>
+      <pre><code>btoa("이준열")
+// InvalidCharacterError: Invalid character
+
+Buffer.from("이준열", "utf8")           // 9 bytes
+// ec9db4eca480ec97b4
+Buffer.from("이준열", "utf8").toString("base64")
+// 7J207KSA7Je0
+
+btoa("é")      // "6Q=="   one byte
+btoa("e")      // "ZQ=="   one byte (correct: 'e' is one byte)
+Buffer.from("é", "utf8").toString("base64")
+// "w6k="    two bytes</code></pre>
+
+      <h2>What atob() hands back</h2>
+      <pre><code>atob("6Q==").charCodeAt(0).toString(16)     // "e9"
+atob("6Q==")                                 // "é" — one character, by luck
+
+const s = atob(btoa(utf8AsLatin1));
+// s.length 9, s.charCodeAt(0) 236 (0xec) — a byte string, not text</code></pre>
+      <div class="warn"><p><b>Careful.</b> The string <code>atob</code> returns is a byte string: every character is a byte, and any value above 127 is not what a reader will see as text. Showing it directly gives mojibake; the fix is <code>new TextDecoder().decode(bytes)</code>, not a second conversion.</p></div>
+
+      <h2>The two conversions that work</h2>
+      <p>In Node the same job is one call in each direction, because <code>Buffer</code> takes an encoding name: <code>Buffer.from(s, "utf8").toString("base64")</code> and <code>Buffer.from(b64, "base64").toString("utf8")</code>. The browser needs the two-step form because <code>btoa</code> and <code>atob</code> are the only base64 functions on the global object and neither takes an encoding.</p>
+      <pre><code>// text -&gt; base64
+const toB64 = s =&gt; {
+  const bytes = new TextEncoder().encode(s);
+  let bin = "";
+  bytes.forEach(b =&gt; bin += String.fromCharCode(b));
+  return btoa(bin);
+};
+
+// base64 -&gt; text
+const fromB64 = b64 =&gt; {
+  const bin = atob(b64);
+  const bytes = Uint8Array.from(bin, c =&gt; c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+};
+
+fromB64(toB64("이준열")) === "이준열"    // true</code></pre>
+
+      <h2>The characters that break in silence</h2>
+      <p>The table is the whole failure mode: the only row where the two columns agree is the one where the character is ASCII. Everything else either throws or produces a different number of bytes than the receiver expects — and a receiver that checks a length or a signature will report a mismatch it cannot explain.</p>
+      <table>
+        <thead><tr><th>Input</th><th>Code point</th><th>btoa()</th><th>UTF-8 base64</th></tr></thead>
+        <tbody>
+          <tr><td><code>e</code></td><td>U+0065</td><td><code>ZQ==</code></td><td><code>ZQ==</code></td></tr>
+          <tr><td><code>é</code></td><td>U+00E9</td><td><code>6Q==</code></td><td><code>w6k=</code></td></tr>
+          <tr><td><code>€</code></td><td>U+20AC</td><td>throws</td><td><code>4oKs</code></td></tr>
+          <tr><td><code>이</code></td><td>U+C774</td><td>throws</td><td><code>7J20</code></td></tr>
+          <tr><td><code>😺</code></td><td>U+1F63A</td><td>throws</td><td><code>8J+Yug==</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Where this shows up in real code</h2>
+      <ul>
+        <li><b>A Basic auth header.</b> <code>btoa(user + ':' + pass)</code> works until a password contains an accent or the username is Korean, and then the request either throws or sends the wrong bytes.</li>
+        <li><b>A data URL for a canvas.</b> The base64 in a data URL is bytes, and text drawn on a canvas is not the same thing as a string encoded with <code>btoa</code>.</li>
+        <li><b>An API that signs a body.</b> A signature computed over a mis-encoded body fails on the server with "invalid signature" and no hint that an accent was the cause.</li>
+        <li><b>Any value that comes from a user.</b> Names, addresses and messages are not ASCII, which is why the throwing case is more common in production than in the test suite.</li>
+      </ul>
+      <div class="note"><p>The limit is worth remembering as a number: <code>btoa</code> accepts code points 0 to 255. UTF-8 accepts everything, and the two encodings agree only below 128.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/base64-url.html"><b>Base64 and Base64URL, with UTF-8</b><span>Encode and decode both alphabets, see the byte length, and watch a Korean string round-trip correctly.</span></a>
+        <a class="rel" href="/qa/base64-vs-base64url-jwt-padding.html"><b>Why JWT uses Base64URL</b><span>The two characters that decide whether a token survives a URL, and why the padding is dropped.</span></a>
+        <a class="rel" href="/cheatsheets/base64-url-encoding-cheatsheet.html"><b>Base64URL on one page</b><span>The alphabet, the padding rule, the conversion lines and the places each form is required.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Why does btoa throw InvalidCharacterError?</summary>
+        <p>Because the string contains a character whose code unit is above 255. btoa treats the string as a sequence of bytes and refuses anything that cannot be one, so a Korean syllable, a euro sign or an emoji all fail before any encoding happens.</p>
+      </details>
+      <details>
+        <summary>Is Buffer.from(x, 'utf8').toString('base64') the same as btoa?</summary>
+        <p>No. Buffer encodes the string as UTF-8 and then base64s the bytes, which is what every other system expects. btoa base64s the character codes, so the two agree only for pure ASCII.</p>
+      </details>
+      <details>
+        <summary>How do I decode base64 in a browser without Buffer?</summary>
+        <p>atob gives a byte string, then Uint8Array.from(bin, c => c.charCodeAt(0)) and TextDecoder turn it back into text. Skipping the second step is why decoded text looks like mojibake.</p>
+      </details>
+      <details>
+        <summary>Does this affect Base64URL?</summary>
+        <p>The encoding problem is the same and the alphabet is different. Base64URL replaces + and / with - and _ and drops the padding, which matters when the value travels in a URL or a token segment; the UTF-8 conversion in front of it does not change.</p>
+      </details>
+      <details>
+        <summary>Is btoa a security function?</summary>
+        <p>No. Base64 is an encoding and anyone can reverse it; the only thing it hides is the shape of the bytes. Treating an encoded value as protected is a separate bug that tends to follow this one.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/">All forty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

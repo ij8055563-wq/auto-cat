@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>processed vs confirmed vs finalized on Solana, With Numbers | AutoCat</title>
+<meta name="description" content="Three commitment levels, three different promises. One method refuses anything below confirmed (-32602), getBlockHeight lags by a block, and confirmations: null means the slot was rooted.">
+<meta name="keywords" content="solana commitment levels, processed vs confirmed vs finalized, confirmationStatus, getSignatureStatuses confirmations null, solana finality, rpc commitment">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa45a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-commitment-processed-confirmed-finalized.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="processed vs confirmed vs finalized on Solana, With Numbers | AutoCat">
+<meta property="og:description" content="Three commitment levels, three different promises. One method refuses anything below confirmed (-32602), getBlockHeight lags by a block, and confirmations: null means the slot was rooted.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-commitment-processed-confirmed-finalized.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="processed vs confirmed vs finalized on Solana, With Numbers | AutoCat">
+<meta name="twitter:description" content="Three commitment levels, three different promises. One method refuses anything below confirmed (-32602), getBlockHeight lags by a block, and confirmations: null means the slot was rooted.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-commitment-processed-confirmed-finalized.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-commitment-processed-confirmed-finalized.html",
+      "name": "What is the difference between processed, confirmed and finalized?",
+      "description": "Three commitment levels, three different promises. One method refuses anything below confirmed (-32602), getBlockHeight lags by a block, and confirmations: null means the slot was rooted.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-commitment-processed-confirmed-finalized.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-commitment-processed-confirmed-finalized.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "What is the difference between processed, confirmed and finalized?",
+          "item": "https://autocatsol.com/qa/solana-commitment-processed-confirmed-finalized.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-commitment-processed-confirmed-finalized.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which commitment should an app use by default?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "confirmed for anything a person is watching, finalized for anything that moves money out of your system. processed is for showing that something is happening, never for deciding that it happened."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did getBlock say the commitment is not supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because that method cannot serve anything below confirmed: a block at the processed level may not survive, so the RPC refuses rather than returning something it might have to retract. The error is -32602 and the message names the floor."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does confirmations: null mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "That the slot is rooted, so the transaction is finalized and there is no confirmation count left to report. A number means the slot is not yet rooted and the number is how many confirmations remain."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is finalized the same as a bank confirmation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is the same kind of claim inside this chain: the slot cannot be rolled back by the cluster. It is not a statement about anything off-chain, and it does not make a failed instruction succeed — the err field still decides that."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do my two readings disagree about the slot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a public endpoint is often several nodes behind one address, and each call can be answered by a different one. Read context.slot from the same response as the value, and never compare a slot from one call with a height from another as if they were a snapshot."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Processed, confirmed and finalized, compared</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · RPC</p>
+    <h1>What is the difference between processed, confirmed and finalized?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all forty-five answers</a></p>
+    <p class="lg-lede">Every Solana read takes a commitment, and each level is a different promise about how permanent the answer is. Choosing processed for a balance you are about to spend, or confirmed for a deposit you are about to credit, is how a client ends up acting on a slot the cluster later abandons.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Processed, confirmed and finalized, compared</h2>
+      <ul>
+        <li><b>processed is the node's own opinion.</b> It reports a slot the node has seen and executed, which can still be dropped from the fork; it is the fastest answer and the least permanent one.</li>
+        <li><b>confirmed is a supermajority of stake.</b> Enough validators have voted on the fork for it to be very unlikely to disappear — this is the level most clients should use for a user-facing balance.</li>
+        <li><b>finalized is rooted.</b> The slot has been rooted by the cluster and cannot be rolled back, which is the level to use before crediting money that leaves your system.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What the levels look like on the wire</h2>
+      <p>The levels are not just a label attached to a response; some methods refuse a commitment they cannot honour. A <code>getBlock</code> for the current slot at <code>processed</code> is rejected outright, because a block that is not yet confirmed may never exist:</p>
+      <pre><code>getBlock(479686365, { commitment: "processed" })
+// { code: -32602, message: "Method does not support commitment below `confirmed`" }
+
+getBlock(479686365, { commitment: "confirmed" })   // { blockHeight: 457694341, … }
+getBlock(479686365, { commitment: "finalized" })   // { blockHeight: 457694341, … }</code></pre>
+      <div class="note"><p>Same slot, same endpoint, one answer allowed and one refused. That refusal is the cheapest way to find out which commitment a client is actually using: pass <code>processed</code> to a method that cannot serve it and the error names the floor.</p></div>
+
+      <h2>The height lags, and the lag is the point</h2>
+      <p>The 32-slot figure is not arbitrary: a slot becomes root once a later, supermajority-confirmed slot exists above it, which is why a client that waits for <code>finalized</code> sees its answer arrive well after the user already saw success.</p>
+      <table>
+        <thead><tr><th>Level</th><th>What it reports</th><th>Typical lag</th><th>Good for</th></tr></thead>
+        <tbody>
+          <tr><td>processed</td><td>this node's executed slot</td><td>0 blocks</td><td>optimistic UI, a spinner that needs to move</td></tr>
+          <tr><td>confirmed</td><td>supermajority-voted fork</td><td>1–2 blocks</td><td>balances after a swap, a status poll</td></tr>
+          <tr><td>finalized</td><td>rooted slot</td><td>32 slots or more</td><td>crediting a deposit, closing an order</td></tr>
+        </tbody>
+      </table>
+
+      <h2>How a signature reports its own level</h2>
+      <p>A status read carries both a status and a confirmation count, and the count is where the level shows. <code>confirmations: null</code> means the transaction's slot is rooted — there are no confirmations left to wait for:</p>
+      <pre><code>getSignatureStatuses([sig], { searchTransactionHistory: true })
+// { slot: 479686328, confirmations: null, confirmationStatus: "finalized",
+//   err: { InstructionError: [3, { Custom: 3 }] } }</code></pre>
+      <div class="warn"><p><b>Careful.</b> Note the <code>err</code> field next to a finalized status: a transaction can be permanently and irreversibly failed. Waiting for finality tells you the outcome will not change, not that the outcome was success — read <code>err</code> before you read the status.</p></div>
+
+      <h2>The poll that ends at the right level</h2>
+      <p>The distinction matters because the two waits cost different amounts of time and carry different obligations. A screen that shows the right number a second early is fine; a ledger that credits a deposit a second early is a decision that cannot be taken back.</p>
+      <pre><code>async function settle(sig, want = "confirmed") {
+  for (let i = 0; i &lt; 30; i++) {
+    const { value } = (await rpc("getSignatureStatuses", [[sig], { searchTransactionHistory: true }])).result;
+    const s = value[0];
+    if (s &amp;&amp; s.err) return { ok: false, err: s.err, level: s.confirmationStatus };
+    if (s &amp;&amp; s.confirmationStatus === want) return { ok: true, slot: s.slot, level: want };
+    await sleep(500);
+  }
+  return { ok: null, reason: "not seen in 15 s — check the blockhash window" };
+}
+
+await settle(sig, "confirmed");   // the screen
+await settle(sig, "finalized");   // the ledger</code></pre>
+
+      <h2>The trap in reading two calls as one picture</h2>
+      <p>Public endpoints are usually a pool of nodes behind one address, and two calls can land on two machines at different slots. A <code>getSlot</code> and a <code>getBlockHeight</code> taken a moment apart can even disagree about which is ahead. Read the <code>context.slot</code> inside the same response as the value you are using, and treat any cross-call comparison as approximate:</p>
+      <pre><code>// one response, one moment:
+{ context: { slot: 479686286 }, value: { blockhash: "4uaxZkv…", lastValidBlockHeight: 457694412 } }
+
+// two calls, two nodes — the numbers need not be ordered:
+getSlot(processed) 479,686,308
+getSlot(finalized) 479,686,308
+getBlockHeight(processed) 457,694,287   // one block above confirmed</code></pre>
+      <div class="note"><p>This is not a reason to avoid public endpoints; it is a reason to carry the context with the value. A number without its slot is a number you cannot audit later.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/qa/solana-blockhash-not-found-150-blocks.html"><b>How long a transaction stays alive</b><span>The 150-block window behind lastValidBlockHeight, and the retry loop that rebuilds instead of re-sending.</span></a>
+        <a class="rel" href="/errors/transaction-not-confirmed.html"><b>Transaction not confirmed</b><span>What the wallet reports when a signature is never seen at the level it asked for, and which level it was asking.</span></a>
+        <a class="rel" href="/glossary/compute-units.html"><b>Compute units and what a slot costs</b><span>The budget a transaction spends, which is what makes a processed slot so much cheaper to report than a final one.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Which commitment should an app use by default?</summary>
+        <p>confirmed for anything a person is watching, finalized for anything that moves money out of your system. processed is for showing that something is happening, never for deciding that it happened.</p>
+      </details>
+      <details>
+        <summary>Why did getBlock say the commitment is not supported?</summary>
+        <p>Because that method cannot serve anything below confirmed: a block at the processed level may not survive, so the RPC refuses rather than returning something it might have to retract. The error is -32602 and the message names the floor.</p>
+      </details>
+      <details>
+        <summary>What does confirmations: null mean?</summary>
+        <p>That the slot is rooted, so the transaction is finalized and there is no confirmation count left to report. A number means the slot is not yet rooted and the number is how many confirmations remain.</p>
+      </details>
+      <details>
+        <summary>Is finalized the same as a bank confirmation?</summary>
+        <p>It is the same kind of claim inside this chain: the slot cannot be rolled back by the cluster. It is not a statement about anything off-chain, and it does not make a failed instruction succeed — the err field still decides that.</p>
+      </details>
+      <details>
+        <summary>Why do my two readings disagree about the slot?</summary>
+        <p>Because a public endpoint is often several nodes behind one address, and each call can be answered by a different one. Read context.slot from the same response as the value, and never compare a slot from one call with a height from another as if they were a snapshot.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/">All forty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

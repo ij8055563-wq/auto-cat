@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why a Token-2022 Token Shows a Balance but Fails to Swap | AutoCat</title>
+<meta name="description" content="A wallet reads decimals from the mint, so a Token-2022 balance looks normal. The program that moves it is TokenzQd…, not Tokenkeg…, and a swap built for SPL Token rejects the mint outright.">
+<meta name="keywords" content="token-2022 vs spl token, tokenzqd, token-2022 swap fails, token program id, token-2022 extensions, spl token program, token 2022 wallet balance">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa45a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-token-2022-vs-spl-token-swap-fails.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why a Token-2022 Token Shows a Balance but Fails to Swap | AutoCat">
+<meta property="og:description" content="A wallet reads decimals from the mint, so a Token-2022 balance looks normal. The program that moves it is TokenzQd…, not Tokenkeg…, and a swap built for SPL Token rejects the mint outright.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-token-2022-vs-spl-token-swap-fails.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why a Token-2022 Token Shows a Balance but Fails to Swap | AutoCat">
+<meta name="twitter:description" content="A wallet reads decimals from the mint, so a Token-2022 balance looks normal. The program that moves it is TokenzQd…, not Tokenkeg…, and a swap built for SPL Token rejects the mint outright.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-token-2022-vs-spl-token-swap-fails.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-token-2022-vs-spl-token-swap-fails.html",
+      "name": "Why does a Token-2022 token show a balance but fail to swap?",
+      "description": "A wallet reads decimals from the mint, so a Token-2022 balance looks normal. The program that moves it is TokenzQd…, not Tokenkeg…, and a swap built for SPL Token rejects the mint outright.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-token-2022-vs-spl-token-swap-fails.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-token-2022-vs-spl-token-swap-fails.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does a Token-2022 token show a balance but fail to swap?",
+          "item": "https://autocatsol.com/qa/solana-token-2022-vs-spl-token-swap-fails.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-token-2022-vs-spl-token-swap-fails.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I know whether a mint is Token-2022?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Read the account's owner. <code>TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb</code> means Token-2022 and <code>TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA</code> means SPL Token. The space and the extensions list confirm it: an SPL mint is 82 bytes and has no extensions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a Token-2022 token be swapped at all?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — routers that support the program route it, and many pools hold Token-2022 mints. What fails is a tool or a pool built only for the old program. The failure is a compatibility gap, not a property of the token."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the swap fail with an error from a program I have never heard of?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a transfer hook ran. The mint names another program that must approve each transfer, and the error comes from that program with its own code. Look for the hook in the mint's extensions to connect the two."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a wallet warn me that the issuer can move my balance?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not reliably. The permanent delegate is one field in the mint's extension list, and the balance looks like any other. The owner and the extensions are public and readable, which is why the check on this page exists."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a bigger mint account a problem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not by itself. It costs more rent to create, and it tells you the mint carries state: every extension is a rule that applies to transfers. The number to read is not the size but the list."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why a Token-2022 balance shows but the swap fails</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · Token-2022</p>
+    <h1>Why does a Token-2022 token show a balance but fail to swap?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all forty-five answers</a></p>
+    <p class="lg-lede">A wallet does not move tokens — it shows a balance it can read from any mint. The program that moves them is the mint's owner, and when that program is Token-2022 a swap that was built against the older SPL Token program has nothing to send the instruction to.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why a Token-2022 balance shows but the swap fails</h2>
+      <ul>
+        <li><b>Two programs, one look.</b> SPL Token is Tokenkeg…, Token-2022 is TokenzQd…. A wallet reads both, which is why the balance appears; a program that calls one of them cannot touch a mint owned by the other.</li>
+        <li><b>The account is bigger.</b> A plain SPL mint is 82 bytes; a Token-2022 mint carrying five extensions measured 866 bytes, and each extension changes what a transfer is allowed to do.</li>
+        <li><b>Extensions can stop a transfer.</b> A permanent delegate can move your balance, a transfer hook can reject the transfer, and a confidential transfer hides the amount — none of which the old program can execute.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The mint that shows this</h2>
+      <p>This is PayPal's PYUSD mint on Solana, read on 10 December 2026. It is a real, live Token-2022 mint, and its account is where the difference is visible:</p>
+      <pre><code>getAccountInfo("2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo", { encoding: "jsonParsed" })
+
+owner     TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb
+space     866 bytes          (an SPL mint is 82)
+decimals  6
+extensions:
+  mintCloseAuthority            closeAuthority 2apBGMsS…
+  permanentDelegate             delegate       2apBGMsS…
+  transferFeeConfig             newer/older fee 0 bps · max 0
+  confidentialTransferMint      authority 2apBGMsS…
+  confidentialTransferFeeConfig harvestToMintEnabled true</code></pre>
+      <div class="note"><p>The mint authority is not in this list because it was renounced — that is a separate field, and its absence does not make the mint simple. A Token-2022 mint can have no mint authority and still carry five extensions.</p></div>
+
+      <h2>What a wallet shows and what a program can do</h2>
+      <p>Every row except the last is invisible in a wallet balance. The wallet is right: the balance is real and the decimals are right. What fails is the next step, where a program built for <code>Tokenkeg…</code> is asked to move a mint that <code>TokenzQd…</code> owns.</p>
+      <table>
+        <thead><tr><th>Question</th><th>SPL Token</th><th>Token-2022</th></tr></thead>
+        <tbody>
+          <tr><td>Program id</td><td><code>Tokenkeg…</code></td><td><code>TokenzQd…</code></td></tr>
+          <tr><td>Mint size</td><td>82 bytes</td><td>82 + extensions (866 here)</td></tr>
+          <tr><td>Token account size</td><td>165 bytes</td><td>165 + 1 + extensions (182 with a fee)</td></tr>
+          <tr><td>Transfer instruction</td><td>12 bytes of data</td><td>same, but the program may run a hook</td></tr>
+          <tr><td>Can the issuer move your balance</td><td>no</td><td>yes, with a permanent delegate</td></tr>
+          <tr><td>Can the amount be hidden</td><td>no</td><td>yes, confidential transfer</td></tr>
+          <tr><td>Does the wallet show it</td><td>yes</td><td>yes</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The three extensions that change the outcome</h2>
+      <ul>
+        <li><b>Permanent delegate.</b> The delegate can transfer or burn any holder's balance without a signature from the holder. A wallet shows the money; the issuer can move the money. No SPL Token mint has this power.</li>
+        <li><b>Transfer hook.</b> Every transfer calls another program that decides whether it may proceed. A hook written to allow only certain destinations makes a swap fail with that program's own error, and the swap's own logs say nothing about a hook.</li>
+        <li><b>Transfer fee.</b> The mint takes a percentage of each transfer, so the amount that arrives is less than the amount sent. This one is priced separately, because the arithmetic of a fee on every swap deserves its own page.</li>
+      </ul>
+
+      <h2>Reading the owner before you swap</h2>
+      <p>The check costs one call and answers the whole question. If the mint's owner is not the program the swap expects, the swap cannot work no matter how the order is built:</p>
+      <pre><code>const mint = (await rpc("getAccountInfo", [mintAddress, { encoding: "jsonParsed" }])).result.value;
+mint.owner;                       // "Tokenkeg…" or "TokenzQd…"
+mint.data.parsed.info.extensions; // [] for SPL Token
+mint.space;                       // 82, or more once extensions exist</code></pre>
+      <div class="warn"><p><b>Careful.</b> A balance in a wallet is not a promise that the token can be sold. The mint can carry a delegate with power over every holder and a hook that refuses every transfer, and the wallet has no reason to mention either. Check the owner and the extensions before you price anything.</p></div>
+
+      <h2>Why the fee and the rent differ too</h2>
+      <p>That is also why an airdrop of a Token-2022 token can cost the sender more than expected: the recipient's associated account is bigger, and the sender pays to create it.</p>
+      <table>
+        <thead><tr><th>Account</th><th>Bytes</th><th>Rent-exempt deposit (lamports)</th></tr></thead>
+        <tbody>
+          <tr><td>SPL token account</td><td>165</td><td>754,475</td></tr>
+          <tr><td>Token-2022 token account, fee extension</td><td>182</td><td>798,250</td></tr>
+          <tr><td>SPL mint</td><td>82</td><td>540,750</td></tr>
+          <tr><td>Token-2022 mint, five extensions</td><td>866</td><td>6,027,360</td></tr>
+        </tbody>
+      </table>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/qa/solana-token-2022-transfer-fee-extension.html"><b>The transfer fee, priced</b><span>How a basis-point fee and a maximum fee come out of a swap, with the arithmetic and a live mint.</span></a>
+        <a class="rel" href="/errors/token-2022-transfer-hook-failed.html"><b>Transfer hook failed</b><span>The error a hook returns when it refuses a transfer, and which account in the transaction it names.</span></a>
+        <a class="rel" href="/glossary/permanent-delegate.html"><b>Permanent delegate</b><span>The extension that lets an issuer move any holder's balance, and what a wallet does and does not show about it.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>How do I know whether a mint is Token-2022?</summary>
+        <p>Read the account's owner. <code>TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb</code> means Token-2022 and <code>TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA</code> means SPL Token. The space and the extensions list confirm it: an SPL mint is 82 bytes and has no extensions.</p>
+      </details>
+      <details>
+        <summary>Can a Token-2022 token be swapped at all?</summary>
+        <p>Yes — routers that support the program route it, and many pools hold Token-2022 mints. What fails is a tool or a pool built only for the old program. The failure is a compatibility gap, not a property of the token.</p>
+      </details>
+      <details>
+        <summary>Why does the swap fail with an error from a program I have never heard of?</summary>
+        <p>Because a transfer hook ran. The mint names another program that must approve each transfer, and the error comes from that program with its own code. Look for the hook in the mint's extensions to connect the two.</p>
+      </details>
+      <details>
+        <summary>Does a wallet warn me that the issuer can move my balance?</summary>
+        <p>Not reliably. The permanent delegate is one field in the mint's extension list, and the balance looks like any other. The owner and the extensions are public and readable, which is why the check on this page exists.</p>
+      </details>
+      <details>
+        <summary>Is a bigger mint account a problem?</summary>
+        <p>Not by itself. It costs more rent to create, and it tells you the mint carries state: every extension is a rule that applies to transfers. The number to read is not the size but the list.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/">All forty-five, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
