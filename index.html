@@ -2540,6 +2540,27 @@
     border:1px solid rgba(20,241,149,.45);background:rgba(20,241,149,.1);color:var(--green);
   }
   .acw-act:hover{background:rgba(20,241,149,.2);color:#fff;border-color:rgba(20,241,149,.8)}
+  .acw-act.acw-go{background:linear-gradient(120deg,rgba(20,241,149,.24),rgba(20,241,149,.1));border-color:rgba(20,241,149,.72);font-size:11.5px}
+  .acw-act.acw-go:hover{background:rgba(20,241,149,.3);border-color:rgba(20,241,149,.95)}
+  /* ---- 30c. the beginner row (2026-12-10) ----
+     Four one-tap jobs above the question chips. A first-time visitor reads
+     one emoji and one line, taps it, and gets a plain sentence plus the
+     button that opens the tool — no keyword to guess. Two columns, so the
+     44px tap targets fit a 360px phone without a horizontal scroll. */
+  .acw-easyrow{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+    padding:11px 14px 0;flex:0 0 auto;border-top:1px solid rgba(255,255,255,.06);margin-top:6px;
+  }
+  .acw-easy-t{grid-column:1/-1;font-size:9.8px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2)}
+  .acw-easy{
+    display:flex;align-items:center;min-height:44px;padding:8px 9px;border-radius:11px;cursor:pointer;
+    font-family:inherit;font-size:11.5px;font-weight:800;line-height:1.3;text-align:left;color:#eafff5;
+    border:1px solid rgba(20,241,149,.42);background:linear-gradient(120deg,rgba(20,241,149,.15),rgba(20,241,149,.05));
+    transition:border-color .16s ease,background .16s ease,transform .16s ease;
+  }
+  .acw-easy:hover{border-color:rgba(20,241,149,.85);background:rgba(20,241,149,.17);transform:translateY(-1px)}
+  .acw-easy:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .acw-easyrow + .acw-chiprow{border-top:0;margin-top:9px}
   .acw-chiprow{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding:10px 14px 0;flex:0 0 auto;border-top:1px solid rgba(255,255,255,.06);margin-top:6px}
   .acw-chip{
     flex:0 0 auto;max-width:100%;padding:6px 10px;border-radius:999px;cursor:pointer;
@@ -2582,6 +2603,8 @@
       width:auto;max-height:calc(100dvh - 104px);border-radius:20px;
     }
     .acw-log{padding:12px 12px 4px}
+    .acw-easyrow{padding:9px 12px 0;gap:6px}
+    .acw-easy{font-size:11px;padding:8px}
     .acw-chiprow{padding:8px 12px 0}
     .acw-form{padding:9px 12px}
     .to-top{right:10px;bottom:74px;padding:8px 10px;font-size:10.5px;gap:4px}
@@ -7547,6 +7570,7 @@
       <button class="acw-close" id="acwClose" type="button" aria-label="Close helper">✕</button>
     </header>
     <div class="acw-log" id="acwLog" role="log" aria-live="polite"></div>
+    <div class="acw-easyrow" id="acwEasy" role="group" aria-label="The four most asked jobs"></div>
     <div class="acw-chiprow" id="acwChips" role="group" aria-label="Quick questions"></div>
     <form class="acw-form" id="acwForm" autocomplete="off">
       <input id="acwInput" type="text" maxlength="120" placeholder="Ask about a tool, a CA, or “is this safe?”" aria-label="Ask the AutoCat helper">
@@ -15282,6 +15306,19 @@ window.AutoCatSurvive = (function () {
     "chat.chip3": "Copy CA",
     "chat.chip4": "Telegram bot help",
     "chat.chip5": "Which tool checks safety?",
+    "chat.ezT": "New here? Tap one 👇",
+    "chat.ez1": "📷 Make a photo smaller",
+    "chat.eza1": "Pick a photo and it shrinks in your own browser — nothing is uploaded, and you save the smaller copy straight back to your phone.",
+    "chat.ezl1": "Open the photo shrinker",
+    "chat.ez2": "📶 Make a Wi-Fi QR",
+    "chat.eza2": "Type the Wi-Fi name and password and you get a QR code you can print. A guest scans it and joins without typing the password.",
+    "chat.ezl2": "Open the QR maker",
+    "chat.ez3": "🚦 Check a coin in 3 seconds",
+    "chat.eza3": "Copy the address someone sent you, paste it into the box at the top of this page and press Check. You get one colour back: green, yellow or red.",
+    "chat.ezl3": "Paste it into the checker",
+    "chat.ez4": "🧰 12 easy free tools",
+    "chat.eza4": "Twelve everyday jobs with no sign-up: smaller photo, QR code, password, word count, 25-minute timer, units, dates, percentages, bill split, BMI, time zones, loan.",
+    "chat.ezl4": "Open the 12 easy tools",
     "chat.a.tools": "Start at the 176-tool desk: 26 commands in the bot (24 of them with a card here) and 152 browser desks. The Live 19 search filters all of them by name or keyword, and the tool grid lists 24 of the bot commands.",
     "chat.a.whale": "Whale flow sits in three places: the $500+ print tracker, the wallet X-ray, and the holder cluster map that draws who holds with whom.",
     "chat.a.tps": "Live TPS, slot time, priority fees and a congestion grade are in the Solana network suite of the Live 19 desk.",
@@ -16735,6 +16772,18 @@ window.AutoCatHotCore = (function () {
     faq: { l: "\u2753 FAQ", s: "#faqSection" }
   };
 
+  /* ---------- the beginner row: four one-tap jobs ----------
+     The four things a first-time visitor actually comes for. Each answer is
+     one plain sentence, and the button under it opens the page that does the
+     job — /easy/ has all twelve, the photo and QR tools are files under
+     /dev/, and the coin check happens in this page's own scanner. */
+  var EASY = [
+    { k: "chat.ez1", a: "chat.eza1", l: "chat.ezl1", go: "/dev/image-compressor.html" },
+    { k: "chat.ez2", a: "chat.eza2", l: "chat.ezl2", go: "/dev/qr-generator.html" },
+    { k: "chat.ez3", a: "chat.eza3", l: "chat.ezl3", go: "#scanPanel" },
+    { k: "chat.ez4", a: "chat.eza4", l: "chat.ezl4", go: "/easy/" }
+  ];
+
   /* ---------- intents: keywords -> answer + jump buttons ----------
      A longer keyword scores higher, so "wallet xray" beats "wallet". */
   var INTENTS = [
@@ -16874,7 +16923,7 @@ window.AutoCatHotCore = (function () {
 
   /* the matcher is exported before any DOM work, so a headless test can
      boot this block with an empty document and still exercise it */
-  window.AutoCatChat = { ask: ask, index: buildIndex, ca: CA };
+  window.AutoCatChat = { ask: ask, index: buildIndex, ca: CA, easy: EASY };
 
   /* ---------- DOM ---------- */
   var W = document.getElementById("autocatChatWidget");
@@ -16981,6 +17030,24 @@ window.AutoCatHotCore = (function () {
       body.innerHTML = m.me ? esc(m.text) : T(m.a);
       wrap.appendChild(body);
 
+      /* a beginner job answers with one sentence and one way out */
+      if (!m.me && m.go) {
+        var goRow = document.createElement("div");
+        goRow.className = "acw-acts";
+        var goA = document.createElement("a");
+        goA.className = "acw-act acw-go";
+        goA.href = m.go;
+        goA.textContent = T(m.goLabel, "Open") + " ↗";
+        if (m.go.charAt(0) === "#") {
+          goA.addEventListener("click", function (ev) { ev.preventDefault(); jump(m.go); });
+        } else {
+          goA.target = "_blank";
+          goA.rel = "noopener noreferrer";
+        }
+        goRow.appendChild(goA);
+        wrap.appendChild(goRow);
+      }
+
       if (!m.me && m.found && m.found.length) {
         var row = document.createElement("div");
         row.className = "acw-tools";
@@ -17040,6 +17107,31 @@ window.AutoCatHotCore = (function () {
     var r = ask(q);
     model.push({ me: false, a: r.a, t: r.t || [], found: r.found || null, kind: r.kind, ca: r.ca || null });
     paintLog();
+  }
+
+  function easyRow() {
+    var box = document.getElementById("acwEasy");
+    if (!box) return;
+    box.innerHTML = "";
+    var head = document.createElement("div");
+    head.className = "acw-easy-t";
+    head.textContent = T("chat.ezT", "New here? Tap one");
+    box.appendChild(head);
+    for (var i = 0; i < EASY.length; i += 1) {
+      (function (e) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "acw-easy";
+        b.textContent = T(e.k);
+        b.setAttribute("data-easy", e.k);
+        b.addEventListener("click", function () {
+          model.push({ me: true, text: T(e.k) });
+          model.push({ me: false, a: e.a, go: e.go, goLabel: e.l });
+          paintLog();
+        });
+        box.appendChild(b);
+      }(EASY[i]));
+    }
   }
 
   function chips() {
@@ -17132,12 +17224,13 @@ window.AutoCatHotCore = (function () {
 
   /* first paint */
   labels();
+  easyRow();
   chips();
   model.push({ me: false, a: "chat.greet", t: ["tools", "scanner", "faq"] });
   paintLog();
 
   if (I && typeof I.onChange === "function") {
-    I.onChange(function () { labels(); chips(); paintLog(); });
+    I.onChange(function () { labels(); easyRow(); chips(); paintLog(); });
   }
 
   window.AutoCatChat.open = close;

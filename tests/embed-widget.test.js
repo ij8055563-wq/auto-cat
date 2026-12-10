@@ -135,7 +135,7 @@ ok("embed.html is listed in the sitemap once",
 
 /* ---------------- 8. ai.html was not touched ---------------- */
 const crypto = require("crypto");
-const AI_HASH = "75d266e17f86fe0fac643888ffd40f9202dba756b02c5593e30cb8ca36ee2fa0"; /* re-pinned 2026-12-10 after the /ai.html everyday shelf (six one-tap jobs under the three doors); the page was edited on purpose, not drifted */
+const AI_HASH = "52f43edddd4992bb9e42060996f59f4a8801e85125968245ea14f285c7a0eab4"; /* re-pinned 2026-12-10 (playbook 505): the A-ADS sponsor row now sits above ai.html's footer, after its own content — an intentional edit, not drift */
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

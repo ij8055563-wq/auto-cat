@@ -287,8 +287,12 @@ BANNED.forEach(function (w) {
 ok("ai.html has zero coin / finance words", hits.length === 0, hits.join(", "));
 ok("ai.html has no referral link", REF.every(function (r) { return ai.indexOf(r[1]) === -1; }));
 var aiAdScripts = (ai.match(/<script[^>]+src="([^"]+)"/g) || []);
-ok("ai.html runs only the AdSense site tag, no ad unit",
-  ai.indexOf("a-ads.com") === -1 && aiAdScripts.length === 1 &&
+ok("ai.html runs only the AdSense site tag as a script, and the one A-ADS frame",
+  /* 2026-12-10 (playbook 505): the brief puts one A-ADS sponsor row above the
+     footer, the same adaptive unit the home page runs. It is a frame, not a
+     second script, so the script count and the AdSense tag stay as they were. */
+  (ai.split("acceptable.a-ads.com/2464504/").length - 1) === 1 && ai.indexOf("ad.a-ads.com") === -1 &&
+  aiAdScripts.length === 1 &&
   aiAdScripts[0].indexOf("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122") !== -1 &&
   !/data-ad-slot|data-ad-client|adsbygoogle\s*=\s*window/.test(ai), aiAdScripts);
 ok("ai.html carries the GA4 tag once, deferred",

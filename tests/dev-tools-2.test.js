@@ -75,9 +75,15 @@ PAGES.forEach(p => {
   ok(p.file + " is an HTML5 document", h.indexOf("<!DOCTYPE html>") === 0);
   ok(p.file + " declares en", /<html lang="en">/.test(h));
   const ext = Array.from(h.matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1]);
-  ok(p.file + ": the only external script is the AdSense site tag, no stylesheet, font or iframe",
+  /* 2026-12-10 (playbook 505): the tool is still one self-contained file — its
+     only external script is the AdSense tag and its own code never calls the
+     network. The one frame is the labelled A-ADS sponsor row above the footer,
+     the site's own unit, added to every free-tool page on purpose. */
+  const frames = (h.match(/<iframe\b/g) || []).length;
+  ok(p.file + ": only the AdSense script, no stylesheet or font, and one sponsor frame",
     ext.every(u => u === ADSENSE_SRC) && !/<link[^>]+rel="?stylesheet/i.test(h) &&
-    h.indexOf("fonts.googleapis") === -1 && !/<iframe/i.test(h), ext);
+    h.indexOf("fonts.googleapis") === -1 && frames === 1 &&
+    h.indexOf("<iframe data-aa='2464504'") !== -1, { ext, frames });
   const scripts = Array.from(h.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]).join("\n");
   const NET = ["fetch(", "XMLHttpRequest", "sendBeacon", "new WebSocket", "EventSource", "importScripts"];
   ok(p.file + ": the page's own scripts never reach the network",

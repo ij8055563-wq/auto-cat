@@ -57,7 +57,14 @@ ok("index,follow so an outside article can point its canonical here",
 ok("self-canonical",
   html.indexOf('<link rel="canonical" href="https://autocatsol.com/mcp.html">') !== -1);
 ok("no <script> at all", html.indexOf("<script") === -1);
-ok("no iframe", html.indexOf("<iframe") === -1);
+/* 2026-12-10 (playbook 505): the same single A-ADS sponsor row the other free
+   pages carry now sits above this footer. One frame, the site's own unit, and
+   it stays outside the install copy the page exists for. */
+ok("the only iframe is the one A-ADS sponsor row",
+  (html.match(/<iframe/g) || []).length === 1 &&
+  html.indexOf("<iframe data-aa='2464504'") !== -1 &&
+  html.indexOf("data-sponsor=\"aads-2464504\"") !== -1 &&
+  html.indexOf('<section class="acsp-row"') < html.indexOf('<footer class="lg-foot">'));
 ok("no third-party stylesheet", !/<link[^>]+rel="stylesheet"[^>]+href="https?:/.test(html));
 ok("no tracking host rides along", !/googletagmanager|google-analytics|gtag\(|fbq\(|clarity\.ms|plausible|matomo|hotjar/i.test(html));
 ok("styles are the site's own file", html.indexOf('<link rel="stylesheet" href="legal.css">') !== -1);

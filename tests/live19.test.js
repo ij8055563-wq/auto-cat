@@ -351,11 +351,14 @@ check("version.json names the Live 19 build", ver.build, "2026-12-08-live20b");
    the AI bot) and a Hindi + Q&A line landed under them. It moved once more the
    same day for playbook 502: six everyday jobs (smaller photo, QR, password,
    word count, timer, units) now sit under those doors, each an ordinary link
-   to its finished tool page, in the page's own vocabulary as before.
+   to its finished tool page, in the page's own vocabulary as before. It moved
+   a last time on 2026-12-10 for playbook 505: one A-ADS sponsor row, the same
+   adaptive unit 2464504 the home page runs, sits between </main> and the
+   footer — below the doors, the shelf and the demo, so no first screen moved.
    Nothing else may move. */
 var crypto = require("crypto");
 var aiHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "..", "ai.html"))).digest("hex");
-check("ai.html is byte-for-byte unchanged", aiHash, "75d266e17f86fe0fac643888ffd40f9202dba756b02c5593e30cb8ca36ee2fa0");
+check("ai.html is byte-for-byte unchanged", aiHash, "52f43edddd4992bb9e42060996f59f4a8801e85125968245ea14f285c7a0eab4");
 
 /* ---------------- seven-language copy ---------------- */
 function readDict(name) {

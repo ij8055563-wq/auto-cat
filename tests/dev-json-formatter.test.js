@@ -11,9 +11,12 @@
      1. ONE SELF-CONTAINED FILE. Every style, script, icon and font is
         inline or on this domain; the page renders and works with the
         network switched off, and it never calls the network itself.
-     2. NO ADS, NO TRACKING. The AdSense review is open, so the page carries
-        zero ad or analytics code: no ad slot, no publisher id, no tag
-        manager, no pixel.
+     2. NO ADS IN THE TOOL, NO TRACKING. The AdSense review is open, so the
+        page carries zero ad *code*: no ad slot, no tag manager, no pixel, and
+        the tool itself computes with nothing but the AdSense site tag beside
+        it. One labelled A-ADS sponsor row sits above the footer (2026-12-10,
+        playbook 505) — a frame from the site's own unit, outside the tool, so
+        it is named here instead of being left to chance.
      3. DEPLOYED WITH THE OTHER SIXTEEN TOOLS. robots is index,follow, the
         page is listed in sitemap.xml (which holds 749 URLs), and
         tests/sitemap-300.test.js no longer treats it as unindexed. Its
@@ -65,7 +68,10 @@ ok("no CSS @import", html.indexOf("@import") === -1);
 ok("no remote url() in CSS", !/url\(\s*["']?https?:\/\//i.test(html));
 ok("no remote <img>", !/<img[^>]+src="https?:\/\//i.test(html));
 ok("no font or CDN host", html.indexOf("fonts.googleapis") === -1 && !/cdn\./i.test(html));
-ok("no <iframe>", !/<iframe/i.test(html));
+ok("the only frame is the A-ADS sponsor row above the footer",
+  (html.match(/<iframe\b/g) || []).length === 1 &&
+  html.indexOf("<iframe data-aa='2464504'") !== -1 &&
+  html.indexOf('<section class="acsp-row"') < html.indexOf('<footer class="lg-foot">'));
 
 const scriptBlocks = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]);
 ok("exactly three inline scripts", scriptBlocks.length === 3, scriptBlocks.length);
@@ -85,15 +91,19 @@ ok("nothing is stored and no cookie is touched", storeHits.length === 0, storeHi
 /* every absolute URL on the page must be this domain (or JSON-LD/schema text) */
 const abs = Array.from(new Set(Array.from(html.matchAll(/https?:\/\/[^\s"'<>)]+/g)).map(m => m[0])));
 const offSite = abs.filter(u => u.indexOf(SITE) !== 0 && u.indexOf("schema.org") === -1 &&
-  u.indexOf("https://pagead2.googlesyndication.com") !== 0);
-ok("no off-site resource URL", offSite.length === 0, offSite.slice(0, 5));
+  u.indexOf("https://pagead2.googlesyndication.com") !== 0 &&
+  u.indexOf("https://acceptable.a-ads.com") !== 0);
+ok("no off-site resource URL beyond the AdSense tag and the sponsor row", offSite.length === 0, offSite.slice(0, 5));
+ok("the one off-site request the page makes is the sponsor frame",
+  html.indexOf("//acceptable.a-ads.com/2464504/") !== -1);
 
 /* ---------- 2. no ad units, no analytics beyond the site AdSense tag ---------- */
-const AD_MARKERS = ["doubleclick", "data-ad-slot", "amazon-adsystem", "a-ads", "gtag(",
+const AD_MARKERS = ["doubleclick", "data-ad-slot", "amazon-adsystem", "gtag(",
   "googletagmanager", "google-analytics", "clarity.ms", "facebook.net", "hotjar", "plausible.io",
   "umami", "matomo"];
 const adHits = AD_MARKERS.filter(t => html.toLowerCase().indexOf(t.toLowerCase()) !== -1);
-ok("zero ad-network, tag-manager or analytics markers beyond the site AdSense tag", adHits.length === 0, adHits);
+ok("zero ad-network, tag-manager or analytics markers beyond the AdSense tag and the one sponsor frame",
+  adHits.length === 0 && (html.split("a-ads.com/2464504").length - 1) === 1, adHits);
 ok("the AdSense site code appears once, as the site tag only",
   (html.split("ca-pub-5516996710274122").length - 1) === 1 &&
   (html.split("adsbygoogle").length - 1) === 1, html.split("adsbygoogle").length - 1);
@@ -265,7 +275,7 @@ ok("the UI script defines initJsonFormatter",
   scriptBlocks.some(b => b.indexOf("root.initJsonFormatter = initJsonFormatter") !== -1));
 
 /* ---------- 7. ai.html is not part of this deployment ---------- */
-const AI_HASH = "75d266e17f86fe0fac643888ffd40f9202dba756b02c5593e30cb8ca36ee2fa0"; /* re-pinned 2026-12-10 after the /ai.html everyday shelf (six one-tap jobs under the three doors); the page was edited on purpose, not drifted */
+const AI_HASH = "52f43edddd4992bb9e42060996f59f4a8801e85125968245ea14f285c7a0eab4"; /* re-pinned 2026-12-10 (playbook 505): the A-ADS sponsor row now sits above ai.html's footer, after its own content — an intentional edit, not drift */
 const crypto = require("crypto");
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
