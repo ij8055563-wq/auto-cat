@@ -10,12 +10,13 @@
         glossary terms and hub, the 50 error pages and hub, the 31
         comparisons and hub, the 15 Q&A answers and hub, the 6 cheat
         sheets and hub, the 289 token scans and hub) carries one
-        `ft-more` line in its footer, and that line links the seven
+        `ft-more` line in its footer, and that line links the eight
         doors: the Q&A shelf, the cheat sheets, the dev-tools hub, the
-        twenty-six free browser tools under /dev/, the CLI, the guides
-        and the 289 token scans.
+        thirty-one free browser tools under /dev/, the beginner shelf
+        under /easy/ (added 2026-12-10 with playbook 708/718/731), the
+        CLI, the guides and the 289 token scans.
 
-        All seven are index,follow pages. They replaced the five noindex
+        All eight are index,follow pages. They replaced the five noindex
         doors the line used to open (the week 50 report, the Telegram bot,
         the MCP server, the GitHub Action and the holder tools), so the
         539-page row stops spending its links on pages Google cannot
@@ -68,11 +69,11 @@ function moreLine(html) {
 }
 
 /* ---------- 1. the seven doors ---------- */
-ok("seven targets are declared", TARGETS.length === 7, TARGETS.length);
+ok("eight targets are declared", TARGETS.length === 8, TARGETS.length);
 TARGETS.forEach(t => {
   ok("target file exists: " + t[0], fs.existsSync(path.join(ROOT, t[0].replace(/^\//, "").replace(/\/$/, "/index.html"))), t[0]);
 });
-ok("English labels cover all seven targets",
+ok("English labels cover all eight targets",
   TARGETS.every(t => typeof LABELS.en[t[1]] === "string" && LABELS.en[t[1]].length > 2));
 
 /* ---------- 2. every generated family carries the line ---------- */
@@ -114,7 +115,7 @@ pages.forEach(p => {
 });
 ok("every page in the families has the ft-more line", missingLine.length === 0, missingLine.slice(0, 6));
 ok("the line sits inside the footer", outsideFooter.length === 0, outsideFooter.slice(0, 6));
-ok("the line links all seven doors on every page", missingLink.length === 0, missingLink.slice(0, 6));
+ok("the line links all eight doors on every page", missingLink.length === 0, missingLink.slice(0, 6));
 ok("the localized guides print the line in their own language", englishOnIntl.length === 0, englishOnIntl.slice(0, 6));
 
 /* nothing prints it twice */
