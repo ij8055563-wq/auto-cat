@@ -957,6 +957,12 @@ function sitemap() {
      its row sits right after that language's guides. INTL_DATA.HUBS lists
      the languages whose hub exists; the hub itself is hand-written. */
   (INTL_DATA.HUBS || []).forEach(h => rows.push(["https://autocatsol.com/" + h.lang + "/guides/", h.today, "monthly", "0.9"]));
+  /* The Hindi developer hub (/hi/dev/) is hand-written like the Hindi guide
+     hub: one page that introduces the 26 /dev/ tools, the 18 cheat sheets and
+     the 25 /qa/ answers in Hindi, opened 2026-12-10 for the Meta-India
+     audience. No builder writes it, so its row lives here and a scan rebuild
+     never drops it. */
+  rows.push(["https://autocatsol.com/hi/dev/", "2026-12-10", "monthly", "0.8"]);
   /* the error dictionary is written by tools/build-errors-pages.js; keep its
      URLs here too, so a scan rebuild never drops /errors/. */
   rows.push(["https://autocatsol.com/errors/", ERRORS_DATA.TODAY, "monthly", "0.9"]);

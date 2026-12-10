@@ -8,7 +8,7 @@
    the one place that states the finished number and proves the three
    things that make it real:
 
-     1. sitemap.xml holds exactly 625 unique <loc> entries, one per <url>
+     1. sitemap.xml holds exactly 626 unique <loc> entries, one per <url>
         (363 from the earlier waves plus the fifteen of the ninth — ten
         /errors/ pages and five /compare/ pages — the ten error pages
         of the tenth wave, the twenty error pages of the eleventh, the
@@ -34,7 +34,9 @@
         0.x and the Solana RPC batch limit, and the four developer sheets
         of the twenty-third wave on the same day — TypeScript, Python,
         curl and Linux — which take /cheatsheets/ from fourteen URLs to
-        eighteen and the sitemap from 601 to 605).
+        eighteen and the sitemap from 601 to 605, and the one row of the
+        twenty-sixth wave on 2026-12-10: the Hindi developer hub,
+        /hi/dev/, which takes the sitemap from 625 to 626).
      2. Every entry resolves to a file that exists in the repository, and
         every indexable HTML page on disk is in the sitemap — the two
         exceptions are ai.html, the ad landing page, which is deliberately
@@ -70,7 +72,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 625 URLs", locs.length === 625, locs.length);
+ok("sitemap has exactly 626 URLs", locs.length === 626, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -121,7 +123,7 @@ except the number.
    ai.html (the ad landing, pinned byte-for-byte below) and the holder
    announcement, holders/index.html, which describes a feature that is not
    switched on yet. Neither may ever be added to the sitemap, which stays at
-   625 URLs.
+   626 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -422,4 +424,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (625 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html clean, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (626 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html clean, the holder page outside the index on purpose).");

@@ -204,7 +204,7 @@ ok("the /dev/ hub still holds its twenty-seven pages",
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 ok("the sitemap lists /dev-tools/", locs.indexOf(SITE + "/dev-tools/") !== -1);
-ok("the sitemap holds 625 URLs", locs.length === 625, locs.length);
+ok("the sitemap holds 626 URLs", locs.length === 626, locs.length);
 ok("/dev-tools/ is listed once", locs.filter(l => l === SITE + "/dev-tools/").length === 1);
 
 /* ---------- 6. the builder writes the row, so a rebuild cannot drop it ---------- */
