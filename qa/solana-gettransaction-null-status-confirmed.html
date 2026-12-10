@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirmed but getTransaction Returns Null: Four Causes | AutoCat</title>
+<meta name="description" content="getTransaction answers null until the commitment requested reaches the transaction, and -32015 for a version 0 transaction without maxSupportedTransactionVersion.">
+<meta name="keywords" content="gettransaction returns null, gettransaction -32015, maxSupportedTransactionVersion, gettransaction commitment finalized, solana gettransaction confirmed, transaction version not supported">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa60a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-gettransaction-null-status-confirmed.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Confirmed but getTransaction Returns Null: Four Causes | AutoCat">
+<meta property="og:description" content="getTransaction answers null until the commitment requested reaches the transaction, and -32015 for a version 0 transaction without maxSupportedTransactionVersion.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-gettransaction-null-status-confirmed.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Confirmed but getTransaction Returns Null: Four Causes | AutoCat">
+<meta name="twitter:description" content="getTransaction answers null until the commitment requested reaches the transaction, and -32015 for a version 0 transaction without maxSupportedTransactionVersion.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-gettransaction-null-status-confirmed.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-gettransaction-null-status-confirmed.html",
+      "name": "Why is my transaction confirmed but getTransaction returns null?",
+      "description": "getTransaction answers null until the commitment requested reaches the transaction, and -32015 for a version 0 transaction without maxSupportedTransactionVersion.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-gettransaction-null-status-confirmed.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-gettransaction-null-status-confirmed.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why is my transaction confirmed but getTransaction returns null?",
+          "item": "https://autocatsol.com/qa/solana-gettransaction-null-status-confirmed.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-gettransaction-null-status-confirmed.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does getTransaction default to finalized?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — when the config object is left out, the call reads at the node's default commitment, which is finalized for this method. A transaction that reports confirmed from getSignatureStatuses can therefore be absent from getTransaction for the seconds it takes to root. Pass commitment: \"confirmed\" to read the same level you polled."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why -32015 and not null?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the transaction is there but its version is not one the caller agreed to receive. Version 0 and version 1 transactions are encoded differently from the legacy format, and the RPC refuses to return an object whose shape you did not opt into. Setting maxSupportedTransactionVersion to 0 covers both, and the error goes away."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a signature exist on chain with no transaction behind it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The signature is real as soon as a client signed the message, whether or not it was ever submitted. A simulation produces no signature status, and a transaction dropped before it reached a leader produces none either. That is the case where the status is null too, and no amount of retrying the read will change it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to poll getTransaction instead of the status?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It works, and it costs more: every poll decodes a whole block's transaction rather than one entry from a cache, and it returns nothing until the commitment is reached. Poll the status for speed and fetch the transaction once, with the same commitment and a version, when you need the logs or the balance changes."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why getTransaction returns null for a confirmed signature</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · RPC</p>
+    <h1>Why is my transaction confirmed but getTransaction returns null?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all sixty answers</a></p>
+    <p class="lg-lede">Two RPC calls, one signature, opposite answers: a status call says the transaction landed and the transaction call hands back null. The word null covers four different situations, and only one of them means the transaction does not exist.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why getTransaction returns null for a confirmed signature</h2>
+      <ul>
+        <li><b>The commitment levels differ.</b> getSignatureStatuses with <code>confirmed</code> answers as soon as the block is confirmed, while getTransaction looks for the transaction at the commitment you pass and defaults to <code>finalized</code>, which is a root away.</li>
+        <li><b>A versioned transaction needs the version.</b> Without <code>maxSupportedTransactionVersion</code> the call answers <code>-32015</code> instead of a transaction, and a client that catches errors and returns null shows you a null.</li>
+        <li><b>The block has to still be served.</b> A status index outlives the ledger: a node that has pruned an old block reports the signature and cannot return the transaction, so the null is about the node, not the chain.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The rule the RPC states</h2>
+      <p>The method's own reference puts it in one line: it returns a confirmed transaction by signature, <i>or null if it is not found at the requested commitment</i>. That sentence is the whole page — every cause below is a way for the transaction to be absent <i>at that commitment</i> while it exists at another.</p>
+      <p>So the first question is not whether the transaction landed. It is which commitment the call was made at, and whether the client passed the version the transaction was signed with.</p>
+
+      <h2>Six signatures on one busy program</h2>
+      <p>The signature that answered with a transaction was a legacy one, which carries no version prefix and therefore needs no version parameter. The other five were version 0 or version 1, and the endpoint refused to guess what shape to return. A one-line client wrapper — <code>return res.result || null</code> — turns that refusal into the null a dashboard shows.</p>
+      <p>This is also the answer to the friendlier form of the question, "why does it say the version is not supported when I never chose a version?": the sender did not choose it, the wallet or program that built the transaction did, and <code>version: 1</code> is already common on mainnet.</p>
+      <pre><code>getSignatureStatuses([sig])            -&gt; confirmationStatus: "finalized"
+getTransaction(sig)                    -&gt; {"error":{"code":-32015,
+   "message":"Transaction version (0) is not supported by the requesting
+   client. Please try the request again with the following configuration
+   parameter: \"maxSupportedTransactionVersion\": 0"}}
+
+# the same six, counted
+5 of 6  -&gt; -32015 (four said version (1), one said version (0))
+1 of 6  -&gt; a full transaction object: blockTime, meta, slot</code></pre>
+
+      <h2>A confirmed status is not a finalized block</h2>
+      <p>The gap is seconds, not minutes, which is why the two calls agree in a script that polls for ten seconds and disagree in one that reads an hour-old signature. It is still long enough to matter: a bot that sees <code>confirmed</code> and then fetches the transaction with the default setting is reading two different photographs of the chain.</p>
+      <table>
+        <thead><tr><th>The call</th><th>What it reads</th><th>When a fresh transaction appears</th></tr></thead>
+        <tbody>
+          <tr><td><code>getSignatureStatuses</code></td><td>The status cache and the bank's signature index</td><td>At <code>processed</code>, before the block is frozen</td></tr>
+          <tr><td><code>getTransaction</code>, default</td><td>A frozen, finalized block</td><td>Only after the block is rooted</td></tr>
+          <tr><td><code>getTransaction</code>, <code>commitment: "confirmed"</code></td><td>A confirmed block</td><td>One confirmation after the block is frozen</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The call that closes both gaps</h2>
+      <pre><code>async function readTransaction(rpc, signature) {
+  const res = await fetch(rpc, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0", id: 1, method: "getTransaction",
+      params: [signature, {
+        commitment: "confirmed",          // match the status you polled
+        maxSupportedTransactionVersion: 0, // and accept v0 as well
+        encoding: "jsonParsed"
+      }]
+    })
+  });
+  const body = await res.json();
+  if (body.error) throw new Error(body.error.code + " " + body.error.message);
+  return body.result; // null here really means "not at this commitment"
+}</code></pre>
+      <div class="note"><p>A legacy transaction is returned whether or not the version parameter is set, which is why the bug often hides until the first v0 transaction a wallet builds. <code>maxSupportedTransactionVersion: 0</code> is safe to pass on every call.</p></div>
+
+      <h2>Four causes, told apart in one minute</h2>
+      <ol>
+        <li>Ask for the status with <code>searchTransactionHistory: true</code>. If it comes back <code>null</code>, this node has never heard of the signature: check the cluster (devnet signatures never appear on mainnet) and check that the signature was not minted for a transaction that was simulated and never sent.</li>
+        <li>If the status exists, compare <code>context.slot</code> with the transaction's slot. A slot far behind the node's <code>getBlockHeight</code> that still has a status is a block the node no longer serves; another provider or an archive node will answer.</li>
+        <li>If both agree on the slot, the call was made at the wrong commitment or without a version. Pass <code>commitment: "confirmed"</code> and <code>maxSupportedTransactionVersion: 0</code> and read once more.</li>
+        <li>If the transaction is still null and the status says <code>confirmed</code> with <code>err: null</code>, the transaction did land: this is a read problem, not a send problem. Do not re-send on the strength of a null read — <code>sendTransaction</code> would answer <code>AlreadyProcessed</code>, and a re-signed copy is a second transaction.</li>
+      </ol>
+      <div class="warn"><p><b>Careful.</b> A null is not a green light to retry. Before building a replacement, confirm the blockhash is still valid and ask for the status of the old signature once more; two transactions on the same intent is how a swap gets filled twice.</p></div>
+
+      <h2>What a status cannot tell you</h2>
+      <p>A <code>finalized</code> status with <code>err: null</code> means the runtime accepted the transaction. It does not mean a program did what you hoped: an AMM can accept a swap and return less than the quote, and a token transfer can succeed and be worth nothing. The transaction object is where <code>meta.logMessages</code>, <code>meta.preTokenBalances</code> and <code>meta.postTokenBalances</code> live, and those are what to read before reacting to a fill.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/errors/unsupported-transaction-version-32015.html"><b>The -32015 error, in full</b><span>Why a version 0 or version 1 transaction is refused, which client setting causes it, and the one-line fix.</span></a>
+        <a class="rel" href="/errors/transaction-not-confirmed.html"><b>When nothing lands at all</b><span>The other direction: a signature with no status, a blockhash that expired, and the checks that separate a slow node from a dropped send.</span></a>
+        <a class="rel" href="/qa/solana-commitment-processed-confirmed-finalized.html"><b>Processed, confirmed, finalized</b><span>What each level means on the wire, how a signature reports its own level, and the poll that ends at the right one.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Does getTransaction default to finalized?</summary>
+        <p>Yes — when the config object is left out, the call reads at the node's default commitment, which is finalized for this method. A transaction that reports confirmed from getSignatureStatuses can therefore be absent from getTransaction for the seconds it takes to root. Pass commitment: "confirmed" to read the same level you polled.</p>
+      </details>
+      <details>
+        <summary>Why -32015 and not null?</summary>
+        <p>Because the transaction is there but its version is not one the caller agreed to receive. Version 0 and version 1 transactions are encoded differently from the legacy format, and the RPC refuses to return an object whose shape you did not opt into. Setting maxSupportedTransactionVersion to 0 covers both, and the error goes away.</p>
+      </details>
+      <details>
+        <summary>Can a signature exist on chain with no transaction behind it?</summary>
+        <p>The signature is real as soon as a client signed the message, whether or not it was ever submitted. A simulation produces no signature status, and a transaction dropped before it reached a leader produces none either. That is the case where the status is null too, and no amount of retrying the read will change it.</p>
+      </details>
+      <details>
+        <summary>Is it safe to poll getTransaction instead of the status?</summary>
+        <p>It works, and it costs more: every poll decodes a whole block's transaction rather than one entry from a cache, and it returns nothing until the commitment is reached. Poll the status for speed and fetch the transaction once, with the same commitment and a version, when you need the logs or the balance changes.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index.html">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs.html">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction.html">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit.html">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply.html">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount.html">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc.html">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null.html">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting.html">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes.html">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order.html">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach.html">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005.html">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex.html">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/">All sixty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

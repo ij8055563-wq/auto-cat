@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>getBalance on a Mint Returns SOL, Not Token Supply | AutoCat</title>
+<meta name="description" content="A mint account answers getBalance with its own lamports: 564.001705209 SOL on USDC and 2.078 SOL on PayPal's PYUSD, against supplies in the billions. The token count is getTokenSupply.">
+<meta name="keywords" content="getbalance token mint, solana mint lamports, gettokensupply vs getbalance, mint account lamports, solana token supply rpc, usdc mint balance sol">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa60a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-getbalance-mint-lamports-not-supply.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="getBalance on a Mint Returns SOL, Not Token Supply | AutoCat">
+<meta property="og:description" content="A mint account answers getBalance with its own lamports: 564.001705209 SOL on USDC and 2.078 SOL on PayPal's PYUSD, against supplies in the billions. The token count is getTokenSupply.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-getbalance-mint-lamports-not-supply.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="getBalance on a Mint Returns SOL, Not Token Supply | AutoCat">
+<meta name="twitter:description" content="A mint account answers getBalance with its own lamports: 564.001705209 SOL on USDC and 2.078 SOL on PayPal's PYUSD, against supplies in the billions. The token count is getTokenSupply.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-getbalance-mint-lamports-not-supply.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-getbalance-mint-lamports-not-supply.html",
+      "name": "Why does getBalance() on a token mint return SOL instead of its supply?",
+      "description": "A mint account answers getBalance with its own lamports: 564.001705209 SOL on USDC and 2.078 SOL on PayPal's PYUSD, against supplies in the billions. The token count is getTokenSupply.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-getbalance-mint-lamports-not-supply.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-getbalance-mint-lamports-not-supply.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does getBalance() on a token mint return SOL instead of its supply?",
+          "item": "https://autocatsol.com/qa/solana-getbalance-mint-lamports-not-supply.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-getbalance-mint-lamports-not-supply.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does getBalance ever return a token amount?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It returns lamports for any address, whether that address holds a wallet, a mint, a token account or a program. Token amounts are read from account data, through getTokenSupply for a mint, getTokenAccountBalance for one account, or getTokenAccountsByOwner for a wallet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the mint hold more SOL than its rent?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because someone sent lamports to that address. A mint account cannot refuse a transfer, and its data has no field that would hold the lamports as backing. The excess sits there until the account is closed, and a mint with an authority can be closed in some configurations — which is one more reason not to treat it as collateral."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the supply the same as the sum of holder balances?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not always. A Token-2022 mint with a transfer fee can hold withheld amounts that belong to nobody until they are harvested, and burned tokens are out of the supply. getTokenSupply reports the mint's own u64, which is the authoritative total."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I see how much SOL a token has behind it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Find the pool and read the pool's quote-token account, or read the mint's own SOL only as the account's deposit. For a memecoin the pool is the number that matters, and it is at the pool's address rather than at the mint's."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why a mint's balance is not its supply</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · accounts</p>
+    <h1>Why does getBalance() on a token mint return SOL instead of its supply?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all sixty answers</a></p>
+    <p class="lg-lede">The number is real and it is about the account, not about the token. A mint address is an account like any other: it holds lamports, and getBalance reports those, which is why a token with eight billion in supply can answer with five hundred SOL.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why a mint's balance is not its supply</h2>
+      <ul>
+        <li><b>getBalance counts lamports, not tokens.</b> <code>getBalance</code> returns the SOL balance of the account at that address — rent, plus anything anyone has sent there — and a mint's token count lives in its data instead.</li>
+        <li><b>The token count is getTokenSupply.</b> USDC and PYUSD answered <code>8,557,641,806.226524</code> and <code>695,788,488.133422</code> on 10 December 2026, while their mint accounts held 564.0017 SOL and 2.078 SOL of lamports.</li>
+        <li><b>Anyone can send SOL to a mint.</b> A mint has no code that refuses transfers, so lamports sent to its address stay there — which is why the figure has nothing to do with liquidity or backing.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Two reads of the same address</h2>
+      <p>There is no contradiction between the two calls. One counts the smallest unit of SOL on the account; the other reads a <code>u64</code> inside the account's data and divides it by ten to the power of the mint's decimals. A dashboard that puts the first number next to a token symbol is showing a real quantity of the wrong asset.</p>
+      <pre><code>// USDC mint EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
+getBalance(mint)      -&gt; 564,001,705,209 lamports  = 564.001705209 SOL
+getTokenSupply(mint)  -&gt; amount 8557641806226524  decimals 6
+                         uiAmountString 8557641806.226524
+
+// PayPal USD mint 2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo
+getBalance(mint)      -&gt; 2,078,412,094 lamports    = 2.078412094 SOL
+getTokenSupply(mint)  -&gt; amount 695788488133422    decimals 6
+                         uiAmountString 695788488.133422
+
+// the same mint, read as an account
+getAccountInfo(mint)  -&gt; owner TokenzQd…(PYUSD)  space 866  lamports 2,078,412,094</code></pre>
+
+      <h2>Why a mint holds more than its rent</h2>
+      <p>The rent figures are the endpoint's own <code>getMinimumBalanceForRentExemption</code> answers for those sizes, read the same day. The USDC mint holds about a thousand times its rent, and the only way lamports get into an account that never spends them is a transfer someone made to the address — a mistake, a vanity send, or a rounding loss swept somewhere. Either way it is not backing for the token, and it is not withdrawable by the mint authority.</p>
+      <table>
+        <thead><tr><th>Account</th><th>Size</th><th>Rent-exempt minimum</th><th>Lamports actually held</th></tr></thead>
+        <tbody>
+          <tr><td>USDC mint (classic)</td><td>82 bytes</td><td>540,750</td><td>564,001,705,209</td></tr>
+          <tr><td>PYUSD mint (Token-2022)</td><td>866 bytes</td><td>2,559,550</td><td>2,078,412,094</td></tr>
+          <tr><td>A classic token account</td><td>165 bytes</td><td>754,475</td><td>2,039,280 at creation</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What people actually mean by the question</h2>
+      <p>Three different numbers get called "the token's balance", and only one of them is in the mint:</p>
+      <ul>
+        <li>The token count in circulation is <code>getTokenSupply(mint).value.uiAmountString</code>. It is the sum of every token account's balance plus any withheld fees, and it changes when someone mints or burns.</li>
+        <li>The SOL held by the mint account is <code>getBalance(mint)</code>. It pays for the account's own rent and nothing else, and it can only go up if someone sends lamports to the address.</li>
+        <li>The SOL that backs a trading pool is held by the pool's own account — a different address, usually a program-owned account with two token accounts beside it. That number is liquidity, and it is measured at the pool, not at the mint.</li>
+      </ul>
+      <div class="note"><p>A token whose mint holds a large SOL balance is not therefore liquid. Check the pool: <code>getTokenAccountBalance</code> on the pool's quote-token account is the read that answers "how much can I sell into".</p></div>
+
+      <h2>The read that answers the real question</h2>
+      <p>Four reads, four different questions, and no conversion between them. A tool that shows one of these under the label of another is the reason the question gets asked.</p>
+      <pre><code>// how many tokens exist
+getTokenSupply(mint).value.uiAmountString        // "8557641806.226524"
+
+// how many this wallet holds
+getTokenAccountsByOwner(owner, { mint }, { encoding: "jsonParsed" })
+  .value[0].account.data.parsed.info.tokenAmount.uiAmountString
+
+// how much SOL the account at the mint address holds
+getBalance(mint).value / 1e9                     // 564.001705209
+
+// what a swap can move — the pool, not the mint
+getTokenAccountBalance(poolQuoteAccount).value.uiAmountString</code></pre>
+      <div class="warn"><p><b>Careful.</b> Do not treat a large lamport balance on a mint as evidence of anything about the token's value, its backing, or its safety. Lamports at an address are public and anyone may add or remove them; the mint's authority and freeze authority are the reads that describe control.</p></div>
+
+      <h2>The same mistake on a token account</h2>
+      <p>A token account has the same split: <code>getBalance</code> on it returns the lamports that keep it rent-exempt, which is 2,039,280 for a 165-byte account, while the token amount is inside <code>data.parsed.info.tokenAmount</code>. Wallets show the second and hide the first, because the first is a storage deposit rather than money.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/lamports-rent.html"><b>Lamports, SOL and rent</b><span>Convert a lamport figure to SOL, check the rent-exempt minimum for any account size, and see where the 2,039,280 comes from.</span></a>
+        <a class="rel" href="/glossary/token-decimals.html"><b>Decimals, defined</b><span>Why a supply of 8557641806226524 is 8.5 billion tokens and how the divisor is chosen.</span></a>
+        <a class="rel" href="/qa/solana-rent-2575-lamports-simd-0437.html"><b>The rent numbers over time</b><span>How the per-byte deposit changed, and what a 165-byte account costs under the current schedule.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Does getBalance ever return a token amount?</summary>
+        <p>No. It returns lamports for any address, whether that address holds a wallet, a mint, a token account or a program. Token amounts are read from account data, through getTokenSupply for a mint, getTokenAccountBalance for one account, or getTokenAccountsByOwner for a wallet.</p>
+      </details>
+      <details>
+        <summary>Why does the mint hold more SOL than its rent?</summary>
+        <p>Because someone sent lamports to that address. A mint account cannot refuse a transfer, and its data has no field that would hold the lamports as backing. The excess sits there until the account is closed, and a mint with an authority can be closed in some configurations — which is one more reason not to treat it as collateral.</p>
+      </details>
+      <details>
+        <summary>Is the supply the same as the sum of holder balances?</summary>
+        <p>Not always. A Token-2022 mint with a transfer fee can hold withheld amounts that belong to nobody until they are harvested, and burned tokens are out of the supply. getTokenSupply reports the mint's own u64, which is the authoritative total.</p>
+      </details>
+      <details>
+        <summary>How do I see how much SOL a token has behind it?</summary>
+        <p>Find the pool and read the pool's quote-token account, or read the mint's own SOL only as the account's deposit. For a memecoin the pool is the number that matters, and it is at the pool's address rather than at the mint's.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed.html">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index.html">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs.html">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction.html">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit.html">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount.html">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc.html">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null.html">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting.html">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes.html">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order.html">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach.html">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005.html">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex.html">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/">All sixty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

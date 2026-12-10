@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COUNT(*) vs COUNT(column), and Why NULL = NULL Is Unknown | AutoCat</title>
+<meta name="description" content="COUNT(*) counts rows, COUNT(column) counts non-NULL values, and every comparison with NULL is UNKNOWN so WHERE never keeps it. Measured in SQLite 3.46: four rows, two counted, one returned.">
+<meta name="keywords" content="count star vs count column, sql null comparison, null = null unknown, not in null, sql three valued logic, count null rows">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa60a">
+<link rel="canonical" href="https://autocatsol.com/qa/sql-count-star-vs-count-column-null.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="COUNT(*) vs COUNT(column), and Why NULL = NULL Is Unknown | AutoCat">
+<meta property="og:description" content="COUNT(*) counts rows, COUNT(column) counts non-NULL values, and every comparison with NULL is UNKNOWN so WHERE never keeps it. Measured in SQLite 3.46: four rows, two counted, one returned.">
+<meta property="og:url" content="https://autocatsol.com/qa/sql-count-star-vs-count-column-null.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="COUNT(*) vs COUNT(column), and Why NULL = NULL Is Unknown | AutoCat">
+<meta name="twitter:description" content="COUNT(*) counts rows, COUNT(column) counts non-NULL values, and every comparison with NULL is UNKNOWN so WHERE never keeps it. Measured in SQLite 3.46: four rows, two counted, one returned.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/sql-count-star-vs-count-column-null.html#webpage",
+      "url": "https://autocatsol.com/qa/sql-count-star-vs-count-column-null.html",
+      "name": "Why does COUNT(column) return fewer rows than COUNT(*)?",
+      "description": "COUNT(*) counts rows, COUNT(column) counts non-NULL values, and every comparison with NULL is UNKNOWN so WHERE never keeps it. Measured in SQLite 3.46: four rows, two counted, one returned.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/sql-count-star-vs-count-column-null.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/sql-count-star-vs-count-column-null.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does COUNT(column) return fewer rows than COUNT(*)?",
+          "item": "https://autocatsol.com/qa/sql-count-star-vs-count-column-null.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/sql-count-star-vs-count-column-null.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is COUNT(1) the same as COUNT(*)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In every engine you are likely to use, yes: the optimizer treats COUNT(1) and COUNT(*) identically and both count rows. COUNT(column) is the one that differs, because it has to inspect the column and skip NULLs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does COUNT(column) skip NULLs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because COUNT with an argument counts values, and NULL is not a value — it is the absence of one. The SQL standard defines the aggregate that way, which is also why SUM of only NULLs is NULL rather than zero."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is NULL = NULL ever true?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not in a comparison. It is UNKNOWN, and WHERE keeps only TRUE. The exceptions are IS NULL, IS NOT NULL, IS DISTINCT FROM, and a few engine-specific functions; anything built on = needs the NULL handled explicitly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do indexes help with these queries?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only where the predicate is NULL-safe. An index on coupon can serve IS NULL and IS NOT NULL, and it cannot serve a comparison whose result is UNKNOWN for part of the table — the engine has to read those rows to find out."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why COUNT(column) skips rows</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · SQL · NULL</p>
+    <h1>Why does COUNT(column) return fewer rows than COUNT(*)?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all sixty answers</a></p>
+    <p class="lg-lede">One four-row table produces 4, 2, 1 and 0 from four questions that look like the same question. NULL is not a value that equals itself; it is the absence of one, and every operator that meets it answers with a third truth value.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why COUNT(column) skips rows</h2>
+      <ul>
+        <li><b>COUNT(*) counts rows, COUNT(col) counts values.</b> On a table of four orders with two empty coupons, <code>COUNT(*)</code> is 4 and <code>COUNT(coupon)</code> is 2, because the two NULLs are not values.</li>
+        <li><b>NULL = NULL is not true.</b> It evaluates to <code>UNKNOWN</code>, and a WHERE clause keeps only rows where the condition is true, so <code>WHERE coupon = NULL</code> returns nothing at all.</li>
+        <li><b>NOT IN with a NULL returns nothing.</b> The list becomes a comparison against an unknown, so <code>coupon NOT IN ('SAVE10','NEW5',NULL)</code> returns 0 rows where the same list without the NULL returns 0 too — and with real non-matches, still 0.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Four questions, four answers</h2>
+      <p>The line that costs money is <code>coupon &lt;&gt; 'NEW5'</code> returning 1. There are three rows whose coupon is not NEW5; two of them are NULL, and a NULL comparison is UNKNOWN, so they are filtered out. A report built on that predicate quietly drops the customers who never used a coupon.</p>
+      <pre><code>-- SQLite 3.46.1, python 3.12.16
+create table orders(id integer primary key, coupon text);
+insert into orders(id,coupon) values
+  (1,'SAVE10'), (2,NULL), (3,NULL), (4,'NEW5');
+
+select count(*)              from orders;   -- 4   rows
+select count(coupon)         from orders;   -- 2   non-NULL values
+select count(1)              from orders;   -- 4   rows, constant
+select count(distinct coupon) from orders;  -- 2   distinct non-NULL values
+
+select count(*) from orders where coupon = NULL;      -- 0
+select count(*) from orders where coupon is null;      -- 2
+select count(*) from orders where coupon &lt;&gt; 'NEW5';   -- 1   (not 3)
+select count(*) from orders where coupon not in ('SAVE10','NEW5');        -- 0
+select count(*) from orders where coupon not in ('SAVE10','NEW5',NULL);  -- 0</code></pre>
+
+      <h2>Three truth values, two of which a WHERE keeps</h2>
+      <p>The last row is the one people expect to be TRUE: if equality is unknown, its negation should be true. It is not — NOT UNKNOWN is still UNKNOWN — so a filter and its own negation can both return zero rows, and the empty result says nothing about the data.</p>
+      <table>
+        <thead><tr><th>Expression</th><th>Result</th><th>Kept by WHERE</th></tr></thead>
+        <tbody>
+          <tr><td><code>NULL = NULL</code></td><td><code>UNKNOWN</code></td><td>no</td></tr>
+          <tr><td><code>NULL IS NULL</code></td><td><code>TRUE</code></td><td>yes</td></tr>
+          <tr><td><code>NULL &lt;&gt; 'x'</code></td><td><code>UNKNOWN</code></td><td>no</td></tr>
+          <tr><td><code>'x' = 'x'</code></td><td><code>TRUE</code></td><td>yes</td></tr>
+          <tr><td><code>NOT (NULL = NULL)</code></td><td><code>UNKNOWN</code></td><td>no</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The three ways to say it properly</h2>
+      <p><code>coalesce</code> changes what the comparison means, so it belongs in reporting code where "no coupon" is a category, not in a data-integrity check where the difference between empty and absent matters. The <code>OR</code> form keeps the distinction and is the safer default in a WHERE clause.</p>
+      <pre><code>-- 1. test the absence explicitly
+where coupon is null            -- 2 rows
+where coupon is not null        -- 2 rows
+
+-- 2. give the NULL a value for the comparison
+where coalesce(coupon,'') &lt;&gt; 'NEW5'          -- 3 rows
+where coupon is null or coupon &lt;&gt; 'NEW5'     -- 3 rows, same set
+
+-- 3. keep NULLs out of the list before NOT IN
+where coupon not in (select c from lists where c is not null)</code></pre>
+      <div class="note"><p><code>IS DISTINCT FROM</code> is the operator that treats NULL as a value and answers TRUE for <code>NULL IS DISTINCT FROM 'x'</code>. PostgreSQL, SQLite 3.39 and newer, and MySQL 8 all have it or an equivalent; a portable query cannot assume it.</p></div>
+
+      <h2>Why NOT IN is worse than it looks</h2>
+      <p>A <code>NOT IN</code> list is defined as a chain of <code>&lt;&gt;</code> comparisons joined by AND. One NULL anywhere in the list makes one link UNKNOWN, and an AND with an UNKNOWN is never TRUE, so the whole predicate can only be FALSE or UNKNOWN — and WHERE keeps neither. The result is zero rows regardless of the data, which is why the same query works for a year and then returns nothing the day a nullable column gets a NULL.</p>
+      <p>A subquery is the usual place this appears: <code>NOT IN (SELECT customer_id FROM optouts)</code> deletes nobody on the day one row of <code>optouts</code> has a NULL customer id. <code>NOT EXISTS</code> has no such failure mode and is the rewrite that keeps working.</p>
+      <pre><code>-- breaks when optouts holds a NULL
+select * from customers
+ where id not in (select customer_id from optouts);
+
+-- same intent, NULL-safe
+select * from customers c
+ where not exists (select 1 from optouts o where o.customer_id = c.id);</code></pre>
+
+      <h2>The aggregates that skip NULL quietly</h2>
+      <ul>
+        <li><code>AVG(col)</code> divides by the count of non-NULL values, so two orders with a NULL coupon can shift an average without any error.</li>
+        <li><code>SUM(col)</code> of only NULLs is NULL, not 0, and that NULL then propagates into every arithmetic expression above it.</li>
+        <li><code>GROUP BY</code> puts all NULLs in one group, which then looks like a real category in the output — the two empty coupons became one row in the group-by result.</li>
+        <li><code>DISTINCT</code> counts NULLs as one value, so <code>COUNT(DISTINCT col)</code> and <code>COUNT(col)</code> differ only when there are duplicates, and both ignore the rows where the column is NULL.</li>
+      </ul>
+      <div class="warn"><p><b>Careful.</b> A <code>LEFT JOIN</code> plus a WHERE on the right-hand table is the same trap in a different shape: the WHERE runs after the join and removes the rows the join created a NULL for. Put the condition in the ON clause when the intent is "only matching rows", as the LEFT JOIN page shows.</p></div>
+
+      <h2>A CHECK that makes the bug impossible</h2>
+      <p>Where a column must always have a value, <code>NOT NULL</code> is the cheapest fix: it removes the third truth value from every query that touches the column, and it fails at insert time rather than in a report months later. For a column that is legitimately optional, an explicit sentinel (<code>''</code>, <code>0</code>, <code>'none'</code>) is a decision to make deliberately — it makes <code>=</code> and <code>&lt;&gt;</code> behave the way a reader expects, at the cost of losing the difference between empty and absent.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/sql-cheat-sheet.html"><b>The NULL rules on one page</b><span>Three-valued logic, IS NULL, COALESCE, NOT EXISTS and the aggregate behaviour, with the syntax each needs.</span></a>
+        <a class="rel" href="/dev/sql-formatter.html"><b>Format the query before reading it</b><span>A WHERE chain of ORs and NOT INs is much easier to audit with the clauses on their own lines.</span></a>
+        <a class="rel" href="/qa/sql-left-join-filter-where-becomes-inner.html"><b>The same trap in a join</b><span>Why a WHERE on the right-hand table turns a LEFT JOIN into an inner join and loses the rows the join was there to keep.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is COUNT(1) the same as COUNT(*)?</summary>
+        <p>In every engine you are likely to use, yes: the optimizer treats COUNT(1) and COUNT(*) identically and both count rows. COUNT(column) is the one that differs, because it has to inspect the column and skip NULLs.</p>
+      </details>
+      <details>
+        <summary>Why does COUNT(column) skip NULLs?</summary>
+        <p>Because COUNT with an argument counts values, and NULL is not a value — it is the absence of one. The SQL standard defines the aggregate that way, which is also why SUM of only NULLs is NULL rather than zero.</p>
+      </details>
+      <details>
+        <summary>Is NULL = NULL ever true?</summary>
+        <p>Not in a comparison. It is UNKNOWN, and WHERE keeps only TRUE. The exceptions are IS NULL, IS NOT NULL, IS DISTINCT FROM, and a few engine-specific functions; anything built on = needs the NULL handled explicitly.</p>
+      </details>
+      <details>
+        <summary>Do indexes help with these queries?</summary>
+        <p>Only where the predicate is NULL-safe. An index on coupon can serve IS NULL and IS NOT NULL, and it cannot serve a comparison whose result is UNKNOWN for part of the table — the engine has to read those rows to find out.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed.html">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index.html">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs.html">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction.html">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit.html">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply.html">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount.html">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc.html">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting.html">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes.html">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order.html">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach.html">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005.html">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex.html">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/">All sixty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

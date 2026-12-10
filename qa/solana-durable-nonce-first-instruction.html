@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why AdvanceNonceAccount Must Be Instruction Zero | AutoCat</title>
+<meta name="description" content="The runtime recognises a durable nonce transaction only when instruction 0 is a System Program AdvanceNonceAccount whose first account is the writable nonce account.">
+<meta name="keywords" content="durable nonce first instruction, advancenonceaccount index 0, nonced_tx_marker_ix_index, solana durable nonce structure, advance nonce account bytes, offline signing solana nonce">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-10-qa60a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-durable-nonce-first-instruction.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why AdvanceNonceAccount Must Be Instruction Zero | AutoCat">
+<meta property="og:description" content="The runtime recognises a durable nonce transaction only when instruction 0 is a System Program AdvanceNonceAccount whose first account is the writable nonce account.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-durable-nonce-first-instruction.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why AdvanceNonceAccount Must Be Instruction Zero | AutoCat">
+<meta name="twitter:description" content="The runtime recognises a durable nonce transaction only when instruction 0 is a System Program AdvanceNonceAccount whose first account is the writable nonce account.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-durable-nonce-first-instruction.html#webpage",
+      "url": "https://autocatsol.com/qa/solana-durable-nonce-first-instruction.html",
+      "name": "Why must AdvanceNonceAccount be the first instruction?",
+      "description": "The runtime recognises a durable nonce transaction only when instruction 0 is a System Program AdvanceNonceAccount whose first account is the writable nonce account.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-durable-nonce-first-instruction.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-durable-nonce-first-instruction.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why must AdvanceNonceAccount be the first instruction?",
+          "item": "https://autocatsol.com/qa/solana-durable-nonce-first-instruction.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-durable-nonce-first-instruction.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can AdvanceNonceAccount be instruction 1 if instruction 0 is a no-op?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The runtime checks index 0 for the System Program tag itself. A different instruction at index 0 — even one that does nothing — means the transaction is not recognised as a nonce transaction, and the blockhash in the message is then judged as a blockhash."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the nonce replace the blockhash entirely?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In the message, yes: the recent_blockhash field carries the nonce's stored value. The runtime still needs a real blockhash to derive the next nonce, but it takes that from its own state rather than from the transaction."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my transaction fail with Nonce has already been used?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the nonce was advanced — either by this transaction reaching the chain, or by another transaction built on the same value. A nonce is consumed before execution, so a failure earlier in the same message still spends it. Read the account and rebuild."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is durable nonce still supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, and its documentation now carries a deprecation warning for a future release, with a SIMD discussion attached. Treat it as stable today and as something to keep an eye on rather than as a permanent primitive."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/qa/" aria-current="page">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Why the nonce advance has to be instruction zero</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · nonce</p>
+    <h1>Why must AdvanceNonceAccount be the first instruction?</h1>
+    <p class="lg-meta">Answered 10 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all sixty answers</a></p>
+    <p class="lg-lede">A durable nonce replaces the 150-block expiry with a value stored in an account, and the whole trick rests on one byte of position: the advance must be the first instruction of the message, not merely present in it.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Why the nonce advance has to be instruction zero</h2>
+      <ul>
+        <li><b>The runtime looks at index 0 only.</b> A transaction is treated as a nonce transaction when the first instruction is a System Program call with the <code>AdvanceNonceAccount</code> tag — the marker index the runtime calls zero.</li>
+        <li><b>The nonce account must be first and writable.</b> Inside that instruction the nonce account is account 0 and its meta byte marks it writable, because the runtime writes the next nonce into it before execution starts.</li>
+        <li><b>Anywhere else it is just an instruction.</b> Called later, or from inside another program, the advance runs as ordinary code after the blockhash check has already failed the transaction.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What the runtime is looking for</h2>
+      <p>A normal transaction carries a recent blockhash and is valid for about 150 blocks. A durable nonce transaction carries the nonce account's stored value in the same field, and the runtime has to know which field it is reading. It decides by position: if instruction 0 is a System Program instruction with the <code>AdvanceNonceAccount</code> tag, the transaction is a nonce transaction and the nonce checks run instead of the blockhash age check.</p>
+      <p>That is a rule about a marker index, not a search. Nothing scans the instruction list for an advance; nothing looks for the right program; there is no fallback. Put the advance at index 1 and the runtime reads the blockhash field as a blockhash, fails the age check, and the transaction dies with <code>BlockhashNotFound</code>.</p>
+
+      <h2>The instruction, in bytes</h2>
+      <p>Four bytes of instruction data is all an advance carries: the tag and nothing else. The value it advances to is not in the instruction, because the runtime derives it from a blockhash available during processing — which is also why the instruction cannot be replayed to the same result twice in one block.</p>
+      <pre><code>// SystemInstruction enum: AdvanceNonceAccount = 4, little-endian u32
+04 00 00 00                  4 bytes        base64 BAAAAA==
+
+// the account list, in order, with its meta byte (bit0 signer, bit1 writable)
+0  nonce account     writable, not signer     meta 02
+1  RecentBlockhashes sysvar   readonly        meta 00
+2  authority          readonly signer         meta 01
+
+// for comparison
+Transfer   = enum 2 + u64     12 bytes   base64 AgAAAEBCDwAAAAAA
+InitializeNonceAccount = enum 6 + 32-byte authority   36 bytes</code></pre>
+
+      <h2>The three checks the runtime makes</h2>
+      <p>Only after those three pass does the runtime advance the nonce and start executing. It advances <i>before</i> the instructions run, so a transaction that fails afterwards still consumes its nonce and still pays its fee. That is the design: a nonce is one-shot, and the failure has to be visible rather than repeatable.</p>
+      <ol>
+        <li>The nonce's stored value must differ from the next durable nonce derived from the current blockhash, so the same nonce cannot be used twice in one block.</li>
+        <li>The nonce account must load and parse as <code>State::Initialized</code>. An account that was never initialized, or that was closed, fails here.</li>
+        <li>The stored durable nonce must match the transaction's <code>recent_blockhash</code> byte for byte. A transaction signed against the previous value is not a stale transaction — it is a different transaction.</li>
+      </ol>
+      <div class="warn"><p><b>Careful.</b> Because the advance happens before execution, a failed transaction cannot be retried with the same nonce. Re-read the nonce account, rebuild the message against the new value, and sign again — re-sending the old bytes answers <code>Nonce has already been used</code>.</p></div>
+
+      <h2>Where the compute budget goes</h2>
+      <p>After the advance. A wallet that adds two ComputeBudget instructions at the front of every transaction would push the advance to index 2, which is why a durable nonce transaction cannot use that shortcut: the fee instructions go after the nonce instruction, and the advance stays at zero. Some wallets expose this as a flag; without it, the wallet's own prepended instructions silently break offline signing.</p>
+      <p>The same applies to a memo or a token-account setup: they follow. In a message built by hand, the order is advance, then compute budget, then the work.</p>
+
+      <h2>A message that fits</h2>
+      <p>That leaves room for the work the nonce exists for: a presigned swap, a batch of transfers, a payout that waits for approval. The nonce is the reason the bytes can sit in a safe for a week and still be valid when they come out.</p>
+      <pre><code>// 5 keys, 2 instructions, one signature — serialized by hand
+header            3 bytes   2 signers, 0 readonly signed, 1 readonly unsigned
+key count         1 byte
+account keys     160 bytes   5 x 32
+recent blockhash  32 bytes   the nonce value, not a blockhash
+instruction count 1 byte
+advance           3 + 1 + 4  accounts [1,2,3], program 2, data 4 bytes
+transfer          3 + 1 + 12
+----------------------------------------
+message          218 bytes
+signed tx        283 bytes   (1 + 64 signature + message)
+room left        949 bytes   under the 1,232-byte limit</code></pre>
+
+      <h2>What a nonce does not protect</h2>
+      <p>It does not make a transaction private, and it does not make it safe. Anyone holding the signed bytes can submit them, and the first submission wins — which is the feature for an offline signer and the risk for a presigned batch that leaks. It also does not extend the account's own rent: a nonce account that falls below the rent-exempt minimum is purged, and a purged nonce cannot be advanced.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/errors/transaction-expired-nonce.html"><b>The used nonce, in full</b><span>The four ways a nonce gets consumed, how to tell which one happened, and the safe way to build the next transaction.</span></a>
+        <a class="rel" href="/errors/blockhash-not-found-expired.html"><b>When the advance is not at index 0</b><span>The error a nonce transaction produces when the runtime reads the nonce value as a blockhash and finds it too old.</span></a>
+        <a class="rel" href="/qa/solana-blockhash-not-found-150-blocks.html"><b>How long a blockhash lives</b><span>The 150-block window a durable nonce exists to remove, measured against getBlockHeight.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Can AdvanceNonceAccount be instruction 1 if instruction 0 is a no-op?</summary>
+        <p>No. The runtime checks index 0 for the System Program tag itself. A different instruction at index 0 — even one that does nothing — means the transaction is not recognised as a nonce transaction, and the blockhash in the message is then judged as a blockhash.</p>
+      </details>
+      <details>
+        <summary>Does the nonce replace the blockhash entirely?</summary>
+        <p>In the message, yes: the recent_blockhash field carries the nonce's stored value. The runtime still needs a real blockhash to derive the next nonce, but it takes that from its own state rather than from the transaction.</p>
+      </details>
+      <details>
+        <summary>Why did my transaction fail with Nonce has already been used?</summary>
+        <p>Because the nonce was advanced — either by this transaction reaching the chain, or by another transaction built on the same value. A nonce is consumed before execution, so a failure earlier in the same message still spends it. Read the account and rebuild.</p>
+      </details>
+      <details>
+        <summary>Is durable nonce still supported?</summary>
+        <p>Yes, and its documentation now carries a deprecation warning for a future release, with a SIMD discussion attached. Treat it as stable today and as something to keep an eye on rather than as a permanent primitive.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed.html">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index.html">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs.html">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit.html">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply.html">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount.html">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc.html">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null.html">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting.html">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes.html">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order.html">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach.html">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005.html">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex.html">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/">All sixty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">26 Dev Tools</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
