@@ -32,7 +32,7 @@
         has — the sheet itself still sells nothing.
      6. Every internal link resolves to a file in this repository — the
         tool each sheet points at is really there.
-     7. Sitemap and hub agree: 750 URLs, the nineteen /cheatsheets/ URLs once
+     7. Sitemap and hub agree: 762 URLs, the nineteen /cheatsheets/ URLs once
         each with 2026-12-10 as lastmod, the hub listing all eighteen, and each
         sheet linking the hub and the other seventeen.
      8. The builders are reproducible and the scan builder owns the rows:
@@ -312,7 +312,7 @@ ok("the hub marks every desk link sponsored",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 750 URLs", locs.length === 750, locs.length);
+ok("sitemap.xml holds 762 URLs", locs.length === 762, locs.length);
 const sheetUrls = locs.filter(l => l.indexOf(SITE + "/cheatsheets/") === 0);
 ok("the sitemap lists the nineteen /cheatsheets/ URLs", sheetUrls.length === 19, sheetUrls);
 ok("each /cheatsheets/ URL is listed once", new Set(sheetUrls).size === 19, sheetUrls.length - new Set(sheetUrls).size);
@@ -333,8 +333,8 @@ ok("the cheatsheet builder writes nothing in --check mode", !/ would change/.tes
 const scanBuilder = fs.readFileSync(path.join(ROOT, "tools", "build-scan-pages.js"), "utf8");
 ok("the scan builder reads cheatsheets/ at build time",
   scanBuilder.indexOf('path.join(ROOT, "cheatsheets")') !== -1 && scanBuilder.indexOf("cheatsheetsBlock()") !== -1);
-ok("the cheatsheet block is printed before the qa and dev blocks, so /dev-tools/ stays last",
-  scanBuilder.indexOf("${cheatsheetsBlock()}${qaBlock()}${devBlock()}${devToolsBlock()}") !== -1);
+ok("the cheatsheet block is printed before the qa, dev and alternatives blocks, so /dev-tools/ stays last",
+  scanBuilder.indexOf("${cheatsheetsBlock()}${qaBlock()}${devBlock()}${alternativesBlock()}${devToolsBlock()}") !== -1);
 ok("the sitemap's last URL is still /dev-tools/",
   /<loc>https:\/\/autocatsol\.com\/dev-tools\/<\/loc>[\s\S]*<\/urlset>$/.test(sitemap.trim()));
 

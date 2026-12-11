@@ -78,7 +78,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 750 URLs", locs.length === 750, locs.length);
+ok("sitemap has exactly 762 URLs", locs.length === 762, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -130,7 +130,7 @@ except the number.
    announcement, holders/index.html, which describes a feature that is not
    switched on yet, and 404.html, the error page GitHub Pages serves for an
    address that does not exist — it carries noindex,follow on purpose. None
-   of the three may ever be added to the sitemap, which stays at 750 URLs.
+   of the three may ever be added to the sitemap, which stays at 762 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -142,7 +142,7 @@ except the number.
    noindex,follow: the indexable page for that cluster is /xx/guides/ (ten
    of the twelve have a hub), so a second indexable page listing the same
    guides in the same language would compete with it. The roots are doors a
-   typed address or an outside link lands on, and the sitemap stays at 750
+   typed address or an outside link lands on, and the sitemap stays at 762
    URLs — the number twenty test files and the 4408 note both assume. */
 const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"]
   .map(l => l + "/index.html");
@@ -436,6 +436,7 @@ try {
   fs.cpSync(path.join(ROOT, "dev-tools"), path.join(sandbox, "dev-tools"), { recursive: true });
   fs.cpSync(path.join(ROOT, "qa"), path.join(sandbox, "qa"), { recursive: true });
   fs.cpSync(path.join(ROOT, "cheatsheets"), path.join(sandbox, "cheatsheets"), { recursive: true });
+  fs.cpSync(path.join(ROOT, "alternatives"), path.join(sandbox, "alternatives"), { recursive: true });
   fs.mkdirSync(path.join(sandbox, "scan"));
   ["index.html", "guides.html", "sitemap.xml"].forEach(f =>
     fs.copyFileSync(path.join(ROOT, f), path.join(sandbox, f)));

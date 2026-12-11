@@ -60,7 +60,8 @@ const NOTE = "Referral links · AutoCat earns a commission if you sign up; your 
 const EXCEPTIONS = {
   "ai.html": "the Meta ad landing: no referral link may sit beside the ad copy (referral-bar.test.js)",
   "embed.html": "the widget other sites embed: our links stay out of someone else's page",
-  "whitepaper.html": "the token document: its own footer shell and a no-expectation-of-return disclaimer"
+  "whitepaper.html": "the token document: its own footer shell and a no-expectation-of-return disclaimer",
+  "ext/privacy.html": "the Chrome Web Store privacy policy for the extension: a policy a reviewer opens must not carry a commercial link"
 };
 
 function walk(dir, out) {
@@ -138,9 +139,9 @@ ok("the block is styled wherever it prints (legal.css, the cluster CSS or inline
 
 /* ---------- 2. the numbers this round moved ---------- */
 console.log("\n== the coverage numbers ==");
-ok("the tree still serves 765 pages", pages.length === 765, pages.length);
-ok("762 of them carry the four desks", pages.length - missing.length === 762, pages.length - missing.length);
-ok("the three exceptions are exactly the missing ones",
+ok("the tree still serves 777 pages", pages.length === 777, pages.length);
+ok("773 of them carry the four desks", pages.length - missing.length === 773, pages.length - missing.length);
+ok("the four exceptions are exactly the missing ones",
   JSON.stringify(missing.slice().sort()) === JSON.stringify(Object.keys(EXCEPTIONS).sort()), missing);
 ok("the card (not just chips) is on the shelves that gained it: 180 pages", withCard >= 180, withCard);
 

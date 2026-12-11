@@ -935,14 +935,30 @@ function cheatsheetsBlock() {
 
 /* The developer-only page that /dev/ now points at. Like dev/, the folder is
    read at build time: the index is the hub URL and any other page is listed
-   beside it, so a page added there later is picked up without an edit. */
-function devToolsBlock() {
+   beside it, so a page added there later is picked up without an edit. */function devToolsBlock() {
   if (!fs.existsSync(DEV_TOOLS)) return "";
   const pages = fs.readdirSync(DEV_TOOLS).filter(f => f.endsWith(".html")).sort();
   const row = (loc, freq, pri) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${DEV_TOOLS_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
   const rows = pages.map(f => row("https://autocatsol.com/dev-tools/" + (f === "index.html" ? "" : f),
     "monthly", f === "index.html" ? "0.8" : "0.6"));
   return `\n  <!-- /dev-tools/ developer-only hub, opened to the index 2026-12-09 -->\n` + rows.join("\n");
+}
+
+/* The ten no-upload alternative pages and their hub, opened to the index
+   2026-12-12 and written by tools/build-alternatives-pages.js. The data file
+   is required rather than the folder read, because each row reports the
+   cluster's own MODIFIED date. Printed before devToolsBlock() so /dev-tools/
+   keeps its place as the last row, which tests/dev-tools-page.test.js pins. */
+function alternativesBlock() {
+  const ALT = path.join(ROOT, "alternatives");
+  if (!fs.existsSync(ALT)) return "";
+  let data;
+  try { data = require("./alternatives-pages.data.js"); } catch (e) { return ""; }
+  const day = data.MODIFIED || data.TODAY;
+  const row = (loc, pri) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  const rows = [row("https://autocatsol.com/alternatives/", "0.9")]
+    .concat(data.PAGES.map(p => row("https://autocatsol.com/alternatives/" + p.slug + ".html", "0.8")));
+  return `\n  <!-- /alternatives/ hub and its ${data.PAGES.length} no-upload alternatives, opened to the index ${day} -->\n` + rows.join("\n");
 }
 
 function sitemap() {
@@ -1021,6 +1037,11 @@ function sitemap() {
   rows.push(["https://autocatsol.com/contact.html", "2026-12-11", "monthly", "0.4"]);
   rows.push(["https://autocatsol.com/privacy.html", "2026-12-06", "yearly", "0.4"]);
   rows.push(["https://autocatsol.com/terms.html", "2026-12-06", "yearly", "0.4"]);
+  /* the Chrome Web Store privacy policy for the extension (2026-12-12): a
+     hand-written static page under /ext/, needed as the policy URL in the
+     store listing. It runs no analytics and no ads, which is why it is also
+     on the ga4-tag CLEAN list and the affiliate-coverage exceptions. */
+  rows.push(["https://autocatsol.com/ext/privacy.html", "2026-12-12", "yearly", "0.4"]);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${rows.map(r => `  <url>
@@ -1028,7 +1049,7 @@ ${rows.map(r => `  <url>
     <lastmod>${r[1]}</lastmod>
     <changefreq>${r[2]}</changefreq>
     <priority>${r[3]}</priority>
-  </url>`).join("\n")}${cheatsheetsBlock()}${qaBlock()}${devBlock()}${devToolsBlock()}
+  </url>`).join("\n")}${cheatsheetsBlock()}${qaBlock()}${devBlock()}${alternativesBlock()}${devToolsBlock()}
 </urlset>
 `;
 }

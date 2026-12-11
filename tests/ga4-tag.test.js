@@ -30,6 +30,7 @@ var CLEAN = [
   "bot.html",
   "dev/json-formatter.html",
   "embed.html",
+  "ext/privacy.html", /* the Chrome extension policy: a page about zero collection must not carry an analytics tag */
   "holders/index.html",
   "mcp.html",
   "reports/2026-w50.html",
