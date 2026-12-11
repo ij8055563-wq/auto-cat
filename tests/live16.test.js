@@ -334,7 +334,9 @@ var foot = html.slice(footStart, html.indexOf("</div>", footStart));
    badge links back, so that badge joined the row as sixty-one. */
 /* 2026-12-10: TheAIToolsDir runs the same drop-on-day-21 rule for its own submission, so its
    badge followed TheSaaSDir's as sixty-two. */
-check("the footer still keeps sixty-two directory badges", (foot.match(/<a /g) || []).length, 62);
+/* 2026-12-11: AllMCPs hands the autocat-mcp listing a dofollow backlink only once its verified
+   badge sits in the served HTML, so that badge joined the row as sixty-three. */
+check("the footer still keeps sixty-three directory badges", (foot.match(/<a /g) || []).length, 63);
 ok("the scan cluster still has 71 tokens", fs.readdirSync(path.join(__dirname, "..", "scan")).filter(function (f) {
   return /\.html$/.test(f) && f !== "index.html";
 }).length >= 71);

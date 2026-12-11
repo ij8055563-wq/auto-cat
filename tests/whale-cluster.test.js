@@ -411,7 +411,9 @@ var foot = html.slice(footStart, html.indexOf("</div>", footStart));
    badge links back, so that badge joined the row as sixty-one. */
 /* 2026-12-10: TheAIToolsDir runs the same drop-on-day-21 rule for its own submission, so its
    badge followed TheSaaSDir's as sixty-two. */
-check("the footer now keeps sixty-two directory badges", (foot.match(/<a /g) || []).length, 62);
+/* 2026-12-11: AllMCPs hands the autocat-mcp listing a dofollow backlink only once its verified
+   badge sits in the served HTML, so that badge joined the row as sixty-three. */
+check("the footer now keeps sixty-three directory badges", (foot.match(/<a /g) || []).length, 63);
 /* live12b (2026-12-07): copy refresh — the page now says 31 free tools and the
    listing board was rewritten, so version.json and the build meta both moved.
    live12d (2026-12-07): three badge-gated directories added to the footer and the
