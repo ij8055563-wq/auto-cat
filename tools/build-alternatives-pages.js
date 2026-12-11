@@ -41,11 +41,11 @@ const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternat
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-alternatives65a";
+const BUILD = "2026-12-12-alternatives75a";
 
 /* 10 → "ten", 25 → "twenty-five": the copy that counts the cluster is written
    from the data, so adding a page never leaves a stale "ten" on the hub. */
-const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five", 46: "forty-six", 47: "forty-seven", 48: "forty-eight", 49: "forty-nine", 50: "fifty", 51: "fifty-one", 52: "fifty-two", 53: "fifty-three", 54: "fifty-four", 55: "fifty-five", 56: "fifty-six", 57: "fifty-seven", 58: "fifty-eight", 59: "fifty-nine", 60: "sixty", 61: "sixty-one", 62: "sixty-two", 63: "sixty-three", 64: "sixty-four", 65: "sixty-five" };
+const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five", 46: "forty-six", 47: "forty-seven", 48: "forty-eight", 49: "forty-nine", 50: "fifty", 51: "fifty-one", 52: "fifty-two", 53: "fifty-three", 54: "fifty-four", 55: "fifty-five", 56: "fifty-six", 57: "fifty-seven", 58: "fifty-eight", 59: "fifty-nine", 60: "sixty", 61: "sixty-one", 62: "sixty-two", 63: "sixty-three", 64: "sixty-four", 65: "sixty-five", 66: "sixty-six", 67: "sixty-seven", 68: "sixty-eight", 69: "sixty-nine", 70: "seventy", 71: "seventy-one", 72: "seventy-two", 73: "seventy-three", 74: "seventy-four", 75: "seventy-five" };
 const COUNT = PAGES.length;
 const WORD = WORDS[COUNT] || String(COUNT);
 const WORD_CAP = WORD.charAt(0).toUpperCase() + WORD.slice(1);
@@ -137,7 +137,18 @@ const TOOL = {
   "compute-unit-limit": ["Priority Fee & Compute Unit Calculator", "/dev/priority-fee.html"],
   "fifty-minute-timer": ["Pomodoro Timer", "/dev/pomodoro-timer.html"],
   "rent-split-calculator": ["Tip & Bill Split Calculator", "/dev/tip-split-calculator.html"],
-  "slippage-tolerance-calculator": ["Slippage & Price Impact Calculator", "/dev/slippage-calculator.html"]
+  "slippage-tolerance-calculator": ["Slippage & Price Impact Calculator", "/dev/slippage-calculator.html"],
+  /* batch ten — ten jobs on tools that had one or two */
+  "json-to-csv-converter": ["CSV ⇄ JSON Converter", "/dev/csv-json-converter.html"],
+  "percentage-change-calculator": ["Percentage Calculator", "/dev/percentage-calculator.html"],
+  "cm-to-feet-height-converter": ["Unit Converter", "/dev/unit-converter.html"],
+  "reading-time-calculator": ["Word Counter", "/dev/word-counter.html"],
+  "business-days-calculator": ["Date Calculator", "/dev/date-calculator.html"],
+  "passphrase-generator": ["Random Password Generator", "/dev/password-generator.html"],
+  "wifi-qr-code-generator": ["QR Code Generator", "/dev/qr-generator.html"],
+  "markdown-table-generator": ["Markdown Preview", "/dev/markdown-preview.html"],
+  "wcag-contrast-checker": ["Colour Converter", "/dev/color-converter.html"],
+  "amortization-schedule-calculator": ["Loan Calculator", "/dev/loan-calculator.html"]
 };
 
 /* ---------------- validation ---------------- */
@@ -818,7 +829,7 @@ function updateLlms() {
      direct links cost more than the sentence was worth. The hub page carries
      the full description; an engine that follows the link reads it there. */
   const hubLine = "- [No-upload alternatives](https://autocatsol.com/alternatives/): " + COUNT +
-    " jobs where the free tool wants an upload or an account \u2014 each with the incumbent\u2019s cap.";
+    " jobs where the free tool wants an upload or an account.";
   const hubLines = txt.split("\n");
   const hubAt = hubLines.findIndex(l => l.indexOf("[No-upload alternatives]") !== -1);
   if (hubAt !== -1) hubLines[hubAt] = hubLine;
@@ -905,15 +916,34 @@ function updateLlms() {
     "compute-unit-limit": "CU limit",
     "fifty-minute-timer": "50-min timer",
     "rent-split-calculator": "Rent split",
-    "slippage-tolerance-calculator": "Slippage cap"
+    "slippage-tolerance-calculator": "Slippage cap",
+    "json-to-csv-converter": "JSON to CSV",
+    "percentage-change-calculator": "Percent change",
+    "cm-to-feet-height-converter": "CM to feet",
+    "reading-time-calculator": "Reading time",
+    "business-days-calculator": "Business days",
+    "passphrase-generator": "Passphrase",
+    "wifi-qr-code-generator": "Wi-Fi QR",
+    "markdown-table-generator": "MD table",
+    "wcag-contrast-checker": "Contrast",
+    "amortization-schedule-calculator": "Amortization"
   };
   const label = slug => LLMS[slug] || SHORT[slug][0];
-  const linkLines = PAGES.map(p => `- [${label(p.slug)}](${urlFor(p.slug)})`);
+  /* Seventy-five entries at a label each cost more of the raw 24 KB budget
+     than the cluster can spare: at sixty-five the file sat 135 bytes under
+     it, and ten more labelled links would have put it 625 over. The bare
+     URL names the job in its slug and opens a page carrying the full title,
+     description and schema, so since batch ten the list is one absolute URL
+     per line — measured at 24,138 raw / 7,913 gzip, inside both budgets.
+     The labels stay in this file because the fallback still matters for a
+     slug that is not in the map. */
+  const linkLines = PAGES.map(p => urlFor(p.slug));
   const lines = txt.split("\n");
   const head = lines.findIndex(l => l.trim() === "### No-upload alternatives");
+  const isLinkLine = l => l.trim() === "" || l.indexOf("- [") === 0 || l.indexOf(SITE + "/alternatives/") === 0;
   if (head !== -1) {
     let end = head + 1;
-    while (end < lines.length && (lines[end].trim() === "" || lines[end].indexOf("- [") === 0)) end++;
+    while (end < lines.length && isLinkLine(lines[end])) end++;
     lines.splice(head, end - head, "### No-upload alternatives", "", ...linkLines, "");
   } else {
     const qa = lines.findIndex(l => /^## Q&A/.test(l.trim()));

@@ -83,7 +83,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-six pages exist, and are self-canonical");
-ok("the cluster holds sixty-five pages", PAGES.length === 65, PAGES.length);
+ok("the cluster holds seventy-five pages", PAGES.length === 75, PAGES.length);
 BATCH6.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -188,7 +188,7 @@ Object.keys(SHARED).forEach(slug => {
 });
 
 /* ---------- 7. the hub's matrix is the cluster ---------- */
-console.log("\n== the hub matrix carries every one of the sixty-five");
+console.log("\n== the hub matrix carries every one of the seventy-five");
 ok("the matrix has one row per page", HUB.matrix.length === PAGES.length, [HUB.matrix.length, PAGES.length]);
 const matrixLinks = HUB.matrix.map(r => r[2]);
 ok("every matrix row links a file that exists", matrixLinks.every(exists), matrixLinks.filter(l => !exists(l)));
@@ -199,7 +199,7 @@ ok("no tool serves more than three jobs",
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("65 comparisons") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("75 comparisons") !== -1);
 ok("every new page has a hub card",
   BATCH6.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
 

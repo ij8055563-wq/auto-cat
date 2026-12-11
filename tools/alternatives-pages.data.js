@@ -397,7 +397,9 @@ const { EIGHTH_B } = require("./alternatives-pages.batch8b.js");
    trade that stays inside a slippage tolerance. Split across two files. */
 const { NINTH_A } = require("./alternatives-pages.batch9a.js");
 const { NINTH_B } = require("./alternatives-pages.batch9b.js");
-const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B, NINTH_A, NINTH_B);
+const { TENTH_A } = require("./alternatives-pages.batch10a.js");
+const { TENTH_B } = require("./alternatives-pages.batch10b.js");
+const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B, NINTH_A, NINTH_B, TENTH_A, TENTH_B);
 
 /* One line per page for the related cards, the hub and the home footer row.
    [chip label, what it saves you from] */
@@ -471,17 +473,28 @@ const SHORT = {
   "compute-unit-limit": ["Compute unit limit", "What a limit and a priority price cost, before you sign"],
   "fifty-minute-timer": ["50-minute timer", "A 50/10 block with a task list, and no account to keep"],
   "rent-split-calculator": ["Rent split", "An even share rounded up to cash, with the surplus printed"],
-  "slippage-tolerance-calculator": ["Slippage tolerance", "The largest trade that stays inside your 1% rule"]
+  "slippage-tolerance-calculator": ["Slippage tolerance", "The largest trade that stays inside your 1% rule"],
+  /* batch ten */
+  "json-to-csv-converter": ["JSON to CSV", "An array of objects turned into a spreadsheet, with 007 still text"],
+  "percentage-change-calculator": ["Percent change", "The rise or fall between two numbers, with the base named"],
+  "cm-to-feet-height-converter": ["CM to feet", "A height in feet and inches to the decimal, not rounded to the inch"],
+  "reading-time-calculator": ["Reading time", "How long a text takes to read, and how much longer to say it aloud"],
+  "business-days-calculator": ["Business days", "Weekdays between two dates, with the weekend days counted apart"],
+  "passphrase-generator": ["Passphrase", "Words from the EFF list, with the entropy in bits beside them"],
+  "wifi-qr-code-generator": ["Wi-Fi QR", "A guest network inside a static code that never expires"],
+  "markdown-table-generator": ["Markdown table", "A GFM table from spreadsheet cells, with the alignment and pipes right"],
+  "wcag-contrast-checker": ["Contrast check", "AA and AAA against the ratio, with the large-text line named"],
+  "amortization-schedule-calculator": ["Amortization", "Every payment split into interest and principal, plus the CSV"]
 };
 
 /* The hub's own copy. The table is the one screen that answers the whole
    question: which free cap the incumbent has, and where the work moves to. */
 const HUB = {
   title: "Free Alternatives With No Upload and No Sign-Up | AutoCat",
-  desc: "Sixty-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, diffs, cron, images, Base64, Markdown, passwords, hashes, sizes, calories, colours, QR, JWT expiry, market cap, lamports and more — each with the incumbent's real cap.",
-  h1: "Sixty-five jobs finished in the tab, with no account and nothing uploaded",
-  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These sixty-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
-  matrixHead: "The sixty-five jobs, the incumbent's free cap, and where the work moves",
+  desc: "Seventy-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, diffs, cron, images, Base64, Markdown, passwords, hashes, sizes, calories, colours, QR, JWT expiry, market cap, lamports, JSON to CSV, height, reading time, Wi-Fi codes and more — each with the incumbent's real cap.",
+  h1: "Seventy-five jobs finished in the tab, with no account and nothing uploaded",
+  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These seventy-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
+  matrixHead: "The seventy-five jobs, the incumbent's free cap, and where the work moves",
   matrix: [
     ["Merge a PDF", "Smallpdf: 2 tasks a day, 5 MB · iLovePDF: 25 files, 100 MB", "/dev/pdf-merge.html", "PDF merge"],
     ["Format JSON", "JSONFormatter.org: save feature uploads, anonymous saves public", "/dev/json-formatter.html", "JSON formatter"],
@@ -547,7 +560,18 @@ const HUB = {
     ["Decide a compute unit limit", "Solana docs: 200,000 default, 1,400,000 cap — Helius: 1M credits free", "/dev/priority-fee.html", "Compute unit limit"],
     ["Run a 50-minute study timer", "TomatoTimers: free, no premium tier — Pomofocus: reports behind Premium", "/dev/pomodoro-timer.html", "50-minute timer"],
     ["Split the rent between roommates", "FairTally: 2 to 10 people, income or custom — Splitwise: an account each", "/dev/tip-split-calculator.html", "Rent split"],
-    ["Find the largest trade inside 1% slippage", "Jupiter: quote again, bigger — DexScreener: liquidity at 300 requests a minute", "/dev/slippage-calculator.html", "Slippage tolerance"]
+    ["Find the largest trade inside 1% slippage", "Jupiter: quote again, bigger — DexScreener: liquidity at 300 requests a minute", "/dev/slippage-calculator.html", "Slippage tolerance"],
+    /* batch ten */
+    ["Turn a JSON array into a CSV", "TableConvert: 10 MB a file free — ConvertCSV: JSON Lines, no cap published", "/dev/csv-json-converter.html", "JSON to CSV"],
+    ["Work out a percent change", "Calculator.net: a box among its percentage forms — Omni: the formula with |initial|", "/dev/percentage-calculator.html", "Percent change"],
+    ["Convert a height", "Calculator.net: feet and inches to cm — Omni: 2.54 cm an inch, five units out", "/dev/unit-converter.html", "CM to feet"],
+    ["Time how long a text takes to read", "WordCounter: reading time in its Details panel — Omni: 130 wpm speaking", "/dev/word-counter.html", "Reading time"],
+    ["Count the working days between dates", "Calculator.net: weekdays and US holidays — timeanddate: country calendars", "/dev/date-calculator.html", "Business days"],
+    ["Build a passphrase from a word list", "Bitwarden: free, no account, crack time shown — EFF: 7,776 words, six for 2⁷⁷", "/dev/password-generator.html", "Passphrase"],
+    ["Put a guest network in a QR code", "QR Code Generator: free static WIFI, never expires — QRCode Monkey: 14 types, 30% EC", "/dev/qr-generator.html", "Wi-Fi QR"],
+    ["Build a Markdown table", "TablesGenerator: paste from a spreadsheet — TableConvert: 30+ formats, 10 MB", "/dev/markdown-preview.html", "Markdown table"],
+    ["Check a colour against WCAG", "WebAIM: AA 4.5:1 and AAA 7:1 — Coolors: the same, plus a colour-blind mode", "/dev/color-converter.html", "Contrast check"],
+    ["See what an extra loan payment saves", "Calculator.net: the full table — Bankrate: a chart, a Schedule tab, extra payments", "/dev/loan-calculator.html", "Amortization"]
   ],
   whyHead: "Why “upload” is the number that matters",
   why: [
@@ -562,7 +586,7 @@ const HUB = {
     "And no page here says a competitor stores, sells or logs what you give it unless the vendor's own page says so — which is why JSONFormatter.org's localStorage line, WordCounter.net's auto-save and base64-image.de's deletion promise appear as the vendors wrote them. The absence of a promise is not evidence of a crime; it is a reason to read the page you are using."
   ],
   faq: [
-    ["Are these tools really free, with no account?", "Yes. The sixty-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
+    ["Are these tools really free, with no account?", "Yes. The seventy-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
     ["If the tool runs in my browser, is my file safe?", "Your file is not uploaded and nothing you type is stored — that part is verifiable by watching the network tab. What a browser page cannot promise is that the script it loaded has not changed since you last visited; the pages here are static files with no third-party script other than the ad and analytics tags named on each page."],
     ["Why compare with a competitor instead of just offering the tool?", "Because the reader is usually mid-task with the other tool open. Knowing that Smallpdf's free tier is two tasks a day or that TinyPNG takes 20 images a session is what decides whether to switch for this file. A page that only says “use ours” does not answer the question the search asked."],
     ["Do these pages work offline?", "The tools do: once the page has loaded, the work happens in the tab, so the network can be off. The pages' ad frames and analytics tag will fail silently offline, which is why the tool itself keeps working."]
