@@ -293,7 +293,7 @@ const SEVENTH_B = [
       ["Conversion hex, RGB, HSL", "Yes", "Yes, plus HSV, CMYK, CIE-LAB and XYZ", "Yes, hex, RGB and HSL"],
       ["WCAG contrast verdict", "Pro", "Contrast against black and white on the page", "Yes, AA and AAA per step"],
       ["Copy as CSS", "Yes", "Yes, code blocks per format", "Yes, the variable line"],
-      ["Account or sign-up", "Free account to save anything", "Not required", "Never asked"],
+      ["Account or sign-up", "Free account to save a project", "Not required", "Never asked"],
       ["Cost", "Free tier; Pro for saving and variations", "Free", "Free — 176 tools on this site"]
     ],
     strengthHead: "Where Coolors and ColorHexa are still the better tool",
@@ -373,7 +373,7 @@ const SEVENTH_B = [
       ["Scan tracking", "Yes", "Yes, on paid plans", "None, by design"],
       ["Logo and design options", "Yes", "Yes", "Error correction and size only"],
       ["Output formats", "PNG and vector on paid plans", "PNG, SVG and print formats", "PNG and SVG"],
-      ["Account or sign-up", "Free account for the trial", "Free account for the free plan", "Never asked"],
+      ["Account or sign-up", "Free account for the trial", "\u2014", "Never asked"],
       ["Cost", "Subscription after 14 days", "Free tier; US$7 a month for the first paid plan", "Free — 176 tools on this site"]
     ],
     strengthHead: "Where the paid QR services are still the better tool",

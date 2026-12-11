@@ -135,7 +135,7 @@ const SEVENTH_A = [
       ["Ignore case", "Pro", "Not offered", "Yes"],
       ["Syntax highlighting", "5 tries a month", "JSON only, by nature", "Plain text, both panes"],
       ["Reports which key changed", "No — it reports lines", "Yes, by object path", "No — it reports lines and words"],
-      ["Account or sign-up", "Free account to save comparisons", "Not required", "Never asked"],
+      ["Account or sign-up", "Not required to compare; Pro is per user", "Not required", "Never asked"],
       ["Where the comparison happens", "Their web app; the Desktop app is the offline one", "In the page", "In the tab"],
       ["Cost", "Free tier; Pro + Desktop $15 per user a month", "Free", "Free — 176 tools on this site"]
     ],
