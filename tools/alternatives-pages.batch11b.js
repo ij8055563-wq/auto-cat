@@ -266,7 +266,7 @@ const ELEVENTH_B = [
       ["Omni Calculator — area converter: 13 units, metric and imperial, no pyeong", "https://www.omnicalculator.com/conversion/area-converter"],
       ["AutoCat — Unit Converter (the tool this page links), whose area table gives 1 pyeong = 400/121 m²", "https://autocatsol.com/dev/unit-converter.html"]
     ],
-    finePrint: "Both converter pages were read on 12 December 2026. Neither lists pyeong, which is the reason this page exists; the 66 and 13 unit counts are the ones each page prints. AutoCat's column describes the unit converter on this site, which is free, needs no account and stores nothing."
+    finePrint: "Both converter pages were read on 12 December 2026. Neither lists pyeong, which is the reason this page exists; the 66 and 13 unit counts are the ones each page prints, and the square-foot figures are worked here from unitconverters.net's own exact factor of 0.09290304 m² to the square foot rather than quoted from either page. AutoCat's column describes the unit converter on this site, which is free, needs no account and stores nothing."
   },
 
   /* ------------------------------------------------------------------ */
