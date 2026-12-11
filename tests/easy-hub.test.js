@@ -153,7 +153,8 @@ check("no developer word in the visible text", jargonHits.join(", "), "");
    the device — the strip is /assets/js/pin-recent.js, one file for both hubs) */
 var plain = Array.from(easy.matchAll(/<script([^>]*)>/g)).map(function (m) { return m[1].trim(); })
   .filter(function (a) { return a.indexOf("application/ld+json") === -1 && a.indexOf("pagead2") === -1; });
-check("the plain script blocks are the GA4 pair, the language switch and the strip", plain.length, 4);
+/* 2026-12-11: +1 for the Meta pixel block that every ad landing page carries */
+check("the plain script blocks are the GA4 pair, the language switch, the strip and the pixel", plain.length, 5);
 check("the fourth is the shared pinned & recent file",
   plain.filter(function (a) { return a.indexOf('src="/assets/js/pin-recent.js"') !== -1; }).length, 1);
 var ld = Array.from(easy.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(function (m) { return m[1]; });

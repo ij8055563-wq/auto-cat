@@ -190,13 +190,22 @@ function longDate(iso) {
   const p = iso.split("-").map(Number);
   return p[2] + " " + MON[p[1] - 1] + " " + p[0];
 }
+/* 2026-12-11: the title/h1/description overrides in token data are
+   authored HTML-escaped — they are inserted into <title> raw. Any field
+   that then goes through esc() has to be un-escaped first, or the head
+   shows "&amp;" (that is what /scan/hyusd.html keywords did). */
+function plainText(s) {
+  return String(s).replace(/&amp;/g, "&").replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+}
+
 function keywordsFor(t) {
   /* the head keywords follow the same split as the title: a dollar token is
      searched as a reserve/supply monitor, a memecoin as a rug and authority
      check (4-314). */
   const s = t.sym.toLowerCase(), n = t.name.toLowerCase();
   const lead = t.titleOverride
-    ? [s + " " + t.titleOverride.replace(t.sym + " ", "").split(",")[0].toLowerCase() + " monitor",
+    ? [s + " " + plainText(t.titleOverride).replace(t.sym + " ", "").split(",")[0].toLowerCase() + " monitor",
        s + " freeze authority", s + " liquidity"]
     : [s + " rug check", s + " mint authority", s + " freeze authority", s + " rug pull check", s + " holders"];
   return lead.concat([
@@ -567,7 +576,7 @@ function page(t) {
     <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
     <nav aria-label="Site">
       <a href="/">Terminal</a>
-      <a href="/scan/" aria-current="page">Token scans</a>
+      <a href="/scan/" aria-current="true">Token scans</a>
       <a href="/guides.html">Guides</a>
       <a href="/privacy.html">Privacy</a>
     </nav>

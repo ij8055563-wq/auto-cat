@@ -279,7 +279,10 @@ ${JSON.stringify(ldFor(p), null, 2)}
 }
 
 /* ---------------- shared chrome ---------------- */
-function headerNav() {
+/* 2026-12-11: `self` is true only on the hub page itself, where the
+   section link is the page you are on. Every detail page marks the
+   section with aria-current="true" instead. */
+function headerNav(self) {
   return `<header class="lg-head">
   <div class="wrap">
     <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
@@ -289,7 +292,7 @@ function headerNav() {
       <a href="/compare/">Compare</a>
       <a href="/guides/">Guides</a>
       <a href="/glossary/">Glossary</a>
-      <a href="/errors/" aria-current="page">Errors</a>
+      <a href="/errors/"${self ? ' aria-current="page"' : ' aria-current="true"'}>Errors</a>
       <a href="/privacy.html">Privacy</a>
     </nav>
   </div>
@@ -628,7 +631,7 @@ ${JSON.stringify(ld, null, 2)}
 </head>
 <body>
 
-${headerNav()}
+${headerNav(true)}
 
 <main>
   <div class="wrap">

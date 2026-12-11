@@ -135,7 +135,7 @@ ok("embed.html is listed in the sitemap once",
 
 /* ---------------- 8. ai.html was not touched ---------------- */
 const crypto = require("crypto");
-const AI_HASH = "e7bea5f88b956fbbd8c4662b58fff2943ff44a0bf5e6252dffb0826a89f790bd"; /* re-pinned 2026-12-10 (header easy door): ai.html's section nav now carries /easy/ (Easy tools) like every other page header — an intentional edit, not drift, with the playbook 505 sponsor row still in place */
+const AI_HASH = "57340adb2d4c0f98b3b943129d194befc54afb7d234b774fa49d2e0083f7c479"; /* re-pinned 2026-12-11 (Meta pixel + CRO copy): ai.html's section nav now carries /easy/ (Easy tools) like every other page header — an intentional edit, not drift, with the playbook 505 sponsor row still in place */
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

@@ -219,8 +219,10 @@ ${JSON.stringify(ld, null, 2)}
 </head>`;
 }
 
-function header(current) {
-  const on = h => (h === current ? ' aria-current="page"' : "");
+/* 2026-12-11: `self` is true only on the hub page itself. A section link
+   on a detail page is aria-current="true", not "page". */
+function header(current, self) {
+  const on = h => (h === current ? (self ? ' aria-current="page"' : ' aria-current="true"') : "");
   return `<header class="lg-head">
   <div class="wrap">
     <a class="lg-brand" href="/">AutoCat</a>
@@ -490,7 +492,7 @@ ${JSON.stringify(ld, null, 2)}
 </head>
 <body>
 
-${header("/qa/")}
+${header("/qa/", true)}
 
 <main>
   <div class="wrap">

@@ -209,8 +209,23 @@ var scripts = all(html, /<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>
   .map(function (m) { return m[1]; })
   /* the GA4 loader and its config line ride in the head since 2026-12-10, so
      the page's own behaviour script is the one that is neither of those */
-  .filter(function (s) { return s.indexOf("googletagmanager") === -1 && s.indexOf("gtag('config'") === -1; });
+  .filter(function (s) { return s.indexOf("googletagmanager") === -1 && s.indexOf("gtag('config'") === -1; })
+  /* 2026-12-11: the Meta pixel block rides in the head of every ad landing
+     page (pixel ID written in by .work_cro1211/apply_patch.py). It is named
+     here by its own URL so the behaviour script is still the only other one */
+  .filter(function (s) { return s.indexOf("connect.facebook.net") === -1; });
 check("one inline behaviour script", scripts.length, 1);
+
+/* the pixel block itself: one per page, a real ID, PageView once, and the
+   five events the 12/15 pack measures */
+check("one Meta pixel block", count(html, "connect.facebook.net"), 1);
+ok("the pixel carries a 15-16 digit ID", /var PIXEL_ID = "[0-9]{15,16}"/.test(html),
+  (html.match(/var PIXEL_ID = "([^"]*)"/) || [])[1]);
+ok("no placeholder is left in the page", html.indexOf("__PIXEL_ID__") === -1);
+check("PageView is sent once", count(html, 'fbq("track", "PageView")'), 1);
+["ViewContent", "Lead", "ToolRun", "ScanRun", "BotOpen"].forEach(function (name) {
+  ok("the pixel can send " + name, html.indexOf('"' + name + '"') !== -1);
+});
 var js = scripts[0] || "";
 ok("the inline script compiles", (function () {
   try { new Function(js); return true; } catch (e) { console.log("      syntax: " + e.message); return false; }
