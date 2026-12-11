@@ -469,8 +469,8 @@ console.log("\n== the pages, the docs and the suite ==");
 const readme = read("README.md");
 ok("README names this guard", /dev-bmi-loan-defects/.test(readme));
 const testFiles = fs.readdirSync(path.join(ROOT, "tests")).filter(f => /\.test\.js$/.test(f));
-ok("the suite is 92 files", testFiles.length === 92, testFiles.length);
-ok("the README counts agree with the tree", /all 92 files, 102 tests/.test(readme) && /\*\*92 test files, 102 tests\.\*\*/.test(readme));
+ok("the suite is 93 files", testFiles.length === 93, testFiles.length);
+ok("the README counts agree with the tree", /all 93 files, 103 tests/.test(readme) && /\*\*93 test files, 103 tests\.\*\*/.test(readme));
 
 if (failures) {
   console.error("\n" + failures + " bmi/loan check" + (failures === 1 ? "" : "s") + " failed.");

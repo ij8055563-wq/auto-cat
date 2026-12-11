@@ -378,7 +378,7 @@ table.zonetable td:first-child{width:38%}
       <tr><td><b>1–10</b></td><td>seconds</td><td>Unix <code>time()</code>, JWT <code>exp</code>, most database columns</td></tr>
       <tr><td><b>11–13</b></td><td>milliseconds</td><td>JavaScript <code>Date.now()</code>, Java, most APIs</td></tr>
       <tr><td><b>14–16</b></td><td>microseconds</td><td>Some Python and PostgreSQL timestamp columns</td></tr>
-      <tr><td><b>17–19</b></td><td>nanoseconds</td><td>Go's <code>UnixNano</code>, traces, high-resolution clocks</td></tr>
+      <tr><td><b>17+</b></td><td>nanoseconds</td><td>Go's <code>UnixNano</code>, traces, high-resolution clocks</td></tr>
     </tbody>
   </table>
   <p>The guess is stated under the result so you can check it. If a value lands in 1970 when you expected 2026, the number was probably milliseconds read as seconds (or the reverse); multiply or divide by 1,000 and try again. A fractional part such as <code>1765237036.512</code> is accepted and kept to the millisecond.</p>
@@ -619,7 +619,42 @@ table.zonetable td:first-child{width:38%}
   }
 
   var UNIT_SCALE = { s: 1000, ms: 1, us: 1e-3, ns: 1e-6 };
+  /* zeros to append to an integer to make it a count of nanoseconds */
+  var UNIT_NS_ZEROS = { s: 9, ms: 6, us: 3, ns: 0 };
   var UNIT_NAME = { s: 'seconds', ms: 'milliseconds', us: 'microseconds', ns: 'nanoseconds' };
+
+  /* Leading zeros dropped, one digit kept: '007' -> '7', '000' -> '0'. */
+  function trimZeros(digits) {
+    var out = String(digits).replace(/^0+(?=\d)/, '');
+    return out === '' ? '0' : out;
+  }
+
+  /** The same integer with its last n digits cut off, truncated toward zero. */
+  function dropDigits(text, n) {
+    var negative = text.charAt(0) === '-';
+    var digits = negative ? text.slice(1) : text;
+    if (digits.length <= n) return '0';
+    var cut = trimZeros(digits.slice(0, digits.length - n));
+    return (negative && cut !== '0' ? '-' : '') + cut;
+  }
+
+  /**
+   * units(ms, exactNs) -> {s, ms, us, ns} as plain-digit strings.
+   * The strings are built from digits rather than from ms * 1e6, because
+   * 8.64e15 ms is 8.64e+21 ns and String() writes that in exponent notation
+   * the page's own input then refuses. exactNs carries the last six digits
+   * when the reader typed a nanosecond value.
+   */
+  function units(ms, exactNs) {
+    var whole = Math.round(Number(ms));
+    if (!isFinite(whole)) whole = 0;
+    return {
+      s: String(Math.floor(whole / 1000)),
+      ms: String(whole),
+      us: exactNs != null ? dropDigits(String(exactNs), 3) : String(whole) + '000',
+      ns: exactNs != null ? String(exactNs) : String(whole) + '000000'
+    };
+  }
 
   function digitCount(text) {
     var digits = 0;
@@ -643,39 +678,61 @@ table.zonetable td:first-child{width:38%}
     if (/^[+-]?\d+(\.\d+)?$/.test(raw)) {
       var negative = raw.charAt(0) === '-';
       var body = negative ? raw.slice(1) : raw;
-      var digits = digitCount(body.split('.')[0]);
-      if (digits > 19) {
+      var digitsText = body.split('.')[0];
+      var digits = digitCount(digitsText);
+      var unit = unitForDigits(digits);
+      var rangeError = {
+        ok: false,
+        kind: 'epoch',
+        error: {
+          message: 'That value falls outside the range a date can represent (about ±275,000 years).',
+          hint: 'Check the unit: 10 digits are seconds, 13 are milliseconds, 16 microseconds, 17 or more nanoseconds.'
+        }
+      };
+
+      /* An integer is read as digits, exactly: Number(17-digit ns) * 1e-6
+         rounds away the last digits of a 19-digit value, which used to show up
+         as ...123000000 in the Nanoseconds box. The count is built by putting
+         the unit's zeros on the end of the digits and the millisecond value is
+         cut out of that string, so nothing goes through a float. */
+      if (body.indexOf('.') === -1) {
+        var nsDigits = trimZeros(digitsText + '000000000'.slice(0, UNIT_NS_ZEROS[unit]));
+        var head, tail;
+        if (nsDigits.length > 6) {
+          head = nsDigits.slice(0, nsDigits.length - 6);
+          tail = nsDigits.slice(-6);
+        } else {
+          head = '0';
+          tail = ('000000' + nsDigits).slice(-6);
+        }
+        var msMagnitude = Number(head);
+        if (tail >= '500000') msMagnitude += 1;
+        var exactMs = negative ? -msMagnitude : msMagnitude;
+        if (!isFinite(exactMs) || Math.abs(exactMs) > 8.64e15) return rangeError;
         return {
-          ok: false,
+          ok: true,
+          ms: exactMs,
           kind: 'epoch',
-          error: {
-            message: 'That has ' + digits + ' digits, which is not a timestamp in any unit.',
-            hint: '10 digits are seconds, 13 milliseconds, 16 microseconds, 19 nanoseconds.'
-          }
+          unit: unit,
+          digits: digits,
+          exactNs: (negative && nsDigits !== '0' ? '-' : '') + nsDigits,
+          note: digits + ' digits read as ' + UNIT_NAME[unit]
         };
       }
-      var unit = unitForDigits(digits);
+
       var value = parseFloat(raw);
       if (!isFinite(value)) {
         return { ok: false, kind: 'epoch', error: { message: 'That number is too large to be a timestamp.' } };
       }
       var ms = value * UNIT_SCALE[unit];
-      if (Math.abs(ms) > 8.64e15) {
-        return {
-          ok: false,
-          kind: 'epoch',
-          error: {
-            message: 'That value falls outside the range a date can represent (about ±275,000 years).',
-            hint: 'Check the unit: 10 digits are seconds, 13 are milliseconds, 16 microseconds, 19 nanoseconds.'
-          }
-        };
-      }
+      if (!isFinite(ms) || Math.abs(ms) > 8.64e15) return rangeError;
       return {
         ok: true,
         ms: Math.round(ms),
         kind: 'epoch',
         unit: unit,
         digits: digits,
+        exactNs: null,
         note: digits + ' digits read as ' + UNIT_NAME[unit]
       };
     }
@@ -912,6 +969,7 @@ table.zonetable td:first-child{width:38%}
     DAY: DAY,
     unitForDigits: unitForDigits,
     UNIT_NAME: UNIT_NAME,
+    units: units,
     parse: parse,
     localFromParts: localFromParts,
     msFromParts: msFromParts,
@@ -1084,7 +1142,7 @@ table.zonetable td:first-child{width:38%}
       el.zoneBody.innerHTML = html;
     }
 
-    function paintResult(ms, note, kind) {
+    function paintResult(ms, note, kind, exactNs) {
       el.rIso.textContent = T.formatUTC(ms);
       var local = T.formatZone(ms, localZone);
       el.rLocal.textContent = local.ok ? local.text + ' (' + local.offsetText + ')' : '—';
@@ -1094,10 +1152,11 @@ table.zonetable td:first-child{width:38%}
       el.rDay.textContent = T.dayOfYear(ms, localZone) + ' / ' + (T.isLeapYear(T.zoneParts(ms, localZone).year) ? 366 : 365);
       el.rKind.textContent = note || '';
 
-      el.uSec.value = String(Math.floor(ms / 1000));
-      el.uMs.value = String(ms);
-      el.uUs.value = String(ms * 1000);
-      el.uNs.value = String(ms * 1000 * 1000);
+      var counts = T.units(ms, exactNs);
+      el.uSec.value = counts.s;
+      el.uMs.value = counts.ms;
+      el.uUs.value = counts.us;
+      el.uNs.value = counts.ns;
 
       paintZones(ms);
       setStatus(kind === 'error' ? 'bad' : 'ok', kind === 'error' ? 'Cannot read this' : 'Converted');
@@ -1125,7 +1184,7 @@ table.zonetable td:first-child{width:38%}
       }
       hideError();
       state.ms = parsed.ms;
-      paintResult(parsed.ms, parsed.note || '', 'ok');
+      paintResult(parsed.ms, parsed.note || '', 'ok', parsed.exactNs);
       el.live.textContent = 'Converted ' + el.tsInput.value + ' to ' + T.formatUTC(parsed.ms);
     }
 

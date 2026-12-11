@@ -34,7 +34,7 @@
 {"@type":"Question","name":"Will the formatter change what my query does?","acceptedAnswer":{"@type":"Answer","text":"It should not, and that is the design goal. The page splits the text into tokens first, then only changes the whitespace between tokens and the case of recognised keywords. String literals, quoted identifiers, dollar-quoted bodies and comments keep their exact characters, so a value that contains a semicolon or a line break cannot be broken by formatting."}},
 {"@type":"Question","name":"Why did a column called order or key get uppercased?","acceptedAnswer":{"@type":"Answer","text":"Because ORDER and KEY are keywords, and a formatter that does not parse the schema cannot tell a keyword from a column with the same name. Choose the preserve case option, or quote the name in your query, if a table uses reserved words as column names."}},
 {"@type":"Question","name":"Is the minified query safe to run?","acceptedAnswer":{"@type":"Answer","text":"Yes, with one thing to know: comments are dropped by default, because a -- comment would swallow the rest of a one-line query. Keep the comment option converts them to block comments instead. String values are never touched, so a -- inside a quoted value stays part of the value."}},
-{"@type":"Question","name":"Does it support MySQL, PostgreSQL, BigQuery and SQL Server syntax?","acceptedAnswer":{"@type":"Answer","text":"The tokenizer reads the quoting each dialect uses: single-quoted strings with doubled or backslash escapes, double-quoted and backtick identifiers, SQL Server [brackets], PostgreSQL dollar-quoted bodies, :: casts and $1 placeholders. Formatting is dialect-neutral, so it will not rewrite functions or validate the statement for a particular engine."}},
+{"@type":"Question","name":"Does it support MySQL, PostgreSQL, BigQuery and SQL Server syntax?","acceptedAnswer":{"@type":"Answer","text":"The tokenizer reads the quoting each dialect uses: single-quoted strings with doubled or backslash escapes, prefixed literals such as E'…', B'…', X'…' and U&'…' (kept whole, prefix and all), double-quoted and backtick identifiers, SQL Server [brackets], PostgreSQL dollar-quoted bodies, :: casts and $1 placeholders. Formatting is dialect-neutral, so it will not rewrite functions or validate the statement for a particular engine."}},
 {"@type":"Question","name":"Can it find a syntax error in my query?","acceptedAnswer":{"@type":"Answer","text":"No. It counts brackets and warns when they do not balance, but it does not parse grammar, so a missing comma or an unknown function will format neatly and still fail on the server. It is a formatter, not a linter or a database."}}
 ]}
 </script>
@@ -638,7 +638,7 @@ pre.sqlout mark{background:rgba(255,110,110,.22);color:#ffd7d7;border-radius:3px
   </details>
   <details>
     <summary>Does it support MySQL, PostgreSQL, BigQuery and SQL Server syntax?</summary>
-    <p>The tokenizer reads the quoting each dialect uses: single-quoted strings with doubled or backslash escapes, double-quoted and backtick identifiers, SQL Server <code>[brackets]</code>, PostgreSQL dollar-quoted bodies, <code>::</code> casts and <code>$1</code> placeholders. Formatting is dialect-neutral, so it will not rewrite functions or validate the statement for a particular engine.</p>
+    <p>The tokenizer reads the quoting each dialect uses: single-quoted strings with doubled or backslash escapes, prefixed literals such as E'…', B'…', X'…' and U&amp;'…' (kept whole, prefix and all), double-quoted and backtick identifiers, SQL Server <code>[brackets]</code>, PostgreSQL dollar-quoted bodies, <code>::</code> casts and <code>$1</code> placeholders. Formatting is dialect-neutral, so it will not rewrite functions or validate the statement for a particular engine.</p>
   </details>
   <details>
     <summary>Can it find a syntax error in my query?</summary>
@@ -815,15 +815,15 @@ pre.sqlout mark{background:rgba(255,110,110,.22);color:#ffd7d7;border-radius:3px
   var KEYWORD_LIST = (
     'ADD ALL ALTER ANALYZE AND ANY AS ASC AUTOINCREMENT BEGIN BETWEEN BOTH BY ' +
     'CASCADE CASE CAST CHECK COLLATE COLUMN COMMIT CONFLICT CONSTRAINT CREATE ' +
-    'CROSS CURRENT_DATE CURRENT_TIME CURRENT_TIMESTAMP DATABASE DEFAULT DELETE ' +
-    'DESC DISTINCT DISTINCTROW DROP ELSE END ESCAPE EXCEPT EXISTS EXPLAIN ' +
-    'FALSE FETCH FOR FOREIGN FROM FULL FUNCTION GENERATED GRANT GROUP ' +
+    'CROSS CURRENT CURRENT_DATE CURRENT_TIME CURRENT_TIMESTAMP DATABASE DEFAULT DELETE ' +
+    'DESC DISTINCT DISTINCTROW DROP ELSE END ESCAPE EXCEPT EXCLUDE EXISTS EXPLAIN ' +
+    'FALSE FETCH FOLLOWING FOR FOREIGN FROM FULL FUNCTION GENERATED GRANT GROUP GROUPS ' +
     'HAVING IF IGNORE ILIKE IN INDEX INNER INSERT INTERSECT INTO IS JOIN ' +
     'LATERAL LEFT LIKE LIMIT MATERIALIZED NATURAL NOT NOTHING NULL NULLS OFFSET ' +
-    'ON ONLY OR ORDER OUTER OVER PARTITION PRIMARY PROCEDURE QUALIFY RECURSIVE ' +
+    'ON ONLY OR ORDER OUTER OVER PARTITION PRECEDING PRIMARY PROCEDURE QUALIFY RANGE RECURSIVE ' +
     'REFERENCES REINDEX RENAME REPLACE RESTRICT RETURNING REVOKE RIGHT ROLLBACK ' +
     'ROW ROWS SCHEMA SELECT SET SOME TABLE TEMP TEMPORARY THEN TIES TO TRANSACTION ' +
-    'TRIGGER TRUE TRUNCATE UNION UNIQUE UPDATE USING VALUES VIEW WHEN WHERE ' +
+    'TRIGGER TRUE TRUNCATE UNBOUNDED UNION UNIQUE UPDATE USING VALUES VIEW WHEN WHERE ' +
     'WINDOW WITH WITHIN WITHOUT'
   ).split(/\s+/);
 
@@ -927,6 +927,35 @@ pre.sqlout mark{background:rgba(255,110,110,.22);color:#ffd7d7;border-radius:3px
           i = bodyEnd;
           continue;
         }
+      }
+      /* prefixed string literal: E'...', e'...', B'...', X'...', N'...', U&'...'.
+         The prefix is part of the literal and has to stay attached to it: a
+         space between them (E '...') is a different token sequence from the
+         PostgreSQL escape string the reader wrote, and U & '...' is worse. */
+      var prefix = null;
+      if ((c === 'E' || c === 'e' || c === 'B' || c === 'b' || c === 'X' || c === 'x' || c === 'N' || c === 'n') &&
+          s.charAt(i + 1) === "'") {
+        prefix = c;
+      } else if ((c === 'U' || c === 'u') && s.charAt(i + 1) === '&' && s.charAt(i + 2) === "'") {
+        prefix = s.substr(i, 2);
+      }
+      if (prefix) {
+        var backslash = prefix === 'E' || prefix === 'e' || prefix === 'U&' || prefix === 'u&';
+        var qEnd = i + prefix.length + 1;
+        while (qEnd < n) {
+          var qch = s.charAt(qEnd);
+          if (qch === '\\' && backslash) { qEnd += 2; continue; }
+          if (qch === "'") {
+            if (s.charAt(qEnd + 1) === "'") { qEnd += 2; continue; }
+            qEnd += 1;
+            break;
+          }
+          qEnd += 1;
+        }
+        qEnd = Math.min(n, qEnd);
+        push('str', s.slice(i, qEnd), i, qEnd, { quote: "'", prefix: prefix });
+        i = qEnd;
+        continue;
       }
       /* quoted string or identifier */
       if (c === "'" || c === '"' || c === '`') {
