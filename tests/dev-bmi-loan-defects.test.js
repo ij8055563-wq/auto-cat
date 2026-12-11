@@ -310,6 +310,15 @@ console.log("\n== bmi: under the floor, the table shows the floor ==");
   ok("no loss target below the floor is ever offered, in a 161-×-2 sweep of TDEE", lying.length === 0, lying.slice(0, 4));
 }
 {
+  /* the two figures the pass reported: 407 and 682 kcal offered as targets */
+  const a = B.goalsFor(1232, 1200)[0];
+  const b = B.goalsFor(1507, 1500)[0];
+  ok("a 1,232 kcal TDEE puts the fastest loss row at 407", Math.round(a.kcal) === 407, a.kcal);
+  ok("and that row offers 1,200 instead", Math.round(a.shown) === 1200 && a.floored, a.shown);
+  ok("a 1,507 kcal TDEE puts it at 682", Math.round(b.kcal) === 682, b.kcal);
+  ok("and that row offers 1,500 instead", Math.round(b.shown) === 1500 && b.floored, b.shown);
+}
+{
   /* a body so small its TDEE sits under the floor: maintenance stays TDEE */
   const tiny = B.goalsFor(900, 1200);
   ok("maintenance is not clamped, even under the floor", tiny[3].shown === 900 && !tiny[3].floored, tiny[3]);
