@@ -369,7 +369,15 @@ const { FIFTH_C } = require("./alternatives-pages.batch5c.js");
 const { SIXTH_A } = require("./alternatives-pages.batch6a.js");
 const { SIXTH_B } = require("./alternatives-pages.batch6b.js");
 const { SIXTH_C } = require("./alternatives-pages.batch6c.js");
-const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C);
+/* Batch seven (2026-12-12): ten more pages, in the second job a reader of
+   the same tool has — the JSON minified before it is sent, two documents
+   compared, a cron line built from buttons, a caption against a platform
+   limit, an image that becomes a data URI, Markdown turned into a page, the
+   megabyte that is not always 1,024, maintenance calories, a shade ladder
+   and a vCard behind a QR code. Split across two files. */
+const { SEVENTH_A } = require("./alternatives-pages.batch7a.js");
+const { SEVENTH_B } = require("./alternatives-pages.batch7b.js");
+const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B);
 
 /* One line per page for the related cards, the hub and the home footer row.
    [chip label, what it saves you from] */
@@ -410,17 +418,28 @@ const SHORT = {
   "solana-rent-exempt-calculator": ["Rent-exempt deposit", "(128 + bytes) × today's rate, with the SIMD-0437 history"],
   "file-checksum-sha256-no-upload": ["File checksum", "SHA-1, SHA-256 and SHA-512 of a dropped file, match or not"],
   "webp-converter-no-upload": ["WebP converter", "PNG, JPG or AVIF to WebP, resized, size shown in bytes"],
-  "remove-pages-from-pdf": ["PDF page removal", "Type the pages to keep and get a new PDF without the rest"]
+  "remove-pages-from-pdf": ["PDF page removal", "Type the pages to keep and get a new PDF without the rest"],
+  /* batch seven */
+  "json-minifier-no-upload": ["JSON minifier", "One line, sorted keys and the byte count before and after"],
+  "json-diff-checker": ["JSON diff", "Two documents compared, with the word that changed marked"],
+  "cron-expression-builder": ["Cron builder", "Five fields from buttons, in English, with the next ten runs"],
+  "character-limit-checker": ["Character limits", "280 for X, 160 for an SMS, 2,200 for a caption — room left, live"],
+  "image-to-base64-data-uri": ["Image to Base64", "A data URI from a local file, at no 1 MB ceiling"],
+  "markdown-to-html-converter": ["Markdown to HTML", "A finished page with raw HTML escaped on the way out"],
+  "mb-to-gb-converter": ["MB to GB", "Decimal and binary columns, both labelled, on one screen"],
+  "tdee-calculator-no-account": ["TDEE", "Maintenance calories across five activity levels, formula shown"],
+  "color-shades-generator": ["Colour shades", "Eleven steps from one hex, each with a WCAG verdict"],
+  "vcard-qr-code-generator": ["vCard QR", "A contact card inside the code, with nothing to renew"]
 };
 
 /* The hub's own copy. The table is the one screen that answers the whole
    question: which free cap the incumbent has, and where the work moves to. */
 const HUB = {
   title: "Free Alternatives With No Upload and No Sign-Up | AutoCat",
-  desc: "Thirty-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, regex, images, passwords, time zones, percentages, loans, tips, focus timers, slippage, rent, checksums and more — each with the incumbent's real cap.",
-  h1: "Thirty-five jobs finished in the tab, with no account and nothing uploaded",
-  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, four expenses a day or one API key per account, what is the thing you are actually giving up? These thirty-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
-  matrixHead: "The thirty-five jobs, the incumbent's free cap, and where the work moves",
+  desc: "Forty-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, diffs, cron, images, Base64, Markdown, passwords, sizes, calories, colours, QR and more — each with the incumbent's real cap.",
+  h1: "Forty-five jobs finished in the tab, with no account and nothing uploaded",
+  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month or one API key per account, what is the thing you are actually giving up? These forty-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
+  matrixHead: "The forty-five jobs, the incumbent's free cap, and where the work moves",
   matrix: [
     ["Merge a PDF", "Smallpdf: 2 tasks a day, 5 MB · iLovePDF: 25 files, 100 MB", "/dev/pdf-merge.html", "PDF merge"],
     ["Format JSON", "JSONFormatter.org: save feature uploads, anonymous saves public", "/dev/json-formatter.html", "JSON formatter"],
@@ -456,22 +475,32 @@ const HUB = {
     ["Fund a Solana account", "Docs: 5,080 lamports/byte in Oct 2026 — mainnet today: 2,575", "/dev/lamports-rent.html", "Rent-exempt deposit"],
     ["Verify a download", "sha256sum: streams any size — emn178: a share link carries the input", "/dev/uuid-hash.html", "File checksum"],
     ["Convert an image to WebP", "CloudConvert: 10 credits a day — Convertio: 10 per 24 hours", "/dev/image-compressor.html", "WebP converter"],
-    ["Delete PDF pages", "Adobe: sign in after the upload, 1,500 pages — iLovePDF: 5 files, 100 MB", "/dev/pdf-merge.html", "PDF page removal"]
+    ["Delete PDF pages", "Adobe: sign in after the upload, 1,500 pages — iLovePDF: 5 files, 100 MB", "/dev/pdf-merge.html", "PDF page removal"],
+    ["Minify a JSON payload", "JSONFormatter.org: last document kept in localStorage — CodeBeautify: a File URL box", "/dev/json-formatter.html", "JSON minifier"],
+    ["Compare two JSON documents", "Diffchecker: unified view 5 tries a month — JSON Diff: free, semantic", "/dev/diff-checker.html", "JSON diff"],
+    ["Build a cron line", "crontab.guru: five fields, explained — Crontab Generator: a form and a paid webcron", "/dev/cron-parser.html", "Cron builder"],
+    ["Fit a caption to a limit", "Character Count Online: counts only — WordCounter.net: auto-saves your text", "/dev/word-counter.html", "Character limits"],
+    ["Embed an image as a data URI", "base64-image.de: 1.00 MB upload — base64encode.org: 100 MB, deleted in 15 min", "/dev/base64-url.html", "Image to Base64"],
+    ["Turn Markdown into a page", "MarkdownToHTML: styles and settings still to come — StackEdit: sync to Drive", "/dev/markdown-preview.html", "Markdown to HTML"],
+    ["Convert MB to GB", "UnitConverters.net: a page per pair, 10^6 and 10^9 defined", "/dev/unit-converter.html", "MB to GB"],
+    ["Find maintenance calories", "tdeecalculator.net: TDEE plus macros — Calculator.net: two BMR formulas", "/dev/bmi-calorie-calculator.html", "TDEE"],
+    ["Build a shade ladder", "Coolors: shades and unlimited saving are Pro — ColorHexa: free, one hex", "/dev/color-converter.html", "Colour shades"],
+    ["Put a contact card in a QR", "QR Code Generator: 14 days free — QR TIGER: vCard codes are a paid feature", "/dev/qr-generator.html", "vCard QR"]
   ],
   whyHead: "Why “upload” is the number that matters",
   why: [
     "The free cap on these pages is not a pricing quirk; it is the shape of the product. A server has to receive the file, so the free tier counts files, megabytes or sessions — 5 MB on Smallpdf, 20 images on TinyPNG, two test strings on regex101. A tool that works in your tab has no counter to set, because there is no per-file cost on the other side.",
-    "The same shape appears when what the server holds is not a file but a record. That is why more than half of these pages are about accounts: a password generator that ends in a vault, a campaign link that needs a login to count clicks, a fee estimate behind an API key, a rate quote behind a phone number, a focus timer whose reports need a login, a valuation dashboard sold per seat. Buying a seat is a fair way to get a service — it is just worth knowing which of these jobs is arithmetic and which one genuinely needs someone else’s computer.",
+    "The same shape appears when what the server holds is not a file but a record. That is why more than half of these pages are about accounts: a password generator that ends in a vault, a campaign link that needs a login to count clicks, a fee estimate behind an API key, a rate quote behind a phone number, a focus timer whose reports need a login, a valuation dashboard sold per seat, a QR code that stops working when a trial ends, a shade ladder that belongs to a palette site's paid plan. Buying a seat is a fair way to get a service — it is just worth knowing which of these jobs is arithmetic and which one genuinely needs someone else’s computer.",
     "The other side of the same coin is what an upload costs when the service keeps the file. iLoveIMG deletes within two hours, base64encode.org after the first download or 15 minutes, JSONFormatter.org keeps a saved document until you delete it and makes an anonymous save public. None of those are unreasonable; all of them are promises made by someone else about your file. A tab has no retention window."
   ],
   honestyHead: "What this cluster does not claim",
   honesty: [
     "Each page has a section naming what the other tool does better, because in every one of these jobs there is something: OCR and Office conversion for PDFs, a quantiser that beats a canvas on PNG, PCRE and Python flavours for regex, signature verification for JWTs, AVIF and background removal for images, a real vault behind a password generator, workday and holiday rules behind a date calculator, a percentile service behind a fee estimate. Those are reasons to keep the paid tool for that job, and the pages say so.",
     "Where a number is a vendor's published cap, the page names the vendor page it came from and the day it was read. Where a number is a protocol constant or a published standard — the 5,000-lamport base fee, WCAG's 4.5:1, NIST's 15 characters — the page says that instead of dressing it as a vendor claim. Free tiers change without notice; the check date is on every page for that reason.",
-    "And no page here says a competitor stores, sells or logs what you give it unless the vendor's own page says so. The absence of a promise is not evidence of a crime; it is a reason to read the page you are using."
+    "And no page here says a competitor stores, sells or logs what you give it unless the vendor's own page says so — which is why JSONFormatter.org's localStorage line, WordCounter.net's auto-save and base64-image.de's deletion promise appear as the vendors wrote them. The absence of a promise is not evidence of a crime; it is a reason to read the page you are using."
   ],
   faq: [
-    ["Are these tools really free, with no account?", "Yes. The thirty-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
+    ["Are these tools really free, with no account?", "Yes. The forty-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
     ["If the tool runs in my browser, is my file safe?", "Your file is not uploaded and nothing you type is stored — that part is verifiable by watching the network tab. What a browser page cannot promise is that the script it loaded has not changed since you last visited; the pages here are static files with no third-party script other than the ad and analytics tags named on each page."],
     ["Why compare with a competitor instead of just offering the tool?", "Because the reader is usually mid-task with the other tool open. Knowing that Smallpdf's free tier is two tasks a day or that TinyPNG takes 20 images a session is what decides whether to switch for this file. A page that only says “use ours” does not answer the question the search asked."],
     ["Do these pages work offline?", "The tools do: once the page has loaded, the work happens in the tab, so the network can be off. The pages' ad frames and analytics tag will fail silently offline, which is why the tool itself keeps working."]

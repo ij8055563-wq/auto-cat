@@ -2,11 +2,11 @@
 /* =====================================================================
    The link-and-meta audit check — the whole site, every edit, no browser.
 
-   The 2026-12-11 audit scanned all 787 served pages of autocatsol.com
+   The 2026-12-11 audit scanned all 797 served pages of autocatsol.com
    from the file tree alone (GitHub Pages serves this repository as-is
    under .nojekyll, so the tree IS the deployment) and found 0 broken
    things: 145,396 anchors of which 139,213 are internal, 0 broken; 1,699
-   #fragments, 0 missing; 5,188 asset references, 0 broken; 787 sitemap
+   #fragments, 0 missing; 5,188 asset references, 0 broken; 797 sitemap
    URLs, all served. That result is worth nothing tomorrow unless
    something keeps re-checking it, because every page family here is
    written by a builder and every builder is one edit away from emitting
@@ -43,7 +43,7 @@
         manifest, alternate) resolves; an <img> whose src is a same-site
         file is an image file, not an HTML page behind an image tag.
 
-     7. sitemap.xml. 787 <loc> entries, no duplicates, every one served
+     7. sitemap.xml. 797 <loc> entries, no duplicates, every one served
         here, every one agreeing with its page's canonical and none of
         them noindex; and every indexable page on disk is listed.
 
@@ -78,7 +78,7 @@ const assert = require("node:assert/strict");
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
 const HOST = "autocatsol.com";
-const SITEMAP_SIZE = 787;
+const SITEMAP_SIZE = 797;
 
 /* Directories that hold HTML but publish no page: the test suite, the
    builders, the MCP server, the CLI, the GitHub Action and packed asset
@@ -335,7 +335,7 @@ function imageProblem(url) {
   return "not a url";
 }
 
-/* 33 MB across 787 files is the slowest part of this check by far, and one
+/* 33 MB across 797 files is the slowest part of this check by far, and one
    read at a time spends most of it waiting. Thirty-two in flight cut the
    wall clock roughly in half on the machine this was written on. */
 async function readAll(files) {
@@ -565,7 +565,7 @@ test("an <img> pointing at this site points at an image", async () => {
   nothing(a.notAnImage, "img src is not an image file");
 });
 
-test("sitemap.xml lists 787 URLs, all served, all canonical, none noindex", async () => {
+test("sitemap.xml lists 797 URLs, all served, all canonical, none noindex", async () => {
   const a = await audit();
   assert.equal(a.locs.length, SITEMAP_SIZE, "sitemap.xml holds " + a.locs.length + " URLs, not " + SITEMAP_SIZE);
   nothing(a.duplicateLocs.map(loc => ({ loc })), "sitemap entries are duplicated");

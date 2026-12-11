@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /alternatives/ SEO cluster — thirty-five "free alternative"
+   Builds the /alternatives/ SEO cluster — forty-five "free alternative"
    pages for jobs where the tool people already use asks them to upload
    the thing they are working on, or to make an account before it answers.
 
@@ -8,8 +8,9 @@
      node tools/build-alternatives-pages.js --check    # validate only, no writes
 
    What it writes:
-     alternatives/<slug>.html   thirty-five pages (data: tools/alternatives-pages.data.js
-                                plus alternatives-pages.batch2.js … .batch6a/b/c.js)
+     alternatives/<slug>.html   forty-five pages (data: tools/alternatives-pages.data.js
+                                plus alternatives-pages.batch2.js … .batch6a/b/c.js
+                                and .batch7a/b.js)
      alternatives/index.html    the hub
      sitemap.xml                one <url> per page + the hub (idempotent)
      llms.txt                   one hub line + one direct link per page (idempotent)
@@ -40,11 +41,11 @@ const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternat
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-alternatives35a";
+const BUILD = "2026-12-12-alternatives45a";
 
 /* 10 → "ten", 25 → "twenty-five": the copy that counts the cluster is written
    from the data, so adding a page never leaves a stale "ten" on the hub. */
-const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five" };
+const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five" };
 const COUNT = PAGES.length;
 const WORD = WORDS[COUNT] || String(COUNT);
 const WORD_CAP = WORD.charAt(0).toUpperCase() + WORD.slice(1);
@@ -104,7 +105,17 @@ const TOOL = {
   "solana-rent-exempt-calculator": ["Lamports, SOL & Rent-Exempt Balance Calculator", "/dev/lamports-rent.html"],
   "file-checksum-sha256-no-upload": ["UUID & Hash Tool", "/dev/uuid-hash.html"],
   "webp-converter-no-upload": ["Image Compressor", "/dev/image-compressor.html"],
-  "remove-pages-from-pdf": ["PDF Merge & Split", "/dev/pdf-merge.html"]
+  "remove-pages-from-pdf": ["PDF Merge & Split", "/dev/pdf-merge.html"],
+  "json-minifier-no-upload": ["JSON Formatter & Validator", "/dev/json-formatter.html"],
+  "json-diff-checker": ["Diff Checker", "/dev/diff-checker.html"],
+  "cron-expression-builder": ["Cron Expression Parser", "/dev/cron-parser.html"],
+  "character-limit-checker": ["Word Counter", "/dev/word-counter.html"],
+  "image-to-base64-data-uri": ["Base64 & URL Encoder", "/dev/base64-url.html"],
+  "markdown-to-html-converter": ["Markdown Preview", "/dev/markdown-preview.html"],
+  "mb-to-gb-converter": ["Unit Converter", "/dev/unit-converter.html"],
+  "tdee-calculator-no-account": ["BMI & Calorie Calculator", "/dev/bmi-calorie-calculator.html"],
+  "color-shades-generator": ["Color Converter", "/dev/color-converter.html"],
+  "vcard-qr-code-generator": ["QR Code Generator", "/dev/qr-generator.html"]
 };
 
 /* ---------------- validation ---------------- */
@@ -777,7 +788,7 @@ function updateLlms() {
   /* 2. the hub line, after the Comparisons hub entry. Rewritten every run for
         the same reason: the job list and the count belong to this file. */
   const hubLine = "- [No-upload alternatives](https://autocatsol.com/alternatives/): " + COUNT +
-    " pages for the jobs where the free tool asks you to upload what you are working on, or asks for an account before it answers — PDF merge, JSON, timestamps, regex, Base64, diff, images, QR, JWT, cron, SQL, UUIDs, Markdown, word counts, CSV, passwords, time zones, units, BMI, UTM, dates, colour, FDV, Base58, fees, percentages, loans, savings, tips, focus timers, slippage, rent, checksums, WebP, PDF pages — each with the incumbent's published cap and a tool that runs in the tab.";
+    " pages for the jobs where the free tool asks you to upload what you are working on, or asks for an account before it answers — PDF, JSON, diffs, timestamps, regex, Base64, images, QR, JWT, cron, SQL, UUIDs, Markdown, word counts, CSV, passwords, zones, units, BMI, TDEE, UTM, dates, colour, FDV, Base58, fees, percentages, loans, savings, tips, timers, slippage, rent, checksums, WebP, shades — each with the incumbent\u2019s published cap.";
   const hubLines = txt.split("\n");
   const hubAt = hubLines.findIndex(l => l.indexOf("[No-upload alternatives]") !== -1);
   if (hubAt !== -1) hubLines[hubAt] = hubLine;
@@ -788,11 +799,12 @@ function updateLlms() {
   }
   txt = hubLines.join("\n");
   /* 3. one direct link per page, in data order, before the Q&A section.
-        Bare links since the cluster reached thirty-five: llms.txt has an
-        8 KB gzip budget and a one-clause tail on every line pushed it over.
-        The label still says what the job is, and each linked page carries
-        its own schema and description, so nothing is lost that an engine
-        that follows the link does not get in full. */
+        Bare links since the cluster reached thirty-five, and the hub line
+        above lost its job enumeration when it reached forty-five: llms.txt
+        has an 8 KB gzip budget and a one-clause tail on every line pushed
+        it over. The label still says what the job is, and each linked page
+        carries its own schema and description, so nothing is lost that an
+        engine that follows the link does not get in full. */
   const linkLines = PAGES.map(p => `- [${SHORT[p.slug][0]} without an upload](${urlFor(p.slug)})`);
   const lines = txt.split("\n");
   const head = lines.findIndex(l => l.trim() === "### No-upload alternatives");

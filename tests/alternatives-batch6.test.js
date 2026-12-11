@@ -3,7 +3,7 @@
    tests/alternatives-batch6.test.js
 
    The ten pages added to /alternatives/ on 2026-12-12, when the cluster
-   went from twenty-five to thirty-five and reached the jobs it had left
+   went from twenty-five to forty-five and reached the jobs it had left
    out: the everyday money calculators (percentage, loan payment,
    compound interest, a tip split), a focus timer, slippage against a pool,
    the Solana storage deposit, a file checksum, a WebP conversion and a PDF
@@ -16,9 +16,9 @@
    pages only:
 
      1. The ten slugs are in the data, on disk, self-canonical, and the
-        cluster is thirty-five pages in all.
+        cluster is forty-five pages in all.
      2. No two pages in the whole cluster share a title, a description or
-        a keyword — thirty-five pages aimed at thirty-five searches.
+        a keyword — forty-five pages aimed at forty-five searches.
      3. Every new page compares on the account, and its own column says
         the account is never asked for.
      4. Every new page cites at least one source outside autocatsol.com,
@@ -83,7 +83,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-six pages exist, and are self-canonical");
-ok("the cluster holds thirty-five pages", PAGES.length === 35, PAGES.length);
+ok("the cluster holds forty-five pages", PAGES.length === 45, PAGES.length);
 BATCH6.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -97,7 +97,7 @@ BATCH6.forEach(slug => {
 });
 
 /* ---------- 2. no two pages share a title, description or keyword ---------- */
-console.log("\n== thirty-five pages, thirty-five searches");
+console.log("\n== forty-five pages, forty-five searches");
 function dupes(values) {
   const seen = {}, out = [];
   values.forEach(v => {
@@ -186,7 +186,7 @@ Object.keys(SHARED).forEach(slug => {
 });
 
 /* ---------- 7. the hub's matrix is the cluster ---------- */
-console.log("\n== the hub matrix carries every one of the thirty-five");
+console.log("\n== the hub matrix carries every one of the forty-five");
 ok("the matrix has one row per page", HUB.matrix.length === PAGES.length, [HUB.matrix.length, PAGES.length]);
 const matrixLinks = HUB.matrix.map(r => r[2]);
 ok("every matrix row links a file that exists", matrixLinks.every(exists), matrixLinks.filter(l => !exists(l)));
@@ -197,7 +197,7 @@ ok("no tool serves more than two jobs",
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("35 comparisons") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("45 comparisons") !== -1);
 ok("every new page has a hub card",
   BATCH6.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
 
