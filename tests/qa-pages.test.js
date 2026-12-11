@@ -26,7 +26,11 @@
         the FAQPage asks exactly the questions the <summary> rows ask, and
         the BreadcrumbList ends at the page's own URL.
      5. The page is not a coin page: no "$AUTOCAT" ticker, no holder-count
-        claim, no referral chip, no external link off autocatsol.com.
+        claim, and the only outbound links are the four sponsored desks
+        (Trojan Bot, GMGN.AI, OKX Web3, Bybit) that every other page family
+        on the site already carries — one card in the body, one chip row in
+        the footer, the same URLs, order, rel and disclosure sentence as the
+        578 pages that had them, so an audit of the site finds one shape.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
      7. Sitemap and hub agree: 750 URLs, the one hundred and one /qa/ URLs
@@ -51,6 +55,22 @@ const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
 const ADSENSE = "ca-pub-5516996710274122";
 const TODAY = "2026-12-10";
+
+/* The four desks, exactly as the 578 other pages on the site print them
+   (scan/, errors/, glossary/, compare/, guides/, badge/). The href strings
+   are the HTML form, so the Bybit row keeps its &amp; escapes. */
+const DESKS = [
+  { name: "Trojan Bot", cls: "ft-trojan", tag: "10% Fee Off",
+    href: "https://t.me/solana_trojanbot?start=r-00junjne4u5" },
+  { name: "GMGN.AI", cls: "ft-gmgn", tag: "Smart Money &amp; Chart",
+    href: "https://gmgn.ai/?ref=jE7Ondch" },
+  { name: "OKX Web3", cls: "ft-okx", tag: "5% Fee Off",
+    href: "https://web3.okx.com/join/AUTOCAT" },
+  { name: "Bybit", cls: "ft-bybit", tag: "$100 Welcome Gift",
+    href: "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" }
+];
+const DESK_HREFS = DESKS.map(d => d.href);
+function count(hay, needle) { return hay.split(needle).length - 1; }
 
 let failures = 0;
 function ok(label, cond, extra) {
@@ -382,11 +402,31 @@ SLUGS.forEach(slug => {
   ok(slug + ": no $AUTOCAT ticker", html.indexOf("$AUTOCAT") === -1);
   ok(slug + ": no holder-count claim", !/\b\d[\d,]*\s+(?:real\s+|actual\s+)?holders\b/i.test(html),
     (html.match(/\b\d[\d,]*\s+(?:real\s+|actual\s+)?holders\b/i) || [])[0]);
-  ok(slug + ": no referral chip and no sponsor box",
-    !/class="ft-(?!more)|class="fasttrade"|Referral links/.test(html));
+
+  /* ---------- 4b. the four desks, in the one shape the site already uses ---------- */
+  ok(slug + ": carries exactly one Fast Trade card and one footer chip row",
+    count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1,
+    [count(html, 'class="fasttrade"'), count(html, 'class="ft-foot"')]);
+  DESKS.forEach(d => {
+    ok(slug + ": opens " + d.name + " in a new tab with rel=sponsored",
+      html.indexOf('<a class="ft-btn ' + d.cls + '" href="' + d.href +
+        '" target="_blank" rel="sponsored noopener noreferrer"') !== -1);
+    ok(slug + ": repeats " + d.name + " as a footer chip with the same terms",
+      html.indexOf('<a class="ft-chip ' + d.cls + '" href="' + d.href +
+        '" target="_blank" rel="sponsored noopener noreferrer"') !== -1);
+    ok(slug + ": prints " + d.name + "'s offer in both shapes", count(html, "<em>" + d.tag + "</em>") === 2,
+      count(html, "<em>" + d.tag + "</em>"));
+  });
+  ok(slug + ": the desks keep the site's order Trojan -> GMGN -> OKX -> Bybit",
+    DESK_HREFS.every((h, i) => i === 0 || html.indexOf('href="' + h + '"') > html.indexOf('href="' + DESK_HREFS[i - 1] + '"')));
+  ok(slug + ": the card is tagged a referral", html.indexOf('<span class="ft-tag">Referral</span>') !== -1);
+  ok(slug + ": the commission is stated in words, not only in rel",
+    html.indexOf("Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.") !== -1);
   const external = Array.from(html.matchAll(/<a\s[^>]*href="(https?:[^"]+)"/g)).map(m => m[1])
     .filter(h => h.indexOf(SITE + "/") !== 0);
-  ok(slug + ": every outbound link stays on autocatsol.com", external.length === 0, external);
+  ok(slug + ": the only outbound links are the four desks, each twice",
+    external.length === 8 && external.every(h => DESK_HREFS.indexOf(h) !== -1),
+    external.filter(h => DESK_HREFS.indexOf(h) === -1));
 
   /* ---------- 5. the links resolve ---------- */
   const hrefs = Array.from(html.matchAll(/href="(\/[^"#?]*)"/g)).map(m => m[1]);
@@ -436,6 +476,11 @@ ok("the hub's ItemList lists the same hundred URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s + ".html").sort()), list && list.itemListElement.map(i => i.url));
 ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] === "CollectionPage"));
+ok("the hub carries the same card and chip row as the answers",
+  count(hub, 'class="fasttrade"') === 1 && count(hub, 'class="ft-foot"') === 1,
+  [count(hub, 'class="fasttrade"'), count(hub, 'class="ft-foot"')]);
+ok("the hub links all four desks in both shapes",
+  DESKS.every(d => count(hub, 'href="' + d.href + '"') === 2));
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);

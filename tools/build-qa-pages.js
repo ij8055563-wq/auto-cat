@@ -109,6 +109,54 @@ function codeBlock(code) {
   const escCode = l => String(l).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return "      <pre><code>" + code.lines.map(escCode).join("\n") + "</code></pre>";
 }
+/* ---------------- ⚡ fast trade & snipe ----------------
+   2026-12-11: the /qa/ answers join the 578 pages that already carry the four
+   desks (scan/, errors/, glossary/, compare/, guides/). The four URLs, the
+   order, the classes, the "Referral" tag and the ft-note sentence are copied
+   character for character from that block — the same shape and the same
+   disclosure an audit finds on every other page, not a second variant. Only
+   ft-sub is this family's own line, the way each of those families writes
+   its own. Links open in a new tab with rel="sponsored noopener noreferrer"
+   so the commercial relationship is machine-readable as well as printed. */
+const REF = [
+  { cls: "ft-trojan", ico: "🛡️", name: "Trojan Bot", tag: "10% Fee Off",
+    href: "https://t.me/solana_trojanbot?start=r-00junjne4u5",
+    title: "Trojan Bot on Telegram — 10% fee off" },
+  { cls: "ft-gmgn", ico: "🧠", name: "GMGN.AI", tag: "Smart Money &amp; Chart",
+    href: "https://gmgn.ai/?ref=jE7Ondch",
+    title: "GMGN.AI — smart money tracking and charts" },
+  { cls: "ft-okx", ico: "🪙", name: "OKX Web3", tag: "5% Fee Off",
+    href: "https://web3.okx.com/join/AUTOCAT",
+    title: "OKX Web3 wallet — 5% fee off" },
+  { cls: "ft-bybit", ico: "🏦", name: "Bybit", tag: "$100 Welcome Gift",
+    href: "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link",
+    title: "Bybit — $100 welcome gift for new users" }
+];
+function fastTrade() {
+  return `    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the answer, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+${REF.map(r => `        <a class="ft-btn ${r.cls}" href="${r.href}" target="_blank" rel="sponsored noopener noreferrer" title="${r.title}">
+          <span class="ft-ico" aria-hidden="true">${r.ico}</span>
+          <span class="ft-txt"><b>${r.name}</b><em>${r.tag}</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>`).join("\n")}
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>`;
+}
+function fastTradeFoot() {
+  return `    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+${REF.map(r => `      <a class="ft-chip ${r.cls}" href="${r.href}" target="_blank" rel="sponsored noopener noreferrer" title="${r.title}">${r.ico} ${r.name} <em>${r.tag}</em></a>`).join("\n")}
+    </div>`;
+}
+
 function head(p) {
   const url = SITE + "/qa/" + p.slug + ".html";
   const ld = {
@@ -244,6 +292,7 @@ function footer() {
   <div class="wrap">
     <span>© 2026 AutoCat · free tools that read public data in your browser</span>
 ${ftMore()}
+${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>
       <a href="/qa/">Q&amp;A</a>
@@ -346,6 +395,8 @@ ${p.faq.map((f, i) => `      <details${i === 0 ? " open" : ""}>
     </section>
 
 ${crossLinks(p)}
+
+${fastTrade()}
 
 ${disclaimer(p)}
   </div>
@@ -528,6 +579,8 @@ ${cardsFor(g)}`).join("\n\n")}
         <a class="rel" href="/glossary/"><b>Glossary</b><span>Sixty terms in plain language, from authority renounced to token decimals.</span></a>
       </div>
     </article>
+
+${fastTrade()}
 
     <p class="disclaimer-box"><b>Scope.</b> These answers explain how a standard or a public API behaves, and each one names the date its evidence was read. Another implementation, version or RPC provider can differ. Nothing here is financial advice, and nothing here is a security review of a token. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
   </div>
