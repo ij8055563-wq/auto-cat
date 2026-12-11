@@ -885,6 +885,16 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     });
   }
 
+  /* A data size is a magnitude, not a coordinate: 0 B is the smallest size
+     there is, so a negative byte count is refused rather than converted into
+     a table of negative sizes. Every other category keeps its sign, because a
+     temperature below zero and a displacement are real values. */
+  function magnitudeError(catId, value) {
+    if (catId !== 'data') return '';
+    if (typeof value !== 'number' || !isFinite(value) || value >= 0) return '';
+    return 'A data size cannot be negative — 0 B is the smallest size there is. Enter a number from 0 up.';
+  }
+
   /* ---- numbers -------------------------------------------------------- */
 
   /* A comma is a thousands separator only where it groups three digits. Every
@@ -961,6 +971,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     unit: unit,
     convert: convert,
     convertAll: convertAll,
+    magnitudeError: magnitudeError,
     parseNumber: parseNumber,
     cleanNumber: cleanNumber,
     commaNote: commaNote,
@@ -1109,6 +1120,14 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
         el.convLine.textContent = 'Enter a number to convert.';
         el.unitBody.innerHTML = '<tr><td class="unit">—</td><td class="val">—</td></tr>';
         setStatus('bad', 'That is not a number');
+        return null;
+      }
+
+      var sizeError = E.magnitudeError ? E.magnitudeError(state.cat, n) : '';
+      if (sizeError) {
+        el.convLine.textContent = sizeError;
+        el.unitBody.innerHTML = '<tr><td class="unit">—</td><td class="val">—</td></tr>';
+        setStatus('bad', 'A size cannot be negative');
         return null;
       }
 

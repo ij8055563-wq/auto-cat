@@ -681,7 +681,15 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
     return a + ' × ' + b;
   }
 
+  /**
+   * The quality to encode at. An empty box is not a request for the lowest
+   * setting: Number('') is 0, which used to land on QUALITY_MIN and compress a
+   * photo at 10 for a field the reader had simply cleared. Nothing typed means
+   * the default 80; a number outside 10-100 is still clamped to the range.
+   */
   function clampQuality(v) {
+    if (v == null) return QUALITY_DEFAULT;
+    if (typeof v === 'string' && v.trim() === '') return QUALITY_DEFAULT;
     var q = Math.round(Number(v));
     if (!isFinite(q)) return QUALITY_DEFAULT;
     return Math.min(QUALITY_MAX, Math.max(QUALITY_MIN, q));
@@ -967,6 +975,12 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
     return 'compressed-images-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.zip';
   }
 
+  /**
+   * One name per file inside the ZIP. A duplicate gets a counter, and a name
+   * that already ends in one — photo-2.jpg — continues from that counter
+   * rather than stacking a second suffix, so the second photo-2.jpg is
+   * photo-3.jpg and not photo-2-2.jpg.
+   */
   function uniqueZipNames(names) {
     var seen = {}, out = [];
     for (var i = 0; i < names.length; i++) {
@@ -975,9 +989,12 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
       var dot = n.lastIndexOf('.');
       var stem = dot > 0 ? n.slice(0, dot) : n;
       var ext = dot > 0 ? n.slice(dot) : '';
-      var k = 2;
-      while (seen[stem + '-' + k + ext]) k += 1;
-      var candidate = stem + '-' + k + ext;
+      var numbered = /^(.*[^-])-(\d+)$/.exec(stem);
+      var base = numbered ? numbered[1] : stem;
+      var k = numbered ? Number(numbered[2]) + 1 : 2;
+      if (!(k >= 2)) k = 2;
+      while (seen[base + '-' + k + ext]) k += 1;
+      var candidate = base + '-' + k + ext;
       seen[candidate] = 1;
       out.push(candidate);
     }

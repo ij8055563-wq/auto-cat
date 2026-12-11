@@ -141,6 +141,7 @@ p{margin:0 0 12px}
   background:#0b0718;color:var(--text);font-family:inherit;font-size:14px;width:100%}
 .field input:focus,.field select:focus{outline:2px solid rgba(153,69,255,.55);outline-offset:1px}
 .fieldgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin:0 0 4px}
+.rangehint{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#FFD08A}
 
 /* status line */
 .status{margin:14px 0 0;min-height:20px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
@@ -348,6 +349,7 @@ details p{margin:0 0 14px;font-size:14px;color:var(--muted)}
           <input type="text" id="ranges" inputmode="text" autocomplete="off" spellcheck="false" placeholder="1-3, 5, 8-">
         </label>
       </div>
+      <p class="rangehint" id="rangeHint" aria-live="polite" hidden></p>
 
       <div class="btns2">
         <button type="button" class="btn primary" id="btnExtract" disabled>Extract pages</button>
@@ -659,6 +661,7 @@ details p{margin:0 0 14px;font-size:14px;color:var(--muted)}
       sel.value = wanted;
     }
     updateSplitButtons();
+    updateRangeHint();
   }
 
   function currentSplit() {
@@ -669,6 +672,27 @@ details p{margin:0 0 14px;font-size:14px;color:var(--muted)}
     var f = currentSplit();
     $("btnExtract").disabled = !f;
     $("btnSplitAll").disabled = !f;
+  }
+
+  /* The range box explains itself while it is typed in: a range that runs past
+     the last page, a page that appears twice, or a token this file cannot
+     answer. Nothing is left to the extract button to admit. */
+  function updateRangeHint() {
+    var note = $("rangeHint");
+    var f = currentSplit();
+    var text = String($("ranges").value).trim();
+    if (!note) return;
+    if (!f || !text) { note.hidden = true; note.textContent = ""; return; }
+    var parsed = parseRanges(text, f.pages || 1);
+    var bits = [];
+    if (parsed.bad.length) {
+      bits.push("This file has " + f.pages + " page" + (f.pages === 1 ? "" : "s") +
+        ", so " + parsed.bad.join(", ") + " " + (parsed.bad.length === 1 ? "is" : "are") +
+        " not in it. Use 1" + (f.pages > 1 ? "-" + f.pages : "") + ".");
+    }
+    parsed.notes.forEach(function (n) { bits.push(n); });
+    note.hidden = !bits.length;
+    note.textContent = bits.join(" ");
   }
 
   /* ---------------- adding files ---------------- */
@@ -735,32 +759,80 @@ details p{margin:0 0 14px;font-size:14px;color:var(--muted)}
   }
 
   /* ---------------- page ranges ---------------- */
+  /* Page 2, 3, 4 as "2-4" — one line for a run of pages. */
+  function listPages(numbers) {
+    var sorted = numbers.slice().sort(function (a, b) { return a - b; });
+    var out = [], i = 0;
+    while (i < sorted.length) {
+      var j = i;
+      while (j + 1 < sorted.length && sorted[j + 1] === sorted[j] + 1) j += 1;
+      out.push(i === j ? String(sorted[i]) : sorted[i] + "-" + sorted[j]);
+      i = j + 1;
+    }
+    return out.join(", ");
+  }
+
+  /**
+   * What the reader typed, against the file they picked.
+   *
+   *   pages     1-based page numbers in the order typed, each page once
+   *   bad       tokens that name nothing inside this file
+   *   notes     what was done to a token rather than refused: a range that ran
+   *             past the last page and was stopped there, or a page that came
+   *             up in more than one range
+   *
+   * A range is never clamped without a word: 1-99 on a five-page file is
+   * pages 1-5 and a note saying so, and a page that appears twice is copied
+   * once, which the note says too.
+   */
   function parseRanges(text, pageCount) {
-    var out = [], bad = [];
+    var total = Math.max(0, Math.floor(Number(pageCount) || 0));
+    var out = [], bad = [], notes = [], seen = {}, repeated = [];
+
+    function take(page) {
+      if (seen[page]) {
+        if (repeated.indexOf(page) === -1) repeated.push(page);
+        return;
+      }
+      seen[page] = 1;
+      out.push(page - 1);
+    }
+
     String(text).split(",").forEach(function (part) {
       var s = part.trim();
       if (!s) return;
       var m = s.match(/^(\d+)\s*(?:-|–|to)\s*(\d*)$/i);
       if (m) {
         var from = parseInt(m[1], 10);
-        var to = m[2] ? parseInt(m[2], 10) : pageCount;
-        if (from < 1 || to < from || from > pageCount) { bad.push(s); return; }
-        to = Math.min(to, pageCount);
-        for (var p = from; p <= to; p += 1) out.push(p - 1);
+        var to = m[2] ? parseInt(m[2], 10) : total;
+        if (from < 1 || to < from || from > total) { bad.push(s); return; }
+        if (to > total) {
+          notes.push(s + " runs past page " + total + ", so only " + from + "-" +
+            total + " is taken.");
+          to = total;
+        }
+        for (var p = from; p <= to; p += 1) take(p);
         return;
       }
       var one = s.match(/^(\d+)$/);
       if (one) {
         var n = parseInt(one[1], 10);
-        if (n < 1 || n > pageCount) { bad.push(s); return; }
-        out.push(n - 1);
+        if (n < 1 || n > total) { bad.push(s); return; }
+        take(n);
         return;
       }
       var all = s.match(/^(all|\*)$/i);
-      if (all) { for (var q = 0; q < pageCount; q += 1) out.push(q); return; }
+      if (all) { for (var q = 1; q <= total; q += 1) take(q); return; }
       bad.push(s);
     });
-    return { pages: out, bad: bad };
+
+    if (repeated.length) {
+      notes.push("Page" + (repeated.length === 1 ? " " : "s ") + listPages(repeated) +
+        " came up more than once, so " + (repeated.length === 1 ? "it is" : "each is") +
+        " copied once.");
+    }
+
+    return { pages: out, bad: bad, notes: notes };
   }
 
   /* ---------------- merge ---------------- */
@@ -808,12 +880,15 @@ details p{margin:0 0 14px;font-size:14px;color:var(--muted)}
     var f = currentSplit();
     if (!f) return;
     var parsed = parseRanges($("ranges").value, f.pages || 1);
-    if (!parsed.pages.length) {
-      setStatus("statusSplit", "err", $("ranges").value.trim() ? "Those pages are outside this file. It has " + f.pages + " page" + (f.pages === 1 ? "" : "s") + "." : "Type the pages you want first, for example 1-3, 5.");
+    var filePages = "this file has " + f.pages + " page" + (f.pages === 1 ? "" : "s") +
+      (f.pages > 1 ? ", so the pages you can take are 1-" + f.pages : ", page 1");
+    if (parsed.bad.length) {
+      setStatus("statusSplit", "err", "Check " + parsed.bad.join(", ") + ": " + filePages + ".");
+      updateRangeHint();
       return;
     }
-    if (parsed.bad.length) {
-      setStatus("statusSplit", "err", "Check these: " + parsed.bad.join(", "));
+    if (!parsed.pages.length) {
+      setStatus("statusSplit", "err", $("ranges").value.trim() ? "Nothing to take: " + filePages + "." : "Type the pages you want first, for example 1-3, 5.");
       return;
     }
     $("btnExtract").disabled = true;
@@ -962,8 +1037,12 @@ details p{margin:0 0 14px;font-size:14px;color:var(--muted)}
       setStatus("statusMerge", "", "Waiting for a file");
       setStatus("statusSplit", "", "Add a PDF to begin");
     });
-    $("splitFile").addEventListener("change", updateSplitButtons);
+    $("splitFile").addEventListener("change", function () {
+      updateSplitButtons();
+      updateRangeHint();
+    });
     $("ranges").addEventListener("input", function () {
+      updateRangeHint();
       if ($("statusSplit").className.indexOf("err") !== -1) setStatus("statusSplit", "", "");
     });
     $("ranges").addEventListener("keydown", function (e) {

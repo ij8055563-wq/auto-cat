@@ -1582,6 +1582,11 @@ table.params td.t{width:1%;white-space:nowrap}
       pathname: url.pathname,
       hash: url.hash,
       params: params,
+      /* a sign-in typed before the domain: kept apart so the builder can say
+         that it is leaving it out, rather than dropping it in silence */
+      userinfo: (url.username || url.password)
+        ? { username: url.username, password: url.password }
+        : null,
       hasUtm: params.some(function (p) { return UTM_KEYS.indexOf(p.key) !== -1; })
     };
   }
@@ -1684,6 +1689,11 @@ table.params td.t{width:1%;white-space:nowrap}
     });
 
     if (parsed && parsed.ok) {
+      if (parsed.userinfo) {
+        var who = parsed.userinfo.username ? parsed.userinfo.username +
+          (parsed.userinfo.password ? ':••••' : '') + '@' : '••••@';
+        add('warn', 'The address has a sign-in before the domain (' + who + '). The tagged link leaves it out — a campaign URL is pasted into ads, emails and posts, so a login there would travel with it. Nothing else about the address changes.');
+      }
       var seen = {};
       parsed.params.forEach(function (p) {
         if (UTM_KEYS.indexOf(p.key) === -1) return;
@@ -2072,7 +2082,7 @@ table.params td.t{width:1%;white-space:nowrap}
       if (!built.utmCount) {
         setStatus('warn', 'No campaign tags yet');
       } else if (warnings.length) {
-        setStatus('warn', 'Ready · ' + warnings.length + ' naming note' + (warnings.length === 1 ? '' : 's'));
+        setStatus('warn', 'Ready · ' + warnings.length + (warnings.length === 1 ? ' note' : ' notes'));
       } else {
         setStatus('ok', 'Ready · ' + built.utmCount + ' campaign tag' + (built.utmCount === 1 ? '' : 's'));
       }
