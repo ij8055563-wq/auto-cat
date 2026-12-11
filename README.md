@@ -210,7 +210,7 @@ scan/ · glossary/ · errors/ · compare/ · guides/   the 448 generated pages
 ko/ ja/ zh/ es/ fr/ de/ pt/ tr/ vi/ id/guides/   the translated guides
 i18n/               the six translation dictionaries the terminal loads
 badge/              the embeddable "checked by AutoCat" badge page
-sitemap.xml · robots.txt · llms.txt · version.json   crawl and build stamps
+sitemap.xml · robots.txt · rss.xml · llms.txt · version.json   crawl, feed and build stamps
 tests/              node test suite (no dependencies)
 LICENSE             MIT
 ```
