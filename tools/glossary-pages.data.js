@@ -21,8 +21,17 @@
    ===================================================================== */
 "use strict";
 
+/* Three dates, because they are three different facts — the same split the
+   /compare/ cluster uses. TODAY is the day the cluster went live and it is
+   what datePublished reports; LAST_CHECKED is the day the copy was last read
+   and it is what the reader is told; MODIFIED is the day these pages were
+   last edited, and it is what dateModified and the sitemap's lastmod report.
+   Keeping them apart is the point: a page that says "checked today" while
+   its markup was last touched a week ago is the mismatch a reviewer spots
+   first. */
 const TODAY = "2026-12-08";
-const LAST_CHECKED = "8 December 2026";
+const LAST_CHECKED = "11 December 2026";
+const MODIFIED = "2026-12-11";
 
 const TERMS = [
   /* ==================================================================
@@ -2043,5 +2052,6 @@ const { TERMS6 } = require("./glossary-pages.batch6.js");
 module.exports = {
   TERMS: TERMS.concat(TERMS2, TERMS3, TERMS4, TERMS5, TERMS6),
   TODAY,
-  LAST_CHECKED
+  LAST_CHECKED,
+  MODIFIED
 };

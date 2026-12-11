@@ -20,7 +20,17 @@
    ===================================================================== */
 "use strict";
 
+/* Three dates, because they are three different facts — the same split the
+   /compare/ and /glossary/ clusters use. TODAY is the day the cluster went
+   live and it is what datePublished reports; PUBLISHED is that same day in
+   the form a reader sees; LAST_CHECKED is the day the copy was last read and
+   it is what the disclaimers and the hero line say; MODIFIED is the day these
+   pages were last edited, and it is what dateModified and the sitemap's
+   lastmod report. */
 const TODAY = "2026-12-08";
+const PUBLISHED = "8 December 2026";
+const LAST_CHECKED = "11 December 2026";
+const MODIFIED = "2026-12-11";
 
 const GUIDES = [
   /* ==================================================================
@@ -1420,4 +1430,4 @@ const GUIDES = [
   },
 ];
 
-module.exports = { GUIDES: GUIDES.concat(require("./guides-pages.batch2.js").GUIDES2, require("./guides-pages.batch3.js").GUIDES3, require("./guides-pages.batch4.js").GUIDES4, require("./guides-pages.batch5.js").GUIDES5), TODAY, LAST_CHECKED: "8 December 2026" };
+module.exports = { GUIDES: GUIDES.concat(require("./guides-pages.batch2.js").GUIDES2, require("./guides-pages.batch3.js").GUIDES3, require("./guides-pages.batch4.js").GUIDES4, require("./guides-pages.batch5.js").GUIDES5), TODAY, PUBLISHED, LAST_CHECKED, MODIFIED };

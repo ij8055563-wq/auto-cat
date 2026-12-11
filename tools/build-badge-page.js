@@ -35,6 +35,10 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-08-badge1a";
 const TODAY = "2026-12-08";
+/* the check date the reader is told, and the day these pages were edited.
+   datePublished keeps TODAY, so the page does not pretend it is new. */
+const LAST_CHECKED = "11 December 2026";
+const MODIFIED = "2026-12-11";
 const DESC = "A free, embeddable safety check badge for any Solana project: pick a style, get HTML or Markdown that links to the 176-tool AutoCat terminal.";
 const TITLE = "Free Solana Check Badge: Embed AutoCat on Your Site";
 const ALT = "Checked with AutoCat — free 176-tool Solana terminal";
@@ -156,7 +160,7 @@ function ld() {
         isPartOf: { "@id": SITE + "/#website" },
         inLanguage: "en",
         datePublished: TODAY,
-        dateModified: TODAY,
+        dateModified: MODIFIED,
         breadcrumb: { "@id": url + "#breadcrumb" }
       },
       {
@@ -330,7 +334,7 @@ ${headerNav()}
     <div class="cmp-hero g-hero gl-hero">
       <p class="lg-eyebrow">Free for any Solana project</p>
       <h1>Put the free check on your own site</h1>
-      <p class="lg-meta">Checked 8 December 2026 · AutoCat research desk · static SVG, no script, no sign-up</p>
+      <p class="lg-meta">Checked ${LAST_CHECKED} · AutoCat research desk · static SVG, no script, no sign-up</p>
       <p class="lg-lede">If you ran the checks — the mint's authorities, the token program's extensions, the LP holder, the first buyers — say so where people can see it. This badge is a small image and a link, hosted free, and it takes one paste to add to a README, a docs page or a project site.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">3 styles</span>

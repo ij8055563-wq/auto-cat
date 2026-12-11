@@ -31,7 +31,7 @@ const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "glossary");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
-const { TERMS, TODAY, LAST_CHECKED } = require("./glossary-pages.data.js");
+const { TERMS, TODAY, LAST_CHECKED, MODIFIED } = require("./glossary-pages.data.js");
 const { intlAltsFor } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
 /* The scan count printed in the "live token scans" cross-links comes from
@@ -170,7 +170,7 @@ function ldFor(p) {
         mainEntity: { "@id": url + "#term" },
         inLanguage: "en",
         datePublished: TODAY,
-        dateModified: TODAY,
+        dateModified: MODIFIED,
         breadcrumb: { "@id": url + "#breadcrumb" },
         primaryImageOfPage: { "@id": SITE + "/#logo" }
       },
@@ -526,7 +526,7 @@ function hub() {
         isPartOf: { "@id": SITE + "/#website" },
         inLanguage: "en",
         datePublished: TODAY,
-        dateModified: TODAY,
+        dateModified: MODIFIED,
         breadcrumb: { "@id": url + "#breadcrumb" },
         mainEntity: { "@id": url + "#set" }
       },
@@ -774,7 +774,7 @@ function updateSitemap() {
   if (!missing.length) { console.log("  = sitemap already lists the glossary cluster"); return; }
   const block = missing.map(e => `  <url>
     <loc>${e.loc}</loc>
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${MODIFIED}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${e.priority}</priority>
   </url>`).join("\n");

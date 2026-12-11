@@ -52,7 +52,9 @@ const COMPARE = require("./compare-pages.data.js");
 const GUIDES_DATA = require("./guides-pages.data.js");
 const GLOSSARY_DATA = require("./glossary-pages.data.js");
 const ERRORS_DATA = require("./errors-pages.data.js");
-const BADGE_TODAY = "2026-12-08";
+/* /badge/ was last edited on 11 December 2026 (its check date), so its row
+   reports that day rather than its publication day. */
+const BADGE_MODIFIED = "2026-12-11";
 const BOOKMARKLET_TODAY = "2026-12-08";
 const INTL_DATA = require("./guides-intl.data.js");
 
@@ -944,12 +946,12 @@ function sitemap() {
   rows.push(["https://autocatsol.com/guides.html", TODAY, "monthly", "0.8"]);
   /* the /guides/ cluster is written by tools/build-guides-pages.js; keep its
      URLs here too, so rebuilding the scan cluster never drops them. */
-  rows.push(["https://autocatsol.com/guides/", GUIDES_DATA.TODAY, "monthly", "0.9"]);
-  GUIDES_DATA.GUIDES.forEach(g => rows.push(["https://autocatsol.com/guides/" + g.slug + ".html", GUIDES_DATA.TODAY, "monthly", "0.8"]));
+  rows.push(["https://autocatsol.com/guides/", GUIDES_DATA.MODIFIED || GUIDES_DATA.TODAY, "monthly", "0.9"]);
+  GUIDES_DATA.GUIDES.forEach(g => rows.push(["https://autocatsol.com/guides/" + g.slug + ".html", GUIDES_DATA.MODIFIED || GUIDES_DATA.TODAY, "monthly", "0.8"]));
   /* the /glossary/ cluster is written by tools/build-glossary-pages.js; keep
      its URLs here too, so a scan rebuild never drops them. */
-  rows.push(["https://autocatsol.com/glossary/", GLOSSARY_DATA.TODAY, "monthly", "0.9"]);
-  GLOSSARY_DATA.TERMS.forEach(g => rows.push(["https://autocatsol.com/glossary/" + g.slug + ".html", GLOSSARY_DATA.TODAY, "monthly", "0.7"]));
+  rows.push(["https://autocatsol.com/glossary/", GLOSSARY_DATA.MODIFIED || GLOSSARY_DATA.TODAY, "monthly", "0.9"]);
+  GLOSSARY_DATA.TERMS.forEach(g => rows.push(["https://autocatsol.com/glossary/" + g.slug + ".html", GLOSSARY_DATA.MODIFIED || GLOSSARY_DATA.TODAY, "monthly", "0.7"]));
   /* the localized guides are written by tools/build-guides-intl.js; keep their
      URLs here too, so a scan rebuild never drops /ko/ /ja/ /zh/ /fr/ /es/ /de/. */
   INTL_DATA.GUIDES_INTL.forEach(g => rows.push(["https://autocatsol.com/" + g.lang + "/guides/" + g.slug + ".html", g.modified || g.date || INTL_DATA.TODAY, "monthly", "0.8"]));
@@ -969,7 +971,7 @@ function sitemap() {
   ERRORS_DATA.ERRORS.forEach(g => rows.push(["https://autocatsol.com/errors/" + g.slug + ".html", ERRORS_DATA.TODAY, "monthly", "0.7"]));
   /* the /badge/ generator is written by tools/build-badge-page.js; keep its
      URL here too, so a scan rebuild never drops it. */
-  rows.push(["https://autocatsol.com/badge/", BADGE_TODAY, "monthly", "0.6"]);
+  rows.push(["https://autocatsol.com/badge/", BADGE_MODIFIED, "monthly", "0.6"]);
   /* the 1-click bookmarklet page is written by tools/build-bookmarklet-page.js;
      keep its URL here too, so a scan rebuild never drops it. */
   rows.push(["https://autocatsol.com/bookmarklet.html", BOOKMARKLET_TODAY, "monthly", "0.6"]);
@@ -1004,8 +1006,8 @@ function sitemap() {
   /* the two trust pages have no builder of their own (they are hand-written),
      so their rows live here as well: a scan rebuild used to drop /about.html
      and /contact.html from the sitemap. */
-  rows.push(["https://autocatsol.com/about.html", "2026-12-08", "monthly", "0.5"]);
-  rows.push(["https://autocatsol.com/contact.html", "2026-12-08", "monthly", "0.4"]);
+  rows.push(["https://autocatsol.com/about.html", "2026-12-11", "monthly", "0.5"]);
+  rows.push(["https://autocatsol.com/contact.html", "2026-12-11", "monthly", "0.4"]);
   rows.push(["https://autocatsol.com/privacy.html", "2026-12-06", "yearly", "0.4"]);
   rows.push(["https://autocatsol.com/terms.html", "2026-12-06", "yearly", "0.4"]);
   return `<?xml version="1.0" encoding="UTF-8"?>

@@ -90,7 +90,8 @@ GUIDES.forEach(function (p) {
 
     var page = graph.filter(function (n) { return n["@type"] === "WebPage"; })[0];
     ok(p.slug + " WebPage url is its canonical", page && page.url === url, page && page.url);
-    ok(p.slug + " WebPage was published today", page && page.dateModified === "2026-12-08", page && page.dateModified);
+    ok(p.slug + " WebPage reports the file's last edit", page && page.dateModified === DATA.MODIFIED, page && page.dateModified);
+    ok(p.slug + " WebPage keeps its publication date", page && page.datePublished === DATA.TODAY, page && page.datePublished);
 
     var howto = graph.filter(function (n) { return n["@type"] === "HowTo"; })[0];
     ok(p.slug + " HowTo has at least four steps", howto && howto.step && howto.step.length >= 4,
@@ -113,6 +114,14 @@ GUIDES.forEach(function (p) {
     ok(p.slug + " SoftwareApplication points at the terminal", app && app.url === SITE + "/", app && app.url);
     ok(p.slug + " SoftwareApplication lists features", app && app.featureList && app.featureList.length >= 5);
   }
+
+  /* a page that still says an older day is a stale freshness claim, which is
+     worse than no date at all: the only prose dates allowed are the day the
+     cluster went live and the day the copy was last read. */
+  var prose = (html.match(/\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d\b/g) || []);
+  var stale = prose.filter(function (d) { return d !== DATA.LAST_CHECKED && d !== DATA.PUBLISHED; });
+  ok(p.slug + " carries the current check date and no other",
+    html.indexOf(DATA.LAST_CHECKED) !== -1 && stale.length === 0, stale.slice(0, 3));
 
   /* ---------- the brief's hard requirements ---------- */
   REF.forEach(function (r) {

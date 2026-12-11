@@ -115,6 +115,8 @@ TERMS.forEach(function (p) {
     var page = graph.filter(function (n) { return n["@type"] === "WebPage"; })[0];
     ok(p.slug + " WebPage url is its canonical", page && page.url === url, page && page.url);
     ok(p.slug + " WebPage points its mainEntity at the term", page && page.mainEntity && page.mainEntity["@id"] === url + "#term");
+    ok(p.slug + " WebPage reports the file's last edit", page && page.dateModified === DATA.MODIFIED, page && page.dateModified);
+    ok(p.slug + " WebPage keeps its publication date", page && page.datePublished === DATA.TODAY, page && page.datePublished);
 
     var faq = graph.filter(function (n) { return n["@type"] === "FAQPage"; })[0];
     ok(p.slug + " FAQPage carries four questions", faq && faq.mainEntity.length === 4, faq && faq.mainEntity.length);
@@ -148,6 +150,13 @@ TERMS.forEach(function (p) {
   ok(p.slug + " makes no profit promise",
     !/\b(guaranteed (profit|returns?|gains?)|risk[- ]free profit|get rich|100x)\b/i.test(text));
   ok(p.slug + " is marked as not financial advice", html.indexOf("Not financial advice") !== -1);
+  /* the visible check date is one string, and it is the current one: a page
+     that still says an older day is a stale freshness claim, which is worse
+     than no date at all. */
+  var dated = (html.match(/\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d\b/g) || [])
+    .filter(function (d) { return d !== DATA.LAST_CHECKED; });
+  ok(p.slug + " carries the current check date and no other",
+    html.indexOf(DATA.LAST_CHECKED) !== -1 && dated.length === 0, dated.slice(0, 3));
 
   /* ---------- crawlable body ---------- */
   var words = text.split(/\s+/).filter(Boolean).length;

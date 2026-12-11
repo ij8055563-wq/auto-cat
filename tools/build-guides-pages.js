@@ -29,7 +29,7 @@ const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "guides");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
-const { GUIDES, TODAY, LAST_CHECKED } = require("./guides-pages.data.js");
+const { GUIDES, TODAY, PUBLISHED, LAST_CHECKED, MODIFIED } = require("./guides-pages.data.js");
 const { TERMS } = require("./glossary-pages.data.js");
 const { GUIDES_INTL, LANGS, HUBS, intlAltsFor } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
@@ -181,7 +181,7 @@ function ldFor(p) {
         about: { "@type": "Thing", name: p.key + " on Solana", description: p.h1 },
         inLanguage: "en",
         datePublished: TODAY,
-        dateModified: TODAY,
+        dateModified: MODIFIED,
         breadcrumb: { "@id": url + "#breadcrumb" },
         primaryImageOfPage: { "@id": SITE + "/#logo" }
       },
@@ -403,7 +403,7 @@ ${headerNav()}
     <div class="cmp-hero g-hero">
       <p class="lg-eyebrow">${esc(p.eyebrow)}</p>
       <h1>${esc(p.h1)}</h1>
-      <p class="lg-meta">Published ${LAST_CHECKED} · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-meta">Published ${PUBLISHED} · Checked ${LAST_CHECKED} · AutoCat research desk · free public data · no wallet, no sign-up</p>
       <p class="lg-lede">${esc(p.lede)}</p>
       <div class="cmp-badges">
 ${p.badges.map(b => `        <span class="cmp-badge free">${esc(b)}</span>`).join("\n")}
@@ -549,7 +549,7 @@ function hub() {
         isPartOf: { "@id": SITE + "/#website" },
         inLanguage: "en",
         datePublished: TODAY,
-        dateModified: TODAY,
+        dateModified: MODIFIED,
         breadcrumb: { "@id": url + "#breadcrumb" }
       },
       {
@@ -649,7 +649,7 @@ ${headerNav()}
     <div class="cmp-hero g-hero">
       <p class="lg-eyebrow">Guide library · ${GUIDES.length} long-tail reads</p>
       <h1>Solana guides that answer the question before the buy</h1>
-      <p class="lg-meta">Published ${LAST_CHECKED} · AutoCat research desk · every method runs on free public data · no wallet, no sign-up</p>
+      <p class="lg-meta">Published ${PUBLISHED} · Checked ${LAST_CHECKED} · AutoCat research desk · every method runs on free public data · no wallet, no sign-up</p>
       <p class="lg-lede">Twenty-two guides for the questions that come up between seeing a ticker and pressing buy: is this token a rug, is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost, what happens at a migration, and what should I pay to land the transaction. Each one is written to be checked, not believed.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">${GUIDES.length} guides</span>
@@ -802,7 +802,7 @@ function updateSitemap() {
   if (!missing.length) { console.log("  = sitemap already lists the guide cluster"); return; }
   const block = missing.map(e => `  <url>
     <loc>${e.loc}</loc>
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${MODIFIED}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${e.priority}</priority>
   </url>`).join("\n");
