@@ -383,7 +383,7 @@ table.mini td{font-family:var(--mono);font-size:12.5px;color:var(--text)}
     <li><b>UUID panel.</b> Choose version 4 or 7, set how many you need (up to 100), pick uppercase, hyphens or braces if the destination expects them, and press Generate. Every value can be copied on its own, or all of them at once, or downloaded as a text file.</li>
     <li><b>Read a UUID.</b> Paste one into the field under the list. The page reports the canonical form, the version, the variant, and for v7 the millisecond it was created and the counter value; a nil or max UUID is called out explicitly.</li>
     <li><b>Hash panel.</b> Type or paste text, tick the algorithms you want, and read the hex and Base64 digests as they appear. The same panel hashes a file you drop on it, without uploading it.</li>
-    <li><b>Compare.</b> Paste two digests into the compare boxes to check a download. Case, a "sha256:" prefix, Base64URL characters and padding are all normalised before the comparison, so a match is a real match.</li>
+    <li><b>Compare.</b> Paste two digests into the compare boxes to check a download. Case, a "sha256:" prefix, Base64URL characters, padding and the difference between a hex and a Base64 spelling are all normalised to the bytes behind them before the comparison, so a match is a real match — and a UUID with its hyphens matches the same UUID without them.</li>
   </ol>
 
   <h2 id="what">What is inside a UUID</h2>
@@ -417,7 +417,7 @@ table.mini td{font-family:var(--mono);font-size:12.5px;color:var(--text)}
       <tr><td><b>SHA-512</b></td><td>512 bits · 128 hex</td><td>Longer output, faster on 64-bit hardware; no practical advantage for a checksum</td></tr>
     </tbody>
   </table>
-  <p>The tool shows both hex and Base64 because both appear in the wild: hex in <code>sha256sum</code> output and most APIs, Base64 in HTTP headers and JSON fields where the shorter form saves space. The compare box normalises case, a <code>sha256:</code> prefix, Base64URL's <code>-</code> and <code>_</code>, and trailing padding, so two digests that mean the same thing are reported as identical.</p>
+  <p>The tool shows both hex and Base64 because both appear in the wild: hex in <code>sha256sum</code> output and most APIs, Base64 in HTTP headers and JSON fields where the shorter form saves space. The compare box turns both spellings back into the bytes they stand for, so a SHA-256 written in hex and the same SHA-256 written in Base64 are reported as identical; case, a <code>sha256:</code> prefix, Base64URL's <code>-</code> and <code>_</code>, trailing padding and a UUID's hyphens are normalised the same way.</p>
 
   <h2 id="verify">Verifying a download with a checksum</h2>
   <ol>
@@ -892,6 +892,34 @@ table.mini td{font-family:var(--mono);font-size:12.5px;color:var(--text)}
     });
   }
 
+  var UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  /* The digest length names the algorithm, in hex and in Base64 alike: 20
+     bytes are SHA-1, 32 are SHA-256, 64 are SHA-512. Reading it from the
+     character count instead made a 20-byte Base64 digest an anonymous
+     "Base64 (20 bytes)" while the same digest in hex was a SHA-1. */
+  var ALG_BY_BYTES = { 16: 'MD5', 20: 'SHA-1', 28: 'SHA-224', 32: 'SHA-256', 48: 'SHA-384', 64: 'SHA-512' };
+
+  function labelNote(labelled, algorithm) {
+    if (!labelled || !algorithm || labelled === algorithm.replace('-', '')) return '';
+    return ' — the ' + labelled + ': prefix does not match';
+  }
+
+  function base64ToBytes(text) {
+    var s = String(text == null ? '' : text).replace(/[\s=]+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    if (!s || s.length % 4 === 1) return null;
+    var out = new Uint8Array(Math.floor(s.length * 3 / 4));
+    var buffer = 0, bits = 0, n = 0;
+    for (var i = 0; i < s.length; i++) {
+      var v = B64.indexOf(s.charAt(i));
+      if (v === -1) return null;
+      buffer = (buffer << 6) | v;
+      bits += 6;
+      if (bits >= 8) { bits -= 8; out[n++] = (buffer >> bits) & 0xff; }
+    }
+    return n === out.length ? out : out.subarray(0, n);
+  }
+
   /**
    * describeHash(text) -> best guess at the format and algorithm of a pasted
    * digest, so the page can say "this looks like a SHA-256 in hex".
@@ -902,16 +930,26 @@ table.mini td{font-family:var(--mono);font-size:12.5px;color:var(--text)}
     var stripped = raw.replace(/^(sha-?1|sha-?256|sha-?512|md5)\s*[:=]\s*/i, '');
     var labelled = stripped !== raw ? raw.match(/^(sha-?1|sha-?256|sha-?512|md5)/i)[1].toUpperCase().replace('-', '') : null;
 
-    if (/^[0-9a-fA-F]+$/.test(stripped) && stripped.length >= 32 && stripped.length % 2 === 0) {
-      var bits = stripped.length * 4;
-      var byBits = { 128: 'MD5', 160: 'SHA-1', 224: 'SHA-224', 256: 'SHA-256', 384: 'SHA-384', 512: 'SHA-512' };
+    /* A UUID is 128 bits of hex written as 8-4-4-4-12, and the same value
+       without the hyphens is the same 32 hex digits. Reading one spelling and
+       refusing the other meant the compare box called a UUID an MD5 digest
+       when the hyphens were off and "not a hash" when they were on. */
+    var uuidForm = UUID_SHAPE.test(stripped);
+    var hexValue = uuidForm ? stripped.replace(/-/g, '')
+      : (/^[0-9a-fA-F]+$/.test(stripped) ? stripped : '');
+    if (hexValue && hexValue.length >= 32 && hexValue.length % 2 === 0) {
+      var bits = hexValue.length * 4;
+      var algorithm = ALG_BY_BYTES[hexValue.length / 2] || null;
       return {
         ok: true,
-        format: 'hex',
+        format: uuidForm ? 'uuid' : 'hex',
         bits: bits,
-        algorithm: byBits[bits] || null,
+        bytes: hexValue.length / 2,
+        algorithm: algorithm,
         labelled: labelled,
-        note: byBits[bits] ? byBits[bits] + ' (hex, ' + bits + ' bits)' : 'hex, ' + bits + ' bits'
+        note: bits === 128
+          ? 'MD5 or a UUID (hex, 128 bits)' + labelNote(labelled, 'MD5')
+          : (algorithm ? algorithm + ' (hex, ' + bits + ' bits)' : 'hex, ' + bits + ' bits') + labelNote(labelled, algorithm)
       };
     }
     if (/^[A-Za-z0-9+/_-]+={0,2}$/.test(stripped) && stripped.length >= 24 && stripped.length % 4 !== 1) {
@@ -919,31 +957,47 @@ table.mini td{font-family:var(--mono);font-size:12.5px;color:var(--text)}
       var padding = (padded.match(/=+$/) || [''])[0].length;
       var byteCount = (padded.length / 4) * 3 - padding;
       var urlSafe = /[-_]/.test(stripped);
+      var b64Alg = ALG_BY_BYTES[byteCount] || null;
       return {
         ok: true,
         format: urlSafe ? 'base64url' : 'base64',
         bits: byteCount * 8,
-        algorithm: null,
+        bytes: byteCount,
+        algorithm: b64Alg,
         labelled: labelled,
-        note: (urlSafe ? 'Base64URL' : 'Base64') + ' (' + byteCount + ' bytes)'
+        note: b64Alg
+          ? b64Alg + ' (' + (urlSafe ? 'Base64URL' : 'Base64') + ', ' + byteCount + ' bytes)' + labelNote(labelled, b64Alg)
+          : (urlSafe ? 'Base64URL' : 'Base64') + ' (' + byteCount + ' bytes)' + labelNote(labelled, null)
       };
     }
     return { ok: false, reason: 'not a hash this page recognises' };
   }
 
-  /** Same digest, whatever the case, padding or format. */
+  /** The bytes behind a digest, so hex and Base64 spellings compare equal. */
+  function digestBytes(text, info) {
+    var value = String(text).trim().replace(/^(sha-?1|sha-?256|sha-?512|md5)\s*[:=]\s*/i, '');
+    if (info.format === 'hex' || info.format === 'uuid') {
+      var hex = value.replace(/-/g, '').toLowerCase();
+      return hex.length % 2 ? null : fromHex(hex);
+    }
+    return base64ToBytes(value);
+  }
+
+  /** Same digest, whatever the case, padding, format or spelling. */
   function compareHashes(a, b) {
     var left = describeHash(a);
     var right = describeHash(b);
     if (!left.ok || !right.ok) return { ok: false, equal: false };
-    var norm = function (text, info) {
-      var value = String(text).trim().replace(/^(sha-?1|sha-?256|sha-?512|md5)\s*[:=]\s*/i, '');
-      if (info.format === 'hex') return value.toLowerCase();
-      return value.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
-    };
+    var leftBytes = digestBytes(a, left);
+    var rightBytes = digestBytes(b, right);
+    if (!leftBytes || !rightBytes) return { ok: false, equal: false };
+    var equal = leftBytes.length === rightBytes.length;
+    for (var i = 0; equal && i < leftBytes.length; i++) if (leftBytes[i] !== rightBytes[i]) equal = false;
     return {
       ok: true,
-      equal: norm(a, left) === norm(b, right),
+      equal: equal,
+      bytes: leftBytes.length,
+      algorithm: equal ? (left.algorithm || right.algorithm) : null,
       left: left,
       right: right
     };
@@ -962,6 +1016,7 @@ table.mini td{font-family:var(--mono);font-size:12.5px;color:var(--text)}
     parse: parse,
     utf8Bytes: utf8Bytes,
     bytesToBase64: bytesToBase64,
+    base64ToBytes: base64ToBytes,
     normaliseAlgorithm: normaliseAlgorithm,
     hashText: hashText,
     hashBytes: hashBytes,
@@ -1238,10 +1293,18 @@ table.mini td{font-family:var(--mono);font-size:12.5px;color:var(--text)}
         el.cmpResult.innerHTML = '<span class="bad">One of those is not a hash in hex or Base64.</span>';
         return;
       }
-      el.cmpResult.innerHTML = result.equal
-        ? '<span class="good">Identical.</span> Both are ' + escapeHtml(result.left.note || 'a digest') + '.'
-        : '<span class="bad">Different.</span> Left looks like ' + escapeHtml(result.left.note || 'a digest') +
-          ', right like ' + escapeHtml(result.right.note || 'a digest') + '.';
+      if (result.equal) {
+        var leftFormat = result.left.format === 'hex' || result.left.format === 'uuid' ? 'hex' : 'Base64';
+        var rightFormat = result.right.format === 'hex' || result.right.format === 'uuid' ? 'hex' : 'Base64';
+        var alike = result.algorithm
+          ? result.algorithm + (result.left.bits ? ' (' + result.left.bits + ' bits)' : '')
+          : 'the same digest';
+        el.cmpResult.innerHTML = '<span class="good">Identical.</span> Both are ' + escapeHtml(alike) + '.' +
+          (leftFormat !== rightFormat ? ' One is written in ' + leftFormat + ' and the other in ' + rightFormat + '.' : '');
+        return;
+      }
+      el.cmpResult.innerHTML = '<span class="bad">Different.</span> Left looks like ' + escapeHtml(result.left.note || 'a digest') +
+        ', right like ' + escapeHtml(result.right.note || 'a digest') + '.';
     }
 
     function readFile(file) {

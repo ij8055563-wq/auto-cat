@@ -446,7 +446,7 @@ footer.lg-foot a{color:var(--muted)}
     <li><b>Choose the error correction level and size.</b> Level M and a 320 px download suit most uses. Raise the level if the code will be printed small or handled roughly; the version and module count update to show the cost.</li>
     <li><b>Download PNG or SVG.</b> PNG for screens, slides and chat; SVG for print, because it scales without blurring. Both files are generated in the tab from the canvas or the module grid — no request is made with them.</li>
   </ol>
-  <p>If the status line says the payload does not fit, the text is longer than version 40 at the chosen level. Shorten it or lower the error correction; the byte counter next to the status shows how much room is left.</p>
+  <p>If the status line says the payload does not fit, the text is longer than version 40 at the chosen level. The ceiling depends on the level, because error correction codewords take space: 2,953 bytes at L, 2,331 at M, 1,663 at Q and 1,273 at H. The message names the limit for the level you picked and the Capacity readout shows it beside your byte count, so the two numbers can be compared directly; lower the error correction or split the text to fit more.</p>
 
   <h2 id="what">What is actually inside a QR code</h2>
   <p>A QR code is a grid of dark and light squares. A small header says which character mode and how many bytes follow, the bytes carry the text, and a block of error correction codewords carries enough redundancy to rebuild the message when part of the code is unreadable. The three square targets in the corners are finder patterns: they tell the scanner where the code is, how big it is and which way up it sits, which is why a code can be read at an angle or upside down.</p>
@@ -901,6 +901,13 @@ footer.lg-foot a{color:var(--muted)}
     return Math.floor((bits - 4 - countBits) / 8);
   }
 
+  /** The ceiling for a level: version 40 at that level. L is MAX_BYTES, the
+      others are smaller (M 2,331 · Q 1,663 · H 1,273), and a payload over the
+      chosen level's ceiling has to be told that level's number, not L's. */
+  function maxBytesFor(level) {
+    return capacityBytes(40, level);
+  }
+
   /* ---------------------------------------------------------- bit buffer */
 
   function BitBuffer() {
@@ -1248,12 +1255,19 @@ footer.lg-foot a{color:var(--muted)}
     var minVersion = Math.max(1, Math.min(40, opts.minVersion || 1));
     var maxVersion = Math.max(minVersion, Math.min(40, opts.maxVersion || 40));
 
-    if (bytes.length > MAX_BYTES) {
+    var levelMax = maxBytesFor(level);
+    if (bytes.length > levelMax) {
       return {
         ok: false,
+        tooLong: true,
+        maxBytes: levelMax,
         error: {
-          message: 'That text is ' + bytes.length + ' bytes. A QR code holds at most ' + MAX_BYTES + ' bytes in byte mode.',
-          hint: 'Shorten the text, or split it across two codes. A Wi-Fi payload or a URL is usually under 100 bytes.'
+          message: 'That text is ' + bytes.length + ' bytes. At level ' + level + ' a QR code holds at most ' +
+            levelMax + ' bytes in byte mode' +
+            (level === 'L' ? '.' : ' — level L holds up to ' + MAX_BYTES + '.'),
+          hint: level === 'L'
+            ? 'Shorten the text, or split it across two codes. A Wi-Fi payload or a URL is usually under 100 bytes.'
+            : 'Lower the error correction to L for up to ' + MAX_BYTES + ' bytes, shorten the text, or split it across two codes.'
         }
       };
     }
@@ -1265,8 +1279,11 @@ footer.lg-foot a{color:var(--muted)}
     if (!version) {
       return {
         ok: false,
+        tooLong: true,
+        maxBytes: capacityBytes(maxVersion, level),
         error: {
-          message: 'This text does not fit in version ' + maxVersion + ' at level ' + level + '.',
+          message: 'This text is ' + bytes.length + ' bytes and does not fit in version ' + maxVersion +
+            ' at level ' + level + ' (' + capacityBytes(maxVersion, level) + ' bytes).',
           hint: 'Allow a higher version, shorten the text, or drop to a lower error-correction level.'
         }
       };
@@ -1433,6 +1450,7 @@ footer.lg-foot a{color:var(--muted)}
     MAX_BYTES: MAX_BYTES,
     utf8Bytes: utf8Bytes,
     capacityBytes: capacityBytes,
+    maxBytesFor: maxBytesFor,
     dataCodewords: dataCodewords,
     totalCodewords: totalCodewords,
     remainderBits: remainderBits,
@@ -1671,7 +1689,10 @@ footer.lg-foot a{color:var(--muted)}
         setStatus('bad', 'Too long to encode');
         showError(result.error.message, result.error.hint);
         el.bytes.textContent = Q.utf8Bytes(state.payload).length + ' B';
-        el.capacity.textContent = '—';
+        /* the ceiling for the level the reader chose, so the two numbers on
+           the card measure each other instead of one of them reading "—" */
+        el.ecc.textContent = el.level.value;
+        el.capacity.textContent = (result.maxBytes || Q.maxBytesFor(el.level.value)) + ' B';
         el.btnPng.disabled = true;
         el.btnSvg.disabled = true;
         el.live.textContent = 'Error: ' + result.error.message;

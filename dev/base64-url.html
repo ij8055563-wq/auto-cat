@@ -388,7 +388,7 @@ textarea.b64out::placeholder{color:#544d70}
       <tr><td><b>Why</b></td><td><code>+</code> means space in a query string and <code>/</code> is a path separator, so both break URLs</td><td>The two substitutions keep the string URL- and filename-safe</td></tr>
     </tbody>
   </table>
-  <p>This page accepts both alphabets when decoding, with or without padding and with line breaks, because that is what real strings look like after a trip through a log file or a chat window. Output follows the flavour you selected exactly.</p>
+  <p>This page accepts both alphabets when decoding, with or without padding and with line breaks, because that is what real strings look like after a trip through a log file or a chat window. Not every <code>=</code> is tolerated: padding is legal only as the last one or two characters, so a mark in the middle (<code>YQ=Q=</code>) is reported as an error rather than quietly dropped, and the length of the padding has to match the data. Output follows the flavour you selected exactly.</p>
 
   <h2 id="url">Percent-encoding: component or full URL</h2>
   <p><code>encodeURIComponent</code> escapes everything that is not an unreserved character, including <code>/ ? &amp; = #</code>. It is the right choice for <b>one value</b> — a search term, a redirect target, a filename — because it guarantees the value cannot break out of its slot.</p>
@@ -710,6 +710,9 @@ textarea.b64out::placeholder{color:#544d70}
    * Tolerant by design: whitespace, missing padding and both alphabets are
    * accepted, because that is what real tokens and copied strings look like.
    * A standard-alphabet character in Base64URL mode is reported as a warning.
+   * Padding is the one thing checked strictly: it may only be the last one or
+   * two characters, and it has to match the length of the data, because a mark
+   * anywhere else means the string is damaged rather than merely untidy.
    */
   function base64ToBytes(str) {
     var input = str == null ? '' : String(str);
@@ -717,11 +720,35 @@ textarea.b64out::placeholder{color:#544d70}
     var warnings = [];
     var sawStandard = false;
     var sawUrl = false;
+    var padCount = 0;
+    var padStart = -1;
+    var padEnded = false;
 
     for (var i = 0; i < input.length; i++) {
       var ch = input.charAt(i);
       if (ch === ' ' || ch === '\n' || ch === '\r' || ch === '\t' || ch === '\f' || ch === '\v') continue;
-      if (ch === '=') continue;
+      if (ch === '=') {
+        /* Padding is legal only as the last one or two characters. A mark
+           anywhere else ("YQ=Q=") is not Base64 with a stray character: the
+           string was corrupted, and dropping the mark silently decoded it to
+           the wrong bytes while the page said it was fine. */
+        if (padCount === 0) padStart = i;
+        padEnded = true;
+        padCount += 1;
+        continue;
+      }
+      if (padEnded) {
+        return {
+          ok: false,
+          bytes: [],
+          warnings: warnings,
+          error: {
+            message: 'Padding mark "=" at position ' + padStart + ' is not at the end of the input.',
+            hint: 'Base64 pads only the last group: one or two "=" marks, nothing after them. This input has data after a "=", which usually means a character was inserted or two strings were pasted together.',
+            index: padStart
+          }
+        };
+      }
       if (ch === '+' || ch === '/') sawStandard = true;
       if (ch === '-' || ch === '_') sawUrl = true;
       if (valueOf(ch) === -1) {
@@ -742,6 +769,18 @@ textarea.b64out::placeholder{color:#544d70}
     if (sawStandard && sawUrl) {
       warnings.push({ code: 'mixed', text: 'The input mixes standard (+ /) and URL-safe (- _) Base64 characters. Both were accepted; the result may not be what produced it.' });
     }
+    if (padCount > 2) {
+      return {
+        ok: false,
+        bytes: [],
+        warnings: warnings,
+        error: {
+          message: 'The input ends with ' + padCount + ' padding marks; Base64 uses at most two.',
+          hint: 'One "=" follows three characters of data, two "=" follow two. More than that means the string was padded twice.',
+          index: padStart
+        }
+      };
+    }
     if (clean.length % 4 === 1) {
       return {
         ok: false,
@@ -753,6 +792,23 @@ textarea.b64out::placeholder{color:#544d70}
           index: clean.length
         }
       };
+    }
+    if (padCount) {
+      var expected = (4 - (clean.length % 4)) % 4;
+      if (expected !== padCount) {
+        return {
+          ok: false,
+          bytes: [],
+          warnings: warnings,
+          error: {
+            message: clean.length + ' characters of data need ' + expected + ' padding mark' + (expected === 1 ? '' : 's') + ', not ' + padCount + '.',
+            hint: expected === 0
+              ? 'This input is already a whole number of four-character groups, so the "=" marks should not be there.'
+              : 'Either the padding is wrong or a character is missing from the end.',
+            index: padStart
+          }
+        };
+      }
     }
 
     var bytes = [];
@@ -846,17 +902,6 @@ textarea.b64out::placeholder{color:#544d70}
 
   /* --------------------------------------------------------------- detect */
 
-  function mostlyPrintable(text) {
-    if (!text) return false;
-    var printable = 0;
-    for (var i = 0; i < text.length; i++) {
-      var c = text.charCodeAt(i);
-      if (c === 9 || c === 10 || c === 13) { printable++; continue; }
-      if (c >= 0x20 && c !== 0x7f) printable++;
-    }
-    return printable / text.length >= 0.9;
-  }
-
   /** detect(input) -> best guess at what the user has in the box. */
   function detect(input) {
     var s = String(input == null ? '' : input).trim();
@@ -865,22 +910,27 @@ textarea.b64out::placeholder{color:#544d70}
     if (/%[0-9a-fA-F]{2}/.test(s)) return { kind: 'url', reason: 'contains percent-escapes' };
 
     var compact = s.replace(/\s+/g, '');
-    if (compact.length >= 4 && compact.length % 4 === 0 && /^[A-Za-z0-9+/=_-]+$/.test(compact)) {
+    /* Padding may be there (aGVsbG8=) or left off (aGVsbG8). Both are Base64:
+       RFC 4648 makes the trailing marks optional for a decoder, and URL-safe
+       values copied out of a JWT or a query string almost never carry them.
+       A length that is not a whole number of groups after the last complete
+       one is the sign of omitted padding, and then the text has to read as
+       text before the guess is worth anything. */
+    if (/^[A-Za-z0-9+/=_-]+$/.test(compact) && compact.length >= 4) {
       var dec = base64ToBytes(compact);
       if (dec.ok) {
         var text = utf8Decode(dec.bytes);
-        if (text.ok && /^[\x20-\x7E\s\u00A0-\uFFFF]*$/.test(text.text)) {
-          return { kind: 'base64', reason: 'decodes to readable text', bytes: dec.bytes.length };
+        var readable = text.ok && /^[\x20-\x7E\s\u00A0-\uFFFF]*$/.test(text.text);
+        var padless = compact.length % 4 !== 0;
+        if (readable) {
+          return {
+            kind: (/[-_]/.test(compact) ? 'base64url' : 'base64'),
+            reason: padless ? 'decodes to readable text (padding omitted)' : 'decodes to readable text',
+            bytes: dec.bytes.length
+          };
         }
-        return { kind: 'base64', reason: 'decodes to bytes (' + dec.bytes.length + ')', bytes: dec.bytes.length };
-      }
-    }
-    if (/^[A-Za-z0-9_-]+$/.test(compact) && compact.length >= 8 && compact.length % 4 !== 1) {
-      var loose = base64ToBytes(compact);
-      if (loose.ok) {
-        var looseText = utf8Decode(loose.bytes);
-        if (looseText.ok && mostlyPrintable(looseText.text)) {
-          return { kind: 'base64url', reason: 'URL-safe alphabet, no padding', bytes: loose.bytes.length };
+        if (!padless) {
+          return { kind: 'base64', reason: 'decodes to bytes (' + dec.bytes.length + ')', bytes: dec.bytes.length };
         }
       }
     }
