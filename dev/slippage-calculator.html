@@ -1028,7 +1028,15 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     var p = f * 100;
     if (p === 0) return '0.00%';
     if (p < 0.01) return p.toFixed(4) + '%';
-    return p.toFixed(2) + '%';
+    var s = p.toFixed(2);
+    /* 99.995% rounds to "100.00%", which says the whole trade was lost while a
+       hair of it still came back; below 100 keep four decimals, truncated so
+       they can never land on 100.00 either (2026-12-12). */
+    if (p < 100 && Number(s) >= 100) {
+      s = (Math.floor(p * 10000) / 10000).toFixed(4);
+      if (Number(s) >= 100) s = '99.9999';
+    }
+    return s + '%';
   }
 
   function tokens(n) {
@@ -1042,6 +1050,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
 
   function compute(state) {
     var L = state.pool, S = state.size, f = state.fee / 100, p = state.price, tol = state.tol / 100;
+    /* a size typed at exactly the maxSize the page prints is the same curve
+       evaluated twice and can land 1e-16 above the tolerance, so a trade that
+       fills the tolerance exactly was reported over it (2026-12-12). */
+    var EPS = 1e-12;
     var R = L / 2;
     var net = S * (1 - f);
     var out = net > 0 ? R * net / (R + net) : 0;
@@ -1070,8 +1082,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     return {
       R: R, net: net, out: out, impact: impact, total: total, loss: loss,
       tokens: tok, eff: eff, maxSize: maxSize, rows: rows,
-      fits: total <= tol && S > 0,
-      over: S > 0 ? total - tol : 0
+      fits: total <= tol + EPS && S > 0,
+      /* inside the tolerance there is nothing to report as over, whatever the
+         last bit of the division says */
+      over: S > 0 && !(total <= tol + EPS) ? total - tol : 0
     };
   }
 
@@ -1215,7 +1229,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   });
 
   render();
-  if (root) { root.AutoCatSlippage = { compute: compute, LADDER: LADDER }; }
+  if (root) { root.AutoCatSlippage = { compute: compute, LADDER: LADDER, pct: pct }; }
 })(typeof window !== 'undefined' ? window : null);
 </script>
 </body>

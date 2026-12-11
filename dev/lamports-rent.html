@@ -1020,13 +1020,20 @@ pre.cmd b{color:#9dfbd0}
     return n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
 
+  /* toFixed keeps the decimal point when every digit after it is a zero, so
+     stripping the zeros alone turned exactly 1 SOL into "1. SOL" and 2 SOL
+     into "2. SOL" (2026-12-12). Strip the bare dot with the zeros. */
+  function trimZeros(fixed) {
+    return fixed.indexOf('.') === -1 ? fixed : fixed.replace(/0+$/, '').replace(/\.$/, '');
+  }
+
   function solText(lamports) {
     if (lamports === null || !isFinite(lamports)) return '—';
     var s = lamports / LAMPORTS_PER_SOL;
     if (s === 0) return '0 SOL';
-    if (s < 0.000001) return s.toFixed(12).replace(/0+$/, '') + ' SOL';
-    if (s < 0.001) return s.toFixed(9).replace(/0+$/, '') + ' SOL';
-    return s.toFixed(6).replace(/0+$/, '') + ' SOL';
+    if (s < 0.000001) return trimZeros(s.toFixed(12)) + ' SOL';
+    if (s < 0.001) return trimZeros(s.toFixed(9)) + ' SOL';
+    return trimZeros(s.toFixed(6)) + ' SOL';
   }
 
   function usdText(lamports, price) {
@@ -1223,7 +1230,7 @@ pre.cmd b{color:#9dfbd0}
   cUsd.disabled = true;
   fromLamports(754475);
   renderRent();
-  if (root) { root.AutoCatRent = { rent: rent, RATES: RATES, OVERHEAD: OVERHEAD, LAMPORTS_PER_SOL: LAMPORTS_PER_SOL }; }
+  if (root) { root.AutoCatRent = { rent: rent, solText: solText, RATES: RATES, OVERHEAD: OVERHEAD, LAMPORTS_PER_SOL: LAMPORTS_PER_SOL }; }
 })(typeof window !== 'undefined' ? window : null);
 </script>
 </body>

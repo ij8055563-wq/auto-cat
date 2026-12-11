@@ -715,6 +715,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
       <span><i class="lg-unlock"></i><span id="lgUnlock">Unlocking 24%</span></span>
       <span><i class="lg-locked"></i><span id="lgLocked">Locked 64%</span></span>
     </div>
+    <p class="warn" id="unitWarn" hidden></p>
 
     <div class="side-by-side" style="margin-top:16px">
       <div class="card">
@@ -1057,6 +1058,29 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     return (f * 100).toFixed(f * 100 >= 10 ? 1 : 2) + '%';
   }
 
+  /* The unlock has to come out of the supply that is left. When the three
+     figures were typed in different units — circulating in tokens, total in
+     millions — the unlock runs past the whole supply and the page used to print
+     "24,000,000% of total supply" as if it were a reading (2026-12-12). */
+  function unitWarning(s) {
+    if (!(s.total > 0) || !(s.unlock > 0)) return '';
+    var room = s.total - s.circ;
+    if (s.unlock <= room + s.total * 1e-9) return '';
+    if (s.unlock > s.total) {
+      return 'That unlock cannot come out of this supply: ' + full(s.unlock) + ' tokens is ' +
+        (s.unlock / s.total * 100).toLocaleString('en-US', { maximumFractionDigits: 0 }) +
+        '% of the ' + full(s.total) + ' total supply, so the fields are probably in different units — ' +
+        'one in tokens, one in millions. Enter the circulating supply, the total supply and the unlock ' +
+        'in the same unit, from the same source.';
+    }
+    return 'Only ' + full(room) + ' tokens sit between the circulating supply and the total, but the unlock is ' +
+      full(s.unlock) + '. Either the total supply is too low or the unlock is too high.';
+  }
+
+  function full(n) {
+    return Math.round(n).toLocaleString('en-US');
+  }
+
   function compute(s) {
     var mc = s.price * s.circ;
     var fdv = s.price * s.total;
@@ -1130,6 +1154,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     $('lgFloat').textContent = 'Circulating ' + pct(r.floatPct);
     $('lgUnlock').textContent = 'Unlocking ' + pct(r.unlockPct);
     $('lgLocked').textContent = 'Locked ' + pct(Math.max(0, 1 - r.floatPct - r.unlockPct));
+
+    var warn = unitWarning(s);
+    $('unitWarn').textContent = warn;
+    $('unitWarn').hidden = !warn;
 
     var v;
     if (!(s.price > 0) || !(s.circ > 0) || !(s.total > 0)) {
@@ -1231,7 +1259,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   });
 
   render();
-  if (root) { root.AutoCatFdv = { compute: compute, FLOATS: FLOATS }; }
+  if (root) { root.AutoCatFdv = { compute: compute, unitWarning: unitWarning, FLOATS: FLOATS }; }
 })(typeof window !== 'undefined' ? window : null);
 </script>
 </body>

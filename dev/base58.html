@@ -985,6 +985,11 @@ code{overflow-wrap:anywhere;word-break:break-word}
   for (var i = 0; i < ALPHABET.length; i++) MAP[ALPHABET.charAt(i)] = i;
 
   var MAX_BYTES = 512;
+  /* A base58 digit carries log2(58) = 5.858 bits, so 512 bytes write at most
+     ceil(512 x log(256)/log(58)) = 700 characters. The decode cap sat at 512
+     characters, below what encode itself produced, so the page refused its own
+     output for anything over 375 bytes (2026-12-12). */
+  var MAX_CHARS = Math.ceil(MAX_BYTES * Math.log(256) / Math.log(58));
   var BAD = { '0': 'zero', 'O': 'capital O', 'I': 'capital I', 'l': 'lower-case l' };
 
   function encode(bytes) {
@@ -1004,7 +1009,7 @@ code{overflow-wrap:anywhere;word-break:break-word}
   function decode(str) {
     var s = String(str == null ? '' : str).trim();
     if (!s) return { ok: false, code: 'empty', message: 'Nothing to convert yet.' };
-    if (s.length > 512) return { ok: false, code: 'toolong', message: 'Longer than any key this page handles (512 characters).' };
+    if (s.length > MAX_CHARS) return { ok: false, code: 'toolong', message: 'Longer than this page reads (' + MAX_CHARS + ' characters, the longest 512 bytes can write).' };
     for (var i = 0; i < s.length; i++) {
       var c = s.charAt(i);
       if (!(c in MAP)) {
@@ -1198,7 +1203,7 @@ code{overflow-wrap:anywhere;word-break:break-word}
   });
 
   render();
-  if (root) { root.AutoCatBase58 = { encode: encode, decode: decode, parseHex: parseHex, parseBytes: parseBytes, toHex: toHex, ALPHABET: ALPHABET, MAX_BYTES: MAX_BYTES }; }
+  if (root) { root.AutoCatBase58 = { encode: encode, decode: decode, parseHex: parseHex, parseBytes: parseBytes, toHex: toHex, ALPHABET: ALPHABET, MAX_BYTES: MAX_BYTES, MAX_CHARS: MAX_CHARS }; }
 })(typeof window !== 'undefined' ? window : null);
 </script>
 </body>
