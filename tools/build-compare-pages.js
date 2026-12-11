@@ -32,7 +32,7 @@ const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "compare");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
-const { PAGES, SHORT, LAST_CHECKED, TODAY } = require("./compare-pages.data.js");
+const { PAGES, SHORT, LAST_CHECKED, TODAY, MODIFIED } = require("./compare-pages.data.js");
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
@@ -137,7 +137,7 @@ function ldFor(p) {
         about: { "@type": "Thing", name: p.key + " and AutoCat compared", description: p.h1 },
         inLanguage: "en",
         datePublished: TODAY,
-        dateModified: TODAY,
+        dateModified: MODIFIED,
         breadcrumb: { "@id": url + "#breadcrumb" }
       },
       {
@@ -467,7 +467,7 @@ function hub() {
         isPartOf: { "@id": SITE + "/#website" },
         inLanguage: "en",
         datePublished: TODAY,
-        dateModified: TODAY
+        dateModified: MODIFIED
       },
       {
         "@type": "ItemList",
@@ -643,7 +643,7 @@ function updateSitemap() {
   if (!missing.length) { console.log("  = sitemap already lists the compare cluster"); return; }
   const block = missing.map(e => `  <url>
     <loc>${e.loc}</loc>
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${MODIFIED}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${e.priority}</priority>
   </url>`).join("\n");

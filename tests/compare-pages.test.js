@@ -84,7 +84,8 @@ PAGES.forEach(function (p) {
     ok(p.slug + " JSON-LD has a FAQPage", types.indexOf("FAQPage") !== -1, types);
     var page = graph.filter(function (n) { return n["@type"] === "WebPage"; })[0];
     ok(p.slug + " WebPage url is its canonical", page && page.url === url, page && page.url);
-    ok(p.slug + " WebPage was modified today", page && page.dateModified === "2026-12-08", page && page.dateModified);
+    ok(p.slug + " WebPage reports the file's last edit", page && page.dateModified === DATA.MODIFIED, page && page.dateModified);
+    ok(p.slug + " WebPage keeps its publication date", page && page.datePublished === DATA.TODAY, page && page.datePublished);
     var app = graph.filter(function (n) { return n["@type"] === "SoftwareApplication"; })[0];
     ok(p.slug + " SoftwareApplication is free", app && app.offers && app.offers.price === "0");
     ok(p.slug + " SoftwareApplication names the 176 tools", app && /176/.test(app.name), app && app.name);
@@ -115,6 +116,12 @@ PAGES.forEach(function (p) {
   ok(p.slug + " makes no profit promise", !/\b(guaranteed profit|risk[- ]free profit|get rich|100x)\b/i.test(html));
   ok(p.slug + " has no old 41-tool copy", html.indexOf("41 Free") === -1 && html.indexOf("41 free") === -1);
   ok(p.slug + " is marked as not financial advice", html.indexOf("Not financial advice") !== -1);
+  /* the visible check date is one string, and it is the current one: a page
+     that still says an older day is a stale freshness claim, which is worse
+     than no date at all. */
+  var dated = (html.match(/\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d\b/g) || [])
+    .filter(function (d) { return d !== DATA.LAST_CHECKED; });
+  ok(p.slug + " carries the current check date and no other", html.indexOf(DATA.LAST_CHECKED) !== -1 && dated.length === 0, dated.slice(0, 3));
 
   /* ---------- crawlable body ---------- */
   var words = html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;

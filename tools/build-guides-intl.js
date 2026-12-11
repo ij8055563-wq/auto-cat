@@ -106,6 +106,11 @@ function pagePath(lang, slug) { return path.join(ROOT, lang, "guides", slug + ".
    cluster date. The Indonesian pages of 2026-12-10 should not print the
    date the earlier batches were written. */
 function guideDate(g) { return g.date || TODAY; }
+/* a guide that was edited after it was published says so: the visible meta
+   line, the disclaimer's "as of" date, dateModified and the sitemap's
+   lastmod all follow `modified` when the entry has one, and fall back to the
+   publication date when it does not. */
+function guideModified(g) { return g.modified || guideDate(g); }
 
 /* ---------------- validation ---------------- */
 /* Which languages carry which topic. A topic does not have to exist in
@@ -269,7 +274,7 @@ function ldFor(g) {
         isPartOf: { "@id": SITE + "/#website" },
         about: { "@type": "Thing", name: g.h1 },
         datePublished: guideDate(g),
-        dateModified: guideDate(g),
+        dateModified: guideModified(g),
         breadcrumb: { "@id": url + "#breadcrumb" },
         primaryImageOfPage: { "@id": SITE + "/#logo" },
         significantLink: alternates
@@ -525,7 +530,7 @@ ${headerNav(g.lang)}
     <div class="cmp-hero g-hero">
       <p class="lg-eyebrow">${esc(g.eyebrow)}</p>
       <h1>${esc(g.h1)}</h1>
-      <p class="lg-meta">${esc(ui.meta(displayDate(g.lang, guideDate(g))))}</p>
+      <p class="lg-meta">${esc(ui.meta(displayDate(g.lang, guideDate(g)), g.modified ? displayDate(g.lang, g.modified) : ""))}</p>
       <p class="lg-lede">${esc(g.lede)}</p>
       <div class="cmp-badges">
 ${g.badges.map(b => `        <span class="cmp-badge free">${esc(b)}</span>`).join("\n")}
@@ -602,7 +607,7 @@ ${siblings}
       <p class="fine"><a href="/guides/">AutoCat guides (English)</a> · <a href="/glossary/">Glossary</a> · <a href="/compare/">Tool comparisons</a> · <a href="/scan/">Token scans</a></p>
     </section>
 
-${disclaimer(g.lang, guideDate(g))}
+${disclaimer(g.lang, guideModified(g))}
   </div>
 </main>
 
@@ -616,7 +621,7 @@ ${footerNav(g.lang)}
 function sitemapEntries() {
   /* lastmod is the page's own date, not the cluster's: a batch written on a
      later day than the first one should not claim the older stamp. */
-  return GUIDES_INTL.map(g => ({ loc: urlFor(g.lang, g.slug), lastmod: guideDate(g), priority: "0.8" }));
+  return GUIDES_INTL.map(g => ({ loc: urlFor(g.lang, g.slug), lastmod: guideModified(g), priority: "0.8" }));
 }
 function updateSitemap() {
   const file = path.join(ROOT, "sitemap.xml");

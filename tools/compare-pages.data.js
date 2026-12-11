@@ -31,8 +31,16 @@
    ===================================================================== */
 "use strict";
 
-const LAST_CHECKED = "8 December 2026";
+/* Three dates, because they are three different facts. LAST_CHECKED is what
+   the reader is told the copy was read on; TODAY stays the day the cluster
+   was first published and is what datePublished reports; MODIFIED is the
+   day this file last changed the pages, and it is what dateModified and the
+   sitemap's lastmod report. Keeping them apart is the point: a page that
+   says "checked today" while its markup was last touched a week ago is the
+   mismatch a reviewer notices first. */
+const LAST_CHECKED = "11 December 2026";
 const TODAY = "2026-12-08";
+const MODIFIED = "2026-12-11";
 
 const PAGES = [
   /* ------------------------------------------------------------------ */
@@ -1119,5 +1127,6 @@ module.exports = {
   PAGES: PAGES.concat(PAGES2, PAGES3, PAGES4, PAGES5),
   SHORT: Object.assign({}, SHORT, SHORT2, SHORT3, SHORT4, SHORT5),
   LAST_CHECKED,
-  TODAY
+  TODAY,
+  MODIFIED
 };

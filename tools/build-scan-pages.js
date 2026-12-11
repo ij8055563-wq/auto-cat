@@ -939,8 +939,8 @@ function sitemap() {
   ALL.forEach(t => rows.push(["https://autocatsol.com/scan/" + t.slug + ".html", TODAY, "daily", "0.8"]));
   /* the /compare/ cluster is written by tools/build-compare-pages.js; keep its
      URLs here too, so rebuilding the scan cluster never drops them. */
-  rows.push(["https://autocatsol.com/compare/", COMPARE.TODAY, "monthly", "0.9"]);
-  COMPARE.PAGES.forEach(p => rows.push(["https://autocatsol.com/compare/" + p.slug + ".html", COMPARE.TODAY, "monthly", "0.8"]));
+  rows.push(["https://autocatsol.com/compare/", COMPARE.MODIFIED || COMPARE.TODAY, "monthly", "0.9"]);
+  COMPARE.PAGES.forEach(p => rows.push(["https://autocatsol.com/compare/" + p.slug + ".html", COMPARE.MODIFIED || COMPARE.TODAY, "monthly", "0.8"]));
   rows.push(["https://autocatsol.com/guides.html", TODAY, "monthly", "0.8"]);
   /* the /guides/ cluster is written by tools/build-guides-pages.js; keep its
      URLs here too, so rebuilding the scan cluster never drops them. */
@@ -952,7 +952,7 @@ function sitemap() {
   GLOSSARY_DATA.TERMS.forEach(g => rows.push(["https://autocatsol.com/glossary/" + g.slug + ".html", GLOSSARY_DATA.TODAY, "monthly", "0.7"]));
   /* the localized guides are written by tools/build-guides-intl.js; keep their
      URLs here too, so a scan rebuild never drops /ko/ /ja/ /zh/ /fr/ /es/ /de/. */
-  INTL_DATA.GUIDES_INTL.forEach(g => rows.push(["https://autocatsol.com/" + g.lang + "/guides/" + g.slug + ".html", g.date || INTL_DATA.TODAY, "monthly", "0.8"]));
+  INTL_DATA.GUIDES_INTL.forEach(g => rows.push(["https://autocatsol.com/" + g.lang + "/guides/" + g.slug + ".html", g.modified || g.date || INTL_DATA.TODAY, "monthly", "0.8"]));
   /* a localized hub page (/hi/guides/) is the door to its guide cluster, so
      its row sits right after that language's guides. INTL_DATA.HUBS lists
      the languages whose hub exists; the hub itself is hand-written. */

@@ -20,30 +20,30 @@ module.exports = [
     tag: "Node · files",
     question: "Why does fs.readFileSync run out of memory on a large file?",
     shortQ: "readFile takes the whole file, a stream does not",
-    title: "fs.readFile vs createReadStream: 239 MB for a 200 MB File | AutoCat",
-    desc: "readFileSync put a 200 MB file in one buffer and the process peaked at 239 MB; a 64 KiB stream read the same bytes at 82.7 MB, and the JS heap never moved in either.",
+    title: "fs.readFile vs createReadStream: 239 MiB for a 200 MiB File | AutoCat",
+    desc: "readFileSync put a 200 MiB file in one buffer and the process peaked at 239 MiB; a stream with 64 KiB chunks read the same bytes with an 82.7 MiB peak, and the JS heap never moved in either.",
     keywords: "node fs readfile vs createreadstream, fs.readfile memory, node stream highwatermark, readfile rss, node large file memory, buffer external memory, node stream chunk size",
-    lede: "Both calls read the same bytes and the difference is not speed — it is the shape of the memory. One allocates a buffer the size of the file before the first byte is usable; the other allocates a chunk and reuses the space as it goes. With a 200 MB file the two peak at 239 MB and 82.7 MB, and the JS heap reports 3.5 MB in both cases, which is why a heap monitor sees nothing wrong just before the process is killed.",
+    lede: "Both calls read the same bytes and the difference is not speed — it is the shape of the memory. One allocates a buffer the size of the file before the first byte is usable; the other allocates a chunk and reuses the space as it goes. With a 200 MiB file the two peak at 239 MiB and 82.7 MiB, and the JS heap reports 3.5 MiB in both cases, which is why a heap monitor sees nothing wrong just before the process is killed.",
     short: [
-      { b: "readFile holds the whole file at once.", t: "A 200 MB file made the process peak at <code>239.0 MB</code> of RSS, because the buffer exists in full before your code sees any of it." },
-      { b: "A stream holds one chunk.", t: "With a 64 KiB <code>highWaterMark</code> the same read peaked at <code>82.7 MB</code>, in 3,200 chunks, and no chunk was larger than 65,536 bytes." },
-      { b: "The JS heap does not show it.", t: "Both runs reported <code>3.5 MB</code> of heapUsed: a Buffer is external memory, so a monitor watching the heap reports a healthy process while RSS climbs." },
+      { b: "readFile holds the whole file at once.", t: "A 200 MiB file made the process peak at <code>239.0 MiB</code> of RSS, because the buffer exists in full before your code sees any of it." },
+      { b: "A stream holds one chunk.", t: "With a 64 KiB <code>highWaterMark</code> the same read peaked at <code>82.7 MiB</code>, in 3,200 chunks, and no chunk was larger than 65,536 bytes." },
+      { b: "The JS heap does not show it.", t: "Both runs reported <code>3.5 MiB</code> of heapUsed: a Buffer is external memory, so a monitor watching the heap reports a healthy process while RSS climbs." },
     ],
     blocks: [
       {
         h: "The two runs",
         p: [
-          "A 209,715,200-byte file of the letter a, read three times each way on Node v22.14.0. The peak is VmHWM from <code>/proc/self/status</code>, and the baseline before either read was 40 MB.",
+          "A 209,715,200-byte file of the letter a, read three times each way on Node v22.14.0. The peak is VmHWM from <code>/proc/self/status</code>, and the baseline before either read was 40 MiB. Every figure on this page is a binary unit: a MiB is 1,048,576 bytes, so the 209,715,200-byte file is exactly 200 MiB and a 64 KiB chunk is 65,536 bytes.",
         ],
         table: {
           head: ["Run", "Bytes read", "Peak RSS", "Time", "heapUsed"],
           rows: [
-            ["<code>fs.readFileSync</code>", "209,715,200", "<b>239.0 MB</b>", "135–215 ms", "3.5 MB"],
-            ["<code>fs.createReadStream</code>, 64 KiB", "209,715,200", "<b>82.7 MB</b>", "159–185 ms", "—"],
+            ["<code>fs.readFileSync</code>", "209,715,200", "<b>239.0 MiB</b>", "135–215 ms", "3.5 MiB"],
+            ["<code>fs.createReadStream</code>, 64 KiB", "209,715,200", "<b>82.7 MiB</b>", "159–185 ms", "—"],
             ["chunks delivered", "3,200", "max chunk 65,536 B", "", ""],
           ],
         },
-        note: "The 239 MB is the 40 MB baseline plus the 200 MB buffer, and the extra 3.5 MB of heap is the code. Nothing is leaked and nothing is slow: the first call simply needs a contiguous 200 MB while the second needs 64 KiB.",
+        note: "The 239 MiB is the 40 MiB baseline plus the 200 MiB buffer, and the extra 3.5 MiB of heap is the code. Nothing is leaked and nothing is slow: the first call simply needs a contiguous 200 MiB while the second needs 64 KiB.",
       },
       {
         h: "The same job, two ways",
@@ -70,7 +70,7 @@ module.exports = [
       {
         h: "Why the heap number is a trap",
         p: [
-          "A Buffer over 4 KiB is allocated outside the V8 heap, in the process's own memory, and <code>process.memoryUsage()</code> reports it in <code>external</code> and <code>arrayBuffers</code> rather than in <code>heapUsed</code>. In the 200 MB run those were the fields that moved; heapUsed stayed at 3.5 MB.",
+          "A Buffer over 4 KiB is allocated outside the V8 heap, in the process's own memory, and <code>process.memoryUsage()</code> reports it in <code>external</code> and <code>arrayBuffers</code> rather than in <code>heapUsed</code>. In the 200 MiB run those were the fields that moved; heapUsed stayed at 3.5 MiB.",
         ],
         code: {
           lines: [
@@ -78,18 +78,18 @@ module.exports = [
             "const m = process.memoryUsage();",
             "// { rss, heapTotal, heapUsed, external, arrayBuffers }",
             "",
-            "// readFileSync of 200 MB:",
-            "// rss +199 MB   external +200 MB   heapUsed +3.5 MB",
+            "// readFileSync of 200 MiB:",
+            "// rss +199 MiB   external +200 MiB   heapUsed +3.5 MiB",
           ],
         },
       },
       {
         h: "When readFile is the right call",
         p: [
-          "For a config file, a certificate, a handful of kilobytes read once at startup, <code>readFile</code> is simpler and the buffer is the point — you want the whole document. The cost only becomes visible when the file is large relative to what the process has, which is a question of concurrency as much as size: ten concurrent 200 MB reads is two gigabytes.",
+          "For a config file, a certificate, a handful of kilobytes read once at startup, <code>readFile</code> is simpler and the buffer is the point — you want the whole document. The cost only becomes visible when the file is large relative to what the process has, which is a question of concurrency as much as size: ten concurrent 200 MiB reads is two gibibytes.",
         ],
         ul: [
-          "<b>Under a few megabytes, read once</b> — readFile, and keep the buffer.",
+          "<b>Under a few mebibytes, read once</b> — readFile, and keep the buffer.",
           "<b>Uploads, exports, logs</b> — streams, because the size is not yours to bound.",
           "<b>Anything on a request path</b> — streams with <code>pipeline()</code>, so backpressure and cleanup are not optional.",
         ],
@@ -97,13 +97,13 @@ module.exports = [
       {
         h: "Two numbers to check before you choose",
         p: [
-          "The chunk ceiling was 65,536 bytes because that is what the option asked for; the default is the same 64 KiB, and the last chunk is whatever is left. The number that decides whether a file can be one buffer is not a constant: a single JS string cannot exceed <code>536,870,888</code> characters in this build, so a buffer converted with <code>toString()</code> in one call fails well before memory does — the read worked at 200 MB and the conversion is the step that has a hard ceiling.",
+          "The chunk ceiling was 65,536 bytes because that is what the option asked for; the default is the same 64 KiB, and the last chunk is whatever is left. The number that decides whether a file can be one buffer is not a constant: a single JS string cannot exceed <code>536,870,888</code> characters in this build, so a buffer converted with <code>toString()</code> in one call fails well before memory does — the read worked at 200 MiB and the conversion is the step that has a hard ceiling.",
         ],
       },
     ],
     faq: [
       { q: "Does readFile still stream internally?", a: "No. It allocates the final buffer, fills it, and only then resolves; there is no chunk exposed to you and no way to start work on the first byte. libuv reads it in pieces, but the pieces go into one destination buffer that has to exist in full first." },
-      { q: "Is a stream slower?", a: "Not measurably at this size: 159–185 ms against 135–215 ms over three runs each, with the overlap inside the noise. The stream pays per-chunk overhead and saves allocation; for a 200 MB file those balance out, and for a 2 GB file the readFile version cannot finish at all on a small machine." },
+      { q: "Is a stream slower?", a: "Not measurably at this size: 159–185 ms against 135–215 ms over three runs each, with the overlap inside the noise. The stream pays per-chunk overhead and saves allocation; for a 200 MiB file those balance out, and for a 2 GiB file the readFile version cannot finish at all on a small machine." },
       { q: "How big should highWaterMark be?", a: "Large enough to amortise the call per chunk and small enough to stay in cache: between 16 KiB and 1 MiB is the usual range, and 64 KiB is the default because it suits both disk and network reads. The measured runs above used the default and delivered 3,200 chunks." },
       { q: "Why did my process die with no JavaScript error?", a: "Because the allocation happened outside the heap: V8 cannot throw a heap-limit error for a Buffer, so the operating system refuses the memory and the process is killed. That is the failure a heap monitor cannot warn you about, and it is the one readFile produces on a big file." },
     ],

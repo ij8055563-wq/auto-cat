@@ -80,7 +80,7 @@ ok("the hub declares Korean", head.indexOf('<html lang="ko">') !== -1);
 ok("the title names the Korean guides and the count", /한국어/.test(title) && /10편/.test(title), title);
 ok("the title is a sane length", title.length >= 15 && title.length <= 80, title.length);
 ok("the description is a sane length", desc.length >= 40 && desc.length <= 220, desc.length);
-ok("the description names both halves", /러그풀/.test(desc) && /0x1770/.test(desc) && /개발툴 31종/.test(desc), desc);
+ok("the description names both halves", /러그풀/.test(desc) && /0x1770/.test(desc) && /개발툴 32종/.test(desc), desc);
 ok("the hub is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF + '">') !== -1);
 ok("the hub allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
 ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF + '">') !== -1);
@@ -151,7 +151,7 @@ GUIDES.forEach(s => {
 });
 
 /* ---------- 4. the live counts ---------- */
-[["176", /176/], ["31 /dev/ tools", /31개|31종/], ["70 errors", /70개|70/],
+[["176", /176/], ["32 /dev/ tools", /32개|32종/], ["70 errors", /70개|70/],
  ["289 scans", /289/], ["100 Q&A", /100/]].forEach(([label, re]) => {
   ok("the door names the live count: " + label, re.test(body));
 });
