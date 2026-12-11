@@ -345,7 +345,7 @@ const TENTH_B = [
       ["W3C — Understanding WCAG 2.1, contrast (minimum): the 4.5:1 and 3:1 rule and the definition of large text", "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html"],
       ["AutoCat — Colour Converter (the tool this page links)", "https://autocatsol.com/dev/color-converter.html"]
     ],
-    finePrint: "Both competitor pages were read on 12 December 2026. Neither prints a limit on the number of checks, so no cap is claimed here; the thresholds quoted are the working draft of the standard rather than a vendor claim. AutoCat's column describes the colour converter on this site, which is free, needs no account and stores nothing."
+    finePrint: "Both competitor pages were read on 12 December 2026. Neither prints a limit on the number of checks, so no cap is claimed here; the thresholds quoted are WCAG’s own — a published standard, not a vendor claim. AutoCat's column describes the colour converter on this site, which is free, needs no account and stores nothing."
   },
 
   /* ------------------------------------------------------------------ */
