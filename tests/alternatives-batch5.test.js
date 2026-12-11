@@ -81,7 +81,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-five pages exist, and are self-canonical");
-ok("the cluster holds twenty-five pages", PAGES.length === 25, PAGES.length);
+ok("the cluster holds thirty-five pages after batch six", PAGES.length === 35, PAGES.length);
 BATCH5.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -95,7 +95,7 @@ BATCH5.forEach(slug => {
 });
 
 /* ---------- 2. no two pages share a title, description or keyword ---------- */
-console.log("\n== twenty-five pages, twenty-five searches");
+console.log("\n== thirty-five pages, thirty-five searches");
 function dupes(values) {
   const seen = {}, out = [];
   values.forEach(v => {
@@ -162,15 +162,23 @@ BATCH5.forEach(slug => {
 });
 
 /* ---------- 6. the hub's matrix is the cluster, once each ---------- */
-console.log("\n== the hub matrix carries every one of the twenty-five");
+console.log("\n== the hub matrix carries every one of the thirty-five");
 ok("the matrix has one row per page", HUB.matrix.length === PAGES.length, [HUB.matrix.length, PAGES.length]);
 const matrixLinks = HUB.matrix.map(r => r[2]);
 ok("every matrix row links a file that exists", matrixLinks.every(exists), matrixLinks.filter(l => !exists(l)));
-ok("no matrix link appears twice", dupes(matrixLinks).length === 0, dupes(matrixLinks));
+/* Batch six added three jobs that reuse a tool the cluster already links —
+   a checksum is not a UUID, a WebP conversion is not a compression, and
+   deleting a page is not a merge — so a link may appear twice while a JOB
+   may not. Everything else about the matrix still has to hold. */
+const matrixJobs = HUB.matrix.map(r => r[0]);
+ok("no two matrix rows name the same job", dupes(matrixJobs).length === 0, dupes(matrixJobs));
+ok("at most two rows share any one tool",
+  Object.values(matrixLinks.reduce((m, l) => (m[l] = (m[l] || 0) + 1, m), {})).every(n => n <= 2),
+  dupes(matrixLinks));
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("25 comparisons") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("35 comparisons") !== -1);
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-five checks passed") +
   " (" + pass + " passed" + (fail ? ", " + fail + " failed" : "") + ")");

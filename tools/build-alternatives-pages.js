@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /alternatives/ SEO cluster — twenty-five "free alternative"
+   Builds the /alternatives/ SEO cluster — thirty-five "free alternative"
    pages for jobs where the tool people already use asks them to upload
    the thing they are working on, or to make an account before it answers.
 
@@ -8,9 +8,8 @@
      node tools/build-alternatives-pages.js --check    # validate only, no writes
 
    What it writes:
-     alternatives/<slug>.html   twenty-five pages (data: tools/alternatives-pages.data.js
-                                plus alternatives-pages.batch2.js, .batch3.js,
-                                .batch4.js, .batch5.js, .batch5b.js and .batch5c.js)
+     alternatives/<slug>.html   thirty-five pages (data: tools/alternatives-pages.data.js
+                                plus alternatives-pages.batch2.js … .batch6a/b/c.js)
      alternatives/index.html    the hub
      sitemap.xml                one <url> per page + the hub (idempotent)
      llms.txt                   one hub line + one direct link per page (idempotent)
@@ -37,15 +36,15 @@ const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "alternatives");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
-const { PAGES, SHORT, LLMS, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternatives-pages.data.js");
+const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternatives-pages.data.js");
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-alternatives25a";
+const BUILD = "2026-12-12-alternatives35a";
 
 /* 10 → "ten", 25 → "twenty-five": the copy that counts the cluster is written
    from the data, so adding a page never leaves a stale "ten" on the hub. */
-const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty" };
+const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five" };
 const COUNT = PAGES.length;
 const WORD = WORDS[COUNT] || String(COUNT);
 const WORD_CAP = WORD.charAt(0).toUpperCase() + WORD.slice(1);
@@ -87,7 +86,17 @@ const TOOL = {
   "color-converter-online": ["Color Converter", "/dev/color-converter.html"],
   "fdv-calculator-crypto": ["FDV, Market Cap & Dilution Calculator", "/dev/fdv-calculator.html"],
   "base58-decoder-solana": ["Base58 ⇄ Hex ⇄ Byte Array Converter", "/dev/base58.html"],
-  "solana-priority-fee-calculator": ["Priority Fee & Compute Unit Calculator", "/dev/priority-fee.html"]
+  "solana-priority-fee-calculator": ["Priority Fee & Compute Unit Calculator", "/dev/priority-fee.html"],
+  "percentage-calculator-no-signup": ["Percentage Calculator", "/dev/percentage-calculator.html"],
+  "loan-calculator-no-lead-form": ["Loan Calculator", "/dev/loan-calculator.html"],
+  "compound-interest-calculator-free": ["Compound Interest Calculator", "/dev/compound-interest-calculator.html"],
+  "tip-split-calculator": ["Tip & Bill Split Calculator", "/dev/tip-split-calculator.html"],
+  "pomodoro-timer-no-account": ["Pomodoro Timer", "/dev/pomodoro-timer.html"],
+  "slippage-calculator-crypto": ["Slippage & Price Impact Calculator", "/dev/slippage-calculator.html"],
+  "solana-rent-exempt-calculator": ["Lamports, SOL & Rent-Exempt Balance Calculator", "/dev/lamports-rent.html"],
+  "file-checksum-sha256-no-upload": ["UUID & Hash Tool", "/dev/uuid-hash.html"],
+  "webp-converter-no-upload": ["Image Compressor", "/dev/image-compressor.html"],
+  "remove-pages-from-pdf": ["PDF Merge & Split", "/dev/pdf-merge.html"]
 };
 
 /* ---------------- validation ---------------- */
@@ -596,7 +605,7 @@ function hub() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="keywords" content="free alternatives no upload, merge pdf without uploading, json formatter no upload, base64 decoder online, image compressor no upload, qr code generator no signup, jwt decoder, cron parser, diff checker, unix timestamp converter, sql formatter online, uuid generator, markdown preview, word counter, csv to json, password generator no signup, time zone converter meeting planner, unit converter online, bmi calorie calculator, utm builder free, date calculator days between, color converter wcag contrast, fdv calculator dilution, base58 decoder solana, solana priority fee calculator">
+<meta name="keywords" content="free alternatives no upload, merge pdf without uploading, json formatter no upload, base64 decoder online, image compressor no upload, qr code generator no signup, jwt decoder, cron parser, diff checker, unix timestamp converter, sql formatter online, uuid generator, markdown preview, word counter, csv to json, password generator no signup, time zone converter meeting planner, unit converter online, bmi calorie calculator, utm builder free, date calculator days between, color converter wcag contrast, fdv calculator dilution, base58 decoder solana, solana priority fee calculator, percentage calculator, loan calculator, compound interest calculator, tip calculator, pomodoro timer, slippage calculator, solana rent exempt, sha256 checksum, png to webp, remove pages from pdf">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
@@ -760,7 +769,7 @@ function updateLlms() {
   /* 2. the hub line, after the Comparisons hub entry. Rewritten every run for
         the same reason: the job list and the count belong to this file. */
   const hubLine = "- [No-upload alternatives](https://autocatsol.com/alternatives/): " + COUNT +
-    " pages for the jobs where the free tool asks you to upload what you are working on, or asks for an account before it answers — PDF merge, JSON, timestamps, regex, Base64, diff, images, QR codes, JWT, cron, SQL, UUIDs, Markdown, word counts, CSV, passwords, time zones, units, BMI, UTM links, dates, colour, FDV, Base58, priority fees — each with the incumbent's published cap and a tool that runs in the tab.";
+    " pages for the jobs where the free tool asks you to upload what you are working on, or asks for an account before it answers — PDF merge, JSON, timestamps, regex, Base64, diff, images, QR, JWT, cron, SQL, UUIDs, Markdown, word counts, CSV, passwords, time zones, units, BMI, UTM, dates, colour, FDV, Base58, fees, percentages, loans, savings, tips, focus timers, slippage, rent, checksums, WebP, PDF pages — each with the incumbent's published cap and a tool that runs in the tab.";
   const hubLines = txt.split("\n");
   const hubAt = hubLines.findIndex(l => l.indexOf("[No-upload alternatives]") !== -1);
   if (hubAt !== -1) hubLines[hubAt] = hubLine;
@@ -770,10 +779,13 @@ function updateLlms() {
     hubLines.splice(anchor + 1, 0, hubLine);
   }
   txt = hubLines.join("\n");
-  /* 3. one direct link per page, in data order, before the Q&A section */
-  /* the tail is LLMS (five words) rather than SHORT (a sentence): llms.txt has
-     an 8 KB gzip budget and 25 links to carry inside it */
-  const linkLines = PAGES.map(p => `- [${SHORT[p.slug][0]} without an upload](${urlFor(p.slug)}): ${LLMS[p.slug] || SHORT[p.slug][1]}.`);
+  /* 3. one direct link per page, in data order, before the Q&A section.
+        Bare links since the cluster reached thirty-five: llms.txt has an
+        8 KB gzip budget and a one-clause tail on every line pushed it over.
+        The label still says what the job is, and each linked page carries
+        its own schema and description, so nothing is lost that an engine
+        that follows the link does not get in full. */
+  const linkLines = PAGES.map(p => `- [${SHORT[p.slug][0]} without an upload](${urlFor(p.slug)})`);
   const lines = txt.split("\n");
   const head = lines.findIndex(l => l.trim() === "### No-upload alternatives");
   if (head !== -1) {

@@ -362,7 +362,14 @@ const { FOURTH } = require("./alternatives-pages.batch4.js");
 const { FIFTH_A } = require("./alternatives-pages.batch5.js");
 const { FIFTH_B } = require("./alternatives-pages.batch5b.js");
 const { FIFTH_C } = require("./alternatives-pages.batch5c.js");
-const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C);
+/* Batch six (2026-12-12): ten more pages, in the jobs the cluster had not
+   covered — the everyday money calculators, a focus timer, slippage, the
+   Solana storage deposit, a file checksum, an image format and a PDF page
+   removal. Split across three files like batch five. */
+const { SIXTH_A } = require("./alternatives-pages.batch6a.js");
+const { SIXTH_B } = require("./alternatives-pages.batch6b.js");
+const { SIXTH_C } = require("./alternatives-pages.batch6c.js");
+const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C);
 
 /* One line per page for the related cards, the hub and the home footer row.
    [chip label, what it saves you from] */
@@ -392,17 +399,28 @@ const SHORT = {
   "color-converter-online": ["Colour converter", "HEX, RGB and HSL with a WCAG AA/AAA verdict"],
   "fdv-calculator-crypto": ["FDV & dilution", "The multiple, the full-dilution price, and the unlock rows"],
   "base58-decoder-solana": ["Base58 decoder", "An address as Base58, hex and [u8; 32], with the byte length"],
-  "solana-priority-fee-calculator": ["Priority fee", "CU × price plus the base fee, in lamports, SOL and dollars"]
+  "solana-priority-fee-calculator": ["Priority fee", "CU × price plus the base fee, in lamports, SOL and dollars"],
+  /* batch six */
+  "percentage-calculator-no-signup": ["Percentage calculator", "Percent of, change, discount and tax on one screen, formula shown"],
+  "loan-calculator-no-lead-form": ["Loan calculator", "Payment, total interest and every instalment, with a CSV"],
+  "compound-interest-calculator-free": ["Compound interest", "Lump sum plus monthly deposits, year by year, with a CSV"],
+  "tip-split-calculator": ["Tip & bill split", "Tip, tax and a share each for up to 50 people, surplus shown"],
+  "pomodoro-timer-no-account": ["Pomodoro timer", "1 to 180 minute blocks, a task list and today's finished count"],
+  "slippage-calculator-crypto": ["Slippage", "What your size does to the pool, in percent and in dollars"],
+  "solana-rent-exempt-calculator": ["Rent-exempt deposit", "(128 + bytes) × today's rate, with the SIMD-0437 history"],
+  "file-checksum-sha256-no-upload": ["File checksum", "SHA-1, SHA-256 and SHA-512 of a dropped file, match or not"],
+  "webp-converter-no-upload": ["WebP converter", "PNG, JPG or AVIF to WebP, resized, size shown in bytes"],
+  "remove-pages-from-pdf": ["PDF page removal", "Type the pages to keep and get a new PDF without the rest"]
 };
 
 /* The hub's own copy. The table is the one screen that answers the whole
    question: which free cap the incumbent has, and where the work moves to. */
 const HUB = {
   title: "Free Alternatives With No Upload and No Sign-Up | AutoCat",
-  desc: "Twenty-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, regex, images, passwords, time zones, units, BMI, UTM links, dates, colour, FDV, Base58 and priority fees — each with the incumbent's real cap.",
-  h1: "Twenty-five jobs finished in the tab, with no account and nothing uploaded",
-  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day or one API key per account, what is the thing you are actually giving up? These twenty-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
-  matrixHead: "The twenty-five jobs, the incumbent's free cap, and where the work moves",
+  desc: "Thirty-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, regex, images, passwords, time zones, percentages, loans, tips, focus timers, slippage, rent, checksums and more — each with the incumbent's real cap.",
+  h1: "Thirty-five jobs finished in the tab, with no account and nothing uploaded",
+  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, four expenses a day or one API key per account, what is the thing you are actually giving up? These thirty-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
+  matrixHead: "The thirty-five jobs, the incumbent's free cap, and where the work moves",
   matrix: [
     ["Merge a PDF", "Smallpdf: 2 tasks a day, 5 MB · iLovePDF: 25 files, 100 MB", "/dev/pdf-merge.html", "PDF merge"],
     ["Format JSON", "JSONFormatter.org: save feature uploads, anonymous saves public", "/dev/json-formatter.html", "JSON formatter"],
@@ -428,12 +446,22 @@ const HUB = {
     ["Check a colour for contrast", "W3Schools: the notations only — WebAIM: AA and AAA, hex in", "/dev/color-converter.html", "Colour converter"],
     ["Value a token at full dilution", "DexScreener: marketCap and fdv per pair — Token Terminal: Pro $350/mo", "/dev/fdv-calculator.html", "FDV & dilution"],
     ["Read a Solana address as bytes", "AppDevTools: four pages — CyberChef: a recipe to build", "/dev/base58.html", "Base58 decoder"],
-    ["Price a transaction\u2019s fee", "Helius: 1M credits free then $49/mo — public RPC: raw bids per slot", "/dev/priority-fee.html", "Priority fee"]
+    ["Price a transaction\u2019s fee", "Helius: 1M credits free then $49/mo — public RPC: raw bids per slot", "/dev/priority-fee.html", "Priority fee"],
+    ["Work out a percentage", "Omni: 3,938 calculators, free — Calculator.net: a page per job", "/dev/percentage-calculator.html", "Percentage"],
+    ["Price a loan payment", "NerdWallet: personalised rates need contact details — Bankrate: a quote form", "/dev/loan-calculator.html", "Loan calculator"],
+    ["See what savings become", "Investor.gov: a rate range, no export — Calculator.net: deposits, no CSV", "/dev/compound-interest-calculator.html", "Compound interest"],
+    ["Split a dinner bill", "Splitwise: 4 expenses a day free, an account each — Calculator.net: one bill", "/dev/tip-split-calculator.html", "Tip & bill split"],
+    ["Run a focus block", "Pomofocus: reports need a free login, Premium $3/mo — TomatoTimer: no history", "/dev/pomodoro-timer.html", "Pomodoro timer"],
+    ["Cost a trade against a pool", "Jupiter: priceImpact in a quote — DexScreener: shows the pool, not your size", "/dev/slippage-calculator.html", "Slippage"],
+    ["Fund a Solana account", "Docs: 5,080 lamports/byte in Oct 2026 — mainnet today: 2,575", "/dev/lamports-rent.html", "Rent-exempt deposit"],
+    ["Verify a download", "sha256sum: streams any size — emn178: a share link carries the input", "/dev/uuid-hash.html", "File checksum"],
+    ["Convert an image to WebP", "CloudConvert: 10 credits a day — Convertio: 10 per 24 hours", "/dev/image-compressor.html", "WebP converter"],
+    ["Delete PDF pages", "Adobe: sign in after the upload, 1,500 pages — iLovePDF: 5 files, 100 MB", "/dev/pdf-merge.html", "PDF page removal"]
   ],
   whyHead: "Why “upload” is the number that matters",
   why: [
     "The free cap on these pages is not a pricing quirk; it is the shape of the product. A server has to receive the file, so the free tier counts files, megabytes or sessions — 5 MB on Smallpdf, 20 images on TinyPNG, two test strings on regex101. A tool that works in your tab has no counter to set, because there is no per-file cost on the other side.",
-    "The same shape appears when what the server holds is not a file but a record. That is why ten of these pages are about accounts: a password generator that ends in a vault, a campaign link that needs a login to count clicks, a fee estimate behind an API key, a valuation dashboard sold per seat. Buying a seat is a fair way to get a service — it is just worth knowing which of these jobs is arithmetic and which one genuinely needs someone else’s computer.",
+    "The same shape appears when what the server holds is not a file but a record. That is why more than half of these pages are about accounts: a password generator that ends in a vault, a campaign link that needs a login to count clicks, a fee estimate behind an API key, a rate quote behind a phone number, a focus timer whose reports need a login, a valuation dashboard sold per seat. Buying a seat is a fair way to get a service — it is just worth knowing which of these jobs is arithmetic and which one genuinely needs someone else’s computer.",
     "The other side of the same coin is what an upload costs when the service keeps the file. iLoveIMG deletes within two hours, base64encode.org after the first download or 15 minutes, JSONFormatter.org keeps a saved document until you delete it and makes an anonymous save public. None of those are unreasonable; all of them are promises made by someone else about your file. A tab has no retention window."
   ],
   honestyHead: "What this cluster does not claim",
@@ -443,43 +471,12 @@ const HUB = {
     "And no page here says a competitor stores, sells or logs what you give it unless the vendor's own page says so. The absence of a promise is not evidence of a crime; it is a reason to read the page you are using."
   ],
   faq: [
-    ["Are these tools really free, with no account?", "Yes. The twenty-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
+    ["Are these tools really free, with no account?", "Yes. The thirty-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
     ["If the tool runs in my browser, is my file safe?", "Your file is not uploaded and nothing you type is stored — that part is verifiable by watching the network tab. What a browser page cannot promise is that the script it loaded has not changed since you last visited; the pages here are static files with no third-party script other than the ad and analytics tags named on each page."],
     ["Why compare with a competitor instead of just offering the tool?", "Because the reader is usually mid-task with the other tool open. Knowing that Smallpdf's free tier is two tasks a day or that TinyPNG takes 20 images a session is what decides whether to switch for this file. A page that only says “use ours” does not answer the question the search asked."],
     ["Do these pages work offline?", "The tools do: once the page has loaded, the work happens in the tab, so the network can be off. The pages' ad frames and analytics tag will fail silently offline, which is why the tool itself keeps working."]
   ]
 };
 
-/* One short clause per page for llms.txt's direct-link block. Kept apart
-   from SHORT because that one is read on cards and in the related list,
-   where a longer line is useful, while llms.txt has a gzip budget to keep
-   under 8 KB and a tail of five words is what an answer engine quotes. */
-const LLMS = {
-  "pdf-merge-without-upload": "merge or split a PDF with no upload",
-  "json-formatter-no-upload": "format and validate JSON with no save button",
-  "unix-timestamp-converter": "seconds, ms and ISO to a date",
-  "regex-tester-online": "test a pattern in the tab",
-  "base64-decode-without-upload": "Base64 and Base64URL, UTF-8 safe",
-  "diff-checker-online": "two texts compared line by line",
-  "image-compressor-no-upload": "shrink a JPG or PNG, no 5 MB rule",
-  "qr-code-generator-no-signup": "a static code with no expiry",
-  "jwt-decoder-online": "claims and expiry, nothing sent",
-  "cron-expression-parser": "a schedule in plain English",
-  "sql-formatter-online": "one clause per line, strings untouched",
-  "uuid-generator-online": "v4 and v7 from the browser's CSPRNG",
-  "markdown-preview-online": "rendered beside the source",
-  "word-counter-online": "characters, words and reading time",
-  "csv-to-json-online": "both directions with a table preview",
-  "password-generator-no-signup": "4\u2013128 characters, entropy in bits",
-  "time-zone-meeting-planner": "38 cities and a four-zone planner",
-  "unit-converter-online": "nine categories, factor printed",
-  "bmi-calorie-calculator-no-account": "BMI, healthy range and calories",
-  "utm-builder-free": "five fields, QR code and parser",
-  "date-duration-calculator": "days between, add days, exact age",
-  "color-converter-online": "HEX, RGB, HSL and WCAG contrast",
-  "fdv-calculator-crypto": "dilution multiple and unlock rows",
-  "base58-decoder-solana": "Base58, hex and [u8; 32]",
-  "solana-priority-fee-calculator": "CU \u00d7 price plus the base fee"
-};
+module.exports = { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED };
 
-module.exports = { PAGES, SHORT, LLMS, HUB, LAST_CHECKED, TODAY, MODIFIED };
