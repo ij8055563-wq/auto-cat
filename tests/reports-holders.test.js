@@ -21,7 +21,7 @@
         connection, has no form and no promised payment.
      5. cli.html, bot.html and mcp.html link the report from nav and
         footer — and the holder page is still outside the sitemap, which
-        now holds 797 URLs.
+        now holds 807 URLs.
 
    Run:  node tests/reports-holders.test.js
    ===================================================================== */
@@ -217,7 +217,7 @@ if (html.holders) {
 
 const xml = read("sitemap.xml");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml still holds exactly 797 URLs", locs.length === 797, locs.length);
+ok("sitemap.xml still holds exactly 807 URLs", locs.length === 807, locs.length);
 ok("sitemap lists the Week 50 report once now that it is indexable",
   (xml.split("<loc>" + SITE + "/reports/2026-w50.html</loc>").length - 1) === 1);
 ["/reports/methodology.html", "/reports/"].forEach(p => {

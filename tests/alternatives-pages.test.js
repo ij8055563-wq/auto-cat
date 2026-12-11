@@ -2,14 +2,14 @@
 /* =====================================================================
    tests/alternatives-pages.test.js
 
-   The /alternatives/ cluster: forty-five pages for the jobs where the free
+   The /alternatives/ cluster: fifty-five pages for the jobs where the free
    tool people already use asks them to upload the thing they are working
    on. Opened 2026-12-12, written by tools/build-alternatives-pages.js.
 
    What this file holds down, because a rebuild or a later edit could undo
    any of it quietly:
 
-     1. The cluster is the hub plus forty-five pages, one per job, each
+     1. The cluster is the hub plus fifty-five pages, one per job, each
         index,follow, self-canonical, with an og:image and og:url that
         agree and a title and description inside the lengths the rest of
         the site uses.
@@ -21,12 +21,12 @@
      4. The FAQPage schema asks exactly the questions the page prints,
         in the same order, with the same answers — the mismatch a reviewer
         notices first.
-     5. The hub lists all forty-five once, its ItemList counts forty-five, and no page
+     5. The hub lists all fifty-five once, its ItemList counts fifty-five, and no page
         (ten of them, the batch-five pages, compare on an account or an API key rather
         than an upload — the same shape, a wider axis)
         links another alternatives page twice by accident.
      6. The cluster is in sitemap.xml (26 rows, lastmod 2026-12-12), in
-        llms.txt (hub line + forty-five direct links), and the home footer's
+        llms.txt (hub line + fifty-five direct links), and the home footer's
         "Free Beyond the Terminal" row carries the hub.
      7. Each page carries AdSense, the A-ADS unit and the four referral
         desks (the desk contract itself is pinned in
@@ -64,9 +64,9 @@ const plain = s => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt
 console.log("\n== the hub and its ten pages");
 const onDisk = fs.readdirSync(path.join(ROOT, "alternatives")).filter(f => f.endsWith(".html")).sort();
 const expected = PAGES.map(p => p.slug + ".html").concat("index.html").sort();
-ok("alternatives/ holds the hub and exactly forty-five pages", JSON.stringify(onDisk) === JSON.stringify(expected),
+ok("alternatives/ holds the hub and exactly fifty-five pages", JSON.stringify(onDisk) === JSON.stringify(expected),
   [onDisk.length, expected.length]);
-ok("the data file holds forty-five pages", PAGES.length === 45, PAGES.length);
+ok("the data file holds fifty-five pages", PAGES.length === 55, PAGES.length);
 
 PAGES.forEach(p => {
   const rel = "alternatives/" + p.slug + ".html";
@@ -143,7 +143,7 @@ PAGES.forEach(p => {
 });
 
 /* ---------- 5. the hub ---------- */
-console.log("\n== the hub lists the forty-five, once each");
+console.log("\n== the hub lists the fifty-five, once each");
 const hub = read("alternatives/index.html");
 ok("the hub is self-canonical", hub.indexOf('<link rel="canonical" href="' + SITE + '/alternatives/">') !== -1);
 ok("the hub allows indexing", /<meta name="robots" content="index,follow,max-image-preview:large">/.test(hub));
@@ -153,35 +153,35 @@ ok("the hub holds one card per page", JSON.stringify(cards) === JSON.stringify(P
 const hubGraph = JSON.parse(hub.split('<script type="application/ld+json">')
   .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);
 const iList = (hubGraph["@graph"] || [hubGraph]).find(n => n["@type"] === "ItemList");
-ok("the ItemList counts forty-five", iList.itemListElement.length === 45, iList.itemListElement.length);
-ok("the ItemList names the same forty-five pages", JSON.stringify(iList.itemListElement.map(x => x.url).sort()) ===
+ok("the ItemList counts fifty-five", iList.itemListElement.length === 55, iList.itemListElement.length);
+ok("the ItemList names the same fifty-five pages", JSON.stringify(iList.itemListElement.map(x => x.url).sort()) ===
   JSON.stringify(PAGES.map(p => SITE + "/alternatives/" + p.slug + ".html").sort()));
-ok("the hub matrix carries every job", HUB.matrix.length === 45 && Array.isArray(HUB.matrix[0]));
+ok("the hub matrix carries every job", HUB.matrix.length === 55 && Array.isArray(HUB.matrix[0]));
 ok("the hub FAQ has the schema to match", (hub.match(/<div class="qa">/g) || []).length === HUB.faq.length);
 
 /* ---------- 6. sitemap, llms.txt, the home footer ---------- */
 console.log("\n== the cluster is in the sitemap, llms.txt and the home footer");
 const sitemap = read("sitemap.xml");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 797 URLs", locs.length === 797, locs.length);
+ok("sitemap.xml holds 807 URLs", locs.length === 807, locs.length);
 ok("the hub is listed once as /alternatives/", locs.filter(l => l === SITE + "/alternatives/").length === 1);
 PAGES.forEach(p => ok("sitemap lists /alternatives/" + p.slug + ".html once",
   locs.filter(l => l === SITE + "/alternatives/" + p.slug + ".html").length === 1));
 ok("every alternatives row reports 2026-12-12",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/alternatives\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 46);
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/alternatives\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 56);
 ok("no alternatives URL sits on disk unlisted",
   onDisk.every(f => locs.indexOf(SITE + "/alternatives/" + (f === "index.html" ? "" : f)) !== -1));
 ok("the last URL is still /dev-tools/", /<loc>https:\/\/autocatsol\.com\/dev-tools\/<\/loc>[\s\S]*<\/urlset>$/.test(sitemap.trim()));
 
 const llms = read("llms.txt");
 ok("llms.txt links the hub", llms.indexOf("(https://autocatsol.com/alternatives/)") !== -1);
-ok("llms.txt carries forty-five direct links",
-  (llms.match(/^- \[[^\]]*\]\(https:\/\/autocatsol\.com\/alternatives\/[a-z0-9-]+\.html\)/gm) || []).length === 45);
+ok("llms.txt carries fifty-five direct links",
+  (llms.match(/^- \[[^\]]*\]\(https:\/\/autocatsol\.com\/alternatives\/[a-z0-9-]+\.html\)/gm) || []).length === 55);
 ok("llms.txt keeps its gzip budget", require("zlib").gzipSync(llms, { level: 9 }).length < 8192,
   require("zlib").gzipSync(llms, { level: 9 }).length);
 
 const home = read("index.html");
-ok("the home footer links the hub", home.indexOf('<a href="alternatives/">45 no-upload alternatives</a>') !== -1);
+ok("the home footer links the hub", home.indexOf('<a href="alternatives/">55 no-upload alternatives</a>') !== -1);
 
 /* ---------- 7. the money and the promises ---------- */
 console.log("\n== ad slots, the four desks, and no promises");

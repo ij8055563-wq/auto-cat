@@ -3,7 +3,7 @@
    tests/alternatives-batch6.test.js
 
    The ten pages added to /alternatives/ on 2026-12-12, when the cluster
-   went from twenty-five to forty-five and reached the jobs it had left
+   went from twenty-five to fifty-five and reached the jobs it had left
    out: the everyday money calculators (percentage, loan payment,
    compound interest, a tip split), a focus timer, slippage against a pool,
    the Solana storage deposit, a file checksum, a WebP conversion and a PDF
@@ -16,9 +16,9 @@
    pages only:
 
      1. The ten slugs are in the data, on disk, self-canonical, and the
-        cluster is forty-five pages in all.
+        cluster is fifty-five pages in all.
      2. No two pages in the whole cluster share a title, a description or
-        a keyword — forty-five pages aimed at forty-five searches.
+        a keyword — fifty-five pages aimed at fifty-five searches.
      3. Every new page compares on the account, and its own column says
         the account is never asked for.
      4. Every new page cites at least one source outside autocatsol.com,
@@ -83,7 +83,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-six pages exist, and are self-canonical");
-ok("the cluster holds forty-five pages", PAGES.length === 45, PAGES.length);
+ok("the cluster holds fifty-five pages", PAGES.length === 55, PAGES.length);
 BATCH6.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -97,7 +97,7 @@ BATCH6.forEach(slug => {
 });
 
 /* ---------- 2. no two pages share a title, description or keyword ---------- */
-console.log("\n== forty-five pages, forty-five searches");
+console.log("\n== fifty-five pages, fifty-five searches");
 function dupes(values) {
   const seen = {}, out = [];
   values.forEach(v => {
@@ -181,23 +181,25 @@ Object.keys(SHARED).forEach(slug => {
   ok(slug + ": the two pages do not share a key or a title",
     other.key !== mine.key && other.title !== mine.title, [mine.key, other.key]);
   const rows = HUB.matrix.filter(r => r[2] === TOOL[slug]);
+  /* Two or three rows may point at the same tool now — the job names still
+     have to be distinct, which is what keeps a page from being a duplicate. */
   ok(slug + ": its matrix row names a different job from the sibling's",
-    rows.length === 2 && new Set(rows.map(r => r[0])).size === 2, rows.map(r => r[0]));
+    rows.length >= 2 && new Set(rows.map(r => r[0])).size === rows.length, rows.map(r => r[0]));
 });
 
 /* ---------- 7. the hub's matrix is the cluster ---------- */
-console.log("\n== the hub matrix carries every one of the forty-five");
+console.log("\n== the hub matrix carries every one of the fifty-five");
 ok("the matrix has one row per page", HUB.matrix.length === PAGES.length, [HUB.matrix.length, PAGES.length]);
 const matrixLinks = HUB.matrix.map(r => r[2]);
 ok("every matrix row links a file that exists", matrixLinks.every(exists), matrixLinks.filter(l => !exists(l)));
 ok("no two rows name the same job", dupes(HUB.matrix.map(r => r[0])).length === 0, dupes(HUB.matrix.map(r => r[0])));
-ok("no tool serves more than two jobs",
-  Object.values(matrixLinks.reduce((m, l) => (m[l] = (m[l] || 0) + 1, m), {})).every(n => n <= 2),
+ok("no tool serves more than three jobs",
+  Object.values(matrixLinks.reduce((m, l) => (m[l] = (m[l] || 0) + 1, m), {})).every(n => n <= 3),
   dupes(matrixLinks));
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("45 comparisons") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("55 comparisons") !== -1);
 ok("every new page has a hub card",
   BATCH6.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
 

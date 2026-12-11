@@ -377,7 +377,18 @@ const { SIXTH_C } = require("./alternatives-pages.batch6c.js");
    and a vCard behind a QR code. Split across two files. */
 const { SEVENTH_A } = require("./alternatives-pages.batch7a.js");
 const { SEVENTH_B } = require("./alternatives-pages.batch7b.js");
-const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B);
+/* Batch eight (2026-12-12): ten more pages, in the jobs that sit one step
+   away from a page the cluster already had — the replacement rather than
+   the test, the minified query rather than the formatted one, the tags
+   read out of a link rather than a link built, the hour there now rather
+   than a meeting planned, the extra payment rather than the payment, the
+   date turned into a timestamp rather than the other way, the encoded URL
+   rather than the Base64, the text hash rather than the file hash, the
+   photo fitted to a width, and the secret long enough to be a key.
+   Split across three files, as batches five and six were. */
+const { EIGHTH_A } = require("./alternatives-pages.batch8a.js");
+const { EIGHTH_B } = require("./alternatives-pages.batch8b.js");
+const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B);
 
 /* One line per page for the related cards, the hub and the home footer row.
    [chip label, what it saves you from] */
@@ -429,17 +440,28 @@ const SHORT = {
   "mb-to-gb-converter": ["MB to GB", "Decimal and binary columns, both labelled, on one screen"],
   "tdee-calculator-no-account": ["TDEE", "Maintenance calories across five activity levels, formula shown"],
   "color-shades-generator": ["Colour shades", "Eleven steps from one hex, each with a WCAG verdict"],
-  "vcard-qr-code-generator": ["vCard QR", "A contact card inside the code, with nothing to renew"]
+  "vcard-qr-code-generator": ["vCard QR", "A contact card inside the code, with nothing to renew"],
+  /* batch eight */
+  "regex-replace-online": ["Regex replace", "Every match swapped with your $1 groups, and the result read first"],
+  "sql-minifier-oneline": ["SQL minifier", "A query on one line, comments kept or dropped, in the tab"],
+  "utm-link-decoder": ["UTM decoder", "Read the tags already in a campaign link and see which ones break reports"],
+  "current-time-in-city": ["Current time", "The hour in another city right now, with its date and its offset"],
+  "loan-payoff-calculator": ["Loan payoff", "What an extra payment saves, and the date it buys back"],
+  "date-to-unix-timestamp": ["Date to epoch", "A date, a time and the zone it is in, turned into seconds and milliseconds"],
+  "url-encoder-online": ["URL encoder", "Percent-encode a link in the tab, on a page with no file box"],
+  "text-sha256-hash": ["Text hash", "SHA-256 of a string that never leaves the page"],
+  "resize-image-online": ["Image resize", "A photo fitted to 1280, 800 or an exact width, locally"],
+  "random-string-generator": ["Random string", "An API key longer than 32 characters, drawn in the tab"]
 };
 
 /* The hub's own copy. The table is the one screen that answers the whole
    question: which free cap the incumbent has, and where the work moves to. */
 const HUB = {
   title: "Free Alternatives With No Upload and No Sign-Up | AutoCat",
-  desc: "Forty-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, diffs, cron, images, Base64, Markdown, passwords, sizes, calories, colours, QR and more — each with the incumbent's real cap.",
-  h1: "Forty-five jobs finished in the tab, with no account and nothing uploaded",
-  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month or one API key per account, what is the thing you are actually giving up? These forty-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
-  matrixHead: "The forty-five jobs, the incumbent's free cap, and where the work moves",
+  desc: "Fifty-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, diffs, cron, images, Base64, Markdown, passwords, hashes, sizes, calories, colours, QR and more — each with the incumbent's real cap.",
+  h1: "Fifty-five jobs finished in the tab, with no account and nothing uploaded",
+  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These fifty-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
+  matrixHead: "The fifty-five jobs, the incumbent's free cap, and where the work moves",
   matrix: [
     ["Merge a PDF", "Smallpdf: 2 tasks a day, 5 MB · iLovePDF: 25 files, 100 MB", "/dev/pdf-merge.html", "PDF merge"],
     ["Format JSON", "JSONFormatter.org: save feature uploads, anonymous saves public", "/dev/json-formatter.html", "JSON formatter"],
@@ -485,7 +507,17 @@ const HUB = {
     ["Convert MB to GB", "UnitConverters.net: a page per pair, 10^6 and 10^9 defined", "/dev/unit-converter.html", "MB to GB"],
     ["Find maintenance calories", "tdeecalculator.net: TDEE plus macros — Calculator.net: two BMR formulas", "/dev/bmi-calorie-calculator.html", "TDEE"],
     ["Build a shade ladder", "Coolors: shades and unlimited saving are Pro — ColorHexa: free, one hex", "/dev/color-converter.html", "Colour shades"],
-    ["Put a contact card in a QR", "QR Code Generator: 14 days free — QR TIGER: vCard codes are a paid feature", "/dev/qr-generator.html", "vCard QR"]
+    ["Put a contact card in a QR", "QR Code Generator: 14 days free — QR TIGER: vCard codes are a paid feature", "/dev/qr-generator.html", "vCard QR"],
+    ["Replace every match with a regex", "regex101: free tester — the diagram and debugger are Pro", "/dev/regex-tester.html", "Regex replace"],
+    ["Put a finished query on one line", "SQLFormat: in-browser formatter, no one-line output", "/dev/sql-formatter.html", "SQL minifier"],
+    ["Read the tags in a campaign link", "Google's builder writes links and cannot read one back", "/dev/utm-builder.html", "UTM decoder"],
+    ["Look up the hour in another city now", "timeanddate: 143 places live — WorldTimeBuddy: sign in to save", "/dev/timezone-converter.html", "Current time"],
+    ["See what extra loan payments save", "NerdWallet: extra-payment calculator — Calculator.net: payment only", "/dev/loan-calculator.html", "Loan payoff"],
+    ["Turn a date into a Unix timestamp", "EpochConverter: ISO/RFC input, 2,000 rows a batch", "/dev/timestamp-converter.html", "Date to epoch"],
+    ["Encode a URL without posting it", "urlencoder.org: a 100 MB file box for the same job", "/dev/base64-url.html", "URL encoder"],
+    ["Hash a text with SHA-256", "emn178: local, but its share link carries the input", "/dev/uuid-hash.html", "Text hash"],
+    ["Fit a photo to a pixel width", "iLoveIMG: bulk resize on their servers — Squoosh: local, one at a time", "/dev/image-compressor.html", "Image resize"],
+    ["Draw a random API key", "RANDOM.ORG: 32 characters a string, drawn on their server", "/dev/password-generator.html", "Random string"]
   ],
   whyHead: "Why “upload” is the number that matters",
   why: [
@@ -500,7 +532,7 @@ const HUB = {
     "And no page here says a competitor stores, sells or logs what you give it unless the vendor's own page says so — which is why JSONFormatter.org's localStorage line, WordCounter.net's auto-save and base64-image.de's deletion promise appear as the vendors wrote them. The absence of a promise is not evidence of a crime; it is a reason to read the page you are using."
   ],
   faq: [
-    ["Are these tools really free, with no account?", "Yes. The forty-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
+    ["Are these tools really free, with no account?", "Yes. The fifty-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
     ["If the tool runs in my browser, is my file safe?", "Your file is not uploaded and nothing you type is stored — that part is verifiable by watching the network tab. What a browser page cannot promise is that the script it loaded has not changed since you last visited; the pages here are static files with no third-party script other than the ad and analytics tags named on each page."],
     ["Why compare with a competitor instead of just offering the tool?", "Because the reader is usually mid-task with the other tool open. Knowing that Smallpdf's free tier is two tasks a day or that TinyPNG takes 20 images a session is what decides whether to switch for this file. A page that only says “use ours” does not answer the question the search asked."],
     ["Do these pages work offline?", "The tools do: once the page has loaded, the work happens in the tab, so the network can be off. The pages' ad frames and analytics tag will fail silently offline, which is why the tool itself keeps working."]

@@ -3,7 +3,7 @@
    tests/alternatives-batch7.test.js
 
    The ten pages added to /alternatives/ on 2026-12-12, when the cluster
-   went from thirty-five to forty-five — the second job a reader of the same
+   went from thirty-five to fifty-five — the second job a reader of the same
    tool has: the JSON minified before it is sent, two documents compared, a
    cron line built from buttons, a caption measured against a platform limit,
    an image turned into a data URI, Markdown converted into a page, a
@@ -17,9 +17,9 @@
    pages only:
 
      1. The ten slugs are in the data, on disk, self-canonical, and the
-        cluster is forty-five pages in all.
+        cluster is fifty-five pages in all.
      2. No two pages in the whole cluster share a title, a description or
-        a keyword — forty-five pages aimed at forty-five searches.
+        a keyword — fifty-five pages aimed at fifty-five searches.
      3. Every new page compares on the account, and its own column says
         the account is never asked for.
      4. Every new page cites at least one source outside autocatsol.com,
@@ -85,7 +85,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-seven pages exist, and are self-canonical");
-ok("the cluster holds forty-five pages", PAGES.length === 45, PAGES.length);
+ok("the cluster holds fifty-five pages", PAGES.length === 55, PAGES.length);
 BATCH7.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -100,7 +100,7 @@ BATCH7.forEach(slug => {
 });
 
 /* ---------- 2. no two pages share a title, description or keyword ---------- */
-console.log("\n== forty-five pages, forty-five searches");
+console.log("\n== fifty-five pages, fifty-five searches");
 function dupes(values) {
   const seen = {}, out = [];
   values.forEach(v => {
@@ -191,17 +191,21 @@ PAGES.forEach(p => {
 BATCH7.forEach(slug => {
   const tool = primaryTool(slug);
   ok(slug + ": its primary CTA opens " + TOOL[slug], tool === TOOL[slug], tool);
-  ok(slug + ": its tool now serves exactly two jobs", jobsPerTool[TOOL[slug]] === 2, jobsPerTool[TOOL[slug]]);
+  /* Batch eight gave three of these tools a third job — Base64 also encodes a
+     URL, the image page also resizes, the hash page also hashes a text — so
+     the count is two or three, and the job names are what cannot repeat. */
+  ok(slug + ": its tool now serves two or three jobs",
+    jobsPerTool[TOOL[slug]] >= 2 && jobsPerTool[TOOL[slug]] <= 3, jobsPerTool[TOOL[slug]]);
   const rows = HUB.matrix.filter(r => r[2] === TOOL[slug]);
   ok(slug + ": its matrix row names a different job from the sibling's",
-    rows.length === 2 && new Set(rows.map(r => r[0])).size === 2, rows.map(r => r[0]));
+    rows.length >= 2 && new Set(rows.map(r => r[0])).size === rows.length, rows.map(r => r[0]));
 });
-ok("no tool serves more than two jobs",
-  Object.values(jobsPerTool).every(n => n <= 2), Object.entries(jobsPerTool).filter(e => e[1] > 2));
+ok("no tool serves more than three jobs",
+  Object.values(jobsPerTool).every(n => n <= 3), Object.entries(jobsPerTool).filter(e => e[1] > 3));
 ok("every tool in the cluster serves at least one job", Object.keys(jobsPerTool).length >= 20, Object.keys(jobsPerTool).length);
 
 /* ---------- 7. the hub's matrix is the cluster ---------- */
-console.log("\n== the hub matrix carries every one of the forty-five");
+console.log("\n== the hub matrix carries every one of the fifty-five");
 ok("the matrix has one row per page", HUB.matrix.length === PAGES.length, [HUB.matrix.length, PAGES.length]);
 const matrixLinks = HUB.matrix.map(r => r[2]);
 ok("every matrix row links a file that exists", matrixLinks.every(exists), matrixLinks.filter(l => !exists(l)));
@@ -209,15 +213,15 @@ ok("no two rows name the same job", dupes(HUB.matrix.map(r => r[0])).length === 
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("45 comparisons") !== -1);
-ok("the hub calls the cluster forty-five in its heading", hub.indexOf("Forty-five jobs finished") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("55 comparisons") !== -1);
+ok("the hub calls the cluster fifty-five in its heading", hub.indexOf("Fifty-five jobs finished") !== -1);
 ok("every new page has a hub card",
   BATCH7.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
-ok("the ItemList counts forty-five", (() => {
+ok("the ItemList counts fifty-five", (() => {
   const g = JSON.parse(hub.split('<script type="application/ld+json">')
     .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);
   const l = (g["@graph"] || [g]).find(n => n["@type"] === "ItemList");
-  return l.itemListElement.length === 45 && l.numberOfItems === 45;
+  return l.itemListElement.length === 55 && l.numberOfItems === 55;
 })());
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-seven checks passed") +

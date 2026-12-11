@@ -41,11 +41,11 @@ const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternat
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-alternatives45a";
+const BUILD = "2026-12-12-alternatives55a";
 
 /* 10 → "ten", 25 → "twenty-five": the copy that counts the cluster is written
    from the data, so adding a page never leaves a stale "ten" on the hub. */
-const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five" };
+const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five", 46: "forty-six", 47: "forty-seven", 48: "forty-eight", 49: "forty-nine", 50: "fifty", 51: "fifty-one", 52: "fifty-two", 53: "fifty-three", 54: "fifty-four", 55: "fifty-five" };
 const COUNT = PAGES.length;
 const WORD = WORDS[COUNT] || String(COUNT);
 const WORD_CAP = WORD.charAt(0).toUpperCase() + WORD.slice(1);
@@ -115,7 +115,18 @@ const TOOL = {
   "mb-to-gb-converter": ["Unit Converter", "/dev/unit-converter.html"],
   "tdee-calculator-no-account": ["BMI & Calorie Calculator", "/dev/bmi-calorie-calculator.html"],
   "color-shades-generator": ["Color Converter", "/dev/color-converter.html"],
-  "vcard-qr-code-generator": ["QR Code Generator", "/dev/qr-generator.html"]
+  "vcard-qr-code-generator": ["QR Code Generator", "/dev/qr-generator.html"],
+  /* batch eight — the second or third job on a tool that already served one */
+  "regex-replace-online": ["Regex Tester", "/dev/regex-tester.html"],
+  "sql-minifier-oneline": ["SQL Formatter", "/dev/sql-formatter.html"],
+  "utm-link-decoder": ["UTM Builder", "/dev/utm-builder.html"],
+  "current-time-in-city": ["Time Zone Converter", "/dev/timezone-converter.html"],
+  "loan-payoff-calculator": ["Loan Calculator", "/dev/loan-calculator.html"],
+  "date-to-unix-timestamp": ["Unix Timestamp Converter", "/dev/timestamp-converter.html"],
+  "url-encoder-online": ["Base64 & URL Encoder", "/dev/base64-url.html"],
+  "text-sha256-hash": ["UUID & Hash Tool", "/dev/uuid-hash.html"],
+  "resize-image-online": ["Image Compressor", "/dev/image-compressor.html"],
+  "random-string-generator": ["Random Password Generator", "/dev/password-generator.html"]
 };
 
 /* ---------------- validation ---------------- */
@@ -786,9 +797,13 @@ function updateLlms() {
         so a page count can never disagree with the pages that exist */
   txt = txt.replace(/\b\d+ no-upload alternatives\b/, COUNT + " no-upload alternatives");
   /* 2. the hub line, after the Comparisons hub entry. Rewritten every run for
-        the same reason: the job list and the count belong to this file. */
+        the same reason: the job list and the count belong to this file. The
+        job enumeration the line used to carry went at fifty-five pages: the
+        file has an 8 KB gzip budget, and ten more direct links cost about
+        what forty job words did. Each linked page carries its own schema and
+        description, so an engine that follows the link still gets the job. */
   const hubLine = "- [No-upload alternatives](https://autocatsol.com/alternatives/): " + COUNT +
-    " pages for the jobs where the free tool asks you to upload what you are working on, or asks for an account before it answers — PDF, JSON, diffs, timestamps, regex, Base64, images, QR, JWT, cron, SQL, UUIDs, Markdown, word counts, CSV, passwords, zones, units, BMI, TDEE, UTM, dates, colour, FDV, Base58, fees, percentages, loans, savings, tips, timers, slippage, rent, checksums, WebP, shades — each with the incumbent\u2019s published cap.";
+    " pages for the jobs where the free tool asks you to upload what you are working on, or asks for an account before it answers — each with the incumbent\u2019s published cap.";
   const hubLines = txt.split("\n");
   const hubAt = hubLines.findIndex(l => l.indexOf("[No-upload alternatives]") !== -1);
   if (hubAt !== -1) hubLines[hubAt] = hubLine;
@@ -799,13 +814,12 @@ function updateLlms() {
   }
   txt = hubLines.join("\n");
   /* 3. one direct link per page, in data order, before the Q&A section.
-        Bare links since the cluster reached thirty-five, and the hub line
-        above lost its job enumeration when it reached forty-five: llms.txt
-        has an 8 KB gzip budget and a one-clause tail on every line pushed
-        it over. The label still says what the job is, and each linked page
-        carries its own schema and description, so nothing is lost that an
-        engine that follows the link does not get in full. */
-  const linkLines = PAGES.map(p => `- [${SHORT[p.slug][0]} without an upload](${urlFor(p.slug)})`);
+        Bare links since the cluster reached thirty-five, and at fifty-five
+        the label lost its "without an upload" tail: llms.txt has an 8 KB
+        gzip budget and a 24 KB raw one, and fifty-five tails cost about a
+        kilobyte of both. The section heading above says what the list is,
+        and each linked page carries its own schema and description. */
+  const linkLines = PAGES.map(p => `- [${SHORT[p.slug][0]}](${urlFor(p.slug)})`);
   const lines = txt.split("\n");
   const head = lines.findIndex(l => l.trim() === "### No-upload alternatives");
   if (head !== -1) {
