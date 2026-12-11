@@ -14,7 +14,9 @@
      4. index.html's head carries the discovery line.
      5. sitemap.xml stays at its 750 URLs: a feed is a door to pages
         already listed, not a URL of its own.
-     6. tools/build-rss.js --check passes, so a title changed on a page
+     6. The channel declares the WebSub hub, directly under rel=self, so a
+        hub can push a new entry instead of every reader polling.
+     7. tools/build-rss.js --check passes, so a title changed on a page
         and not rebuilt here fails the suite.
 
    Run:  node tests/rss-feed.test.js
@@ -64,6 +66,17 @@ ok("the channel carries an RFC-822 lastBuildDate",
     .test(tag(channel, "lastBuildDate").trim()), tag(channel, "lastBuildDate"));
 ok("the channel points at itself as atom:link rel=self",
   channel.indexOf('<atom:link href="' + SITE + '/rss.xml" rel="self" type="application/rss+xml"/>') !== -1);
+
+/* ---------- the WebSub hub ---------- */
+var HUB = '<atom:link rel="hub" href="https://pubsubhubbub.appspot.com/"/>';
+ok("the channel declares the WebSub hub", channel.indexOf(HUB) !== -1);
+ok("the hub is declared once in the whole feed", count(xml, 'rel="hub"') === 1, count(xml, 'rel="hub"'));
+ok("the hub sits directly under the rel=self line, inside the channel",
+  channel.indexOf('<atom:link href="' + SITE + '/rss.xml" rel="self" type="application/rss+xml"/>\n    ' + HUB) !== -1);
+ok("the hub link carries no items of its own", xml.indexOf(HUB) < xml.indexOf("<item>"));
+ok("the hub is the WebSub hub the owner asked for, not another host",
+  channel.match(/<atom:link rel="hub" href="([^"]+)"\/>/) &&
+    channel.match(/<atom:link rel="hub" href="([^"]+)"\/>/)[1] === "https://pubsubhubbub.appspot.com/");
 
 /* ---------- the thirty items ---------- */
 var items = xml.split("<item>").slice(1).map(function (s) { return s.split("</item>")[0]; });
@@ -130,4 +143,4 @@ if (failures) {
   console.error("\n" + failures + " RSS check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll RSS checks passed (RSS 2.0, 30 items, 30 live links, discovery line, 750-URL sitemap).");
+console.log("\nAll RSS checks passed (RSS 2.0, WebSub hub, 30 items, 30 live links, discovery line, 750-URL sitemap).");

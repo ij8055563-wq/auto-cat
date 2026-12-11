@@ -30,6 +30,14 @@
    750 URLs, because a feed is a door to pages already listed, not a new
    URL of its own.
 
+   The channel also declares a WebSub hub
+   (<atom:link rel="hub" href="https://pubsubhubbub.appspot.com/"/>), the
+   one line a feed needs for a hub to push a new entry to subscribers
+   instead of every reader polling the file on its own schedule. It sits
+   directly under the rel=self line, so the two channel links a reader
+   looks for are in one place; nothing else in the feed changes because
+   of it.
+
    Run:  node tools/build-rss.js           # write rss.xml
          node tools/build-rss.js --check   # fail if disk differs
    ===================================================================== */
@@ -176,6 +184,7 @@ function build() {
   lines.push('    <copyright>' + xml(CHANNEL.copyright) + '</copyright>');
   lines.push('    <lastBuildDate>' + newest + '</lastBuildDate>');
   lines.push('    <atom:link href="' + SITE + '/rss.xml" rel="self" type="application/rss+xml"/>');
+  lines.push('    <atom:link rel="hub" href="https://pubsubhubbub.appspot.com/"/>');
   items.forEach(function (item) {
     lines.push('    <item>');
     lines.push('      <title>' + xml(item.title) + '</title>');
