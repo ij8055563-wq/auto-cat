@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /alternatives/ SEO cluster — ten "free alternative" pages
+   Builds the /alternatives/ SEO cluster — fifteen "free alternative" pages
    for jobs where the tool people already use asks them to upload the
    thing they are working on.
 
@@ -8,11 +8,12 @@
      node tools/build-alternatives-pages.js --check    # validate only, no writes
 
    What it writes:
-     alternatives/<slug>.html   ten pages (data: tools/alternatives-pages.data.js
-                                plus alternatives-pages.batch2.js and .batch3.js)
+     alternatives/<slug>.html   fifteen pages (data: tools/alternatives-pages.data.js
+                                plus alternatives-pages.batch2.js, .batch3.js
+                                and .batch4.js)
      alternatives/index.html    the hub
      sitemap.xml                one <url> per page + the hub (idempotent)
-     llms.txt                   one hub line + ten direct links (idempotent)
+     llms.txt                   one hub line + one direct link per page (idempotent)
      index.html                 one chip in the "Free Beyond the Terminal" footer row
 
    The pages are static: no script of our own beyond the analytics tag, no
@@ -40,7 +41,15 @@ const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternat
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-alternatives10a";
+const BUILD = "2026-12-12-alternatives15a";
+
+/* 10 → "ten", 15 → "fifteen": the copy that counts the cluster is written
+   from the data, so adding a page never leaves a stale "ten" on the hub. */
+const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty" };
+const COUNT = PAGES.length;
+const WORD = WORDS[COUNT] || String(COUNT);
+const WORD_CAP = WORD.charAt(0).toUpperCase() + WORD.slice(1);
+const REST = WORDS[COUNT - 1] || String(COUNT - 1);
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -63,7 +72,12 @@ const TOOL = {
   "image-compressor-no-upload": ["Image Compressor", "/dev/image-compressor.html"],
   "qr-code-generator-no-signup": ["QR Code Generator", "/dev/qr-generator.html"],
   "jwt-decoder-online": ["JWT Decoder", "/dev/jwt-decoder.html"],
-  "cron-expression-parser": ["Cron Expression Parser", "/dev/cron-parser.html"]
+  "cron-expression-parser": ["Cron Expression Parser", "/dev/cron-parser.html"],
+  "sql-formatter-online": ["SQL Formatter", "/dev/sql-formatter.html"],
+  "uuid-generator-online": ["UUID & Hash Tool", "/dev/uuid-hash.html"],
+  "markdown-preview-online": ["Markdown Preview", "/dev/markdown-preview.html"],
+  "word-counter-online": ["Word Counter", "/dev/word-counter.html"],
+  "csv-to-json-online": ["CSV ⇄ JSON Converter", "/dev/csv-json-converter.html"]
 };
 
 /* ---------------- validation ---------------- */
@@ -457,7 +471,7 @@ ${tools}
       <div class="cta-row">
         <a class="btn primary" href="${SITE}${tool[1]}?utm_source=alternatives">Open ${esc(tool[0])} — free →</a>
         <a class="btn" href="/dev/">All 32 free browser tools →</a>
-        <a class="btn ghost" href="/alternatives/">The other nine alternatives →</a>
+        <a class="btn ghost" href="/alternatives/">The other ${REST} alternatives →</a>
       </div>
     </section>
 
@@ -491,10 +505,10 @@ ${faqHtml}
 
     <!-- ======================= RELATED ALTERNATIVES ======================= -->
     <section class="related-cmp" aria-label="More free alternatives">
-      <h2>The rest of the ten</h2>
+      <h2>The rest of the ${WORD}</h2>
       <ul class="cmp-links">
 ${related}
-          <li><a href="/alternatives/"><b>All ten alternatives</b><span>Free tools for the jobs that ask you to upload</span></a></li>
+          <li><a href="/alternatives/"><b>All ${WORD} alternatives</b><span>Free tools for the jobs that ask you to upload</span></a></li>
       </ul>
     </section>
 
@@ -572,7 +586,7 @@ function hub() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="keywords" content="free alternatives no upload, merge pdf without uploading, json formatter no upload, base64 decoder online, image compressor no upload, qr code generator no signup, jwt decoder, cron parser, diff checker, unix timestamp converter">
+<meta name="keywords" content="free alternatives no upload, merge pdf without uploading, json formatter no upload, base64 decoder online, image compressor no upload, qr code generator no signup, jwt decoder, cron parser, diff checker, unix timestamp converter, sql formatter online, uuid generator, markdown preview, word counter, csv to json">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
@@ -586,7 +600,7 @@ function hub() {
 <meta property="og:image" content="${SITE}/og/ai-og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AutoCat — ten free alternatives that need no upload">
+<meta property="og:image:alt" content="AutoCat — ${WORD} free alternatives that need no upload">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${esc(title)}">
@@ -618,7 +632,7 @@ ${headerNav()}
       <p class="lg-meta">Checked ${LAST_CHECKED} · every AutoCat column is a free tool on this site · no account, nothing uploaded</p>
       <p class="lg-lede">${esc(HUB.lede)}</p>
       <div class="cmp-badges">
-        <span class="cmp-badge free">10 comparisons</span>
+        <span class="cmp-badge free">${COUNT} comparisons</span>
         <span class="cmp-badge free">0 uploads</span>
         <span class="cmp-badge free">176 tools · $0</span>
         <span class="cmp-badge">No sign-up</span>
@@ -626,7 +640,7 @@ ${headerNav()}
     </div>
 
     <!-- ======================= THE MATRIX ======================= -->
-    <section class="cmp-section" aria-label="The ten jobs at a glance">
+    <section class="cmp-section" aria-label="The ${WORD} jobs at a glance">
       <h2>${esc(HUB.matrixHead)}</h2>
       <div class="vs-wrap">
         <table class="vs wide">
@@ -641,9 +655,9 @@ ${matrix}
       <p class="fine">Caps are the vendors' own published free-tier numbers and named third-party measurements, read on ${LAST_CHECKED}. Each row's page names its source.</p>
     </section>
 
-    <!-- ======================= THE TEN ======================= -->
-    <section class="cmp-section" aria-label="The ten comparisons">
-      <h2>Ten jobs, ten pages</h2>
+    <!-- ======================= THE PAGES ======================= -->
+    <section class="cmp-section" aria-label="The ${WORD} comparisons">
+      <h2>${WORD_CAP} jobs, ${WORD} pages</h2>
       <p>Each page has the same shape: the numbers first, what the other tool does better, where that design puts your file, and the free page that does the job in your tab.</p>
       <ul class="hub-grid">
 ${cards}
@@ -714,40 +728,61 @@ function updateSitemap() {
   if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (" + missing.length + " alternatives URLs)"); }
 }
 
-/* ---------------- llms.txt: one hub line and ten direct links ---------------- */
+/* ---------------- llms.txt: one hub line and one direct link per page ---------------- */
 function updateLlms() {
   const file = path.join(ROOT, "llms.txt");
   let txt = fs.readFileSync(file, "utf8");
   const before = txt;
-  /* 1. the summary line that counts the clusters */
-  txt = txt.replace("31 side-by-side comparisons, 70 error entries",
-    "31 side-by-side comparisons, 10 no-upload alternatives, 70 error entries");
-  /* 2. the hub line, after the Comparisons hub entry */
-  if (txt.indexOf("[No-upload alternatives]") === -1) {
-    const anchor = txt.split("\n").find(l => l.indexOf("[Comparisons hub]") !== -1);
-    if (!anchor) { bad("llms.txt has no Comparisons hub line to insert after"); return; }
-    const line = "- [No-upload alternatives](https://autocatsol.com/alternatives/): 10 pages for the jobs where the free tool asks you to upload — PDF merge, JSON, timestamps, regex, Base64, diff, images, QR codes, JWT, cron — each with the incumbent's published free cap and a tool that runs in the tab.";
-    txt = txt.replace(anchor, anchor + "\n" + line);
+  /* 1. the summary line that counts the clusters — rewritten from the data,
+        so a page count can never disagree with the pages that exist */
+  txt = txt.replace(/\b\d+ no-upload alternatives\b/, COUNT + " no-upload alternatives");
+  /* 2. the hub line, after the Comparisons hub entry. Rewritten every run for
+        the same reason: the job list and the count belong to this file. */
+  const hubLine = "- [No-upload alternatives](https://autocatsol.com/alternatives/): " + COUNT +
+    " pages for the jobs where the free tool asks you to upload — PDF merge, JSON, timestamps, regex, Base64, diff, images, QR codes, JWT, cron, SQL, UUIDs, Markdown, word counts, CSV — each with the incumbent's published free cap and a tool that runs in the tab.";
+  const hubLines = txt.split("\n");
+  const hubAt = hubLines.findIndex(l => l.indexOf("[No-upload alternatives]") !== -1);
+  if (hubAt !== -1) hubLines[hubAt] = hubLine;
+  else {
+    const anchor = hubLines.findIndex(l => l.indexOf("[Comparisons hub]") !== -1);
+    if (anchor === -1) { bad("llms.txt has no Comparisons hub line to insert after"); return; }
+    hubLines.splice(anchor + 1, 0, hubLine);
   }
-  /* 3. ten direct links, before the Q&A section */
-  if (txt.indexOf("https://autocatsol.com/alternatives/pdf-merge-without-upload.html") === -1) {
-    const at = txt.indexOf("\n## Q&A");
-    if (at === -1) { bad("llms.txt has no Q&A section to insert the alternatives links before"); return; }
-    const lines = PAGES.map(p => `- [${SHORT[p.slug][0]} without an upload](${urlFor(p.slug)}): ${SHORT[p.slug][1]}.`).join("\n");
-    txt = txt.slice(0, at) + "\n\n### No-upload alternatives\n\n" + lines + "\n" + txt.slice(at);
+  txt = hubLines.join("\n");
+  /* 3. one direct link per page, in data order, before the Q&A section */
+  const linkLines = PAGES.map(p => `- [${SHORT[p.slug][0]} without an upload](${urlFor(p.slug)}): ${SHORT[p.slug][1]}.`);
+  const lines = txt.split("\n");
+  const head = lines.findIndex(l => l.trim() === "### No-upload alternatives");
+  if (head !== -1) {
+    let end = head + 1;
+    while (end < lines.length && (lines[end].trim() === "" || lines[end].indexOf("- [") === 0)) end++;
+    lines.splice(head, end - head, "### No-upload alternatives", "", ...linkLines, "");
+  } else {
+    const qa = lines.findIndex(l => /^## Q&A/.test(l.trim()));
+    if (qa === -1) { bad("llms.txt has no Q&A section to insert the alternatives links before"); return; }
+    lines.splice(qa, 0, "### No-upload alternatives", "", ...linkLines, "");
   }
+  txt = lines.join("\n");
   if (txt === before) { console.log("  = llms.txt already carries the alternatives cluster"); return; }
-  if (!CHECK_ONLY) { fs.writeFileSync(file, txt); console.log("  ~ llms.txt (hub line + 10 direct links)"); }
+  if (!CHECK_ONLY) { fs.writeFileSync(file, txt); console.log("  ~ llms.txt (hub line + " + COUNT + " direct links)"); }
 }
 
 /* ---------------- index.html: one chip in the existing footer row ---------------- */
 function updateIndexFooter() {
   const file = path.join(ROOT, "index.html");
   let html = fs.readFileSync(file, "utf8");
-  if (html.indexOf('href="alternatives/"') !== -1) { console.log("  = index.html already links the alternatives hub"); return; }
+  const chip = '<a href="alternatives/">' + COUNT + ' no-upload alternatives</a>';
+  if (html.indexOf('href="alternatives/"') !== -1) {
+    /* the chip exists: keep its count true instead of leaving an old number */
+    const fixed = html.replace(/<a href="alternatives\/">\d+ no-upload alternatives<\/a>/, chip);
+    if (fixed !== html) {
+      if (!CHECK_ONLY) { fs.writeFileSync(file, fixed); console.log("  ~ index.html footer chip count"); }
+    } else console.log("  = index.html already links the alternatives hub");
+    return;
+  }
   const anchor = '      <a href="dev-tools/">11 developer tools (nothing uploaded)</a>';
   if (html.indexOf(anchor) === -1) { bad("index.html footer chip row anchor not found"); return; }
-  html = html.replace(anchor, anchor + '\n      <a href="alternatives/">10 no-upload alternatives</a>');
+  html = html.replace(anchor, anchor + '\n      ' + chip);
   if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + index.html footer chip"); }
 }
 

@@ -355,7 +355,8 @@ const FIRST = [
 
 const { SECOND } = require("./alternatives-pages.batch2.js");
 const { THIRD } = require("./alternatives-pages.batch3.js");
-const PAGES = FIRST.concat(SECOND, THIRD);
+const { FOURTH } = require("./alternatives-pages.batch4.js");
+const PAGES = FIRST.concat(SECOND, THIRD, FOURTH);
 
 /* One line per page for the related cards, the hub and the home footer row.
    [chip label, what it saves you from] */
@@ -369,17 +370,22 @@ const SHORT = {
   "image-compressor-no-upload": ["Image compressor", "Shrink a JPG, PNG or WebP without a 5 MB upload rule"],
   "qr-code-generator-no-signup": ["QR codes", "A static code that never expires and no account to keep"],
   "jwt-decoder-online": ["JWT decoder", "Read a token's claims and expiry without sending it anywhere"],
-  "cron-expression-parser": ["Cron parser", "A schedule in plain English and the next ten run times"]
+  "cron-expression-parser": ["Cron parser", "A schedule in plain English and the next ten run times"],
+  "sql-formatter-online": ["SQL formatter", "One clause per line, strings and comments untouched, in the tab"],
+  "uuid-generator-online": ["UUID generator", "v4 and v7 drawn by the browser's own CSPRNG, up to 100 at once"],
+  "markdown-preview-online": ["Markdown preview", "Rendered beside the source, with HTML escaped on export"],
+  "word-counter-online": ["Word counter", "Characters, words, reading time and the platform limits that bite"],
+  "csv-to-json-online": ["CSV ⇄ JSON", "Both directions with quoted commas parsed and a table preview"]
 };
 
 /* The hub's own copy. The table is the one screen that answers the whole
    question: which free cap the incumbent has, and where the work moves to. */
 const HUB = {
   title: "Free Alternatives That Do Not Ask You to Upload | AutoCat",
-  desc: "Ten free alternatives to the tools that make you upload: PDF merge, JSON, timestamps, regex, Base64, diff, images, QR codes, JWT and cron — each with the incumbent's real free cap and a tool that runs in your tab.",
-  h1: "Ten tools that finish the job without a copy on someone else's disk",
-  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session or two tasks a day, what is the file actually giving up? These ten comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
-  matrixHead: "The ten jobs, the incumbent's free cap, and where the work moves",
+  desc: "Fifteen free alternatives to the tools that make you upload: PDF merge, JSON, timestamps, regex, Base64, diff, images, QR codes, JWT, cron, SQL, UUIDs, Markdown, word counts and CSV — each with the incumbent's real free cap and a tool that runs in your tab.",
+  h1: "Fifteen tools that finish the job without a copy on someone else's disk",
+  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session or two tasks a day, what is the file actually giving up? These fifteen comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
+  matrixHead: "The fifteen jobs, the incumbent's free cap, and where the work moves",
   matrix: [
     ["Merge a PDF", "Smallpdf: 2 tasks a day, 5 MB · iLovePDF: 25 files, 100 MB", "/dev/pdf-merge.html", "PDF merge"],
     ["Format JSON", "JSONFormatter.org: save feature uploads, anonymous saves public", "/dev/json-formatter.html", "JSON formatter"],
@@ -390,7 +396,12 @@ const HUB = {
     ["Compress an image", "TinyPNG: 20 images, 5 MB each · iLoveIMG: 30 files, 200 MB", "/dev/image-compressor.html", "Image compressor"],
     ["Make a QR code", "QRCode Monkey: free static, no expiry, but no logo here", "/dev/qr-generator.html", "QR codes"],
     ["Decode a JWT", "jwt.io: decodes locally, page contacts 23–35 hosts", "/dev/jwt-decoder.html", "JWT decoder"],
-    ["Read a cron line", "crontab.guru: five fields, the next few runs, no breakdown", "/dev/cron-parser.html", "Cron parser"]
+    ["Read a cron line", "crontab.guru: five fields, the next few runs, no breakdown", "/dev/cron-parser.html", "Cron parser"],
+    ["Format SQL", "Instant SQL Formatter: SQL sent to their server — SQLFormat.org: local, via Pyodide", "/dev/sql-formatter.html", "SQL formatter"],
+    ["Generate a UUID", "uuidgenerator.net & UUIDTools.com: values drawn on their server", "/dev/uuid-hash.html", "UUID generator"],
+    ["Preview Markdown", "Dillinger: local, no account — HackMD: 3 teammates, 1 MB images free", "/dev/markdown-preview.html", "Markdown preview"],
+    ["Count words", "WordCounter.net: uploads parsed server-side — Character Count Online: no maximum", "/dev/word-counter.html", "Word counter"],
+    ["Convert CSV to JSON", "TableConvert: 10 MB cap — ConvertCSV.com: browser memory, JSONLines", "/dev/csv-json-converter.html", "CSV ⇄ JSON"]
   ],
   whyHead: "Why “upload” is the number that matters",
   why: [
@@ -404,7 +415,7 @@ const HUB = {
     "Where a number is a vendor's published cap, the page names the vendor page it came from and the day it was read. Where a number came from a third-party network test — the December 2026 measurements of third-party domains and of which decoders post their input — the page names that too. Free tiers change without notice; the check date is on every page for that reason."
   ],
   faq: [
-    ["Are these tools really free, with no account?", "Yes. The ten AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
+    ["Are these tools really free, with no account?", "Yes. The fifteen AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
     ["If the tool runs in my browser, is my file safe?", "Your file is not uploaded and nothing you type is stored — that part is verifiable by watching the network tab. What a browser page cannot promise is that the script it loaded has not changed since you last visited; the pages here are static files with no third-party script other than the ad and analytics tags named on each page."],
     ["Why compare with a competitor instead of just offering the tool?", "Because the reader is usually mid-task with the other tool open. Knowing that Smallpdf's free tier is two tasks a day or that TinyPNG takes 20 images a session is what decides whether to switch for this file. A page that only says “use ours” does not answer the question the search asked."],
     ["Do these pages work offline?", "The tools do: once the page has loaded, the work happens in the tab, so the network can be off. The pages' ad frames and analytics tag will fail silently offline, which is why the tool itself keeps working."]

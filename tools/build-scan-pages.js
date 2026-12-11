@@ -963,7 +963,7 @@ function cheatsheetsBlock() {
   return `\n  <!-- /dev-tools/ developer-only hub, opened to the index 2026-12-09 -->\n` + rows.join("\n");
 }
 
-/* The ten no-upload alternative pages and their hub, opened to the index
+/* The no-upload alternative pages and their hub, opened to the index
    2026-12-12 and written by tools/build-alternatives-pages.js. The data file
    is required rather than the folder read, because each row reports the
    cluster's own MODIFIED date. Printed before devToolsBlock() so /dev-tools/
