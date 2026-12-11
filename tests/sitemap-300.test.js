@@ -78,7 +78,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 827 URLs", locs.length === 827, locs.length);
+ok("sitemap has exactly 837 URLs", locs.length === 837, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -130,7 +130,7 @@ except the number.
    announcement, holders/index.html, which describes a feature that is not
    switched on yet, and 404.html, the error page GitHub Pages serves for an
    address that does not exist — it carries noindex,follow on purpose. None
-   of the three may ever be added to the sitemap, which stays at 827 URLs.
+   of the three may ever be added to the sitemap, which stays at 837 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes

@@ -399,7 +399,16 @@ const { NINTH_A } = require("./alternatives-pages.batch9a.js");
 const { NINTH_B } = require("./alternatives-pages.batch9b.js");
 const { TENTH_A } = require("./alternatives-pages.batch10a.js");
 const { TENTH_B } = require("./alternatives-pages.batch10b.js");
-const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B, NINTH_A, NINTH_B, TENTH_A, TENTH_B);
+/* Batch eleven (2026-12-12): ten more pages, in the questions the cluster's
+   own tools can answer but no page had asked — how often a draft repeats a
+   word, whether an email pattern survives real addresses, what kind of UUID
+   a string is, a PNG turned into a JPG, an SMS behind a QR code, whether a
+   Solana address is well formed, a base58 keypair turned into its 64 bytes,
+   pyeong against square metres, a diff exported as a patch, and the epoch
+   time right now. Split across two files. */
+const { ELEVENTH_A } = require("./alternatives-pages.batch11a.js");
+const { ELEVENTH_B } = require("./alternatives-pages.batch11b.js");
+const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B, NINTH_A, NINTH_B, TENTH_A, TENTH_B, ELEVENTH_A, ELEVENTH_B);
 
 /* One line per page for the related cards, the hub and the home footer row.
    [chip label, what it saves you from] */
@@ -484,17 +493,28 @@ const SHORT = {
   "wifi-qr-code-generator": ["Wi-Fi QR", "A guest network inside a static code that never expires"],
   "markdown-table-generator": ["Markdown table", "A GFM table from spreadsheet cells, with the alignment and pipes right"],
   "wcag-contrast-checker": ["Contrast check", "AA and AAA against the ratio, with the large-text line named"],
-  "amortization-schedule-calculator": ["Amortization", "Every payment split into interest and principal, plus the CSV"]
+  "amortization-schedule-calculator": ["Amortization", "Every payment split into interest and principal, plus the CSV"],
+  /* batch eleven */
+  "keyword-density-checker": ["Keyword density", "The words a draft repeats, each with its count and share"],
+  "email-regex-tester": ["Email regex", "A pattern read against the addresses people actually type"],
+  "uuid-validator": ["UUID validator", "Version, variant and the bits that decide which UUID it is"],
+  "png-to-jpg-converter": ["PNG to JPG", "A JPG from a PNG at a quality you choose, with the bytes shown"],
+  "sms-qr-code-generator": ["SMS QR", "A number and a message inside a code that never expires"],
+  "solana-address-validator": ["Address check", "32 to 44 base58 characters, 32 bytes, and no checksum"],
+  "solana-private-key-bytes": ["Keypair bytes", "A base58 keypair as the 64-number array the CLI reads"],
+  "pyeong-to-square-meters": ["Pyeong", "400/121 m², the unit the big converters leave out"],
+  "unified-diff-patch": ["Diff to patch", "A unified diff you can copy, or a .diff you can apply"],
+  "current-unix-timestamp": ["Epoch now", "The clock in seconds, milliseconds, microseconds and nanoseconds"]
 };
 
 /* The hub's own copy. The table is the one screen that answers the whole
    question: which free cap the incumbent has, and where the work moves to. */
 const HUB = {
   title: "Free Alternatives With No Upload and No Sign-Up | AutoCat",
-  desc: "Seventy-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, diffs, cron, images, Base64, Markdown, passwords, hashes, sizes, calories, colours, QR, JWT expiry, market cap, lamports, JSON to CSV, height, reading time, Wi-Fi codes and more — each with the incumbent's real cap.",
-  h1: "Seventy-five jobs finished in the tab, with no account and nothing uploaded",
-  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These seventy-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
-  matrixHead: "The seventy-five jobs, the incumbent's free cap, and where the work moves",
+  desc: "Eighty-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, diffs, patches, cron, images, PNG to JPG, Base64, Markdown, passwords, hashes, sizes, calories, colours, QR, SMS codes, JWT expiry, market cap, lamports, pyeong, keypair bytes and more — each with the incumbent's real cap.",
+  h1: "Eighty-five jobs finished in the tab, with no account and nothing uploaded",
+  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These eighty-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
+  matrixHead: "The eighty-five jobs, the incumbent's free cap, and where the work moves",
   matrix: [
     ["Merge a PDF", "Smallpdf: 2 tasks a day, 5 MB · iLovePDF: 25 files, 100 MB", "/dev/pdf-merge.html", "PDF merge"],
     ["Format JSON", "JSONFormatter.org: save feature uploads, anonymous saves public", "/dev/json-formatter.html", "JSON formatter"],
@@ -571,7 +591,18 @@ const HUB = {
     ["Put a guest network in a QR code", "QR Code Generator: free static WIFI, never expires — QRCode Monkey: 14 types, 30% EC", "/dev/qr-generator.html", "Wi-Fi QR"],
     ["Build a Markdown table", "TablesGenerator: paste from a spreadsheet — TableConvert: 30+ formats, 10 MB", "/dev/markdown-preview.html", "Markdown table"],
     ["Check a colour against WCAG", "WebAIM: AA 4.5:1 and AAA 7:1 — Coolors: the same, plus a colour-blind mode", "/dev/color-converter.html", "Contrast check"],
-    ["See what an extra loan payment saves", "Calculator.net: the full table — Bankrate: a chart, a Schedule tab, extra payments", "/dev/loan-calculator.html", "Amortization"]
+    ["See what an extra loan payment saves", "Calculator.net: the full table — Bankrate: a chart, a Schedule tab, extra payments", "/dev/loan-calculator.html", "Amortization"],
+    /* batch eleven */
+    ["See which words a draft repeats", "WordCounter: a top-10 panel — SEO Review Tools: 1-, 2- and 3-word phrases", "/dev/word-counter.html", "Keyword density"],
+    ["Test an email pattern on real addresses", "regex101: ten flavours, the debugger is Pro — ExtendsClass: six flavours, free", "/dev/regex-tester.html", "Email regex"],
+    ["Check whether a string is a UUID", "Online Developer Tool: v1–v8, nil and max — parseformat: compact form, v7 time", "/dev/uuid-hash.html", "UUID validator"],
+    ["Turn a PNG into a JPG", "iLoveIMG: free plan, limited processing — CloudConvert: 10 credits a day, 1 GB", "/dev/image-compressor.html", "PNG to JPG"],
+    ["Put an SMS behind a QR code", "QRCG: static SMS free, never expires — QRCode Monkey: no account, 30% EC", "/dev/qr-generator.html", "SMS QR"],
+    ["Check a Solana address", "Formo: 32 bytes and the curve — PGento: bulk, free, no sign-up", "/dev/base58.html", "Address check"],
+    ["Turn a base58 key into 64 bytes", "CyberChef: offline, Apache 2.0 — App DevTools: one click, no account", "/dev/base58.html", "Keypair bytes"],
+    ["Read a Korean floor area in pyeong", "unitconverters.net: 66 units, no pyeong — Omni: 13 units, no pyeong", "/dev/unit-converter.html", "Pyeong"],
+    ["Export a diff as a patch", "Diffchecker: unified view unlimited on Pro — DiffNow: documents, a share link", "/dev/diff-checker.html", "Diff to patch"],
+    ["Get the Unix timestamp now", "unixtimestamp.com: seconds only — EpochConverter: four units, ISO input", "/dev/timestamp-converter.html", "Epoch now"]
   ],
   whyHead: "Why “upload” is the number that matters",
   why: [
@@ -586,7 +617,7 @@ const HUB = {
     "And no page here says a competitor stores, sells or logs what you give it unless the vendor's own page says so — which is why JSONFormatter.org's localStorage line, WordCounter.net's auto-save and base64-image.de's deletion promise appear as the vendors wrote them. The absence of a promise is not evidence of a crime; it is a reason to read the page you are using."
   ],
   faq: [
-    ["Are these tools really free, with no account?", "Yes. The seventy-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
+    ["Are these tools really free, with no account?", "Yes. The eighty-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
     ["If the tool runs in my browser, is my file safe?", "Your file is not uploaded and nothing you type is stored — that part is verifiable by watching the network tab. What a browser page cannot promise is that the script it loaded has not changed since you last visited; the pages here are static files with no third-party script other than the ad and analytics tags named on each page."],
     ["Why compare with a competitor instead of just offering the tool?", "Because the reader is usually mid-task with the other tool open. Knowing that Smallpdf's free tier is two tasks a day or that TinyPNG takes 20 images a session is what decides whether to switch for this file. A page that only says “use ours” does not answer the question the search asked."],
     ["Do these pages work offline?", "The tools do: once the page has loaded, the work happens in the tab, so the network can be off. The pages' ad frames and analytics tag will fail silently offline, which is why the tool itself keeps working."]

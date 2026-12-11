@@ -1,0 +1,259 @@
+#!/usr/bin/env node
+/* =====================================================================
+   tests/alternatives-batch11.test.js
+
+   The ten pages added to /alternatives/ on 2026-12-12, when the cluster
+   went from seventy-five to eighty-five. Five are questions the tool it
+   links could already answer and no page had asked — the words a draft
+   repeats, an email pattern against real addresses, what kind of UUID a
+   string is, a PNG turned into a JPG, an SMS behind a QR code — and five
+   are the same shape on the Solana and office side: whether a Solana
+   address is well formed, a base58 keypair turned into its 64 bytes,
+   pyeong against square metres, a diff exported as a patch, and the Unix
+   timestamp right now.
+
+   tests/alternatives-pages.test.js already holds the shape every page in
+   the cluster keeps — one h1, a table with a cell per column, the FAQPage
+   schema asking what the page prints, the cluster inside sitemap.xml,
+   llms.txt and the home footer, the ad frames and the four desks. What
+   this file adds:
+
+     1. The ten slugs are in the data, on disk, self-canonical, and the
+        cluster is eighty-five pages in all.
+     2. No two of the eighty-five share a title, a description or a
+        keyword — eighty-five pages aimed at eighty-five searches.
+     3. Every new page compares on the account, and its own column says
+        the account is never asked for.
+     4. Every new page cites two sources outside autocatsol.com, with the
+        check date in its own fine print and in the rendered sources block.
+     5. The tool each page's primary CTA opens is the tool its data names,
+        that file exists, and a tool card links it too.
+     6. The tool arithmetic after this batch: five tools sit at four jobs
+        and eleven at three, none above four, and each new page's job is a
+        row of its own on the hub.
+     7. The hub's matrix carries one row per page under an ItemList of
+        eighty-five, and llms.txt carries the hub URL plus a path per page
+        inside both its raw and gzip budgets.
+
+   Run:  node tests/alternatives-batch11.test.js
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const zlib = require("zlib");
+
+const ROOT = path.join(__dirname, "..");
+const SITE = "https://autocatsol.com";
+const LAST_CHECKED = "12 December 2026";
+
+const { PAGES, HUB } = require("../tools/alternatives-pages.data.js");
+
+let pass = 0, fail = 0;
+function ok(name, cond, extra) {
+  if (cond) { pass++; console.log("ok   " + name); }
+  else { fail++; console.log("FAIL " + name + (extra === undefined ? "" : " — " + JSON.stringify(extra).slice(0, 300))); }
+}
+const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+const exists = p => fs.existsSync(path.join(ROOT, p.replace(/^\//, "")));
+
+/* The ten slugs this file is about, as a literal: a renamed page should fail
+   here rather than follow the rename silently. */
+const BATCH11 = [
+  "keyword-density-checker",
+  "email-regex-tester",
+  "uuid-validator",
+  "png-to-jpg-converter",
+  "sms-qr-code-generator",
+  "solana-address-validator",
+  "solana-private-key-bytes",
+  "pyeong-to-square-meters",
+  "unified-diff-patch",
+  "current-unix-timestamp"
+];
+
+/* The tool each page must send the reader to, restated so the builder and
+   this file cannot drift apart unnoticed. */
+const TOOL = {
+  "keyword-density-checker": "/dev/word-counter.html",
+  "email-regex-tester": "/dev/regex-tester.html",
+  "uuid-validator": "/dev/uuid-hash.html",
+  "png-to-jpg-converter": "/dev/image-compressor.html",
+  "sms-qr-code-generator": "/dev/qr-generator.html",
+  "solana-address-validator": "/dev/base58.html",
+  "solana-private-key-bytes": "/dev/base58.html",
+  "pyeong-to-square-meters": "/dev/unit-converter.html",
+  "unified-diff-patch": "/dev/diff-checker.html",
+  "current-unix-timestamp": "/dev/timestamp-converter.html"
+};
+
+/* ---------- 1. the ten pages are in the data and on disk ---------- */
+console.log("\n== the ten batch-eleven pages exist, and are self-canonical");
+ok("the cluster holds eighty-five pages", PAGES.length === 85, PAGES.length);
+BATCH11.forEach(slug => {
+  const p = PAGES.find(x => x.slug === slug);
+  ok(slug + ": in the data file", !!p);
+  if (!p) return;
+  const rel = "alternatives/" + slug + ".html";
+  ok(slug + ": has a page on disk", fs.existsSync(path.join(ROOT, rel)));
+  const html = read(rel);
+  ok(slug + ": self-canonical",
+    html.indexOf('<link rel="canonical" href="' + SITE + "/alternatives/" + slug + '.html">') !== -1);
+  ok(slug + ": names its check date", html.indexOf("Checked " + LAST_CHECKED) !== -1);
+  ok(slug + ": three steps with anchors", (html.match(/<li id="step-\d">/g) || []).length === 3);
+  ok(slug + ": carries the build stamp", html.indexOf('name="autocat-build" content="2026-12-12-alternatives85a"') !== -1);
+  ok(slug + ": title is 40–75 characters", p.title.length >= 40 && p.title.length <= 75, p.title.length);
+  ok(slug + ": description is inside 70–200", p.desc.length >= 70 && p.desc.length <= 200, p.desc.length);
+});
+
+/* ---------- 2. no two pages share a title, description or keyword ---------- */
+console.log("\n== eighty-five pages, eighty-five searches");
+function dupes(values) {
+  const seen = {}, out = [];
+  values.forEach(v => {
+    const k = String(v || "").toLowerCase().trim();
+    if (!k) return;
+    if (seen[k]) out.push(k); else seen[k] = 1;
+  });
+  return out;
+}
+ok("titles are unique across the cluster", dupes(PAGES.map(p => p.title)).length === 0,
+  dupes(PAGES.map(p => p.title)));
+ok("descriptions are unique across the cluster", dupes(PAGES.map(p => p.desc)).length === 0,
+  dupes(PAGES.map(p => p.desc)).slice(0, 3));
+const allKeywords = [].concat.apply([], PAGES.map(p => String(p.keywords || "").split(",")));
+ok("no keyword is claimed by two pages", dupes(allKeywords).length === 0,
+  dupes(allKeywords).slice(0, 5));
+ok("every page carries at least five keywords",
+  PAGES.every(p => String(p.keywords || "").split(",").filter(k => k.trim()).length >= 5),
+  PAGES.filter(p => String(p.keywords || "").split(",").filter(k => k.trim()).length < 5).map(p => p.slug));
+
+/* ---------- 3. the account row, and the promise in AutoCat's column ---------- */
+console.log("\n== each new page compares on the account, and promises none");
+BATCH11.forEach(slug => {
+  const p = PAGES.find(x => x.slug === slug);
+  if (!p) return;
+  const accountRow = (p.rows || []).filter(r => /account|api key|sign-?up|key or account/i.test(r[0]));
+  ok(slug + ": has a row about the account", accountRow.length >= 1,
+    (p.rows || []).map(r => r[0]).slice(0, 14));
+  ok(slug + ": its own column says the account is not asked for",
+    accountRow.some(r => /never asked/i.test(r[r.length - 1])),
+    accountRow.map(r => r[r.length - 1]));
+  ok(slug + ": the table's last column is AutoCat's",
+    /AutoCat/.test(p.cols[p.cols.length - 1]), p.cols);
+  ok(slug + ": the table has at least ten rows", (p.rows || []).length >= 10, (p.rows || []).length);
+  ok(slug + ": at least three rows carry a concrete number",
+    (p.rows || []).filter(r => /\d/.test(r.slice(1).join(" "))).length >= 3,
+    (p.rows || []).filter(r => /\d/.test(r.slice(1).join(" "))).length);
+  ok(slug + ": six questions in the FAQ", p.faq.length === 6, p.faq.length);
+});
+
+/* ---------- 4. every page rests on sources outside this site ---------- */
+console.log("\n== every comparison cites someone else, read on the check date");
+BATCH11.forEach(slug => {
+  const p = PAGES.find(x => x.slug === slug);
+  if (!p) return;
+  const external = (p.sources || []).filter(s => /^https?:\/\//.test(s[1]) && s[1].indexOf("autocatsol.com") === -1);
+  ok(slug + ": cites at least two outside sources", external.length >= 2,
+    (p.sources || []).map(s => s[1]));
+  ok(slug + ": the check date is in the page's own fine print",
+    String(p.finePrint || "").indexOf("12 December 2026") !== -1, p.finePrint && p.finePrint.slice(0, 60));
+  const rel = "alternatives/" + slug + ".html";
+  const sourcesBlock = (read(rel).match(/<section class="alt-sources"[\s\S]*?<\/section>/) || [""])[0];
+  ok(slug + ": the rendered sources block carries the outside links",
+    external.every(s => sourcesBlock.indexOf('href="' + s[1] + '"') !== -1),
+    external.filter(s => sourcesBlock.indexOf('href="' + s[1] + '"') === -1).map(s => s[1]));
+});
+
+/* ---------- 5. the CTA opens the tool the page describes ---------- */
+console.log("\n== the CTA and the data name the same tool");
+BATCH11.forEach(slug => {
+  const tool = TOOL[slug];
+  ok(slug + ": the tool file exists", tool && exists(tool), tool);
+  const html = read("alternatives/" + slug + ".html");
+  ok(slug + ": the primary CTA opens " + tool,
+    html.indexOf('<a class="btn primary" href="' + SITE + tool + '?utm_source=alternatives">') !== -1);
+  const p = PAGES.find(x => x.slug === slug);
+  ok(slug + ": a tool card links the same page",
+    p.tools.some(t => String(t[2] || "").indexOf(tool) !== -1),
+    p.tools.map(t => t[2]));
+});
+
+/* ---------- 6. the tool cap after this batch ---------- */
+console.log("\n== four jobs is the ceiling, and five tools sit at it");
+const primaryTool = slug => {
+  const html = read("alternatives/" + slug + ".html");
+  const m = html.match(/<a class="btn primary" href="https:\/\/autocatsol\.com(\/dev\/[a-z0-9-]+\.html)\?utm_source=alternatives">/);
+  return m && m[1];
+};
+const jobsPerTool = {};
+PAGES.forEach(p => {
+  const t = primaryTool(p.slug);
+  if (t) jobsPerTool[t] = (jobsPerTool[t] || 0) + 1;
+});
+BATCH11.forEach(slug => {
+  ok(slug + ": its primary CTA opens " + TOOL[slug], primaryTool(slug) === TOOL[slug], primaryTool(slug));
+  const rows = HUB.matrix.filter(r => r[2] === TOOL[slug]);
+  ok(slug + ": every matrix row on that tool names a different job",
+    rows.length >= 2 && new Set(rows.map(r => r[0])).size === rows.length, rows.map(r => r[0]));
+});
+ok("no tool serves more than four jobs",
+  Object.values(jobsPerTool).every(n => n <= 4), Object.entries(jobsPerTool).filter(e => e[1] > 4));
+ok("five tools serve four jobs",
+  Object.values(jobsPerTool).filter(n => n === 4).length === 5,
+  Object.entries(jobsPerTool).filter(e => e[1] === 4).map(e => e[0]));
+ok("eleven tools serve three jobs",
+  Object.values(jobsPerTool).filter(n => n === 3).length === 11,
+  Object.entries(jobsPerTool).filter(e => e[1] === 3).map(e => e[0]));
+ok("the base58 tool served one job and now serves three",
+  jobsPerTool["/dev/base58.html"] === 3, jobsPerTool["/dev/base58.html"]);
+
+/* ---------- 7. the hub's matrix is the cluster ---------- */
+console.log("\n== the hub matrix carries every one of the eighty-five");
+ok("the matrix has one row per page", HUB.matrix.length === PAGES.length, [HUB.matrix.length, PAGES.length]);
+const matrixLinks = HUB.matrix.map(r => r[2]);
+ok("every matrix row links a file that exists", matrixLinks.every(exists), matrixLinks.filter(l => !exists(l)));
+ok("no two rows name the same job", dupes(HUB.matrix.map(r => r[0])).length === 0, dupes(HUB.matrix.map(r => r[0])));
+const hub = read("alternatives/index.html");
+ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
+  matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
+ok("the hub names the count the cluster has", hub.indexOf("85 comparisons") !== -1);
+ok("the hub calls the cluster eighty-five in its heading", hub.indexOf("Eighty-five jobs finished") !== -1);
+ok("the hub cards a section of eighty-five jobs", hub.indexOf("Eighty-five jobs, eighty-five pages") !== -1);
+ok("every new page has a hub card",
+  BATCH11.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
+ok("the ItemList counts eighty-five", (() => {
+  const g = JSON.parse(hub.split('<script type="application/ld+json">')
+    .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);
+  const l = (g["@graph"] || [g]).find(n => n["@type"] === "ItemList");
+  return l.itemListElement.length === 85 && l.numberOfItems === 85;
+})());
+
+/* ---------- 8. sitemap, llms.txt and the home chip ---------- */
+console.log("\n== the ten are indexed: sitemap, llms.txt, the home footer");
+const sitemap = read("sitemap.xml");
+ok("sitemap.xml holds 837 URLs", (sitemap.match(/<loc>/g) || []).length === 837,
+  (sitemap.match(/<loc>/g) || []).length);
+BATCH11.forEach(slug => ok("sitemap lists the new page once",
+  (sitemap.match(new RegExp("<loc>" + SITE + "/alternatives/" + slug + "\\.html</loc>", "g")) || []).length === 1));
+const llms = read("llms.txt");
+ok("llms.txt carries the hub URL on its own line inside the section",
+  llms.indexOf("\n" + SITE + "/alternatives/\n") !== -1);
+ok("llms.txt carries a path for every page, once each",
+  (llms.match(/^alternatives\/[a-z0-9-]+\.html$/gm) || []).length === 85 &&
+  dupes((llms.match(/^alternatives\/[a-z0-9-]+\.html$/gm) || [])).length === 0,
+  (llms.match(/^alternatives\/[a-z0-9-]+\.html$/gm) || []).length);
+BATCH11.forEach(slug => ok("llms.txt lists the new page", llms.indexOf("alternatives/" + slug + ".html") !== -1));
+ok("every path in llms.txt opens a page that exists",
+  (llms.match(/^alternatives\/[a-z0-9-]+\.html$/gm) || []).every(p => fs.existsSync(path.join(ROOT, p))));
+ok("llms.txt keeps its raw budget", Buffer.byteLength(llms, "utf8") < 24576, Buffer.byteLength(llms, "utf8"));
+ok("llms.txt keeps its gzip budget", zlib.gzipSync(llms, { level: 9 }).length < 8192,
+  zlib.gzipSync(llms, { level: 9 }).length);
+ok("llms.txt counts the cluster as eighty-five",
+  llms.indexOf("85 no-upload alternatives") !== -1 && llms.indexOf("85 jobs") !== -1);
+ok("the home footer carries the hub with the new count",
+  read("index.html").indexOf('<a href="alternatives/">85 no-upload alternatives</a>') !== -1);
+
+console.log("\n" + (fail ? fail + " FAILED" : "all batch-eleven checks passed") +
+  " (" + pass + " passed" + (fail ? ", " + fail + " failed" : "") + ")");
+process.exit(fail ? 1 : 0);

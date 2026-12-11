@@ -81,7 +81,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-five pages exist, and are self-canonical");
-ok("the cluster holds seventy-five pages after batch ten", PAGES.length === 75, PAGES.length);
+ok("the cluster holds eighty-five pages after batch eleven", PAGES.length === 85, PAGES.length);
 BATCH5.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -177,13 +177,13 @@ ok("no two matrix rows name the same job", dupes(matrixJobs).length === 0, dupes
    page and an image-to-data-URI page are three different searches for one
    encoder. The rule that survives is the one that matters: no two rows may
    name the same job, and no tool carries a fourth. */
-ok("no tool carries more than three jobs",
-  Object.values(matrixLinks.reduce((m, l) => (m[l] = (m[l] || 0) + 1, m), {})).every(n => n <= 3),
+ok("no tool carries more than four jobs",
+  Object.values(matrixLinks.reduce((m, l) => (m[l] = (m[l] || 0) + 1, m), {})).every(n => n <= 4),
   dupes(matrixLinks));
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("75 comparisons") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("85 comparisons") !== -1);
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-five checks passed") +
   " (" + pass + " passed" + (fail ? ", " + fail + " failed" : "") + ")");

@@ -41,11 +41,11 @@ const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternat
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-alternatives75a";
+const BUILD = "2026-12-12-alternatives85a";
 
 /* 10 → "ten", 25 → "twenty-five": the copy that counts the cluster is written
    from the data, so adding a page never leaves a stale "ten" on the hub. */
-const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five", 46: "forty-six", 47: "forty-seven", 48: "forty-eight", 49: "forty-nine", 50: "fifty", 51: "fifty-one", 52: "fifty-two", 53: "fifty-three", 54: "fifty-four", 55: "fifty-five", 56: "fifty-six", 57: "fifty-seven", 58: "fifty-eight", 59: "fifty-nine", 60: "sixty", 61: "sixty-one", 62: "sixty-two", 63: "sixty-three", 64: "sixty-four", 65: "sixty-five", 66: "sixty-six", 67: "sixty-seven", 68: "sixty-eight", 69: "sixty-nine", 70: "seventy", 71: "seventy-one", 72: "seventy-two", 73: "seventy-three", 74: "seventy-four", 75: "seventy-five" };
+const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five", 46: "forty-six", 47: "forty-seven", 48: "forty-eight", 49: "forty-nine", 50: "fifty", 51: "fifty-one", 52: "fifty-two", 53: "fifty-three", 54: "fifty-four", 55: "fifty-five", 56: "fifty-six", 57: "fifty-seven", 58: "fifty-eight", 59: "fifty-nine", 60: "sixty", 61: "sixty-one", 62: "sixty-two", 63: "sixty-three", 64: "sixty-four", 65: "sixty-five", 66: "sixty-six", 67: "sixty-seven", 68: "sixty-eight", 69: "sixty-nine", 70: "seventy", 71: "seventy-one", 72: "seventy-two", 73: "seventy-three", 74: "seventy-four", 75: "seventy-five", 76: "seventy-six", 77: "seventy-seven", 78: "seventy-eight", 79: "seventy-nine", 80: "eighty", 81: "eighty-one", 82: "eighty-two", 83: "eighty-three", 84: "eighty-four", 85: "eighty-five" };
 const COUNT = PAGES.length;
 const WORD = WORDS[COUNT] || String(COUNT);
 const WORD_CAP = WORD.charAt(0).toUpperCase() + WORD.slice(1);
@@ -148,7 +148,18 @@ const TOOL = {
   "wifi-qr-code-generator": ["QR Code Generator", "/dev/qr-generator.html"],
   "markdown-table-generator": ["Markdown Preview", "/dev/markdown-preview.html"],
   "wcag-contrast-checker": ["Colour Converter", "/dev/color-converter.html"],
-  "amortization-schedule-calculator": ["Loan Calculator", "/dev/loan-calculator.html"]
+  "amortization-schedule-calculator": ["Loan Calculator", "/dev/loan-calculator.html"],
+  /* batch eleven — a question the tool can answer that no page had asked */
+  "keyword-density-checker": ["Word Counter", "/dev/word-counter.html"],
+  "email-regex-tester": ["Regex Tester", "/dev/regex-tester.html"],
+  "uuid-validator": ["UUID & Hash Tool", "/dev/uuid-hash.html"],
+  "png-to-jpg-converter": ["Image Compressor", "/dev/image-compressor.html"],
+  "sms-qr-code-generator": ["QR Code Generator", "/dev/qr-generator.html"],
+  "solana-address-validator": ["Base58 ⇄ Hex ⇄ Byte Array Converter", "/dev/base58.html"],
+  "solana-private-key-bytes": ["Base58 ⇄ Hex ⇄ Byte Array Converter", "/dev/base58.html"],
+  "pyeong-to-square-meters": ["Unit Converter", "/dev/unit-converter.html"],
+  "unified-diff-patch": ["Diff Checker", "/dev/diff-checker.html"],
+  "current-unix-timestamp": ["Unix Timestamp Converter", "/dev/timestamp-converter.html"]
 };
 
 /* ---------------- validation ---------------- */
@@ -839,120 +850,33 @@ function updateLlms() {
     hubLines.splice(anchor + 1, 0, hubLine);
   }
   txt = hubLines.join("\n");
-  /* 3. one direct link per page, in data order, before the Q&A section.
-        Bare links since the cluster reached thirty-five, and at fifty-five
-        the label lost its "without an upload" tail: llms.txt has an 8 KB
-        gzip budget and a 24 KB raw one, and fifty-five tails cost about a
-        kilobyte of both. The section heading above says what the list is,
-        and each linked page carries its own schema and description. */
-  /* Sixty-five links of full job names cost about as much of the raw 24 KB
-     budget as ten pages earned, so the list uses a task word per page instead
-     of the full chip label. Nothing here is invented: each name is the job the
-     page is about, the link carries the slug, and the page it opens has the
-     full title and description. A slug with no entry falls back to its chip
-     label, so adding a page cannot silently produce an empty link. */
-  const LLMS = {
-    "pdf-merge-without-upload": "PDFs",
-    "json-formatter-no-upload": "JSON format",
-    "unix-timestamp-converter": "Unix time",
-    "regex-tester-online": "Regex test",
-    "base64-decode-without-upload": "Base64",
-    "diff-checker-online": "Text diff",
-    "image-compressor-no-upload": "Images",
-    "qr-code-generator-no-signup": "QR codes",
-    "jwt-decoder-online": "JWT decode",
-    "cron-expression-parser": "Cron parse",
-    "sql-formatter-online": "SQL format",
-    "uuid-generator-online": "UUID",
-    "markdown-preview-online": "Markdown",
-    "word-counter-online": "Word count",
-    "csv-to-json-online": "CSV ⇄ JSON",
-    "password-generator-no-signup": "Passwords",
-    "time-zone-meeting-planner": "Time zones",
-    "unit-converter-online": "Units",
-    "bmi-calorie-calculator-no-account": "BMI",
-    "utm-builder-free": "UTM build",
-    "date-duration-calculator": "Dates",
-    "color-converter-online": "Colours",
-    "fdv-calculator-crypto": "FDV",
-    "base58-decoder-solana": "Base58",
-    "solana-priority-fee-calculator": "Priority fee",
-    "percentage-calculator-no-signup": "Percentages",
-    "loan-calculator-no-lead-form": "Loan",
-    "compound-interest-calculator-free": "Compound",
-    "tip-split-calculator": "Bill split",
-    "pomodoro-timer-no-account": "Pomodoro",
-    "slippage-calculator-crypto": "Slippage",
-    "solana-rent-exempt-calculator": "Rent",
-    "file-checksum-sha256-no-upload": "Checksum",
-    "webp-converter-no-upload": "WebP",
-    "remove-pages-from-pdf": "PDF pages",
-    "json-minifier-no-upload": "JSON minify",
-    "json-diff-checker": "JSON diff",
-    "cron-expression-builder": "Cron build",
-    "character-limit-checker": "Captions",
-    "image-to-base64-data-uri": "Image URI",
-    "markdown-to-html-converter": "MD to HTML",
-    "mb-to-gb-converter": "MB to GB",
-    "tdee-calculator-no-account": "TDEE",
-    "color-shades-generator": "Shades",
-    "vcard-qr-code-generator": "vCard QR",
-    "regex-replace-online": "Regex swap",
-    "sql-minifier-oneline": "SQL minify",
-    "utm-link-decoder": "UTM read",
-    "current-time-in-city": "City time",
-    "loan-payoff-calculator": "Loan payoff",
-    "date-to-unix-timestamp": "Epoch",
-    "url-encoder-online": "URL encode",
-    "text-sha256-hash": "Text hash",
-    "resize-image-online": "Resize",
-    "random-string-generator": "Random key",
-    "jwt-expiration-check": "JWT expiry",
-    "age-calculator-by-birthday": "Exact age",
-    "market-cap-calculator": "Market cap",
-    "percent-off-calculator": "Percent off",
-    "doubling-time-calculator": "Doubling",
-    "sol-to-lamports": "Lamports",
-    "compute-unit-limit": "CU limit",
-    "fifty-minute-timer": "50-min timer",
-    "rent-split-calculator": "Rent split",
-    "slippage-tolerance-calculator": "Slippage cap",
-    "json-to-csv-converter": "JSON to CSV",
-    "percentage-change-calculator": "Percent change",
-    "cm-to-feet-height-converter": "CM to feet",
-    "reading-time-calculator": "Reading time",
-    "business-days-calculator": "Business days",
-    "passphrase-generator": "Passphrase",
-    "wifi-qr-code-generator": "Wi-Fi QR",
-    "markdown-table-generator": "MD table",
-    "wcag-contrast-checker": "Contrast",
-    "amortization-schedule-calculator": "Amortization"
-  };
-  const label = slug => LLMS[slug] || SHORT[slug][0];
-  /* Seventy-five entries at a label each cost more of the raw 24 KB budget
-     than the cluster can spare: at sixty-five the file sat 135 bytes under
-     it, and ten more labelled links would have put it 625 over. The bare
-     URL names the job in its slug and opens a page carrying the full title,
-     description and schema, so since batch ten the list is one absolute URL
-     per line — measured at 24,138 raw / 7,913 gzip, inside both budgets.
-     The labels stay in this file because the fallback still matters for a
-     slug that is not in the map. */
-  const linkLines = PAGES.map(p => urlFor(p.slug));
+  /* 3. one page per line, under the hub URL, in data order, before the Q&A
+        section. The pages went to eighty-five at batch eleven and the list is
+        now the hub plus a relative path per page rather than eighty-five
+        absolute URLs: the URL prefix is the same 40 bytes on every line, and
+        paying it eighty-five times put the file within 400 bytes of its 24 KB
+        raw budget with nothing left for the next batch. Measured at 22,450
+        raw and 7,870 gzipped against the 24,576 and 8,192 caps, with every
+        page still named. Each path resolves against the hub line above it,
+        and the page it opens carries the full title, description and schema. */
+  const hubUrl = SITE + "/alternatives/";
+  const linkLines = PAGES.map(p => "alternatives/" + p.slug + ".html");
   const lines = txt.split("\n");
   const head = lines.findIndex(l => l.trim() === "### No-upload alternatives");
-  const isLinkLine = l => l.trim() === "" || l.indexOf("- [") === 0 || l.indexOf(SITE + "/alternatives/") === 0;
+  const isLinkLine = l => l.trim() === "" || l.indexOf("- [") === 0 ||
+    l.indexOf(SITE + "/alternatives/") === 0 || l.indexOf("alternatives/") === 0;
   if (head !== -1) {
     let end = head + 1;
     while (end < lines.length && isLinkLine(lines[end])) end++;
-    lines.splice(head, end - head, "### No-upload alternatives", "", ...linkLines, "");
+    lines.splice(head, end - head, "### No-upload alternatives", "", hubUrl, "", ...linkLines, "");
   } else {
     const qa = lines.findIndex(l => /^## Q&A/.test(l.trim()));
     if (qa === -1) { bad("llms.txt has no Q&A section to insert the alternatives links before"); return; }
-    lines.splice(qa, 0, "### No-upload alternatives", "", ...linkLines, "");
+    lines.splice(qa, 0, "### No-upload alternatives", "", hubUrl, "", ...linkLines, "");
   }
   txt = lines.join("\n");
   if (txt === before) { console.log("  = llms.txt already carries the alternatives cluster"); return; }
-  if (!CHECK_ONLY) { fs.writeFileSync(file, txt); console.log("  ~ llms.txt (hub line + " + COUNT + " direct links)"); }
+  if (!CHECK_ONLY) { fs.writeFileSync(file, txt); console.log("  ~ llms.txt (hub line + " + COUNT + " page paths)"); }
 }
 
 /* ---------------- index.html: one chip in the existing footer row ---------------- */

@@ -31,7 +31,7 @@
         repeat is the JOB — each new page's matrix row names a search no
         other row names, and no tool carries a fourth page.
      7. The hub's matrix carries one row per page under an ItemList of
-        sixty-five, and llms.txt carries sixty-five direct links inside its
+        sixty-five, and llms.txt carries one path per page inside its
         gzip budget.
 
    Run:  node tests/alternatives-batch8.test.js
@@ -89,7 +89,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-eight pages exist, and are self-canonical");
-ok("the cluster holds seventy-five pages", PAGES.length === 75, PAGES.length);
+ok("the cluster holds eighty-five pages", PAGES.length === 85, PAGES.length);
 BATCH8.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -101,7 +101,7 @@ BATCH8.forEach(slug => {
     html.indexOf('<link rel="canonical" href="' + SITE + "/alternatives/" + slug + '.html">') !== -1);
   ok(slug + ": names its check date", html.indexOf("Checked " + LAST_CHECKED) !== -1);
   ok(slug + ": three steps with anchors", (html.match(/<li id="step-\d">/g) || []).length === 3);
-  ok(slug + ": carries the build stamp", html.indexOf('name="autocat-build" content="2026-12-12-alternatives75a"') !== -1);
+  ok(slug + ": carries the build stamp", html.indexOf('name="autocat-build" content="2026-12-12-alternatives85a"') !== -1);
 });
 
 /* ---------- 2. no two pages share a title, description or keyword ---------- */
@@ -202,14 +202,14 @@ PAGES.slice(0, PAGES.findIndex(p => p.slug === "jwt-expiration-check")).forEach(
 BATCH8.forEach(slug => {
   const tool = primaryTool(slug);
   ok(slug + ": its primary CTA opens " + TOOL[slug], tool === TOOL[slug], tool);
-  ok(slug + ": its tool carries two or three jobs", jobsPerTool[TOOL[slug]] >= 2 && jobsPerTool[TOOL[slug]] <= 3,
+  ok(slug + ": its tool carries two to four jobs", jobsPerTool[TOOL[slug]] >= 2 && jobsPerTool[TOOL[slug]] <= 4,
     jobsPerTool[TOOL[slug]]);
   const rows = HUB.matrix.filter(r => r[2] === TOOL[slug]);
   ok(slug + ": every matrix row on that tool names a different job",
     rows.length >= 2 && new Set(rows.map(r => r[0])).size === rows.length, rows.map(r => r[0]));
 });
-ok("no tool serves more than three jobs",
-  Object.values(jobsPerTool).every(n => n <= 3), Object.entries(jobsPerTool).filter(e => e[1] > 3));
+ok("no tool serves more than four jobs",
+  Object.values(jobsPerTool).every(n => n <= 4), Object.entries(jobsPerTool).filter(e => e[1] > 4));
 ok("exactly three tools carried a third job when batch eight shipped",
   Object.values(jobsAtBatchEight).filter(n => n === 3).length === 3,
   Object.entries(jobsAtBatchEight).filter(e => e[1] === 3).map(e => e[0]));
@@ -230,34 +230,34 @@ ok("each new job appears in the matrix once",
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("75 comparisons") !== -1);
-ok("the hub calls the cluster seventy-five in its heading", hub.indexOf("Seventy-five jobs finished") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("85 comparisons") !== -1);
+ok("the hub calls the cluster seventy-five in its heading", hub.indexOf("Eighty-five jobs finished") !== -1);
 ok("every new page has a hub card",
   BATCH8.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
-ok("the ItemList counts seventy-five", (() => {
+ok("the ItemList counts eighty-five", (() => {
   const g = JSON.parse(hub.split('<script type="application/ld+json">')
     .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);
   const l = (g["@graph"] || [g]).find(n => n["@type"] === "ItemList");
-  return l.itemListElement.length === 75 && l.numberOfItems === 75;
+  return l.itemListElement.length === 85 && l.numberOfItems === 85;
 })());
 
 /* ---------- 8. sitemap, llms.txt and the home chip ---------- */
 console.log("\n== the ten are indexed: sitemap, llms.txt, the home footer");
 const sitemap = read("sitemap.xml");
-ok("sitemap.xml holds 827 URLs", (sitemap.match(/<loc>/g) || []).length === 827,
+ok("sitemap.xml holds 837 URLs", (sitemap.match(/<loc>/g) || []).length === 837,
   (sitemap.match(/<loc>/g) || []).length);
 BATCH8.forEach(slug => ok("sitemap lists the new page once",
   (sitemap.match(new RegExp("<loc>" + SITE + "/alternatives/" + slug + "\\.html</loc>", "g")) || []).length === 1));
 const llms = read("llms.txt");
-ok("llms.txt carries seventy-five direct links",
-  (llms.match(/^https:\/\/autocatsol\.com\/alternatives\/[a-z0-9-]+\.html$/gm) || []).length === 75,
-  (llms.match(/^- \[[^\]]*\]\(https:\/\/autocatsol\.com\/alternatives\/[a-z0-9-]+\.html\)/gm) || []).length);
-BATCH8.forEach(slug => ok("llms.txt links the new page", llms.indexOf(SITE + "/alternatives/" + slug + ".html") !== -1));
+ok("llms.txt carries a path for every page under the hub URL",
+  (llms.match(/^alternatives\/[a-z0-9-]+\.html$/gm) || []).length === 85,
+  (llms.match(/^alternatives\/[a-z0-9-]+\.html$/gm) || []).length);
+BATCH8.forEach(slug => ok("llms.txt links the new page", llms.indexOf("alternatives/" + slug + ".html") !== -1));
 ok("llms.txt keeps its gzip budget", zlib.gzipSync(llms, { level: 9 }).length < 8192,
   zlib.gzipSync(llms, { level: 9 }).length);
-ok("llms.txt counts the cluster as sixty-five", llms.indexOf("75 no-upload alternatives") !== -1);
+ok("llms.txt counts the cluster as eighty-five", llms.indexOf("85 no-upload alternatives") !== -1);
 ok("the home footer carries the hub with the new count",
-  read("index.html").indexOf('<a href="alternatives/">75 no-upload alternatives</a>') !== -1);
+  read("index.html").indexOf('<a href="alternatives/">85 no-upload alternatives</a>') !== -1);
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-eight checks passed") +
   " (" + pass + " passed" + (fail ? ", " + fail + " failed" : "") + ")");

@@ -66,7 +66,7 @@ const onDisk = fs.readdirSync(path.join(ROOT, "alternatives")).filter(f => f.end
 const expected = PAGES.map(p => p.slug + ".html").concat("index.html").sort();
 ok("alternatives/ holds the hub and exactly seventy-five pages", JSON.stringify(onDisk) === JSON.stringify(expected),
   [onDisk.length, expected.length]);
-ok("the data file holds seventy-five pages", PAGES.length === 75, PAGES.length);
+ok("the data file holds eighty-five pages", PAGES.length === 85, PAGES.length);
 
 PAGES.forEach(p => {
   const rel = "alternatives/" + p.slug + ".html";
@@ -153,35 +153,36 @@ ok("the hub holds one card per page", JSON.stringify(cards) === JSON.stringify(P
 const hubGraph = JSON.parse(hub.split('<script type="application/ld+json">')
   .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);
 const iList = (hubGraph["@graph"] || [hubGraph]).find(n => n["@type"] === "ItemList");
-ok("the ItemList counts seventy-five", iList.itemListElement.length === 75, iList.itemListElement.length);
-ok("the ItemList names the same seventy-five pages", JSON.stringify(iList.itemListElement.map(x => x.url).sort()) ===
+ok("the ItemList counts eighty-five", iList.itemListElement.length === 85, iList.itemListElement.length);
+ok("the ItemList names the same eighty-five pages", JSON.stringify(iList.itemListElement.map(x => x.url).sort()) ===
   JSON.stringify(PAGES.map(p => SITE + "/alternatives/" + p.slug + ".html").sort()));
-ok("the hub matrix carries every job", HUB.matrix.length === 75 && Array.isArray(HUB.matrix[0]));
+ok("the hub matrix carries every job", HUB.matrix.length === 85 && Array.isArray(HUB.matrix[0]));
 ok("the hub FAQ has the schema to match", (hub.match(/<div class="qa">/g) || []).length === HUB.faq.length);
 
 /* ---------- 6. sitemap, llms.txt, the home footer ---------- */
 console.log("\n== the cluster is in the sitemap, llms.txt and the home footer");
 const sitemap = read("sitemap.xml");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 827 URLs", locs.length === 827, locs.length);
+ok("sitemap.xml holds 837 URLs", locs.length === 837, locs.length);
 ok("the hub is listed once as /alternatives/", locs.filter(l => l === SITE + "/alternatives/").length === 1);
 PAGES.forEach(p => ok("sitemap lists /alternatives/" + p.slug + ".html once",
   locs.filter(l => l === SITE + "/alternatives/" + p.slug + ".html").length === 1));
 ok("every alternatives row reports 2026-12-12",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/alternatives\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 76);
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/alternatives\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 86);
 ok("no alternatives URL sits on disk unlisted",
   onDisk.every(f => locs.indexOf(SITE + "/alternatives/" + (f === "index.html" ? "" : f)) !== -1));
 ok("the last URL is still /dev-tools/", /<loc>https:\/\/autocatsol\.com\/dev-tools\/<\/loc>[\s\S]*<\/urlset>$/.test(sitemap.trim()));
 
 const llms = read("llms.txt");
 ok("llms.txt links the hub", llms.indexOf("(https://autocatsol.com/alternatives/)") !== -1);
-ok("llms.txt carries seventy-five direct links",
-  (llms.match(/^https:\/\/autocatsol\.com\/alternatives\/[a-z0-9-]+\.html$/gm) || []).length === 75);
+ok("llms.txt carries a path for every page under the hub URL",
+  (llms.match(/^alternatives\/[a-z0-9-]+\.html$/gm) || []).length === 85 &&
+  llms.indexOf("(https://autocatsol.com/alternatives/)") !== -1);
 ok("llms.txt keeps its gzip budget", require("zlib").gzipSync(llms, { level: 9 }).length < 8192,
   require("zlib").gzipSync(llms, { level: 9 }).length);
 
 const home = read("index.html");
-ok("the home footer links the hub", home.indexOf('<a href="alternatives/">75 no-upload alternatives</a>') !== -1);
+ok("the home footer links the hub", home.indexOf('<a href="alternatives/">85 no-upload alternatives</a>') !== -1);
 
 /* ---------- 7. the money and the promises ---------- */
 console.log("\n== ad slots, the four desks, and no promises");
