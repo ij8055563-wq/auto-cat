@@ -808,6 +808,25 @@ ${JSON.stringify(ld, null, 2)}
 </script>
 <!-- Google AdSense site code -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+<!-- A link copied out of the terminal or a share card can carry the mint in
+     its query (?ca=, or ?mint= which is the same thing). The hub is a grid of
+     token pages and has no scanner of its own — the terminal does — so a
+     valid address is handed straight to /?ca= before a paint is spent on the
+     grid, with the hash kept for the deep links the terminal also answers.
+     A value that is not a 32-44 character base58 address is left alone: the
+     hub still loads and the reader can pick a token, and nothing is echoed
+     into the page from the query. A test pins this block by the marker
+     "hub ?ca= handoff" — see tests/scan-ca-deeplink.test.js. -->
+<script>
+/* hub ?ca= handoff */
+(function () {
+  var q, ca = "";
+  try { q = new URLSearchParams(location.search || ""); } catch (e) { return; }
+  ca = (q.get("ca") || q.get("mint") || "").trim();
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(ca)) return;
+  location.replace("/?ca=" + encodeURIComponent(ca) + (location.hash || ""));
+})();
+</script>
 </head>
 <body data-hub="1">
 
