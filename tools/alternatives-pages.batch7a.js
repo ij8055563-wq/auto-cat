@@ -41,7 +41,7 @@ const SEVENTH_A = [
     verdictHead: "Both incumbents minify correctly. One keeps the last document on the device; neither tells you what the line costs you.",
     verdict: [
       "<b>JSONFormatter.org</b> is the site most people mean by \"JSON formatter\", and its minify page lists four actions worth having: format with 2, 3 or 4 spaces, compact by removing all whitespace, sort the contents, and repair quotes and escapes. Its home page states the last formatted JSON is stored in the browser's localStorage, which is a convenience on a shared machine and a copy of the document on a shared machine.",
-      "<b>CodeBeautify's JSON Minifier</b> offers the same four actions behind a plain editor, with a File URL field that loads a remote JSON file and an ad frame above the box. Free, no account, and the output is a text area rather than a download unless you copy it.",
+      "<b>CodeBeautify's JSON Minifier</b> offers the same four actions behind a plain editor, with a File URL field that loads a remote JSON file into the box. Free, no account, ad-supported.",
       "<b>AutoCat</b> is one page that formats, minifies, sorts keys at every level and validates with the exact line and column of the break. The byte count before and after minifying is printed, so the saving is a number you can quote, and once the page has loaded nothing you paste leaves the tab — there is no localStorage copy of it to clear later."
     ],
     cols: ["JSONFormatter.org (free)", "CodeBeautify (free)", "AutoCat JSON formatter"],
