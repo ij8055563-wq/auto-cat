@@ -91,7 +91,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-nine pages exist, and are self-canonical");
-ok("the cluster holds one hundred and five pages", PAGES.length === 105, PAGES.length);
+ok("the cluster holds one hundred and fifteen pages", PAGES.length === 115, PAGES.length);
 BATCH9.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -103,7 +103,7 @@ BATCH9.forEach(slug => {
     html.indexOf('<link rel="canonical" href="' + SITE + "/alternatives/" + slug + '.html">') !== -1);
   ok(slug + ": names its check date", html.indexOf("Checked " + LAST_CHECKED) !== -1);
   ok(slug + ": three steps with anchors", (html.match(/<li id="step-\d">/g) || []).length === 3);
-  ok(slug + ": carries the build stamp", html.indexOf('name="autocat-build" content="2026-12-12-alternatives105a"') !== -1);
+  ok(slug + ": carries the build stamp", html.indexOf('name="autocat-build" content="2026-12-12-alternatives115a"') !== -1);
 });
 
 /* ---------- 2. no two pages share a title, description or keyword ---------- */
@@ -228,35 +228,35 @@ ok("no two rows name the same job", dupes(HUB.matrix.map(r => r[0])).length === 
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("105 comparisons") !== -1);
-ok("the hub calls the cluster one hundred and five in its heading", hub.indexOf("One hundred and five jobs finished") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("115 comparisons") !== -1);
+ok("the hub calls the cluster one hundred and fifteen in its heading", hub.indexOf("One hundred and fifteen jobs finished") !== -1);
 ok("every new page has a hub card",
   BATCH9.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
-ok("the ItemList counts one hundred and five", (() => {
+ok("the ItemList counts one hundred and fifteen", (() => {
   const g = JSON.parse(hub.split('<script type="application/ld+json">')
     .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);
   const l = (g["@graph"] || [g]).find(n => n["@type"] === "ItemList");
-  return l.itemListElement.length === 105 && l.numberOfItems === 105;
+  return l.itemListElement.length === 115 && l.numberOfItems === 115;
 })());
 
 /* ---------- 8. sitemap, llms.txt and the home chip ---------- */
 console.log("\n== the ten are indexed: sitemap, llms.txt, the home footer");
 const sitemap = read("sitemap.xml");
-ok("sitemap.xml holds 857 URLs", (sitemap.match(/<loc>/g) || []).length === 857,
+ok("sitemap.xml holds 867 URLs", (sitemap.match(/<loc>/g) || []).length === 867,
   (sitemap.match(/<loc>/g) || []).length);
 BATCH9.forEach(slug => ok("sitemap lists the new page once",
   (sitemap.match(new RegExp("<loc>" + SITE + "/alternatives/" + slug + "\\.html</loc>", "g")) || []).length === 1));
 const llms = read("llms.txt");
 const llmsSlugs = (llms.split("\n").find(l => l.split(",").length > 100) || "").split(",").filter(Boolean);
 ok("llms.txt carries a slug for every page under the hub URL",
-  llmsSlugs.length === 105, llmsSlugs.length);
+  llmsSlugs.length === 115, llmsSlugs.length);
 BATCH9.forEach(slug => ok("llms.txt links the new page", llmsSlugs.indexOf(slug) !== -1));
 ok("llms.txt keeps its raw budget", Buffer.byteLength(llms, "utf8") < 24576, Buffer.byteLength(llms, "utf8"));
 ok("llms.txt keeps its gzip budget", zlib.gzipSync(llms, { level: 9 }).length < 8192,
   zlib.gzipSync(llms, { level: 9 }).length);
-ok("llms.txt counts the cluster as one hundred and five", llms.indexOf("105 jobs") !== -1 || llms.indexOf("105 no-upload alternatives") !== -1);
+ok("llms.txt counts the cluster as one hundred and fifteen", llms.indexOf("115 jobs") !== -1 || llms.indexOf("115 no-upload alternatives") !== -1);
 ok("the home footer carries the hub with the new count",
-  read("index.html").indexOf('<a href="alternatives/">105 no-upload alternatives</a>') !== -1);
+  read("index.html").indexOf('<a href="alternatives/">115 no-upload alternatives</a>') !== -1);
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-nine checks passed") +
   " (" + pass + " passed" + (fail ? ", " + fail + " failed" : "") + ")");

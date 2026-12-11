@@ -34,7 +34,7 @@
      6. The line is links only: no script, no image, no referral chip,
         no target="_blank", and it fits on one line.
      7. ai.html is still byte-identical to its commit and sitemap.xml
-        still holds 857 URLs — this work adds links, not pages.
+        still holds 867 URLs — this work adds links, not pages.
      8. Every builder behind the families still reproduces its pages
         with `--check`, so the line cannot silently drift back out.
 
@@ -170,7 +170,7 @@ ok("legal.css styles the line", read("legal.css").indexOf("footer.lg-foot .ft-mo
 
 /* ---------- 7. no page was added, ai.html untouched ---------- */
 const sm = read("sitemap.xml");
-ok("sitemap.xml still holds 857 URLs", (sm.match(/<loc>/g) || []).length === 857, (sm.match(/<loc>/g) || []).length);
+ok("sitemap.xml still holds 867 URLs", (sm.match(/<loc>/g) || []).length === 867, (sm.match(/<loc>/g) || []).length);
 ok("ai.html is byte-identical to its commit",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

@@ -139,8 +139,8 @@ ok("the block is styled wherever it prints (legal.css, the cluster CSS or inline
 
 /* ---------- 2. the numbers this round moved ---------- */
 console.log("\n== the coverage numbers ==");
-ok("the tree still serves 872 pages", pages.length === 872, pages.length);
-ok("868 of them carry the four desks", pages.length - missing.length === 868, pages.length - missing.length);
+ok("the tree still serves 882 pages", pages.length === 882, pages.length);
+ok("878 of them carry the four desks", pages.length - missing.length === 878, pages.length - missing.length);
 ok("the four exceptions are exactly the missing ones",
   JSON.stringify(missing.slice().sort()) === JSON.stringify(Object.keys(EXCEPTIONS).sort()), missing);
 ok("the card (not just chips) is on the shelves that gained it: 180 pages", withCard >= 180, withCard);

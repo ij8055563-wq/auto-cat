@@ -66,7 +66,7 @@ const onDisk = fs.readdirSync(path.join(ROOT, "alternatives")).filter(f => f.end
 const expected = PAGES.map(p => p.slug + ".html").concat("index.html").sort();
 ok("alternatives/ holds the hub and exactly seventy-five pages", JSON.stringify(onDisk) === JSON.stringify(expected),
   [onDisk.length, expected.length]);
-ok("the data file holds one hundred and five pages", PAGES.length === 105, PAGES.length);
+ok("the data file holds one hundred and fifteen pages", PAGES.length === 115, PAGES.length);
 
 PAGES.forEach(p => {
   const rel = "alternatives/" + p.slug + ".html";
@@ -153,22 +153,22 @@ ok("the hub holds one card per page", JSON.stringify(cards) === JSON.stringify(P
 const hubGraph = JSON.parse(hub.split('<script type="application/ld+json">')
   .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);
 const iList = (hubGraph["@graph"] || [hubGraph]).find(n => n["@type"] === "ItemList");
-ok("the ItemList counts one hundred and five", iList.itemListElement.length === 105, iList.itemListElement.length);
-ok("the ItemList names the same one hundred and five pages", JSON.stringify(iList.itemListElement.map(x => x.url).sort()) ===
+ok("the ItemList counts one hundred and fifteen", iList.itemListElement.length === 115, iList.itemListElement.length);
+ok("the ItemList names the same one hundred and fifteen pages", JSON.stringify(iList.itemListElement.map(x => x.url).sort()) ===
   JSON.stringify(PAGES.map(p => SITE + "/alternatives/" + p.slug + ".html").sort()));
-ok("the hub matrix carries every job", HUB.matrix.length === 105 && Array.isArray(HUB.matrix[0]));
+ok("the hub matrix carries every job", HUB.matrix.length === 115 && Array.isArray(HUB.matrix[0]));
 ok("the hub FAQ has the schema to match", (hub.match(/<div class="qa">/g) || []).length === HUB.faq.length);
 
 /* ---------- 6. sitemap, llms.txt, the home footer ---------- */
 console.log("\n== the cluster is in the sitemap, llms.txt and the home footer");
 const sitemap = read("sitemap.xml");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 857 URLs", locs.length === 857, locs.length);
+ok("sitemap.xml holds 867 URLs", locs.length === 867, locs.length);
 ok("the hub is listed once as /alternatives/", locs.filter(l => l === SITE + "/alternatives/").length === 1);
 PAGES.forEach(p => ok("sitemap lists /alternatives/" + p.slug + ".html once",
   locs.filter(l => l === SITE + "/alternatives/" + p.slug + ".html").length === 1));
 ok("every alternatives row reports 2026-12-12",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/alternatives\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 106);
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/alternatives\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 116);
 ok("no alternatives URL sits on disk unlisted",
   onDisk.every(f => locs.indexOf(SITE + "/alternatives/" + (f === "index.html" ? "" : f)) !== -1));
 ok("the last URL is still /dev-tools/", /<loc>https:\/\/autocatsol\.com\/dev-tools\/<\/loc>[\s\S]*<\/urlset>$/.test(sitemap.trim()));
@@ -179,13 +179,13 @@ ok("llms.txt carries a slug for every page under the hub URL",
   (() => {
     const line = llms.split("\n").find(l => l.split(",").length > 100) || "";
     const listed = line.split(",").filter(Boolean);
-    return listed.length === 105 && PAGES.every(p => listed.indexOf(p.slug) !== -1);
+    return listed.length === 115 && PAGES.every(p => listed.indexOf(p.slug) !== -1);
   })());
 ok("llms.txt keeps its gzip budget", require("zlib").gzipSync(llms, { level: 9 }).length < 8192,
   require("zlib").gzipSync(llms, { level: 9 }).length);
 
 const home = read("index.html");
-ok("the home footer links the hub", home.indexOf('<a href="alternatives/">105 no-upload alternatives</a>') !== -1);
+ok("the home footer links the hub", home.indexOf('<a href="alternatives/">115 no-upload alternatives</a>') !== -1);
 
 /* ---------- 7. the money and the promises ---------- */
 console.log("\n== ad slots, the four desks, and no promises");

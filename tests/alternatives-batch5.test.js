@@ -81,7 +81,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-five pages exist, and are self-canonical");
-ok("the cluster holds one hundred and five pages after batch thirteen", PAGES.length === 105, PAGES.length);
+ok("the cluster holds one hundred and fifteen pages after batch thirteen", PAGES.length === 115, PAGES.length);
 BATCH5.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -183,7 +183,7 @@ ok("no tool carries more than four jobs",
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("105 comparisons") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("115 comparisons") !== -1);
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-five checks passed") +
   " (" + pass + " passed" + (fail ? ", " + fail + " failed" : "") + ")");

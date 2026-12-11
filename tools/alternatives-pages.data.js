@@ -427,7 +427,26 @@ const { TWELFTH_B } = require("./alternatives-pages.batch12b.js");
    into. Split across two files. */
 const { THIRTEENTH_A } = require("./alternatives-pages.batch13a.js");
 const { THIRTEENTH_B } = require("./alternatives-pages.batch13b.js");
-const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B, NINTH_A, NINTH_B, TENTH_A, TENTH_B, ELEVENTH_A, ELEVENTH_B, TWELFTH_A, TWELFTH_B, THIRTEENTH_A, THIRTEENTH_B);
+
+/* ---------------------------------------------------------------------
+   Batch fourteen — the cluster's last ten slots at three jobs and two.
+
+   At one hundred and five every tool that carried four jobs was full, so
+   this batch is written against the seventeen tools at three and the
+   three at two: eight pages take a three-job tool to its fourth job and
+   two take a two-job tool to its third. No tool serves more than four,
+   which is the ceiling the cluster has held since ninety-five pages.
+
+   Each page is the question behind a page the cluster already had — the
+   extraction behind the merge, the number behind an ISO string, the
+   digits behind a tester, the step behind a cron line, the range behind
+   a BMI, the sixth parameter behind the builder, the emission behind a
+   token's valuation, the block behind a focus timer, the nine hours
+   behind a zone, and the two fees behind a transaction.
+   Split across two files. */
+const { FOURTEENTH_A } = require("./alternatives-pages.batch14a.js");
+const { FOURTEENTH_B } = require("./alternatives-pages.batch14b.js");
+const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B, NINTH_A, NINTH_B, TENTH_A, TENTH_B, ELEVENTH_A, ELEVENTH_B, TWELFTH_A, TWELFTH_B, THIRTEENTH_A, THIRTEENTH_B, FOURTEENTH_A, FOURTEENTH_B);
 
 /* One line per page for the related cards, the hub and the home footer row.
    [chip label, what it saves you from] */
@@ -544,17 +563,28 @@ const SHORT = {
   "fully-diluted-market-cap-stock": ["Diluted market cap", "A stock's fully diluted value from a price and two share counts"],
   "tip-before-or-after-tax": ["Tip and tax", "Tip on the subtotal or the total, with both answers printed"],
   "lamports-to-dollars": ["Lamports in dollars", "A Solana balance and a rent deposit at a price you type"],
-  "markdown-cheat-sheet": ["Markdown cheat sheet", "Every element worth knowing, beside the render that tests it"]
+  "markdown-cheat-sheet": ["Markdown cheat sheet", "Every element worth knowing, beside the render that tests it"],
+  /* batch fourteen */
+  "extract-pages-from-pdf": ["Extract PDF pages", "A page range out of a PDF, written to a new file in the tab"],
+  "iso-8601-date-format": ["ISO 8601 date", "An ISO string to the Unix number and back, with the unit named"],
+  "phone-number-regex": ["Phone number regex", "A phone pattern tested against the formats people type"],
+  "cron-every-5-minutes": ["Cron every 5 min", "*/5 * * * * in words and the next ten runs"],
+  "healthy-weight-for-height": ["Weight for height", "The healthy range for a height, with the calories beside it"],
+  "utm-parameters-list": ["UTM parameters", "The five parameters, the sixth name, and a link built and read back"],
+  "token-unlock-calculator": ["Token unlock", "What an unlock issues each week, and what it does to a position"],
+  "five-minute-timer": ["Five-minute timer", "A 300-second block with a beep and a task list"],
+  "utc-to-kst-converter": ["UTC to KST", "Nine hours ahead, no daylight saving, the date handled"],
+  "solana-transaction-fee": ["Solana fees", "Base fee and priority fee to a total in lamports, SOL and dollars"]
 };
 
 /* The hub's own copy. The table is the one screen that answers the whole
    question: which free cap the incumbent has, and where the work moves to. */
 const HUB = {
   title: "Free Alternatives With No Upload and No Sign-Up | AutoCat",
-  desc: "One hundred and five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, splitting one, JSON, keys sorted, diffs, cron, images, Base64, Markdown, passwords, hashes, calories, colours, QR, UTM codes, JWT expiry, market cap, APY, VAT, Excel cells, a car payment, a pool fee and more — each with the incumbent's real cap.",
-  h1: "One hundred and five jobs finished in the tab, with no account and nothing uploaded",
-  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These one hundred and five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
-  matrixHead: "The one hundred and five jobs, the incumbent's free cap, and where the work moves",
+  desc: "One hundred and fifteen free alternatives to the tools that make you upload, sign up or hold an API key: PDF, splitting one, JSON, keys sorted, diffs, cron, images, Base64, Markdown, passwords, hashes, calories, colours, QR, UTM codes, JWT expiry, market cap, APY, VAT, Excel cells, a car payment, a pool fee, a token unlock, an ISO date, a phone pattern and more — each with the incumbent's real cap.",
+  h1: "One hundred and fifteen jobs finished in the tab, with no account and nothing uploaded",
+  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, three unlock events a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These one hundred and fifteen comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
+  matrixHead: "The one hundred and fifteen jobs, the incumbent's free cap, and where the work moves",
   matrix: [
     ["Merge a PDF", "Smallpdf: 2 tasks a day, 5 MB · iLovePDF: 25 files, 100 MB", "/dev/pdf-merge.html", "PDF merge"],
     ["Format JSON", "JSONFormatter.org: save feature uploads, anonymous saves public", "/dev/json-formatter.html", "JSON formatter"],
@@ -664,7 +694,17 @@ const HUB = {
     ["Dilute a stock's market cap", "StockAnalysis: a cap per ticker — CompaniesMarketCap: 11,101 ranked", "/dev/fdv-calculator.html", "Diluted market cap"],
     ["Tip on the subtotal or the total", "Calculator.net: no tax field — Omni: a Bill and a Total box", "/dev/tip-split-calculator.html", "Tip and tax"],
     ["Put a lamport in dollars", "CoinGecko: a live price and converter — Solana docs: the rent formula", "/dev/lamports-rent.html", "Lamports in dollars"],
-    ["Test a markdown pattern", "Markdown Guide: 21 elements — GitHub Docs: 1–6 headings, an outline", "/dev/markdown-preview.html", "Markdown cheat sheet"]
+    ["Test a markdown pattern", "Markdown Guide: 21 elements — GitHub Docs: 1–6 headings, an outline", "/dev/markdown-preview.html", "Markdown cheat sheet"],
+    ["Extract pages from a PDF", "Adobe: 500 pages, 100 MB, sign in after upload — Sejda: a range, every page, every X", "/dev/pdf-merge.html", "Extract pages"],
+    ["Turn an ISO 8601 string into a number", "EpochConverter: ISO and RFC 3339 in, 10/13/16/19 digits out — ISO 8601: week 2026-W50", "/dev/timestamp-converter.html", "ISO 8601"],
+    ["Test a phone-number pattern", "regex101: nine flavours, the diagram is Pro — E.164: digits only, fifteen at most", "/dev/regex-tester.html", "Phone number regex"],
+    ["Run a job every five minutes", "crontab.guru: the next run and the symbol table — crontab(5): CRON_TZ, RANDOM_DELAY", "/dev/cron-parser.html", "Every 5 minutes"],
+    ["Find the weight range for a height", "Calculator.net: four formulas, 59.9–81.0 kg at 180 cm — CDC: 18.5 to under 25", "/dev/bmi-calorie-calculator.html", "Weight for height"],
+    ["Read the UTM parameters", "Google's builder: six fields, source and medium required — Analytics Help: five parameters", "/dev/utm-builder.html", "UTM parameters"],
+    ["Cost a token unlock", "Tokenomist: 1 future event on free, monthly — CoinGecko: circulating = total − locked", "/dev/fdv-calculator.html", "Token unlock"],
+    ["Set a five-minute timer", "vClock: any length to the second, a tested alert — TomatoTimers: 25/5/15, no sign-up", "/dev/pomodoro-timer.html", "Five-minute timer"],
+    ["Convert UTC to KST", "timeanddate: UTC+9 all year, 14 hours from New York — World Time Buddy: hour tiles", "/dev/timezone-converter.html", "UTC to KST"],
+    ["Price a Solana transaction fee", "Solana docs: 5,000 lamports a signature, CU × price — Helius: 1M credits free", "/dev/priority-fee.html", "Solana fees"]
   ],
   whyHead: "Why “upload” is the number that matters",
   why: [
@@ -679,7 +719,7 @@ const HUB = {
     "And no page here says a competitor stores, sells or logs what you give it unless the vendor's own page says so — which is why JSONFormatter.org's localStorage line, WordCounter.net's auto-save and base64-image.de's deletion promise appear as the vendors wrote them. The absence of a promise is not evidence of a crime; it is a reason to read the page you are using."
   ],
   faq: [
-    ["Are these tools really free, with no account?", "Yes. The one hundred and five AutoCat pages linked from this cluster open static tools on autocatsol.com, free to use, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
+    ["Are these tools really free, with no account?", "Yes. The one hundred and fifteen AutoCat pages linked from this cluster open static tools on autocatsol.com, free to use, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
     ["If the tool runs in my browser, is my file safe?", "Your file is not uploaded and nothing you type is stored — that part is verifiable by watching the network tab. What a browser page cannot promise is that the script it loaded has not changed since you last visited; the pages here are static files with no third-party script other than the ad and analytics tags named on each page."],
     ["Why compare with a competitor instead of just offering the tool?", "Because the reader is usually mid-task with the other tool open. Knowing that Smallpdf's free tier is two tasks a day or that TinyPNG takes 20 images a session is what decides whether to switch for this file. A page that only says “use ours” does not answer the question the search asked."],
     ["Do these pages work offline?", "The tools do: once the page has loaded, the work happens in the tab, so the network can be off. The pages' ad frames and analytics tag will fail silently offline, which is why the tool itself keeps working."]
