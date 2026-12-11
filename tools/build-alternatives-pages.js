@@ -57,6 +57,14 @@ function esc(s) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+/* Body prose in the data may carry <em> and <b> for emphasis. Those two tags
+   are the only markup allowed through, and only in the prose fields — every
+   other character is still escaped, so a data edit cannot inject an
+   attribute, a script or a link. Escaped text is the default because the
+   verdict lines below are the one place raw HTML is written on purpose. */
+function escRich(s) {
+  return esc(s).replace(/&lt;(\/?)(em|b)&gt;/g, "<$1$2>");
+}
 function urlFor(slug) { return SITE + "/alternatives/" + slug + ".html"; }
 
 /* The tool each page sends the reader to. Kept here as one map so the CTA,
@@ -414,7 +422,7 @@ function page(p) {
     return `        <div class="tool"><b>${esc(t[0])}</b><span>${esc(t[1])}</span>${t[2] ? `<em>${esc(t[2])}</em>` : ""}</div>`;
   }).join("\n");
 
-  const steps = p.steps.map((s, i) => `        <li id="step-${i + 1}"><b>${esc(s[0])}.</b> ${esc(s[1])}</li>`).join("\n");
+  const steps = p.steps.map((s, i) => `        <li id="step-${i + 1}"><b>${esc(s[0])}.</b> ${escRich(s[1])}</li>`).join("\n");
   const strip = p.strip.map(r => `        <div class="row"><span>${esc(r[0])}</span><b${r[2] ? ` class="${r[2]}"` : ""}>${esc(r[1])}</b></div>`).join("\n");
   const faqHtml = p.faq.map(q => `      <div class="qa"><b>${esc(q[0])}</b><p>${esc(q[1])}</p></div>`).join("\n");
   const related = PAGES.filter(x => x.slug !== p.slug).map(x =>
@@ -435,7 +443,7 @@ ${headerNav()}
       <p class="lg-eyebrow">${esc(p.eyebrow)}</p>
       <h1>${esc(p.h1)}</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · AutoCat's column is a free tool on this site · no account, nothing uploaded</p>
-      <p class="lg-lede">${esc(p.lede)}</p>
+      <p class="lg-lede">${escRich(p.lede)}</p>
       <div class="cmp-badges">
 ${p.badges.map(b => `        <span class="cmp-badge free">${esc(b)}</span>`).join("\n")}
       </div>
@@ -469,21 +477,21 @@ ${tableRows}
     <!-- ======================= STRENGTHS ======================= -->
     <section class="cmp-section">
       <h2>${esc(p.strengthHead)}</h2>
-${p.strength.map(x => `      <p>${esc(x)}</p>`).join("\n")}
+${p.strength.map(x => `      <p>${escRich(x)}</p>`).join("\n")}
     </section>
 
     <!-- ======================= LIMITS ======================= -->
     <section class="cmp-section">
       <h2>${esc(p.limitsHead)}</h2>
       <div class="limits">
-${p.limits.map(x => `        <p>${esc(x)}</p>`).join("\n")}
+${p.limits.map(x => `        <p>${escRich(x)}</p>`).join("\n")}
       </div>
     </section>
 
     <!-- ======================= THE FREE ALTERNATIVE ======================= -->
     <section class="cmp-section" aria-label="The free AutoCat alternative">
       <h2>${esc(p.toolHead)}</h2>
-      <p>${esc(p.toolIntro)}</p>
+      <p>${escRich(p.toolIntro)}</p>
       <div class="tools">
 ${tools}
       </div>

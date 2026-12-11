@@ -194,6 +194,9 @@ PAGES.concat([{ slug: "index", }]).forEach(p => {
   const card = (html.match(/<section class="fasttrade"[\s\S]*?<\/section>/) || [""])[0];
   ok(rel + ": the card states the commission", card.indexOf("Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.") !== -1);
   ok(rel + ": no guarantee language", !/\b(guaranteed|risk[- ]free|get rich)\b/i.test(html));
+  /* Emphasised prose is allowed through as <em> and <b>; anything that
+     arrived escaped is a rendering bug the reader sees as stray tags. */
+  ok(rel + ": prints no escaped markup", !/&lt;\/?(em|b|strong|i)&gt;/.test(html));
 });
 
 /* ---------- 8. the builder reproduces the cluster ---------- */
