@@ -135,9 +135,31 @@ except the number.
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
    its URL from sitemap.xml. */
-const NON_INDEXED = new Set(["ai.html", "holders/index.html", "404.html"]);
+/* The twelve language roots joined them on 2026-12-11 (playbook 4401-4405).
+   /ko/ /ja/ /zh/ /es/ /fr/ /de/ /pt/ /vi/ /id/ /tr/ /hi/ /tl/ were 12/12
+   404 — the folders held only guides/, and GitHub Pages looks for an
+   index.html. Each now has one (tools/build-lang-roots.js), and each is
+   noindex,follow: the indexable page for that cluster is /xx/guides/ (ten
+   of the twelve have a hub), so a second indexable page listing the same
+   guides in the same language would compete with it. The roots are doors a
+   typed address or an outside link lands on, and the sitemap stays at 750
+   URLs — the number twenty test files and the 4408 note both assume. */
+const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"]
+  .map(l => l + "/index.html");
+const NON_INDEXED = new Set(["ai.html", "holders/index.html", "404.html"].concat(LANG_ROOTS));
 const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
 ok("every HTML page except the deliberately unlisted ones is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
+/* the twelve language doors exist, are noindex,follow, and stay out of the
+   sitemap: a 404 there was the finding of the 2026-12-11 audit (4401) */
+LANG_ROOTS.forEach(function (f) {
+  var p = path.join(ROOT, f);
+  ok(f + " exists so the root is not a 404", fs.existsSync(p));
+  if (!fs.existsSync(p)) return;
+  var h = fs.readFileSync(p, "utf8");
+  ok(f + " is noindex,follow", /<meta name="robots" content="noindex,follow">/.test(h));
+  ok(f + " is not in the sitemap", locs.indexOf(SITE + "/" + f.replace(/index\.html$/, "")) === -1);
+  ok(f + " is self-canonical", h.indexOf('<link rel="canonical" href="' + SITE + "/" + f.replace(/index\.html$/, "") + '">') !== -1);
+});
 ok("ai.html is deliberately not in the sitemap", locs.some(l => /\/ai\.html$/.test(l)) === false);
 ok("404.html is deliberately not in the sitemap", locs.some(l => /\/404\.html$/.test(l)) === false);
 ok("the holder page is deliberately not in the sitemap",

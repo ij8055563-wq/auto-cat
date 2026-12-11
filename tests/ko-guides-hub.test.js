@@ -27,7 +27,7 @@
         trailing slash, and every internal link on the ten pages resolves
         to a file in this repository.
      6. The English hub reaches all six new pages and llms.txt reaches the
-        door, inside its 12,288-byte cap.
+        door, inside its 24,576-byte cap.
      7. The builders still reproduce.
 
    Run:  node tests/ko-guides-hub.test.js
@@ -179,7 +179,7 @@ NEW.forEach(s => ok("the English hub links /ko/guides/" + s + ".html",
 const llms = read("llms.txt");
 ok("llms.txt names /ko/guides/", llms.indexOf(URL_SELF) !== -1);
 ok("llms.txt drops the old 84-guide count", llms.indexOf("84 full guides") === -1 && llms.indexOf("Eighty-four localized") === -1);
-ok("llms.txt stays under its 12,288-byte cap", Buffer.byteLength(llms, "utf8") <= 12288, Buffer.byteLength(llms, "utf8"));
+ok("llms.txt stays under its 24,576-byte cap", Buffer.byteLength(llms, "utf8") <= 24576, Buffer.byteLength(llms, "utf8"));
 const xml = read("sitemap.xml");
 ok("sitemap.xml lists /ko/guides/ once", count(xml, "<loc>" + URL_SELF + "</loc>") === 1);
 ok("the hub row is a door (priority 0.9)",

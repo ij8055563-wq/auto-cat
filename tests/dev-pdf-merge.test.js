@@ -256,7 +256,7 @@ if (pdf) {
   const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
   ok("llms.txt says thirty-two browser tools", /\[32 free browser tools\]/.test(llms));
   ok("llms.txt names the PDF tool", /, PDF,/.test(llms));
-  ok("llms.txt stays inside its 12,288-byte cap", Buffer.byteLength(llms, "utf8") <= 12288, Buffer.byteLength(llms, "utf8"));
+  ok("llms.txt stays inside its 24,576-byte cap", Buffer.byteLength(llms, "utf8") <= 24576, Buffer.byteLength(llms, "utf8"));
 
   /* ---------- 6. pinned & recent ---------- */
   const pinFile = path.join(ROOT, "assets", "js", "pin-recent.js");

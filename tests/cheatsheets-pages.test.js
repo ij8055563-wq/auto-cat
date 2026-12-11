@@ -36,7 +36,7 @@
         build-cheatsheets-pages.js --check passes, and build-scan-pages.js
         reads cheatsheets/ at build time and prints its block before the
         /qa/ and /dev/ blocks so /dev-tools/ stays last. llms.txt carries
-        /qa/ and /cheatsheets/ and stays under its 12,288-byte cap.
+        /qa/ and /cheatsheets/ and stays under its 24,576-byte cap.
 
    Run:  node tests/cheatsheets-pages.test.js
    ===================================================================== */
@@ -308,7 +308,7 @@ ok("the developer-tools hub links /cheatsheets/", devTools.indexOf('href="/cheat
 
 /* llms.txt: the one-page brief an answer engine fetches */
 const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
-ok("llms.txt stays under its 12,288-byte cap", Buffer.byteLength(llms, "utf8") < 12288, Buffer.byteLength(llms, "utf8"));
+ok("llms.txt stays under its 24,576-byte cap", Buffer.byteLength(llms, "utf8") < 24576, Buffer.byteLength(llms, "utf8"));
 ok("llms.txt links /qa/", llms.indexOf("(https://autocatsol.com/qa/)") !== -1);
 ok("llms.txt links /cheatsheets/", llms.indexOf("(https://autocatsol.com/cheatsheets/)") !== -1);
 

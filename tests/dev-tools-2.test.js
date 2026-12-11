@@ -316,7 +316,7 @@ ok("the dev block says thirty-two tools", xml.indexOf("<!-- /dev/ hub and its 32
 const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
 ok("llms.txt says thirty-two browser tools", /\[32 free browser tools\]\(https:\/\/autocatsol\.com\/dev\/\)/.test(llms));
 ok("llms.txt names the two new tools", /Base58/.test(llms) && /priority fee/i.test(llms));
-ok("llms.txt still fits its 12,288-byte cap", Buffer.byteLength(llms, "utf8") <= 12288, Buffer.byteLength(llms, "utf8"));
+ok("llms.txt still fits its 24,576-byte cap", Buffer.byteLength(llms, "utf8") <= 24576, Buffer.byteLength(llms, "utf8"));
 
 const devTools = fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "utf8");
 /* base58 was promoted to the twelfth card of /dev-tools/ on 2026-12-10, so

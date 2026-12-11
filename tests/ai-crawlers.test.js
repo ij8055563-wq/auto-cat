@@ -10,9 +10,10 @@
         at the top so nothing regresses for the ordinary crawlers;
 
      2. llms.txt — the one-page brief an answer engine quotes: what the
-        site is, the 176-tool number, the hub links and the Q&A. Every
-        link in it must resolve to a file in this repository, so the file
-        cannot drift into a dead link after a rename.
+        site is, the 176-tool number, the hub links, the 60 direct links
+        to individual pages, and the Q&A. Every link in it must resolve to
+        a file in this repository, so the file cannot drift into a dead
+        link after a rename.
 
    Run:  node tests/ai-crawlers.test.js
    ===================================================================== */
@@ -111,8 +112,24 @@ var missing = uniq.filter(function (p) {
 });
 ok("every llms.txt link resolves to a file", missing.length === 0, missing);
 
-/* the size an answer engine will actually fetch in one pass */
-ok("llms.txt stays small (< 12 KB)", Buffer.byteLength(llms, "utf8") < 12288, Buffer.byteLength(llms, "utf8"));
+/* The size an answer engine will actually fetch in one pass.
+
+   The budget moved from 12,288 to 24,576 bytes on 2026-12-11 (playbook
+   3151, GEO pack). The file carried no deep link at all — 45 links, every
+   one of them a hub — so an engine had nothing to cite on a specific
+   question; the "Direct links" section adds the 60 pages the pack
+   measured, and that costs about 7 KB. 12,288 was never a product limit,
+   just the number the file happened to sit under; the promise it stood for
+   is that llms.txt stays one small fetch, which is now checked twice: raw
+   under 24 KB and gzipped under 8 KB, the size actually on the wire. */
+ok("llms.txt stays small (< 24 KB raw)", Buffer.byteLength(llms, "utf8") < 24576, Buffer.byteLength(llms, "utf8"));
+ok("llms.txt stays one small fetch (< 8 KB gzipped)",
+  require("zlib").gzipSync(llms, { level: 9 }).length < 8192,
+  require("zlib").gzipSync(llms, { level: 9 }).length);
+ok("llms.txt carries the direct-link section", /^## Direct links/m.test(llms));
+ok("the direct links reach individual pages, not just hubs",
+  (llms.match(/^- .*\]\(https:\/\/autocatsol\.com\/(dev|qa|errors|glossary|compare|guides|scan|cheatsheets)\//gm) || []).length >= 40,
+  (llms.match(/^- .*\]\(https:\/\/autocatsol\.com\/(dev|qa|errors|glossary|compare|guides|scan|cheatsheets)\//gm) || []).length);
 
 /* ------------------------------------------------------------------ */
 /* 3. the sitemap keeps its 750 URLs and llms.txt out           */

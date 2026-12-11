@@ -1,0 +1,453 @@
+#!/usr/bin/env node
+/* =====================================================================
+   The twelve language roots — /ko/ /ja/ /zh/ /es/ /fr/ /de/ /pt/ /vi/
+   /id/ /tr/ /hi/ /tl/
+
+   Before this builder existed, every one of those twelve addresses was a
+   404: the folders held only guides/, GitHub Pages looks for index.html,
+   and nothing served it. The audit of 2026-12-11 (playbook 4001-4500,
+   Part 5, 4401) measured 12/12 = 404, with no internal link pointing at
+   any of them — only a typed address or an outside link could land there.
+
+   Three ways to close it were on the table (4402-4405): a landing page per
+   language (this file), twelve Cloudflare redirect rules, or a language
+   block on the 404 page. This is the landing page, because a redirect
+   needs an account-side rule nobody can review in the repository, and the
+   404 page only helps someone who is already lost.
+
+   The pages are noindex,follow on purpose. sitemap.xml is pinned at 750
+   URLs by twenty test files, and every one of the twelve guide clusters it
+   already lists has its own indexable hub (/ko/guides/ and friends, ten of
+   them) — a second indexable page in the same language listing the same
+   guides would compete with that hub for the same query (4405: mixing the
+   two methods creates duplicate pages). So the root is the door, the hub is
+   the page: noindex,follow, canonical to itself, no hreflang of its own
+   (the hreflang cluster stays exactly where it was, on /xx/guides/), and
+   every guide below it is one plain link away. 4406's per-language title
+   and description are here, and 4407's twelve-language switcher runs above
+   the cards.
+
+   What the page carries is read from the repository, not typed twice: the
+   guides listed are the .html files in <lang>/guides/ (minus its hub), in
+   the order that hub cards them when a hub exists, otherwise by file name;
+   each card's title is the page's own <h1> and its line the page's own meta
+   description. Adding a guide to a folder and re-running this script is the
+   whole maintenance story.
+
+   Run:  node tools/build-lang-roots.js           # write the twelve pages
+         node tools/build-lang-roots.js --check   # fail if disk differs
+   ===================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const SITE = "https://autocatsol.com";
+
+/* The copy lives here, one block per language, written in that language.
+   The tool section keeps the site's own English section names (Q&A,
+   Glossary, Token scans …) because those are the words printed on every
+   page they open; the line under it says so in the reader's language. */
+const LANGS = [
+  {
+    code: "ko", hreflang: "ko-KR", name: "한국어", english: "Korean",
+    title: "무료 솔라나 도구 176종 · 한국어 가이드 | AutoCat",
+    desc: "한국어 솔라나 가이드와 무료 도구 176종으로 가는 입구입니다. 계정도 지갑도 필요 없고, 입력한 내용은 전송되지 않습니다.",
+    h1: "한국어로 읽는 솔라나 가이드",
+    lead: "이 주소는 한국어 자료의 입구입니다. 아래 가이드는 모두 무료 공개 데이터로 확인하는 방법을 다루고, 도구 176종은 설치 없이 브라우저에서 바로 열립니다.",
+    guidesH: "한국어 가이드",
+    cta: "가이드 읽기 →",
+    hub: "한국어 가이드 전체 보기 →",
+    toolsH: "도구는 영어로 제공됩니다",
+    toolsNote: "176종 모두 무료이고 계정·지갑·결제가 필요 없습니다. 붙여넣은 내용은 서버로 전송되지 않습니다.",
+    langsH: "다른 언어"
+  },
+  {
+    code: "ja", hreflang: "ja-JP", name: "日本語", english: "Japanese",
+    title: "無料ソラナツール176種・日本語ガイド | AutoCat",
+    desc: "日本語のソラナガイドと無料ツール176種への入り口です。アカウントもウォレットも不要で、貼り付けた内容は送信されません。",
+    h1: "日本語で読むソラナガイド",
+    lead: "このページは日本語の資料への入り口です。どのガイドも無料の公開データだけで確認する手順を扱い、176種のツールはインストールなしでブラウザで開けます。",
+    guidesH: "日本語ガイド",
+    cta: "ガイドを読む →",
+    hub: "日本語ガイドをすべて見る →",
+    toolsH: "ツールの画面は英語です",
+    toolsNote: "176種すべて無料。アカウント・ウォレット・支払いは不要で、貼り付けた内容はサーバーに送られません。",
+    langsH: "他の言語"
+  },
+  {
+    code: "zh", hreflang: "zh-Hans", name: "中文", english: "Chinese",
+    title: "176 款免费 Solana 工具 · 中文指南 | AutoCat",
+    desc: "中文 Solana 指南与 176 款免费工具的入口。无需账户、无需钱包，粘贴的内容不会上传。",
+    h1: "用中文读 Solana 指南",
+    lead: "这个地址是中文资料的入口。每篇指南只用免费的公开数据说明核对步骤，176 款工具在浏览器里直接打开，不用安装。",
+    guidesH: "中文指南",
+    cta: "阅读指南 →",
+    hub: "",
+    toolsH: "工具界面是英文",
+    toolsNote: "176 款全部免费，不需要账户、钱包或付款；粘贴的内容不会发送到服务器。",
+    langsH: "其他语言"
+  },
+  {
+    code: "es", hreflang: "es", name: "Español", english: "Spanish",
+    title: "176 herramientas gratis de Solana · guías en español | AutoCat",
+    desc: "La entrada a las guías de Solana en español y a 176 herramientas gratis. Sin cuenta, sin monedero y sin subir nada.",
+    h1: "Guías de Solana en español",
+    lead: "Esta dirección es la entrada al material en español. Cada guía explica cómo comprobar un dato con fuentes públicas y gratuitas, y las 176 herramientas se abren en el navegador sin instalar nada.",
+    guidesH: "Guías en español",
+    cta: "Leer la guía →",
+    hub: "Ver todas las guías en español →",
+    toolsH: "Las herramientas están en inglés",
+    toolsNote: "Las 176 son gratis: sin cuenta, sin monedero y sin pago. Lo que pegas no se envía a ningún servidor.",
+    langsH: "Otros idiomas"
+  },
+  {
+    code: "fr", hreflang: "fr", name: "Français", english: "French",
+    title: "176 outils Solana gratuits · guides en français | AutoCat",
+    desc: "L'entrée vers les guides Solana en français et 176 outils gratuits. Sans compte, sans portefeuille, rien n'est téléversé.",
+    h1: "Les guides Solana en français",
+    lead: "Cette adresse est l'entrée des pages en français. Chaque guide montre comment vérifier une donnée avec des sources publiques et gratuites, et les 176 outils s'ouvrent dans le navigateur, sans installation.",
+    guidesH: "Guides en français",
+    cta: "Lire le guide →",
+    hub: "Tous les guides en français →",
+    toolsH: "Les outils sont en anglais",
+    toolsNote: "Les 176 sont gratuits : sans compte, sans portefeuille, sans paiement. Ce que vous collez n'est jamais envoyé à un serveur.",
+    langsH: "Autres langues"
+  },
+  {
+    code: "de", hreflang: "de", name: "Deutsch", english: "German",
+    title: "176 kostenlose Solana-Tools · Anleitungen auf Deutsch | AutoCat",
+    desc: "Der Einstieg zu den Solana-Anleitungen auf Deutsch und zu 176 kostenlosen Tools. Ohne Konto, ohne Wallet, nichts wird hochgeladen.",
+    h1: "Solana-Anleitungen auf Deutsch",
+    lead: "Diese Adresse ist der Einstieg in die deutschsprachigen Seiten. Jede Anleitung zeigt, wie sich ein Wert mit kostenlosen öffentlichen Quellen prüfen lässt; die 176 Tools öffnen sich im Browser, ohne Installation.",
+    guidesH: "Anleitungen auf Deutsch",
+    cta: "Anleitung lesen →",
+    hub: "Alle deutschen Anleitungen →",
+    toolsH: "Die Tools sind auf Englisch",
+    toolsNote: "Alle 176 sind kostenlos: kein Konto, keine Wallet, keine Zahlung. Was du einfügst, wird nie an einen Server geschickt.",
+    langsH: "Andere Sprachen"
+  },
+  {
+    code: "pt", hreflang: "pt-BR", name: "Português", english: "Portuguese",
+    title: "176 ferramentas Solana grátis · guias em português | AutoCat",
+    desc: "A entrada para os guias de Solana em português e para 176 ferramentas grátis. Sem conta, sem carteira e sem enviar nada.",
+    h1: "Guias de Solana em português",
+    lead: "Este endereço é a entrada do material em português. Cada guia mostra como conferir um dado com fontes públicas e gratuitas, e as 176 ferramentas abrem no navegador, sem instalar nada.",
+    guidesH: "Guias em português",
+    cta: "Ler o guia →",
+    hub: "Ver todos os guias em português →",
+    toolsH: "As ferramentas estão em inglês",
+    toolsNote: "As 176 são gratuitas: sem conta, sem carteira, sem pagamento. O que você cola não é enviado a nenhum servidor.",
+    langsH: "Outros idiomas"
+  },
+  {
+    code: "vi", hreflang: "vi", name: "Tiếng Việt", english: "Vietnamese",
+    title: "176 công cụ Solana miễn phí · hướng dẫn tiếng Việt | AutoCat",
+    desc: "Cửa vào các hướng dẫn Solana tiếng Việt và 176 công cụ miễn phí. Không cần tài khoản, không cần ví, không tải lên gì.",
+    h1: "Hướng dẫn Solana bằng tiếng Việt",
+    lead: "Địa chỉ này là cửa vào các bài viết tiếng Việt. Mỗi bài chỉ cách kiểm tra một chỉ số bằng nguồn dữ liệu công khai, miễn phí; 176 công cụ mở ngay trong trình duyệt, không cần cài đặt.",
+    guidesH: "Hướng dẫn tiếng Việt",
+    cta: "Đọc hướng dẫn →",
+    hub: "Xem tất cả hướng dẫn tiếng Việt →",
+    toolsH: "Giao diện công cụ bằng tiếng Anh",
+    toolsNote: "Cả 176 đều miễn phí: không tài khoản, không ví, không thanh toán. Nội dung bạn dán không được gửi lên máy chủ.",
+    langsH: "Ngôn ngữ khác"
+  },
+  {
+    code: "id", hreflang: "id", name: "Bahasa Indonesia", english: "Indonesian",
+    title: "176 alat Solana gratis · panduan bahasa Indonesia | AutoCat",
+    desc: "Pintu masuk ke panduan Solana bahasa Indonesia dan 176 alat gratis. Tanpa akun, tanpa wallet, tidak ada yang diunggah.",
+    h1: "Panduan Solana dalam bahasa Indonesia",
+    lead: "Alamat ini adalah pintu masuk materi bahasa Indonesia. Setiap panduan menunjukkan cara memeriksa satu angka dengan sumber publik yang gratis, dan 176 alat terbuka di browser tanpa pemasangan.",
+    guidesH: "Panduan bahasa Indonesia",
+    cta: "Baca panduan →",
+    hub: "Lihat semua panduan bahasa Indonesia →",
+    toolsH: "Antarmuka alat berbahasa Inggris",
+    toolsNote: "Semua 176 gratis: tanpa akun, tanpa wallet, tanpa pembayaran. Yang Anda tempel tidak dikirim ke server mana pun.",
+    langsH: "Bahasa lain"
+  },
+  {
+    code: "tr", hreflang: "tr", name: "Türkçe", english: "Turkish",
+    title: "176 ücretsiz Solana aracı · Türkçe rehberler | AutoCat",
+    desc: "Türkçe Solana rehberlerine ve 176 ücretsiz araca açılan kapı. Hesap yok, cüzdan yok, hiçbir şey yüklenmiyor.",
+    h1: "Türkçe Solana rehberleri",
+    lead: "Bu adres Türkçe sayfaların girişidir. Her rehber bir değeri ücretsiz ve herkese açık kaynaklarla nasıl doğrulayacağınızı anlatır; 176 aracın hepsi kurulum olmadan tarayıcıda açılır.",
+    guidesH: "Türkçe rehberler",
+    cta: "Rehberi oku →",
+    hub: "",
+    toolsH: "Araçların arayüzü İngilizce",
+    toolsNote: "176 aracın hepsi ücretsiz: hesap, cüzdan veya ödeme yok. Yapıştırdığınız metin hiçbir sunucuya gönderilmez.",
+    langsH: "Diğer diller"
+  },
+  {
+    code: "hi", hreflang: "hi", name: "हिन्दी", english: "Hindi",
+    title: "176 मुफ़्त Solana टूल · हिंदी गाइड | AutoCat",
+    desc: "हिंदी Solana गाइड और 176 मुफ़्त टूल का प्रवेश द्वार। खाता नहीं, वॉलेट नहीं, कुछ भी अपलोड नहीं होता।",
+    h1: "हिंदी में Solana गाइड",
+    lead: "यह पता हिंदी सामग्री का प्रवेश द्वार है। हर गाइड बताती है कि किसी आँकड़े को मुफ़्त सार्वजनिक स्रोतों से कैसे जाँचें, और 176 टूल बिना इंस्टॉल ब्राउज़र में खुलते हैं।",
+    guidesH: "हिंदी गाइड",
+    cta: "गाइड पढ़ें →",
+    hub: "सभी हिंदी गाइड देखें →",
+    toolsH: "टूल का इंटरफ़ेस अंग्रेज़ी में है",
+    toolsNote: "सभी 176 मुफ़्त हैं: खाता, वॉलेट या भुगतान नहीं। आप जो पेस्ट करते हैं वह किसी सर्वर पर नहीं भेजा जाता।",
+    langsH: "अन्य भाषाएँ"
+  },
+  {
+    code: "tl", hreflang: "fil", name: "Filipino", english: "Filipino",
+    title: "176 libreng Solana tool · gabay sa Filipino | AutoCat",
+    desc: "Ang pasukan sa mga gabay na Filipino at sa 176 libreng tool. Walang account, walang wallet, walang ina-upload.",
+    h1: "Mga gabay sa Solana sa Filipino",
+    lead: "Ang address na ito ang pasukan sa mga pahinang Filipino. Ipinapakita ng bawat gabay kung paano suriin ang isang numero gamit ang libre at pampublikong source, at bumubukas ang 176 tool sa browser na walang i-install.",
+    guidesH: "Mga gabay sa Filipino",
+    cta: "Basahin ang gabay →",
+    hub: "Lahat ng gabay sa Filipino →",
+    toolsH: "Ingles ang interface ng mga tool",
+    toolsNote: "Libre ang lahat ng 176: walang account, wallet o bayad. Hindi ipinapadala sa server ang idinikit mo.",
+    langsH: "Ibang wika"
+  }
+];
+
+/* the nine tool shelves every language door opens, with the site's own
+   section names; each one is index,follow and needs no account */
+const TOOLS = [
+  ["/", "AutoCat terminal — the scanner"],
+  ["/dev/", "32 browser tools"],
+  ["/easy/", "12 everyday tools"],
+  ["/qa/", "Q&A — 100 answers"],
+  ["/errors/", "70 Solana errors"],
+  ["/glossary/", "60 glossary terms"],
+  ["/scan/", "289 token scans"],
+  ["/cheatsheets/", "18 cheat sheets"],
+  ["/guides/", "22 guides in English"]
+];
+
+const GA4 = "G-HHENTPNWC8";
+
+function read(p) { return fs.readFileSync(p, "utf8"); }
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function stripTags(s) {
+  return s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+function h1Of(html) {
+  const m = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  return m ? stripTags(m[1]) : "";
+}
+function descOf(html) {
+  const m = html.match(/<meta name="description" content="([^"]*)"/i);
+  return m ? stripTags(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#39;/g, "'")) : "";
+}
+/* A card line is one sentence of the page's own description. CJK text has
+   no ". " to cut on, so a long one is trimmed at a character count with a
+   single ellipsis instead of being cut mid-tag. */
+function cardLine(s) {
+  if (!s) return "";
+  const firstStop = s.search(/\.\s/);
+  let out = firstStop > 40 ? s.slice(0, firstStop + 1) : s;
+  if (out.length > 150) out = out.slice(0, 149).replace(/[,،、,;\s]+$/, "") + "…";
+  return out;
+}
+
+/* the order the language's own hub cards the guides in; anything the hub
+   does not card (a page added after the hub was written) follows by name,
+   so nothing is ever silently left off the root */
+function guideOrder(dir, files) {
+  const hub = path.join(dir, "index.html");
+  if (!fs.existsSync(hub)) return files.slice().sort();
+  const html = read(hub);
+  const order = [];
+  const re = /<a[^>]+class="hub-card"[^>]*href="[^"]*\/guides\/([a-z0-9-]+\.html)"/g;
+  let m;
+  while ((m = re.exec(html))) {
+    const f = m[1];
+    if (files.indexOf(f) !== -1 && order.indexOf(f) === -1) order.push(f);
+  }
+  files.slice().sort().forEach(f => { if (order.indexOf(f) === -1) order.push(f); });
+  return order;
+}
+
+function page(lang) {
+  const dir = path.join(ROOT, lang.code, "guides");
+  const files = fs.existsSync(dir)
+    ? fs.readdirSync(dir).filter(f => f.endsWith(".html") && f !== "index.html")
+    : [];
+  const ordered = guideOrder(dir, files);
+  const others = LANGS.filter(l => l.code !== lang.code);
+
+  const cards = ordered.map((f, i) => {
+    const html = read(path.join(dir, f));
+    const title = h1Of(html) || f.replace(/-/g, " ").replace(/\.html$/, "");
+    const line = cardLine(descOf(html));
+    const n = String(i + 1).padStart(2, "0");
+    return `        <li>\n          <a href="/${lang.code}/guides/${f}">\n            <span class="n">${n}</span>\n            <b>${esc(title)}</b>\n` +
+      (line ? `            <span class="d">${esc(line)}</span>\n` : "") +
+      `          </a>\n        </li>`;
+  }).join("\n");
+
+  const switcher = [`<a href="https://autocatsol.com/guides/">English</a>`]
+    .concat(others.map(l => ` <a href="https://autocatsol.com/${l.code}/" lang="${l.hreflang}">${esc(l.name)}</a>`))
+    .join(" ·");
+
+  const tools = TOOLS.map(t => `        <li><a href="${t[0]}">${esc(t[1])}</a></li>`).join("\n");
+
+  return `<!DOCTYPE html>
+<html lang="${lang.hreflang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(lang.title)}</title>
+<meta name="description" content="${esc(lang.desc)}">
+<!-- The door, not the page: this root is noindex,follow so it cannot compete
+     with /${lang.code}/guides/, which is the indexable hub for the same cluster
+     and the only URL the hreflang row names. It exists to close the 404 a
+     typed address or an outside link used to hit (playbook 4401-4405). -->
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="${SITE}/${lang.code}/">
+<meta name="theme-color" content="#06040F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="${lang.hreflang.replace("-", "_")}">
+<meta property="og:title" content="${esc(lang.h1)}">
+<meta property="og:description" content="${esc(lang.desc)}">
+<meta property="og:url" content="${SITE}/${lang.code}/">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="${esc(lang.h1)}">
+<meta name="twitter:description" content="${esc(lang.desc)}">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/legal.css">
+<style>
+  .lg-root main{padding:28px 0 8px}
+  .lg-root h1{font-size:clamp(24px,4.4vw,34px);line-height:1.25;margin:0 0 10px}
+  .lg-root .lead{max-width:70ch;opacity:.9;margin:0 0 26px}
+  .lg-root h2{font-size:clamp(18px,2.6vw,22px);margin:30px 0 12px}
+  .lg-root ul.cards{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .lg-root ul.cards li a{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:14px 16px;border:1px solid rgba(255,255,255,.14);border-radius:12px;text-decoration:none;background:rgba(255,255,255,.02)}
+  .lg-root ul.cards li a:hover{border-color:rgba(120,220,255,.55)}
+  .lg-root ul.cards .n{grid-row:span 2;font-variant-numeric:tabular-nums;opacity:.5;align-self:center}
+  .lg-root ul.cards b{font-weight:600}
+  .lg-root ul.cards .d{font-size:14px;opacity:.75;line-height:1.45}
+  .lg-root ul.tools{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  .lg-root ul.tools a{display:inline-block;padding:8px 12px;border:1px solid rgba(255,255,255,.14);border-radius:999px;text-decoration:none;font-size:14px}
+  .lg-root .fine{font-size:13px;opacity:.7;margin:12px 0 0}
+  .lg-root .langs{margin:6px 0 0;line-height:2;font-size:14px}
+  .lg-root .hub{display:inline-block;margin-top:14px;font-weight:600}
+</style>
+<script>
+/* Google Analytics 4 — fetched after the first paint or the first tap, so a
+   visit is measured without holding the page up (same loader as about.html). */
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=${GA4}";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${GA4}');
+</script>
+</head>
+<body class="lg-root">
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/dev/">Dev tools</a>
+      <a href="/scan/">Token scans</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>${esc(lang.h1)}</h1>
+  <p class="lead">${esc(lang.lead)}</p>
+
+  <section aria-labelledby="guides">
+    <h2 id="guides">${esc(lang.guidesH)} (${ordered.length})</h2>
+    <ul class="cards">
+${cards}
+    </ul>
+${lang.hub ? `    <a class="hub" href="/${lang.code}/guides/">${esc(lang.hub)}</a>` : ""}
+  </section>
+
+  <section aria-labelledby="tools">
+    <h2 id="tools">${esc(lang.toolsH)}</h2>
+    <ul class="tools">
+${tools}
+    </ul>
+    <p class="fine">${esc(lang.toolsNote)}</p>
+  </section>
+
+  <section aria-labelledby="langs">
+    <h2 id="langs">${esc(lang.langsH)}</h2>
+    <p class="langs">${switcher}</p>
+  </section>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
+`;
+}
+
+const CHECK = process.argv.indexOf("--check") !== -1;
+let written = 0, same = 0, changed = [];
+
+LANGS.forEach(lang => {
+  const file = path.join(ROOT, lang.code, "index.html");
+  const next = page(lang);
+  const old = fs.existsSync(file) ? read(file) : null;
+  if (CHECK) {
+    if (old !== next) changed.push(lang.code + "/index.html");
+    else same++;
+    return;
+  }
+  if (old !== next) { fs.writeFileSync(file, next); written++; }
+  else same++;
+});
+
+if (CHECK) {
+  if (changed.length) {
+    console.log("FAIL  " + changed.length + " language root(s) differ from what this script writes: " + changed.join(", "));
+    process.exit(1);
+  }
+  console.log("PASS  all twelve language roots match this script (" + same + " pages)");
+} else {
+  console.log("wrote " + written + ", unchanged " + same + " — " + LANGS.map(l => "/" + l.code + "/").join(" "));
+}

@@ -217,7 +217,7 @@ const home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 ok("the home footer carries the Filipino chip",
   home.indexOf('href="tl/guides/solana-rugpull-check.html" hreflang="tl" lang="tl"') !== -1);
 const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
-ok("llms.txt stays under 12 KB", Buffer.byteLength(llms, "utf8") < 12288, Buffer.byteLength(llms, "utf8"));
+ok("llms.txt stays under 24 KB", Buffer.byteLength(llms, "utf8") < 24576, Buffer.byteLength(llms, "utf8"));
 ok("llms.txt names the Filipino hub", llms.indexOf("https://autocatsol.com/tl/guides/") !== -1);
 ok("llms.txt counts twelve languages", /twelve languages/.test(llms));
 

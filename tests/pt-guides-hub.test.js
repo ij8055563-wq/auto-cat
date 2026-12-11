@@ -27,7 +27,7 @@
         rebuild (written by tools/build-scan-pages.js from
         INTL_DATA.HUBS).
      5. The English hub and llms.txt reach the new door, and llms.txt
-        stays under its 12,288-byte cap.
+        stays under its 24,576-byte cap.
      6. Brazilian copy: grátis and taxa appear, no European-only word
         does, dates print dd/mm/yyyy, and no ISO date leaks into the text.
      7. No profit promise, no holder count, no token pitch, and a
@@ -163,7 +163,7 @@ const enHub = fs.readFileSync(path.join(ROOT, "guides", "index.html"), "utf8");
 ok("the English hub links /pt/guides/", enHub.indexOf('href="/pt/guides/"') !== -1);
 const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
 ok("llms.txt names /pt/guides/", llms.indexOf("https://autocatsol.com/pt/guides/") !== -1);
-ok("llms.txt stays under its 12,288-byte cap", Buffer.byteLength(llms, "utf8") < 12288, Buffer.byteLength(llms, "utf8"));
+ok("llms.txt stays under its 24,576-byte cap", Buffer.byteLength(llms, "utf8") < 24576, Buffer.byteLength(llms, "utf8"));
 
 /* ---------- 6. Brazilian copy ---------- */
 ok("the hub says grátis", /grátis/.test(body));

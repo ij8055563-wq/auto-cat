@@ -28,7 +28,7 @@
         tools/build-scan-pages.js).
      6. The copy stays developer-first: no coin vocabulary, no profit
         promise, no "zero tracking" claim, and the shared Hindi footer line.
-     7. llms.txt keeps its 12,288-byte cap, and the builders reproduce.
+     7. llms.txt keeps its 24,576-byte cap, and the builders reproduce.
 
    Run:  node tests/hi-dev-hub.test.js
    ===================================================================== */
@@ -192,7 +192,7 @@ ok("the page has a substantial body", body.length > 3000, body.length);
 
 /* ---------- 7. the caps and the builders ---------- */
 const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
-ok("llms.txt stays under its 12,288-byte cap", Buffer.byteLength(llms, "utf8") <= 12288, Buffer.byteLength(llms, "utf8"));
+ok("llms.txt stays under its 24,576-byte cap", Buffer.byteLength(llms, "utf8") <= 24576, Buffer.byteLength(llms, "utf8"));
 [["build-scan-pages.js"], ["build-guides-intl.js"], ["build-guides-pages.js"]].forEach(b => {
   const r = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", b[0]), "--check"], { cwd: ROOT, encoding: "utf8" });
   ok("tools/" + b[0] + " --check passes", r.status === 0,

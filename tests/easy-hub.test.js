@@ -19,7 +19,7 @@
         says twelve, the hub says thirty-two, and the note now states
         both asks (playbook 503).
      5. sitemap.xml lists /easy/ once and llms.txt names it, with
-        llms.txt still inside its 12,288-byte cap.
+        llms.txt still inside its 24,576-byte cap.
 
    Nothing here calls the network.
 
@@ -265,7 +265,7 @@ check("the sitemap holds 750 URLs", (sm.match(/<loc>/g) || []).length, 750);
 var llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
 ok("llms.txt names /easy/", llms.indexOf("(https://autocatsol.com/easy/)") !== -1);
 ok("llms.txt says what the page is", /12 everyday jobs in plain words/i.test(llms));
-ok("llms.txt still fits its 12,288-byte cap", Buffer.byteLength(llms, "utf8") < 12288, Buffer.byteLength(llms, "utf8"));
+ok("llms.txt still fits its 24,576-byte cap", Buffer.byteLength(llms, "utf8") < 24576, Buffer.byteLength(llms, "utf8"));
 
 /* =====================================================================
    6. the builders still reproduce what is on disk

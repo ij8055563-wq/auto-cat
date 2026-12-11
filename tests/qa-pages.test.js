@@ -35,7 +35,7 @@
      8. The builders are reproducible and the scan builder owns the rows:
         build-qa-pages.js --check passes, and build-scan-pages.js reads
         qa/ at build time and prints its block before the /dev/ blocks so
-        /dev-tools/ stays last. llms.txt is under its 12,288-byte cap.
+        /dev-tools/ stays last. llms.txt is under its 24,576-byte cap.
 
    Run:  node tests/qa-pages.test.js
    ===================================================================== */
@@ -470,7 +470,7 @@ const devTools = fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "ut
 ok("the developer-tools hub links /qa/", devTools.indexOf('href="/qa/"') !== -1);
 
 const llmsSize = fs.statSync(path.join(ROOT, "llms.txt")).size;
-ok("llms.txt stays under its 12,288-byte cap", llmsSize < 12288, llmsSize);
+ok("llms.txt stays under its 24,576-byte cap", llmsSize < 24576, llmsSize);
 
 if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
