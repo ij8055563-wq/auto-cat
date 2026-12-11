@@ -41,11 +41,11 @@ const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternat
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-alternatives85a";
+const BUILD = "2026-12-12-alternatives95a";
 
 /* 10 → "ten", 25 → "twenty-five": the copy that counts the cluster is written
    from the data, so adding a page never leaves a stale "ten" on the hub. */
-const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five", 46: "forty-six", 47: "forty-seven", 48: "forty-eight", 49: "forty-nine", 50: "fifty", 51: "fifty-one", 52: "fifty-two", 53: "fifty-three", 54: "fifty-four", 55: "fifty-five", 56: "fifty-six", 57: "fifty-seven", 58: "fifty-eight", 59: "fifty-nine", 60: "sixty", 61: "sixty-one", 62: "sixty-two", 63: "sixty-three", 64: "sixty-four", 65: "sixty-five", 66: "sixty-six", 67: "sixty-seven", 68: "sixty-eight", 69: "sixty-nine", 70: "seventy", 71: "seventy-one", 72: "seventy-two", 73: "seventy-three", 74: "seventy-four", 75: "seventy-five", 76: "seventy-six", 77: "seventy-seven", 78: "seventy-eight", 79: "seventy-nine", 80: "eighty", 81: "eighty-one", 82: "eighty-two", 83: "eighty-three", 84: "eighty-four", 85: "eighty-five" };
+const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five", 46: "forty-six", 47: "forty-seven", 48: "forty-eight", 49: "forty-nine", 50: "fifty", 51: "fifty-one", 52: "fifty-two", 53: "fifty-three", 54: "fifty-four", 55: "fifty-five", 56: "fifty-six", 57: "fifty-seven", 58: "fifty-eight", 59: "fifty-nine", 60: "sixty", 61: "sixty-one", 62: "sixty-two", 63: "sixty-three", 64: "sixty-four", 65: "sixty-five", 66: "sixty-six", 67: "sixty-seven", 68: "sixty-eight", 69: "sixty-nine", 70: "seventy", 71: "seventy-one", 72: "seventy-two", 73: "seventy-three", 74: "seventy-four", 75: "seventy-five", 76: "seventy-six", 77: "seventy-seven", 78: "seventy-eight", 79: "seventy-nine", 80: "eighty", 81: "eighty-one", 82: "eighty-two", 83: "eighty-three", 84: "eighty-four", 85: "eighty-five", 86: "eighty-six", 87: "eighty-seven", 88: "eighty-eight", 89: "eighty-nine", 90: "ninety", 91: "ninety-one", 92: "ninety-two", 93: "ninety-three", 94: "ninety-four", 95: "ninety-five" };
 const COUNT = PAGES.length;
 const WORD = WORDS[COUNT] || String(COUNT);
 const WORD_CAP = WORD.charAt(0).toUpperCase() + WORD.slice(1);
@@ -159,7 +159,18 @@ const TOOL = {
   "solana-private-key-bytes": ["Base58 ⇄ Hex ⇄ Byte Array Converter", "/dev/base58.html"],
   "pyeong-to-square-meters": ["Unit Converter", "/dev/unit-converter.html"],
   "unified-diff-patch": ["Diff Checker", "/dev/diff-checker.html"],
-  "current-unix-timestamp": ["Unix Timestamp Converter", "/dev/timestamp-converter.html"]
+  "current-unix-timestamp": ["Unix Timestamp Converter", "/dev/timestamp-converter.html"],
+  /* batch twelve — the next question on a tool that had one, two or three */
+  "split-pdf-into-separate-pages": ["PDF Merge & Split", "/dev/pdf-merge.html"],
+  "vat-calculator-add-or-remove": ["Percentage Calculator", "/dev/percentage-calculator.html"],
+  "due-date-calculator-from-lmp": ["Date Calculator", "/dev/date-calculator.html"],
+  "excel-to-json-paste-cells": ["CSV ⇄ JSON Converter", "/dev/csv-json-converter.html"],
+  "apy-calculator-apr-to-apy": ["Compound Interest Calculator", "/dev/compound-interest-calculator.html"],
+  "diff-checker-ignore-whitespace": ["Diff Checker", "/dev/diff-checker.html"],
+  "ten-minute-timer": ["Pomodoro Timer", "/dev/pomodoro-timer.html"],
+  "utm-qr-code-generator": ["UTM Builder", "/dev/utm-builder.html"],
+  "sort-json-keys": ["JSON Formatter & Validator", "/dev/json-formatter.html"],
+  "six-digit-pin-generator": ["Random Password Generator", "/dev/password-generator.html"]
 };
 
 /* ---------------- validation ---------------- */

@@ -85,7 +85,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-seven pages exist, and are self-canonical");
-ok("the cluster holds eighty-five pages", PAGES.length === 85, PAGES.length);
+ok("the cluster holds ninety-five pages", PAGES.length === 95, PAGES.length);
 BATCH7.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -213,15 +213,15 @@ ok("no two rows name the same job", dupes(HUB.matrix.map(r => r[0])).length === 
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("85 comparisons") !== -1);
-ok("the hub calls the cluster eighty-five in its heading", hub.indexOf("Eighty-five jobs finished") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("95 comparisons") !== -1);
+ok("the hub calls the cluster ninety-five in its heading", hub.indexOf("Ninety-five jobs finished") !== -1);
 ok("every new page has a hub card",
   BATCH7.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
-ok("the ItemList counts eighty-five", (() => {
+ok("the ItemList counts ninety-five", (() => {
   const g = JSON.parse(hub.split('<script type="application/ld+json">')
     .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);
   const l = (g["@graph"] || [g]).find(n => n["@type"] === "ItemList");
-  return l.itemListElement.length === 85 && l.numberOfItems === 85;
+  return l.itemListElement.length === 95 && l.numberOfItems === 95;
 })());
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-seven checks passed") +

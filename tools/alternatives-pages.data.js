@@ -408,7 +408,16 @@ const { TENTH_B } = require("./alternatives-pages.batch10b.js");
    time right now. Split across two files. */
 const { ELEVENTH_A } = require("./alternatives-pages.batch11a.js");
 const { ELEVENTH_B } = require("./alternatives-pages.batch11b.js");
-const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B, NINTH_A, NINTH_B, TENTH_A, TENTH_B, ELEVENTH_A, ELEVENTH_B);
+/* Batch twelve (2026-12-12): ten more pages, in the questions the tools
+   already on this site can answer and no page had asked — one file per
+   page out of a PDF, a VAT rate added or removed, the 280-day due date,
+   the cells copied out of Excel, an APR turned into an APY, a diff that
+   ignores whitespace, a ten-minute countdown, a QR code on a tagged
+   link, keys sorted before a comparison, and a six-digit PIN drawn in
+   the tab. Split across two files. */
+const { TWELFTH_A } = require("./alternatives-pages.batch12a.js");
+const { TWELFTH_B } = require("./alternatives-pages.batch12b.js");
+const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B, NINTH_A, NINTH_B, TENTH_A, TENTH_B, ELEVENTH_A, ELEVENTH_B, TWELFTH_A, TWELFTH_B);
 
 /* One line per page for the related cards, the hub and the home footer row.
    [chip label, what it saves you from] */
@@ -504,17 +513,27 @@ const SHORT = {
   "solana-private-key-bytes": ["Keypair bytes", "A base58 keypair as the 64-number array the CLI reads"],
   "pyeong-to-square-meters": ["Pyeong", "400/121 m², the unit the big converters leave out"],
   "unified-diff-patch": ["Diff to patch", "A unified diff you can copy, or a .diff you can apply"],
-  "current-unix-timestamp": ["Epoch now", "The clock in seconds, milliseconds, microseconds and nanoseconds"]
+  "current-unix-timestamp": ["Epoch now", "The clock in seconds, milliseconds, microseconds and nanoseconds"],
+  "split-pdf-into-separate-pages": ["Split PDF", "One file per page out of one PDF, in a ZIP, with nothing uploaded"],
+  "vat-calculator-add-or-remove": ["VAT", "A rate added to a net price, or taken back out of a gross one"],
+  "due-date-calculator-from-lmp": ["Due date", "280 days from the last period, and the weekday it lands on"],
+  "excel-to-json-paste-cells": ["Excel to JSON", "Cells pasted from a sheet as objects, the header row as keys"],
+  "apy-calculator-apr-to-apy": ["APY", "What an APR earns in a year once the frequency is counted"],
+  "diff-checker-ignore-whitespace": ["Whitespace diff", "CRLF, trailing spaces and blank lines out of the way of the real edit"],
+  "ten-minute-timer": ["10-minute timer", "A ten-minute countdown with a beep and a task list beside it"],
+  "utm-qr-code-generator": ["UTM QR", "The campaign tags and a QR code for the tagged link in one box"],
+  "sort-json-keys": ["Sort JSON keys", "Keys in code-point order at every depth, so the diff is the values"],
+  "six-digit-pin-generator": ["PIN code", "A six-digit PIN from the browser's secure source, ten at a time"]
 };
 
 /* The hub's own copy. The table is the one screen that answers the whole
    question: which free cap the incumbent has, and where the work moves to. */
 const HUB = {
   title: "Free Alternatives With No Upload and No Sign-Up | AutoCat",
-  desc: "Eighty-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, diffs, patches, cron, images, PNG to JPG, Base64, Markdown, passwords, hashes, sizes, calories, colours, QR, SMS codes, JWT expiry, market cap, lamports, pyeong, keypair bytes and more — each with the incumbent's real cap.",
-  h1: "Eighty-five jobs finished in the tab, with no account and nothing uploaded",
-  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These eighty-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
-  matrixHead: "The eighty-five jobs, the incumbent's free cap, and where the work moves",
+  desc: "Ninety-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, splitting one, JSON, keys sorted, diffs, patches, cron, images, PNG to JPG, Base64, Markdown, passwords, PIN codes, hashes, sizes, calories, colours, QR, UTM codes, JWT expiry, market cap, APY, VAT, due dates, Excel cells and more — each with the incumbent's real cap.",
+  h1: "Ninety-five jobs finished in the tab, with no account and nothing uploaded",
+  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These ninety-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
+  matrixHead: "The ninety-five jobs, the incumbent's free cap, and where the work moves",
   matrix: [
     ["Merge a PDF", "Smallpdf: 2 tasks a day, 5 MB · iLovePDF: 25 files, 100 MB", "/dev/pdf-merge.html", "PDF merge"],
     ["Format JSON", "JSONFormatter.org: save feature uploads, anonymous saves public", "/dev/json-formatter.html", "JSON formatter"],
@@ -602,7 +621,18 @@ const HUB = {
     ["Turn a base58 key into 64 bytes", "CyberChef: offline, Apache 2.0 — App DevTools: one click, no account", "/dev/base58.html", "Keypair bytes"],
     ["Read a Korean floor area in pyeong", "unitconverters.net: 66 units, no pyeong — Omni: 13 units, no pyeong", "/dev/unit-converter.html", "Pyeong"],
     ["Export a diff as a patch", "Diffchecker: unified view unlimited on Pro — DiffNow: documents, a share link", "/dev/diff-checker.html", "Diff to patch"],
-    ["Get the Unix timestamp now", "unixtimestamp.com: seconds only — EpochConverter: four units, ISO input", "/dev/timestamp-converter.html", "Epoch now"]
+    ["Get the Unix timestamp now", "unixtimestamp.com: seconds only — EpochConverter: four units, ISO input", "/dev/timestamp-converter.html", "Epoch now"],
+    /* batch twelve */
+    ["Split a PDF into separate pages", "iLovePDF: range, every page or by size — Smallpdf: 2 tasks a day, 5 MB", "/dev/pdf-merge.html", "Split PDF"],
+    ["Add VAT, or take it back out", "Calculator.net: any two of four values — Omni: add or remove", "/dev/percentage-calculator.html", "VAT"],
+    ["Work out a due date", "Calculator.net: 4 methods, 4% born on the date — Omni: 2 methods", "/dev/date-calculator.html", "Due date"],
+    ["Turn Excel cells into JSON", "TableConvert: a workbook upload or a paste — CodeBeautify: .xlsx read in the browser", "/dev/csv-json-converter.html", "Excel to JSON"],
+    ["Turn an APR into an APY", "Omni: an APY field — Investor.gov: a rate range, no APY printed", "/dev/compound-interest-calculator.html", "APY"],
+    ["Diff past the whitespace", "DiffNow: ignore white space and case — Diffchecker: 5 unified views a month", "/dev/diff-checker.html", "Whitespace diff"],
+    ["Run a ten-minute countdown", "vClock: any length, a tested alert — TomatoTimers: free, no premium tier", "/dev/pomodoro-timer.html", "10-minute timer"],
+    ["Put a QR code on a tagged link", "Google's builder: no QR at all — Bitly: 2 QR codes a month free", "/dev/utm-builder.html", "UTM QR"],
+    ["Sort JSON keys before a diff", "jq: -S at every depth — Python: sort_keys=True", "/dev/json-formatter.html", "Sort JSON keys"],
+    ["Draw a six-digit PIN", "RANDOM.ORG: 10,000 strings a request, server draw — Bitwarden: 14 characters by default", "/dev/password-generator.html", "PIN code"]
   ],
   whyHead: "Why “upload” is the number that matters",
   why: [
@@ -617,7 +647,7 @@ const HUB = {
     "And no page here says a competitor stores, sells or logs what you give it unless the vendor's own page says so — which is why JSONFormatter.org's localStorage line, WordCounter.net's auto-save and base64-image.de's deletion promise appear as the vendors wrote them. The absence of a promise is not evidence of a crime; it is a reason to read the page you are using."
   ],
   faq: [
-    ["Are these tools really free, with no account?", "Yes. The eighty-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
+    ["Are these tools really free, with no account?", "Yes. The ninety-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
     ["If the tool runs in my browser, is my file safe?", "Your file is not uploaded and nothing you type is stored — that part is verifiable by watching the network tab. What a browser page cannot promise is that the script it loaded has not changed since you last visited; the pages here are static files with no third-party script other than the ad and analytics tags named on each page."],
     ["Why compare with a competitor instead of just offering the tool?", "Because the reader is usually mid-task with the other tool open. Knowing that Smallpdf's free tier is two tasks a day or that TinyPNG takes 20 images a session is what decides whether to switch for this file. A page that only says “use ours” does not answer the question the search asked."],
     ["Do these pages work offline?", "The tools do: once the page has loaded, the work happens in the tab, so the network can be off. The pages' ad frames and analytics tag will fail silently offline, which is why the tool itself keeps working."]
