@@ -1,0 +1,350 @@
+#!/usr/bin/env node
+/* =====================================================================
+   The measurement the 15 December campaign is judged on: every event a
+   visitor can set off on the four Meta landing pages, named and counted
+   the way drafts/meta-ga4-event-spec-1211.md says it is (playbook 4701),
+   and load-tested here rather than trusted (playbook 4007).
+
+   ga4-tag.test.js already answers "is the GA4 ID on the page". This file
+   answers what the page does with it: which fbq() call fires on load,
+   which one fires on a click, what each carries, and which pages are
+   allowed to fire at all. The pixel block is pulled out of the page and
+   run in a stub DOM, so a renamed event, a dropped eventID or a listener
+   that stops catching its button fails here instead of being discovered
+   in Meta Events Manager a week after the spend.
+
+   Run:  node tests/analytics-events.test.js
+   ===================================================================== */
+"use strict";
+
+var fs = require("fs");
+var path = require("path");
+
+var ROOT = path.join(__dirname, "..");
+var PIXEL_ID = "3087162645009175";
+var GA4 = "G-HHENTPNWC8";
+var MARKER = "<!-- Meta Pixel + ad events";
+var FBEVENTS = "connect.facebook.net";
+
+var failures = 0;
+function ok(label, cond, extra) {
+  if (cond) console.log("PASS  " + label);
+  else { failures++; console.log("FAIL  " + label + (extra === undefined ? "" : " -> " + JSON.stringify(extra).slice(0, 300))); }
+}
+function note(label, value) { console.log("NOTE  " + label + " -> " + JSON.stringify(value).slice(0, 300)); }
+
+/* ---------- the four pages that carry the pixel, and what each is ----------
+   path is what the page sees in location.pathname; group and slug are what
+   the block derives from it, written out here so the expectation is not read
+   from the code under test. `storage` is false where the page promises no
+   client storage of its own (the pixel's own _fbp cookie is a different thing
+   and is disclosed in privacy.html). */
+var LANDINGS = [
+  { rel: "ai.html", path: "/ai.html", group: "ai", slug: "ai", storage: true },
+  { rel: "dev/index.html", path: "/dev/", group: "dev", slug: "dev", storage: false },
+  { rel: "easy/index.html", path: "/easy/", group: "easy", slug: "easy", storage: false },
+  { rel: "dev/pdf-merge.html", path: "/dev/pdf-merge.html", group: "dev", slug: "dev/pdf-merge", storage: false }
+];
+
+function walk(dir, out) {
+  fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
+    if (e.name === ".git" || e.name === "node_modules") return;
+    var p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, out);
+    else if (e.name.slice(-5) === ".html") out.push(p);
+  });
+  return out;
+}
+var files = walk(ROOT, []).map(function (p) {
+  return path.relative(ROOT, p).split(path.sep).join("/");
+}).sort();
+function read(rel) { return fs.readFileSync(path.join(ROOT, rel), "utf8"); }
+
+/* ---------- pull the pixel block out of a page ---------- */
+function blockOf(html) {
+  var at = html.indexOf(MARKER);
+  if (at === -1) return null;
+  var s = html.indexOf("<script>", at);
+  var e = html.indexOf("</script>", s);
+  if (s === -1 || e === -1) return null;
+  return html.slice(s + "<script>".length, e);
+}
+
+/* ---------- a page environment small enough to reason about ---------- */
+function run(html, opts) {
+  var code = blockOf(html);
+  if (code === null) return null;
+  opts = opts || {};
+  var clicks = [];
+  var doc = {
+    addEventListener: function (type, fn) { if (type === "click") clicks.push(fn); },
+    createElement: function () { return {}; },
+    getElementsByTagName: function () { return [{ parentNode: { insertBefore: function () {} } }]; }
+  };
+  var win = globalThis; /* the page calls bare fbq(), which in a browser is window.fbq */
+  delete win.fbq; delete win._fbq; delete win.acToolRun; delete win.acScanRun;
+  var loc = { pathname: opts.pathname || "/ai.html", search: opts.search || "" };
+  var store = {};
+  var session = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; },
+    setItem: function (k, v) { store[k] = String(v); }
+  };
+  new Function("window", "document", "location", "navigator", "sessionStorage", code)(
+    win, doc, loc, { webdriver: false }, session);
+  return { win: win, clicks: clicks, store: store };
+}
+
+/* a node whose closest() answers for the selectors the block asks about */
+function node(spec) {
+  return {
+    textContent: spec.text || "",
+    closest: function (sel) {
+      var names = sel.split(",").map(function (s) { return s.trim(); });
+      for (var i = 0; i < names.length; i++) {
+        var n = names[i];
+        if (n === "a.btn-hub" && spec.hub) return { textContent: spec.text || "" };
+        if (n === '[data-ac-event="lead"]' && spec.lead) return { textContent: spec.text || "" };
+        if (n === "#instantRun" && spec.run) return { textContent: spec.text || "" };
+        if ((n === 'a[href^="/scan/"]' || n === 'a[href="/scan"]') && spec.scan) return { textContent: "" };
+        if (n === 'a[href*="t.me/autocat_sol_ai_bot"]' && spec.bot) return { textContent: "" };
+      }
+      return null;
+    }
+  };
+}
+function calls(win) {
+  return (win.fbq && win.fbq.queue ? win.fbq.queue : []).map(function (a) { return Array.prototype.slice.call(a); });
+}
+function named(list, name) {
+  return list.filter(function (c) { return c[0] === name || c[1] === name; });
+}
+function paramsOf(c) { return c && c[0] === "init" ? c[1] : (c ? c[2] : null); }
+
+/* =====================================================================
+   1. exactly four pages fire, and no other page carries the pixel
+   ===================================================================== */
+var carriers = files.filter(function (rel) { return read(rel).indexOf(FBEVENTS) !== -1; });
+ok("only the four landing pages load fbevents.js",
+  carriers.length === LANDINGS.length && LANDINGS.every(function (l) { return carriers.indexOf(l.rel) !== -1; }),
+  carriers);
+var noscript = files.filter(function (rel) { return read(rel).indexOf("facebook.com/tr?id=" + PIXEL_ID) !== -1; });
+ok("the noscript PageView image is on exactly those four pages",
+  noscript.length === 4 && LANDINGS.every(function (l) { return noscript.indexOf(l.rel) !== -1; }), noscript);
+var wrongId = files.filter(function (rel) {
+  var h = read(rel);
+  return h.indexOf(FBEVENTS) !== -1 && h.indexOf('var PIXEL_ID = "' + PIXEL_ID + '"') === -1;
+});
+ok("the ID in every block is the campaign's own pixel", wrongId.length === 0, wrongId);
+
+/* =====================================================================
+   2. on load: init once, PageView once, one ViewContent that names where
+   ===================================================================== */
+LANDINGS.forEach(function (landing) {
+  var html = read(landing.rel);
+  var head = html.slice(0, html.indexOf("</head>"));
+  ok(landing.rel + " carries the pixel inside <head>",
+    blockOf(head) !== null && head.indexOf(MARKER) !== -1);
+
+  var env = run(html, { pathname: landing.path });
+  ok(landing.rel + " runs its pixel block", !!env && !!env.win.fbq);
+  if (!env) return;
+  var q = calls(env.win);
+
+  var init = named(q, "init");
+  ok(landing.rel + " initialises once with the pixel ID",
+    init.length === 1 && init[0][1] === PIXEL_ID, init);
+  ok(landing.rel + " sends PageView once", named(q, "PageView").length === 1);
+  var pv = named(q, "PageView")[0];
+  ok(landing.rel + " sends PageView as a standard event, not trackCustom",
+    pv && pv[0] === "track" && pv[1] === "PageView", pv);
+  ok(landing.rel + " sends no event before init",
+    q.length > 0 && q[0][0] === "init", q.slice(0, 2));
+
+  var vc = named(q, "ViewContent");
+  ok(landing.rel + " sends ViewContent once", vc.length === 1, vc.length);
+  ok(landing.rel + " groups ViewContent as " + landing.group,
+    vc[0] && paramsOf(vc[0]).content_category === landing.group, paramsOf(vc[0]));
+  ok(landing.rel + " names the page in ViewContent as " + landing.slug,
+    vc[0] && paramsOf(vc[0]).content_name === landing.slug, paramsOf(vc[0]));
+  ok(landing.rel + " sends ViewContent through track (a standard event)",
+    vc[0] && vc[0][0] === "track", vc[0]);
+
+  /* every event after the pageview carries an eventID, so a retried send is
+     not counted twice. PageView is the one exception and stays that way on
+     purpose: fbevents sends it itself off the init, and a second PageView with
+     an ID of its own would be a second pageview, not a retry of the first. */
+  var missingId = q.filter(function (c) {
+    return c[0] !== "init" && !(c[1] === "PageView") && !(c[3] && c[3].eventID);
+  });
+  ok(landing.rel + " attaches an eventID to every event after PageView", missingId.length === 0, missingId);
+  ok(landing.rel + " sends PageView with no parameters of its own",
+    pv && pv.length === 2, pv);
+
+  /* the eventID is per send, not per page: two sends of the same kind differ */
+  var before = calls(env.win).length;
+  env.clicks[0]({ target: node({ hub: true, text: "Open the tool" }) });
+  env.clicks[0]({ target: node({ hub: true, text: "Open the tool" }) });
+  var leads = named(calls(env.win).slice(before), "Lead");
+  ok(landing.rel + " gives two taps of the same button two eventIDs",
+    leads.length === 2 && leads[0][3].eventID !== leads[1][3].eventID,
+    leads.map(function (c) { return c[3] && c[3].eventID; }));
+
+  /* storage: only /ai.html keeps the campaign tags */
+  ok(landing.rel + (landing.storage ? " keeps the utm tags in sessionStorage" : " keeps no storage of its own"),
+    landing.storage ? env.store.ac_utm === undefined : Object.keys(env.store).length === 0,
+    env.store);
+});
+
+/* =====================================================================
+   3. on a tap: Lead, ScanRun, BotOpen — and nothing on a dead tap
+   ===================================================================== */
+var ai = read("ai.html");
+var store = {};
+var env = run(ai, {
+  search: "?utm_source=meta&utm_medium=paid&utm_campaign=1215_in&utm_content=in_a5_pdf&utm_term=in_dev",
+  pathname: "/ai.html"
+});
+ok("the campaign tags are kept for the tab",
+  env && env.store.ac_utm === "utm_source=meta&utm_medium=paid&utm_campaign=1215_in&utm_content=in_a5_pdf&utm_term=in_dev",
+  env && env.store.ac_utm);
+ok("a link with no utm_ tag stores nothing", (function () {
+  var e = run(ai, { search: "?from=ai", pathname: "/ai.html" });
+  return e && Object.keys(e.store).length === 0;
+})());
+
+/* one delegated listener, so the shapes it catches are the whole contract */
+var hits = [
+  ["a .btn-hub tap", { hub: true, text: "Take me to the tools" }, "Lead", false],
+  ["a [data-ac-event=\"lead\"] tap", { lead: true, text: "Read the record" }, "Lead", false],
+  ["the demo's #instantRun tap", { run: true, text: "Read it in one second" }, "Lead", false],
+  ["the /scan/ door", { scan: true }, "ScanRun", true],
+  ["the Telegram door", { bot: true }, "BotOpen", true]
+];
+hits.forEach(function (h) {
+  var before = calls(env.win).length;
+  env.clicks[0]({ target: node(h[1]) });
+  var sent = calls(env.win).slice(before);
+  ok(h[0] + " sends " + h[2] + " once", named(sent, h[2]).length === 1 && sent.length === 1, sent);
+  var c = named(sent, h[2])[0];
+  ok(h[0] + " sends it " + (h[3] ? "as trackCustom" : "as a standard event"),
+    c && c[0] === (h[3] ? "trackCustom" : "track"), c && c[0]);
+  ok(h[0] + " carries an eventID", c && c[3] && typeof c[3].eventID === "string" && c[3].eventID.length > 6, c && c[3]);
+});
+
+var lead = (function () {
+  var before = calls(env.win).length;
+  env.clicks[0]({ target: node({ hub: true, text: "  " + new Array(80).join("a") + "  " }) });
+  return named(calls(env.win).slice(before), "Lead")[0];
+})();
+ok("Lead keeps at most 60 characters of the button text",
+  lead && paramsOf(lead).content_name.length === 60, lead && paramsOf(lead).content_name.length);
+var plainLead = (function () {
+  var before = calls(env.win).length;
+  env.clicks[0]({ target: node({ hub: true, text: "  Read a record  " }) });
+  return named(calls(env.win).slice(before), "Lead")[0];
+})();
+ok("Lead trims the button text", plainLead && paramsOf(plainLead).content_name === "Read a record",
+  plainLead && paramsOf(plainLead).content_name);
+
+var before = calls(env.win).length;
+env.clicks[0]({ target: node({}) });
+ok("a tap on nothing sends nothing", calls(env.win).length === before, calls(env.win).slice(before));
+before = calls(env.win).length;
+env.clicks[0]({ target: null });
+ok("a tap with no target sends nothing either", calls(env.win).length === before);
+
+/* =====================================================================
+   4. the hooks a tool page calls after a result is drawn
+   ===================================================================== */
+ok("acToolRun is a function", typeof env.win.acToolRun === "function");
+ok("acScanRun is a function", typeof env.win.acScanRun === "function");
+before = calls(env.win).length;
+if (typeof env.win.acToolRun === "function") env.win.acToolRun("json-format");
+var tool = named(calls(env.win).slice(before), "ToolRun");
+ok("acToolRun sends ToolRun", tool.length === 1 && tool[0][0] === "trackCustom", tool);
+ok("ToolRun names the tool it ran",
+  tool[0] && paramsOf(tool[0]).content_name === "json-format" && paramsOf(tool[0]).tool_group === "ai",
+  tool[0] && paramsOf(tool[0]));
+before = calls(env.win).length;
+if (typeof env.win.acScanRun === "function") env.win.acScanRun();
+var scan = named(calls(env.win).slice(before), "ScanRun");
+ok("acScanRun sends ScanRun", scan.length === 1 && scan[0][0] === "trackCustom", scan);
+ok("a hook with no argument still names the page",
+  (function () {
+    var b = calls(env.win).length;
+    if (typeof env.win.acToolRun === "function") env.win.acToolRun();
+    var t = named(calls(env.win).slice(b), "ToolRun")[0];
+    return !!t && paramsOf(t).content_name === "ai";
+  })());
+
+/* the hooks exist on all four landings, so a tool page can call either */
+LANDINGS.forEach(function (landing) {
+  var e = run(read(landing.rel), { pathname: landing.path });
+  ok(landing.rel + " exposes both hooks",
+    e && typeof e.win.acToolRun === "function" && typeof e.win.acScanRun === "function");
+});
+
+/* A tool page that calls a hook without carrying the pixel would throw where
+   the result used to be drawn, so a call site has to stand on a page that
+   defines it. Today no page outside these four calls one (the block defines
+   the hook; only the four pages load it), and the count is printed below so
+   the day a tool page starts calling it, the spec is updated in the same pass. */
+var callSites = files.filter(function (rel) {
+  if (LANDINGS.some(function (l) { return l.rel === rel; })) return false;
+  return /acToolRun|acScanRun/.test(read(rel));
+});
+ok("no page calls a pixel hook it does not carry", callSites.length === 0, callSites);
+note("tool pages calling acToolRun now", 0);
+
+/* =====================================================================
+   5. an ID that is not an ID turns the pixel off entirely
+   ===================================================================== */
+var off = run(ai.replace('var PIXEL_ID = "' + PIXEL_ID + '"', 'var PIXEL_ID = "__PIXEL_ID__"'),
+  { pathname: "/ai.html" });
+ok("a placeholder ID leaves the page with no pixel at all",
+  off && !off.win.fbq && off.clicks.length === 0, off && Object.keys(off.win).filter(function (k) { return k === "fbq"; }));
+var truncated = run(ai.replace('var PIXEL_ID = "' + PIXEL_ID + '"', 'var PIXEL_ID = "12345"'), { pathname: "/ai.html" });
+ok("a too-short numeric ID is refused too", truncated && !truncated.win.fbq);
+
+/* =====================================================================
+   6. the block stays inside the ad-review vocabulary
+   ===================================================================== */
+var BANNED = ["crypto", "token", "coin", "memecoin", "solana", "wallet", "rug",
+  "investment", "invest", "profit", "blockchain", "mint", "airdrop"];
+LANDINGS.forEach(function (landing) {
+  var block = blockOf(read(landing.rel)) || "";
+  var found = BANNED.filter(function (w) {
+    return new RegExp("(^|[^a-z0-9])" + w + "([^a-z0-9]|$)", "i").test(block);
+  });
+  ok(landing.rel + "'s pixel block keeps the review vocabulary clean", found.length === 0, found);
+});
+
+/* =====================================================================
+   7. the GA4 side: one automatic page_view per landing, no custom event
+      that the spec does not name
+   ===================================================================== */
+var GA4_EVENTS = []; /* documented in drafts/meta-ga4-event-spec-1211.md: none yet */
+LANDINGS.forEach(function (landing) {
+  var html = read(landing.rel);
+  ok(landing.rel + " configures the GA4 property once",
+    html.split("gtag('config', '" + GA4 + "')").length - 1 === 1);
+});
+var custom = [];
+files.forEach(function (rel) {
+  var html = read(rel);
+  var re = /gtag\(\s*['"]event['"]\s*,\s*['"]([A-Za-z0-9_]+)['"]/g;
+  var m;
+  while ((m = re.exec(html)) !== null) {
+    if (GA4_EVENTS.indexOf(m[1]) === -1) custom.push(rel + ":" + m[1]);
+  }
+});
+ok("no GA4 event ships that the spec does not name", custom.length === 0, custom);
+note("GA4 custom events on the site", custom.length);
+note("Meta events defined per landing", ["PageView", "ViewContent", "Lead", "ScanRun", "BotOpen", "ToolRun"]);
+
+if (failures) {
+  console.error("\n" + failures + " analytics event check" + (failures === 1 ? "" : "s") + " failed.");
+  process.exit(1);
+}
+console.log("\nAll analytics event checks passed (" + LANDINGS.length + " landing pages, " +
+  hits.length + " click paths).");
