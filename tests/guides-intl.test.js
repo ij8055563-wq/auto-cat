@@ -158,7 +158,7 @@ GUIDES_INTL.forEach(g => {
   REF.forEach(r => {
     ok(rel + " carries " + r[0] + " twice (card + footer chip)", count(html, 'href="' + r[1] + '"') === 2,
       count(html, 'href="' + r[1] + '"'));
-    ok(rel + " opens " + r[0] + " safely", html.indexOf('href="' + r[1] + '" target="_blank" rel="noopener noreferrer"') !== -1);
+    ok(rel + " opens " + r[0] + " safely", html.indexOf('href="' + r[1] + '" target="_blank" rel="sponsored noopener noreferrer"') !== -1);
   });
   ok(rel + " has the 176-tool terminal CTA", html.indexOf('class="btn primary" href="' + SITE + '/"') !== -1 && body.indexOf("176") !== -1);
   ok(rel + " has one ft card and one footer row",

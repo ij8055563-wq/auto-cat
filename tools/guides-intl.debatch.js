@@ -423,7 +423,7 @@ const GUIDES_INTL_DE = [
       ["LP-Panel", "LP-Angebot, Burn-Adresse, Sperrdatum und die Mint-Authority des LP in einer Ansicht.", "/#scanPanel"],
       ["Tiefen-Leiter", "Wie viel dein Verkauf in diesem Pool bewegt, in Prozent und in Dollar.", "/#whale-cluster"],
       ["Pool-Vergleich", "Alle Pools eines Mints mit Tiefe und Volumen, damit du den richtigen liest.", "/scan/"],
-      ["Glossar: LP Lock", "Verbrannt, gesperrt und privat, mit den Feldern zum Nachlesen.", "/glossary/lp-lock.html"]
+      ["Glossar: LP Lock", "Verbrannt, gesperrt und privat, mit den Feldern zum Nachlesen.", "/glossary/lp-burn.html"]
     ],
     faq: [
       ["Ist eine gesperrte LP genauso gut wie eine verbrannte?", "Nein. Verbrannt ist ein Zustand ohne Rückweg, gesperrt ist eine Zusage mit Datum und Bedingungen. Bei einer Sperre zählen das Freigabedatum, die gesperrte Höhe gegen das Gesamtangebot der LP und die Frage, ob das Sperrprogramm selbst änderbar ist."],

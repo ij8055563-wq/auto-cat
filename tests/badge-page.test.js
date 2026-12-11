@@ -102,7 +102,7 @@ REF.forEach(function (r) {
   ok("badge carries " + r[0] + " twice (card + footer chip)",
     count(html, 'href="' + r[1] + '"') === 2, count(html, 'href="' + r[1] + '"'));
   ok("badge opens " + r[0] + " safely",
-    html.indexOf('href="' + r[1] + '" target="_blank" rel="noopener noreferrer"') !== -1);
+    html.indexOf('href="' + r[1] + '" target="_blank" rel="sponsored noopener noreferrer"') !== -1);
 });
 ok("badge has the 176-tool ($0) terminal CTA",
   html.indexOf('href="https://autocatsol.com/"') !== -1 && /176-tool terminal \(\$0\)/.test(html));

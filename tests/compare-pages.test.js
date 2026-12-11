@@ -103,7 +103,7 @@ PAGES.forEach(function (p) {
   REF.forEach(function (r) {
     ok(p.slug + " carries " + r[0] + " twice (card + footer chip)", count(html, 'href="' + r[1] + '"') === 2,
       count(html, 'href="' + r[1] + '"'));
-    ok(p.slug + " opens " + r[0] + " safely", html.indexOf('href="' + r[1] + '" target="_blank" rel="noopener noreferrer"') !== -1);
+    ok(p.slug + " opens " + r[0] + " safely", html.indexOf('href="' + r[1] + '" target="_blank" rel="sponsored noopener noreferrer"') !== -1);
   });
   ok(p.slug + " has the tagged 176-tool terminal button", html.indexOf('href="https://autocatsol.com/?utm_source=compare"') !== -1 && /176-tool terminal/.test(html));
   ok(p.slug + " has exactly one ft card and one footer row",

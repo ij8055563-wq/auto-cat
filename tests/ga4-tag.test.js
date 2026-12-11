@@ -26,6 +26,7 @@ var AW = "AW-1861737372";
    to reach GA4 or the paid traffic is invisible. It carries the deferred
    loader and the config line, like every other content page. */
 var CLEAN = [
+  "404.html", /* the error page: an address that does not exist is not a visit, and AdSense has no business on a 404 */
   "bot.html",
   "dev/json-formatter.html",
   "embed.html",

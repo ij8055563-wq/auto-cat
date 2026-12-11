@@ -126,18 +126,20 @@ const listed = new Set(locs.map(fileFor));
 except the number.
 
    What is still deliberately outside the index and so outside the sitemap:
-   ai.html (the ad landing, pinned byte-for-byte below) and the holder
+   ai.html (the ad landing, pinned byte-for-byte below), the holder
    announcement, holders/index.html, which describes a feature that is not
-   switched on yet. Neither may ever be added to the sitemap, which stays at
-   750 URLs.
+   switched on yet, and 404.html, the error page GitHub Pages serves for an
+   address that does not exist — it carries noindex,follow on purpose. None
+   of the three may ever be added to the sitemap, which stays at 750 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
    its URL from sitemap.xml. */
-const NON_INDEXED = new Set(["ai.html", "holders/index.html"]);
+const NON_INDEXED = new Set(["ai.html", "holders/index.html", "404.html"]);
 const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
 ok("every HTML page except the deliberately unlisted ones is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
 ok("ai.html is deliberately not in the sitemap", locs.some(l => /\/ai\.html$/.test(l)) === false);
+ok("404.html is deliberately not in the sitemap", locs.some(l => /\/404\.html$/.test(l)) === false);
 ok("the holder page is deliberately not in the sitemap",
   locs.some(l => l === SITE + "/holders/index.html" || l === SITE + "/holders/") === false);
 const FLIPPED = ["action.html", "mcp.html", "bot.html", "embed.html", "reports/2026-w50.html",

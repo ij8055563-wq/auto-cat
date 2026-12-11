@@ -47,7 +47,7 @@ ok("the scan bar sits after the scan result", html.indexOf('id="scanOut"') < htm
 
 REF.forEach(function (r) {
   var name = r[0], href = r[1], tag = r[2];
-  var anchorRe = new RegExp('<a class="ft-btn [^"]+" href="' + href.replace(/[.?&]/g, function (c) { return "\\" + c; }) + '" target="_blank" rel="noopener noreferrer"', "g");
+  var anchorRe = new RegExp('<a class="ft-btn [^"]+" href="' + href.replace(/[.?&]/g, function (c) { return "\\" + c; }) + '" target="_blank" rel="sponsored noopener noreferrer"', "g");
   var anchors = html.match(anchorRe) || [];
   ok("index.html links " + name + " twice with target=_blank + rel=noopener noreferrer", anchors.length === 2, anchors.length);
   ok("index.html tags " + name + " with its fee / feature line", count(html, "<b>" + name + "</b><em data-i18n-key") === 2,
