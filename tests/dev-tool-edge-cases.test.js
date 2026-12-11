@@ -256,7 +256,7 @@ console.log("\n== the pages and the docs ==");
 const readme = read("README.md");
 ok("README names this guard", /dev-tool-edge-cases/.test(readme));
 const testFiles = fs.readdirSync(path.join(ROOT, "tests")).filter(f => /\.test\.js$/.test(f));
-ok("the suite is 86 files", testFiles.length === 86, testFiles.length);
+ok("the suite is 87 files", testFiles.length === 87, testFiles.length);
 
 if (failures) {
   console.error("\n" + failures + " edge-case check" + (failures === 1 ? "" : "s") + " failed.");

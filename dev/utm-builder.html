@@ -504,7 +504,7 @@ table.params td.t{width:1%;white-space:nowrap}
 
   <h2 id="parser">Reading a link someone sent you</h2>
   <p>Paste any address into the destination field and press <b>Read parameters from the URL</b>. The builder splits the query string into a table, labels each row as a campaign tag or as a custom parameter, and copies the five UTM values into the fields if they are still empty. This is the fastest way to answer “which campaign is this link from?” without opening a spreadsheet, and it is also how you check a partner's link before you publish it.</p>
-  <p>Two details are worth knowing. A repeated parameter such as two different <code>utm_source</code> values is legal in a URL, but tools disagree about which one wins, so the builder keeps the field value and removes the rest. And any parameter that is not a UTM tag — an affiliate ID, a language flag, a tracking key from your own site — is kept untouched in its original order, because dropping it could break the link.</p>
+  <p>Three details are worth knowing. A repeated parameter such as two different <code>utm_source</code> values is legal in a URL, but tools disagree about which one wins, so the builder keeps the field value and removes the rest. Any parameter that is not a UTM tag — an affiliate ID, a language flag, a tracking key from your own site — is kept untouched in its original order, because dropping it could break the link. And parameter names are case-sensitive: <code>UTM_SOURCE</code> from link shorteners and ad platforms that shout is not <code>utm_source</code> to the analytics tool, so it travels beside the standard key rather than replacing it, and the report counts the same campaign twice. The builder keeps such a parameter, labels it in the table and warns, because rewriting a partner's link without saying so would be worse.</p>
 
   <h2 id="privacy">What happens to the link</h2>
   <p>Everything here runs in the tab: parsing, encoding, the QR drawing and the copy button. There is no upload call, no account and no server that could keep a copy. That matters because campaign links sometimes carry an internal page name or a partner code before launch. Close the tab and the draft is gone.</p>
@@ -1699,6 +1699,16 @@ table.params td.t{width:1%;white-space:nowrap}
             ' values. The builder keeps the field value and removes the rest.');
         }
       });
+      /* UTM_SOURCE is not utm_source to an analytics tool: the parameter names
+         are case-sensitive, so a capitalised one arrives beside the standard
+         key the builder writes, and reports split the same campaign in two. */
+      parsed.params.forEach(function (p) {
+        var lower = String(p.key).toLowerCase();
+        if (UTM_KEYS.indexOf(lower) !== -1 && p.key !== lower) {
+          add('warn', p.key + ' is ' + lower + ' in capitals. Parameter names are case-sensitive, so this link would carry both ' +
+            lower + ' and ' + p.key + ', and a report would count them as two different parameters. Use ' + lower + ' only.');
+        }
+      });
       var unknownUtm = parsed.params.filter(function (p) {
         return /^utm_/.test(p.key) && UTM_KEYS.indexOf(p.key) === -1;
       });
@@ -1906,8 +1916,9 @@ table.params td.t{width:1%;white-space:nowrap}
         var t = doc.createElement('td');
         t.className = 't';
         var tag = doc.createElement('span');
+        var clash = !isUtm && E.UTM_KEYS.indexOf(String(p.key).toLowerCase()) !== -1;
         tag.className = isUtm ? 'tag lossless' : 'tag';
-        tag.textContent = isUtm ? 'campaign' : 'kept';
+        tag.textContent = isUtm ? 'campaign' : (clash ? 'kept · wrong case' : 'kept');
         t.appendChild(tag);
         tr.appendChild(k);
         tr.appendChild(v);

@@ -239,6 +239,7 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
 .bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
 .hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline.warn{color:#ffc98a}
 .hintline b{color:var(--muted)}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
 .toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -399,6 +400,8 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
       <button type="button" class="mode" id="tabShift" role="tab" aria-selected="false" aria-controls="panelShift">Add or subtract</button>
       <button type="button" class="mode" id="tabAge" role="tab" aria-selected="false" aria-controls="panelAge">Age &amp; next birthday</button>
     </div>
+
+    <p class="hintline warn" id="yearNote" aria-live="polite" hidden></p>
 
     <!-- ---------------------------------------------------------------- -->
     <div class="panel" id="panelBetween" role="tabpanel" aria-labelledby="tabBetween">
@@ -591,7 +594,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   <h2 id="how">How to use the date calculator</h2>
   <ol>
     <li><b>Pick the mode.</b> “Days between dates” answers “how long between these two days”, “Add or subtract” answers “what date is 90 days from here”, and “Age &amp; next birthday” answers “how old exactly, and when is the next birthday”.</li>
-    <li><b>Set the dates.</b> The <b>Today</b> buttons fill in today’s date from your device, which is what most people want for deadlines, notice periods and countdowns.</li>
+    <li><b>Set the dates.</b> The <b>Today</b> buttons fill in today’s date from your device, which is what most people want for deadlines, notice periods and countdowns. Write the year in four digits: <b>2024-01-01</b>. A browser with no date picker, or a date pasted in, is read literally, so <b>24-1-1</b> is the year 24 and the page says so under the tabs.</li>
     <li><b>Decide whether both ends count.</b> A gap is normally measured half-open — 1 January to 2 January is one day — so tick “Count both start and end day” when you mean calendar squares on a wall planner instead of elapsed days.</li>
     <li><b>Read the second line, not just the big number.</b> A total of 219 days is also seven months and a few days, 31 weeks, or about 157 working days. Which of those numbers matters depends on whether you are booking a hotel, a tenancy or a project.</li>
     <li><b>For a deadline, shift the date instead of counting by hand.</b> 90 days after an invoice date, six weeks before an event, or ten business days from a request are all one field and one click.</li>
@@ -873,6 +876,17 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     return isValid(d) ? d : null;
   }
 
+  /* The year as it was written, when it was written short: '24-1-1' is a real
+     date — the year 24 — so parse() cannot refuse it, but a reader who typed it
+     almost always meant 2024. Returns the year, or null when the text carries
+     four digits or is not a date at all. */
+  function shortYear(text) {
+    if (typeof text !== 'string') return null;
+    var m = /^\s*(\d{1,4})-(\d{1,2})-(\d{1,2})\s*$/.exec(text);
+    if (!m || m[1].length > 2) return null;
+    return parseInt(m[1], 10);
+  }
+
   function toUTC(d) {
     return Date.UTC(d.y, d.m - 1, d.d);
   }
@@ -1073,6 +1087,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     daysInMonth: daysInMonth,
     isValid: isValid,
     parse: parse,
+    shortYear: shortYear,
     iso: iso,
     toUTC: toUTC,
     fromUTC: fromUTC,
@@ -1185,7 +1200,8 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
       ageHint: $('ageHint'),
       status: $('status'),
       statusText: $('statusText'),
-      todayNote: $('todayNote')
+      todayNote: $('todayNote'),
+      yearNote: $('yearNote')
     };
 
     var state = { mode: 'between', lastCopy: '', lastResult: null };
@@ -1420,10 +1436,38 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
 
     /* ---- wiring -------------------------------------------------------- */
 
+    /* A field typed as '24-1-1' is the year 24, not 2024. A native date picker
+       always writes four digits, so this only appears where the input fell back
+       to text or a date was pasted in — which is exactly where it is needed. */
+    var dateFields = function () {
+      if (state.mode === 'between') return [[el.startDate, 'Start date'], [el.endDate, 'End date']];
+      if (state.mode === 'shift') return [[el.shiftDate, 'Start from']];
+      return [[el.birthDate, 'Birth date'], [el.refDate, 'Reference date']];
+    };
+
+    function paintYearNote() {
+      if (!el.yearNote) return;
+      var lines = [];
+      dateFields().forEach(function (pair) {
+        var input = pair[0];
+        if (!input || !input.value) return;
+        var year = E.shortYear(input.value);
+        if (year === null) return;
+        lines.push(pair[1] + ' "' + input.value + '" is read as the year ' + year + ', which is not what a two-digit year usually means.');
+      });
+      el.yearNote.hidden = lines.length === 0;
+      el.yearNote.textContent = lines.length
+        ? lines.join(' ') + ' Write the year in four digits — 2024-01-01 — if that is what you meant.'
+        : '';
+    }
+
     function render() {
-      if (state.mode === 'between') return renderBetween();
-      if (state.mode === 'shift') return renderShift();
-      return renderAge();
+      var out;
+      if (state.mode === 'between') out = renderBetween();
+      else if (state.mode === 'shift') out = renderShift();
+      else out = renderAge();
+      paintYearNote();
+      return out;
     }
 
     function on(node, event, handler) {

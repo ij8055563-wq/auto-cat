@@ -240,6 +240,7 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
 .bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#14F195,#9945FF)}
 .hintline{font-family:var(--mono);font-size:11.5px;color:var(--muted-2);margin:10px 0 0}
+.hintline.warn{color:#ffc98a}
 .hintline b{color:var(--muted)}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 0}
 .toolbar .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -794,7 +795,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
 
   <h2 id="rounding">Why every share is rounded up</h2>
   <p>Splitting evenly almost never produces an amount people can pay. Three people on 108.48 owe 36.16 each, and nobody has 16 cents; two people on 49,500 won owe 24,750 each, which is fine, but three owe 16,500 and the won is not the problem — the problem is when the total is 10,000 and three people owe 3,333.33. Rounding each share up solves it: everyone pays a round number, the collection covers the bill, and the difference is stated as an amount instead of disappearing.</p>
-  <p>Rounding up is not free, and the page never pretends it is. On 85.50 plus tax and an 18% tip, three people at 37.00 put 111.00 on the table against a bill of 108.48 — 2.52 extra, which is either an extra tip or a small refund to one person. The worst case for a table of n people is just under n × the step, so a table of ten rounding to the next dollar can leave close to ten dollars over, and ten people rounding to the next hundred won close to a thousand won. If that is too much, choose “Exact” and let one person cover the remainder — the page tells you what that remainder is.</p>
+  <p>Rounding up is not free, and the page never pretends it is. On 85.50 plus tax and an 18% tip, three people at 37.00 put 111.00 on the table against a bill of 108.48 — 2.52 extra, which is either an extra tip or a small refund to one person. The worst case for a table of n people is just under n × the step, so a table of ten rounding to the next dollar can leave close to ten dollars over, and ten people rounding to the next hundred won close to a thousand won. If that is too much, choose “Exact” and let one person cover the remainder — the page tells you what that remainder is. One case gets a warning instead of a plain line: when the step is larger than the share itself, as a whole-dollar rounding is on a one-dollar bill split ten ways, the table would collect ten times what is owed, and the page says so and points back at Exact and at a smaller step.</p>
 
   <h2 id="uneven">When the split is not even</h2>
   <p>Someone had the steak and someone had soup, and an even split is not fair. This page splits evenly by design, because that is the decision most tables actually make; for the other case, price each person's own items. Put one person's subtotal in the bill field, keep the same tax and tip rates, set the people to 1, and read the total — that is what that person owes for the same service at the same rate. Repeat for each person. The shares then add up to the whole bill to within a cent or two of independent rounding, which is exactly the rounding a real receipt does.</p>
@@ -1147,6 +1148,24 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     return { even: false, each: base, extra: remainder };
   }
 
+  /* A step larger than the share itself is arithmetic that works and advice that
+   * does not: on a 1.00 bill split ten ways, rounding each share up to the next
+   * 1.00 collects 10.00, ten times what is owed. Above double the bill the page
+   * says so instead of printing the collection as a rounding detail. Returns null
+   * when the rounding is small enough to read as rounding. */
+  function roundingWarning(result) {
+    if (!result || !(result.extra > 0) || !(result.total > 0)) return null;
+    var multiple = result.collected / result.total;
+    if (multiple < 2) return null;
+    return {
+      extra: result.extra,
+      total: result.total,
+      collected: result.collected,
+      multiple: multiple >= 100 ? Math.round(multiple) : Math.round(multiple * 10) / 10,
+      pct: Math.round((result.extra / result.total) * 100)
+    };
+  }
+
   var api = {
     CURRENCIES: CURRENCIES,
     PRESETS: PRESETS,
@@ -1161,7 +1180,8 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     formatStep: formatStep,
     normalize: normalize,
     compute: compute,
-    exactNote: exactNote
+    exactNote: exactNote,
+    roundingWarning: roundingWarning
   };
 
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -1288,6 +1308,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
       setText(el.outTip, '—');
       setText(el.outTotal, '—');
       if (el.body) el.body.innerHTML = '';
+      if (el.roundNote) el.roundNote.className = 'hintline';
       setText(el.roundNote, reason || '');
       setText(el.bigNote, '');
       setStatus('bad', 'Check the inputs');
@@ -1354,9 +1375,18 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
         el.body.innerHTML = rows.join('');
       }
 
-      setText(el.roundNote, result.extra > 0
-        ? 'Rounding up leaves ' + money(result.extra) + ' on the table — tip it, or have one person pay ' + money(result.extra) + ' less if the place takes exact amounts.'
-        : 'The shares add up to the bill exactly.');
+      var warn = E.roundingWarning ? E.roundingWarning(result) : null;
+      el.roundNote.className = warn ? 'hintline warn' : 'hintline';
+      if (warn) {
+        setText(el.roundNote, 'Careful — rounding up adds ' + money(result.extra) + ' to a ' + money(result.total) +
+          ' bill, so the table would collect ' + warn.multiple + '× what is owed. Each share is rounded up to ' +
+          E.formatStep(result.step, sym()) + ' when the exact share is only ' + money(result.perPerson) +
+          '. Choose Exact, or a smaller step.');
+      } else {
+        setText(el.roundNote, result.extra > 0
+          ? 'Rounding up leaves ' + money(result.extra) + ' on the table — tip it, or have one person pay ' + money(result.extra) + ' less if the place takes exact amounts.'
+          : 'The shares add up to the bill exactly.');
+      }
 
       setStatus('ok', result.people + (result.people === 1 ? ' payer' : ' payers') + ' · ' + money(result.pay) + ' each');
     }

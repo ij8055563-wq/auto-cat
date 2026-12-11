@@ -685,7 +685,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
 
         <div class="card">
           <h3>Block lengths</h3>
-          <span class="sub">Applied to the next block, so a running timer is not cut short.</span>
+          <span class="sub">Applied to the next block, so a timer that is running or paused is not cut short.</span>
           <div class="setgrid">
             <div class="field">
               <label for="setFocus">Focus (min)</label>
@@ -752,7 +752,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   <p>A background tab is slowed down by most browsers — sometimes to a tick a second, sometimes far less. The countdown is therefore computed from the real elapsed time on each tick rather than by subtracting a second per tick, so a timer left in a background tab still ends at the right moment and shows the correct time when you return. Nothing is lost if the machine sleeps; the block simply finishes late and the next one starts when the page wakes.</p>
 
   <h2 id="privacy">The list stays on your device</h2>
-  <p>Tasks and today's count are written to the browser's local storage on your own machine. There is no account, no upload and no server storage, and the page sends nothing you type. A private window keeps them only until it closes, and clearing the site data removes them; if the browser blocks storage entirely the timer still runs and holds the list in memory for as long as the tab is open. A task list like this is a small thing to lose, but it is a list of what you were working on, and it is not sent anywhere.</p>
+  <p>Tasks and today's count are written to the browser's local storage on your own machine. There is no account, no upload and no server storage, and the page sends nothing you type. A private window keeps them only until it closes, and clearing the site data removes them; if the browser blocks storage entirely the timer still runs and holds the list in memory for as long as the tab is open. A task list like this is a small thing to lose, but it is a list of what you were working on, and it is not sent anywhere. The record is dated: when midnight passes with the page still open, the block count and the minutes start again at zero, and the tasks come back with you.</p>
 
   <h2 id="faq">Frequently asked questions</h2>
   <details open>
@@ -1013,6 +1013,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
       cfg: c,
       phase: 'focus',
       round: 1,
+      /* blockMs is the length the block in progress was started with. The block
+         lengths in cfg are the lengths of the next block, so a change made while
+         the timer is paused cannot rewrite the block you are halfway through. */
+      blockMs: Math.round(c.focus * MINUTE),
       remaining: Math.round(c.focus * MINUTE),
       running: false,
       startStamp: null,
@@ -1024,16 +1028,20 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   }
 
   /* Applying settings keeps the clock honest: an idle button that has not been
-     started yet snaps to the new length, a running one keeps counting and picks
-     the new length up at the next phase. */
+     started yet snaps to the new length, a running one keeps counting, and a
+     paused one keeps both its remaining time and the length it will be credited
+     with, because the change is for the next block. */
   function setConfig(state, patch) {
-    var oldFull = !state.running && Math.abs(state.remaining - durationOf(state)) < 1;
+    var oldFull = !state.running && Math.abs(state.remaining - state.blockMs) < 1;
     var merged = {};
     var k;
     for (k in state.cfg) { if (Object.prototype.hasOwnProperty.call(state.cfg, k)) merged[k] = state.cfg[k]; }
     for (k in patch) { if (Object.prototype.hasOwnProperty.call(patch, k)) merged[k] = patch[k]; }
     state.cfg = normalizeConfig(merged);
-    if (oldFull) state.remaining = durationOf(state);
+    if (oldFull) {
+      state.blockMs = durationOf(state);
+      state.remaining = state.blockMs;
+    }
     if (state.round > state.cfg.interval) state.round = state.cfg.interval;
     return state;
   }
@@ -1047,7 +1055,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   }
 
   function progress(state, now) {
-    var total = durationOf(state);
+    var total = state.blockMs || durationOf(state);
     if (!total) return 0;
     return clamp(1 - remainingMs(state, now) / total, 0, 1);
   }
@@ -1055,7 +1063,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   function start(state, now) {
     if (state.running) return state;
     var t = typeof now === 'number' && isFinite(now) ? now : 0;
-    if (state.remaining <= 0) state.remaining = durationOf(state);
+    if (state.remaining <= 0) {
+      state.blockMs = durationOf(state);
+      state.remaining = state.blockMs;
+    }
     state.remainingAtStart = state.remaining;
     state.startStamp = t;
     state.running = true;
@@ -1075,9 +1086,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     return state.running ? pause(state, now) : start(state, now);
   }
 
-  /* Restart the current phase at its full length. */
+  /* Restart the current phase at its full length, with the length set now. */
   function reset(state) {
-    state.remaining = durationOf(state);
+    state.blockMs = durationOf(state);
+    state.remaining = state.blockMs;
     state.running = false;
     state.startStamp = null;
     state.remainingAtStart = null;
@@ -1122,15 +1134,19 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     };
     if (finished === 'focus') {
       info.counted = true;
-      info.minutes = state.cfg.focus;
+      /* The credit is the block that ran, not the length the settings hold now:
+         a block paused at 25 minutes and finished after the setting moved to 50
+         banks 25. */
+      info.minutes = Math.round(state.blockMs / MINUTE);
       state.completed += 1;
-      state.focusedMs += durationOf(state, 'focus');
+      state.focusedMs += state.blockMs;
       info.completed = state.completed;
     } else {
       afterBreak(state);
     }
     state.phase = info.next;
-    state.remaining = durationOf(state, info.next);
+    state.blockMs = durationOf(state, info.next);
+    state.remaining = state.blockMs;
     state.startStamp = null;
     state.remainingAtStart = null;
     state.running = false;
@@ -1152,7 +1168,8 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     };
     if (state.phase !== 'focus') afterBreak(state);
     state.phase = info.next;
-    state.remaining = durationOf(state, info.next);
+    state.blockMs = durationOf(state, info.next);
+    state.remaining = state.blockMs;
     state.startStamp = null;
     state.remainingAtStart = null;
     state.running = false;
@@ -1200,23 +1217,36 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     return out;
   }
 
-  /* storage is any object with getItem/setItem — the page passes localStorage,
-     the tests pass a plain map, and a browser that blocks storage gets a map. */
+  /* One record, keyed by the calendar day. The block count and the focused
+     time belong to that day; the task list belongs to the reader, so it comes
+     back whatever the date says. A page left open past midnight therefore keeps
+     its checklist and starts the day's count again. */
   function readDay(store, now) {
     var key = todayKey(now);
     var raw = null;
     try { raw = store && store.getItem ? store.getItem(STORE_KEY) : null; } catch (e) { raw = null; }
     var data = null;
     if (raw) { try { data = JSON.parse(raw); } catch (e) { data = null; } }
-    if (!data || typeof data !== 'object' || data.date !== key) {
+    if (!data || typeof data !== 'object') {
       return { date: key, completed: 0, focusedMs: 0, tasks: [] };
     }
+    var tasks = sanitizeTasks(data.tasks);
+    if (data.date !== key) return { date: key, completed: 0, focusedMs: 0, tasks: tasks };
     return {
       date: key,
       completed: whole(data.completed, 0, 500, 0),
       focusedMs: typeof data.focusedMs === 'number' && isFinite(data.focusedMs) ? Math.max(0, Math.min(500 * 60 * MINUTE, data.focusedMs)) : 0,
-      tasks: sanitizeTasks(data.tasks)
+      tasks: tasks
     };
+  }
+
+  /* A day record seen through the clock: when the date has turned, the counts
+     start from zero and the tasks come along. Returns the same object when the
+     record already belongs to today, so a caller can tell the two apart. */
+  function rollDay(day, now) {
+    var key = todayKey(now);
+    if (day && day.date === key) return day;
+    return { date: key, completed: 0, focusedMs: 0, tasks: day ? sanitizeTasks(day.tasks) : [] };
   }
 
   function writeDay(store, day) {
@@ -1328,6 +1358,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     todayKey: todayKey,
     sanitizeTasks: sanitizeTasks,
     readDay: readDay,
+    rollDay: rollDay,
     writeDay: writeDay,
     memoryStore: memoryStore,
     pickStore: pickStore,
@@ -1559,12 +1590,26 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
       if (el.taskEmpty) el.taskEmpty.hidden = tasks.length > 0;
     }
 
+    /* Midnight with the page still open: the count and the minutes are
+       yesterday's, so they start again, and the tasks stay because they are the
+       reader's list rather than the day's. */
+    function syncDay() {
+      var next = E.rollDay(day, Date.now());
+      if (next === day) return false;
+      day = next;
+      state.completed = 0;
+      state.focusedMs = 0;
+      return true;
+    }
+
     function save() {
+      syncDay();
       day = { date: E.todayKey(Date.now()), completed: state.completed, focusedMs: state.focusedMs, tasks: tasks };
       E.writeDay(store, day);
     }
 
     function render(now) {
+      syncDay();
       paintTime(now);
       paintDots();
       paintDay();
