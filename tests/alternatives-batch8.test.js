@@ -3,7 +3,7 @@
    tests/alternatives-batch8.test.js
 
    The ten pages added to /alternatives/ on 2026-12-12, when the cluster
-   went from forty-five to fifty-five — each one the next question a reader
+   went from forty-five to sixty-five — each one the next question a reader
    of the same tool has: the replacement rather than the test, the query on
    one line rather than the pretty-printed one, the tags read out of a
    campaign link rather than a link built, the hour in a city now rather
@@ -18,20 +18,20 @@
    these ten pages and for the rule they stretch:
 
      1. The ten slugs are in the data, on disk, self-canonical, and the
-        cluster is fifty-five pages in all.
-     2. No two of the fifty-five share a title, a description or a keyword.
+        cluster is sixty-five pages in all.
+     2. No two of the sixty-five share a title, a description or a keyword.
      3. Every new page compares on the account, and its own column says the
         account is never asked for.
      4. Every new page cites a source outside autocatsol.com, with the check
         date in its own fine print and in the rendered sources block.
      5. The tool each page's primary CTA opens is the tool its data names,
         that file exists, and a tool card links it too.
-     6. The tool cap: three tools now carry a third job, because fifty-five
+     6. The tool cap: three tools now carry a third job, because sixty-five
         pages across thirty-one tools cannot all be a second. What may not
         repeat is the JOB — each new page's matrix row names a search no
         other row names, and no tool carries a fourth page.
      7. The hub's matrix carries one row per page under an ItemList of
-        fifty-five, and llms.txt carries fifty-five direct links inside its
+        sixty-five, and llms.txt carries sixty-five direct links inside its
         gzip budget.
 
    Run:  node tests/alternatives-batch8.test.js
@@ -89,7 +89,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-eight pages exist, and are self-canonical");
-ok("the cluster holds fifty-five pages", PAGES.length === 55, PAGES.length);
+ok("the cluster holds sixty-five pages", PAGES.length === 65, PAGES.length);
 BATCH8.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -101,11 +101,11 @@ BATCH8.forEach(slug => {
     html.indexOf('<link rel="canonical" href="' + SITE + "/alternatives/" + slug + '.html">') !== -1);
   ok(slug + ": names its check date", html.indexOf("Checked " + LAST_CHECKED) !== -1);
   ok(slug + ": three steps with anchors", (html.match(/<li id="step-\d">/g) || []).length === 3);
-  ok(slug + ": carries the build stamp", html.indexOf('name="autocat-build" content="2026-12-12-alternatives55a"') !== -1);
+  ok(slug + ": carries the build stamp", html.indexOf('name="autocat-build" content="2026-12-12-alternatives65a"') !== -1);
 });
 
 /* ---------- 2. no two pages share a title, description or keyword ---------- */
-console.log("\n== fifty-five pages, fifty-five searches");
+console.log("\n== sixty-five pages, sixty-five searches");
 function dupes(values) {
   const seen = {}, out = [];
   values.forEach(v => {
@@ -209,7 +209,7 @@ ok("exactly three tools carry a third job",
 ok("every tool in the cluster serves at least one job", Object.keys(jobsPerTool).length >= 20, Object.keys(jobsPerTool).length);
 
 /* ---------- 7. the hub's matrix is the cluster ---------- */
-console.log("\n== the hub matrix carries every one of the fifty-five");
+console.log("\n== the hub matrix carries every one of the sixty-five");
 ok("the matrix has one row per page", HUB.matrix.length === PAGES.length, [HUB.matrix.length, PAGES.length]);
 const matrixLinks = HUB.matrix.map(r => r[2]);
 ok("every matrix row links a file that exists", matrixLinks.every(exists), matrixLinks.filter(l => !exists(l)));
@@ -223,34 +223,34 @@ ok("each new job appears in the matrix once",
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("55 comparisons") !== -1);
-ok("the hub calls the cluster fifty-five in its heading", hub.indexOf("Fifty-five jobs finished") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("65 comparisons") !== -1);
+ok("the hub calls the cluster sixty-five in its heading", hub.indexOf("Sixty-five jobs finished") !== -1);
 ok("every new page has a hub card",
   BATCH8.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
-ok("the ItemList counts fifty-five", (() => {
+ok("the ItemList counts sixty-five", (() => {
   const g = JSON.parse(hub.split('<script type="application/ld+json">')
     .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);
   const l = (g["@graph"] || [g]).find(n => n["@type"] === "ItemList");
-  return l.itemListElement.length === 55 && l.numberOfItems === 55;
+  return l.itemListElement.length === 65 && l.numberOfItems === 65;
 })());
 
 /* ---------- 8. sitemap, llms.txt and the home chip ---------- */
 console.log("\n== the ten are indexed: sitemap, llms.txt, the home footer");
 const sitemap = read("sitemap.xml");
-ok("sitemap.xml holds 807 URLs", (sitemap.match(/<loc>/g) || []).length === 807,
+ok("sitemap.xml holds 817 URLs", (sitemap.match(/<loc>/g) || []).length === 817,
   (sitemap.match(/<loc>/g) || []).length);
 BATCH8.forEach(slug => ok("sitemap lists the new page once",
   (sitemap.match(new RegExp("<loc>" + SITE + "/alternatives/" + slug + "\\.html</loc>", "g")) || []).length === 1));
 const llms = read("llms.txt");
-ok("llms.txt carries fifty-five direct links",
-  (llms.match(/^- \[[^\]]*\]\(https:\/\/autocatsol\.com\/alternatives\/[a-z0-9-]+\.html\)/gm) || []).length === 55,
+ok("llms.txt carries sixty-five direct links",
+  (llms.match(/^- \[[^\]]*\]\(https:\/\/autocatsol\.com\/alternatives\/[a-z0-9-]+\.html\)/gm) || []).length === 65,
   (llms.match(/^- \[[^\]]*\]\(https:\/\/autocatsol\.com\/alternatives\/[a-z0-9-]+\.html\)/gm) || []).length);
 BATCH8.forEach(slug => ok("llms.txt links the new page", llms.indexOf("(" + SITE + "/alternatives/" + slug + ".html)") !== -1));
 ok("llms.txt keeps its gzip budget", zlib.gzipSync(llms, { level: 9 }).length < 8192,
   zlib.gzipSync(llms, { level: 9 }).length);
-ok("llms.txt counts the cluster as fifty-five", llms.indexOf("55 no-upload alternatives") !== -1);
+ok("llms.txt counts the cluster as sixty-five", llms.indexOf("65 no-upload alternatives") !== -1);
 ok("the home footer carries the hub with the new count",
-  read("index.html").indexOf('<a href="alternatives/">55 no-upload alternatives</a>') !== -1);
+  read("index.html").indexOf('<a href="alternatives/">65 no-upload alternatives</a>') !== -1);
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-eight checks passed") +
   " (" + pass + " passed" + (fail ? ", " + fail + " failed" : "") + ")");

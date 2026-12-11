@@ -388,7 +388,16 @@ const { SEVENTH_B } = require("./alternatives-pages.batch7b.js");
    Split across three files, as batches five and six were. */
 const { EIGHTH_A } = require("./alternatives-pages.batch8a.js");
 const { EIGHTH_B } = require("./alternatives-pages.batch8b.js");
-const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B);
+/* Batch nine (2026-12-12): ten more pages, each the next question a reader
+   of a tool the cluster already covers arrives with — is this token still
+   valid, how old am I exactly, what is the market cap at this supply, what
+   do I pay after 30% off, how long does money take to double, how many
+   lamports is a SOL, what compute unit limit should I set, a 50-minute
+   study block, rent split evenly and rounded to cash, and the largest
+   trade that stays inside a slippage tolerance. Split across two files. */
+const { NINTH_A } = require("./alternatives-pages.batch9a.js");
+const { NINTH_B } = require("./alternatives-pages.batch9b.js");
+const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B, NINTH_A, NINTH_B);
 
 /* One line per page for the related cards, the hub and the home footer row.
    [chip label, what it saves you from] */
@@ -451,17 +460,28 @@ const SHORT = {
   "url-encoder-online": ["URL encoder", "Percent-encode a link in the tab, on a page with no file box"],
   "text-sha256-hash": ["Text hash", "SHA-256 of a string that never leaves the page"],
   "resize-image-online": ["Image resize", "A photo fitted to 1280, 800 or an exact width, locally"],
-  "random-string-generator": ["Random string", "An API key longer than 32 characters, drawn in the tab"]
+  "random-string-generator": ["Random string", "An API key longer than 32 characters, drawn in the tab"],
+  /* batch nine */
+  "jwt-expiration-check": ["JWT expiry", "exp and nbf as UTC, and whether the token has already lapsed"],
+  "age-calculator-by-birthday": ["Age calculator", "Exact age, days lived and the next birthday, from one date"],
+  "market-cap-calculator": ["Market cap", "Price times circulating supply, and what full dilution implies"],
+  "percent-off-calculator": ["Percent off", "Final price, the saving, and the price before the sale"],
+  "doubling-time-calculator": ["Doubling time", "How long money takes to double, exactly, beside the Rule of 72"],
+  "sol-to-lamports": ["SOL to lamports", "Nine decimals both ways, with no floating-point slip"],
+  "compute-unit-limit": ["Compute unit limit", "What a limit and a priority price cost, before you sign"],
+  "fifty-minute-timer": ["50-minute timer", "A 50/10 block with a task list, and no account to keep"],
+  "rent-split-calculator": ["Rent split", "An even share rounded up to cash, with the surplus printed"],
+  "slippage-tolerance-calculator": ["Slippage tolerance", "The largest trade that stays inside your 1% rule"]
 };
 
 /* The hub's own copy. The table is the one screen that answers the whole
    question: which free cap the incumbent has, and where the work moves to. */
 const HUB = {
   title: "Free Alternatives With No Upload and No Sign-Up | AutoCat",
-  desc: "Fifty-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, diffs, cron, images, Base64, Markdown, passwords, hashes, sizes, calories, colours, QR and more — each with the incumbent's real cap.",
-  h1: "Fifty-five jobs finished in the tab, with no account and nothing uploaded",
-  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These fifty-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
-  matrixHead: "The fifty-five jobs, the incumbent's free cap, and where the work moves",
+  desc: "Sixty-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, JSON, diffs, cron, images, Base64, Markdown, passwords, hashes, sizes, calories, colours, QR, JWT expiry, market cap, lamports and more — each with the incumbent's real cap.",
+  h1: "Sixty-five jobs finished in the tab, with no account and nothing uploaded",
+  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These sixty-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
+  matrixHead: "The sixty-five jobs, the incumbent's free cap, and where the work moves",
   matrix: [
     ["Merge a PDF", "Smallpdf: 2 tasks a day, 5 MB · iLovePDF: 25 files, 100 MB", "/dev/pdf-merge.html", "PDF merge"],
     ["Format JSON", "JSONFormatter.org: save feature uploads, anonymous saves public", "/dev/json-formatter.html", "JSON formatter"],
@@ -517,7 +537,17 @@ const HUB = {
     ["Encode a URL without posting it", "urlencoder.org: a 100 MB file box for the same job", "/dev/base64-url.html", "URL encoder"],
     ["Hash a text with SHA-256", "emn178: local, but its share link carries the input", "/dev/uuid-hash.html", "Text hash"],
     ["Fit a photo to a pixel width", "iLoveIMG: bulk resize on their servers — Squoosh: local, one at a time", "/dev/image-compressor.html", "Image resize"],
-    ["Draw a random API key", "RANDOM.ORG: 32 characters a string, drawn on their server", "/dev/password-generator.html", "Random string"]
+    ["Draw a random API key", "RANDOM.ORG: 32 characters a string, drawn on their server", "/dev/password-generator.html", "Random string"],
+    ["Check whether a JWT has expired", "jwt.io: exp stays a Unix number — token.dev: a signing-key box, no expiry mark", "/dev/jwt-decoder.html", "JWT expiry"],
+    ["Work out an exact age", "Calculator.net: age in seven units at a date — Omni: any unit from milliseconds to years", "/dev/date-calculator.html", "Age calculator"],
+    ["Price a token's market cap", "CoinGecko Demo: 10,000 credits a month — CoinMarketCap: a free Basic key", "/dev/fdv-calculator.html", "Market cap"],
+    ["Take 30% off a price", "Calculator.net: a second stackable discount — Omni: no reverse or tax field", "/dev/percentage-calculator.html", "Percent off"],
+    ["See how long money takes to double", "Omni: the rule and the exact answer — Moneychimp: triple and 4× too", "/dev/compound-interest-calculator.html", "Doubling time"],
+    ["Turn SOL into lamports", "ChainMaths and Builderz: exact integer maths, a typed or fetched price", "/dev/lamports-rent.html", "SOL to lamports"],
+    ["Decide a compute unit limit", "Solana docs: 200,000 default, 1,400,000 cap — Helius: 1M credits free", "/dev/priority-fee.html", "Compute unit limit"],
+    ["Run a 50-minute study timer", "TomatoTimers: free, no premium tier — Pomofocus: reports behind Premium", "/dev/pomodoro-timer.html", "50-minute timer"],
+    ["Split the rent between roommates", "FairTally: 2 to 10 people, income or custom — Splitwise: an account each", "/dev/tip-split-calculator.html", "Rent split"],
+    ["Find the largest trade inside 1% slippage", "Jupiter: quote again, bigger — DexScreener: liquidity at 300 requests a minute", "/dev/slippage-calculator.html", "Slippage tolerance"]
   ],
   whyHead: "Why “upload” is the number that matters",
   why: [
@@ -532,7 +562,7 @@ const HUB = {
     "And no page here says a competitor stores, sells or logs what you give it unless the vendor's own page says so — which is why JSONFormatter.org's localStorage line, WordCounter.net's auto-save and base64-image.de's deletion promise appear as the vendors wrote them. The absence of a promise is not evidence of a crime; it is a reason to read the page you are using."
   ],
   faq: [
-    ["Are these tools really free, with no account?", "Yes. The fifty-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
+    ["Are these tools really free, with no account?", "Yes. The sixty-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
     ["If the tool runs in my browser, is my file safe?", "Your file is not uploaded and nothing you type is stored — that part is verifiable by watching the network tab. What a browser page cannot promise is that the script it loaded has not changed since you last visited; the pages here are static files with no third-party script other than the ad and analytics tags named on each page."],
     ["Why compare with a competitor instead of just offering the tool?", "Because the reader is usually mid-task with the other tool open. Knowing that Smallpdf's free tier is two tasks a day or that TinyPNG takes 20 images a session is what decides whether to switch for this file. A page that only says “use ours” does not answer the question the search asked."],
     ["Do these pages work offline?", "The tools do: once the page has loaded, the work happens in the tab, so the network can be off. The pages' ad frames and analytics tag will fail silently offline, which is why the tool itself keeps working."]

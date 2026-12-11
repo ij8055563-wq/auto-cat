@@ -81,7 +81,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-five pages exist, and are self-canonical");
-ok("the cluster holds fifty-five pages after batch eight", PAGES.length === 55, PAGES.length);
+ok("the cluster holds sixty-five pages after batch eight", PAGES.length === 65, PAGES.length);
 BATCH5.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -162,7 +162,7 @@ BATCH5.forEach(slug => {
 });
 
 /* ---------- 6. the hub's matrix is the cluster, once each ---------- */
-console.log("\n== the hub matrix carries every one of the fifty-five");
+console.log("\n== the hub matrix carries every one of the sixty-five");
 ok("the matrix has one row per page", HUB.matrix.length === PAGES.length, [HUB.matrix.length, PAGES.length]);
 const matrixLinks = HUB.matrix.map(r => r[2]);
 ok("every matrix row links a file that exists", matrixLinks.every(exists), matrixLinks.filter(l => !exists(l)));
@@ -172,7 +172,7 @@ ok("every matrix row links a file that exists", matrixLinks.every(exists), matri
    may not. Everything else about the matrix still has to hold. */
 const matrixJobs = HUB.matrix.map(r => r[0]);
 ok("no two matrix rows name the same job", dupes(matrixJobs).length === 0, dupes(matrixJobs));
-/* Batch eight took the cluster to fifty-five pages across thirty-one tools,
+/* Batch eight took the cluster to sixty-five pages across thirty-one tools,
    so three tools now carry three jobs each — a Base64 page, a URL-encoding
    page and an image-to-data-URI page are three different searches for one
    encoder. The rule that survives is the one that matters: no two rows may
@@ -183,7 +183,7 @@ ok("no tool carries more than three jobs",
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("55 comparisons") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("65 comparisons") !== -1);
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-five checks passed") +
   " (" + pass + " passed" + (fail ? ", " + fail + " failed" : "") + ")");

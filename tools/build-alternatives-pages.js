@@ -8,7 +8,7 @@
      node tools/build-alternatives-pages.js --check    # validate only, no writes
 
    What it writes:
-     alternatives/<slug>.html   forty-five pages (data: tools/alternatives-pages.data.js
+     alternatives/<slug>.html   sixty-five pages (data: tools/alternatives-pages.data.js
                                 plus alternatives-pages.batch2.js … .batch6a/b/c.js
                                 and .batch7a/b.js)
      alternatives/index.html    the hub
@@ -41,11 +41,11 @@ const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternat
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-alternatives55a";
+const BUILD = "2026-12-12-alternatives65a";
 
 /* 10 → "ten", 25 → "twenty-five": the copy that counts the cluster is written
    from the data, so adding a page never leaves a stale "ten" on the hub. */
-const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five", 46: "forty-six", 47: "forty-seven", 48: "forty-eight", 49: "forty-nine", 50: "fifty", 51: "fifty-one", 52: "fifty-two", 53: "fifty-three", 54: "fifty-four", 55: "fifty-five" };
+const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five", 46: "forty-six", 47: "forty-seven", 48: "forty-eight", 49: "forty-nine", 50: "fifty", 51: "fifty-one", 52: "fifty-two", 53: "fifty-three", 54: "fifty-four", 55: "fifty-five", 56: "fifty-six", 57: "fifty-seven", 58: "fifty-eight", 59: "fifty-nine", 60: "sixty", 61: "sixty-one", 62: "sixty-two", 63: "sixty-three", 64: "sixty-four", 65: "sixty-five" };
 const COUNT = PAGES.length;
 const WORD = WORDS[COUNT] || String(COUNT);
 const WORD_CAP = WORD.charAt(0).toUpperCase() + WORD.slice(1);
@@ -126,7 +126,18 @@ const TOOL = {
   "url-encoder-online": ["Base64 & URL Encoder", "/dev/base64-url.html"],
   "text-sha256-hash": ["UUID & Hash Tool", "/dev/uuid-hash.html"],
   "resize-image-online": ["Image Compressor", "/dev/image-compressor.html"],
-  "random-string-generator": ["Random Password Generator", "/dev/password-generator.html"]
+  "random-string-generator": ["Random Password Generator", "/dev/password-generator.html"],
+  /* batch nine — the next question on a tool that had one job until now */
+  "jwt-expiration-check": ["JWT Decoder", "/dev/jwt-decoder.html"],
+  "age-calculator-by-birthday": ["Date Calculator", "/dev/date-calculator.html"],
+  "market-cap-calculator": ["FDV, Market Cap & Dilution Calculator", "/dev/fdv-calculator.html"],
+  "percent-off-calculator": ["Percentage Calculator", "/dev/percentage-calculator.html"],
+  "doubling-time-calculator": ["Compound Interest Calculator", "/dev/compound-interest-calculator.html"],
+  "sol-to-lamports": ["Lamports, SOL & Rent-Exempt Balance Calculator", "/dev/lamports-rent.html"],
+  "compute-unit-limit": ["Priority Fee & Compute Unit Calculator", "/dev/priority-fee.html"],
+  "fifty-minute-timer": ["Pomodoro Timer", "/dev/pomodoro-timer.html"],
+  "rent-split-calculator": ["Tip & Bill Split Calculator", "/dev/tip-split-calculator.html"],
+  "slippage-tolerance-calculator": ["Slippage & Price Impact Calculator", "/dev/slippage-calculator.html"]
 };
 
 /* ---------------- validation ---------------- */
@@ -802,8 +813,12 @@ function updateLlms() {
         file has an 8 KB gzip budget, and ten more direct links cost about
         what forty job words did. Each linked page carries its own schema and
         description, so an engine that follows the link still gets the job. */
+  /* The description on this line lost its long tail at sixty-five pages: the
+     file has a 24 KB raw budget as well as an 8 KB gzip one, and ten more
+     direct links cost more than the sentence was worth. The hub page carries
+     the full description; an engine that follows the link reads it there. */
   const hubLine = "- [No-upload alternatives](https://autocatsol.com/alternatives/): " + COUNT +
-    " pages for the jobs where the free tool asks you to upload what you are working on, or asks for an account before it answers — each with the incumbent\u2019s published cap.";
+    " jobs where the free tool wants an upload or an account \u2014 each with the incumbent\u2019s cap.";
   const hubLines = txt.split("\n");
   const hubAt = hubLines.findIndex(l => l.indexOf("[No-upload alternatives]") !== -1);
   if (hubAt !== -1) hubLines[hubAt] = hubLine;
@@ -819,7 +834,81 @@ function updateLlms() {
         gzip budget and a 24 KB raw one, and fifty-five tails cost about a
         kilobyte of both. The section heading above says what the list is,
         and each linked page carries its own schema and description. */
-  const linkLines = PAGES.map(p => `- [${SHORT[p.slug][0]}](${urlFor(p.slug)})`);
+  /* Sixty-five links of full job names cost about as much of the raw 24 KB
+     budget as ten pages earned, so the list uses a task word per page instead
+     of the full chip label. Nothing here is invented: each name is the job the
+     page is about, the link carries the slug, and the page it opens has the
+     full title and description. A slug with no entry falls back to its chip
+     label, so adding a page cannot silently produce an empty link. */
+  const LLMS = {
+    "pdf-merge-without-upload": "PDFs",
+    "json-formatter-no-upload": "JSON format",
+    "unix-timestamp-converter": "Unix time",
+    "regex-tester-online": "Regex test",
+    "base64-decode-without-upload": "Base64",
+    "diff-checker-online": "Text diff",
+    "image-compressor-no-upload": "Images",
+    "qr-code-generator-no-signup": "QR codes",
+    "jwt-decoder-online": "JWT decode",
+    "cron-expression-parser": "Cron parse",
+    "sql-formatter-online": "SQL format",
+    "uuid-generator-online": "UUID",
+    "markdown-preview-online": "Markdown",
+    "word-counter-online": "Word count",
+    "csv-to-json-online": "CSV ⇄ JSON",
+    "password-generator-no-signup": "Passwords",
+    "time-zone-meeting-planner": "Time zones",
+    "unit-converter-online": "Units",
+    "bmi-calorie-calculator-no-account": "BMI",
+    "utm-builder-free": "UTM build",
+    "date-duration-calculator": "Dates",
+    "color-converter-online": "Colours",
+    "fdv-calculator-crypto": "FDV",
+    "base58-decoder-solana": "Base58",
+    "solana-priority-fee-calculator": "Priority fee",
+    "percentage-calculator-no-signup": "Percentages",
+    "loan-calculator-no-lead-form": "Loan",
+    "compound-interest-calculator-free": "Compound",
+    "tip-split-calculator": "Bill split",
+    "pomodoro-timer-no-account": "Pomodoro",
+    "slippage-calculator-crypto": "Slippage",
+    "solana-rent-exempt-calculator": "Rent",
+    "file-checksum-sha256-no-upload": "Checksum",
+    "webp-converter-no-upload": "WebP",
+    "remove-pages-from-pdf": "PDF pages",
+    "json-minifier-no-upload": "JSON minify",
+    "json-diff-checker": "JSON diff",
+    "cron-expression-builder": "Cron build",
+    "character-limit-checker": "Captions",
+    "image-to-base64-data-uri": "Image URI",
+    "markdown-to-html-converter": "MD to HTML",
+    "mb-to-gb-converter": "MB to GB",
+    "tdee-calculator-no-account": "TDEE",
+    "color-shades-generator": "Shades",
+    "vcard-qr-code-generator": "vCard QR",
+    "regex-replace-online": "Regex swap",
+    "sql-minifier-oneline": "SQL minify",
+    "utm-link-decoder": "UTM read",
+    "current-time-in-city": "City time",
+    "loan-payoff-calculator": "Loan payoff",
+    "date-to-unix-timestamp": "Epoch",
+    "url-encoder-online": "URL encode",
+    "text-sha256-hash": "Text hash",
+    "resize-image-online": "Resize",
+    "random-string-generator": "Random key",
+    "jwt-expiration-check": "JWT expiry",
+    "age-calculator-by-birthday": "Exact age",
+    "market-cap-calculator": "Market cap",
+    "percent-off-calculator": "Percent off",
+    "doubling-time-calculator": "Doubling",
+    "sol-to-lamports": "Lamports",
+    "compute-unit-limit": "CU limit",
+    "fifty-minute-timer": "50-min timer",
+    "rent-split-calculator": "Rent split",
+    "slippage-tolerance-calculator": "Slippage cap"
+  };
+  const label = slug => LLMS[slug] || SHORT[slug][0];
+  const linkLines = PAGES.map(p => `- [${label(p.slug)}](${urlFor(p.slug)})`);
   const lines = txt.split("\n");
   const head = lines.findIndex(l => l.trim() === "### No-upload alternatives");
   if (head !== -1) {

@@ -33,7 +33,7 @@
         578 pages that had them, so an audit of the site finds one shape.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 807 URLs, the one hundred and one /qa/ URLs
+     7. Sitemap and hub agree: 817 URLs, the one hundred and one /qa/ URLs
         once each with 2026-12-10 as lastmod, the hub listing all one
         hundred, and each answer linking the hub and the other ninety-nine.
      8. The builders are reproducible and the scan builder owns the rows:
@@ -484,7 +484,7 @@ ok("the hub links all four desks in both shapes",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 807 URLs", locs.length === 807, locs.length);
+ok("sitemap.xml holds 817 URLs", locs.length === 817, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
 ok("the sitemap lists the one hundred and one /qa/ URLs", qaUrls.length === 101, qaUrls);
 ok("each /qa/ URL is listed once", new Set(qaUrls).size === 101, qaUrls.length - new Set(qaUrls).size);
