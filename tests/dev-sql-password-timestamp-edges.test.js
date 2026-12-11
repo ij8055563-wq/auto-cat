@@ -387,8 +387,8 @@ three.forEach(f => {
 const readme = read("README.md");
 ok("README names this guard", /dev-sql-password-timestamp-edges/.test(readme));
 const testFiles = fs.readdirSync(path.join(ROOT, "tests")).filter(f => /\.test\.js$/.test(f));
-ok("the suite is 96 files", testFiles.length === 96, testFiles.length);
-  ok("the README counts agree with the tree", /all 96 files, 106 tests/.test(readme) && /\*\*96 test files, 106 tests\.\*\*/.test(readme));
+ok("the suite is 97 files", testFiles.length === 97, testFiles.length);
+  ok("the README counts agree with the tree", /all 97 files, 107 tests/.test(readme) && /\*\*97 test files, 107 tests\.\*\*/.test(readme));
 
 if (failures) {
   console.error("\n" + failures + " edge-case check" + (failures === 1 ? "" : "s") + " failed.");

@@ -41,11 +41,11 @@ const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternat
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-alternatives95a";
+const BUILD = "2026-12-12-alternatives105a";
 
 /* 10 → "ten", 25 → "twenty-five": the copy that counts the cluster is written
    from the data, so adding a page never leaves a stale "ten" on the hub. */
-const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five", 46: "forty-six", 47: "forty-seven", 48: "forty-eight", 49: "forty-nine", 50: "fifty", 51: "fifty-one", 52: "fifty-two", 53: "fifty-three", 54: "fifty-four", 55: "fifty-five", 56: "fifty-six", 57: "fifty-seven", 58: "fifty-eight", 59: "fifty-nine", 60: "sixty", 61: "sixty-one", 62: "sixty-two", 63: "sixty-three", 64: "sixty-four", 65: "sixty-five", 66: "sixty-six", 67: "sixty-seven", 68: "sixty-eight", 69: "sixty-nine", 70: "seventy", 71: "seventy-one", 72: "seventy-two", 73: "seventy-three", 74: "seventy-four", 75: "seventy-five", 76: "seventy-six", 77: "seventy-seven", 78: "seventy-eight", 79: "seventy-nine", 80: "eighty", 81: "eighty-one", 82: "eighty-two", 83: "eighty-three", 84: "eighty-four", 85: "eighty-five", 86: "eighty-six", 87: "eighty-seven", 88: "eighty-eight", 89: "eighty-nine", 90: "ninety", 91: "ninety-one", 92: "ninety-two", 93: "ninety-three", 94: "ninety-four", 95: "ninety-five" };
+const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty", 31: "thirty-one", 32: "thirty-two", 33: "thirty-three", 34: "thirty-four", 35: "thirty-five", 36: "thirty-six", 37: "thirty-seven", 38: "thirty-eight", 39: "thirty-nine", 40: "forty", 41: "forty-one", 42: "forty-two", 43: "forty-three", 44: "forty-four", 45: "forty-five", 46: "forty-six", 47: "forty-seven", 48: "forty-eight", 49: "forty-nine", 50: "fifty", 51: "fifty-one", 52: "fifty-two", 53: "fifty-three", 54: "fifty-four", 55: "fifty-five", 56: "fifty-six", 57: "fifty-seven", 58: "fifty-eight", 59: "fifty-nine", 60: "sixty", 61: "sixty-one", 62: "sixty-two", 63: "sixty-three", 64: "sixty-four", 65: "sixty-five", 66: "sixty-six", 67: "sixty-seven", 68: "sixty-eight", 69: "sixty-nine", 70: "seventy", 71: "seventy-one", 72: "seventy-two", 73: "seventy-three", 74: "seventy-four", 75: "seventy-five", 76: "seventy-six", 77: "seventy-seven", 78: "seventy-eight", 79: "seventy-nine", 80: "eighty", 81: "eighty-one", 82: "eighty-two", 83: "eighty-three", 84: "eighty-four", 85: "eighty-five", 86: "eighty-six", 87: "eighty-seven", 88: "eighty-eight", 89: "eighty-nine", 90: "ninety", 91: "ninety-one", 92: "ninety-two", 93: "ninety-three", 94: "ninety-four", 95: "ninety-five", 96: "ninety-six", 97: "ninety-seven", 98: "ninety-eight", 99: "ninety-nine", 100: "one hundred", 101: "one hundred and one", 102: "one hundred and two", 103: "one hundred and three", 104: "one hundred and four", 105: "one hundred and five" };
 const COUNT = PAGES.length;
 const WORD = WORDS[COUNT] || String(COUNT);
 const WORD_CAP = WORD.charAt(0).toUpperCase() + WORD.slice(1);
@@ -170,7 +170,18 @@ const TOOL = {
   "ten-minute-timer": ["Pomodoro Timer", "/dev/pomodoro-timer.html"],
   "utm-qr-code-generator": ["UTM Builder", "/dev/utm-builder.html"],
   "sort-json-keys": ["JSON Formatter & Validator", "/dev/json-formatter.html"],
-  "six-digit-pin-generator": ["Random Password Generator", "/dev/password-generator.html"]
+  "six-digit-pin-generator": ["Random Password Generator", "/dev/password-generator.html"],
+  /* batch thirteen — the question behind a page the cluster already had */
+  "calorie-deficit-calculator": ["BMI & Calorie Calculator", "/dev/bmi-calorie-calculator.html"],
+  "cron-timezone": ["Cron Expression Parser", "/dev/cron-parser.html"],
+  "car-payment-calculator": ["Loan Calculator", "/dev/loan-calculator.html"],
+  "tsv-to-json": ["CSV ⇄ JSON Converter", "/dev/csv-json-converter.html"],
+  "jwt-bearer-token": ["JWT Decoder", "/dev/jwt-decoder.html"],
+  "pool-fee-tier-calculator": ["Slippage & Price Impact Calculator", "/dev/slippage-calculator.html"],
+  "fully-diluted-market-cap-stock": ["FDV, Market Cap & Dilution Calculator", "/dev/fdv-calculator.html"],
+  "tip-before-or-after-tax": ["Tip & Bill Split Calculator", "/dev/tip-split-calculator.html"],
+  "lamports-to-dollars": ["Lamports, SOL & Rent-Exempt Balance Calculator", "/dev/lamports-rent.html"],
+  "markdown-cheat-sheet": ["Markdown Preview", "/dev/markdown-preview.html"]
 };
 
 /* ---------------- validation ---------------- */
@@ -861,33 +872,38 @@ function updateLlms() {
     hubLines.splice(anchor + 1, 0, hubLine);
   }
   txt = hubLines.join("\n");
-  /* 3. one page per line, under the hub URL, in data order, before the Q&A
-        section. The pages went to eighty-five at batch eleven and the list is
-        now the hub plus a relative path per page rather than eighty-five
-        absolute URLs: the URL prefix is the same 40 bytes on every line, and
-        paying it eighty-five times put the file within 400 bytes of its 24 KB
-        raw budget with nothing left for the next batch. Measured at 22,450
-        raw and 7,870 gzipped against the 24,576 and 8,192 caps, with every
-        page still named. Each path resolves against the hub line above it,
-        and the page it opens carries the full title, description and schema. */
+  /* 3. every page on one line under the hub URL, before the Q&A section.
+        The list was a hub URL plus a relative path per page from eighty-five
+        pages to ninety-five, and at one hundred and five that shape ran out
+        of gzip budget: one path per line spends a newline, and repeating
+        “alternatives/” and “.html” on every line buys nothing an engine
+        cannot resolve from the hub URL above them. So the pages are now one
+        comma-separated line of slugs, sorted, under the hub URL — each slug
+        is a page at https://autocatsol.com/alternatives/<slug>.html, and the
+        page it opens carries the full title, description and schema. Sorted
+        rather than in data order because shared prefixes compress: the whole
+        file measures 21,783 raw and 8,063 gzipped against the 24,576 and
+        8,192 caps, where ninety-five named per line was 8,071 with 121 bytes
+        left. Every page is still named; only the notation is shorter. */
   const hubUrl = SITE + "/alternatives/";
-  const linkLines = PAGES.map(p => "alternatives/" + p.slug + ".html");
+  const linkLine = PAGES.map(p => p.slug).sort().join(",");
   const lines = txt.split("\n");
   const head = lines.findIndex(l => l.trim() === "### No-upload alternatives");
   const isLinkLine = l => l.trim() === "" || l.indexOf("- [") === 0 ||
-    l.indexOf(SITE + "/alternatives/") === 0 || l.indexOf("alternatives/") === 0;
+    l.indexOf(SITE + "/alternatives/") === 0 || l.indexOf("alternatives/") === 0 ||
+    l.split(",").length > 50; /* the slug line itself, so a rebuild replaces it rather than appending a second copy */
   if (head !== -1) {
     let end = head + 1;
     while (end < lines.length && isLinkLine(lines[end])) end++;
-    lines.splice(head, end - head, "### No-upload alternatives", "", hubUrl, "", ...linkLines, "");
+    lines.splice(head, end - head, "### No-upload alternatives", "", hubUrl, "", linkLine, "");
   } else {
     const qa = lines.findIndex(l => /^## Q&A/.test(l.trim()));
     if (qa === -1) { bad("llms.txt has no Q&A section to insert the alternatives links before"); return; }
-    lines.splice(qa, 0, "### No-upload alternatives", "", hubUrl, "", ...linkLines, "");
+    lines.splice(qa, 0, "### No-upload alternatives", "", hubUrl, "", linkLine, "");
   }
   txt = lines.join("\n");
   if (txt === before) { console.log("  = llms.txt already carries the alternatives cluster"); return; }
-  if (!CHECK_ONLY) { fs.writeFileSync(file, txt); console.log("  ~ llms.txt (hub line + " + COUNT + " page paths)"); }
+  if (!CHECK_ONLY) { fs.writeFileSync(file, txt); console.log("  ~ llms.txt (hub line + a line of " + COUNT + " page paths)"); }
 }
 
 /* ---------------- index.html: one chip in the existing footer row ---------------- */

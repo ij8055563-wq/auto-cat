@@ -417,7 +417,17 @@ const { ELEVENTH_B } = require("./alternatives-pages.batch11b.js");
    the tab. Split across two files. */
 const { TWELFTH_A } = require("./alternatives-pages.batch12a.js");
 const { TWELFTH_B } = require("./alternatives-pages.batch12b.js");
-const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B, NINTH_A, NINTH_B, TENTH_A, TENTH_B, ELEVENTH_A, ELEVENTH_B, TWELFTH_A, TWELFTH_B);
+/* Batch thirteen (2026-12-12): ten more pages, in the question that sits
+   behind a page the cluster already had — the deficit once maintenance is
+   known, the hour a cron job fires in, the car payment behind a quoted
+   month, a tab or a semicolon where a CSV page expects a comma, a token
+   with its Bearer prefix still on, what a pool's fee tier costs on your
+   size, a diluted market cap from a share count, the tip basis above the
+   tip arithmetic, a lamport in dollars, and a cheat sheet you can paste
+   into. Split across two files. */
+const { THIRTEENTH_A } = require("./alternatives-pages.batch13a.js");
+const { THIRTEENTH_B } = require("./alternatives-pages.batch13b.js");
+const PAGES = FIRST.concat(SECOND, THIRD, FOURTH, FIFTH_A, FIFTH_B, FIFTH_C, SIXTH_A, SIXTH_B, SIXTH_C, SEVENTH_A, SEVENTH_B, EIGHTH_A, EIGHTH_B, NINTH_A, NINTH_B, TENTH_A, TENTH_B, ELEVENTH_A, ELEVENTH_B, TWELFTH_A, TWELFTH_B, THIRTEENTH_A, THIRTEENTH_B);
 
 /* One line per page for the related cards, the hub and the home footer row.
    [chip label, what it saves you from] */
@@ -523,17 +533,28 @@ const SHORT = {
   "ten-minute-timer": ["10-minute timer", "A ten-minute countdown with a beep and a task list beside it"],
   "utm-qr-code-generator": ["UTM QR", "The campaign tags and a QR code for the tagged link in one box"],
   "sort-json-keys": ["Sort JSON keys", "Keys in code-point order at every depth, so the diff is the values"],
-  "six-digit-pin-generator": ["PIN code", "A six-digit PIN from the browser's secure source, ten at a time"]
+  "six-digit-pin-generator": ["PIN code", "A six-digit PIN from the browser's secure source, ten at a time"],
+  /* batch thirteen */
+  "calorie-deficit-calculator": ["Calorie deficit", "Six loss rates from your own maintenance calories, with the floor printed"],
+  "cron-timezone": ["Cron time zone", "Ten next runs with the zone named, and the clock you can move"],
+  "car-payment-calculator": ["Car payment", "Price, rate and term to a payment, a schedule and a CSV, without a lead form"],
+  "tsv-to-json": ["TSV to JSON", "Tabs, semicolons and pipes into JSON objects, with a preview first"],
+  "jwt-bearer-token": ["Bearer token", "Decode a token pasted with its Bearer prefix, and no key asked for"],
+  "pool-fee-tier-calculator": ["Pool fee tier", "What 0.25% costs on your trade, beside the price impact it hides"],
+  "fully-diluted-market-cap-stock": ["Diluted market cap", "A stock's fully diluted value from a price and two share counts"],
+  "tip-before-or-after-tax": ["Tip and tax", "Tip on the subtotal or the total, with both answers printed"],
+  "lamports-to-dollars": ["Lamports in dollars", "A Solana balance and a rent deposit at a price you type"],
+  "markdown-cheat-sheet": ["Markdown cheat sheet", "Every element worth knowing, beside the render that tests it"]
 };
 
 /* The hub's own copy. The table is the one screen that answers the whole
    question: which free cap the incumbent has, and where the work moves to. */
 const HUB = {
   title: "Free Alternatives With No Upload and No Sign-Up | AutoCat",
-  desc: "Ninety-five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, splitting one, JSON, keys sorted, diffs, patches, cron, images, PNG to JPG, Base64, Markdown, passwords, PIN codes, hashes, sizes, calories, colours, QR, UTM codes, JWT expiry, market cap, APY, VAT, due dates, Excel cells and more — each with the incumbent's real cap.",
-  h1: "Ninety-five jobs finished in the tab, with no account and nothing uploaded",
-  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These ninety-five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
-  matrixHead: "The ninety-five jobs, the incumbent's free cap, and where the work moves",
+  desc: "One hundred and five free alternatives to the tools that make you upload, sign up or hold an API key: PDF, splitting one, JSON, keys sorted, diffs, cron, images, Base64, Markdown, passwords, hashes, calories, colours, QR, UTM codes, JWT expiry, market cap, APY, VAT, Excel cells, a car payment, a pool fee and more — each with the incumbent's real cap.",
+  h1: "One hundred and five jobs finished in the tab, with no account and nothing uploaded",
+  lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, five unified views a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These one hundred and five comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
+  matrixHead: "The one hundred and five jobs, the incumbent's free cap, and where the work moves",
   matrix: [
     ["Merge a PDF", "Smallpdf: 2 tasks a day, 5 MB · iLovePDF: 25 files, 100 MB", "/dev/pdf-merge.html", "PDF merge"],
     ["Format JSON", "JSONFormatter.org: save feature uploads, anonymous saves public", "/dev/json-formatter.html", "JSON formatter"],
@@ -632,7 +653,18 @@ const HUB = {
     ["Run a ten-minute countdown", "vClock: any length, a tested alert — TomatoTimers: free, no premium tier", "/dev/pomodoro-timer.html", "10-minute timer"],
     ["Put a QR code on a tagged link", "Google's builder: no QR at all — Bitly: 2 QR codes a month free", "/dev/utm-builder.html", "UTM QR"],
     ["Sort JSON keys before a diff", "jq: -S at every depth — Python: sort_keys=True", "/dev/json-formatter.html", "Sort JSON keys"],
-    ["Draw a six-digit PIN", "RANDOM.ORG: 10,000 strings a request, server draw — Bitwarden: 14 characters by default", "/dev/password-generator.html", "PIN code"]
+    ["Draw a six-digit PIN", "RANDOM.ORG: 10,000 strings a request, server draw — Bitwarden: 14 characters by default", "/dev/password-generator.html", "PIN code"],
+    /* batch thirteen */
+    ["Hold a calorie deficit", "Calculator.net: 3 BMR formulas, 500 kcal a pound — Omni: a target weight and a date", "/dev/bmi-calorie-calculator.html", "Calorie deficit"],
+    ["Find the hour a cron job fires", "crontab.guru: 1 next run — Crontab Generator: a line and its run times", "/dev/cron-parser.html", "Cron time zone"],
+    ["Check a quoted car payment", "Calculator.net: price, tax, fees and a schedule — Bankrate: prequalify for a real rate", "/dev/loan-calculator.html", "Car payment"],
+    ["Convert a tab-separated file", "ConvertCSV: 5 JSON shapes and a template — TableConvert: an editor", "/dev/csv-json-converter.html", "TSV to JSON"],
+    ["Read a Bearer token", "jwt.io: a secret field to verify — token.dev: a signing key and a warning", "/dev/jwt-decoder.html", "Bearer token"],
+    ["Cost a pool's fee tier", "Uniswap: 0.05/0.30/1.00 on v3 — Raydium: 21 CPMM tiers, 84/12/4", "/dev/slippage-calculator.html", "Pool fee tier"],
+    ["Dilute a stock's market cap", "StockAnalysis: a cap per ticker — CompaniesMarketCap: 11,101 ranked", "/dev/fdv-calculator.html", "Diluted market cap"],
+    ["Tip on the subtotal or the total", "Calculator.net: no tax field — Omni: a Bill and a Total box", "/dev/tip-split-calculator.html", "Tip and tax"],
+    ["Put a lamport in dollars", "CoinGecko: a live price and converter — Solana docs: the rent formula", "/dev/lamports-rent.html", "Lamports in dollars"],
+    ["Test a markdown pattern", "Markdown Guide: 21 elements — GitHub Docs: 1–6 headings, an outline", "/dev/markdown-preview.html", "Markdown cheat sheet"]
   ],
   whyHead: "Why “upload” is the number that matters",
   why: [
@@ -647,7 +679,7 @@ const HUB = {
     "And no page here says a competitor stores, sells or logs what you give it unless the vendor's own page says so — which is why JSONFormatter.org's localStorage line, WordCounter.net's auto-save and base64-image.de's deletion promise appear as the vendors wrote them. The absence of a promise is not evidence of a crime; it is a reason to read the page you are using."
   ],
   faq: [
-    ["Are these tools really free, with no account?", "Yes. The ninety-five AutoCat tools linked from this cluster are static pages on autocatsol.com, free to open, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
+    ["Are these tools really free, with no account?", "Yes. The one hundred and five AutoCat pages linked from this cluster open static tools on autocatsol.com, free to use, with no account, no wallet and no upload. The site is funded by advertising and by referral links marked as such, which is why the pages carry ad frames and a referral card."],
     ["If the tool runs in my browser, is my file safe?", "Your file is not uploaded and nothing you type is stored — that part is verifiable by watching the network tab. What a browser page cannot promise is that the script it loaded has not changed since you last visited; the pages here are static files with no third-party script other than the ad and analytics tags named on each page."],
     ["Why compare with a competitor instead of just offering the tool?", "Because the reader is usually mid-task with the other tool open. Knowing that Smallpdf's free tier is two tasks a day or that TinyPNG takes 20 images a session is what decides whether to switch for this file. A page that only says “use ours” does not answer the question the search asked."],
     ["Do these pages work offline?", "The tools do: once the page has loaded, the work happens in the tab, so the network can be off. The pages' ad frames and analytics tag will fail silently offline, which is why the tool itself keeps working."]

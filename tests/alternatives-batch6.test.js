@@ -83,7 +83,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-six pages exist, and are self-canonical");
-ok("the cluster holds ninety-five pages", PAGES.length === 95, PAGES.length);
+ok("the cluster holds one hundred and five pages", PAGES.length === 105, PAGES.length);
 BATCH6.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -199,7 +199,7 @@ ok("no tool serves more than four jobs",
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("95 comparisons") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("105 comparisons") !== -1);
 ok("every new page has a hub card",
   BATCH6.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
 

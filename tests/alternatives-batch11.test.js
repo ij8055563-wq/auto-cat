@@ -89,7 +89,7 @@ const TOOL = {
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
 console.log("\n== the ten batch-eleven pages exist, and are self-canonical");
-ok("the cluster holds ninety-five pages", PAGES.length === 95, PAGES.length);
+ok("the cluster holds one hundred and five pages", PAGES.length === 105, PAGES.length);
 BATCH11.forEach(slug => {
   const p = PAGES.find(x => x.slug === slug);
   ok(slug + ": in the data file", !!p);
@@ -101,7 +101,7 @@ BATCH11.forEach(slug => {
     html.indexOf('<link rel="canonical" href="' + SITE + "/alternatives/" + slug + '.html">') !== -1);
   ok(slug + ": names its check date", html.indexOf("Checked " + LAST_CHECKED) !== -1);
   ok(slug + ": three steps with anchors", (html.match(/<li id="step-\d">/g) || []).length === 3);
-  ok(slug + ": carries the build stamp", html.indexOf('name="autocat-build" content="2026-12-12-alternatives95a"') !== -1);
+  ok(slug + ": carries the build stamp", html.indexOf('name="autocat-build" content="2026-12-12-alternatives105a"') !== -1);
   ok(slug + ": title is 40–75 characters", p.title.length >= 40 && p.title.length <= 75, p.title.length);
   ok(slug + ": description is inside 70–200", p.desc.length >= 70 && p.desc.length <= 200, p.desc.length);
 });
@@ -199,11 +199,11 @@ BATCH11.forEach(slug => {
 });
 ok("no tool serves more than four jobs",
   Object.values(jobsPerTool).every(n => n <= 4), Object.entries(jobsPerTool).filter(e => e[1] > 4));
-ok("nine tools serve four jobs",
-  Object.values(jobsPerTool).filter(n => n === 4).length === 9,
+ok("twelve tools serve four jobs",
+  Object.values(jobsPerTool).filter(n => n === 4).length === 12,
   Object.entries(jobsPerTool).filter(e => e[1] === 4).map(e => e[0]));
-ok("thirteen tools serve three jobs",
-  Object.values(jobsPerTool).filter(n => n === 3).length === 13,
+ok("seventeen tools serve three jobs",
+  Object.values(jobsPerTool).filter(n => n === 3).length === 17,
   Object.entries(jobsPerTool).filter(e => e[1] === 3).map(e => e[0]));
 ok("the base58 tool served one job and now serves three",
   jobsPerTool["/dev/base58.html"] === 3, jobsPerTool["/dev/base58.html"]);
@@ -217,42 +217,41 @@ ok("no two rows name the same job", dupes(HUB.matrix.map(r => r[0])).length === 
 const hub = read("alternatives/index.html");
 ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
   matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
-ok("the hub names the count the cluster has", hub.indexOf("95 comparisons") !== -1);
-ok("the hub calls the cluster ninety-five in its heading", hub.indexOf("Ninety-five jobs finished") !== -1);
-ok("the hub cards a section of ninety-five jobs", hub.indexOf("Ninety-five jobs, ninety-five pages") !== -1);
+ok("the hub names the count the cluster has", hub.indexOf("105 comparisons") !== -1);
+ok("the hub calls the cluster one hundred and five in its heading", hub.indexOf("One hundred and five jobs finished") !== -1);
+ok("the hub cards a section of one hundred and five jobs", hub.indexOf("One hundred and five jobs, one hundred and five pages") !== -1);
 ok("every new page has a hub card",
   BATCH11.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
-ok("the ItemList counts ninety-five", (() => {
+ok("the ItemList counts one hundred and five", (() => {
   const g = JSON.parse(hub.split('<script type="application/ld+json">')
     .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);
   const l = (g["@graph"] || [g]).find(n => n["@type"] === "ItemList");
-  return l.itemListElement.length === 95 && l.numberOfItems === 95;
+  return l.itemListElement.length === 105 && l.numberOfItems === 105;
 })());
 
 /* ---------- 8. sitemap, llms.txt and the home chip ---------- */
 console.log("\n== the ten are indexed: sitemap, llms.txt, the home footer");
 const sitemap = read("sitemap.xml");
-ok("sitemap.xml holds 847 URLs", (sitemap.match(/<loc>/g) || []).length === 847,
+ok("sitemap.xml holds 857 URLs", (sitemap.match(/<loc>/g) || []).length === 857,
   (sitemap.match(/<loc>/g) || []).length);
 BATCH11.forEach(slug => ok("sitemap lists the new page once",
   (sitemap.match(new RegExp("<loc>" + SITE + "/alternatives/" + slug + "\\.html</loc>", "g")) || []).length === 1));
 const llms = read("llms.txt");
 ok("llms.txt carries the hub URL on its own line inside the section",
   llms.indexOf("\n" + SITE + "/alternatives/\n") !== -1);
-ok("llms.txt carries a path for every page, once each",
-  (llms.match(/^alternatives\/[a-z0-9-]+\.html$/gm) || []).length === 95 &&
-  dupes((llms.match(/^alternatives\/[a-z0-9-]+\.html$/gm) || [])).length === 0,
-  (llms.match(/^alternatives\/[a-z0-9-]+\.html$/gm) || []).length);
-BATCH11.forEach(slug => ok("llms.txt lists the new page", llms.indexOf("alternatives/" + slug + ".html") !== -1));
-ok("every path in llms.txt opens a page that exists",
-  (llms.match(/^alternatives\/[a-z0-9-]+\.html$/gm) || []).every(p => fs.existsSync(path.join(ROOT, p))));
+const llmsSlugs = (llms.split("\n").find(l => l.split(",").length > 100) || "").split(",").filter(Boolean);
+ok("llms.txt carries a slug for every page, once each",
+  llmsSlugs.length === 105 && dupes(llmsSlugs).length === 0, llmsSlugs.length);
+BATCH11.forEach(slug => ok("llms.txt lists the new page", llmsSlugs.indexOf(slug) !== -1));
+ok("every slug in llms.txt opens a page that exists",
+  llmsSlugs.every(p => fs.existsSync(path.join(ROOT, "alternatives", p + ".html"))));
 ok("llms.txt keeps its raw budget", Buffer.byteLength(llms, "utf8") < 24576, Buffer.byteLength(llms, "utf8"));
 ok("llms.txt keeps its gzip budget", zlib.gzipSync(llms, { level: 9 }).length < 8192,
   zlib.gzipSync(llms, { level: 9 }).length);
-ok("llms.txt counts the cluster as ninety-five",
-  llms.indexOf("95 no-upload alternatives") !== -1 && llms.indexOf("95 jobs") !== -1);
+ok("llms.txt counts the cluster as one hundred and five",
+  llms.indexOf("105 no-upload alternatives") !== -1 && llms.indexOf("105 jobs") !== -1);
 ok("the home footer carries the hub with the new count",
-  read("index.html").indexOf('<a href="alternatives/">95 no-upload alternatives</a>') !== -1);
+  read("index.html").indexOf('<a href="alternatives/">105 no-upload alternatives</a>') !== -1);
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-eleven checks passed") +
   " (" + pass + " passed" + (fail ? ", " + fail + " failed" : "") + ")");
