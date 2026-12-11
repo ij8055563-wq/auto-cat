@@ -771,7 +771,11 @@ table.mini td{font-family:var(--mono);font-size:12.5px;color:var(--text)}
       /* 60-bit timestamp: 100-ns intervals since 1582-10-15 */
       var high = ((bytes[6] & 0x0f) << 8) | bytes[7];
       var mid = (bytes[4] << 8) | bytes[5];
-      var low = (bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3];
+      /* time_low is an unsigned 32-bit field. Shifting bytes[0] by 24 makes
+         JavaScript's signed 32-bit << produce a negative number whenever
+         bytes[0] >= 0x80, which dropped 2^32 ticks (429,496.7 ms) from every
+         such v1 timestamp; >>> 0 keeps the field unsigned. */
+      var low = ((bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3]) >>> 0;
       var ticks = high * 281474976710656 + mid * 4294967296 + low;
       result.timestamp = Math.round(ticks / 10000 - 12219292800000);
       result.clockSequence = ((bytes[8] & 0x3f) << 8) | bytes[9];
