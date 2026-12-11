@@ -520,7 +520,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
         <input type="date" id="startDate" value="">
       </div>
       <div class="field" id="extraWrap">
-        <label for="extra">Extra monthly payment <span class="sub">optional</span></label>
+        <label for="extra">Extra monthly payment <span class="sub">optional · goes to principal</span></label>
         <input type="text" id="extra" inputmode="decimal" value="0" autocomplete="off" spellcheck="false">
       </div>
     </div>
@@ -615,7 +615,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     <li><b>Pick the repayment method.</b> “Fixed payment (annuity)” is the instalment every bank advertises: the same amount each month. “Equal principal” repays the same slice of the amount borrowed every month, so the payment starts highest and falls. Both are real products, and the difference in total interest is larger than most people expect.</li>
     <li><b>Enter the amount, the annual rate and the term.</b> The rate goes in as a percentage per year, exactly as the contract prints it (6.5, not 0.065). The term can be years or months; the select next to it converts the number rather than silently reinterpreting it, so switching from 30 years to months gives 360.</li>
     <li><b>Leave the first payment date empty</b> if you only want the numbers. Put a date in and every row gets a real calendar date, the yearly view shows calendar periods, and the payoff date appears in the summary.</li>
-    <li><b>Add an extra monthly payment</b> to see what overpaying does. The schedule shortens, the summary says how many months and how much interest you save, and the extra is applied to principal every month.</li>
+    <li><b>Add an extra monthly payment</b> to see what overpaying does — it works in both repayment methods. The schedule shortens, the summary says how many months and how much interest you save, and the extra is applied to principal every month.</li>
     <li><b>Read the yearly table first, then the monthly one.</b> The yearly view answers “what does this loan cost me”, the monthly view answers “what happens in March 2031”. Download CSV if you want the rows in a spreadsheet.</li>
   </ol>
 
@@ -641,7 +641,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
 
   <h2 id="extra-what-it-buys">What an extra payment actually buys</h2>
   <p>An extra payment goes straight to principal, so it removes all the future interest that principal would have earned. On the same 250,000 loan at 6.5%, adding 200 a month turns 360 payments into 265, finishes the loan seven years and eleven months early, and saves 97,618.44 in interest. The saving is large because the loan is long and the rate is not small: the last payments of a 30-year loan are almost pure principal, so removing principal early deletes years of compounding.</p>
-  <p>The order matters, though. On a fixed-payment loan, an extra payment shortens the term and leaves the required payment alone. On an equal-principal loan the required payment already falls each month, so extra payments shorten it further and the effect is smaller per unit of money. Also worth checking before you overpay: some lenders charge an early-repayment fee or cap overpayments, and a loan at 3% may be cheaper to keep than to repay early if savings accounts pay more.</p>
+  <p>The order matters, though. On a fixed-payment loan, an extra payment shortens the term and leaves the required payment alone. On an equal-principal loan the required payment already falls each month, and the extra is added to that month's principal slice, so the loan closes early there too — the effect is smaller per unit of money, because the balance was falling faster already. This page applies the extra in both methods, and the note under the split bar says how many payments and how much interest it saved. Also worth checking before you overpay: some lenders charge an early-repayment fee or cap overpayments, and a loan at 3% may be cheaper to keep than to repay early if savings accounts pay more.</p>
 
   <h2 id="cost">What the payment does not include</h2>
   <p>This calculator models principal and interest, which is what “the monthly payment” means on a loan agreement. It does not include property tax, home insurance, mortgage insurance, a valuation fee, a broker fee or an arrangement fee. Those can add a meaningful amount to the real monthly outlay, and the up-front ones do not show up in the payment at all. That is the gap the annual percentage rate (APR) exists to close: it folds the fees into one number so two offers can be compared, and it is always at least as high as the nominal rate.</p>
@@ -1039,7 +1039,11 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
       var interest = round(balance * r, 2);
       var principalPart;
       if (method === 'equal-principal') {
-        principalPart = fixedPrincipal;
+        /* The equal-principal instalment is the fixed slice of principal with
+           whatever extra the reader adds on top; the extra is principal too, so
+           it comes off the balance this month and never earns interest again.
+           Before this, the extra passed validation and then vanished here. */
+        principalPart = round(fixedPrincipal + extra, 2);
         if (i === n || principalPart > balance) principalPart = balance;
       } else {
         principalPart = round(pay + extra - interest, 2);
@@ -1088,9 +1092,11 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     };
 
     /* What an extra payment bought, measured against the same loan without it.
-       Only the equal-payment case has a fixed instalment to add to; for equal
-       principal the extra field is not offered in the page. */
-    if (extra > 0 && method === 'equal-payment') {
+       Both methods take the extra: on a fixed payment it shortens the term, and
+       on equal principal it takes principal off every month on top of the fixed
+       slice, so the loan closes earlier and the falling instalment starts from
+       a smaller balance. */
+    if (extra > 0) {
       var base = schedule({
         principal: P, annualPct: v.annualPct, months: n, method: method,
         extra: 0, startDate: v.startDate
@@ -1267,7 +1273,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
         annualPct: el.rate ? el.rate.value : '',
         months: el.term ? E.termToMonths(el.term.value, el.termUnit ? el.termUnit.value : 'years') : null,
         method: state.method,
-        extra: state.method === 'equal-payment' && el.extra ? el.extra.value : 0,
+        extra: el.extra ? el.extra.value : 0,
         startDate: el.startDate ? el.startDate.value : ''
       };
     }
@@ -1334,8 +1340,8 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
       if (el.wrapMonthly) el.wrapMonthly.hidden = !view;
       if (el.wrapYearly) el.wrapYearly.hidden = view;
 
-      if (el.extraWrap) el.extraWrap.style.display = state.method === 'equal-payment' ? '' : 'none';
-
+      /* The extra field is offered for both methods: equal principal adds it to
+         that month's principal slice on top of the falling instalment. */
       var res = E.schedule(opts());
       state.result = res.ok ? res : null;
 
