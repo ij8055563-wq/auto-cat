@@ -298,7 +298,7 @@ const ELEVENTH_A = [
       ["Input formats", "PNG, GIF, TIF, PSD, SVG, WEBP, HEIC and camera RAW", "PNG, JPG, GIF, WEBP and HEIC among many others", "JPG, PNG and WebP — what the browser can decode"],
       ["Transparency", "—", "—", "Flattened onto a background; a JPG has no alpha, and the page says so"],
       ["Where the file is converted", "Their server", "Their server", "Your browser tab"],
-      ["Batch download", "—", "ZIP", "ZIP"],
+      ["Download the whole job as a ZIP", "—", "—", "ZIP of the converted set"],
       ["Account", "Not required on the free plan", "Sign-up for the free tier", "Never asked"],
       ["A 4 MB screenshot", "Within the free plan's limited processing", "Within the 1 GB file limit and the 10-credit day", "The exact bytes at the quality you choose are printed first"]
     ],

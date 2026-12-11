@@ -371,7 +371,8 @@ const ELEVENTH_B = [
     rows: [
       ["The current value", "At the top of the page", "At the top of the page", "A clock you can take a value from and freeze"],
       ["Units to copy", "Seconds", "Seconds, milliseconds, microseconds and nanoseconds", "All four, each on its own line"],
-      ["Readable forms", "GMT, your time zone and a relative line", "ISO 8601, RFC 2822 and RFC 3339", "UTC, KST, JST, IST, EST, PST and your own zone"],
+      ["Digits in the value", "10 for seconds", "10, 13, 16 or 19", "10, 13, 16 or 19 — counted and named"],
+      ["Readable forms", "GMT, your time zone and a relative line", "The same second in all four units, ready to copy", "UTC, KST, JST, IST, EST, PST and your own zone"],
       ["Input formats", "A timestamp or a date", "ISO 8601, RFC 3339, RFC 5322, HTTP-date", "A timestamp, or a date and a time in a zone"],
       ["Which unit a value is in", "Read from the digit count", "Read from the digit count", "Read and labelled, with the digits counted"],
       ["A 32-bit overflow", "Explained: 19 January 2038", "Its own page on the 2038 problem", "Not the subject of this page — the date range is"],
