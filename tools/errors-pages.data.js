@@ -16,8 +16,13 @@
    and web3.js unknown signer) in tools/errors-pages.batch5.js; and the ten
    developer messages (AlreadyProcessed, Anchor 101, ArithmeticOverflow,
    ReentrancyNotAllowed, AccountNotExecutable and the JSON-RPC codes -32601,
-   -32602, -32004, -32011 and -32015) in tools/errors-pages.batch6.js. All
-   six are merged into the same export.
+   -32602, -32004, -32011 and -32015) in tools/errors-pages.batch6.js;
+   the five runtime-layer messages of batch 7; and the ten browser and
+   developer messages the /dev/ tools answer (btoa Latin1, JSON from an
+   HTML page, JWT malformed and invalid signature, base58, PDF header,
+   cron fields, Failed to fetch, Can't resolve, hydration, EADDRINUSE)
+   in tools/errors-pages.batch8.js. All eight are merged into the same
+   export.
 
    Shape of one entry (the builder validates every field):
 
@@ -49,9 +54,11 @@ const { ERRORS4 } = require("./errors-pages.batch4.js");
 const { ERRORS5 } = require("./errors-pages.batch5.js");
 const { ERRORS6 } = require("./errors-pages.batch6.js");
 const { ERRORS7 } = require("./errors-pages.batch7.js");
+const { ERRORS8 } = require("./errors-pages.batch8.js");
 
 const TODAY = "2026-12-10";
-const LAST_CHECKED = "10 December 2026";
+const MODIFIED = "2026-12-12";
+const LAST_CHECKED = "12 December 2026";
 
 const ERRORS = [
 
@@ -1149,4 +1156,4 @@ const ERRORS = [
   }
 ];
 
-module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4, ERRORS5, ERRORS6, ERRORS7), TODAY, LAST_CHECKED };
+module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4, ERRORS5, ERRORS6, ERRORS7, ERRORS8), TODAY, MODIFIED, LAST_CHECKED };

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Non-base58 Character: 0, O, I and l Are Not in Base58</title>
+<meta name="description" content="Non-base58 character means the string holds a glyph the alphabet excludes — 0, O, I, l, a space or a quote — or it was hex, base64 or a byte array all along.">
+<meta name="keywords" content="non-base58 character, bs58 error, base58 decode error, solana private key non-base58, phantom private key import error, base58 alphabet 0 O I l, base58 invalid character">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-errors80a">
+<link rel="canonical" href="https://autocatsol.com/errors/base58-non-base58-character.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Non-base58 Character: 0, O, I and l Are Not in Base58">
+<meta property="og:description" content="Non-base58 character means the string holds a glyph the alphabet excludes — 0, O, I, l, a space or a quote — or it was hex, base64 or a byte array all along.">
+<meta property="og:url" content="https://autocatsol.com/errors/base58-non-base58-character.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Non-base58 Character: 0, O, I and l Are Not in Base58">
+<meta name="twitter:description" content="Non-base58 character means the string holds a glyph the alphabet excludes — 0, O, I, l, a space or a quote — or it was hex, base64 or a byte array all along.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/base58-non-base58-character.html#webpage",
+      "url": "https://autocatsol.com/errors/base58-non-base58-character.html",
+      "name": "Non-base58 Character: 0, O, I and l Are Not in Base58",
+      "description": "Non-base58 character means the string holds a glyph the alphabet excludes — 0, O, I, l, a space or a quote — or it was hex, base64 or a byte array all along.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "base58 — Non-base58 character — the string is not in the alphabet"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/base58-non-base58-character.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/base58-non-base58-character.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/base58-non-base58-character.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "base58 error",
+          "item": "https://autocatsol.com/errors/base58-non-base58-character.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/base58-non-base58-character.html#howto",
+      "name": "Identify the encoding, then decode once",
+      "description": "Five steps from the error to a byte array whose length the consumer can check.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Print the value, its length and its edges",
+          "text": "Log the string with JSON.stringify so a trailing newline or a quote becomes visible, and note the length before any trimming.",
+          "url": "https://autocatsol.com/errors/base58-non-base58-character.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Strip whitespace and quotes deliberately",
+          "text": "Trim the ends, remove a surrounding quote pair, and reject a value that still contains an internal space or a comma; those are separators base58 does not have.",
+          "url": "https://autocatsol.com/errors/base58-non-base58-character.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Scan for the four excluded characters",
+          "text": "If the string contains 0, O, I or l, it is not base58 — decide from its shape whether it is hex, base64, a byte array or a seed phrase, and use that decoder.",
+          "url": "https://autocatsol.com/errors/base58-non-base58-character.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Decode and check the byte length",
+          "text": "32 bytes for a public key, 64 for a keypair or a signature; a length mismatch means the right alphabet and the wrong kind of value.",
+          "url": "https://autocatsol.com/errors/base58-non-base58-character.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Keep the bytes, not the string",
+          "text": "Decode once at the boundary and pass the byte array inward, so no later step re-decodes a string that has already been normalised.",
+          "url": "https://autocatsol.com/errors/base58-non-base58-character.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/base58-non-base58-character.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does my Solana address contain a character the decoder rejects?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It cannot: a real Solana address is base58 by definition and never contains 0, O, I or l. If the decoder rejects a character, the value came from somewhere else — a hex or base64 encoding, a JSON byte array, or a copy that picked up a quote or a newline. Print the value with quotes around it to see the extra character."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What characters are not allowed in base58?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Zero, capital O, capital I and lowercase l are excluded, along with every space, newline, quote, comma and bracket. The alphabet is 123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz, and any character outside it raises Non-base58 character at the decoder."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a 64-character base58 string a private key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A Solana keypair is 64 bytes, which encodes to 87 or 88 base58 characters; 64 characters of base58 decode to about 47 bytes. A 64-character value is usually hex, which needs a hex decoder, or the beginning of a longer string that was truncated."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I convert a base58 private key to the JSON file the CLI expects?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Decode the base58 string to a 64-byte array and write it as a JSON array of numbers; that is the format solana-keygen reads. The reverse — reading a CLI keypair file — means parsing the array and encoding those bytes to base58, not passing the JSON text to a base58 decoder."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/base58-non-base58-character.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="true">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>base58</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 74 · Browser encoding</p>
+      <h1>Non-base58 character — the string is not in the alphabet</h1>
+      <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The message is one line, Non-base58 character, and it comes from a decoder that has just met a character it cannot map. Base58 has fifty-eight characters and leaves out four glyphs on purpose: zero, capital O, capital I and lowercase l, because they are the ones people confuse when reading an address aloud or copying it by hand. A string that contains any of them is not base58, whatever it was meant to be. This page shows the alphabet, the four inputs that are usually mistaken for base58, the lengths a Solana address and secret key actually have, and how to find the character that stopped the decoder.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">base58</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">Non-base58 character is the error a base58 decoder raises when its input contains a character outside the fifty-eight-character alphabet, which excludes the digits 0 and the letters O, I and l along with every space and punctuation mark.</p>
+    </section>
+
+    <div class="toc">
+      <a href="btoa-latin1-invalidcharactererror.html">btoa: characters outside Latin1</a>
+      <a href="invalid-account-data.html">InvalidAccountData</a>
+      <a href="jwt-malformed-invalid-signature.html">jwt malformed / invalid signature</a>
+      <a href="/errors/">All 80 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>One character in the string is outside the 58 — find it before converting anything</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Error: Non-base58 character</code> from bs58 or base-x, or a wallet's import screen saying the private key is not valid base58.</li>
+        <li><b>The alphabet:</b> <code>123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz</code> — no 0, no O, no I, no l, and no whitespace or quotes.</li>
+        <li><b>The usual inputs:</b> a hex string, a base64 string, a JSON byte array like <code>[12,34,...]</code>, or a real base58 value with a newline or a quote copied along with it.</li>
+        <li><b>The check:</b> strip whitespace, scan for the four excluded glyphs, then decode and compare the byte length — 32 for an address, 64 for a Solana keypair.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The alphabet and why four letters are missing</h2>
+      <p>Base58 is base62 with four characters removed. The digits and both letter cases give sixty-two symbols; zero, capital O, capital I and lowercase l are dropped because they are ambiguous in print and in handwriting. Bitcoin introduced the alphabet and Solana uses it for every address and secret key, so the same exclusion applies to a wallet address, a mint, a transaction signature and a keypair string.</p>
+      <table>
+        <thead><tr><th>In base58</th><th>Not in base58</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>1 through 9</td><td>0</td><td>Zero and capital O read the same.</td></tr>
+          <tr><td>A through H, J through N, P through Z</td><td>I, O</td><td>Capital I and lowercase l, capital O and zero.</td></tr>
+          <tr><td>a through k, m through z</td><td>l</td><td>Lowercase l against the digit one and capital I.</td></tr>
+          <tr><td>Nothing else</td><td>space, newline, quote, comma, bracket</td><td>Base58 is an alphabet, not a text format: no separators exist.</td></tr>
+        </tbody>
+      </table>
+      <p>That is why an address never starts with the characters people expect from a random string. A value containing 0 or O is not a corrupted base58 address; it is a different encoding, and the decoder is right to refuse it.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the error is raised</h2>
+      <p>The two implementations behind almost every report are base-x and its bs58 wrapper, which Solana's JavaScript libraries use. Both walk the input character by character and throw at the first one not found in the alphabet. The thrown message is the same string in both: Non-base58 character. The stack trace names the decode call, not the code that produced the string, which is why the first useful step is to print the value.</p>
+      <ul>
+        <li><b>Wallet import</b> — Phantom and Backpack ask for a private key and decode it with bs58; a paste with a stray character fails before any key is derived.</li>
+        <li><b>CLI</b> — <code>solana-keygen</code> writes a JSON byte array rather than a base58 string, so the two formats get confused in both directions.</li>
+        <li><b>Scripts</b> — <code>new PublicKey(value)</code> decodes base58 first; the constructor raises this error before it can say the address is the wrong length.</li>
+        <li><b>Server code</b> — an environment variable holding a key with a trailing newline from a file or a secret manager.</li>
+      </ul>
+      <div class="note"><p>The error is not specific to Solana. Any library using the Bitcoin alphabet — IPFS, Ripple, Stellar — raises the same text, and the alphabet is the same one, so the diagnosis travels.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The four strings that are not base58</h2>
+      <p>A value that fails this check is usually a valid encoding of something else. These four cover the reports, and each has its own correct decoder.</p>
+      <table>
+        <thead><tr><th>Looks like</th><th>Actually is</th><th>How to tell</th></tr></thead>
+        <tbody>
+          <tr><td><code>0x7c9e... </code> or 64 hex characters</td><td>Hex</td><td>Only 0-9 and a-f, even length; base58 would allow g-z.</td></tr>
+          <tr><td><code>SGVsbG8=</code>, <code>aGVsbG8</code></td><td>Base64 or base64url</td><td>Ends with = or uses +/-; base58 never does.</td></tr>
+          <tr><td><code>[12,34,56,...]</code></td><td>A JSON byte array</td><td>Brackets and commas; the CLI keypair file format.</td></tr>
+          <tr><td>Twelve lowercase words</td><td>A seed phrase</td><td>Spaces between words; derive keys with a BIP39 library, not a decoder.</td></tr>
+        </tbody>
+      </table>
+      <p>The JSON byte array is the one that trips up people moving between the CLI and a script. <code>solana-keygen new</code> writes a file containing 64 numbers, and <code>solana-keygen grind</code> prints base58 — both are keypairs, and each needs its own reader.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Lengths that separate an address from a keypair</h2>
+      <p>Base58 has no fixed width, so the length is the next check after the alphabet. A Solana public key is 32 bytes, which is 32 to 44 base58 characters; a Solana keypair is 64 bytes, which is 87 to 88 characters. A 44-character value that decodes to 33 bytes is not an address, and a 64-character base58 string cannot be a keypair.</p>
+      <table>
+        <thead><tr><th>Value</th><th>Bytes after decode</th><th>Base58 length</th></tr></thead>
+        <tbody>
+          <tr><td>Solana address / public key</td><td>32</td><td>32–44 characters</td></tr>
+          <tr><td>Solana keypair (secret key)</td><td>64</td><td>87–88 characters</td></tr>
+          <tr><td>Transaction signature</td><td>64</td><td>87–88 characters</td></tr>
+          <tr><td>Bitcoin address (P2PKH)</td><td>25 with checksum</td><td>26–35 characters</td></tr>
+        </tbody>
+      </table>
+      <p>A decoder that succeeds proves only that the characters were in the alphabet. It says nothing about the length, the checksum or whether the bytes describe a key at all. That is why the length comparison belongs in the same function as the decode: base58 is the transport, not the validation.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Finding the character that stopped it</h2>
+      <p>The error has no position, so the search is manual but short. Check the ends first: a newline from a file read, a quote from a JSON export, or a space from a line copied out of a chat are the most common offenders, and all of them sit at an edge.</p>
+      <ol>
+        <li>Print the string with its length and its character codes around any suspicious position.</li>
+        <li>Scan for 0, O, I and l — the four characters base58 never contains — and for whitespace, quotes, commas and brackets.</li>
+        <li>Confirm the encoding from its shape: hex is even-length and 0-9a-f, base64 ends with = or uses +/-.</li>
+        <li>Decode with the matching decoder and compare the byte length with what the consumer expects.</li>
+        <li>Only then hand the value to a wallet or a program, with the decode done once and the bytes reused.</li>
+      </ol>
+      <p class="fine">A value that passes this check and still fails in a wallet is a different problem: the alphabet was right and the key was for another network, another derivation path or another account.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It cannot tell you which character failed or where it was. It cannot tell you whether the string would be valid in another encoding, and it cannot tell you whether a decoded key belongs to the wallet you think it does. Those are all facts about the source of the value, not about the decoder.</p>
+      <p>It also cannot tell you that a base58 string is safe to use. An attacker's address is valid base58; a keypair for an empty account is valid base58; a signature of the wrong transaction is valid base58. The decoder only answers whether the alphabet fits.</p>
+      <p class="fine">If the value came from a person rather than a file, ask for it again as a QR code or a file. That is the same reason the alphabet excludes four glyphs: transcription is where base58 strings get damaged.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Identify the encoding, then decode once</h2>
+      <p>Five steps from the error to a byte array whose length the consumer can check.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Print the value, its length and its edges.</b> Log the string with JSON.stringify so a trailing newline or a quote becomes visible, and note the length before any trimming.</li>
+        <li id="step-2"><b>Strip whitespace and quotes deliberately.</b> Trim the ends, remove a surrounding quote pair, and reject a value that still contains an internal space or a comma; those are separators base58 does not have.</li>
+        <li id="step-3"><b>Scan for the four excluded characters.</b> If the string contains 0, O, I or l, it is not base58 — decide from its shape whether it is hex, base64, a byte array or a seed phrase, and use that decoder.</li>
+        <li id="step-4"><b>Decode and check the byte length.</b> 32 bytes for a public key, 64 for a keypair or a signature; a length mismatch means the right alphabet and the wrong kind of value.</li>
+        <li id="step-5"><b>Keep the bytes, not the string.</b> Decode once at the boundary and pass the byte array inward, so no later step re-decodes a string that has already been normalised.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/base58.html">Base58 encoder</a></b><span>Encode and decode base58 in the tab, and watch the byte length that separates an address from a keypair.</span></div>
+        <div class="tool"><b><a href="/dev/base64-url.html">Base64 / Base64URL encoder</a></b><span>When the string ends with = or uses plus and slash, it is base64 rather than base58; convert it here.</span></div>
+        <div class="tool"><b><a href="/errors/token-account-not-found.html">Token account not found</a></b><span>The address decoded and the account it named does not exist yet — the next check after a clean decode.</span></div>
+        <div class="tool"><b><a href="/errors/invalid-account-data.html">Invalid account data</a></b><span>The on-chain neighbour: the bytes decoded and the account layout did not match.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>base58: questions people ask</h2>
+      <div class="qa"><b>Why does my Solana address contain a character the decoder rejects?</b><p>It cannot: a real Solana address is base58 by definition and never contains 0, O, I or l. If the decoder rejects a character, the value came from somewhere else — a hex or base64 encoding, a JSON byte array, or a copy that picked up a quote or a newline. Print the value with quotes around it to see the extra character.</p></div>
+      <div class="qa"><b>What characters are not allowed in base58?</b><p>Zero, capital O, capital I and lowercase l are excluded, along with every space, newline, quote, comma and bracket. The alphabet is 123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz, and any character outside it raises Non-base58 character at the decoder.</p></div>
+      <div class="qa"><b>Is a 64-character base58 string a private key?</b><p>No. A Solana keypair is 64 bytes, which encodes to 87 or 88 base58 characters; 64 characters of base58 decode to about 47 bytes. A 64-character value is usually hex, which needs a hex decoder, or the beginning of a longer string that was truncated.</p></div>
+      <div class="qa"><b>How do I convert a base58 private key to the JSON file the CLI expects?</b><p>Decode the base58 string to a 64-byte array and write it as a JSON array of numbers; that is the format solana-keygen reads. The reverse — reading a CLI keypair file — means parsing the array and encoding those bytes to base58, not passing the JSON text to a base58 decoder.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 80 errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="btoa-latin1-invalidcharactererror.html"><b>btoa · btoa: characters outside Latin1</b><span>Failed to execute btoa on Window means a character above U+00FF reached the encoder: why base64 wants UTF-8 bytes first, and the three-line fix.</span></a></li>
+          <li><a href="invalid-account-data.html"><b>IAD · InvalidAccountData</b><span>What InvalidAccountData and &quot;failed to deserialize account&quot; mean on Solana, how to read the owner, the length and the discriminator, and the mismatch that fixes it.</span></a></li>
+          <li><a href="jwt-malformed-invalid-signature.html"><b>JWT · jwt malformed / invalid signature</b><span>JsonWebTokenError: jwt malformed means the string is not three base64url parts; invalid signature means the key or algorithm is wrong. How to tell them apart.</span></a></li>
+          <li><a href="/errors/"><b>All 80 errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All errors">
+      <h2>All 80 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      <a href="sanitize-failure.html"><code>Sanitize</code> Transaction failed to sanitize</a>
+      <a href="max-loaded-accounts-data-size-exceeded.html"><code>MLA</code> Loaded accounts data cap exceeded</a>
+      <a href="anchor-constraint-raw-2003.html"><code>2003</code> AnchorError 2003 ConstraintRaw</a>
+      <a href="json-rpc-internal-error-32603.html"><code>-32603</code> Internal error (-32603)</a>
+      <a href="external-account-data-modified.html"><code>EADM</code> ExternalAccountDataModified</a>
+      <a href="btoa-latin1-invalidcharactererror.html"><code>btoa</code> btoa: characters outside Latin1</a>
+      <a href="json-unexpected-token-lt.html"><code>JSON</code> Unexpected token '&lt;' in JSON</a>
+      <a href="jwt-malformed-invalid-signature.html"><code>JWT</code> jwt malformed / invalid signature</a>
+      <a href="base58-non-base58-character.html" aria-current="page"><code>base58</code> Non-base58 character</a>
+      <a href="pdf-header-not-found.html"><code>%PDF</code> PDF header not found</a>
+      <a href="cron-invalid-field.html"><code>cron</code> Invalid cron field / bad minute</a>
+      <a href="failed-to-fetch.html"><code>fetch</code> TypeError: Failed to fetch</a>
+      <a href="module-not-found-cant-resolve.html"><code>module</code> Module not found: Can't resolve</a>
+      <a href="hydration-failed-text-content.html"><code>hydrate</code> Hydration failed: UI does not match</a>
+      <a href="eaddrinuse-address-already-in-use.html"><code>EADDRINUSE</code> EADDRINUSE: address already in use</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

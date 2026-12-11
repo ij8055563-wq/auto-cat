@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>btoa InvalidCharacterError: Characters Outside of Latin1</title>
+<meta name="description" content="Failed to execute btoa on Window means a character above U+00FF reached the encoder: why base64 wants UTF-8 bytes first, and the three-line fix.">
+<meta name="keywords" content="failed to execute btoa on window, invalidcharactererror btoa, string contains an invalid character, btoa latin1, btoa unicode, btoa emoji error, base64 encode unicode javascript">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-errors80a">
+<link rel="canonical" href="https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="btoa InvalidCharacterError: Characters Outside of Latin1">
+<meta property="og:description" content="Failed to execute btoa on Window means a character above U+00FF reached the encoder: why base64 wants UTF-8 bytes first, and the three-line fix.">
+<meta property="og:url" content="https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="btoa InvalidCharacterError: Characters Outside of Latin1">
+<meta name="twitter:description" content="Failed to execute btoa on Window means a character above U+00FF reached the encoder: why base64 wants UTF-8 bytes first, and the three-line fix.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#webpage",
+      "url": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html",
+      "name": "btoa InvalidCharacterError: Characters Outside of Latin1",
+      "description": "Failed to execute btoa on Window means a character above U+00FF reached the encoder: why base64 wants UTF-8 bytes first, and the three-line fix.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "btoa — Failed to execute btoa — the string is not Latin1"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "btoa error",
+          "item": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#howto",
+      "name": "Encode text to UTF-8 bytes before btoa",
+      "description": "Four steps that hold for every input: find the character, encode the text, build the binary string in chunks, encode that.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Find the character above U+00FF",
+          "text": "Loop the string, read codePointAt on each index, and log the first index whose value is greater than 255; the error itself names no position, so this is the only way to see the input that broke it.",
+          "url": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Encode the text with TextEncoder",
+          "text": "One call gives a Uint8Array of UTF-8 bytes; from here on every value is a byte and btoa has nothing to refuse.",
+          "url": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Build the binary string in chunks",
+          "text": "Append String.fromCharCode over slices of about 32,000 bytes so a large payload cannot overflow the argument limit that a spread would hit.",
+          "url": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Call btoa on the binary string",
+          "text": "The result is standard base64; switch to base64url by replacing plus and slash and trimming padding only when the target format asks for it.",
+          "url": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Decode with TextDecoder, not atob alone",
+          "text": "atob returns bytes as characters; wrap them in a Uint8Array and decode UTF-8 so the round trip prints the text that went in.",
+          "url": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does btoa throw for Korean text but not for English?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because btoa accepts one character per byte and refuses any character above U+00FF. English letters and digits are inside that range, so they pass; Hangul syllables are U+AC00 and above, so the first one throws an InvalidCharacterError. The encoder is not locale-aware: it fails on the code point, not on the language."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the shortest correct fix for btoa with Unicode?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Encode the text to UTF-8 bytes and build a binary string from them before calling btoa — TextEncoder, a chunked String.fromCharCode, then btoa. The one-line spread version works for short strings and fails on large ones, because spreading a big byte array into a function call exceeds the engine's argument limit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does atob have the same problem in reverse?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, in a quieter way. atob returns a binary string where each character is one byte, so printing it shows mojibake for UTF-8 text instead of an error. Convert the result to a Uint8Array and decode it with TextDecoder to get the original text back."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Node's Buffer a better answer on the server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For Node, yes: Buffer.from(text, 'utf8').toString('base64') takes the text and its encoding in one call, and Buffer.from(b64, 'base64').toString('utf8') reverses it. In browsers and workers the TextEncoder path is the portable one, and it is the same four steps wherever it runs."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/btoa-latin1-invalidcharactererror.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="true">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>btoa</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 71 · Browser encoding</p>
+      <h1>Failed to execute btoa — the string is not Latin1</h1>
+      <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The full line is Uncaught DOMException: Failed to execute 'btoa' on 'Window': The string to be encoded contains characters outside of the Latin1 range, and it is not a browser bug. btoa is a byte encoder wearing a text encoder's name: it reads one character per byte and refuses anything above U+00FF. An accented letter inside Latin1 passes, so the code works in testing; a Korean name, a euro sign or an emoji throws, usually the first time a real user types one. This page shows which characters pass, why base64 needs bytes rather than characters, and the four lines that make the conversion correct for any UTF-8 text.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">btoa</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">btoa encodes a binary string, in which every character must have a code point of 255 or less, into base64. A character above that range makes it throw an InvalidCharacterError, because one JavaScript character is no longer one byte.</p>
+    </section>
+
+    <div class="toc">
+      <a href="base58-non-base58-character.html">Non-base58 character</a>
+      <a href="jwt-malformed-invalid-signature.html">jwt malformed / invalid signature</a>
+      <a href="json-unexpected-token-lt.html">Unexpected token '&lt;' in JSON</a>
+      <a href="/errors/">All 80 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>btoa takes bytes written as characters — convert to UTF-8 bytes before you call it</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Uncaught DOMException: Failed to execute 'btoa' on 'Window': The string to be encoded contains characters outside of the Latin1 range.</code> Firefox says <code>InvalidCharacterError: String contains an invalid character</code> for the same input.</li>
+        <li><b>What it means:</b> btoa maps each character's code point to one byte; everything above U+00FF has no byte to map to, so it stops at the first one it meets.</li>
+        <li><b>The fix:</b> <code>new TextEncoder().encode(text)</code> gives the UTF-8 bytes, a chunked <code>String.fromCharCode</code> turns them into a binary string, and btoa encodes that. Decoding back needs <code>TextDecoder</code>, not <code>atob</code> alone.</li>
+        <li><b>What is not the fix:</b> retrying, catching the error and sending the raw text. A base64 string that decodes to something else is worse than one that fails, because nothing downstream can tell.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What btoa actually accepts</h2>
+      <p>The HTML Standard defines btoa as base64 encoding of a binary string. The conversion step is exact: it walks the string, takes each character's code point, and throws an InvalidCharacterError DOMException as soon as one is greater than 255. It does not know about UTF-8, it does not look at the page's charset, and it does not try to help. One character is one byte, or the call fails.</p>
+      <table>
+        <thead><tr><th>Input</th><th>Code point</th><th>btoa</th></tr></thead>
+        <tbody>
+          <tr><td>A, 7, $</td><td>U+0041, U+0037, U+0024</td><td>Encodes — ASCII fits in a byte.</td></tr>
+          <tr><td>é</td><td>U+00E9</td><td>Encodes — 233 is the last useful Latin1 value.</td></tr>
+          <tr><td>€</td><td>U+20AC</td><td>Throws — 8,364 has no byte.</td></tr>
+          <tr><td>한</td><td>U+D55C</td><td>Throws — Hangul is three bytes in UTF-8 and one code point here.</td></tr>
+          <tr><td>😀</td><td>U+1F600</td><td>Throws — four UTF-8 bytes, one character above the range.</td></tr>
+        </tbody>
+      </table>
+      <p>That table explains the shape of the bug reports. Code written and tested with English passes. Code that meets a single non-Latin1 character — a user's name, a currency symbol in a price, an emoji in a message — fails at exactly that character, and the error text names no index, so the console line does not say which one.</p>
+      <div class="note"><p>Latin1 here means the code point range, not the ISO-8859-1 charset. A string is not tagged with an encoding in JavaScript; btoa reads UTF-16 code units and refuses anything above 0xFF, whatever the page header says.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why base64 is bytes all the way down</h2>
+      <p>Base64 is a way of writing arbitrary bytes using 64 printable characters. Every three bytes become four characters; padding fills the last group. There is no step in that definition that involves text, so anything that turns text into base64 has to decide how the text becomes bytes first — and UTF-8 is that decision on the web.</p>
+      <p>btoa skips the decision by assuming the caller already made it. Its input is a binary string: a JavaScript string used as a byte array, where <code>charCodeAt(i)</code> is the byte at position i. If the caller passes ordinary text, the assumption only holds for ASCII and Latin1.</p>
+      <ul>
+        <li><b>Text to bytes</b> — <code>TextEncoder</code> produces UTF-8, which is what any server, JSON body or header expects.</li>
+        <li><b>Bytes to base64</b> — btoa, or <code>Buffer.from(bytes).toString('base64')</code> in Node.</li>
+        <li><b>Base64 to bytes</b> — atob, which returns the same kind of binary string.</li>
+        <li><b>Bytes to text</b> — <code>TextDecoder</code>, with the encoding named when it is not UTF-8.</li>
+      </ul>
+      <p>Once the four steps are separate, the error has nowhere to come from: btoa only ever sees values below 256, because TextEncoder cannot produce anything else.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The fix, including the part people miss</h2>
+      <p>The well-known one-liner is <code>btoa(String.fromCharCode(...new TextEncoder().encode(text)))</code>. It is correct for short strings and it breaks on long ones: spreading a byte array into a function call passes every byte as an argument, and engines cap the argument count, so a few hundred kilobytes of text ends in a RangeError about the call stack rather than a base64 string.</p>
+      <ol>
+        <li>Encode the text once: <code>const bytes = new TextEncoder().encode(text)</code>.</li>
+        <li>Build the binary string in chunks of about 32,000 bytes, appending <code>String.fromCharCode.apply(null, bytes.subarray(i, i + 32768))</code>.</li>
+        <li>Call <code>btoa(binary)</code> on the assembled string.</li>
+        <li>Decode in the other direction with <code>new TextDecoder().decode(Uint8Array.from(atob(b64), c =&gt; c.charCodeAt(0)))</code>.</li>
+      </ol>
+      <p>The chunked version is longer by six lines and handles every input the browser accepts: 4 MB of text, an emoji at position zero, a string of mixed scripts. A helper function in one module, used everywhere, is the whole repair.</p>
+      <div class="warn"><p>If a library on the page already does this — a base64 encoder, a JWT signer, a crypto helper — use it rather than adding a second implementation. The bug class here is not the encoding, it is a second copy of it drifting from the first.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Decoding: atob returns bytes, not text</h2>
+      <p>The mirror error is easy to create after fixing this one. atob decodes base64 into a binary string, and printing that string shows mojibake for anything that was UTF-8: each byte above 127 becomes its own Latin1 character. The text was decoded correctly and then displayed as the wrong encoding.</p>
+      <p>The reverse of the fix above is the answer: atob, then a Uint8Array of the code units, then TextDecoder with UTF-8. Only if the source bytes really were Latin1 should the decoder be told ISO-8859-1, and that decision belongs to the format being read, not to the browser's default.</p>
+      <table>
+        <thead><tr><th>Value</th><th>Looks like</th><th>Actually is</th></tr></thead>
+        <tbody>
+          <tr><td><code>7JWE</code></td><td>Four base64 characters</td><td>Three bytes, an incomplete UTF-8 sequence for a Hangul syllable.</td></tr>
+          <tr><td><code>7ZWc</code></td><td>Four base64 characters</td><td>The three UTF-8 bytes of 한 — decode them as text and it prints.</td></tr>
+          <tr><td><code>aMOp</code></td><td>Four base64 characters</td><td>c3 a9: the two UTF-8 bytes of é, not one Latin1 byte.</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">A useful test pair: encode 한 with the chunked helper, decode it with TextDecoder, and compare with the original string. If the round trip is not identical, one of the two halves is still assuming Latin1.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Node, Deno, workers and older browsers</h2>
+      <p>btoa exists as a global in Node from version 16 onward, so the same bug appears in server code that was copied from the browser. Node's own answer is <code>Buffer.from(text, 'utf8').toString('base64')</code>, which takes the text and the encoding in one call and cannot make the Latin1 mistake. Deno, Bun and Cloudflare Workers all ship TextEncoder and atob, so the chunked helper travels.</p>
+      <ul>
+        <li><b>In a Worker</b> — btoa is available and has the same limit; TextEncoder is too.</li>
+        <li><b>In jsdom tests</b> — btoa is implemented with the same range check, so a test with Korean input reproduces the failure rather than hiding it.</li>
+        <li><b>In old browsers</b> — TextEncoder is missing in Internet Explorer; a polyfill or <code>unescape(encodeURIComponent(text))</code> is the fallback, and that pair is deprecated for the reason this page is about: it relies on two global functions with encoding side effects.</li>
+        <li><b>In React Native</b> — global btoa comes from a polyfill that is also Latin1-only; the bytes-first helper is the portable form.</li>
+      </ul>
+      <p>The older trick <code>btoa(unescape(encodeURIComponent(text)))</code> still appears in answers and still works in browsers that keep both functions. It is worth recognising rather than copying: it converts to UTF-8 bytes through a deprecated percent-encoding path, and its inverse needs <code>decodeURIComponent(escape(atob(b64)))</code>, which is the same trick standing on its head.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It cannot tell you which character failed, how far into the string it was, or which field the string came from. The DOMException has a name and a message and nothing else — no index, no offending value, no stack into the caller's data. Finding the character is a separate job: loop over the string and log the first index whose <code>codePointAt</code> is above 255.</p>
+      <p>It also cannot tell you whether base64 was the right encoding for the job. A payload that needs to survive a URL should be base64url, without the plus, slash and padding characters; a payload stored in a database may belong as bytes rather than as text. The error only says the input did not fit the function.</p>
+      <p class="fine">If the string comes from a form, an API or a filename, log its length and its first offending code point before changing the encoder. A character that arrived corrupted is a different bug wearing this error's clothes.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Encode text to UTF-8 bytes before btoa</h2>
+      <p>Four steps that hold for every input: find the character, encode the text, build the binary string in chunks, encode that.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Find the character above U+00FF.</b> Loop the string, read codePointAt on each index, and log the first index whose value is greater than 255; the error itself names no position, so this is the only way to see the input that broke it.</li>
+        <li id="step-2"><b>Encode the text with TextEncoder.</b> One call gives a Uint8Array of UTF-8 bytes; from here on every value is a byte and btoa has nothing to refuse.</li>
+        <li id="step-3"><b>Build the binary string in chunks.</b> Append String.fromCharCode over slices of about 32,000 bytes so a large payload cannot overflow the argument limit that a spread would hit.</li>
+        <li id="step-4"><b>Call btoa on the binary string.</b> The result is standard base64; switch to base64url by replacing plus and slash and trimming padding only when the target format asks for it.</li>
+        <li id="step-5"><b>Decode with TextDecoder, not atob alone.</b> atob returns bytes as characters; wrap them in a Uint8Array and decode UTF-8 so the round trip prints the text that went in.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/base64-url.html">Base64 / Base64URL encoder</a></b><span>Paste text and read its UTF-8 bytes as base64 and base64url, in the tab, with the padding rule named.</span></div>
+        <div class="tool"><b><a href="/dev/jwt-decoder.html">JWT decoder</a></b><span>A token is base64url all the way down; read its header and payload without sending it anywhere.</span></div>
+        <div class="tool"><b><a href="/dev/base58.html">Base58 encoder</a></b><span>The other alphabet: 58 characters, no 0, O, I or l — and the same length-versus-bytes question.</span></div>
+        <div class="tool"><b><a href="/dev/json-formatter.html">JSON formatter</a></b><span>When the base64 string is a field inside a request body, read the body as a tree before the encoder sees it.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>btoa: questions people ask</h2>
+      <div class="qa"><b>Why does btoa throw for Korean text but not for English?</b><p>Because btoa accepts one character per byte and refuses any character above U+00FF. English letters and digits are inside that range, so they pass; Hangul syllables are U+AC00 and above, so the first one throws an InvalidCharacterError. The encoder is not locale-aware: it fails on the code point, not on the language.</p></div>
+      <div class="qa"><b>What is the shortest correct fix for btoa with Unicode?</b><p>Encode the text to UTF-8 bytes and build a binary string from them before calling btoa — TextEncoder, a chunked String.fromCharCode, then btoa. The one-line spread version works for short strings and fails on large ones, because spreading a big byte array into a function call exceeds the engine's argument limit.</p></div>
+      <div class="qa"><b>Does atob have the same problem in reverse?</b><p>Yes, in a quieter way. atob returns a binary string where each character is one byte, so printing it shows mojibake for UTF-8 text instead of an error. Convert the result to a Uint8Array and decode it with TextDecoder to get the original text back.</p></div>
+      <div class="qa"><b>Is Node's Buffer a better answer on the server?</b><p>For Node, yes: Buffer.from(text, 'utf8').toString('base64') takes the text and its encoding in one call, and Buffer.from(b64, 'base64').toString('utf8') reverses it. In browsers and workers the TextEncoder path is the portable one, and it is the same four steps wherever it runs.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 80 errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="base58-non-base58-character.html"><b>base58 · Non-base58 character</b><span>Non-base58 character means the string holds a glyph the alphabet excludes — 0, O, I, l, a space or a quote — or it was hex, base64 or a byte array all along.</span></a></li>
+          <li><a href="jwt-malformed-invalid-signature.html"><b>JWT · jwt malformed / invalid signature</b><span>JsonWebTokenError: jwt malformed means the string is not three base64url parts; invalid signature means the key or algorithm is wrong. How to tell them apart.</span></a></li>
+          <li><a href="json-unexpected-token-lt.html"><b>JSON · Unexpected token '&lt;' in JSON</b><span>SyntaxError: Unexpected token '&lt;', &quot;&lt;!DOCTYPE&quot; is not valid JSON means the response was HTML, not JSON — the 404, the SPA fallback, the proxy login, and the fix.</span></a></li>
+          <li><a href="/errors/"><b>All 80 errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All errors">
+      <h2>All 80 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      <a href="sanitize-failure.html"><code>Sanitize</code> Transaction failed to sanitize</a>
+      <a href="max-loaded-accounts-data-size-exceeded.html"><code>MLA</code> Loaded accounts data cap exceeded</a>
+      <a href="anchor-constraint-raw-2003.html"><code>2003</code> AnchorError 2003 ConstraintRaw</a>
+      <a href="json-rpc-internal-error-32603.html"><code>-32603</code> Internal error (-32603)</a>
+      <a href="external-account-data-modified.html"><code>EADM</code> ExternalAccountDataModified</a>
+      <a href="btoa-latin1-invalidcharactererror.html" aria-current="page"><code>btoa</code> btoa: characters outside Latin1</a>
+      <a href="json-unexpected-token-lt.html"><code>JSON</code> Unexpected token '&lt;' in JSON</a>
+      <a href="jwt-malformed-invalid-signature.html"><code>JWT</code> jwt malformed / invalid signature</a>
+      <a href="base58-non-base58-character.html"><code>base58</code> Non-base58 character</a>
+      <a href="pdf-header-not-found.html"><code>%PDF</code> PDF header not found</a>
+      <a href="cron-invalid-field.html"><code>cron</code> Invalid cron field / bad minute</a>
+      <a href="failed-to-fetch.html"><code>fetch</code> TypeError: Failed to fetch</a>
+      <a href="module-not-found-cant-resolve.html"><code>module</code> Module not found: Can't resolve</a>
+      <a href="hydration-failed-text-content.html"><code>hydrate</code> Hydration failed: UI does not match</a>
+      <a href="eaddrinuse-address-already-in-use.html"><code>EADDRINUSE</code> EADDRINUSE: address already in use</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

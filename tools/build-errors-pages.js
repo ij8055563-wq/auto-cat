@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /errors/ cluster — the seventy Solana error messages
-   people search for most, plus a hub.
+   Builds the /errors/ cluster — eighty error messages people search for
+   most: seventy from Solana's runtime, RPC and Anchor layers, and ten
+   from the browser, the bundler and cron that the /dev/ tools answer —
+   plus a hub.
 
      node tools/build-errors-pages.js            # write pages, hub, sitemap, footer rows
      node tools/build-errors-pages.js --check    # validate only, no writes
@@ -33,7 +35,7 @@ const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "errors");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
-const { ERRORS, TODAY, LAST_CHECKED } = require("./errors-pages.data.js");
+const { ERRORS, TODAY, MODIFIED, LAST_CHECKED } = require("./errors-pages.data.js");
 const { ftMore } = require("./footer-more.js");
 /* The scan count in the "live token scans" cross-links is read from the scan
    cluster, so a new /scan/ batch never leaves a stale number here. The data
@@ -52,7 +54,7 @@ const SCAN_COUNT = SCAN_DATA.ORIGINAL.length + SCAN_DATA.ADDED.length + SCAN_DAT
 const fillScans = s => String(s).split("%SCANS%").join(String(SCAN_COUNT));
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-10-errors70a";
+const BUILD = "2026-12-12-errors80a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -178,7 +180,7 @@ function ldFor(p) {
         mainEntity: { "@id": url + "#howto" },
         inLanguage: "en",
         datePublished: TODAY,
-        dateModified: TODAY,
+        dateModified: MODIFIED,
         breadcrumb: { "@id": url + "#breadcrumb" },
         primaryImageOfPage: { "@id": SITE + "/#logo" }
       },
@@ -187,7 +189,7 @@ function ldFor(p) {
         "@id": url + "#breadcrumb",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "AutoCat", item: SITE + "/" },
-          { "@type": "ListItem", position: 2, name: "Solana errors", item: SITE + "/errors/" },
+          { "@type": "ListItem", position: 2, name: "Errors", item: SITE + "/errors/" },
           { "@type": "ListItem", position: 3, name: p.code + " error", item: url }
         ]
       },
@@ -470,22 +472,22 @@ ${fastTrade()}
 ${faqHtml}
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
-        <a class="btn" href="/errors/">All ${ERRORS.length} Solana errors →</a>
+        <a class="btn" href="/errors/">All ${ERRORS.length} errors →</a>
       </div>
     </section>
 
     <!-- ======================= READ NEXT ======================= -->
-    <section class="related-cmp" aria-label="Related Solana errors">
+    <section class="related-cmp" aria-label="Related errors">
       <h2>Read next</h2>
       <ul class="cmp-links">
 ${related}
-          <li><a href="/errors/"><b>All ${ERRORS.length} Solana errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+          <li><a href="/errors/"><b>All ${ERRORS.length} errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
       </ul>
       <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to ${SCAN_COUNT} live tokens.</p>
     </section>
 
     <!-- ======================= ALL ERRORS ======================= -->
-    <section class="er-az" aria-label="All Solana errors">
+    <section class="er-az" aria-label="All errors">
       <h2>All ${ERRORS.length} errors, A–Z</h2>
       <div class="er-chips">
 ${errChips(p.slug)}
@@ -505,14 +507,15 @@ ${footerNav()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/errors/";
-  const title = "Solana Errors Explained: 70 Messages and Their Fixes";
-  const desc = "Seventy Solana errors decoded: AlreadyProcessed, Anchor 101, ArithmeticOverflow, ReentrancyNotAllowed, AccountNotExecutable, JSON-RPC -32601/-32602/-32603, 0x1770 (6000), 6001, 0x1, ConstraintRaw 2003, token 0x4, RPC 403/429/504 — cause and fix.";
+  const title = "Solana and Developer Errors Explained: 80 Messages";
+  const desc = "Eighty error messages decoded: Solana 0x1, 0x1770, 6001, Anchor 101 and the RPC codes, plus btoa Latin1, Unexpected token <, JWT malformed, base58, PDF header, cron fields, Failed to fetch, Can't resolve, hydration and EADDRINUSE.";
   const GROUPS = [
     ["Amounts and fees", ["custom-program-error-0x1", "insufficient-funds-for-fee", "no-record-of-prior-credit", "insufficient-lamports-for-rent", "compute-budget-exceeded", "max-loaded-accounts-data-size-exceeded", "program-failed-to-complete", "unbalanced-instruction", "token-2022-transfer-fee-withheld"]],
     ["Accounts and tokens", ["account-not-initialized", "token-account-not-found", "account-owned-by-wrong-program", "account-frozen-error", "invalid-account-data", "incorrect-program-id", "account-already-in-use", "anchor-account-discriminator-mismatch-3002", "anchor-account-did-not-deserialize-3003", "token-error-0x4-owner-mismatch", "not-enough-account-keys", "account-borrow-failed", "token-2022-non-transferable", "token-mint-mismatch", "external-account-data-modified"]],
     ["Execution and simulation", ["transaction-simulation-failed", "slippage-tolerance-exceeded-6001", "custom-program-error-0x1770", "transaction-too-large", "transaction-not-confirmed", "jito-bundle-not-landed", "invalid-instruction-data", "token-2022-transfer-hook-failed", "pumpfun-transaction-failed", "jupiter-no-route-found", "call-depth-exceeded", "program-does-not-exist", "already-processed", "instruction-error-arithmetic-overflow", "instruction-error-reentrancy-not-allowed", "instruction-error-account-not-executable", "anchor-instruction-fallback-not-found-101", "sanitize-failure"]],
     ["Network and RPC", ["blockhash-not-found-expired", "rpc-429-rate-limit", "solana-rpc-504-gateway-timeout", "address-lookup-table-not-found", "network-request-failed", "node-is-behind", "rpc-403-forbidden", "transaction-expired-nonce", "json-rpc-method-not-found-32601", "json-rpc-invalid-params-32602", "block-not-available-for-slot-32004", "unsupported-transaction-version-32015", "transaction-history-not-available-32011", "json-rpc-internal-error-32603"]],
-    ["Signing and program constraints", ["signature-verification-failed", "wallet-sign-transaction-error", "wallet-not-connected-error", "send-transaction-error", "unknown-signer-error", "anchor-constraint-seeds-2006", "anchor-constraint-mut-2000", "anchor-constraint-signer-2002", "missing-required-signature", "invalid-seeds", "wallet-not-ready-error", "anchor-error-account-space-2019", "anchor-constraint-raw-2003", "privilege-escalation-error"]]
+    ["Signing and program constraints", ["signature-verification-failed", "wallet-sign-transaction-error", "wallet-not-connected-error", "send-transaction-error", "unknown-signer-error", "anchor-constraint-seeds-2006", "anchor-constraint-mut-2000", "anchor-constraint-signer-2002", "missing-required-signature", "invalid-seeds", "wallet-not-ready-error", "anchor-error-account-space-2019", "anchor-constraint-raw-2003", "privilege-escalation-error"]],
+    ["Browser, build and scheduler", ["btoa-latin1-invalidcharactererror", "base58-non-base58-character", "json-unexpected-token-lt", "jwt-malformed-invalid-signature", "pdf-header-not-found", "failed-to-fetch", "module-not-found-cant-resolve", "hydration-failed-text-content", "eaddrinuse-address-already-in-use", "cron-invalid-field"]]
   ];
   const HUB_FAQ = [
     ["Where do I find the program id in a Solana error?", "In Phantom open the transaction details and follow the explorer link; on Solscan the instruction that failed is expanded and its program id is shown next to the error. The program id decides which page here applies, because the same code number means different things in different programs."],
@@ -527,19 +530,19 @@ function hub() {
         "@type": "CollectionPage",
         "@id": url + "#page",
         url: url,
-        name: "Solana errors explained",
+        name: "Error messages explained",
         description: desc,
         isPartOf: { "@id": SITE + "/#website" },
         inLanguage: "en",
         datePublished: TODAY,
-        dateModified: TODAY,
+        dateModified: MODIFIED,
         breadcrumb: { "@id": url + "#breadcrumb" },
         mainEntity: { "@id": url + "#list" }
       },
       {
         "@type": "ItemList",
         "@id": url + "#list",
-        name: "Solana error messages",
+        name: "Error messages",
         numberOfItems: ERRORS.length,
         itemListElement: ERRORS.map((p, i) => ({
           "@type": "ListItem", position: i + 1, name: p.code + " — " + p.title, url: urlFor(p.slug)
@@ -587,7 +590,7 @@ function hub() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="keywords" content="solana error codes, custom program error, slippage tolerance exceeded, blockhash not found, accountnotinitialized, accountfrozen, solana transaction failed, solana rpc 429">
+<meta name="keywords" content="solana error codes, custom program error, slippage tolerance exceeded, blockhash not found, accountnotinitialized, accountfrozen, solana transaction failed, solana rpc 429, btoa latin1, unexpected token in json, jwt malformed, non-base58 character, invalid pdf structure, bad minute crontab, failed to fetch, module not found, hydration failed, eaddrinuse">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
@@ -643,7 +646,7 @@ ${headerNav(true)}
       <p class="lg-eyebrow">Error codes · ${ERRORS.length} messages · free public data</p>
       <h1>The message is the diagnosis</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · AutoCat research desk · every explanation runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Most Solana failures are five or six conditions wearing a hundred different sentences. This dictionary takes the seventy messages people search for most — from 0x1 and custom program error 0x1770 (6000) to slippage 6001, a failed simulation, a missing token account, an Anchor seed, space, mut or discriminator mismatch, an account whose layout will not parse (3003), a token account whose owner signature is missing (0x4), a program that is not deployed on this cluster, a wallet that would not sign, a keypair with no signature slot, a fee the payer could not cover, a Jito bundle that never landed, a Token-2022 fee or hook, a 403 from an RPC, a used durable nonce and a CPI that ran too deep, and the developer-side messages the RPC layer answers before any program runs: AlreadyProcessed, Anchor 101, ArithmeticOverflow, ReentrancyNotAllowed, AccountNotExecutable and the JSON-RPC codes -32601, -32602, -32603, -32004, -32011 and -32015, plus the load-time caps that stop a wide transaction before it starts (SanitizeFailure, MaxLoadedAccountsDataSizeExceeded), Anchor 2003 ConstraintRaw and the ownership rule behind ExternalAccountDataModified — says what each one actually checks, and gives the fix in the order the runtime checks it, plus the part a fix cannot tell you: whether the token is worth the trade at all.</p>
+      <p class="lg-lede">Most Solana failures are five or six conditions wearing a hundred different sentences. This dictionary takes the eighty messages people search for most — from 0x1 and custom program error 0x1770 (6000) to slippage 6001, a failed simulation, a missing token account, an Anchor seed, space, mut or discriminator mismatch, an account whose layout will not parse (3003), a token account whose owner signature is missing (0x4), a program that is not deployed on this cluster, a wallet that would not sign, a keypair with no signature slot, a fee the payer could not cover, a Jito bundle that never landed, a Token-2022 fee or hook, a 403 from an RPC, a used durable nonce and a CPI that ran too deep, and the developer-side messages the RPC layer answers before any program runs: AlreadyProcessed, Anchor 101, ArithmeticOverflow, ReentrancyNotAllowed, AccountNotExecutable and the JSON-RPC codes -32601, -32602, -32603, -32004, -32011 and -32015, plus the load-time caps that stop a wide transaction before it starts (SanitizeFailure, MaxLoadedAccountsDataSizeExceeded), Anchor 2003 ConstraintRaw and the ownership rule behind ExternalAccountDataModified — says what each one actually checks, and gives the fix in the order the runtime checks it, plus the part a fix cannot tell you: whether the token is worth the trade at all. The last ten pages leave the chain for the tools on this site: the Latin1 limit in btoa, a JSON parse that met an HTML page, a malformed JWT against an invalid signature, a non-base58 character, a PDF without its header, a cron field a scheduler will not read, TypeError: Failed to fetch, Module not found, Hydration failed and EADDRINUSE — each with the layer it comes from and the fix that layer allows.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">${ERRORS.length} errors</span>
         <span class="cmp-badge free">176 tools · $0</span>
@@ -676,11 +679,11 @@ ${groups}
     </section>
 
     <section class="article">
-      <h2>Questions about Solana errors</h2>
+      <h2>Questions about error messages</h2>
 ${faqHtml}
     </section>
 
-    <section class="er-az" aria-label="All Solana errors">
+    <section class="er-az" aria-label="All errors">
       <h2>All ${ERRORS.length} errors, A–Z</h2>
       <div class="er-chips">
 ${errChips(null)}
@@ -783,7 +786,7 @@ function updateSitemap() {
   if (!missing.length) { console.log("  = sitemap already lists the error cluster"); return; }
   const block = missing.map(e => `  <url>
     <loc>${e.loc}</loc>
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${MODIFIED}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${e.priority}</priority>
   </url>`).join("\n");
@@ -853,7 +856,7 @@ function guidesCard() {
   return `    <!-- errors-card:start -->
     <section class="card" aria-label="Solana error codes">
       <h3>When the transaction fails, the message is a diagnosis</h3>
-      <p>Seventy Solana errors decoded in the order the runtime checks them: too few lamports or tokens (0x1), custom program error 0x1770 (6000), a transaction the fee payer cannot fund, an address that already exists, an account that was never funded, slippage beyond tolerance (6001 / 0x1771), a failed simulation, a rejected or failed wallet signature, a send the RPC refused, an expired blockhash, an uninitialised or missing token account, the owner field disagreeing with the signer (token 0x4), Token vs Token-2022, a compute limit, rent, the 1232-byte packet limit, a frozen account, a signature that does not match, a missing address lookup table, an Anchor seed, mut, signer, space (2019), discriminator (3002) or deserialize (3003) mismatch, a Jito bundle that never landed, RPC 403, 429 and 504, a stale node, a used durable nonce, an instruction whose data would not parse, a missing signer, a short account list, an unbalanced lamport move, a double borrow, invalid seeds, a WalletNotReady wallet, a keypair with no signature slot, a program that is not deployed on the cluster, a CPI deeper than four, an instruction that widened a privilege, a signed transaction the bank had already processed, an Anchor discriminator that matched no handler (101), an arithmetic operation that exceeded its type, a CPI that re-entered a program already on the stack, a program account that holds no code, the load-time caps that stop a wide or malformed transaction before it starts (SanitizeFailure, MaxLoadedAccountsDataSizeExceeded), Anchor 2003 ConstraintRaw, the ownership rule behind ExternalAccountDataModified, and the JSON-RPC answers a request meets before any program runs (-32601 method not found, -32602 invalid params, -32603 internal error, -32004 block not available, -32011 history not available, -32015 unsupported transaction version). Each page gives the fix and what the fix cannot prove.</p>
+      <p>Eighty error messages decoded in the order the runtime checks them: too few lamports or tokens (0x1), custom program error 0x1770 (6000), a transaction the fee payer cannot fund, an address that already exists, an account that was never funded, slippage beyond tolerance (6001 / 0x1771), a failed simulation, a rejected or failed wallet signature, a send the RPC refused, an expired blockhash, an uninitialised or missing token account, the owner field disagreeing with the signer (token 0x4), Token vs Token-2022, a compute limit, rent, the 1232-byte packet limit, a frozen account, a signature that does not match, a missing address lookup table, an Anchor seed, mut, signer, space (2019), discriminator (3002) or deserialize (3003) mismatch, a Jito bundle that never landed, RPC 403, 429 and 504, a stale node, a used durable nonce, an instruction whose data would not parse, a missing signer, a short account list, an unbalanced lamport move, a double borrow, invalid seeds, a WalletNotReady wallet, a keypair with no signature slot, a program that is not deployed on the cluster, a CPI deeper than four, an instruction that widened a privilege, a signed transaction the bank had already processed, an Anchor discriminator that matched no handler (101), an arithmetic operation that exceeded its type, a CPI that re-entered a program already on the stack, a program account that holds no code, the load-time caps that stop a wide or malformed transaction before it starts (SanitizeFailure, MaxLoadedAccountsDataSizeExceeded), Anchor 2003 ConstraintRaw, the ownership rule behind ExternalAccountDataModified, and the JSON-RPC answers a request meets before any program runs (-32601 method not found, -32602 invalid params, -32603 internal error, -32004 block not available, -32011 history not available, -32015 unsupported transaction version). The last ten are the messages the /dev/ tools answer instead of the chain: btoa refusing a character above U+00FF, JSON.parse meeting an HTML page, a JWT that is not three base64url segments or whose key does not verify, a base58 string holding 0, O, I or l, a file without a %PDF header, a cron field outside its range, fetch rejecting without a status, a module the resolver cannot find, a first render that disagreed with the server, and a port another process already holds. Each page gives the fix and what the fix cannot prove.</p>
       <div class="toc">
 ${chips}
         <a href="errors/">All ${ERRORS.length} errors</a>

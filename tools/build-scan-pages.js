@@ -1013,8 +1013,8 @@ function sitemap() {
   rows.push(["https://autocatsol.com/hi/dev/", "2026-12-10", "monthly", "0.8"]);
   /* the error dictionary is written by tools/build-errors-pages.js; keep its
      URLs here too, so a scan rebuild never drops /errors/. */
-  rows.push(["https://autocatsol.com/errors/", ERRORS_DATA.TODAY, "monthly", "0.9"]);
-  ERRORS_DATA.ERRORS.forEach(g => rows.push(["https://autocatsol.com/errors/" + g.slug + ".html", ERRORS_DATA.TODAY, "monthly", "0.7"]));
+  rows.push(["https://autocatsol.com/errors/", ERRORS_DATA.MODIFIED || ERRORS_DATA.TODAY, "monthly", "0.9"]);
+  ERRORS_DATA.ERRORS.forEach(g => rows.push(["https://autocatsol.com/errors/" + g.slug + ".html", ERRORS_DATA.MODIFIED || ERRORS_DATA.TODAY, "monthly", "0.7"]));
   /* the /badge/ generator is written by tools/build-badge-page.js; keep its
      URL here too, so a scan rebuild never drops it. */
   rows.push(["https://autocatsol.com/badge/", BADGE_MODIFIED, "monthly", "0.6"]);

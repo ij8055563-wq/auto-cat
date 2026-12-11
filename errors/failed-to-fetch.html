@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeError: Failed to fetch: What fetch Will Not Tell You</title>
+<meta name="description" content="Failed to fetch is a rejection with no status, no body and no CORS detail: the seven causes behind it and how to tell them apart in the Network tab in one pass.">
+<meta name="keywords" content="typeerror failed to fetch, fetch failed to fetch, networkerror when attempting to find resource, cors failed to fetch, fetch api error handling, failed to fetch meaning">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-errors80a">
+<link rel="canonical" href="https://autocatsol.com/errors/failed-to-fetch.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="TypeError: Failed to fetch: What fetch Will Not Tell You">
+<meta property="og:description" content="Failed to fetch is a rejection with no status, no body and no CORS detail: the seven causes behind it and how to tell them apart in the Network tab in one pass.">
+<meta property="og:url" content="https://autocatsol.com/errors/failed-to-fetch.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="TypeError: Failed to fetch: What fetch Will Not Tell You">
+<meta name="twitter:description" content="Failed to fetch is a rejection with no status, no body and no CORS detail: the seven causes behind it and how to tell them apart in the Network tab in one pass.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/failed-to-fetch.html#webpage",
+      "url": "https://autocatsol.com/errors/failed-to-fetch.html",
+      "name": "TypeError: Failed to fetch: What fetch Will Not Tell You",
+      "description": "Failed to fetch is a rejection with no status, no body and no CORS detail: the seven causes behind it and how to tell them apart in the Network tab in one pass.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "fetch — TypeError: Failed to fetch — the browser is not saying why"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/failed-to-fetch.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/failed-to-fetch.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/failed-to-fetch.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "fetch error",
+          "item": "https://autocatsol.com/errors/failed-to-fetch.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/failed-to-fetch.html#howto",
+      "name": "Read the Network row, then fix the layer it names",
+      "description": "Five steps that identify which of the seven causes is behind the rejection before any code changes.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Open the Network tab and reproduce the call",
+          "text": "Find the request row and read its status; (failed) means it never became a usable response, which is the definition of this error.",
+          "url": "https://autocatsol.com/errors/failed-to-fetch.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Read the console line beside it",
+          "text": "net::ERR_NAME_NOT_RESOLVED, ERR_CONNECTION_REFUSED, ERR_CERT_AUTHORITY_INVALID, ERR_BLOCKED_BY_CLIENT, ERR_ABORTED and the CORS message each name a different cause and a different fix.",
+          "url": "https://autocatsol.com/errors/failed-to-fetch.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Check scheme and origin",
+          "text": "An https page calling an http URL is blocked as mixed content regardless of headers; make the URL https or serve the API under the page's own origin.",
+          "url": "https://autocatsol.com/errors/failed-to-fetch.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Fix the CORS response on the server",
+          "text": "Return Access-Control-Allow-Origin for the page's origin, answer the OPTIONS preflight with Allow-Methods and Allow-Headers, and use an exact origin with Allow-Credentials when cookies are sent.",
+          "url": "https://autocatsol.com/errors/failed-to-fetch.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Handle the rejection without hiding it",
+          "text": "Catch the TypeError, attach the URL and a timestamp, and show a retry affordance; log the browser's console line so the next report carries the cause rather than the symptom.",
+          "url": "https://autocatsol.com/errors/failed-to-fetch.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/failed-to-fetch.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does TypeError: Failed to fetch actually mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It means fetch could not produce a response the page is allowed to read. That covers a server that refused the connection, a DNS failure, a CORS check that failed, a mixed-content block, a TLS error, an extension block and a cancelled request. An HTTP error such as 404 or 500 is not this: those responses resolve, with res.ok set to false."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the server log show a 200 when the browser says Failed to fetch?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the request succeeded and the browser refused the response. A cross-origin response without Access-Control-Allow-Origin for the page's origin is received by the browser and then withheld from the page, so the server logs 200 and the script sees a TypeError. The console carries the CORS message that names the missing header."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I find out which cause it is?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open the Network tab, reproduce the call, and read the console line next to the failed request. Chrome prints a net::ERR_ code for transport failures and a \"blocked by CORS policy\" message for header failures; those two families cover almost every case, and they have different fixes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I retry a Failed to fetch automatically?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only when the request is idempotent and the cause is transient — a dropped connection or a server restart. A retry cannot fix a CORS header, a mixed-content block or a bad certificate, and retrying a POST whose response was lost can repeat a state change. Retry with backoff for reads, and surface the error for writes."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/failed-to-fetch.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="true">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>fetch</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 77 · Browser network</p>
+      <h1>TypeError: Failed to fetch — the browser is not saying why</h1>
+      <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The message is deliberately empty. fetch resolves for every HTTP status, including 404 and 500; it rejects with a TypeError only when the request never became a usable response, and the browser withholds the detail for security reasons. That is why Failed to fetch can mean the server is down, the CORS headers are missing, the page is https and the API is http, an extension blocked the call, or the user navigated away mid-request. The Network tab names which one; the message never will. This page lists the seven causes, the exact error text the browser shows for each, and the fix that applies.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">fetch</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">TypeError: Failed to fetch is the rejection fetch produces when a request fails below the HTTP layer — no response was received that the browser would hand to the page, whether because of the network, CORS, mixed content, TLS, an extension or a cancelled request.</p>
+    </section>
+
+    <div class="toc">
+      <a href="json-unexpected-token-lt.html">Unexpected token '&lt;' in JSON</a>
+      <a href="jwt-malformed-invalid-signature.html">jwt malformed / invalid signature</a>
+      <a href="hydration-failed-text-content.html">Hydration failed: UI does not match</a>
+      <a href="/errors/">All 80 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>It is not an HTTP error — open the Network tab and read the failed row</h2>
+      <ul>
+        <li><b>What you see:</b> <code>TypeError: Failed to fetch</code> in Chrome and Edge, <code>TypeError: NetworkError when attempting to fetch resource.</code> in Firefox, <code>TypeError: Load failed</code> in Safari.</li>
+        <li><b>What it means:</b> the request never produced a response the page is allowed to read — the server was unreachable, the CORS check failed, the scheme was blocked, TLS failed, or the request was cancelled.</li>
+        <li><b>What it is not:</b> a 404 or a 500. Those resolve with <code>res.ok</code> false, and the body is readable; a bad status never throws this error.</li>
+        <li><b>Where the answer is:</b> the Network tab's Status column shows <code>(failed)</code> or a CORS line, and the Console prints the specific <code>net::ERR_...</code> or CORS reason beside the rejection.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why fetch rejects without a reason</h2>
+      <p>The Fetch standard separates a network error from an HTTP error. A response with status 500 is a response: fetch resolves with it, and the caller decides what a 500 means. A failure to obtain any response at all is a network error, and the promise rejects with a TypeError.</p>
+      <table>
+        <thead><tr><th>Situation</th><th>fetch does</th><th>What the page can read</th></tr></thead>
+        <tbody>
+          <tr><td>200 with JSON</td><td>Resolves</td><td>Status, headers, body.</td></tr>
+          <tr><td>404 or 500 with HTML</td><td>Resolves</td><td>Status, headers, body — res.ok is false.</td></tr>
+          <tr><td>Server refuses the connection</td><td>Rejects</td><td>Nothing; TypeError.</td></tr>
+          <tr><td>CORS preflight or response fails</td><td>Rejects</td><td>Nothing; a CORS message in the console.</td></tr>
+          <tr><td>https page calls http API</td><td>Rejects</td><td>Nothing; a mixed-content message in the console.</td></tr>
+          <tr><td>Request aborted by navigation</td><td>Rejects</td><td>Nothing; the AbortError case is separate when a signal is used.</td></tr>
+        </tbody>
+      </table>
+      <p>The withholding is intentional. If a page could read the reason for a cross-origin failure, it could probe an internal network by timing and error text. The browser shows the reason to the developer in the console and hides it from the script, which is why the fix starts in DevTools rather than in a try/catch.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The seven causes and their console text</h2>
+      <p>Each cause leaves a different line in the console next to the rejection. Reading that line is the whole diagnosis; guessing at the message is not.</p>
+      <table>
+        <thead><tr><th>Cause</th><th>Console text</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Offline or DNS failure</td><td>net::ERR_INTERNET_DISCONNECTED, net::ERR_NAME_NOT_RESOLVED</td><td>Check the host and the connection; the request never left.</td></tr>
+          <tr><td>Server down or port closed</td><td>net::ERR_CONNECTION_REFUSED</td><td>Start the service or correct the port; curl the same URL.</td></tr>
+          <tr><td>CORS header missing</td><td>blocked by CORS policy: No 'Access-Control-Allow-Origin' header</td><td>Return the header on the server for the page's origin; handle the preflight.</td></tr>
+          <tr><td>Mixed content</td><td>Mixed Content: The page at https://... requested an insecure resource</td><td>Serve the API over https or proxy it through the page's origin.</td></tr>
+          <tr><td>TLS failure</td><td>net::ERR_CERT_AUTHORITY_INVALID, net::ERR_SSL_PROTOCOL_ERROR</td><td>Fix the certificate or the protocol version; do not click through in production.</td></tr>
+          <tr><td>Blocked by an extension or filter</td><td>net::ERR_BLOCKED_BY_CLIENT</td><td>Disable the blocker, or rename the endpoint if it looks like an ad host.</td></tr>
+          <tr><td>Request cancelled</td><td>net::ERR_ABORTED</td><td>Do not treat a navigation or a replaced request as a failure.</td></tr>
+        </tbody>
+      </table>
+      <p>The CORS line is the one people miss because it appears in the console twice: once as the fetch rejection and once as a message that names the header. A server that answers the request but omits Access-Control-Allow-Origin produces exactly this error even though its logs show a 200.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>CORS is not a server error</h2>
+      <p>A cross-origin request is checked by the browser, not by the server. The server may have received the request, processed it and answered 200; the browser then refuses to hand the response to the page because the response did not say the page's origin is allowed. The server's logs show a successful request and the page shows Failed to fetch, which is the contradiction that sends people looking in the wrong place.</p>
+      <ul>
+        <li><b>Simple requests</b> need Access-Control-Allow-Origin on the response, matching the page's origin or *.</li>
+        <li><b>Requests with a JSON content type or a custom header</b> trigger a preflight OPTIONS, which needs Allow-Methods and Allow-Headers as well.</li>
+        <li><b>Credentialed requests</b> cannot use *, and need Allow-Credentials true with the exact origin.</li>
+        <li><b>A 4xx on the preflight</b> surfaces as a CORS error, not as the 4xx, because the real response was never sent.</li>
+      </ul>
+      <div class="note"><p>The same-origin proxy is the fix that always works: serve the API under the page's own origin through a rewrite, and the browser has no cross-origin check to make. It costs a server rule and removes a class of failures.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Mixed content and TLS</h2>
+      <p>An https page may not call an http endpoint. The browser blocks the request before it is sent and reports mixed content, and fetch sees a TypeError like every other blocked request. The fix is on the URL, not in the headers: use https, or proxy through the page's own origin.</p>
+      <p>TLS failures look the same from the script and different in the console: an expired certificate, a hostname mismatch, a self-signed certificate in development, or a protocol the client will not negotiate. In development a certificate can be trusted locally; in production the certificate is the thing to fix, and a page that catches this error and retries will keep failing.</p>
+      <div class="warn"><p>A privacy-focused browser or an extension can block a request that looks like a tracker, and the page has no way to tell that from the server being down. If one browser fails and another succeeds with the same code, the block is the first hypothesis.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading the failure in one pass</h2>
+      <p>The Network tab answers the question before any code is read. Filter to Fetch/XHR, reproduce the action, and look at the row: its status, its timing and its console message name the cause. Only when the row is missing entirely is the request never sent, which points at the page's own code.</p>
+      <ol>
+        <li>Open DevTools, Network, and keep the panel open across a reload.</li>
+        <li>Reproduce the call and find its row; a status of (failed) means the browser refused or could not complete it.</li>
+        <li>Read the Console line beside it for net::ERR_ or the CORS message.</li>
+        <li>For a cross-origin call, check the Response Headers of the preflight and the main request for the Allow-Origin and Allow-Credentials pair.</li>
+        <li>Repeat the request with curl from a terminal: if curl succeeds and the browser does not, the difference is browser policy, not the server.</li>
+      </ol>
+      <p class="fine">A timeout you set with AbortController raises a DOMException named AbortError rather than a TypeError; if the message says Failed to fetch, the abort signal is not the cause.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It cannot tell you whether the request reached the server. It cannot tell you the status, because no status was readable; it cannot tell you whether the endpoint exists, whether credentials were accepted, or whether a proxy answered. Every one of those requires the Network tab or the server's logs.</p>
+      <p>It also cannot tell you that retrying is safe. A request that failed after the server processed it — a POST whose response was lost — may have changed state; the error says nothing about how far the request got.</p>
+      <p class="fine">When the same call fails only in one environment, compare the page's origin, the API's origin and the proxy rules between them. Failed to fetch is usually a difference in those three, not in the code that calls fetch.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Read the Network row, then fix the layer it names</h2>
+      <p>Five steps that identify which of the seven causes is behind the rejection before any code changes.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Open the Network tab and reproduce the call.</b> Find the request row and read its status; (failed) means it never became a usable response, which is the definition of this error.</li>
+        <li id="step-2"><b>Read the console line beside it.</b> net::ERR_NAME_NOT_RESOLVED, ERR_CONNECTION_REFUSED, ERR_CERT_AUTHORITY_INVALID, ERR_BLOCKED_BY_CLIENT, ERR_ABORTED and the CORS message each name a different cause and a different fix.</li>
+        <li id="step-3"><b>Check scheme and origin.</b> An https page calling an http URL is blocked as mixed content regardless of headers; make the URL https or serve the API under the page's own origin.</li>
+        <li id="step-4"><b>Fix the CORS response on the server.</b> Return Access-Control-Allow-Origin for the page's origin, answer the OPTIONS preflight with Allow-Methods and Allow-Headers, and use an exact origin with Allow-Credentials when cookies are sent.</li>
+        <li id="step-5"><b>Handle the rejection without hiding it.</b> Catch the TypeError, attach the URL and a timestamp, and show a retry affordance; log the browser's console line so the next report carries the cause rather than the symptom.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/json-formatter.html">JSON formatter</a></b><span>Once the call succeeds, read the body as a tree instead of guessing at its shape.</span></div>
+        <div class="tool"><b><a href="/errors/json-unexpected-token-lt.html">Unexpected token '<' in JSON</a></b><span>The next error in line when a request reaches an HTML page — the caller's half of the same boundary.</span></div>
+        <div class="tool"><b><a href="/errors/rpc-429-rate-limit.html">RPC 429 rate limit</a></b><span>When the endpoint is reachable and refuses on volume, the message changes from a fetch rejection to a status.</span></div>
+        <div class="tool"><b><a href="/errors/jwt-malformed-invalid-signature.html">JWT malformed</a></b><span>A 401 behind a CORS failure is easy to miss; this page covers the token side of an authorised call.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>fetch: questions people ask</h2>
+      <div class="qa"><b>What does TypeError: Failed to fetch actually mean?</b><p>It means fetch could not produce a response the page is allowed to read. That covers a server that refused the connection, a DNS failure, a CORS check that failed, a mixed-content block, a TLS error, an extension block and a cancelled request. An HTTP error such as 404 or 500 is not this: those responses resolve, with res.ok set to false.</p></div>
+      <div class="qa"><b>Why does the server log show a 200 when the browser says Failed to fetch?</b><p>Because the request succeeded and the browser refused the response. A cross-origin response without Access-Control-Allow-Origin for the page's origin is received by the browser and then withheld from the page, so the server logs 200 and the script sees a TypeError. The console carries the CORS message that names the missing header.</p></div>
+      <div class="qa"><b>How do I find out which cause it is?</b><p>Open the Network tab, reproduce the call, and read the console line next to the failed request. Chrome prints a net::ERR_ code for transport failures and a &quot;blocked by CORS policy&quot; message for header failures; those two families cover almost every case, and they have different fixes.</p></div>
+      <div class="qa"><b>Should I retry a Failed to fetch automatically?</b><p>Only when the request is idempotent and the cause is transient — a dropped connection or a server restart. A retry cannot fix a CORS header, a mixed-content block or a bad certificate, and retrying a POST whose response was lost can repeat a state change. Retry with backoff for reads, and surface the error for writes.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 80 errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="json-unexpected-token-lt.html"><b>JSON · Unexpected token '&lt;' in JSON</b><span>SyntaxError: Unexpected token '&lt;', &quot;&lt;!DOCTYPE&quot; is not valid JSON means the response was HTML, not JSON — the 404, the SPA fallback, the proxy login, and the fix.</span></a></li>
+          <li><a href="jwt-malformed-invalid-signature.html"><b>JWT · jwt malformed / invalid signature</b><span>JsonWebTokenError: jwt malformed means the string is not three base64url parts; invalid signature means the key or algorithm is wrong. How to tell them apart.</span></a></li>
+          <li><a href="hydration-failed-text-content.html"><b>hydrate · Hydration failed: UI does not match</b><span>Hydration failed because the initial UI does not match means the server and the browser rendered different HTML: the six causes, from Date.now to invalid nesting.</span></a></li>
+          <li><a href="/errors/"><b>All 80 errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All errors">
+      <h2>All 80 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      <a href="sanitize-failure.html"><code>Sanitize</code> Transaction failed to sanitize</a>
+      <a href="max-loaded-accounts-data-size-exceeded.html"><code>MLA</code> Loaded accounts data cap exceeded</a>
+      <a href="anchor-constraint-raw-2003.html"><code>2003</code> AnchorError 2003 ConstraintRaw</a>
+      <a href="json-rpc-internal-error-32603.html"><code>-32603</code> Internal error (-32603)</a>
+      <a href="external-account-data-modified.html"><code>EADM</code> ExternalAccountDataModified</a>
+      <a href="btoa-latin1-invalidcharactererror.html"><code>btoa</code> btoa: characters outside Latin1</a>
+      <a href="json-unexpected-token-lt.html"><code>JSON</code> Unexpected token '&lt;' in JSON</a>
+      <a href="jwt-malformed-invalid-signature.html"><code>JWT</code> jwt malformed / invalid signature</a>
+      <a href="base58-non-base58-character.html"><code>base58</code> Non-base58 character</a>
+      <a href="pdf-header-not-found.html"><code>%PDF</code> PDF header not found</a>
+      <a href="cron-invalid-field.html"><code>cron</code> Invalid cron field / bad minute</a>
+      <a href="failed-to-fetch.html" aria-current="page"><code>fetch</code> TypeError: Failed to fetch</a>
+      <a href="module-not-found-cant-resolve.html"><code>module</code> Module not found: Can't resolve</a>
+      <a href="hydration-failed-text-content.html"><code>hydrate</code> Hydration failed: UI does not match</a>
+      <a href="eaddrinuse-address-already-in-use.html"><code>EADDRINUSE</code> EADDRINUSE: address already in use</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

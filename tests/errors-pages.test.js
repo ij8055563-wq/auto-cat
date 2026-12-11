@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /errors/ cluster — seventy Solana error pages plus a hub.
+   Tests for the /errors/ cluster — eighty error pages plus a hub: seventy
+   from Solana's runtime, RPC and Anchor layers and ten from the browser,
+   the bundler and cron.
 
    What the brief asks of each page: the message explained in plain words,
    a cause table, the fix as a numbered HowTo, the four referral desks,
@@ -40,7 +42,7 @@ var REF = [
 ];
 
 /* ---------- the data ---------- */
-ok("the error data has exactly 70 entries", ERRORS.length === 70, ERRORS.length);
+ok("the error data has exactly 80 entries", ERRORS.length === 80, ERRORS.length);
 ok("every slug is unique", new Set(ERRORS.map(function (t) { return t.slug; })).size === ERRORS.length);
 ok("the first ten slugs are the ones the first brief named", [
   "custom-program-error-0x1", "slippage-tolerance-exceeded-6001", "blockhash-not-found-expired",
@@ -145,6 +147,25 @@ ok("the seventh wave repeats no slug, code label or title — against all sixty-
   before.forEach(function (e) { codes[e.code] = 1; titles[e.title] = 1; });
   var mine = {};
   return SEVENTH.every(function (s) {
+    var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
+    if (!e || codes[e.code] || titles[e.title] || mine[e.code] || mine[e.title]) return false;
+    mine[e.code] = 1; mine[e.title] = 1;
+    return true;
+  });
+})());
+var EIGHTH = ["btoa-latin1-invalidcharactererror", "json-unexpected-token-lt",
+  "jwt-malformed-invalid-signature", "base58-non-base58-character",
+  "pdf-header-not-found", "cron-invalid-field", "failed-to-fetch",
+  "module-not-found-cant-resolve", "hydration-failed-text-content",
+  "eaddrinuse-address-already-in-use"];
+ok("the ten browser and developer messages are the eighth wave", EIGHTH.length === 10 &&
+  EIGHTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the eighth wave repeats no slug, code label or title — against all seventy before it", (function () {
+  var before = ERRORS.filter(function (e) { return EIGHTH.indexOf(e.slug) === -1; });
+  var codes = {}, titles = {};
+  before.forEach(function (e) { codes[e.code] = 1; titles[e.title] = 1; });
+  var mine = {};
+  return EIGHTH.every(function (s) {
     var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
     if (!e || codes[e.code] || titles[e.title] || mine[e.code] || mine[e.title]) return false;
     mine[e.code] = 1; mine[e.title] = 1;
@@ -295,7 +316,7 @@ ok("hub has the tagged 176-tool button", hub.indexOf('href="https://autocatsol.c
 ok("hub links scans, guides, glossary and comparisons",
   hub.indexOf('href="/scan/"') !== -1 && hub.indexOf('href="/guides/"') !== -1 &&
   hub.indexOf('href="/glossary/"') !== -1 && hub.indexOf('href="/compare/"') !== -1);
-ok("hub groups the errors by subject", hub.indexOf('class="er-groups"') !== -1 && count(hub, 'class="er-group"') === 5);
+ok("hub groups the errors by subject", hub.indexOf('class="er-groups"') !== -1 && count(hub, 'class="er-group"') === 6);
 ok("every error appears in one of the hub's groups", (function () {
   var groups = hub.slice(hub.indexOf('class="er-groups"'), hub.indexOf('</div>\n      <div class="cta-row"', hub.indexOf('class="er-groups"')));
   return ERRORS.every(function (p) { return groups.indexOf(p.code) !== -1; });
