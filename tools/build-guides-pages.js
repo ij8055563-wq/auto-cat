@@ -95,7 +95,7 @@ const FT_LINKS = [
     title: "Bybit — $100 welcome gift for new users" }
 ];
 function ftButtons(indent) {
-  return FT_LINKS.map(l => `${indent}<a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.title}">
+  return FT_LINKS.map(l => `${indent}<a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="sponsored noopener noreferrer" title="${l.title}">
 ${indent}  <span class="ft-ico" aria-hidden="true">${l.ico}</span>
 ${indent}  <span class="ft-txt"><b>${l.name}</b><em>${l.tag}</em></span>
 ${indent}  <span class="ft-arw" aria-hidden="true">↗</span>
@@ -118,7 +118,7 @@ ${ftButtons("        ")}
 function fastTradeFoot() {
   return `    <div class="ft-foot" aria-label="Fast Trade and Snipe">
       <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
-${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.title}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
+${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="sponsored noopener noreferrer" title="${l.title}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
     </div>`;
 }
 
@@ -317,6 +317,7 @@ function headerNav(self) {
     <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
     <nav aria-label="Site">
       <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
       <a href="/scan/">Token scans</a>
       <a href="/compare/">Compare</a>
       <a href="/guides/"${self ? ' aria-current="page"' : ' aria-current="true"'}>Guides</a>
@@ -391,6 +392,10 @@ ${s.blocks.map(renderBlock).join("\n")}
   }).join("\n");
 
   const others = GUIDES.filter(x => x !== p).map(x => `        <a href="${x.slug}.html">${esc(x.short[0])}</a>`).join("\n");
+  /* a guide without a partner note leaves no empty block behind: two blank
+     lines where the <aside> would have been were shipping on every page */
+  const prtn = partner(p);
+  const prtnBlock = prtn ? prtn + "\n\n" : "";
 
   return `${head(p)}
 <body>
@@ -467,9 +472,7 @@ ${tools}
 
 ${fastTrade()}
 
-${partner(p)}
-
-    <!-- ======================= FAQ ======================= -->
+${prtnBlock}    <!-- ======================= FAQ ======================= -->
     <section class="article">
       <h2>${esc(p.short[0])}: questions people ask</h2>
 ${faqHtml}
@@ -702,7 +705,7 @@ ${TERMS.map(t => `        <a href="/glossary/${t.slug}.html">${esc(t.short)}</a>
     <!-- ======================= LOCALIZED GUIDES ======================= -->
     <section class="cmp-section" aria-label="Guides in other languages">
       <h2>The same checks in 한국어, 日本語, 中文, Français, Español, Deutsch, Português, Tiếng Việt, Türkçe, Bahasa Indonesia, हिन्दी and Filipino</h2>
-      <p>These checks are also written in twelve other languages, because the questions they answer are asked in every market: is this token a rug, are these wallets one hand, and can this token be sold at all. A second wave goes deeper on one topic per market — Token-2022 authorities in Japanese, LP burned or locked in Korean, slippage and MEV in Spanish, the holder distribution in German, sniper bots at launch in French, and the pre-buy check plus the mint authority in Indonesian, with the pre-buy order, both authorities, LP burned or locked, the bundle at launch and the mint authority itself written for the Philippines in Filipino, where a search mixes Tagalog and English. Hindi is the largest cluster: its eight guides carry the pre-buy order, both authorities, LP burned or locked, bundle and sniper forensics, the honeypot and the wallet-drainer signatures, so an Indian reader never has to fall back to the English page. The Korean cluster then went its own way: its four market guides stand beside six developer guides written in Korean only — 0x1770 decoding, the priority fee and the CU limit, Base58 to hex, Token-2022 extensions, the Deno one-line MCP server and the 31 /dev/ tools — because the questions Korean search asks of this site are as often about a failed transaction as about a chart. Each localized page is a full guide rather than a summary, carries the same free-tool links and its own <code>hreflang</code> set for the languages that actually have that topic, so a search in any of those twelve languages lands on a page written in that language rather than on a translated widget.</p>
+      <p>These checks are also written in twelve other languages, because the questions they answer are asked in every market: is this token a rug, are these wallets one hand, and can this token be sold at all. A second wave goes deeper on one topic per market — Token-2022 authorities in Japanese, LP burned or locked in Korean, slippage and MEV in Spanish, the holder distribution in German, sniper bots at launch in French, and the pre-buy check plus the mint authority in Indonesian, with the pre-buy order, both authorities, LP burned or locked, the bundle at launch and the mint authority itself written for the Philippines in Filipino, where a search mixes Tagalog and English. Hindi, Indonesian, Portuguese, Vietnamese and Filipino each carry the same eight guides — the pre-buy order, both authorities, LP burned or locked, bundle and sniper forensics, the honeypot, the wallet-drainer signatures and the holder distribution — so a reader in any of the five Meta markets never has to fall back to the English page. Spanish and French closed the set on 2026-12-10 with the pre-buy order, the mint authority, LP burned or locked and the drainer signatures, which is why all nine clusters that have a door of their own now hold the same eight guides. The Korean cluster then went its own way: its four market guides stand beside six developer guides written in Korean only — 0x1770 decoding, the priority fee and the CU limit, Base58 to hex, Token-2022 extensions, the Deno one-line MCP server and the 32 /dev/ tools — because the questions Korean search asks of this site are as often about a failed transaction as about a chart. Each localized page is a full guide rather than a summary, carries the same free-tool links and its own <code>hreflang</code> set for the languages that actually have that topic, so a search in any of those twelve languages lands on a page written in that language rather than on a translated widget.</p>
       <ul class="hub-grid">
 ${intlCards()}
       </ul>
@@ -742,12 +745,28 @@ function css() {
    readable as a label and let long cells wrap */
 .cmp-section table th:first-child,
 .cmp-section table td:first-child{min-width:9.5em}
+/* a 44-character Base58 key, a Deno command line or a Token-2022 extension
+   name has no space to break at; without this the cell sets the table's
+   min-content width and a 320 px phone scrolls sideways instead */
+.cmp-section p,.cmp-section li,.cmp-section td,.cmp-section th,
+.cmp-section .note p,.cmp-section .warn p,.hub-card b,.hub-card p,.hub-card .hk{overflow-wrap:anywhere}
+.cmp-section code,.hub-card code{word-break:break-word}
+/* the TL;DR box lifts a command line whole, so it needs the same rule */
+.tldr li,.tldr p,.tldr code{overflow-wrap:anywhere}
 
 /* the step list carries an id per step so the HowTo structured data can
    deep-link into the page; nothing visual changes */
 .steps li[id]{
   scroll-margin-top:80px;
 }
+
+/* the beginner door on every hub (playbook 562): one line under the hero that
+   sends a first-time reader to the twelve everyday tools before the crypto
+   guides — the hub was previously a dead end for anyone who does not trade */
+.hub-easy{margin:16px 0 0;padding:10px 14px;border:1px solid rgba(20,241,149,.3);border-radius:12px;
+  background:rgba(20,241,149,.07);font-size:13px;line-height:1.55;color:var(--muted)}
+.hub-easy a{font-weight:750;color:var(--green)}
+@media (max-width:560px){.hub-easy{font-size:12.5px;padding:9px 12px}}
 
 /* the TL;DR box under a localized hero: three sentences an answer engine
    can quote, then the two calls to action (the tagged terminal, the
@@ -788,6 +807,10 @@ function css() {
   .g-hero h1{max-width:none}
   .cmp-section table th:first-child,
   .cmp-section table td:first-child{min-width:0}
+  /* a hub table cannot fit its own min-content width at 320 px: fixed layout
+     keeps every column inside the page and the cells wrap instead */
+  table{table-layout:fixed}
+  table th,table td{overflow-wrap:anywhere}
 }
 `;
 }

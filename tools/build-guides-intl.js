@@ -239,7 +239,7 @@ function fastTrade(lang) {
         <span class="ft-tag">${esc(ui.ftTag)}</span>
       </div>
       <div class="ft-grid">
-${links(lang).map(l => `        <a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.name} — ${l.tag}">
+${links(lang).map(l => `        <a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="sponsored noopener noreferrer" title="${l.name} — ${l.tag}">
           <span class="ft-ico" aria-hidden="true">${l.ico}</span>
           <span class="ft-txt"><b>${l.name}</b><em>${l.tag}</em></span>
           <span class="ft-arw" aria-hidden="true">↗</span>
@@ -252,7 +252,7 @@ function fastTradeFoot(lang) {
   const ui = UI[lang];
   return `    <div class="ft-foot" aria-label="${ui.ftK.replace(/&amp;/g, "&")}">
       <span class="ft-foot-k">${ui.ftFootK}</span>
-${links(lang).map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.name} — ${l.tag}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
+${links(lang).map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="sponsored noopener noreferrer" title="${l.name} — ${l.tag}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
     </div>`;
 }
 
@@ -418,12 +418,12 @@ ${JSON.stringify(ldFor(g), null, 2)}
    the current page — the intl hubs are not written by this builder. */
 function headerNav(lang) {
   const ui = UI[lang];
-  const href = ["/", "/scan/", "/compare/", "/guides/", "/glossary/", "/privacy.html"];
+  const href = ["/", "/easy/", "/scan/", "/compare/", "/guides/", "/glossary/", "/privacy.html"];
   return `<header class="lg-head">
   <div class="wrap">
     <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
     <nav aria-label="Site">
-${ui.nav.map((n, i) => `      <a href="${href[i]}"${i === 3 ? ' aria-current="true"' : ""}>${esc(n)}</a>`).join("\n")}
+${ui.nav.map((n, i) => `      <a href="${href[i]}"${i === 4 ? ' aria-current="true"' : ""}>${esc(n)}</a>`).join("\n")}
     </nav>
   </div>
 </header>`;

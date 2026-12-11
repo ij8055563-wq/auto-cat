@@ -22,7 +22,7 @@ const UI_ID = {
   htmlLang: "id",
   locale: "id_ID",
   label: "Bahasa Indonesia",
-  nav: ["Terminal", "Pemindaian token", "Perbandingan", "Panduan", "Glosarium", "Privasi"],
+  nav: ["Terminal", "Alat mudah", "Pemindaian token", "Perbandingan", "Panduan", "Glosarium", "Privasi"],
   crumbGuides: "Panduan",
   meta: (d) => `Terbit ${d} · meja riset AutoCat · hanya data publik gratis · tanpa wallet, tanpa pendaftaran`,
   shortAnswer: "Jawaban singkat",

@@ -116,7 +116,7 @@ const FT_LINKS = [
     title: "Bybit — $100 welcome gift for new users" }
 ];
 function ftButtons(indent) {
-  return FT_LINKS.map(l => `${indent}<a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.title}">
+  return FT_LINKS.map(l => `${indent}<a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="sponsored noopener noreferrer" title="${l.title}">
 ${indent}  <span class="ft-ico" aria-hidden="true">${l.ico}</span>
 ${indent}  <span class="ft-txt"><b>${l.name}</b><em>${l.tag}</em></span>
 ${indent}  <span class="ft-arw" aria-hidden="true">↗</span>
@@ -139,7 +139,7 @@ ${ftButtons("        ")}
 function fastTradeFoot() {
   return `    <div class="ft-foot" aria-label="Fast Trade and Snipe">
       <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
-${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.title}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
+${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="sponsored noopener noreferrer" title="${l.title}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
     </div>`;
 }
 
@@ -288,6 +288,7 @@ function headerNav(self) {
     <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
     <nav aria-label="Site">
       <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
       <a href="/scan/">Token scans</a>
       <a href="/compare/">Compare</a>
       <a href="/guides/">Guides</a>

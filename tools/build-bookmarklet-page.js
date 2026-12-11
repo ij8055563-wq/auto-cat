@@ -197,6 +197,7 @@ ${faqLd}
     <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
     <nav aria-label="Site">
       <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
       <a href="/scan/">Token scans</a>
       <a href="/compare/">Compare</a>
       <a href="/guides/">Guides</a>

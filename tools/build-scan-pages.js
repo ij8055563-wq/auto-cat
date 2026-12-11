@@ -383,7 +383,7 @@ const FT_LINKS = [
     title: "Bybit — $100 welcome gift for new users" }
 ];
 function ftButtons(indent) {
-  return FT_LINKS.map(l => `${indent}<a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.title}">
+  return FT_LINKS.map(l => `${indent}<a class="ft-btn ${l.cls}" href="${l.href}" target="_blank" rel="sponsored noopener noreferrer" title="${l.title}">
 ${indent}  <span class="ft-ico" aria-hidden="true">${l.ico}</span>
 ${indent}  <span class="ft-txt"><b>${l.name}</b><em>${l.tag}</em></span>
 ${indent}  <span class="ft-arw" aria-hidden="true">↗</span>
@@ -416,7 +416,7 @@ function ftPick() {
 function fastTradeFoot() {
   return `    <div class="ft-foot" aria-label="Fast trade and snipe">
       <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
-${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="noopener noreferrer" title="${l.title}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
+${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="sponsored noopener noreferrer" title="${l.title}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
     </div>`;
 }
 
@@ -576,6 +576,7 @@ function page(t) {
     <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
     <nav aria-label="Site">
       <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
       <a href="/scan/" aria-current="true">Token scans</a>
       <a href="/guides.html">Guides</a>
       <a href="/privacy.html">Privacy</a>
@@ -815,6 +816,7 @@ ${JSON.stringify(ld, null, 2)}
     <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
     <nav aria-label="Site">
       <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
       <a href="/scan/" aria-current="page">Token scans</a>
       <a href="/guides.html">Guides</a>
       <a href="/privacy.html">Privacy</a>
@@ -1031,21 +1033,35 @@ ${rows.map(r => `  <url>
 `;
 }
 
-/* ---------------- index.html footer rows ---------------- */
+/* ---------------- index.html footer rows ----------------
+   The ten popular scans stay open; the other 279 sit behind one closed
+   <details> (2026-12-11). The generator prints the fold, not only the rows,
+   because a rebuild that wrote the two rows flat again would unroll nine
+   screens of pills at the bottom of a 1 MB home page and undo the commit that
+   put them behind a summary. The two numbers in the summary come from ALL —
+   the row above and the folded row together — so adding a token moves them
+   to 290 and 280 on the next rebuild instead of leaving a stale 289. */
 function footScans() {
   const popular = ALL.filter(t => ORIGINAL.some(o => o.slug === t.slug));
   const rest = ALL.filter(t => !ORIGINAL.some(o => o.slug === t.slug));
-  const chips = list => list.map(t => `      <a href="scan/${t.slug}.html">${esc(t.sym)}</a>`).join("\n");
+  const chips = (list, pad) => list.map(t => `${pad}<a href="scan/${t.slug}.html">${esc(t.sym)}</a>`).join("\n");
   return `    <div class="foot-scans" aria-label="Popular Solana token scans">
       <span class="fb-label">Popular Solana Token Scans</span>
-${chips(popular)}
+${chips(popular, "      ")}
       <a class="all" href="scan/">All ${ALL.length} scans →</a>
     </div>
 
-    <div class="foot-scans" aria-label="More Solana token scans">
-      <span class="fb-label">AI, DeFi &amp; more scans</span>
-${chips(rest)}
-    </div>`;
+    <details class="seo-scans-collapse">
+      <summary>
+        <span class="ssc-caret" aria-hidden="true">▸</span>
+        <span class="ssc-ttl">Show all ${ALL.length} token scans</span>
+        <span class="ssc-sub">${rest.length} AI, DeFi &amp; memecoin links</span>
+      </summary>
+      <div class="foot-scans" aria-label="More Solana token scans">
+        <span class="fb-label">AI, DeFi &amp; more scans</span>
+${chips(rest, "        ")}
+      </div>
+    </details>`;
 }
 
 /* ---------------- guides.html toc ---------------- */
@@ -1273,9 +1289,12 @@ ALL.forEach(t => {
   if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ share: " + t.slug + ".html"); }
 });
 
-/* index.html footer */
+/* index.html footer. The match runs from the popular row through whichever
+   shape the folded row is in — the <details> this generator writes, or the
+   bare second row an older build left — so a rebuild replaces the whole block
+   instead of dropping a second copy of the 279 links beside the fold. */
 let index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-const footRe = /    <div class="foot-scans" aria-label="Popular Solana token scans">[\s\S]*?<\/div>(?:\n\n    <div class="foot-scans" aria-label="More Solana token scans">[\s\S]*?<\/div>)?/;
+const footRe = /    <div class="foot-scans" aria-label="Popular Solana token scans">[\s\S]*?\n    <\/div>\n\n(?:    <details class="seo-scans-collapse">[\s\S]*?\n    <\/details>|    <div class="foot-scans" aria-label="More Solana token scans">[\s\S]*?\n    <\/div>)/;
 if (footRe.test(index)) {
   const next = index.replace(footRe, footScans());
   if (next !== index) { fs.writeFileSync(path.join(ROOT, "index.html"), next); console.log("  ~ index.html foot-scans"); }

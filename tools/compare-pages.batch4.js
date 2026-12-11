@@ -102,7 +102,7 @@ const PAGES4 = [
     key: "GeckoTerminal",
     title: "AutoCat vs GeckoTerminal: Pool Chart vs Contract Read",
     desc: "GeckoTerminal is free and shows the pool: price, liquidity, holders, net buys. AutoCat reads the mint itself — authorities, bundle, exit cost — with no wallet needed.",
-    keywords: "geckoterminal vs autocat, geckoterminal alternative, geckoterminal security score, free dexscreener alternative, check solana token risk free, pool data solana",
+    keywords: "geckoterminal vs autocat, geckoterminal alternative, geckoterminal security score, free dexscreener alternative, pool data solana",
     eyebrow: "Comparison · Chart vs a read",
     relatedHead: "GeckoTerminal: the free chart",
     h1: "GeckoTerminal shows the pool. AutoCat reads the token.",
