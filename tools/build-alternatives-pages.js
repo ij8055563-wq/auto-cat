@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /alternatives/ SEO cluster — fifteen "free alternative" pages
-   for jobs where the tool people already use asks them to upload the
-   thing they are working on.
+   Builds the /alternatives/ SEO cluster — twenty-five "free alternative"
+   pages for jobs where the tool people already use asks them to upload
+   the thing they are working on, or to make an account before it answers.
 
      node tools/build-alternatives-pages.js            # write pages, hub, sitemap, llms.txt, home chip
      node tools/build-alternatives-pages.js --check    # validate only, no writes
 
    What it writes:
-     alternatives/<slug>.html   fifteen pages (data: tools/alternatives-pages.data.js
-                                plus alternatives-pages.batch2.js, .batch3.js
-                                and .batch4.js)
+     alternatives/<slug>.html   twenty-five pages (data: tools/alternatives-pages.data.js
+                                plus alternatives-pages.batch2.js, .batch3.js,
+                                .batch4.js, .batch5.js, .batch5b.js and .batch5c.js)
      alternatives/index.html    the hub
      sitemap.xml                one <url> per page + the hub (idempotent)
      llms.txt                   one hub line + one direct link per page (idempotent)
@@ -37,15 +37,15 @@ const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "alternatives");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
-const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternatives-pages.data.js");
+const { PAGES, SHORT, LLMS, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternatives-pages.data.js");
 const { ftMore } = require("./footer-more.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-alternatives15a";
+const BUILD = "2026-12-12-alternatives25a";
 
-/* 10 → "ten", 15 → "fifteen": the copy that counts the cluster is written
+/* 10 → "ten", 25 → "twenty-five": the copy that counts the cluster is written
    from the data, so adding a page never leaves a stale "ten" on the hub. */
-const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty" };
+const WORDS = { 9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty", 21: "twenty-one", 22: "twenty-two", 23: "twenty-three", 24: "twenty-four", 25: "twenty-five", 26: "twenty-six", 27: "twenty-seven", 28: "twenty-eight", 29: "twenty-nine", 30: "thirty" };
 const COUNT = PAGES.length;
 const WORD = WORDS[COUNT] || String(COUNT);
 const WORD_CAP = WORD.charAt(0).toUpperCase() + WORD.slice(1);
@@ -77,7 +77,17 @@ const TOOL = {
   "uuid-generator-online": ["UUID & Hash Tool", "/dev/uuid-hash.html"],
   "markdown-preview-online": ["Markdown Preview", "/dev/markdown-preview.html"],
   "word-counter-online": ["Word Counter", "/dev/word-counter.html"],
-  "csv-to-json-online": ["CSV ⇄ JSON Converter", "/dev/csv-json-converter.html"]
+  "csv-to-json-online": ["CSV ⇄ JSON Converter", "/dev/csv-json-converter.html"],
+  "password-generator-no-signup": ["Random Password Generator", "/dev/password-generator.html"],
+  "time-zone-meeting-planner": ["Time Zone Converter", "/dev/timezone-converter.html"],
+  "unit-converter-online": ["Unit Converter", "/dev/unit-converter.html"],
+  "bmi-calorie-calculator-no-account": ["BMI & Calorie Calculator", "/dev/bmi-calorie-calculator.html"],
+  "utm-builder-free": ["UTM Builder", "/dev/utm-builder.html"],
+  "date-duration-calculator": ["Date Calculator", "/dev/date-calculator.html"],
+  "color-converter-online": ["Color Converter", "/dev/color-converter.html"],
+  "fdv-calculator-crypto": ["FDV, Market Cap & Dilution Calculator", "/dev/fdv-calculator.html"],
+  "base58-decoder-solana": ["Base58 ⇄ Hex ⇄ Byte Array Converter", "/dev/base58.html"],
+  "solana-priority-fee-calculator": ["Priority Fee & Compute Unit Calculator", "/dev/priority-fee.html"]
 };
 
 /* ---------------- validation ---------------- */
@@ -586,7 +596,7 @@ function hub() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="keywords" content="free alternatives no upload, merge pdf without uploading, json formatter no upload, base64 decoder online, image compressor no upload, qr code generator no signup, jwt decoder, cron parser, diff checker, unix timestamp converter, sql formatter online, uuid generator, markdown preview, word counter, csv to json">
+<meta name="keywords" content="free alternatives no upload, merge pdf without uploading, json formatter no upload, base64 decoder online, image compressor no upload, qr code generator no signup, jwt decoder, cron parser, diff checker, unix timestamp converter, sql formatter online, uuid generator, markdown preview, word counter, csv to json, password generator no signup, time zone converter meeting planner, unit converter online, bmi calorie calculator, utm builder free, date calculator days between, color converter wcag contrast, fdv calculator dilution, base58 decoder solana, solana priority fee calculator">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
@@ -708,8 +718,18 @@ function sitemapEntries() {
 function updateSitemap() {
   const file = path.join(ROOT, "sitemap.xml");
   let xml = fs.readFileSync(file, "utf8");
+  /* the block's own comment counts the cluster; rewrite it every run so a
+     rebuild by tools/build-scan-pages.js reproduces the file byte for byte */
+  xml = xml.replace(/<!-- \/alternatives\/ hub and its \d+ no-upload alternatives/,
+    "<!-- /alternatives/ hub and its " + COUNT + " no-upload alternatives");
   const missing = sitemapEntries().filter(e => xml.indexOf("<loc>" + e.loc + "</loc>") === -1);
-  if (!missing.length) { console.log("  = sitemap already lists the alternatives cluster"); return; }
+  if (!missing.length) {
+    if (!CHECK_ONLY && xml !== fs.readFileSync(file, "utf8")) {
+      fs.writeFileSync(file, xml);
+      console.log("  ~ sitemap.xml (alternatives block comment count)");
+    } else console.log("  = sitemap already lists the alternatives cluster");
+    return;
+  }
   const block = missing.map(e => `  <url>
     <loc>${e.loc}</loc>
     <lastmod>${MODIFIED}</lastmod>
@@ -722,7 +742,8 @@ function updateSitemap() {
      they go straight before </urlset>. tools/build-scan-pages.js writes the
      same order through alternativesBlock(), so a scan rebuild and this
      builder agree byte for byte. */
-  const dt = xml.indexOf('\n  <url>\n    <loc>' + SITE + "/dev-tools/</loc>");
+  const dtComment = xml.indexOf('\n  <!-- /dev-tools/ developer-only hub');
+  const dt = dtComment !== -1 ? dtComment : xml.indexOf('\n  <url>\n    <loc>' + SITE + "/dev-tools/</loc>");
   if (dt !== -1) xml = xml.slice(0, dt) + "\n" + block + xml.slice(dt);
   else xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
   if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (" + missing.length + " alternatives URLs)"); }
@@ -739,7 +760,7 @@ function updateLlms() {
   /* 2. the hub line, after the Comparisons hub entry. Rewritten every run for
         the same reason: the job list and the count belong to this file. */
   const hubLine = "- [No-upload alternatives](https://autocatsol.com/alternatives/): " + COUNT +
-    " pages for the jobs where the free tool asks you to upload — PDF merge, JSON, timestamps, regex, Base64, diff, images, QR codes, JWT, cron, SQL, UUIDs, Markdown, word counts, CSV — each with the incumbent's published free cap and a tool that runs in the tab.";
+    " pages for the jobs where the free tool asks you to upload what you are working on, or asks for an account before it answers — PDF merge, JSON, timestamps, regex, Base64, diff, images, QR codes, JWT, cron, SQL, UUIDs, Markdown, word counts, CSV, passwords, time zones, units, BMI, UTM links, dates, colour, FDV, Base58, priority fees — each with the incumbent's published cap and a tool that runs in the tab.";
   const hubLines = txt.split("\n");
   const hubAt = hubLines.findIndex(l => l.indexOf("[No-upload alternatives]") !== -1);
   if (hubAt !== -1) hubLines[hubAt] = hubLine;
@@ -750,7 +771,9 @@ function updateLlms() {
   }
   txt = hubLines.join("\n");
   /* 3. one direct link per page, in data order, before the Q&A section */
-  const linkLines = PAGES.map(p => `- [${SHORT[p.slug][0]} without an upload](${urlFor(p.slug)}): ${SHORT[p.slug][1]}.`);
+  /* the tail is LLMS (five words) rather than SHORT (a sentence): llms.txt has
+     an 8 KB gzip budget and 25 links to carry inside it */
+  const linkLines = PAGES.map(p => `- [${SHORT[p.slug][0]} without an upload](${urlFor(p.slug)}): ${LLMS[p.slug] || SHORT[p.slug][1]}.`);
   const lines = txt.split("\n");
   const head = lines.findIndex(l => l.trim() === "### No-upload alternatives");
   if (head !== -1) {
