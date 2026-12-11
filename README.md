@@ -12,7 +12,7 @@ The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one com
 [![1-second demo](https://img.shields.io/badge/demo-1%E2%80%91second%20AI%20scan-5AC8FA?style=flat-square)](https://autocatsol.com/ai.html)
 [![Bookmarklet](https://img.shields.io/badge/install-1%E2%80%91click%20bookmarklet-FFD66E?style=flat-square)](https://autocatsol.com/bookmarklet.html)
 [![CLI](https://img.shields.io/badge/cli-autocat--scan%20v1.0.0%20%C2%B7%200%20deps-2EA44F?style=flat-square)](https://autocatsol.com/cli.html)
-[![Chrome extension](https://img.shields.io/badge/chrome%20extension-v1.0%20%C2%B7%20activeTab%20only-4285F4?style=flat-square)](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0)
+[![Chrome extension](https://img.shields.io/badge/chrome%20extension-v1.0.0%20%C2%B7%20no%20permissions-4285F4?style=flat-square)](https://autocatsol.com/ext/privacy.html)
 [![GitHub Action](https://img.shields.io/badge/github%20action-solana--scan%20v1%20%C2%B7%200%20deps-2088FF?style=flat-square)](action)
 [![Chain](https://img.shields.io/badge/chain-Solana-9945FF?style=flat-square)](https://solscan.io/token/D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump)
 [![Languages](https://img.shields.io/badge/languages-7-FFD66E?style=flat-square)](https://autocatsol.com/)
@@ -33,7 +33,7 @@ Neither one asks for a wallet, an account or a single line of code:
 | **▶ Live 176-tool terminal** | The whole toolkit on one static page: 152 browser desks plus the bot's 26 Telegram commands. Paste a CA or a wallet and the read is drawn in front of you. | [autocatsol.com](https://autocatsol.com/) |
 | **⚡ 1-second demo** | `/ai.html` — a short, policy-clean tour of the 61 AI research and data-analytics tools. One input, one press, the answer, then the full terminal is one click away. | [autocatsol.com/ai.html](https://autocatsol.com/ai.html) |
 | **🔖 1-click bookmarklet** | A one-line JavaScript bookmarklet: drag it to your bookmarks bar, press it on any token page (DexScreener, pump.fun, Solscan…) and the free scan opens with that address filled in. No extension, no install. | [autocatsol.com/bookmarklet.html](https://autocatsol.com/bookmarklet.html) |
-| **🧩 Chrome extension v1.0** | **AutoCat Quick Scan** — 46 KB, Manifest V3, **`activeTab` as the only permission**, zero network calls, zero storage, zero wallet access. Detects the token address in the tab you are on and opens the scan. | [Release ext-v1.0](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0) |
+| **🧩 Chrome extension v1.0.0** | **AutoCat Quick Tools** — a 380-pixel popup, Manifest V3, **`"permissions": []` — it asks for nothing**, zero network code, zero storage, zero data collected. JSON format/minify/sort, UTF-8-safe Base64, Unix time, and a Solana contract address that opens the free scan. | [Policy /ext/privacy.html](https://autocatsol.com/ext/privacy.html) |
 | **⌨️ `autocat-scan` CLI v1.0.0** | The terminal way in: `npx https://github.com/ij8055563-wq/auto-cat/releases/download/cli-v1.0/autocat-scan-1.0.0.tgz $MINT` runs it off the 14 KB release tarball with nothing left installed, `npm i -g` the same tarball makes it a command, and `npx github:ij8055563-wq/auto-cat $MINT` always runs main. Price, market cap, 24h volume, liquidity, holders, mint & freeze authority, LP locked, top holder and RugCheck's 0–100 risk score in one screen; `--json` for pipelines and exit codes for scripts. Zero dependencies — Node 18.17+ and nothing else. | [autocatsol.com/cli.html](https://autocatsol.com/cli.html) · [`cli/`](cli) |
 
 ## MCP server — ask Claude Desktop, Cursor or Windsurf about a Solana token
@@ -183,7 +183,7 @@ The whole page — navigation, panels and generated copy — ships in **English,
 - **Guides:** [AI & On-Chain Research Guides](https://autocatsol.com/guides.html) — whale flow, a 12-point rug checklist, bundle/sniper detection, paper-trading risk
 - **1-second demo:** https://autocatsol.com/ai.html
 - **1-click bookmarklet:** https://autocatsol.com/bookmarklet.html
-- **Chrome extension v1.0 (AutoCat Quick Scan):** https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0 — `activeTab` only, no network calls, no storage
+- **Chrome extension v1.0.0 (AutoCat Quick Tools):** https://autocatsol.com/ext/privacy.html — `"permissions": []`, no network code, no storage, no data collected; the earlier v1.0 build is still on the [ext-v1.0 release](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0)
 - **CLI `autocat-scan` v1.0.0:** https://autocatsol.com/cli.html — source in [`cli/`](cli), release [cli-v1.0](https://github.com/ij8055563-wq/auto-cat/releases/tag/cli-v1.0), MIT, zero dependencies
 - **License:** [MIT](LICENSE)
 - **Legal:** [Privacy Policy](https://autocatsol.com/privacy.html) · [Terms of Service](https://autocatsol.com/terms.html)

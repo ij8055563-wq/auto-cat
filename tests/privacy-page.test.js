@@ -68,14 +68,17 @@ ok("privacy.html names the Telegram room", html.indexOf("https://t.me/autocat_so
 ok("privacy.html names the GitHub repo", html.indexOf("https://github.com/ij8055563-wq/auto-cat") !== -1);
 
 /* ---------- 2. the Chrome extension section ---------- */
-ok("privacy.html names the extension ('AutoCat Quick Scan')", /AutoCat Quick Scan/.test(html));
-ok("privacy.html states the single permission", /activeTab/.test(html));
+ok("privacy.html names the extension ('AutoCat Quick Tools')", /AutoCat Quick Tools/.test(html));
+ok("privacy.html states the extension asks for no permissions", /"permissions": \[\]/.test(html) && /no permission warning at install/i.test(html));
+ok("privacy.html links the extension's own policy at /ext/privacy.html",
+  html.indexOf("https://autocatsol.com/ext/privacy.html") !== -1);
+ok("privacy.html no longer describes the retired Quick Scan build", !/Quick Scan/.test(html));
 ok("privacy.html lists the permissions it does NOT take",
   /no host permissions/i.test(html) && /storage/.test(html) && /history/.test(html));
 ok("privacy.html links the ext-v1.0 release",
   html.indexOf("https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0") !== -1);
-ok("privacy.html says the extension sends nothing", /zero network requests/i.test(html));
-ok("privacy.html says the extension stores nothing", /has no <code>storage<\/code> permission/.test(html));
+ok("privacy.html says the extension sends nothing", /no networking code/i.test(html));
+ok("privacy.html says the extension stores nothing", /no <code>chrome\.storage<\/code>/.test(html));
 ok("privacy.html says the extension never reads page contents", /Page contents/i.test(html));
 ok("privacy.html says the extension never touches a wallet",
   /does not request, inject into, read or interact with any wallet provider/i.test(html));
@@ -130,7 +133,10 @@ ok("llms.txt links /bookmarklet.html", llms.indexOf("https://autocatsol.com/book
 ok("llms.txt links the ext-v1.0 release",
   llms.indexOf("https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0") !== -1);
 ok("llms.txt says 176 tools", /176 free tools/i.test(llms));
-ok("llms.txt says the extension's permission", /activeTab/.test(llms));
+ok("llms.txt says the extension's permission", /"permissions": \[\]/.test(llms));
+ok("llms.txt names AutoCat Quick Tools v1.0.0", /AutoCat Quick Tools v1\.0\.0/.test(llms) && !/Quick Scan/.test(llms));
+ok("llms.txt links the extension policy at /ext/privacy.html",
+  llms.indexOf("https://autocatsol.com/ext/privacy.html") !== -1);
 
 var readme = read("README.md");
 ok("README links the live terminal", readme.indexOf("https://autocatsol.com/") !== -1);
