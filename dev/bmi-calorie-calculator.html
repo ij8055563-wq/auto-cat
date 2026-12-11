@@ -627,7 +627,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
 
   <h2 id="goals">Turning a goal into calories</h2>
   <p>A kilogram of body mass is usually costed at about 7,700 kcal, a figure that comes from the energy density of fat tissue with some water and protein mixed in. Half a kilogram a week is therefore 3,850 kcal a week, or 550 a day. At a TDEE of 2,556 kcal — the 70 kg example at moderate activity — losing 0.5 kg a week means eating about 2,006 kcal, and gaining the same amount means about 3,106. The table does that arithmetic for six rates and highlights maintenance.</p>
-  <p>Two cautions belong with those numbers. First, the first week of a deficit usually shows a much larger drop than the maths predicts, because glycogen holds water and it goes first; a slow week after that is not failure. Second, very low targets are not automatically better: below roughly 1,200 kcal a day for women and 1,500 for men, it becomes hard to get enough protein, micronutrients and fibre, and the body responds by moving less and burning less. So the table never offers a number under that floor: a row whose arithmetic lands there shows the floor as the number you could eat to, with the arithmetic beside it, because the arithmetic of a rate is not a recommendation to eat that little.</p>
+  <p>Two cautions belong with those numbers. First, the first week of a deficit usually shows a much larger drop than the maths predicts, because glycogen holds water and it goes first; a slow week after that is not failure. Second, very low targets are not automatically better: below roughly 1,200 kcal a day for women and 1,500 for men, it becomes hard to get enough protein, micronutrients and fibre, and the body responds by moving less and burning less. So the table never offers a loss target under that floor: a loss row whose arithmetic lands there shows the floor as the number you could eat to, with the arithmetic beside it, because the arithmetic of a rate is not a recommendation to eat that little. Maintenance is a different thing — it is what your body already uses, so it prints as measured even when that is low.</p>
 
   <h2 id="privacy">Nothing you type leaves the page</h2>
   <p>Height, weight, age and the rest are calculated inside your browser tab on one static file. There is no upload, no account and no server storage, so the numbers disappear when the tab closes. The page does not store a history of your weight and cannot share one.</p>
@@ -1027,15 +1027,17 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   ];
 
   /* Each row as the table prints it: `kcal` is the arithmetic of the rate,
-     `shown` is the number a reader could eat to — the floor whenever the
-     arithmetic falls under it — and `floored` marks those rows. */
+     `shown` is the number a reader could eat to — the floor whenever a LOSS
+     target's arithmetic falls under it, since a deficit under the floor is not
+     a target this page will offer. Maintenance is the reader's own TDEE even
+     when that sits low, because it is a measurement, not a recommendation. */
   function goalsFor(tdeeValue, floor) {
     if (tdeeValue === null) return [];
     var out = [];
     for (var i = 0; i < GOALS.length; i++) {
       var g = GOALS[i];
       var kcal = caloriesFor(tdeeValue, g.rate);
-      var under = floor !== null && kcal !== null && kcal < floor;
+      var under = floor !== null && g.rate < 0 && kcal !== null && kcal < floor;
       out.push({
         key: g.key,
         label: g.label,

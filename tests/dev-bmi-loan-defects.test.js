@@ -285,10 +285,10 @@ console.log("\n== bmi: under the floor, the table shows the floor ==");
 {
   const rows = B.goalsFor(1672, 1500);
   ok("six rows", rows.length === 6, rows.length);
-  ok("every row offers at least the floor",
-    rows.every(r => Math.round(r.shown) >= 1500), rows.map(r => r.shown));
-  ok("exactly the rows the arithmetic puts under the floor are marked",
-    rows.every(r => r.floored === (r.kcal < 1500)), rows.map(r => [r.key, r.kcal, r.floored]));
+  ok("every loss row offers at least the floor",
+    rows.filter(r => r.rate < 0).every(r => Math.round(r.shown) >= 1500), rows.map(r => r.shown));
+  ok("exactly the losses the arithmetic puts under the floor are marked",
+    rows.every(r => r.floored === (r.rate < 0 && r.kcal < 1500)), rows.map(r => [r.key, r.kcal, r.floored]));
   ok("the fastest loss row keeps its own arithmetic", rows[0].kcal < 1000 && rows[0].floored, rows[0]);
   ok("maintenance is untouched", rows[3].shown === 1672 && !rows[3].floored, rows[3]);
   ok("gaining is untouched", !rows[4].floored && !rows[5].floored);
@@ -298,12 +298,22 @@ console.log("\n== bmi: under the floor, the table shows the floor ==");
   for (let tdee = 1000; tdee <= 5000; tdee += 25) {
     [1200, 1500].forEach(floor => {
       B.goalsFor(tdee, floor).forEach(r => {
-        if (Math.round(r.shown) < floor) lying.push([tdee, floor, r.key, r.shown]);
+        if (r.rate < 0 && Math.round(r.shown) < floor) lying.push([tdee, floor, r.key, r.shown]);
         if (r.floored && r.shown !== floor) lying.push([tdee, floor, r.key, "floored but not the floor", r.shown]);
+        if (r.rate >= 0 && r.floored) lying.push([tdee, floor, r.key, "a non-loss row was floored"]);
       });
+      /* maintenance is the reader's own TDEE, floor or no floor */
+      const m = B.goalsFor(tdee, floor).find(r => r.rate === 0);
+      if (m.shown !== tdee) lying.push([tdee, floor, "maintain moved", m.shown]);
     });
   }
-  ok("no target below the floor is ever offered, in a 161-×-2 sweep of TDEE", lying.length === 0, lying.slice(0, 4));
+  ok("no loss target below the floor is ever offered, in a 161-×-2 sweep of TDEE", lying.length === 0, lying.slice(0, 4));
+}
+{
+  /* a body so small its TDEE sits under the floor: maintenance stays TDEE */
+  const tiny = B.goalsFor(900, 1200);
+  ok("maintenance is not clamped, even under the floor", tiny[3].shown === 900 && !tiny[3].floored, tiny[3]);
+  ok("the loss rows still show the floor", tiny[0].floored && tiny[0].shown === 1200, tiny[0]);
 }
 {
   const page = open(BMI_FILE, {
@@ -332,8 +342,8 @@ console.log("\n== bmi: under the floor, the table shows the floor ==");
     unitMetric: { checked: true }, sexMale: { checked: true }
   });
   ok("a reader whose targets clear the floor sees no warning", page.nodes.calWarning.hidden === true);
-  ok("and the prose says the table never offers a number under the floor",
-    /never offers a number under that floor/.test(bmiHtml));
+  ok("and the prose says the table never offers a loss target under the floor",
+    /never offers a loss target under that floor/.test(bmiHtml));
 }
 
 /* ================================================================== 4 */
