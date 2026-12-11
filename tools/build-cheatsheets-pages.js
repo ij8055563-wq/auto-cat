@@ -227,6 +227,7 @@ function footer() {
   <div class="wrap">
     <span>© 2026 AutoCat · free tools that read public data in your browser</span>
 ${ftMore()}
+${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>
       <a href="/cheatsheets/">Cheat sheets</a>
@@ -240,6 +241,51 @@ ${ftMore()}
     </nav>
   </div>
 </footer>`;
+}
+
+/* ---------------- ⚡ fast trade & snipe --------------
+   2026-12-11: the sheet was referral-free on purpose when it shipped; the
+   owner asked for the trading path on every page that was still missing it.
+   The block here is not a second variant — the four hrefs, their order, the
+   "Referral" tag and the commission sentence are copied character for
+   character from the 578 pages that already carry it (the /qa/ builder's
+   block, which is /scan/scan.css's). Only ft-sub is this shelf's own line. */
+const REF = [
+  { cls: "ft-trojan", ico: "\u{1F6E1}\uFE0F", name: "Trojan Bot", tag: "10% Fee Off",
+    href: "https://t.me/solana_trojanbot?start=r-00junjne4u5",
+    title: "Trojan Bot on Telegram — 10% fee off" },
+  { cls: "ft-gmgn", ico: "\u{1F9E0}", name: "GMGN.AI", tag: "Smart Money &amp; Chart",
+    href: "https://gmgn.ai/?ref=jE7Ondch",
+    title: "GMGN.AI — smart money tracking and charts" },
+  { cls: "ft-okx", ico: "\u{1FA99}", name: "OKX Web3", tag: "5% Fee Off",
+    href: "https://web3.okx.com/join/AUTOCAT",
+    title: "OKX Web3 wallet — 5% fee off" },
+  { cls: "ft-bybit", ico: "\u{1F3E6}", name: "Bybit", tag: "$100 Welcome Gift",
+    href: "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link",
+    title: "Bybit — $100 welcome gift for new users" }
+];
+function fastTrade() {
+  return `    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+${REF.map(r => `        <a class="ft-btn ${r.cls}" href="${r.href}" target="_blank" rel="sponsored noopener noreferrer" title="${r.title}">
+          <span class="ft-ico" aria-hidden="true">${r.ico}</span>
+          <span class="ft-txt"><b>${r.name}</b><em>${r.tag}</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>`).join("\n")}
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>`;
+}
+function fastTradeFoot() {
+  return `    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+${REF.map(r => `      <a class="ft-chip ${r.cls}" href="${r.href}" target="_blank" rel="sponsored noopener noreferrer" title="${r.title}">${r.ico} ${r.name} <em>${r.tag}</em></a>`).join("\n")}
+    </div>`;
 }
 
 function disclaimer() {
@@ -328,6 +374,8 @@ ${p.faq.map((f, i) => `      <details${i === 0 ? " open" : ""}>
 ${crossLinks(p)}
 
 ${disclaimer()}
+
+${fastTrade()}
   </div>
 </main>
 
@@ -517,6 +565,8 @@ ${PAGES.map(p => `      <li>
     </aside>
 
 ${disclaimer()}
+
+${fastTrade()}
   </div>
 </main>
 

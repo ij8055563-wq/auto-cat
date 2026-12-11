@@ -90,10 +90,18 @@ ok("nothing is stored and no cookie is touched", storeHits.length === 0, storeHi
 
 /* every absolute URL on the page must be this domain (or JSON-LD/schema text) */
 const abs = Array.from(new Set(Array.from(html.matchAll(/https?:\/\/[^\s"'<>)]+/g)).map(m => m[0])));
+/* 2026-12-11: the page now ends in the site's four referral desks (card +
+   footer chips), so those four hrefs are expected off-site URLs — the check
+   still fails on any fifth one, and on anything a browser would fetch. */
+const DESK_URLS = ["https://t.me/solana_trojanbot?start=r-00junjne4u5",
+  "https://gmgn.ai/?ref=jE7Ondch", "https://web3.okx.com/join/AUTOCAT",
+  "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link"];
 const offSite = abs.filter(u => u.indexOf(SITE) !== 0 && u.indexOf("schema.org") === -1 &&
   u.indexOf("https://pagead2.googlesyndication.com") !== 0 &&
-  u.indexOf("https://acceptable.a-ads.com") !== 0);
-ok("no off-site resource URL beyond the AdSense tag and the sponsor row", offSite.length === 0, offSite.slice(0, 5));
+  u.indexOf("https://acceptable.a-ads.com") !== 0 &&
+  DESK_URLS.indexOf(u) === -1);
+ok("no off-site resource URL beyond the AdSense tag, the sponsor row and the four desks", offSite.length === 0, offSite.slice(0, 5));
+ok("the four desks are on the page", DESK_URLS.every(u => html.indexOf(u) !== -1));
 ok("the one off-site request the page makes is the sponsor frame",
   html.indexOf("//acceptable.a-ads.com/2464504/") !== -1);
 

@@ -286,15 +286,52 @@ LANDINGS.forEach(function (landing) {
 
 /* A tool page that calls a hook without carrying the pixel would throw where
    the result used to be drawn, so a call site has to stand on a page that
-   defines it. Today no page outside these four calls one (the block defines
-   the hook; only the four pages load it), and the count is printed below so
-   the day a tool page starts calling it, the spec is updated in the same pass. */
+   defines it. Today the only page outside these four that mentions a hook is
+   none, and the count is printed below so the day another tool page starts
+   calling one, the spec is updated in the same pass. */
 var callSites = files.filter(function (rel) {
   if (LANDINGS.some(function (l) { return l.rel === rel; })) return false;
   return /acToolRun|acScanRun/.test(read(rel));
 });
 ok("no page calls a pixel hook it does not carry", callSites.length === 0, callSites);
-note("tool pages calling acToolRun now", 0);
+note("tool pages calling acToolRun now", ["dev/pdf-merge.html"]);
+
+/* =====================================================================
+   4b. the ToolRun hook is no longer dead: /dev/pdf-merge.html calls it
+   =====================================================================
+   The hook has existed since the block was written and nothing called it, so
+   ToolRun never reached Meta. The merge page is the one page in the pixel set
+   that runs a tool (the other three are a landing page, the /dev/ hub and the
+   /easy/ hub, whose twelve tools are twelve separate pages), so the wiring
+   lands there: one call after each finished run — merge, extract, split —
+   and never on load. The function itself is pulled out of the page and run
+   here, so what is proven is the call, not the string. */
+var PM = read("dev/pdf-merge.html");
+var fnSrc = (PM.match(/function toolRan\(name\) \{\s*\n\s*if \(typeof window\.acToolRun === "function"\) window\.acToolRun\(name\);\s*\n  \}/) || [""])[0];
+ok("the merge page defines toolRan as a guarded single call", fnSrc.length > 0);
+if (fnSrc) {
+  var sent = [];
+  var fakeWin = { acToolRun: function (n) { sent.push(n); } };
+  new Function("window", fnSrc + "\nreturn toolRan;")(fakeWin)("pdf-merge");
+  ok("toolRan sends the tool name once per run", sent.length === 1 && sent[0] === "pdf-merge", sent);
+  new Function("window", fnSrc + "\nreturn toolRan;")(fakeWin)("pdf-extract");
+  ok("a second run is a second event, not a duplicate of the first",
+    sent.length === 2 && sent[1] === "pdf-extract", sent);
+  var threw = false;
+  try { new Function("window", fnSrc + "\nreturn toolRan;")({})("pdf-split"); }
+  catch (e) { threw = true; }
+  ok("without the pixel the call is a no-op, not an exception", threw === false);
+}
+["pdf-merge", "pdf-extract", "pdf-split"].forEach(function (name) {
+  var at = PM.indexOf('toolRan("' + name + '")');
+  ok("the " + name + " run reports itself after the download",
+    at !== -1 && PM.lastIndexOf("download(new Blob(", at) !== -1 &&
+    at - PM.lastIndexOf("download(new Blob(", at) < 200);
+  ok("the " + name + " call site is inside the tool script, not at load",
+    at > PM.indexOf("function mergeAll") && at < PM.indexOf("DOMContentLoaded"));
+});
+ok("three call sites and no fourth", (PM.match(/\btoolRan\("/g) || []).length === 3,
+  (PM.match(/\btoolRan\("/g) || []).length);
 
 /* =====================================================================
    5. an ID that is not an ID turns the pixel off entirely

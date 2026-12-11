@@ -161,9 +161,25 @@ ok("no $AUTOCAT ticker anywhere", html.indexOf("$AUTOCAT") === -1);
 const COIN = ["solana", "crypto", "memecoin", "blockchain", "wallet", "on-chain", "airdrop",
   "web3", "defi", "nft", "tokenomics", "staking", "satoshi", "pump.fun", "dexscreener"];
 /* word boundaries: "definitions" must not trip "defi", "marketing" must not
-   trip anything either. The header, the cards and the prose are one check. */
-const coinHits = COIN.filter(w => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(html));
+   trip anything either. The header, the cards and the prose are one check.
+   2026-12-11: the page now ends in the site's four referral desks, and that
+   block names "OKX Web3" and its wallet in a title attribute — a commercial
+   label, not this page's prose. The scan therefore runs on the page without
+   the referral block, and the block itself is checked separately below; the
+   developer-first promise is about what the hub says, not about hiding the
+   desks the owner put on the rest of the site. */
+const DESK_BLOCK = /<section class="fasttrade"[\s\S]*?<\/section>|<div class="ft-foot"[\s\S]*?<\/div>/g;
+const prose = html.replace(DESK_BLOCK, " ");
+const coinHits = COIN.filter(w => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(prose));
 ok("no coin vocabulary on the page", coinHits.length === 0, coinHits);
+const deskHrefs = ["https://t.me/solana_trojanbot?start=r-00junjne4u5", "https://gmgn.ai/?ref=jE7Ondch",
+  "https://web3.okx.com/join/AUTOCAT", "https://www.bybit.com/invite?ref=1ZV7NQ"];
+ok("the four referral desks close the page, marked and disclosed",
+  deskHrefs.every(h => html.indexOf(h) !== -1) &&
+  (html.match(/<a class="ft-(?:btn|chip)[^"]*"[^>]*>/g) || []).length === 8 &&
+  (html.match(/<a class="ft-(?:btn|chip)[^"]*"[^>]*>/g) || [])
+    .every(a => a.indexOf('rel="sponsored noopener noreferrer"') !== -1) &&
+  html.indexOf('<span class="ft-tag">Referral</span>') !== -1);
 const header = (html.match(/<header class="lg-head">([\s\S]*?)<\/header>/) || [])[1] || "";
 ok("the header links the five section doors and /dev/",
   ["/", "/ai.html", "/guides/", "/glossary/", "/about.html", "/dev/"].every(h => header.indexOf('href="' + h + '"') !== -1),

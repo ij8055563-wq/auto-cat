@@ -253,8 +253,7 @@ function cardLine(s) {
 /* the order the language's own hub cards the guides in; anything the hub
    does not card (a page added after the hub was written) follows by name,
    so nothing is ever silently left off the root */
-function guideOrder(dir, files) {
-  const hub = path.join(dir, "index.html");
+function guideOrder(dir, files) {  const hub = path.join(dir, "index.html");
   if (!fs.existsSync(hub)) return files.slice().sort();
   const html = read(hub);
   const order = [];
@@ -268,7 +267,37 @@ function guideOrder(dir, files) {
   return order;
 }
 
+/* ---------- the four referral desks (2026-12-11) ----------
+   The root page is the door into a language's guides, and from today it ends
+   the same way those guides do: the card and the footer chip row are lifted
+   out of the language's own guide page character for character, because
+   that is the only translation of this block that exists and a second one
+   typed here would drift from it. The guide files are already read above for
+   their titles, so this costs one more parse and no new data file; if a
+   language's guides ever lose the block, the builder stops instead of
+   shipping a root that promises a door it cannot open. */
+const FT_CACHE = {};
+function affiliate(lang) {
+  if (FT_CACHE[lang.code]) return FT_CACHE[lang.code];
+  const dir = path.join(ROOT, lang.code, "guides");
+  const files = fs.existsSync(dir)
+    ? fs.readdirSync(dir).filter(f => f.endsWith(".html") && f !== "index.html").sort()
+    : [];
+  for (const f of files) {
+    const html = read(path.join(dir, f));
+    const card = html.match(/[ \t]*<section class="fasttrade"[\s\S]*?<\/section>/);
+    const chips = html.match(/[ \t]*<div class="ft-foot"[\s\S]*?\n    <\/div>/);
+    if (card && chips) {
+      FT_CACHE[lang.code] = { card: card[0], chips: chips[0] };
+      return FT_CACHE[lang.code];
+    }
+  }
+  console.log("FAIL  " + lang.code + "/guides/ carries no four-desk block to copy");
+  process.exit(1);
+}
+
 function page(lang) {
+  const ft = affiliate(lang);
   const dir = path.join(ROOT, lang.code, "guides");
   const files = fs.existsSync(dir)
     ? fs.readdirSync(dir).filter(f => f.endsWith(".html") && f !== "index.html")
@@ -405,11 +434,14 @@ ${tools}
     <h2 id="langs">${esc(lang.langsH)}</h2>
     <p class="langs">${switcher}</p>
   </section>
+
+${ft.card}
 </main>
 
 <footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ft.chips}
     <nav aria-label="Footer">
       <a href="/">Home</a>
       <a href="/guides/">Guides</a>

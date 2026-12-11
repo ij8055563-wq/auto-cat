@@ -25,8 +25,11 @@
      4. The structured data matches the page: every JSON-LD block parses,
         the FAQPage asks exactly the questions the <summary> rows ask, and
         the BreadcrumbList ends at the page's own URL.
-     5. The page is not a coin page: no "$AUTOCAT" ticker, no holder-count
-        claim, no referral chip, no external link off autocatsol.com.
+     5. The page is not a coin page: no "$AUTOCAT" ticker and no
+        holder-count claim. Since 2026-12-11 it does carry the site's four
+        referral desks (Trojan, GMGN, OKX, Bybit) as the standard card plus
+        the footer chip row, and those four are the only outbound links it
+        has — the sheet itself still sells nothing.
      6. Every internal link resolves to a file in this repository — the
         tool each sheet points at is really there.
      7. Sitemap and hub agree: 750 URLs, the nineteen /cheatsheets/ URLs once
@@ -215,11 +218,36 @@ SLUGS.forEach(slug => {
   ok(slug + ": no $AUTOCAT ticker", html.indexOf("$AUTOCAT") === -1);
   ok(slug + ": no holder-count claim", !/\b\d[\d,]*\s+(?:real\s+|actual\s+)?holders\b/i.test(html),
     (html.match(/\b\d[\d,]*\s+(?:real\s+|actual\s+)?holders\b/i) || [])[0]);
-  ok(slug + ": no referral chip and no sponsor box",
-    !/class="ft-(?!more)|class="fasttrade"|Referral links/.test(html));
+  /* the four desks joined this shelf on 2026-12-11 (owner's call after the
+     placement audit): the sheet was referral-free on purpose when it shipped,
+     and the block that lands here is not a second variant — the same four
+     hrefs in the same order, the card and the footer chips, the "Referral"
+     tag and the commission sentence the other 578 pages print. */
+  const DESKS = [
+    "https://t.me/solana_trojanbot?start=r-00junjne4u5",
+    "https://gmgn.ai/?ref=jE7Ondch",
+    "https://web3.okx.com/join/AUTOCAT",
+    "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link"
+  ];
+  const card = (html.match(/<section class="fasttrade"[\s\S]*?<\/section>/) || [""])[0];
+  const footRow = (html.match(/<div class="ft-foot"[\s\S]*?<\/div>/) || [""])[0];
+  const cardAt = DESKS.map(h => card.indexOf('href="' + h + '"'));
+  ok(slug + ": the four desks are in the card, Trojan to Bybit",
+    cardAt.every(at => at !== -1) && cardAt.every((at, i) => i === 0 || cardAt[i - 1] < at), cardAt);
+  ok(slug + ": the card holds four buttons and the footer four chips",
+    (card.match(/class="ft-btn /g) || []).length === 4 &&
+    (footRow.match(/class="ft-chip /g) || []).length === 4);
+  ok(slug + ": every desk link is sponsored and opens a new tab",
+    (html.match(/<a class="ft-(?:btn|chip)[^"]*"[^>]*>/g) || []).length === 8 &&
+    (html.match(/<a class="ft-(?:btn|chip)[^"]*"[^>]*>/g) || [])
+      .every(a => a.indexOf('rel="sponsored noopener noreferrer"') !== -1 && a.indexOf('target="_blank"') !== -1));
+  ok(slug + ": the page prints the Referral tag and the commission",
+    html.indexOf('<span class="ft-tag">Referral</span>') !== -1 &&
+    html.indexOf("Referral links \u00b7 AutoCat earns a commission if you sign up; your fee is unchanged.") !== -1);
   const external = Array.from(html.matchAll(/<a\s[^>]*href="(https?:[^"]+)"/g)).map(m => m[1])
     .filter(h => h.indexOf(SITE + "/") !== 0);
-  ok(slug + ": every outbound link stays on autocatsol.com", external.length === 0, external);
+  ok(slug + ": the only outbound links are the four desks",
+    external.every(h => DESKS.indexOf(h) !== -1), external);
 
   /* ---------- 5. the links resolve ---------- */
   const hrefs = Array.from(html.matchAll(/href="(\/[^"#?]*)"/g)).map(m => m[1]);
@@ -272,6 +300,15 @@ ok("the hub's ItemList lists the same URLs",
   JSON.stringify(SLUGS.map(s => SITE + "/cheatsheets/" + s + ".html").sort()),
   list && list.itemListElement.map(i => i.url));
 ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] === "CollectionPage"));
+/* the hub carries the same block as its eighteen sheets (2026-12-11) */
+const hubDesks = ["t.me/solana_trojanbot?start=r-00junjne4u5", "gmgn.ai/?ref=jE7Ondch",
+  "web3.okx.com/join/AUTOCAT", "bybit.com/invite?ref=1ZV7NQ"];
+ok("the hub carries the four referral desks",
+  hubDesks.every(h => hub.indexOf(h) !== -1));
+ok("the hub marks every desk link sponsored",
+  (hub.match(/<a class="ft-(?:btn|chip)[^"]*"[^>]*>/g) || []).length >= 8 &&
+  (hub.match(/<a class="ft-(?:btn|chip)[^"]*"[^>]*>/g) || [])
+    .every(a => a.indexOf('rel="sponsored noopener noreferrer"') !== -1));
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
