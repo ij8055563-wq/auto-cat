@@ -119,7 +119,7 @@
           "@type": "HowToStep",
           "position": 2,
           "name": "Compute the floor for that size",
-          "text": "0.00203928 SOL for a 165-byte token account, 0.00089088 SOL for an empty system account, more for extensions or large program accounts.",
+          "text": "0.000754475 SOL for a 165-byte token account, 0.000329600 SOL for an empty system account, more for extensions or large program accounts.",
           "url": "https://autocatsol.com/errors/insufficient-lamports-for-rent.html#step-2"
         },
         {
@@ -147,7 +147,7 @@
           "name": "What does insufficient lamports for rent mean?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The transaction would leave an account below Solana's rent-exempt minimum, the deposit every account must hold. It is rejected during simulation, before anything executes. For a token account the minimum is 0.00203928 SOL."
+            "text": "The transaction would leave an account below Solana's rent-exempt minimum, the deposit every account must hold. It is rejected during simulation, before anything executes. For a token account the minimum is 0.000754475 SOL."
           }
         },
         {
@@ -155,7 +155,7 @@
           "name": "Do I get the rent back?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Rent-exempt lamports stay in the account and are returned when the account is closed. Closing an empty token account returns about 0.00204 SOL to the wallet, minus the transaction fee."
+            "text": "Yes. Rent-exempt lamports stay in the account and are returned when the account is closed. Closing an empty token account returns about 0.00075 SOL to the wallet, minus the transaction fee."
           }
         },
         {
@@ -280,9 +280,9 @@
     <!-- ======================= SHORT ANSWER ======================= -->
     <section class="verdict" aria-label="The short answer">
       <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
-      <h2>A new account needs about 0.00204 SOL of deposit</h2>
+      <h2>A new account needs about 0.00075 SOL of deposit</h2>
       <ul>
-        <li><b>The floor:</b> the rent-exempt minimum for a 165-byte token account is 0.00203928 SOL; an empty system account needs 0.00089088 SOL.</li>
+        <li><b>The floor:</b> the rent-exempt minimum for a 165-byte token account is 0.000754475 SOL; an empty system account needs 0.000329600 SOL.</li>
         <li><b>It is a deposit, not a fee.</b> The lamports stay in the account and come back when it is closed.</li>
         <li><b>Where it appears:</b> creating a token account, opening a position, or sending almost everything out of a wallet.</li>
         <li><b>The fix:</b> fund the account, keep a 0.01 SOL buffer, and use the idempotent create instruction so an existing account is not re-created.</li>
@@ -295,20 +295,20 @@
       <table>
         <thead><tr><th>Account</th><th>Size</th><th>Rent-exempt minimum</th></tr></thead>
         <tbody>
-          <tr><td>System account (empty)</td><td>0 bytes</td><td>0.00089088 SOL</td></tr>
-          <tr><td>SPL token account</td><td>165 bytes</td><td>0.00203928 SOL</td></tr>
-          <tr><td>Mint account</td><td>82 bytes</td><td>0.00146160 SOL</td></tr>
+          <tr><td>System account (empty)</td><td>0 bytes</td><td>0.000329600 SOL</td></tr>
+          <tr><td>SPL token account</td><td>165 bytes</td><td>0.000754475 SOL</td></tr>
+          <tr><td>Mint account</td><td>82 bytes</td><td>0.000540750 SOL</td></tr>
           <tr><td>Token-2022 account with extensions</td><td>More than 165 bytes</td><td>Proportional to size</td></tr>
         </tbody>
       </table>
-      <p>The exact figure comes from <code>getMinimumBalanceForRentExemption</code> with the account's size. The table above is the common case; a mint with extensions or a program account with a large buffer needs more.</p>
+      <p>The exact figure comes from <code>getMinimumBalanceForRentExemption</code> with the account's size — (128 + bytes) × the network's lamports-per-byte rate, which mainnet and devnet returned as 2,575 on 10 December 2026 — and the table above is the common case; a mint with extensions or a program account with a large buffer needs more.</p>
     </section>
 
     <section class="cmp-section">
       <h2>The five ways a transaction hits the floor</h2>
       <ul>
-        <li><b>Creating a token account</b> without the 0.00204 SOL of rent in the payer's balance — the everyday case.</li>
-        <li><b>Sending nearly all of a wallet</b> so the wallet itself would fall below its own floor. A wallet with no token accounts still needs 0.00089 SOL.</li>
+        <li><b>Creating a token account</b> without the 0.00075 SOL of rent in the payer's balance — the everyday case.</li>
+        <li><b>Sending nearly all of a wallet</b> so the wallet itself would fall below its own floor. A wallet with no token accounts still needs 0.00033 SOL.</li>
         <li><b>Opening a program position</b> — a concentrated-liquidity position account, a stake account, a config account — each has its own size and floor.</li>
         <li><b>Closing and reopening</b> in one transaction: the lamports returned by the close are not available to fund the new account in the same instruction order.</li>
         <li><b>A Token-2022 mint with extensions</b>, where the account is larger than the 165 bytes the tool assumed.</li>
@@ -324,12 +324,12 @@
         <li>Use <code>createAssociatedTokenAccountIdempotent</code> so a second attempt does not try to create (and fund) an account that already exists.</li>
         <li>If you are moving everything out, close empty token accounts first; the rent comes back to the wallet and covers the final transfer's fee.</li>
       </ol>
-      <p>The cost is a deposit, not a purchase. The 0.00204 SOL sits in an account you control, and closing that account returns it. That is why the cheapest fix is usually to reclaim rent from old empty accounts rather than to add new SOL.</p>
+      <p>The cost is a deposit, not a purchase. The 0.00075 SOL sits in an account you control, and closing that account returns it. That is why the cheapest fix is usually to reclaim rent from old empty accounts rather than to add new SOL.</p>
     </section>
 
     <section class="cmp-section">
       <h2>Reclaiming the rent you already paid</h2>
-      <p>Every empty token account in a wallet holds about 0.00204 SOL. A wallet that has traded a hundred memecoins can hold a few hundred of them, several tenths of a SOL of refundable deposit sitting idle — and it is also the reason a "max" transfer fails the rent check.</p>
+      <p>Every empty token account in a wallet holds about 0.00075 SOL. A wallet that has traded a hundred memecoins can hold a few hundred of them, several tenths of a SOL of refundable deposit sitting idle — and it is also the reason a "max" transfer fails the rent check.</p>
       <ul>
         <li><b>Close empty accounts</b> with the token program's close instruction; most wallets do this in one step for all empty accounts.</li>
         <li><b>Never close an account with a balance</b> — the tokens in it are burned by the close. Some tools warn, some do not.</li>
@@ -352,7 +352,7 @@
       <p>Find the account being created, then fund exactly that.</p>
       <ol class="steps">
         <li id="step-1"><b>Read which account the transaction creates.</b> The simulation log names the instruction and the account index. A token account, a position and a mint each have a different floor.</li>
-        <li id="step-2"><b>Compute the floor for that size.</b> 0.00203928 SOL for a 165-byte token account, 0.00089088 SOL for an empty system account, more for extensions or large program accounts.</li>
+        <li id="step-2"><b>Compute the floor for that size.</b> 0.000754475 SOL for a 165-byte token account, 0.000329600 SOL for an empty system account, more for extensions or large program accounts.</li>
         <li id="step-3"><b>Fund it from the payer, or reclaim rent first.</b> Top up the wallet with a small buffer, or close empty token accounts to bring the deposit back before this transaction runs.</li>
         <li id="step-4"><b>Retry with the idempotent create.</b> The idempotent instruction skips creation when the account exists, so a retry after a partial success does not ask for the rent twice.</li>
       </ol>
@@ -423,8 +423,8 @@
     <!-- ======================= FAQ ======================= -->
     <section class="article">
       <h2>Rent: questions people ask</h2>
-      <div class="qa"><b>What does insufficient lamports for rent mean?</b><p>The transaction would leave an account below Solana's rent-exempt minimum, the deposit every account must hold. It is rejected during simulation, before anything executes. For a token account the minimum is 0.00203928 SOL.</p></div>
-      <div class="qa"><b>Do I get the rent back?</b><p>Yes. Rent-exempt lamports stay in the account and are returned when the account is closed. Closing an empty token account returns about 0.00204 SOL to the wallet, minus the transaction fee.</p></div>
+      <div class="qa"><b>What does insufficient lamports for rent mean?</b><p>The transaction would leave an account below Solana's rent-exempt minimum, the deposit every account must hold. It is rejected during simulation, before anything executes. For a token account the minimum is 0.000754475 SOL.</p></div>
+      <div class="qa"><b>Do I get the rent back?</b><p>Yes. Rent-exempt lamports stay in the account and are returned when the account is closed. Closing an empty token account returns about 0.00075 SOL to the wallet, minus the transaction fee.</p></div>
       <div class="qa"><b>Why does a &quot;send max&quot; transfer fail with this error?</b><p>Because max leaves nothing for the fee and for the wallet's own rent floor, and if the transaction also creates a token account it needs that account's deposit too. Send slightly less than the displayed balance, or close empty accounts first.</p></div>
       <div class="qa"><b>How much SOL should I keep in a trading wallet?</b><p>At least 0.01 SOL for a normal trade — a fee, a small priority fee and one token account's rent. If you trade new mints often, keep 0.05 SOL so a failed attempt does not leave you short for the next one.</p></div>
       <div class="cta-row">
