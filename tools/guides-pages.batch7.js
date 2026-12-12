@@ -330,7 +330,7 @@ const GUIDES7 = [
         h2: "The 400 ms target is a target",
         blocks: [
           { p: "Solana aims for one slot every 400 ms, which is 2.5 slots a second and 432,000 slots in an epoch. The target is a design goal; the actual interval varies with load, leader performance and skipped slots, so multiplying a slot difference by 400 ms is an estimate that drifts." },
-          { p: "A measured run of consecutive slots shows the shape: seconds reported as 1796884371, 1796884371, 1796884371, 1796884372, 1796884372, 1796884372, 1796884372, 1796884372, 1796884373 and so on, with deltas of 0 and 1 second between neighbours. Eight slots can pass inside one second, or four seconds can pass over three slots." },
+          { p: "A measured run of consecutive slots shows the shape: seconds reported as 1796884371, 1796884371, 1796884371, 1796884372, 1796884372, 1796884372, 1796884372, 1796884372, 1796884373 and so on, with deltas of 0 and 1 second between neighbours. In that run four or five consecutive slots shared one second before the reported time moved on, which is why a slot is not a fixed 400 ms slice in the data you read." },
           { ul: [
             "<b>Use an estimate only for a range</b> — \"about eleven days of slots\" — never for a deadline or an expiry.",
             "<b>Convert a specific slot with <code>getBlockTime</code></b> when the answer has to be a time.",
@@ -359,7 +359,7 @@ const GUIDES7 = [
             "Convert the seconds to a date: seconds × 1,000 for JavaScript's <code>Date</code>, or paste the value into a converter that takes seconds and prints KST.",
             "Write the time with its zone — <code>2026-12-10T03:00:00Z</code> and <code>2026-12-10 12:00 KST</code> are one instant, and a reader in another zone needs to know which one you meant."
           ] },
-          { p: "The example that catches people: a block time of <code>1796884371</code> is 03:52:51 UTC, which is 12:52:51 KST — nine hours later, on the same date. Reading the UTC hour as KST moves the trade nine hours earlier than it happened." }
+          { p: "The example that catches people: a block time of <code>1796884371</code> is 06:32:51 UTC, which is 15:32:51 KST — nine hours later, on the same date. Reading the UTC hour as KST moves the trade nine hours earlier than it happened." }
         ]
       },
       {
