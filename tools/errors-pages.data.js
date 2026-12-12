@@ -66,6 +66,7 @@ const { ERRORS8 } = require("./errors-pages.batch8.js");
 const { ERRORS9 } = require("./errors-pages.batch9.js");
 const { ERRORS10 } = require("./errors-pages.batch10.js");
 const { ERRORS11 } = require("./errors-pages.batch11.js");
+const { ERRORS12 } = require("./errors-pages.batch12.js");
 
 const TODAY = "2026-12-10";
 const MODIFIED = "2026-12-12";
@@ -1167,4 +1168,4 @@ const ERRORS = [
   }
 ];
 
-module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4, ERRORS5, ERRORS6, ERRORS7, ERRORS8, ERRORS9, ERRORS10, ERRORS11), TODAY, MODIFIED, LAST_CHECKED };
+module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4, ERRORS5, ERRORS6, ERRORS7, ERRORS8, ERRORS9, ERRORS10, ERRORS11, ERRORS12), TODAY, MODIFIED, LAST_CHECKED };

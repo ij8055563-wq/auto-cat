@@ -215,11 +215,11 @@ const TOOLS = [
   ["/dev/", "32 browser tools"],
   ["/easy/", "12 everyday tools"],
   ["/qa/", "Q&A — 110 answers"],
-  ["/errors/", "100 error messages"],
+  ["/errors/", "110 error messages"],
   ["/glossary/", "60 glossary terms"],
   ["/scan/", "289 token scans"],
   ["/cheatsheets/", "18 cheat sheets"],
-  ["/guides/", "22 guides in English"]
+  ["/guides/", "32 guides in English"]
 ];
 
 const GA4 = "G-HHENTPNWC8";

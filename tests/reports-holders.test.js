@@ -21,7 +21,7 @@
         connection, has no form and no promised payment.
      5. cli.html, bot.html and mcp.html link the report from nav and
         footer — and the holder page is still outside the sitemap, which
-        now holds 939 URLs.
+        now holds 949 URLs.
 
    Run:  node tests/reports-holders.test.js
    ===================================================================== */
@@ -49,6 +49,14 @@ function ok(label, cond, extra) {
 
 /* ---------- 1. exist and are clean ---------- */
 const AD_TRACKER = /(<script|adsbygoogle|googletagmanager|googletagservices|doubleclick|google-analytics|gtag\(|connect\.facebook\.net|a-ads|bitmedia|coinzilla|adsterra|propellerads|yandex\.metrica|hotjar|clarity\.ms)/i;
+/* 2026-12-12: the three report pages now carry one A-ADS sponsor row above the
+   footer — the same unit and iframe /qa/, /compare/ and the /dev/ tools run —
+   so the "no ad" rule is read on the page with that one block taken out. It is
+   an iframe and a stylesheet, never a script of ours, and everything else the
+   rule was written for (pixels, analytics, ad networks, connectors) is still
+   refused anywhere on the page. */
+const SPONSOR_RE = new RegExp("<!-- ============ 💰 Sponsor row[\\s\\S]*?</section>\\s*<style>[\\s\\S]*?</style>");
+const stripSponsor = h => h.replace(SPONSOR_RE, " ");
 
 Object.keys(pages).forEach(key => {
   const f = pages[key];
@@ -60,7 +68,7 @@ Object.keys(pages).forEach(key => {
 
   ok(f + " is a complete HTML document", /^<!DOCTYPE html>/i.test(h) && h.trim().endsWith("</html>"));
   ok(f + " links legal.css", h.indexOf('<link rel="stylesheet" href="../legal.css">') !== -1);
-  ok(f + " carries no script, ad or tracker", !AD_TRACKER.test(h), (h.match(AD_TRACKER) || [])[0]);
+  ok(f + " carries no script, ad or tracker outside its one sponsor row", !AD_TRACKER.test(stripSponsor(h)), (h.match(AD_TRACKER) || [])[0]);
   ok(f + " makes no plain-http request", !/(src|href)="http:\/\//.test(h));
   ok(f + " is " + (f === pages.holders ? "noindex,follow" : "index,follow since 2026-12-10"),
     f === pages.holders
@@ -217,7 +225,7 @@ if (html.holders) {
 
 const xml = read("sitemap.xml");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml still holds exactly 939 URLs", locs.length === 939, locs.length);
+ok("sitemap.xml still holds exactly 949 URLs", locs.length === 949, locs.length);
 ok("sitemap lists the Week 50 report once now that it is indexable",
   (xml.split("<loc>" + SITE + "/reports/2026-w50.html</loc>").length - 1) === 1);
 ["/reports/methodology.html", "/reports/"].forEach(p => {

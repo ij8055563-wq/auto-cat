@@ -33,7 +33,7 @@
         578 pages that had them, so an audit of the site finds one shape.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 939 URLs, the one hundred and eleven /qa/ URLs
+     7. Sitemap and hub agree: 949 URLs, the one hundred and eleven /qa/ URLs
         once each with their own lastmod, the hub listing all one hundred
         and ten, and each answer linking the hub and the other hundred and nine.
      8. The builders are reproducible and the scan builder owns the rows:
@@ -557,7 +557,7 @@ ok("qa.css styles the row the unit lives in",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 939 URLs", locs.length === 939, locs.length);
+ok("sitemap.xml holds 949 URLs", locs.length === 949, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
 ok("the sitemap lists the one hundred and eleven /qa/ URLs", qaUrls.length === 111, qaUrls);
 ok("each /qa/ URL is listed once", new Set(qaUrls).size === 111, qaUrls.length - new Set(qaUrls).size);

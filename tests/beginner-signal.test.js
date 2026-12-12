@@ -20,7 +20,7 @@
         and guides.css styles that line.
      4. The roadmap cards describe what actually shipped (176 tools, 26
         bot commands, 12 everyday tools, 32 dev tools, 100 Q&A pages, 70
-        error pages, 10 language hubs, 939 pages), what is running
+        error pages, 10 language hubs, 949 pages), what is running
         (search SEO, Meta/YouTube shorts, 100+ media outreach, AdSense)
         and what is next (January 2027: DexScreener, liquidity,
         ecosystem). The old "71-Tool AI Utility & Arena" and the X
@@ -182,8 +182,8 @@ ok("card 02 counts the Q&A and error pages",
   road.indexOf("<b>110</b> Q&amp;A pages") !== -1 && road.indexOf("<b>100</b> error pages") !== -1);
 ok("card 02 keeps the shipped paper-trading arena", road.indexOf("<b>$10,000</b> paper-trading arena") !== -1);
 ok("card 02 no longer claims the arena is the whole product", road.indexOf("paper-trading arena &amp; weekly leaderboard") === -1);
-ok("card 02 counts the language hubs and the 939 pages",
-  road.indexOf("<b>10 language guide hubs</b>") !== -1 && road.indexOf("<b>939 pages</b> in the sitemap") !== -1);
+ok("card 02 counts the language hubs and the 949 pages",
+  road.indexOf("<b>10 language guide hubs</b>") !== -1 && road.indexOf("<b>949 pages</b> in the sitemap") !== -1);
 ok("card 02 states the arena is no longer the headline", road.indexOf("paper-trading arena &amp; weekly leaderboard") === -1);
 ok("card 03 is the growth flywheel", /Organic Adoption &amp; Growth Flywheel/.test(road));
 ok("card 03 carries global search SEO", road.indexOf("<b>Global search SEO</b>") !== -1);
@@ -215,7 +215,7 @@ roadKeys.forEach(function (k) {
 ok("every roadmap key is translated in all six packs", untranslated.length === 0, untranslated.slice(0, 8));
 ok("the Korean card keeps the numbers of the English one",
   packs.ko.L["road.p2c"].indexOf("176") !== -1 && packs.ko.L["road.p2c"].indexOf("/easy/") !== -1 &&
-  packs.ko.L["road.p2d"].indexOf("939") !== -1 && packs.ko.L["road.p4h"].indexOf("DexScreener") !== -1);
+  packs.ko.L["road.p2d"].indexOf("949") !== -1 && packs.ko.L["road.p4h"].indexOf("DexScreener") !== -1);
 ok("the packs were not merely copied from English",
   packs.ko.L["road.p3h"] !== packs.ja.L["road.p3h"] &&
   packs.es.L["road.p4b"] !== packs.vi.L["road.p4b"] &&
@@ -244,7 +244,7 @@ ok("a hub table keeps its columns inside the page",
    ===================================================================== */
 console.log("\n== scope ==");
 var sm = read("sitemap.xml");
-ok("the sitemap still holds 939 URLs", count(sm, "<loc>") === 939, count(sm, "<loc>"));
+ok("the sitemap still holds 949 URLs", count(sm, "<loc>") === 949, count(sm, "<loc>"));
 ok("ai.html is untouched by this work", (function () {
   var crypto = require("crypto");
   var h = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex");
@@ -257,4 +257,4 @@ if (failures) {
   console.log("\n" + failures + " check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll beginner-signal checks passed (three colours, /easy/ on 11 hubs, roadmap, 320 px CSS, 939 URLs).");
+console.log("\nAll beginner-signal checks passed (three colours, /easy/ on 11 hubs, roadmap, 320 px CSS, 949 URLs).");
