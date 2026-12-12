@@ -304,6 +304,14 @@ function page(lang) {
     : [];
   const ordered = guideOrder(dir, files);
   const others = LANGS.filter(l => l.code !== lang.code);
+  /* Two of the twelve clusters — zh and tr — were never given a hub page, so
+     the sentence the other ten can state ("the indexable hub is /xx/guides/")
+     would name an address that answers 404. The door says only what is true
+     for the cluster it belongs to. */
+  const hasHub = fs.existsSync(path.join(dir, "index.html"));
+  const doorNote = hasHub
+    ? `<!-- The door, not the page: this root is noindex,follow so it cannot compete\n     with /${lang.code}/guides/, which is the indexable hub for the same cluster\n     and the only URL the hreflang row names. It exists to close the 404 a\n     typed address or an outside link used to hit (playbook 4401-4405). -->`
+    : `<!-- The door, not the page: this root is noindex,follow so it cannot compete\n     with the guides below, whose own URLs the hreflang row names. This cluster\n     has no /${lang.code}/guides/ hub, so the door links its guides directly.\n     It exists to close the 404 a typed address or an outside link used to hit\n     (playbook 4401-4405). -->`;
 
   const cards = ordered.map((f, i) => {
     const html = read(path.join(dir, f));
@@ -328,10 +336,7 @@ function page(lang) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(lang.title)}</title>
 <meta name="description" content="${esc(lang.desc)}">
-<!-- The door, not the page: this root is noindex,follow so it cannot compete
-     with /${lang.code}/guides/, which is the indexable hub for the same cluster
-     and the only URL the hreflang row names. It exists to close the 404 a
-     typed address or an outside link used to hit (playbook 4401-4405). -->
+${doorNote}
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="${SITE}/${lang.code}/">
 <meta name="theme-color" content="#06040F">
