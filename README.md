@@ -91,7 +91,7 @@ diff fallbacks are in [`action/README.md`](action/README.md).
 | 🧪 **Live 19 lab (100 tools)** | Ten searchable suites of ten, one CA lighting all of them. | 🔬 Token forensics · 💧 Liquidity & pool depth · 📈 Momentum & volume · 🐋 Whale & wallet behaviour · 🛡️ Security & contract guard · 🧮 Trading & execution math · 🎯 Valuation & mcap targets · ⚡ Solana network & microstructure · 🧯 Portfolio & risk control · 📤 Export, alerts & benchmarks |
 | 🤖 **Telegram bot (26 commands)** | The same reads in chat, no browser. | `/check`, `/analyze`, `/signal`, `/whale`, `/meta`, `/graduating`, `/wallet`, `/rent`, `/trending`, `/call`, `/ask`, `/links` |
 
-## The static site behind the terminal — 761 pages
+## The static site behind the terminal — 1000 pages
 
 `sitemap.xml` lists **1000 pages**, all static, no build step:
 
