@@ -316,7 +316,7 @@
       <h2>Two ways to run out: blocks and inodes</h2>
       <p>A file system has two finite pools. Data blocks hold the bytes; inodes hold the metadata, one per file, directory and sometimes per symlink. Filling either one returns ENOSPC, and the two are not visible in the same command.</p>
       <ul>
-        <li><b>Blocks</b> — <code>df -h /path</code> shows size, used and available. In this container /tmp is a 128 MB tmpfs, /dev/shm a 64 MB tmpfs, and /workspace reports 8.0E available on virtiofs.</li>
+        <li><b>Blocks</b> — <code>df -h /path</code> shows size, used and available. In this container /tmp is a 128 MB tmpfs, /dev/shm a 64 MB tmpfs, and /srv/app reports 8.0E available on virtiofs.</li>
         <li><b>Inodes</b> — <code>df -i /path</code> shows the inode count and the free inodes. A directory with a million tiny files exhausts this long before it exhausts the bytes.</li>
         <li><b>Reserved blocks</b> — ext4 keeps a percentage back for root by default, so a non-root writer can see ENOSPC with <code>df</code> still reporting a little free.</li>
         <li><b>Quota</b> — a per-user or per-project limit usually reports EDQUOT (errno 122), but some storage layers surface it as ENOSPC, which is why the storage type matters when reading the code.</li>

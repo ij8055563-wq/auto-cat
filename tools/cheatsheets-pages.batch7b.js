@@ -192,11 +192,11 @@ const PAGES7B = [
       { h: "What activate actually does", code: {
         lines: [
           "bash -c 'source .venv/bin/activate && echo $VIRTUAL_ENV && command -v python'",
-          "/workspace/py/.venv",
-          "/workspace/py/.venv/bin/python",
+          "/srv/app/py/.venv",
+          "/srv/app/py/.venv/bin/python",
           "",
           ".venv/bin/python -c 'import sys; print(sys.prefix); print(sys.base_prefix)'",
-          "/workspace/py/.venv",
+          "/srv/app/py/.venv",
           "/usr/local"
         ]
       }, after: [
@@ -477,9 +477,9 @@ const PAGES7B = [
           "npm config get registry",
           "https://registry.npmjs.org/",
           "npm config get cache",
-          "/workspace/.npm",
+          "/srv/app/.npm",
           "npm prefix",
-          "/workspace/npmt"
+          "/srv/app/npmt"
         ]
       }, after: [
         "`npm pkg get` and `npm pkg set` edit `package.json` through npm's own parser, which keeps the key order and the indentation instead of rewriting the file the way a `sed` would. `npm prefix` prints the directory npm treats as the project root — the nearest ancestor with a `package.json` or a `node_modules` — and is the quickest answer to \"why is npm installing here\"."

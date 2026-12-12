@@ -154,7 +154,7 @@
           "name": "What does EXDEV mean in Node?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It is errno 18, Invalid cross-device link: the source and the destination are on different file systems, so a hard link or a rename between them is impossible. Measured here with linkSync and renameSync across /tmp (device 59) and /workspace (device 35), both returning code EXDEV, errno -18."
+            "text": "It is errno 18, Invalid cross-device link: the source and the destination are on different file systems, so a hard link or a rename between them is impossible. Measured here with linkSync and renameSync across /tmp (device 59) and /srv/app (device 35), both returning code EXDEV, errno -18."
           }
         },
         {
@@ -259,7 +259,7 @@
       <p class="lg-eyebrow">Error 104 · File systems</p>
       <h1>EXDEV — link() and rename() cannot cross a mount</h1>
       <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">The line is Error: EXDEV: cross-device link not permitted, link '/tmp/exdev_a' -&gt; '/workspace/exdev_b', and it names the one rule that produced it: a directory entry can only refer to an inode on the same file system. A hard link and a rename are both directory-entry operations, so both stop at a mount boundary — and a rename that quietly worked on your laptop can fail the moment /tmp is a tmpfs of its own. Both calls were measured in this container, across two mounts with different device numbers.</p>
+      <p class="lg-lede">The line is Error: EXDEV: cross-device link not permitted, link '/tmp/exdev_a' -&gt; '/srv/app/exdev_b', and it names the one rule that produced it: a directory entry can only refer to an inode on the same file system. A hard link and a rename are both directory-entry operations, so both stop at a mount boundary — and a rename that quietly worked on your laptop can fail the moment /tmp is a tmpfs of its own. Both calls were measured in this container, across two mounts with different device numbers.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">EXDEV</span>
         <span class="cmp-badge free">Fix in 5 steps</span>
@@ -289,8 +289,8 @@
       <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
       <h2>The source and the destination are on different file systems</h2>
       <ul>
-        <li><b>What you see:</b> <code>EXDEV: cross-device link not permitted, link '/tmp/a' -> '/workspace/b'</code> with <code>errno: -18</code>, or from a shell, <code>ln: failed to create hard link ... Invalid cross-device link</code>.</li>
-        <li><b>Which calls return it:</b> measured with <code>linkSync</code> (syscall link) and <code>renameSync</code> (syscall rename) across /tmp and /workspace — two mounts with device numbers 59 and 35.</li>
+        <li><b>What you see:</b> <code>EXDEV: cross-device link not permitted, link '/tmp/a' -> '/srv/app/b'</code> with <code>errno: -18</code>, or from a shell, <code>ln: failed to create hard link ... Invalid cross-device link</code>.</li>
+        <li><b>Which calls return it:</b> measured with <code>linkSync</code> (syscall link) and <code>renameSync</code> (syscall rename) across /tmp and /srv/app — two mounts with device numbers 59 and 35.</li>
         <li><b>Why it matters for atomic writes:</b> the write-temp-then-rename pattern is atomic only inside one file system; a temp file in /tmp renamed onto a volume is not.</li>
         <li><b>The fix:</b> put the temp file in the destination's own directory, or copy and then delete — <code>mv</code> does exactly that when it meets this error.</li>
       </ul>
@@ -302,10 +302,10 @@
       <table>
         <thead><tr><th>Call</th><th>Measured message</th><th>errno</th></tr></thead>
         <tbody>
-          <tr><td><code>fs.linkSync('/tmp/exdev_a', '/workspace/.../exdev_b')</code></td><td><code>EXDEV: cross-device link not permitted, link '/tmp/exdev_a' -> '/workspace/.../exdev_b'</code>, syscall link</td><td>-18</td></tr>
-          <tr><td><code>fs.renameSync('/tmp/exdev_a', '/workspace/.../exdev_c')</code></td><td>the same code, the same wording with <code>rename</code>, syscall rename</td><td>-18</td></tr>
-          <tr><td><code>ln /tmp/exdev_a /workspace/exdev_b</code></td><td><code>ln: failed to create hard link '/workspace/exdev_b' => '/tmp/exdev_a': Invalid cross-device link</code></td><td>exit 1</td></tr>
-          <tr><td><code>mv /tmp/mv_a /workspace/.../mv_b</code></td><td>no error — the file was copied and the source removed</td><td>exit 0</td></tr>
+          <tr><td><code>fs.linkSync('/tmp/exdev_a', '/srv/app/.../exdev_b')</code></td><td><code>EXDEV: cross-device link not permitted, link '/tmp/exdev_a' -> '/srv/app/.../exdev_b'</code>, syscall link</td><td>-18</td></tr>
+          <tr><td><code>fs.renameSync('/tmp/exdev_a', '/srv/app/.../exdev_c')</code></td><td>the same code, the same wording with <code>rename</code>, syscall rename</td><td>-18</td></tr>
+          <tr><td><code>ln /tmp/exdev_a /srv/app/exdev_b</code></td><td><code>ln: failed to create hard link '/srv/app/exdev_b' => '/tmp/exdev_a': Invalid cross-device link</code></td><td>exit 1</td></tr>
+          <tr><td><code>mv /tmp/mv_a /srv/app/.../mv_b</code></td><td>no error — the file was copied and the source removed</td><td>exit 0</td></tr>
         </tbody>
       </table>
       <p>The last row is not a contradiction. <code>mv</code> knows about EXDEV: when the rename fails across devices it falls back to copy-then-unlink, which is why moving a file between a tmpfs and a volume works while the rename underneath does not.</p>
@@ -313,8 +313,8 @@
 
     <section class="cmp-section">
       <h2>How the kernel decides that two paths are two devices</h2>
-      <p>The comparison is a number, not a path: every file has a device id, and the kernel compares the device of the source's directory with the device of the destination's directory. Measured with <code>stat -c %d</code> in this container: <code>/tmp</code> is device 59, <code>/dev/shm</code> is 57, and <code>/workspace</code> is 35. Three paths, three file systems, and any link between them fails.</p>
-      <p>The mount table explains why: <code>/tmp</code> and <code>/dev/shm</code> are tmpfs, while <code>/workspace</code> is a virtiofs mount reported by <code>stat -f</code> with a block size of 1048576 against tmpfs's 4096. That is also the shape of a container: the working directory may be a bind mount of the host, the temp directory a tmpfs, and the output directory a volume.</p>
+      <p>The comparison is a number, not a path: every file has a device id, and the kernel compares the device of the source's directory with the device of the destination's directory. Measured with <code>stat -c %d</code> in this container: <code>/tmp</code> is device 59, <code>/dev/shm</code> is 57, and <code>/srv/app</code> is 35. Three paths, three file systems, and any link between them fails.</p>
+      <p>The mount table explains why: <code>/tmp</code> and <code>/dev/shm</code> are tmpfs, while <code>/srv/app</code> is a virtiofs mount reported by <code>stat -f</code> with a block size of 1048576 against tmpfs's 4096. That is also the shape of a container: the working directory may be a bind mount of the host, the temp directory a tmpfs, and the output directory a volume.</p>
       <ul>
         <li><b>tmpfs against anything.</b> /tmp in most containers is its own tmpfs, so a rename from /tmp to an application directory crosses a device.</li>
         <li><b>An overlay's upper layer against a bind mount.</b> Writing into the container's own layer and then renaming onto a mounted volume fails the same way.</li>
@@ -432,7 +432,7 @@
     <!-- ======================= FAQ ======================= -->
     <section class="article">
       <h2>EXDEV: questions people ask</h2>
-      <div class="qa"><b>What does EXDEV mean in Node?</b><p>It is errno 18, Invalid cross-device link: the source and the destination are on different file systems, so a hard link or a rename between them is impossible. Measured here with linkSync and renameSync across /tmp (device 59) and /workspace (device 35), both returning code EXDEV, errno -18.</p></div>
+      <div class="qa"><b>What does EXDEV mean in Node?</b><p>It is errno 18, Invalid cross-device link: the source and the destination are on different file systems, so a hard link or a rename between them is impossible. Measured here with linkSync and renameSync across /tmp (device 59) and /srv/app (device 35), both returning code EXDEV, errno -18.</p></div>
       <div class="qa"><b>Why does rename work on my laptop and fail in a container?</b><p>Because the container mounts /tmp as its own tmpfs and the working directory as another mount. A rename between them crosses a device boundary. On a laptop both paths are usually one file system, so the same code is silently fine until it is deployed.</p></div>
       <div class="qa"><b>How do I write a file atomically across mounts?</b><p>Do not: write the temp file into the destination's own directory, then rename it there. The rename then stays inside one file system and keeps its atomic guarantee. A copy is the only option across devices, and a copy is not atomic.</p></div>
       <div class="qa"><b>Does mv handle this automatically?</b><p>Yes. Measured here, mv across the two mounts copied the file and removed the source instead of failing, which is coreutils' documented fallback for EXDEV. A program calling rename directly gets no such fallback.</p></div>

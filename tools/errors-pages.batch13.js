@@ -19,7 +19,7 @@
 
    Every number, message and code below was produced on 12 December 2026 in
    the container that also builds this site: Linux 6.12.118 x86_64 (virtiofs
-   on /workspace, tmpfs on /tmp), Node v22.14.0, Python 3.12.16, SQLite
+   on /srv/app, tmpfs on /tmp), Node v22.14.0, Python 3.12.16, SQLite
    3.46.1 through Python's sqlite3, bash 5.2.37, coreutils touch/cat, uid
    1000. This is the index of what produced it:
 

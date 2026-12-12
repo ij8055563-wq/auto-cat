@@ -306,7 +306,7 @@
           <tr><td><code>/usr/lib/zz_probe</code></td><td>the same read-only overlay</td><td><code>EROFS</code>, errno -30, syscall open</td></tr>
           <tr><td><code>/lib/zz_probe</code> from bash</td><td>the same mount</td><td><code>touch: cannot touch ... Read-only file system</code></td></tr>
           <tr><td><code>/tmp/rofile</code>, mode 0444</td><td>tmpfs, <code>rw</code></td><td><code>EACCES</code>, errno -13 — a permission, not a mount</td></tr>
-          <tr><td><code>/workspace/...</code></td><td>virtiofs, <code>rw</code></td><td>write succeeds</td></tr>
+          <tr><td><code>/srv/app/...</code></td><td>virtiofs, <code>rw</code></td><td>write succeeds</td></tr>
         </tbody>
       </table>
       <p>The fourth row is the useful contrast. A 0444 file on a writable mount returns EACCES, because the refusal comes from the inode's mode. The first three return EROFS, because the refusal comes from the mount. Two codes, two completely different remedies.</p>
@@ -346,7 +346,7 @@
       <p>On a read-only mount, the answer is never <code>chmod</code> and rarely <code>mount -o remount,rw</code> — that needs privileges you may not have and breaks the property the image was built to have. The answer is to write somewhere else.</p>
       <ol>
         <li>Name the file that fails, from the message: /lib/zz_probe here, a cache or lock file in most applications.</li>
-        <li>Find a writable mount for it: a volume, <code>/tmp</code>, <code>/dev/shm</code>, or the working directory. On this host /tmp is a writable 128 MB tmpfs and /workspace a writable virtiofs mount, while /lib is not writable at all.</li>
+        <li>Find a writable mount for it: a volume, <code>/tmp</code>, <code>/dev/shm</code>, or the working directory. On this host /tmp is a writable 128 MB tmpfs and /srv/app a writable virtiofs mount, while /lib is not writable at all.</li>
         <li>Move the decision into configuration: <code>TMPDIR</code>, a data-directory variable or the app's own setting, so the path is not compiled into the image.</li>
         <li>If the file must live at that path, create it at build time. A file written during <code>docker build</code> is part of a layer and reads back fine; a process writing at run time needs a volume at that path.</li>
         <li>Only after that, if you own the host, consider remounting or rebuilding the image with the right paths — and record why, because the next image will have the same default.</li>

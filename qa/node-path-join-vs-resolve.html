@@ -193,7 +193,7 @@
       <h2 id="h-answer">join appends every segment; resolve restarts at the last absolute one</h2>
       <ul>
         <li><b>join appends, then normalises.</b> <code>path.join('/a', '/b')</code> is <code>/a/b '</code>… precisely <code>/a/b</code>; the second leading slash is collapsed as a duplicate separator, not read as a new root.</li>
-        <li><b>resolve restarts at the last absolute segment.</b> <code>path.resolve('/a', '/b')</code> is <code>/b</code>; with nothing absolute it prefixes the working directory, so <code>resolve('a')</code> was <code>/workspace/.work_qa120/a</code>.</li>
+        <li><b>resolve restarts at the last absolute segment.</b> <code>path.resolve('/a', '/b')</code> is <code>/b</code>; with nothing absolute it prefixes the working directory, so <code>resolve('a')</code> was <code>/srv/app/a</code>.</li>
         <li><b>Neither one sanitises a path.</b> <code>join('/srv/www', '../../etc/passwd')</code> and <code>resolve</code> of the same pair both returned <code>/etc/passwd</code>.</li>
       </ul>
     </section>
@@ -206,11 +206,11 @@
         <tbody>
           <tr><td><code>'/a', '/b'</code></td><td><code>/a/b</code></td><td><code>/b</code></td></tr>
           <tr><td><code>'/a', 'b', '..', 'c'</code></td><td><code>/a/c</code></td><td><code>/a/c</code></td></tr>
-          <tr><td><code>'a', '..', 'b'</code></td><td><code>b</code></td><td><code>/workspace/.work_qa120/b</code></td></tr>
-          <tr><td><code>'a'</code></td><td><code>a</code></td><td><code>/workspace/.work_qa120/a</code></td></tr>
+          <tr><td><code>'a', '..', 'b'</code></td><td><code>b</code></td><td><code>/srv/app/b</code></td></tr>
+          <tr><td><code>'a'</code></td><td><code>a</code></td><td><code>/srv/app/a</code></td></tr>
           <tr><td><code>'/a/', '//b//', 'c/'</code></td><td><code>/a/b/c/</code></td><td><code>/b/c</code></td></tr>
-          <tr><td><code>''</code></td><td><code>.</code></td><td><code>/workspace/.work_qa120</code></td></tr>
-          <tr><td>nothing at all</td><td><code>.</code></td><td><code>/workspace/.work_qa120</code></td></tr>
+          <tr><td><code>''</code></td><td><code>.</code></td><td><code>/srv/app</code></td></tr>
+          <tr><td>nothing at all</td><td><code>.</code></td><td><code>/srv/app</code></td></tr>
           <tr><td><code>'/srv/www', '../../etc/passwd'</code></td><td><code>/etc/passwd</code></td><td><code>/etc/passwd</code></td></tr>
         </tbody>
       </table>

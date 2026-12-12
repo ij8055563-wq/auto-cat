@@ -767,7 +767,7 @@ const PAGES8A = [
           "",
           "$ df -h .",
           "Filesystem      Size  Used Avail Use% Mounted on",
-          "none            8.0E   11T  8.0E   1% /workspace"
+          "none            8.0E   11T  8.0E   1% /srv/app"
         ] },
         p: [
           "The last block is the reason to run <code>df</code> on the path you mean: <code>/</code> and <code>.</code> were two different mounts, one a 1 MB tmpfs and the other a host volume reporting 8.0E — 8 exabytes is the size field saturating, not a real disk. <code>df -T</code> adds the filesystem type and switches the block column from powers of 1024 to 1K blocks, which is why its numbers are not the same scale as <code>-h</code>'s."

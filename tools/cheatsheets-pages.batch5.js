@@ -93,11 +93,11 @@ const PAGES5 = [
 
       { h: "Paths: what goes in, and what comes out", code: {
         lines: [
-          "tar -czf abs.tgz /workspace/data",
+          "tar -czf abs.tgz /srv/app/data",
           "tar: Removing leading &#96;/' from member names",
           "tar -tzf abs.tgz | head -2",
-          "workspace/data/",
-          "workspace/data/a.txt",
+          "srv/app/data/",
+          "srv/app/data/a.txt",
           "",
           "tar -czf c.tgz -C src .",
           "tar -tzf c.tgz",

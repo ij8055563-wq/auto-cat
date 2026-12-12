@@ -376,7 +376,7 @@ const PAGES8B = [
         h: "cmdline, environ and the NULs",
         code: { lines: [
           "$ tr '\\0' ' ' < /proc/self/cmdline; echo",
-          "/bin/sh -c cd /workspace && ...",
+          "/bin/sh -c cd /srv/app && ...",
           "",
           "$ tr '\\0' '\\n' < /proc/self/environ | wc -l",
           "0",

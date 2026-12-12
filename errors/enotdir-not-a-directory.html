@@ -154,7 +154,7 @@
           "name": "What does ENOTDIR mean in Node?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It is errno 20 and means a path component that had to be a directory is a regular file. Measured here: readFileSync('/workspace/autocat-gh/package.json/x') returned code ENOTDIR, errno -20, syscall open, and mkdir on a path through the same file returned the same errno with syscall mkdir."
+            "text": "It is errno 20 and means a path component that had to be a directory is a regular file. Measured here: readFileSync('/srv/app/package.json/x') returned code ENOTDIR, errno -20, syscall open, and mkdir on a path through the same file returned the same errno with syscall mkdir."
           }
         },
         {
@@ -170,7 +170,7 @@
           "name": "Why does a trailing slash cause an error on a file?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A trailing slash asserts that the last component is a directory, and the kernel enforces that assertion. Measured on Linux: reading '/workspace/autocat-gh/package.json/' returned ENOTDIR errno -20, where the same path without the slash returns the file's contents."
+            "text": "A trailing slash asserts that the last component is a directory, and the kernel enforces that assertion. Measured on Linux: reading '/srv/app/package.json/' returned ENOTDIR errno -20, where the same path without the slash returns the file's contents."
           }
         },
         {
@@ -259,7 +259,7 @@
       <p class="lg-eyebrow">Error 102 · Path resolution</p>
       <h1>ENOTDIR — a file is standing where a directory has to be</h1>
       <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">The line is Error: ENOTDIR: not a directory, open '/workspace/autocat-gh/package.json/x', and the path is the whole diagnosis: somewhere before the final name, a component that had to be a directory is a regular file. The kernel walks a path one component at a time and stops at the first one it cannot enter, so the name you asked for was never looked at. Three shapes were measured in this container — a read, a mkdir, and a trailing slash on a file — plus the case that looks identical and is a different error.</p>
+      <p class="lg-lede">The line is Error: ENOTDIR: not a directory, open '/srv/app/package.json/x', and the path is the whole diagnosis: somewhere before the final name, a component that had to be a directory is a regular file. The kernel walks a path one component at a time and stops at the first one it cannot enter, so the name you asked for was never looked at. Three shapes were measured in this container — a read, a mkdir, and a trailing slash on a file — plus the case that looks identical and is a different error.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">ENOTDIR</span>
         <span class="cmp-badge free">Fix in 5 steps</span>
@@ -298,14 +298,14 @@
 
     <section class="cmp-section">
       <h2>The path was walked one component at a time</h2>
-      <p><code>open('/workspace/autocat-gh/package.json/x')</code> asks the kernel for a file named x inside a directory named package.json. package.json exists and is a 1.2 KB regular file, so the walk cannot continue and the error comes back with the whole path the caller typed. The component in the way is always the one just before the last slash — not the name at the end, which was never reached.</p>
+      <p><code>open('/srv/app/package.json/x')</code> asks the kernel for a file named x inside a directory named package.json. package.json exists and is a 1.2 KB regular file, so the walk cannot continue and the error comes back with the whole path the caller typed. The component in the way is always the one just before the last slash — not the name at the end, which was never reached.</p>
       <table>
         <thead><tr><th>The call</th><th>Measured result</th><th>Where the walk stopped</th></tr></thead>
         <tbody>
-          <tr><td><code>readFileSync('/workspace/autocat-gh/package.json/x')</code></td><td><code>ENOTDIR</code>, errno -20, syscall open</td><td>at <code>package.json</code>, a regular file</td></tr>
-          <tr><td><code>mkdirSync('/workspace/autocat-gh/package.json/dir')</code></td><td><code>ENOTDIR</code>, errno -20, syscall mkdir</td><td>the same component; the syscall name changed, the errno did not</td></tr>
-          <tr><td><code>readFileSync('/workspace/autocat-gh/package.json/')</code></td><td><code>ENOTDIR</code>, errno -20, syscall open</td><td>a trailing slash asserts 'directory' on a file</td></tr>
-          <tr><td><code>readFileSync('/workspace/nope/x')</code></td><td><code>ENOENT</code>, errno -2, syscall open</td><td>at <code>nope</code>, which is absent rather than wrong</td></tr>
+          <tr><td><code>readFileSync('/srv/app/package.json/x')</code></td><td><code>ENOTDIR</code>, errno -20, syscall open</td><td>at <code>package.json</code>, a regular file</td></tr>
+          <tr><td><code>mkdirSync('/srv/app/package.json/dir')</code></td><td><code>ENOTDIR</code>, errno -20, syscall mkdir</td><td>the same component; the syscall name changed, the errno did not</td></tr>
+          <tr><td><code>readFileSync('/srv/app/package.json/')</code></td><td><code>ENOTDIR</code>, errno -20, syscall open</td><td>a trailing slash asserts 'directory' on a file</td></tr>
+          <tr><td><code>readFileSync('/srv/app/nope/x')</code></td><td><code>ENOENT</code>, errno -2, syscall open</td><td>at <code>nope</code>, which is absent rather than wrong</td></tr>
         </tbody>
       </table>
       <p>The fourth row is the one that matters for diagnosis. Same shape of path, same kind of mistake, different errno — and the two are fixed in opposite directions, which is why a script that treats them as one case will keep failing.</p>
@@ -432,9 +432,9 @@
     <!-- ======================= FAQ ======================= -->
     <section class="article">
       <h2>ENOTDIR: questions people ask</h2>
-      <div class="qa"><b>What does ENOTDIR mean in Node?</b><p>It is errno 20 and means a path component that had to be a directory is a regular file. Measured here: readFileSync('/workspace/autocat-gh/package.json/x') returned code ENOTDIR, errno -20, syscall open, and mkdir on a path through the same file returned the same errno with syscall mkdir.</p></div>
+      <div class="qa"><b>What does ENOTDIR mean in Node?</b><p>It is errno 20 and means a path component that had to be a directory is a regular file. Measured here: readFileSync('/srv/app/package.json/x') returned code ENOTDIR, errno -20, syscall open, and mkdir on a path through the same file returned the same errno with syscall mkdir.</p></div>
       <div class="qa"><b>Why is ENOTDIR different from ENOENT?</b><p>ENOENT is errno 2, a component is missing; ENOTDIR is errno 20, a component exists and cannot be entered. The fixes differ: create the missing directory for ENOENT, move or rename the file for ENOTDIR. Measured on paths of the same shape, one with a missing directory and one through a real file.</p></div>
-      <div class="qa"><b>Why does a trailing slash cause an error on a file?</b><p>A trailing slash asserts that the last component is a directory, and the kernel enforces that assertion. Measured on Linux: reading '/workspace/autocat-gh/package.json/' returned ENOTDIR errno -20, where the same path without the slash returns the file's contents.</p></div>
+      <div class="qa"><b>Why does a trailing slash cause an error on a file?</b><p>A trailing slash asserts that the last component is a directory, and the kernel enforces that assertion. Measured on Linux: reading '/srv/app/package.json/' returned ENOTDIR errno -20, where the same path without the slash returns the file's contents.</p></div>
       <div class="qa"><b>Can ENOTDIR come from a mounted file?</b><p>Yes. A file bind-mounted into a container, or a ConfigMap key mounted at /etc/app/config.yml, is a regular file, so any path that tries to go through it returns ENOTDIR — and a write through it is refused by the mount with EROFS rather than by the file's mode.</p></div>
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>

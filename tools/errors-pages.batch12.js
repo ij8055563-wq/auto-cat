@@ -29,11 +29,11 @@
                   returned status 127 with 'plain: command not found',
                   because execvp falls back to /bin/sh. os.constants.errno
                   gives ENOEXEC 8.
-     ENOTDIR      Node 22.14.0: readFileSync('/workspace/autocat-gh/
+     ENOTDIR      Node 22.14.0: readFileSync('/srv/app/
                   package.json/x') and mkdirSync('.../package.json/dir')
                   and readFileSync('.../package.json/') all returned code
                   ENOTDIR, errno -20, with syscall open, mkdir, open; the
-                  same shape with a missing component ('/workspace/nope/x')
+                  same shape with a missing component ('/srv/app/nope/x')
                   returned ENOENT -2. Python 3.12.16 on /proc/self/cmdline/x
                   raised NotADirectoryError errno 20. A directory read gave
                   EISDIR -21 with syscall read.
@@ -41,15 +41,15 @@
                   code EROFS, errno -30, syscall open; open('/usr/lib/zz')
                   the same; bash touch printed 'Read-only file system';
                   /proc/mounts shows /usr /bin /lib /lib64 /etc/ssl as ro
-                  overlay mounts while /workspace (virtiofs) and /tmp
+                  overlay mounts while /srv/app (virtiofs) and /tmp
                   (tmpfs) are rw. An EACCES measurement on a 0444 file in
                   /tmp gave errno -13 with syscall open.
      EXDEV        Node 22.14.0 linkSync('/tmp/exdev_a',
-                  '/workspace/.../exdev_b') returned code EXDEV, errno -18,
+                  '/srv/app/.../exdev_b') returned code EXDEV, errno -18,
                   syscall link; renameSync across the same pair the same
                   code with syscall rename; ln printed 'Invalid cross-device
                   link'. stat -c %d gave device 59 for /tmp, 57 for /dev/shm
-                  and 35 for /workspace; stat -f reports tmpfs with 4096-byte
+                  and 35 for /srv/app; stat -f reports tmpfs with 4096-byte
                   blocks against fuse with 1048576. `mv` across the pair
                   copied the file and removed the source.
      EADDRNOTAVAIL net.createServer().listen(0,'10.255.255.1') returned
@@ -83,7 +83,7 @@
                   ENOSPC, errno -28, syscall write, message 'ENOSPC: no space
                   left on device, write'; bash echoed 'I/O error'. df in the
                   same container: /tmp 128M tmpfs, /dev/shm 64M tmpfs,
-                  /workspace 8.0E virtiofs.
+                  /srv/app 8.0E virtiofs.
      EPIPE        Python os.write to a pipe whose read end was closed raised
                   BrokenPipeError errno 32 'Broken pipe'; Node 22.14.0
                   writing into a spawned `head -c 1` emitted
@@ -234,7 +234,7 @@ const ERRORS12 = [
     desc: "ENOTDIR is errno 20: a component that had to be a directory is a regular file. Measured on open, mkdir and a trailing slash, and how it differs from ENOENT.",
     keywords: "enotdir, not a directory errno 20, node enotdir, python notadirectoryerror, enotdir vs enoent, enotdir trailing slash, not a directory error",
     h1: "ENOTDIR — a file is standing where a directory has to be",
-    lede: "The line is Error: ENOTDIR: not a directory, open '/workspace/autocat-gh/package.json/x', and the path is the whole diagnosis: somewhere before the final name, a component that had to be a directory is a regular file. The kernel walks a path one component at a time and stops at the first one it cannot enter, so the name you asked for was never looked at. Three shapes were measured in this container — a read, a mkdir, and a trailing slash on a file — plus the case that looks identical and is a different error.",
+    lede: "The line is Error: ENOTDIR: not a directory, open '/srv/app/package.json/x', and the path is the whole diagnosis: somewhere before the final name, a component that had to be a directory is a regular file. The kernel walks a path one component at a time and stops at the first one it cannot enter, so the name you asked for was never looked at. Three shapes were measured in this container — a read, a mkdir, and a trailing slash on a file — plus the case that looks identical and is a different error.",
     definition: "ENOTDIR is errno 20, Not a directory: during path resolution a component that the kernel had to enter as a directory is a regular file or a symlink to one, so the lookup stops there and the last name in the path is never examined.",
     quick: {
       head: "An earlier part of the path is a file, not a directory",
@@ -249,14 +249,14 @@ const ERRORS12 = [
       {
         h2: "The path was walked one component at a time",
         blocks: [
-          { p: "<code>open('/workspace/autocat-gh/package.json/x')</code> asks the kernel for a file named x inside a directory named package.json. package.json exists and is a 1.2 KB regular file, so the walk cannot continue and the error comes back with the whole path the caller typed. The component in the way is always the one just before the last slash — not the name at the end, which was never reached." },
+          { p: "<code>open('/srv/app/package.json/x')</code> asks the kernel for a file named x inside a directory named package.json. package.json exists and is a 1.2 KB regular file, so the walk cannot continue and the error comes back with the whole path the caller typed. The component in the way is always the one just before the last slash — not the name at the end, which was never reached." },
           { table: {
             head: ["The call", "Measured result", "Where the walk stopped"],
             rows: [
-              ["<code>readFileSync('/workspace/autocat-gh/package.json/x')</code>", "<code>ENOTDIR</code>, errno -20, syscall open", "at <code>package.json</code>, a regular file"],
-              ["<code>mkdirSync('/workspace/autocat-gh/package.json/dir')</code>", "<code>ENOTDIR</code>, errno -20, syscall mkdir", "the same component; the syscall name changed, the errno did not"],
-              ["<code>readFileSync('/workspace/autocat-gh/package.json/')</code>", "<code>ENOTDIR</code>, errno -20, syscall open", "a trailing slash asserts 'directory' on a file"],
-              ["<code>readFileSync('/workspace/nope/x')</code>", "<code>ENOENT</code>, errno -2, syscall open", "at <code>nope</code>, which is absent rather than wrong"]
+              ["<code>readFileSync('/srv/app/package.json/x')</code>", "<code>ENOTDIR</code>, errno -20, syscall open", "at <code>package.json</code>, a regular file"],
+              ["<code>mkdirSync('/srv/app/package.json/dir')</code>", "<code>ENOTDIR</code>, errno -20, syscall mkdir", "the same component; the syscall name changed, the errno did not"],
+              ["<code>readFileSync('/srv/app/package.json/')</code>", "<code>ENOTDIR</code>, errno -20, syscall open", "a trailing slash asserts 'directory' on a file"],
+              ["<code>readFileSync('/srv/app/nope/x')</code>", "<code>ENOENT</code>, errno -2, syscall open", "at <code>nope</code>, which is absent rather than wrong"]
             ]
           } },
           { p: "The fourth row is the one that matters for diagnosis. Same shape of path, same kind of mistake, different errno — and the two are fixed in opposite directions, which is why a script that treats them as one case will keep failing." }
@@ -328,9 +328,9 @@ const ERRORS12 = [
       ["Hash &amp; checksum", "Confirm the file in the way is the file you think it is before renaming or deleting it.", "/dev/uuid-hash.html"]
     ],
     faq: [
-      ["What does ENOTDIR mean in Node?", "It is errno 20 and means a path component that had to be a directory is a regular file. Measured here: readFileSync('/workspace/autocat-gh/package.json/x') returned code ENOTDIR, errno -20, syscall open, and mkdir on a path through the same file returned the same errno with syscall mkdir."],
+      ["What does ENOTDIR mean in Node?", "It is errno 20 and means a path component that had to be a directory is a regular file. Measured here: readFileSync('/srv/app/package.json/x') returned code ENOTDIR, errno -20, syscall open, and mkdir on a path through the same file returned the same errno with syscall mkdir."],
       ["Why is ENOTDIR different from ENOENT?", "ENOENT is errno 2, a component is missing; ENOTDIR is errno 20, a component exists and cannot be entered. The fixes differ: create the missing directory for ENOENT, move or rename the file for ENOTDIR. Measured on paths of the same shape, one with a missing directory and one through a real file."],
-      ["Why does a trailing slash cause an error on a file?", "A trailing slash asserts that the last component is a directory, and the kernel enforces that assertion. Measured on Linux: reading '/workspace/autocat-gh/package.json/' returned ENOTDIR errno -20, where the same path without the slash returns the file's contents."],
+      ["Why does a trailing slash cause an error on a file?", "A trailing slash asserts that the last component is a directory, and the kernel enforces that assertion. Measured on Linux: reading '/srv/app/package.json/' returned ENOTDIR errno -20, where the same path without the slash returns the file's contents."],
       ["Can ENOTDIR come from a mounted file?", "Yes. A file bind-mounted into a container, or a ConfigMap key mounted at /etc/app/config.yml, is a regular file, so any path that tries to go through it returns ENOTDIR — and a write through it is refused by the mount with EROFS rather than by the file's mode."]
     ],
     related: ["enoent-no-such-file-or-directory", "enoexec-exec-format-error", "erofs-read-only-file-system"]
@@ -369,7 +369,7 @@ const ERRORS12 = [
               ["<code>/usr/lib/zz_probe</code>", "the same read-only overlay", "<code>EROFS</code>, errno -30, syscall open"],
               ["<code>/lib/zz_probe</code> from bash", "the same mount", "<code>touch: cannot touch ... Read-only file system</code>"],
               ["<code>/tmp/rofile</code>, mode 0444", "tmpfs, <code>rw</code>", "<code>EACCES</code>, errno -13 — a permission, not a mount"],
-              ["<code>/workspace/...</code>", "virtiofs, <code>rw</code>", "write succeeds"]
+              ["<code>/srv/app/...</code>", "virtiofs, <code>rw</code>", "write succeeds"]
             ]
           } },
           { p: "The fourth row is the useful contrast. A 0444 file on a writable mount returns EACCES, because the refusal comes from the inode's mode. The first three return EROFS, because the refusal comes from the mount. Two codes, two completely different remedies." }
@@ -412,7 +412,7 @@ const ERRORS12 = [
           { p: "On a read-only mount, the answer is never <code>chmod</code> and rarely <code>mount -o remount,rw</code> — that needs privileges you may not have and breaks the property the image was built to have. The answer is to write somewhere else." },
           { ol: [
             "Name the file that fails, from the message: /lib/zz_probe here, a cache or lock file in most applications.",
-            "Find a writable mount for it: a volume, <code>/tmp</code>, <code>/dev/shm</code>, or the working directory. On this host /tmp is a writable 128 MB tmpfs and /workspace a writable virtiofs mount, while /lib is not writable at all.",
+            "Find a writable mount for it: a volume, <code>/tmp</code>, <code>/dev/shm</code>, or the working directory. On this host /tmp is a writable 128 MB tmpfs and /srv/app a writable virtiofs mount, while /lib is not writable at all.",
             "Move the decision into configuration: <code>TMPDIR</code>, a data-directory variable or the app's own setting, so the path is not compiled into the image.",
             "If the file must live at that path, create it at build time. A file written during <code>docker build</code> is part of a layer and reads back fine; a process writing at run time needs a volume at that path.",
             "Only after that, if you own the host, consider remounting or rebuilding the image with the right paths — and record why, because the next image will have the same default."
@@ -465,13 +465,13 @@ const ERRORS12 = [
     desc: "EXDEV is errno 18: link or rename asked one file system to point at another. Measured across tmpfs and a virtiofs mount, with the copy-and-delete that works.",
     keywords: "exdev, invalid cross-device link, node exdev, rename exdev, cross-device link not permitted, mv invalid cross-device link, docker rename exdev",
     h1: "EXDEV — link() and rename() cannot cross a mount",
-    lede: "The line is Error: EXDEV: cross-device link not permitted, link '/tmp/exdev_a' -> '/workspace/exdev_b', and it names the one rule that produced it: a directory entry can only refer to an inode on the same file system. A hard link and a rename are both directory-entry operations, so both stop at a mount boundary — and a rename that quietly worked on your laptop can fail the moment /tmp is a tmpfs of its own. Both calls were measured in this container, across two mounts with different device numbers.",
+    lede: "The line is Error: EXDEV: cross-device link not permitted, link '/tmp/exdev_a' -> '/srv/app/exdev_b', and it names the one rule that produced it: a directory entry can only refer to an inode on the same file system. A hard link and a rename are both directory-entry operations, so both stop at a mount boundary — and a rename that quietly worked on your laptop can fail the moment /tmp is a tmpfs of its own. Both calls were measured in this container, across two mounts with different device numbers.",
     definition: "EXDEV is errno 18, Invalid cross-device link: link() or rename() was asked to make a directory entry on one file system refer to an inode on another, which no Unix file system can express, because inode numbers are only unique within a single file system.",
     quick: {
       head: "The source and the destination are on different file systems",
       lines: [
-        "<b>What you see:</b> <code>EXDEV: cross-device link not permitted, link '/tmp/a' -> '/workspace/b'</code> with <code>errno: -18</code>, or from a shell, <code>ln: failed to create hard link ... Invalid cross-device link</code>.",
-        "<b>Which calls return it:</b> measured with <code>linkSync</code> (syscall link) and <code>renameSync</code> (syscall rename) across /tmp and /workspace — two mounts with device numbers 59 and 35.",
+        "<b>What you see:</b> <code>EXDEV: cross-device link not permitted, link '/tmp/a' -> '/srv/app/b'</code> with <code>errno: -18</code>, or from a shell, <code>ln: failed to create hard link ... Invalid cross-device link</code>.",
+        "<b>Which calls return it:</b> measured with <code>linkSync</code> (syscall link) and <code>renameSync</code> (syscall rename) across /tmp and /srv/app — two mounts with device numbers 59 and 35.",
         "<b>Why it matters for atomic writes:</b> the write-temp-then-rename pattern is atomic only inside one file system; a temp file in /tmp renamed onto a volume is not.",
         "<b>The fix:</b> put the temp file in the destination's own directory, or copy and then delete — <code>mv</code> does exactly that when it meets this error.",
       ],
@@ -484,10 +484,10 @@ const ERRORS12 = [
           { table: {
             head: ["Call", "Measured message", "errno"],
             rows: [
-              ["<code>fs.linkSync('/tmp/exdev_a', '/workspace/.../exdev_b')</code>", "<code>EXDEV: cross-device link not permitted, link '/tmp/exdev_a' -> '/workspace/.../exdev_b'</code>, syscall link", "-18"],
-              ["<code>fs.renameSync('/tmp/exdev_a', '/workspace/.../exdev_c')</code>", "the same code, the same wording with <code>rename</code>, syscall rename", "-18"],
-              ["<code>ln /tmp/exdev_a /workspace/exdev_b</code>", "<code>ln: failed to create hard link '/workspace/exdev_b' => '/tmp/exdev_a': Invalid cross-device link</code>", "exit 1"],
-              ["<code>mv /tmp/mv_a /workspace/.../mv_b</code>", "no error — the file was copied and the source removed", "exit 0"]
+              ["<code>fs.linkSync('/tmp/exdev_a', '/srv/app/.../exdev_b')</code>", "<code>EXDEV: cross-device link not permitted, link '/tmp/exdev_a' -> '/srv/app/.../exdev_b'</code>, syscall link", "-18"],
+              ["<code>fs.renameSync('/tmp/exdev_a', '/srv/app/.../exdev_c')</code>", "the same code, the same wording with <code>rename</code>, syscall rename", "-18"],
+              ["<code>ln /tmp/exdev_a /srv/app/exdev_b</code>", "<code>ln: failed to create hard link '/srv/app/exdev_b' => '/tmp/exdev_a': Invalid cross-device link</code>", "exit 1"],
+              ["<code>mv /tmp/mv_a /srv/app/.../mv_b</code>", "no error — the file was copied and the source removed", "exit 0"]
             ]
           } },
           { p: "The last row is not a contradiction. <code>mv</code> knows about EXDEV: when the rename fails across devices it falls back to copy-then-unlink, which is why moving a file between a tmpfs and a volume works while the rename underneath does not." }
@@ -496,8 +496,8 @@ const ERRORS12 = [
       {
         h2: "How the kernel decides that two paths are two devices",
         blocks: [
-          { p: "The comparison is a number, not a path: every file has a device id, and the kernel compares the device of the source's directory with the device of the destination's directory. Measured with <code>stat -c %d</code> in this container: <code>/tmp</code> is device 59, <code>/dev/shm</code> is 57, and <code>/workspace</code> is 35. Three paths, three file systems, and any link between them fails." },
-          { p: "The mount table explains why: <code>/tmp</code> and <code>/dev/shm</code> are tmpfs, while <code>/workspace</code> is a virtiofs mount reported by <code>stat -f</code> with a block size of 1048576 against tmpfs's 4096. That is also the shape of a container: the working directory may be a bind mount of the host, the temp directory a tmpfs, and the output directory a volume." },
+          { p: "The comparison is a number, not a path: every file has a device id, and the kernel compares the device of the source's directory with the device of the destination's directory. Measured with <code>stat -c %d</code> in this container: <code>/tmp</code> is device 59, <code>/dev/shm</code> is 57, and <code>/srv/app</code> is 35. Three paths, three file systems, and any link between them fails." },
+          { p: "The mount table explains why: <code>/tmp</code> and <code>/dev/shm</code> are tmpfs, while <code>/srv/app</code> is a virtiofs mount reported by <code>stat -f</code> with a block size of 1048576 against tmpfs's 4096. That is also the shape of a container: the working directory may be a bind mount of the host, the temp directory a tmpfs, and the output directory a volume." },
           { ul: [
             "<b>tmpfs against anything.</b> /tmp in most containers is its own tmpfs, so a rename from /tmp to an application directory crosses a device.",
             "<b>An overlay's upper layer against a bind mount.</b> Writing into the container's own layer and then renaming onto a mounted volume fails the same way.",
@@ -559,7 +559,7 @@ const ERRORS12 = [
       ["JSON formatter", "Read the config that names the temp and output directories, which is usually where the two devices come from.", "/dev/json-formatter.html"]
     ],
     faq: [
-      ["What does EXDEV mean in Node?", "It is errno 18, Invalid cross-device link: the source and the destination are on different file systems, so a hard link or a rename between them is impossible. Measured here with linkSync and renameSync across /tmp (device 59) and /workspace (device 35), both returning code EXDEV, errno -18."],
+      ["What does EXDEV mean in Node?", "It is errno 18, Invalid cross-device link: the source and the destination are on different file systems, so a hard link or a rename between them is impossible. Measured here with linkSync and renameSync across /tmp (device 59) and /srv/app (device 35), both returning code EXDEV, errno -18."],
       ["Why does rename work on my laptop and fail in a container?", "Because the container mounts /tmp as its own tmpfs and the working directory as another mount. A rename between them crosses a device boundary. On a laptop both paths are usually one file system, so the same code is silently fine until it is deployed."],
       ["How do I write a file atomically across mounts?", "Do not: write the temp file into the destination's own directory, then rename it there. The rename then stays inside one file system and keeps its atomic guarantee. A copy is the only option across devices, and a copy is not atomic."],
       ["Does mv handle this automatically?", "Yes. Measured here, mv across the two mounts copied the file and removed the source instead of failing, which is coreutils' documented fallback for EXDEV. A program calling rename directly gets no such fallback."]
@@ -958,7 +958,7 @@ const ERRORS12 = [
         blocks: [
           { p: "A file system has two finite pools. Data blocks hold the bytes; inodes hold the metadata, one per file, directory and sometimes per symlink. Filling either one returns ENOSPC, and the two are not visible in the same command." },
           { ul: [
-            "<b>Blocks</b> — <code>df -h /path</code> shows size, used and available. In this container /tmp is a 128 MB tmpfs, /dev/shm a 64 MB tmpfs, and /workspace reports 8.0E available on virtiofs.",
+            "<b>Blocks</b> — <code>df -h /path</code> shows size, used and available. In this container /tmp is a 128 MB tmpfs, /dev/shm a 64 MB tmpfs, and /srv/app reports 8.0E available on virtiofs.",
             "<b>Inodes</b> — <code>df -i /path</code> shows the inode count and the free inodes. A directory with a million tiny files exhausts this long before it exhausts the bytes.",
             "<b>Reserved blocks</b> — ext4 keeps a percentage back for root by default, so a non-root writer can see ENOSPC with <code>df</code> still reporting a little free.",
             "<b>Quota</b> — a per-user or per-project limit usually reports EDQUOT (errno 122), but some storage layers surface it as ENOSPC, which is why the storage type matters when reading the code."

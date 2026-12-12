@@ -374,25 +374,25 @@ module.exports = [
     lede: "The two functions look like synonyms and are not. <code>path.join</code> glues its arguments together with the separator and normalises the result — it never looks at the working directory and never treats a later absolute segment as a restart. <code>path.resolve</code> works from the right, from the current directory, and the first absolute segment it meets discards everything to its left. One answers <code>/a/b</code>, the other <code>/b</code>, and both are doing exactly what they document.",
     short: [
       { b: "join appends, then normalises.", t: "<code>path.join('/a', '/b')</code> is <code>/a/b '</code>… precisely <code>/a/b</code>; the second leading slash is collapsed as a duplicate separator, not read as a new root." },
-      { b: "resolve restarts at the last absolute segment.", t: "<code>path.resolve('/a', '/b')</code> is <code>/b</code>; with nothing absolute it prefixes the working directory, so <code>resolve('a')</code> was <code>/workspace/.work_qa120/a</code>." },
+      { b: "resolve restarts at the last absolute segment.", t: "<code>path.resolve('/a', '/b')</code> is <code>/b</code>; with nothing absolute it prefixes the working directory, so <code>resolve('a')</code> was <code>/srv/app/a</code>." },
       { b: "Neither one sanitises a path.", t: "<code>join('/srv/www', '../../etc/passwd')</code> and <code>resolve</code> of the same pair both returned <code>/etc/passwd</code>." }
     ],
     blocks: [
       {
         h: "The same arguments, side by side",
         p: [
-          "Node v22.14.0, <code>path.posix</code>, working directory <code>/workspace/.work_qa120</code>. Every line is a returned string, not a prediction:"
+          "Node v22.14.0, <code>path.posix</code>, working directory <code>/srv/app</code>. Every line is a returned string, not a prediction:"
         ],
         table: {
           head: ["Arguments", "<code>path.join</code>", "<code>path.resolve</code>"],
           rows: [
             ["<code>'/a', '/b'</code>", "<code>/a/b</code>", "<code>/b</code>"],
             ["<code>'/a', 'b', '..', 'c'</code>", "<code>/a/c</code>", "<code>/a/c</code>"],
-            ["<code>'a', '..', 'b'</code>", "<code>b</code>", "<code>/workspace/.work_qa120/b</code>"],
-            ["<code>'a'</code>", "<code>a</code>", "<code>/workspace/.work_qa120/a</code>"],
+            ["<code>'a', '..', 'b'</code>", "<code>b</code>", "<code>/srv/app/b</code>"],
+            ["<code>'a'</code>", "<code>a</code>", "<code>/srv/app/a</code>"],
             ["<code>'/a/', '//b//', 'c/'</code>", "<code>/a/b/c/</code>", "<code>/b/c</code>"],
-            ["<code>''</code>", "<code>.</code>", "<code>/workspace/.work_qa120</code>"],
-            ["nothing at all", "<code>.</code>", "<code>/workspace/.work_qa120</code>"],
+            ["<code>''</code>", "<code>.</code>", "<code>/srv/app</code>"],
+            ["nothing at all", "<code>.</code>", "<code>/srv/app</code>"],
             ["<code>'/srv/www', '../../etc/passwd'</code>", "<code>/etc/passwd</code>", "<code>/etc/passwd</code>"]
           ],
         },

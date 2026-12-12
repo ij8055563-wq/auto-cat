@@ -277,7 +277,7 @@ const PAGES3 = [
           "q = p/\"a.txt\"",
           "q.suffix, q.stem, q.parent.name               # ('.txt', 'a', 'demo')",
           "q.read_text().strip()                         # hello",
-          "Path(\"demo/a.txt\").resolve()                  # /workspace/tmp/sheets3/demo/a.txt",
+          "Path(\"demo/a.txt\").resolve()                  # /srv/app/demo/a.txt",
           "",
           "(p/\"missing.txt\").read_text()",
           "# FileNotFoundError: [Errno 2] No such file or directory: 'demo/missing.txt'"
