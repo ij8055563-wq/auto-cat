@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TokenAccountNotFoundError on Solana: Create the Token Account</title>
-<meta name="description" content="Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.">
+<meta name="description" content="Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.000754475 SOL that fixes it.">
 <meta name="keywords" content="tokenaccountnotfounderror, solana token account not found, create associated token account, spl token getaccount error, solana ata not found, getorcreateassociatedtokenaccount">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="TokenAccountNotFoundError on Solana: Create the Token Account">
-<meta property="og:description" content="Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.">
+<meta property="og:description" content="Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.000754475 SOL that fixes it.">
 <meta property="og:url" content="https://autocatsol.com/errors/token-account-not-found.html">
 <meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
 <meta property="og:image:width" content="1080">
@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="TokenAccountNotFoundError on Solana: Create the Token Account">
-<meta name="twitter:description" content="Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.">
+<meta name="twitter:description" content="Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.000754475 SOL that fixes it.">
 <meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
@@ -43,7 +43,7 @@
       "@id": "https://autocatsol.com/errors/token-account-not-found.html#webpage",
       "url": "https://autocatsol.com/errors/token-account-not-found.html",
       "name": "TokenAccountNotFoundError on Solana: Create the Token Account",
-      "description": "Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.",
+      "description": "Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.000754475 SOL that fixes it.",
       "isPartOf": {
         "@id": "https://autocatsol.com/#website"
       },
@@ -133,7 +133,7 @@
           "@type": "HowToStep",
           "position": 4,
           "name": "Create it idempotently and fund the rent",
-          "text": "Send createAssociatedTokenAccountIdempotent from a payer that holds at least 0.00203928 SOL more than the transfer, then re-read the account to confirm the owner and amount.",
+          "text": "Send createAssociatedTokenAccountIdempotent from a payer that holds at least 0.000754475 SOL more than the transfer, then re-read the account to confirm the owner and amount.",
           "url": "https://autocatsol.com/errors/token-account-not-found.html#step-4"
         }
       ]
@@ -163,7 +163,7 @@
           "name": "How much SOL does it cost to create a token account?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "0.00203928 SOL for the standard 165-byte account, held as rent-exempt minimum and returned to you when the account is closed. Token-2022 accounts with extensions are larger and cost proportionally more, and the transaction that creates one also pays its own network fee."
+            "text": "0.000754475 SOL for the standard 165-byte account, held as rent-exempt minimum and returned to you when the account is closed. Token-2022 accounts with extensions are larger and cost proportionally more, and the transaction that creates one also pays its own network fee."
           }
         },
         {
@@ -264,7 +264,7 @@
     <!-- ======================= IN PLAIN WORDS ======================= -->
     <section class="er-def" aria-label="In plain words">
       <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
-      <p class="er-def-b">TokenAccountNotFoundError is thrown by the @solana/spl-token client when getAccount or getAssociatedTokenAccount finds no account at the derived associated token address. It means the account was never created, not that the token was lost: creating it costs 0.00203928 SOL of rent for the 165-byte account.</p>
+      <p class="er-def-b">TokenAccountNotFoundError is thrown by the @solana/spl-token client when getAccount or getAssociatedTokenAccount finds no account at the derived associated token address. It means the account was never created, not that the token was lost: creating it costs 0.000754475 SOL of rent for the 165-byte account.</p>
     </section>
 
     <div class="toc">
@@ -284,7 +284,7 @@
       <ul>
         <li><b>What you see:</b> <code>TokenAccountNotFoundError</code> from <code>getAccount</code>, <code>getOrCreateAssociatedTokenAccount</code> mid-path, or a wallet message that the account "could not be found".</li>
         <li><b>Where the address comes from:</b> the associated token address is a PDA of the wallet, the token program and the mint — one deterministic address per wallet per mint.</li>
-        <li><b>The fix is one instruction:</b> create the account, funded with its rent-exempt minimum of 0.00203928 SOL, in the same transaction that uses it.</li>
+        <li><b>The fix is one instruction:</b> create the account, funded with its rent-exempt minimum of 0.000754475 SOL, in the same transaction that uses it.</li>
         <li><b>The trap:</b> a zero balance is not a missing account. The account can exist and hold nothing, and it can be closed and reclaimed, which looks identical to the code.</li>
       </ul>
     </section>
@@ -303,14 +303,14 @@
 
     <section class="cmp-section">
       <h2>The rent is the part people miss</h2>
-      <p>Creating the account is not free and not automatic: the new 165-byte account must be funded with its rent-exempt minimum, 0.00203928 SOL, which stays locked inside it until the account is closed. On a swap into a wallet that has never held the mint, the dApp or the router adds a create-account instruction and the rent comes out of your SOL — which is why the first buy of a new token can fail with 0x1 when the wallet looked funded.</p>
+      <p>Creating the account is not free and not automatic: the new 165-byte account must be funded with its rent-exempt minimum, 0.000754475 SOL, which stays locked inside it until the account is closed. On a swap into a wallet that has never held the mint, the dApp or the router adds a create-account instruction and the rent comes out of your SOL — which is why the first buy of a new token can fail with 0x1 when the wallet looked funded.</p>
       <table>
         <thead><tr><th>Who pays</th><th>When</th><th>What it costs</th></tr></thead>
         <tbody>
-          <tr><td>The sender, on a transfer</td><td>The recipient has no account and the transaction creates it</td><td>0.00203928 SOL of rent, locked in the new account</td></tr>
+          <tr><td>The sender, on a transfer</td><td>The recipient has no account and the transaction creates it</td><td>0.000754475 SOL of rent, locked in the new account</td></tr>
           <tr><td>The router, on a swap</td><td>The output mint is new to your wallet</td><td>The same rent, plus the extra instruction and its compute</td></tr>
           <tr><td>Nobody, on a read</td><td>A script only calls getAccount</td><td>Nothing — the call fails with this error instead</td></tr>
-          <tr><td>You, on a close</td><td>The account is empty and you reclaim it</td><td>You get the 0.00203928 SOL back; the account stops existing</td></tr>
+          <tr><td>You, on a close</td><td>The account is empty and you reclaim it</td><td>You get the 0.000754475 SOL back; the account stops existing</td></tr>
         </tbody>
       </table>
       <div class="note"><p>A transaction that creates the account should use the idempotent variant of the instruction — <code>createAssociatedTokenAccountIdempotent</code>. Retried or raced transactions otherwise fail on the second create with "account already in use", which looks like a different bug on the same line of code.</p></div>
@@ -331,7 +331,7 @@
       <h2>Creating the account correctly</h2>
       <ol>
         <li>Derive the address with the mint's real owner program — <code>Tokenkeg…</code> or <code>TokenzQd…</code>, read from the mint account, never assumed.</li>
-        <li>Add the idempotent create instruction before the instruction that uses the account, funded by a payer that can cover 1,860,768 lamports plus the transfer.</li>
+        <li>Add the idempotent create instruction before the instruction that uses the account, funded by a payer that can cover 754,475 lamports plus the transfer.</li>
         <li>Keep the same payer for create and use. A different fee payer mid-transaction is a different balance to check, and it is a common cause of a create that reverts.</li>
         <li>Send once, then read the account back with <code>getAccount</code> to confirm the owner and the amount before the next step of whatever pipeline you are running.</li>
       </ol>
@@ -353,7 +353,7 @@
         <li id="step-1"><b>Read the mint's owner program.</b> Call getAccountInfo on the mint and read its owner field: Tokenkeg… is SPL Token, TokenzQd… is Token-2022. The associated account must be derived under the same program id.</li>
         <li id="step-2"><b>Derive the associated address.</b> Use getAssociatedTokenAddress with the mint, the real owner and that program id, and allowOwnerOffCurve when the owner is a PDA. Compare it with the address in the error before going further.</li>
         <li id="step-3"><b>Check whether it exists already.</b> getAccount and getTokenAccountsByOwner answer this without throwing: an empty list means no account, a returned account means the balance is somewhere the code did not look.</li>
-        <li id="step-4"><b>Create it idempotently and fund the rent.</b> Send createAssociatedTokenAccountIdempotent from a payer that holds at least 0.00203928 SOL more than the transfer, then re-read the account to confirm the owner and amount.</li>
+        <li id="step-4"><b>Create it idempotently and fund the rent.</b> Send createAssociatedTokenAccountIdempotent from a payer that holds at least 0.000754475 SOL more than the transfer, then re-read the account to confirm the owner and amount.</li>
       </ol>
     </section>
 
@@ -424,7 +424,7 @@
       <h2>TANF: questions people ask</h2>
       <div class="qa"><b>What is TokenAccountNotFoundError?</b><p>It is the error the SPL Token JavaScript client throws when it asks the cluster for a token account at a derived address and finds nothing there. It usually comes from getAccount or from the middle of getOrCreateAssociatedTokenAccount, and it means the account has not been created yet rather than that a balance is missing.</p></div>
       <div class="qa"><b>Did I lose my tokens if the account is not found?</b><p>No. A token account that does not exist could not be holding anything, so there is nothing to lose. The common confusion is a zero balance: that account exists and holds nothing, which is a different state and returns a different error — usually the token program's own insufficient funds code.</p></div>
-      <div class="qa"><b>How much SOL does it cost to create a token account?</b><p>0.00203928 SOL for the standard 165-byte account, held as rent-exempt minimum and returned to you when the account is closed. Token-2022 accounts with extensions are larger and cost proportionally more, and the transaction that creates one also pays its own network fee.</p></div>
+      <div class="qa"><b>How much SOL does it cost to create a token account?</b><p>0.000754475 SOL for the standard 165-byte account, held as rent-exempt minimum and returned to you when the account is closed. Token-2022 accounts with extensions are larger and cost proportionally more, and the transaction that creates one also pays its own network fee.</p></div>
       <div class="qa"><b>Can a token account be recreated after it is closed?</b><p>Yes, at the same derived address, for the same rent. Closing only works on an account holding zero tokens, so a closed account proves the balance was already moved out. Use the idempotent create instruction so a retry after a race does not fail on an account that appeared in between.</p></div>
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>

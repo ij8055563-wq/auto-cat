@@ -778,7 +778,7 @@ const ERRORS3 = [
             rows: [
               ["Base fee", "5,000 lamports per required signature, by the protocol", "5,000 for one signer, 10,000 for two"],
               ["Priority fee", "Compute unit price times compute unit limit, divided by one million", "A few hundred to a few thousand lamports in normal conditions"],
-              ["Rent for new accounts", "Charged by the instruction that creates the account, not by the fee", "About 0.00204 SOL per token account"],
+              ["Rent for new accounts", "Charged by the instruction that creates the account, not by the fee", "About 0.00075 SOL per token account"],
               ["Tip", "A separate transfer instruction, not part of the fee", "Whatever the tip instruction says"]
             ]
           } },

@@ -1130,13 +1130,13 @@ const TERMS2 = [
     slug: "token-account-rent",
     term: "Token Account Rent",
     short: "Account rent",
-    title: "Token Account Rent: The 0.00204 SOL You Can Get Back",
+    title: "Token Account Rent: The 0.00075 SOL You Can Get Back",
     desc: "What token account rent is on Solana, why every token holder pays it, how much it costs, and how closing empty accounts gets it back.",
     keywords: "solana token account rent, rent exempt solana, close token account rent, solana account rent cost, rent reclaim solana, ata rent",
     eyebrow: "Glossary 32 · On-chain data",
     h1: "Token account rent",
-    lede: "Every token account on Solana holds a small deposit to keep the network from storing data for free. It is about 0.00204 SOL per account — trivial once, and less trivial across a wallet full of dead positions that nobody ever closes.",
-    definition: "Token account rent is the rent-exempt SOL deposit a token account must hold, around 0.00204 SOL for a standard 165-byte SPL account, refunded to the owner when the account is closed.",
+    lede: "Every token account on Solana holds a small deposit to keep the network from storing data for free. It is about 0.00075 SOL per account — trivial once, and less trivial across a wallet full of dead positions that nobody ever closes.",
+    definition: "Token account rent is the rent-exempt SOL deposit a token account must hold, around 0.00075 SOL for a standard 165-byte SPL account, refunded to the owner when the account is closed.",
     quick: {
       head: "If you only check one thing, check how many empty token accounts you are still paying for",
       lines: [
@@ -1150,7 +1150,7 @@ const TERMS2 = [
       {
         h2: "What account rent is, precisely",
         blocks: [
-          { p: "Solana charges for permanent storage through rent. An account must hold enough lamports to be rent-exempt, a threshold based on its size and a nominal annual rate, and an account that holds the threshold pays nothing further. A standard SPL token account is 165 bytes, which puts its rent-exempt minimum at about 0.00204 SOL." },
+          { p: "Solana charges for permanent storage through rent. An account must hold enough lamports to be rent-exempt, a threshold based on its size and a nominal annual rate, and an account that holds the threshold pays nothing further. A standard SPL token account is 165 bytes, which puts its rent-exempt minimum at about 0.00075 SOL." },
           { p: "That deposit is not spent. It stays in the account as lamports, and when the account is closed the balance returns to the owner. So the cost of holding a token is not the deposit itself but the fact that it is locked while the account exists — and the fact that nobody bothers to close accounts they have forgotten." },
           { p: "Token-2022 changes the arithmetic. Extensions add bytes to the account, and rent scales with size, so a mint with several extensions costs more per holder account than a legacy token. That difference is small per account and worth knowing when a token's tooling creates accounts on your behalf." },
           { note: "Associated token accounts are the usual case: a deterministic account per mint, created the first time you receive that token, and closed only if someone chooses to close it." },
@@ -1179,7 +1179,7 @@ const TERMS2 = [
       {
         h2: "How to check and reclaim token account rent",
         blocks: [
-          { p: "List your token accounts and their balances, then look for accounts holding zero of the token but a rent deposit of about 0.00204 SOL. Each of those is reclaimable. Do not close an account that holds a position you still want, and be careful with accounts someone else may need to send to — a closed account can be recreated, but only by whoever pays for it." },
+          { p: "List your token accounts and their balances, then look for accounts holding zero of the token but a rent deposit of about 0.00075 SOL. Each of those is reclaimable. Do not close an account that holds a position you still want, and be careful with accounts someone else may need to send to — a closed account can be recreated, but only by whoever pays for it." },
           { p: "Then check the size of accounts for Token-2022 mints: an account with extensions holds more lamports, so its reclaim value is higher and its creation cost was too. Explorers show the account's size and its lamport balance side by side, which is the whole calculation." },
           { fine: "Free sources: Solscan's wallet view for token accounts and their lamport balances; any wallet that lists empty accounts with a close action; AutoCat for a read of your wallet's accounts with the rent total summed, using public data only." },
         ],
@@ -1204,7 +1204,7 @@ const TERMS2 = [
       intro: "Find the locked deposits, separate the reclaimable from the needed, and take back what is free.",
       steps: [
         ["List every token account in the wallet", "Use an explorer's token account view rather than a token list, because zero balances are hidden in most token lists. You want the accounts, their sizes and their lamport balances."],
-        ["Separate empty from held", "An account holding zero of its token but about 0.00204 SOL is reclaimable. An account holding a position stays. Note any account holding dust: it cannot be closed until the dust is moved or burned."],
+        ["Separate empty from held", "An account holding zero of its token but about 0.00075 SOL is reclaimable. An account holding a position stays. Note any account holding dust: it cannot be closed until the dust is moved or burned."],
         ["Read the size of Token-2022 accounts", "Compare each account's size with 165 bytes. Larger accounts carry extensions and a larger deposit, which also tells you the token has extensions worth reading before you trade it again."],
         ["Close the empty ones and confirm the return", "Use a wallet feature or a tool that closes empty accounts, then confirm the lamports arrived and the accounts are gone. Recheck after a busy trading week; the list refills quickly."],
       ],
@@ -1217,7 +1217,7 @@ const TERMS2 = [
     ],
     related: ["associated-token-account", "token-2022", "priority-fee"],
     faq: [
-      ["How much is rent for a Solana token account?", "About 0.00204 SOL for a standard 165-byte SPL token account, which is the rent-exempt minimum at Solana's rent rate for that size. Token-2022 accounts with extensions are larger and hold proportionally more. The exact figure is printed on the account, so read it rather than trusting a constant."],
+      ["How much is rent for a Solana token account?", "About 0.00075 SOL for a standard 165-byte SPL token account, which is the rent-exempt minimum at Solana's rent rate for that size. Token-2022 accounts with extensions are larger and hold proportionally more. The exact figure is printed on the account, so read it rather than trusting a constant."],
       ["Do I get the rent back?", "Yes, when the account is closed. The lamports are a deposit held in the account, and closing an empty account returns them to the owner. The catch is that the account must hold zero tokens first, so any dust has to be moved or burned."],
       ["What happens if an account is not rent-exempt?", "An account below the rent-exempt threshold is charged rent over time, and if its balance runs down it can be purged from the ledger. In practice wallets and programs always fund the exempt minimum at creation, because a purged token account would take its token balance with it."],
       ["Is closing token accounts safe?", "For an empty account you no longer expect to receive that token into, yes. It can be recreated later by anyone who pays the deposit. The risks are closing an account that still holds a position, or one that something else expects to exist — so check the balance, not just the name."],
@@ -1748,7 +1748,7 @@ const TERMS2 = [
         "<b>Tokens live in accounts, not in the wallet.</b> One account per mint, per owner, per token program.",
         "<b>The address is derived, not assigned.</b> Anyone can compute it from your wallet and the mint, which is why exchanges and airdrops can send without asking.",
         "<b>Legacy and Token-2022 mints get different accounts.</b> The token program is part of the derivation, so the same mint under a different program is a different address.",
-        "<b>Each account holds rent.</b> About 0.00204 SOL, refunded when the account is closed empty.",
+        "<b>Each account holds rent.</b> About 0.00075 SOL, refunded when the account is closed empty.",
       ],
     },
     sections: [
@@ -1811,7 +1811,7 @@ const TERMS2 = [
         ["Open the token account, not the token list", "In an explorer, use the token account view for your wallet. You want the account address, its mint, its amount, its rent balance and its delegate field — the token list view hides most of these."],
         ["Confirm the mint and the token program", "Check that the account's mint is the token you meant and note which program owns the account. A Token-2022 mint's account is a different address from the legacy one, which is why a tool can report zero for a balance that exists."],
         ["Read the delegate and the state", "A delegate on the account means someone else can move the balance. A frozen state means the freeze authority has stopped transfers. Both are fields you can read before you need them, and both are worth knowing about before a trade rather than after."],
-        ["Reclaim the rent on empty ones", "Accounts holding zero of their token but about 0.00204 SOL can be closed, returning the deposit. Do it after the balances are zero, and keep accounts you still expect to receive into."],
+        ["Reclaim the rent on empty ones", "Accounts holding zero of their token but about 0.00075 SOL can be closed, returning the deposit. Do it after the balances are zero, and keep accounts you still expect to receive into."],
       ],
     },
     tools: [
@@ -1825,7 +1825,7 @@ const TERMS2 = [
       ["Where are my Solana tokens actually stored?", "In token accounts, one per mint per wallet per token program. Your wallet holds the authority over those accounts and the SOL balance; it does not hold the tokens themselves. That is why a token can arrive without your approval and why closing an empty account is a separate action."],
       ["Can someone send me a token without my permission?", "Yes. The associated token account's address is derived from your wallet and the mint, so any sender can compute it, create it if needed and transfer into it. Receiving is never a permission you grant, which is why unsolicited tokens are possible at all."],
       ["Why does a wallet show zero for a token I definitely have?", "Usually because it is reading the wrong account — most often a legacy SPL token account when the mint belongs to Token-2022, or the reverse. Open the mint in an explorer, see which program owns it, then look at the corresponding token account for your wallet."],
-      ["Do I need a new token account for every token?", "Yes, one per mint. That is why a wallet that has touched many memecoins holds many accounts, each with about 0.00204 SOL of rent. Empty ones can be closed to reclaim the deposit, which is worth doing occasionally on an active wallet."],
+      ["Do I need a new token account for every token?", "Yes, one per mint. That is why a wallet that has touched many memecoins holds many accounts, each with about 0.00075 SOL of rent. Empty ones can be closed to reclaim the deposit, which is worth doing occasionally on an active wallet."],
     ],
   },
 

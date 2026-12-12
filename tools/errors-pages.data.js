@@ -124,7 +124,7 @@ const ERRORS = [
           { ul: [
             "<b>Transfer amount</b> — what the instruction moves.",
             "<b>Fee</b> — 5,000 lamports per signature, plus a priority fee when the transaction sets one. A congested moment can raise this several times over.",
-            "<b>Rent-exempt minimum</b> — 0.00203928 SOL for a 165-byte token account, 0.00089088 SOL for an empty system account. Creating an associated token account in the same transaction brings this cost along.",
+            "<b>Rent-exempt minimum</b> — 0.000754475 SOL for a 165-byte token account, 0.000329600 SOL for an empty system account. Creating an associated token account in the same transaction brings this cost along.",
             "<b>Existing rent you cannot spend</b> — every token account you own holds its own rent-exempt floor. Those lamports show in some balances but cannot be transferred out until the account is closed."
           ] },
           { p: "For a token-denominated instruction the same idea applies in the mint's smallest unit. The wallet displays the UI amount, the program compares raw amounts, and the two differ by the mint's decimals. A \"max\" button that fills the UI amount, then lets a fee come out of the same account, is a classic way to produce this error on a transfer that looks affordable." }
@@ -136,7 +136,7 @@ const ERRORS = [
           { p: "This is the everyday case: a swap, a mint, or a transfer of nearly your whole balance. The transaction builds, simulates, and fails with 0x1 from the System Program because the payer cannot cover the amount plus fee plus any account creation." },
           { ol: [
             "Open the transaction in the explorer and read the instruction index in the error. That tells you which transfer failed, not just that one did.",
-            "Subtract from the balance: the amount, 0.000005 SOL per signature, the priority fee the transaction set, and 0.00203928 SOL per token account it creates.",
+            "Subtract from the balance: the amount, 0.000005 SOL per signature, the priority fee the transaction set, and 0.000754475 SOL per token account it creates.",
             "Keep a working buffer of at least 0.01 SOL in the wallet. It covers a normal transaction and a few failed attempts, which cost the fee each time.",
             "If you are moving everything out, do it in two steps: close the empty token accounts first (that returns their rent), then send the SOL."
           ] },
@@ -170,7 +170,7 @@ const ERRORS = [
       intro: "Work in the order the runtime checks: read the program, compare the balances, correct one of them, then send once.",
       steps: [
         ["Read the full error line", "In Phantom, open the transaction details; in an explorer, open the failed transaction. Note the instruction index and the program id — System Program, SPL Token, Token-2022 or a router."],
-        ["Compare the balance to the amount plus costs", "For SOL: amount + 0.000005 per signature + priority fee + 0.00203928 per created token account. For tokens: raw amount at the mint's decimals, in the exact account the instruction debits."],
+        ["Compare the balance to the amount plus costs", "For SOL: amount + 0.000005 per signature + priority fee + 0.000754475 per created token account. For tokens: raw amount at the mint's decimals, in the exact account the instruction debits."],
         ["Correct the amount or the balance", "Add SOL, lower the size, close empty token accounts to reclaim rent, or move the tokens into the account the dApp uses."],
         ["Send once with a fresh blockhash", "Build the transaction again rather than resending the old bytes; the old blockhash may already be expired, which would add a second error to the first."],
         ["If it repeats, stop and measure", "A third identical failure means one of the three numbers is still wrong. Read the simulation log — it names the failing instruction and the program, which is the number you need."]
@@ -184,7 +184,7 @@ const ERRORS = [
     ],
     faq: [
       ["What does Custom program error 0x1 mean?", "It is instruction error code 1 from a program. In the System Program it means the payer cannot cover the transfer plus the fee; in the SPL Token program it means the token account holds less than the transferred amount. The program id in the error tells you which of the two you have."],
-      ["Why does 0x1 appear when my wallet shows enough SOL?", "Because the number shown is not the number spendable. The fee, the priority fee and the rent-exempt minimum for any account the transaction creates all come out of the same balance, and every token account you own locks 0.00203928 SOL of its own until it is closed."],
+      ["Why does 0x1 appear when my wallet shows enough SOL?", "Because the number shown is not the number spendable. The fee, the priority fee and the rent-exempt minimum for any account the transaction creates all come out of the same balance, and every token account you own locks 0.000754475 SOL of its own until it is closed."],
       ["Does a failed transaction with 0x1 cost me anything?", "Yes, the network fee — 5,000 lamports per signature plus whatever priority fee the transaction set. Nothing is swapped or transferred. A failed transaction is not free, which is why repeated retries can drain a small balance."],
       ["Is 0x1 a sign that a token is a scam?", "No. It is an arithmetic failure in your own transaction. A token can be entirely honest and still return 0x1 when the amount exceeds the balance, and a token can be a rug and never return it at all. Judge the token by its authorities, its pool and its holders, not by this error."]
     ],
@@ -434,7 +434,7 @@ const ERRORS = [
         "<b>Most common case:</b> the recipient's associated token account (ATA) for that mint does not exist yet, and something in the path sends without creating it.",
         "<b>Second case:</b> a program call expecting an initialised state account — a position, a pool, a config — was given a fresh address.",
         "<b>Third case:</b> the account exists but belongs to the other token program, which shows up as a different error with the same practical fix.",
-        "<b>Fixing it costs about 0.00204 SOL</b> of rent for a token account, and most wallets do it for you when they send a token."
+        "<b>Fixing it costs about 0.00075 SOL</b> of rent for a token account, and most wallets do it for you when they send a token."
       ]
     },
     sections: [
@@ -474,7 +474,7 @@ const ERRORS = [
           { ol: [
             "Derive the ATA from the recipient's wallet and the mint — the wallet does this for you.",
             "Add the create instruction before the transfer in the same transaction.",
-            "Fund it with at least 0.00203928 SOL of rent; the instruction pays it from the payer.",
+            "Fund it with at least 0.000754475 SOL of rent; the instruction pays it from the payer.",
             "Send both together. A transaction that creates the account and fails the transfer still leaves the account in place, which is fine and reusable."
           ] },
           { p: "Most wallets and exchanges handle this silently — that is why the error often appears in scripts and bots rather than in Phantom. If you are writing the send yourself, the create instruction is not optional; if you are using a dApp that fails here, the dApp is paying for the account and its logic has a gap." }
@@ -508,7 +508,7 @@ const ERRORS = [
       steps: [
         ["Read the account index in the error", "The instruction index tells you which instruction failed; the account index tells you which account in its list was not initialised."],
         ["Check whether the account exists", "Query the address. No account means it was never created; an account with zero data means it was never initialised."],
-        ["Create it the right way", "A token account: createAssociatedTokenAccountIdempotent with about 0.00204 SOL of rent. A program state account: the program's own init instruction, not a transfer."],
+        ["Create it the right way", "A token account: createAssociatedTokenAccountIdempotent with about 0.00075 SOL of rent. A program state account: the program's own init instruction, not a transfer."],
         ["Repeat the original instruction", "Now that the account is initialised, the same instruction should pass. If it returns a different error, that error is the real one and this one was the prerequisite."]
       ]
     },
@@ -522,7 +522,7 @@ const ERRORS = [
       ["What does AccountNotInitialized mean on Solana?", "An instruction was given an account that exists on chain but has no data initialised for the job — usually a token account that has not been created yet. The transaction failed before transferring anything; creating the account and repeating the instruction resolves it."],
       ["Why does a token send fail the first time to a new wallet?", "Because the recipient has no associated token account for that mint, and a transfer instruction cannot create one unless the transaction includes a create instruction. Most wallets add it automatically; scripts and some dApps do not."],
       ["What is error 3012?", "It is the Anchor framework's AccountNotInitialized code, 3000 plus 12. Anchors programs number their errors from 6000, so 3012 sits in the framework's own range. The message is the same as the token program's uninitialised account: the account needs initialising."],
-      ["Does fixing this cost anything?", "About 0.00203928 SOL of rent for a token account, paid once and recoverable when the account is closed. Nothing is paid to a person; the lamports stay in an account that belongs to whoever created it."]
+      ["Does fixing this cost anything?", "About 0.000754475 SOL of rent for a token account, paid once and recoverable when the account is closed. Nothing is paid to a person; the lamports stay in an account that belongs to whoever created it."]
     ],
     related: ["insufficient-lamports-for-rent", "account-owned-by-wrong-program", "account-frozen-error"]
   },

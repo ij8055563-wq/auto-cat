@@ -126,7 +126,7 @@
           "@type": "HowToStep",
           "position": 3,
           "name": "Create it the right way",
-          "text": "A token account: createAssociatedTokenAccountIdempotent with about 0.00204 SOL of rent. A program state account: the program's own init instruction, not a transfer.",
+          "text": "A token account: createAssociatedTokenAccountIdempotent with about 0.00075 SOL of rent. A program state account: the program's own init instruction, not a transfer.",
           "url": "https://autocatsol.com/errors/account-not-initialized.html#step-3"
         },
         {
@@ -171,7 +171,7 @@
           "name": "Does fixing this cost anything?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "About 0.00203928 SOL of rent for a token account, paid once and recoverable when the account is closed. Nothing is paid to a person; the lamports stay in an account that belongs to whoever created it."
+            "text": "About 0.000754475 SOL of rent for a token account, paid once and recoverable when the account is closed. Nothing is paid to a person; the lamports stay in an account that belongs to whoever created it."
           }
         }
       ]
@@ -285,7 +285,7 @@
         <li><b>Most common case:</b> the recipient's associated token account (ATA) for that mint does not exist yet, and something in the path sends without creating it.</li>
         <li><b>Second case:</b> a program call expecting an initialised state account — a position, a pool, a config — was given a fresh address.</li>
         <li><b>Third case:</b> the account exists but belongs to the other token program, which shows up as a different error with the same practical fix.</li>
-        <li><b>Fixing it costs about 0.00204 SOL</b> of rent for a token account, and most wallets do it for you when they send a token.</li>
+        <li><b>Fixing it costs about 0.00075 SOL</b> of rent for a token account, and most wallets do it for you when they send a token.</li>
       </ul>
     </section>
 
@@ -322,7 +322,7 @@
       <ol>
         <li>Derive the ATA from the recipient's wallet and the mint — the wallet does this for you.</li>
         <li>Add the create instruction before the transfer in the same transaction.</li>
-        <li>Fund it with at least 0.00203928 SOL of rent; the instruction pays it from the payer.</li>
+        <li>Fund it with at least 0.000754475 SOL of rent; the instruction pays it from the payer.</li>
         <li>Send both together. A transaction that creates the account and fails the transfer still leaves the account in place, which is fine and reusable.</li>
       </ol>
       <p>Most wallets and exchanges handle this silently — that is why the error often appears in scripts and bots rather than in Phantom. If you are writing the send yourself, the create instruction is not optional; if you are using a dApp that fails here, the dApp is paying for the account and its logic has a gap.</p>
@@ -354,7 +354,7 @@
       <ol class="steps">
         <li id="step-1"><b>Read the account index in the error.</b> The instruction index tells you which instruction failed; the account index tells you which account in its list was not initialised.</li>
         <li id="step-2"><b>Check whether the account exists.</b> Query the address. No account means it was never created; an account with zero data means it was never initialised.</li>
-        <li id="step-3"><b>Create it the right way.</b> A token account: createAssociatedTokenAccountIdempotent with about 0.00204 SOL of rent. A program state account: the program's own init instruction, not a transfer.</li>
+        <li id="step-3"><b>Create it the right way.</b> A token account: createAssociatedTokenAccountIdempotent with about 0.00075 SOL of rent. A program state account: the program's own init instruction, not a transfer.</li>
         <li id="step-4"><b>Repeat the original instruction.</b> Now that the account is initialised, the same instruction should pass. If it returns a different error, that error is the real one and this one was the prerequisite.</li>
       </ol>
     </section>
@@ -427,7 +427,7 @@
       <div class="qa"><b>What does AccountNotInitialized mean on Solana?</b><p>An instruction was given an account that exists on chain but has no data initialised for the job — usually a token account that has not been created yet. The transaction failed before transferring anything; creating the account and repeating the instruction resolves it.</p></div>
       <div class="qa"><b>Why does a token send fail the first time to a new wallet?</b><p>Because the recipient has no associated token account for that mint, and a transfer instruction cannot create one unless the transaction includes a create instruction. Most wallets add it automatically; scripts and some dApps do not.</p></div>
       <div class="qa"><b>What is error 3012?</b><p>It is the Anchor framework's AccountNotInitialized code, 3000 plus 12. Anchors programs number their errors from 6000, so 3012 sits in the framework's own range. The message is the same as the token program's uninitialised account: the account needs initialising.</p></div>
-      <div class="qa"><b>Does fixing this cost anything?</b><p>About 0.00203928 SOL of rent for a token account, paid once and recoverable when the account is closed. Nothing is paid to a person; the lamports stay in an account that belongs to whoever created it.</p></div>
+      <div class="qa"><b>Does fixing this cost anything?</b><p>About 0.000754475 SOL of rent for a token account, paid once and recoverable when the account is closed. Nothing is paid to a person; the lamports stay in an account that belongs to whoever created it.</p></div>
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
         <a class="btn" href="/errors/">All 120 errors →</a>

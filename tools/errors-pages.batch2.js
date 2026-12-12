@@ -144,18 +144,18 @@ const ERRORS2 = [
     code: "TANF",
     short: "TokenAccountNotFoundError",
     title: "TokenAccountNotFoundError on Solana: Create the Token Account",
-    desc: "Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.00203928 SOL that fixes it.",
+    desc: "Why a Solana script or wallet returns TokenAccountNotFoundError, how the associated token account is derived, and the one instruction plus 0.000754475 SOL that fixes it.",
     keywords: "tokenaccountnotfounderror, solana token account not found, create associated token account, spl token getaccount error, solana ata not found, getorcreateassociatedtokenaccount",
     eyebrow: "Error 12 · Token accounts",
     h1: "TokenAccountNotFoundError — the account has not been created yet",
     lede: "On Solana a balance is not a field on your wallet. It is an account of its own, owned by the token program, holding the mint and the amount. TokenAccountNotFoundError is what the SPL Token client says when that account does not exist for the address you asked about — which is normal for a wallet that has never held the mint, and misleading when it holds the tokens in a different account than the one the code looked up.",
-    definition: "TokenAccountNotFoundError is thrown by the @solana/spl-token client when getAccount or getAssociatedTokenAccount finds no account at the derived associated token address. It means the account was never created, not that the token was lost: creating it costs 0.00203928 SOL of rent for the 165-byte account.",
+    definition: "TokenAccountNotFoundError is thrown by the @solana/spl-token client when getAccount or getAssociatedTokenAccount finds no account at the derived associated token address. It means the account was never created, not that the token was lost: creating it costs 0.000754475 SOL of rent for the 165-byte account.",
     quick: {
       head: "There is no token account at that address yet — nothing was lost, nothing exists to hold",
       lines: [
         "<b>What you see:</b> <code>TokenAccountNotFoundError</code> from <code>getAccount</code>, <code>getOrCreateAssociatedTokenAccount</code> mid-path, or a wallet message that the account \"could not be found\".",
         "<b>Where the address comes from:</b> the associated token address is a PDA of the wallet, the token program and the mint — one deterministic address per wallet per mint.",
-        "<b>The fix is one instruction:</b> create the account, funded with its rent-exempt minimum of 0.00203928 SOL, in the same transaction that uses it.",
+        "<b>The fix is one instruction:</b> create the account, funded with its rent-exempt minimum of 0.000754475 SOL, in the same transaction that uses it.",
         "<b>The trap:</b> a zero balance is not a missing account. The account can exist and hold nothing, and it can be closed and reclaimed, which looks identical to the code."
       ]
     },
@@ -176,14 +176,14 @@ const ERRORS2 = [
       {
         h2: "The rent is the part people miss",
         blocks: [
-          { p: "Creating the account is not free and not automatic: the new 165-byte account must be funded with its rent-exempt minimum, 0.00203928 SOL, which stays locked inside it until the account is closed. On a swap into a wallet that has never held the mint, the dApp or the router adds a create-account instruction and the rent comes out of your SOL — which is why the first buy of a new token can fail with 0x1 when the wallet looked funded." },
+          { p: "Creating the account is not free and not automatic: the new 165-byte account must be funded with its rent-exempt minimum, 0.000754475 SOL, which stays locked inside it until the account is closed. On a swap into a wallet that has never held the mint, the dApp or the router adds a create-account instruction and the rent comes out of your SOL — which is why the first buy of a new token can fail with 0x1 when the wallet looked funded." },
           { table: {
             head: ["Who pays", "When", "What it costs"],
             rows: [
-              ["The sender, on a transfer", "The recipient has no account and the transaction creates it", "0.00203928 SOL of rent, locked in the new account"],
+              ["The sender, on a transfer", "The recipient has no account and the transaction creates it", "0.000754475 SOL of rent, locked in the new account"],
               ["The router, on a swap", "The output mint is new to your wallet", "The same rent, plus the extra instruction and its compute"],
               ["Nobody, on a read", "A script only calls getAccount", "Nothing — the call fails with this error instead"],
-              ["You, on a close", "The account is empty and you reclaim it", "You get the 0.00203928 SOL back; the account stops existing"]
+              ["You, on a close", "The account is empty and you reclaim it", "You get the 0.000754475 SOL back; the account stops existing"]
             ]
           } },
           { note: "A transaction that creates the account should use the idempotent variant of the instruction — <code>createAssociatedTokenAccountIdempotent</code>. Retried or raced transactions otherwise fail on the second create with \"account already in use\", which looks like a different bug on the same line of code." }
@@ -206,7 +206,7 @@ const ERRORS2 = [
         blocks: [
           { ol: [
             "Derive the address with the mint's real owner program — <code>Tokenkeg…</code> or <code>TokenzQd…</code>, read from the mint account, never assumed.",
-            "Add the idempotent create instruction before the instruction that uses the account, funded by a payer that can cover 1,860,768 lamports plus the transfer.",
+            "Add the idempotent create instruction before the instruction that uses the account, funded by a payer that can cover 754,475 lamports plus the transfer.",
             "Keep the same payer for create and use. A different fee payer mid-transaction is a different balance to check, and it is a common cause of a create that reverts.",
             "Send once, then read the account back with <code>getAccount</code> to confirm the owner and the amount before the next step of whatever pipeline you are running."
           ] },
@@ -229,7 +229,7 @@ const ERRORS2 = [
         ["Read the mint's owner program", "Call getAccountInfo on the mint and read its owner field: Tokenkeg… is SPL Token, TokenzQd… is Token-2022. The associated account must be derived under the same program id."],
         ["Derive the associated address", "Use getAssociatedTokenAddress with the mint, the real owner and that program id, and allowOwnerOffCurve when the owner is a PDA. Compare it with the address in the error before going further."],
         ["Check whether it exists already", "getAccount and getTokenAccountsByOwner answer this without throwing: an empty list means no account, a returned account means the balance is somewhere the code did not look."],
-        ["Create it idempotently and fund the rent", "Send createAssociatedTokenAccountIdempotent from a payer that holds at least 0.00203928 SOL more than the transfer, then re-read the account to confirm the owner and amount."]
+        ["Create it idempotently and fund the rent", "Send createAssociatedTokenAccountIdempotent from a payer that holds at least 0.000754475 SOL more than the transfer, then re-read the account to confirm the owner and amount."]
       ]
     },
     tools: [
@@ -241,7 +241,7 @@ const ERRORS2 = [
     faq: [
       ["What is TokenAccountNotFoundError?", "It is the error the SPL Token JavaScript client throws when it asks the cluster for a token account at a derived address and finds nothing there. It usually comes from getAccount or from the middle of getOrCreateAssociatedTokenAccount, and it means the account has not been created yet rather than that a balance is missing."],
       ["Did I lose my tokens if the account is not found?", "No. A token account that does not exist could not be holding anything, so there is nothing to lose. The common confusion is a zero balance: that account exists and holds nothing, which is a different state and returns a different error — usually the token program's own insufficient funds code."],
-      ["How much SOL does it cost to create a token account?", "0.00203928 SOL for the standard 165-byte account, held as rent-exempt minimum and returned to you when the account is closed. Token-2022 accounts with extensions are larger and cost proportionally more, and the transaction that creates one also pays its own network fee."],
+      ["How much SOL does it cost to create a token account?", "0.000754475 SOL for the standard 165-byte account, held as rent-exempt minimum and returned to you when the account is closed. Token-2022 accounts with extensions are larger and cost proportionally more, and the transaction that creates one also pays its own network fee."],
       ["Can a token account be recreated after it is closed?", "Yes, at the same derived address, for the same rent. Closing only works on an account holding zero tokens, so a closed account proves the balance was already moved out. Use the idempotent create instruction so a retry after a race does not fail on an account that appeared in between."]
     ],
     related: ["account-not-initialized", "insufficient-lamports-for-rent", "incorrect-program-id"]
@@ -531,7 +531,7 @@ const ERRORS2 = [
         h2: "The transfer that left nothing behind",
         blocks: [
           { p: "Send-max is the second common path. A wallet that sends its entire balance cannot pay the fee for the send, so wallets subtract it for you — and some tools subtract only the base fee, then add a priority fee on top, which puts the account a fraction of a lamport short. The transaction that fails charges the fee, the retry charges it again, and the balance that was supposed to be zero becomes a small negative-shaped problem." },
-          { p: "The habit that avoids it: keep a buffer of at least 0.01 SOL in any wallet you sign from, and close empty token accounts to reclaim their rent-exempt deposit before the final sweep rather than after it. Each closed token account returns 0.00203928 SOL, which is often exactly the fee the last transaction needed." }
+          { p: "The habit that avoids it: keep a buffer of at least 0.01 SOL in any wallet you sign from, and close empty token accounts to reclaim their rent-exempt deposit before the final sweep rather than after it. Each closed token account returns 0.000754475 SOL, which is often exactly the fee the last transaction needed." }
         ]
       },
       {
