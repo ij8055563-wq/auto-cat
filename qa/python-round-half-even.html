@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python round(2.5) Is 2: Banker's Rounding, Measured | AutoCat</title>
+<meta name="description" content="Python's round() rounds a tie toward the even choice, so round(2.5) is 2 and round(0.5) is 0 — and round(2.675, 2) is 2.67 because the float is not 2.675. Both measured.">
+<meta name="keywords" content="python round 2.5, banker's rounding python, round half to even, python round 2.675, round vs format python, decimal quantize rounding, python round float error">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-qa110a">
+<link rel="canonical" href="https://autocatsol.com/qa/python-round-half-even.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Python round(2.5) Is 2: Banker's Rounding, Measured | AutoCat">
+<meta property="og:description" content="Python's round() rounds a tie toward the even choice, so round(2.5) is 2 and round(0.5) is 0 — and round(2.675, 2) is 2.67 because the float is not 2.675. Both measured.">
+<meta property="og:url" content="https://autocatsol.com/qa/python-round-half-even.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Python round(2.5) Is 2: Banker's Rounding, Measured | AutoCat">
+<meta name="twitter:description" content="Python's round() rounds a tie toward the even choice, so round(2.5) is 2 and round(0.5) is 0 — and round(2.675, 2) is 2.67 because the float is not 2.675. Both measured.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/python-round-half-even.html#webpage",
+      "url": "https://autocatsol.com/qa/python-round-half-even.html",
+      "name": "Why does Python round(2.5) give 2 and not 3?",
+      "description": "Python's round() rounds a tie toward the even choice, so round(2.5) is 2 and round(0.5) is 0 — and round(2.675, 2) is 2.67 because the float is not 2.675. Both measured.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/python-round-half-even.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/python-round-half-even.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does Python round(2.5) give 2 and not 3?",
+          "item": "https://autocatsol.com/qa/python-round-half-even.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/python-round-half-even.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is round(2.5) a bug in Python?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is documented in the library reference: a tie goes toward the even choice. Python 2's round was different, which is where the expectation comes from, and Python 3's is the IEEE 754 default for binary floats."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does round(2.675, 2) give 2.67?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the float nearest to 2.675 is 2.674999999999999822…, which is below the tie, so the call rounds down to the nearest hundredth. Decimal('2.675') holds exactly 2.675 and rounds to 2.68 with ROUND_HALF_UP."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I round half up in Python?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use Decimal and a rounding mode: Decimal(x).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP). For integer halves, math.floor(x + 0.5) gives half-up for positive values and is wrong for negatives; Decimal is the version that stays correct in both directions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does numpy round differently?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, numpy.round also rounds half to even, and it documents it as <i>banker's rounding</i>. np.round(2.5) is 2.0 and np.round(3.5) is 4.0, the same rule as the built-in."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/qa/" aria-current="true">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>round(2.5) is 2: Python rounds half to even</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Python · numbers</p>
+    <h1>Why does Python round(2.5) give 2 and not 3?</h1>
+    <p class="lg-meta">Answered 12 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all one hundred ten answers</a></p>
+    <p class="lg-lede">Two different facts are usually blamed on one. <code>round(2.5)</code> is 2 because the language documents <b>round half to even</b>: a value exactly between two integers goes to the even one, which is 0 for <code>0.5</code> and 2 for <code>2.5</code>. And <code>round(2.675, 2)</code> is 2.67 for a completely different reason — the float nearest to 2.675 is slightly below it, so the call is not looking at a tie at all.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">round(2.5) is 2: Python rounds half to even</h2>
+      <ul>
+        <li><b>Ties go to the even neighbour.</b> On CPython 3.12.16: <code>round(0.5)</code> is 0, <code>round(1.5)</code> is 2, <code>round(2.5)</code> is 2, <code>round(-0.5)</code> is 0 and <code>round(3.5)</code> is 4.</li>
+        <li><b>The second digit is usually a float error.</b> <code>round(2.675, 2)</code> is <code>2.67</code> because the stored value is <code>2.674999999999999822…</code>, below the tie; <code>round(0.125, 2)</code> is <code>0.12</code>, which is a real tie.</li>
+        <li><b>Decimal and format() say what they mean.</b> <code>Decimal('2.675').quantize(Decimal('0.01'))</code> rounds the decimal you wrote, and <code>format(2.5, '.0f')</code> also rounds half to even: <code>2</code>.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The ties, measured</h2>
+      <p>The pattern is <i>to the even choice</i>, in both directions. It is not <i>always down</i> and it is not <i>away from zero</i>: 1.5 goes up to 2, 2.5 goes down to 2, −1.5 goes down to −2, −2.5 goes up to −2. The float stays out of it because all six values are exact.</p>
+      <pre><code>&gt;&gt;&gt; [round(x + 0.5) for x in range(6)]
+[0, 2, 2, 4, 4, 6]
+&gt;&gt;&gt; round(1.5), round(2.5), round(3.5), round(4.5)
+(2, 2, 4, 4)
+&gt;&gt;&gt; round(-0.5), round(-1.5), round(-2.5)
+(0, -2, -2)
+&gt;&gt;&gt; round(2.5), round(3)
+(2, 3)</code></pre>
+
+      <h2>What the documentation says</h2>
+      <p>The Python 3 library reference, under the built-in functions, defines the rule in one sentence:</p>
+      <p><i>For the built-in types supporting round(), values are rounded to the closest multiple of 10 to the power minus ndigits; if two multiples are equally close, rounding is done toward the even choice (so, for example, both round(0.5) and round(-0.5) are 0, and round(1.5) is 2).</i></p>
+      <p>The same paragraph carries the warning that explains this page's second half — that <code>round()</code> can give a result that surprises anyone who expects decimal arithmetic, because the value it is handed is a binary float. The two facts are in the documentation next to each other, and in bug reports they are almost always confused with each other.</p>
+
+      <h2>The 2.675 that is not 2.675</h2>
+      <p><code>0.125</code> is exact in binary, so it is a true tie and half-to-even sends it down to <code>0.12</code>. <code>0.135</code> is not exact and its nearest float is slightly above, so it rounds up like any value above the tie. Neither result is a bug; the first is the rounding rule, the second is the representation.</p>
+      <pre><code>&gt;&gt;&gt; round(2.675, 2)
+2.67
+&gt;&gt;&gt; Decimal(2.675)
+Decimal('2.67499999999999982236431605997495353221893310546875')
+&gt;&gt;&gt; Decimal('2.675')
+Decimal('2.675')
+&gt;&gt;&gt; round(0.125, 2)
+0.12
+&gt;&gt;&gt; round(0.135, 2)
+0.14</code></pre>
+      <table>
+        <thead><tr><th>Call</th><th>Result</th><th>Cause</th></tr></thead>
+        <tbody>
+          <tr><td><code>round(2.5)</code></td><td><code>2</code></td><td>a true tie, rounded to even</td></tr>
+          <tr><td><code>round(2.675, 2)</code></td><td><code>2.67</code></td><td>the float is below the tie</td></tr>
+          <tr><td><code>round(0.125, 2)</code></td><td><code>0.12</code></td><td>a true tie, rounded to even</td></tr>
+          <tr><td><code>round(0.135, 2)</code></td><td><code>0.14</code></td><td>the float is above the tie</td></tr>
+          <tr><td><code>round(1000000000000.5)</code></td><td><code>1000000000000</code></td><td>a tie, and the even side is the lower one</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The three neighbours that round differently</h2>
+      <p>In JavaScript the same call answers differently: <code>Math.round(2.5)</code> is 3 and <code>Math.round(-0.5)</code> is <code>-0</code>, because it rounds half <i>up</i>, toward +∞. A number ported from a JS report to a Python script will disagree with the report on every tie, and the only way to find out is to look at the halves.</p>
+      <pre><code>// Node v22.14.0, the same values
+Math.round(0.5)   // 1
+Math.round(2.5)   // 3
+Math.round(-0.5)  // -0
+(2.5).toFixed(0)  // "3"
+(1.5).toFixed(0)  // "2"   &lt;- not half-up</code></pre>
+      <table>
+        <thead><tr><th>Call</th><th>Result on 2.5</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td><code>round(2.5)</code></td><td><code>2</code></td><td>half to even</td></tr>
+          <tr><td><code>format(2.5, '.0f')</code></td><td><code>2</code></td><td>half to even as well</td></tr>
+          <tr><td><code>math.floor(2.5)</code></td><td><code>2</code></td><td>toward −∞</td></tr>
+          <tr><td><code>math.ceil(2.5)</code></td><td><code>3</code></td><td>toward +∞</td></tr>
+          <tr><td><code>int(2.5)</code></td><td><code>2</code></td><td>toward zero, not a rounding</td></tr>
+          <tr><td><code>Decimal('2.5').quantize(Decimal('1'), ROUND_HALF_UP)</code></td><td><code>3</code></td><td>half away from zero</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>toFixed is a third rule again: it rounds the exact binary value, which is why (2.5).toFixed(0) is "3" but (1.5).toFixed(0) is "2" and (1.005).toFixed(2) is "1.00".</p></div>
+
+      <h2>How to get the rule you meant</h2>
+      <p>Pick by the type of the data, not by the function name:</p>
+      <ul>
+        <li><b>Money and anything measured in cents:</b> keep it in <code>Decimal</code> from the first step and round with an explicit mode. <code>Decimal("2.675").quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)</code> gives <code>2.68</code>, the answer a person expecting school rounding wants.</li>
+        <li><b>Display:</b> <code>format(x, ".2f")</code> gives the same half-to-even rule with a fixed number of digits and no float surprises in the output string.</li>
+        <li><b>Statistics:</b> half-to-even is the unbiased choice, which is why it is the default: a long column of halves rounded up adds a systematic error, and rounding to even cancels it out over many values.</li>
+        <li><b>Anything that must match another system:</b> read that system's rule and implement it, because there is no universal default. Java's <code>Math.round</code>, JS and <code>ROUND_HALF_UP</code> are one family; Python's <code>round</code> and IEEE 754's default are another.</li>
+      </ul>
+
+      <h2>What this cannot tell you</h2>
+      <p>The result cannot tell you whether it came from the rounding rule or from the representation — both produce a number one step below the <i>obvious</i> answer, and only the value's exact binary form separates them. It also cannot tell you that a value is a tie: comparing <code>x</code> with its rounded result is not a test, because the comparison itself is done in floats.</p>
+      <p>And it says nothing about the caller's intent. Half-to-even is the right rule for a measurement and the wrong one for a price, and no default can know which of those a variable holds.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/python-cheat-sheet.html"><b>The Python cheat sheet</b><span>round, format, Decimal and the number types, with the calls that behave differently from other languages.</span></a>
+        <a class="rel" href="/qa/javascript-tofixed-rounding-1-005.html"><b>Why toFixed(2) on 1.005 gives 1.00</b><span>The same binary-float problem in JavaScript, measured on the values that show it.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is round(2.5) a bug in Python?</summary>
+        <p>No. It is documented in the library reference: a tie goes toward the even choice. Python 2's round was different, which is where the expectation comes from, and Python 3's is the IEEE 754 default for binary floats.</p>
+      </details>
+      <details>
+        <summary>Why does round(2.675, 2) give 2.67?</summary>
+        <p>Because the float nearest to 2.675 is 2.674999999999999822…, which is below the tie, so the call rounds down to the nearest hundredth. Decimal('2.675') holds exactly 2.675 and rounds to 2.68 with ROUND_HALF_UP.</p>
+      </details>
+      <details>
+        <summary>How do I round half up in Python?</summary>
+        <p>Use Decimal and a rounding mode: Decimal(x).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP). For integer halves, math.floor(x + 0.5) gives half-up for positive values and is wrong for negatives; Decimal is the version that stays correct in both directions.</p>
+      </details>
+      <details>
+        <summary>Does numpy round differently?</summary>
+        <p>No, numpy.round also rounds half to even, and it documents it as <i>banker's rounding</i>. np.round(2.5) is 2.0 and np.round(3.5) is 4.0, the same rule as the built-in.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed.html">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index.html">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs.html">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction.html">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit.html">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply.html">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount.html">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc.html">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null.html">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting.html">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes.html">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order.html">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach.html">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005.html">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex.html">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/solana-mint-account-82-byte-layout.html">Where supply and decimals live in an 82-byte mint<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-getsignaturesforaddress-before-until.html">Paging getSignaturesForAddress with before and until<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed.html">base64+zstd against jsonParsed on getAccountInfo<em>Solana · RPC encoding</em></a></li>
+        <li><a href="/qa/solana-v0-loaded-addresses-index-mapping.html">Mapping an account index through address table lookups<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-system-transfer-12-byte-instruction-data.html">The 12 bytes of a System transfer<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-memo-utf8-bytes-1232-limit.html">How many Korean characters fit in a memo<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-getslot-vs-getblockheight-skipped-slots.html">Why getSlot runs ahead of getBlockHeight<em>Solana · slots</em></a></li>
+        <li><a href="/qa/solana-getblocktime-null-vs-skipped-slot.html">Why getBlockTime answers null or -32007<em>Solana · blocks</em></a></li>
+        <li><a href="/qa/solana-token-2022-account-type-byte-165.html">Why a Token-2022 account is not 165 bytes<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-epochinfo-slotindex-432000.html">Reading epoch progress from getEpochInfo<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/javascript-object-keys-integer-order.html">Why Object.keys puts integers first<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/javascript-promise-all-vs-allsettled.html">What Promise.all does when one promise fails<em>JavaScript · promises</em></a></li>
+        <li><a href="/qa/javascript-structuredclone-vs-json-roundtrip.html">structuredClone against a JSON round trip<em>JavaScript · copying</em></a></li>
+        <li><a href="/qa/python-dict-insertion-order-defaultdict.html">When a dict read inserts a key<em>Python · dictionaries</em></a></li>
+        <li><a href="/qa/sql-order-by-nulls-first-last.html">Where NULLs sort, and why engines differ<em>SQL · sorting</em></a></li>
+        <li><a href="/qa/sql-limit-without-order-by.html">Why LIMIT without ORDER BY picks a new row<em>SQL · queries</em></a></li>
+        <li><a href="/qa/http-301-302-vs-307-308-post-body.html">Why a 301 or 302 turns a POST into a GET<em>HTTP · redirects</em></a></li>
+        <li><a href="/qa/http-content-length-vs-chunked-transfer.html">Why a streamed response has no Content-Length<em>HTTP · responses</em></a></li>
+        <li><a href="/qa/git-detached-head-commit-recovery.html">Where a commit on a detached HEAD goes<em>Git · history</em></a></li>
+        <li><a href="/qa/shell-set-e-does-not-exit.html">Why set -e does not stop the script<em>Shell · scripts</em></a></li>
+        <li><a href="/qa/solana-computebudget-instruction-tags.html">Four ComputeBudget tags, and the bytes behind them<em>Solana · ComputeBudget</em></a></li>
+        <li><a href="/qa/solana-base-fee-5000-lamports-signature.html">The 5,000 lamports nobody sets and everybody pays<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-message-header-3-bytes.html">The three header bytes and the order they impose<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-token-account-165-byte-layout.html">The 165 bytes of a token account, field by field<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-transferchecked-4-accounts.html">Transfer takes three accounts, TransferChecked four<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-anchor-instruction-discriminator-8-bytes.html">The eight bytes that name an Anchor instruction<em>Solana · Anchor</em></a></li>
+        <li><a href="/qa/solana-getleaderschedule-432000-assignments.html">Why the leader schedule is 432,000 entries long<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/solana-getrecentprioritizationfees-zero-median.html">Why the fee sample is mostly zero, and what to do with it<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-version1-transaction-config.html">Version 1: the fee moved into the message<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-failed-transaction-census.html">238 of 523 failed: a block's failure census<em>Solana · failures</em></a></li>
+        <li><a href="/qa/node-readfile-vs-createreadstream.html">readFile takes the whole file, a stream does not<em>Node · files</em></a></li>
+        <li><a href="/qa/node-fetch-timeout-abortsignal.html">fetch has no timeout until you give it one<em>Node · HTTP</em></a></li>
+        <li><a href="/qa/python-mutable-default-argument.html">A default is evaluated once, at def time<em>Python · functions</em></a></li>
+        <li><a href="/qa/bash-double-bracket-vs-single-bracket.html">[ is a command; [[ is syntax<em>Shell · tests</em></a></li>
+        <li><a href="/qa/curl-silent-vs-fail-flags.html">-s hides, -S shows, -f fails<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/git-revert-vs-reset-soft.html">revert adds a commit; reset moves the branch<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-join-fanout-double-count.html">One order, three items, three times the total<em>SQL · joins</em></a></li>
+        <li><a href="/qa/node-event-loop-microtask-timer-order.html">Microtasks run before the timer, all of them<em>Node · event loop</em></a></li>
+        <li><a href="/qa/regex-catastrophic-backtracking.html">Nested quantifiers backtrack exponentially<em>Regex · performance</em></a></li>
+        <li><a href="/qa/sql-union-vs-union-all.html">UNION sorts to remove duplicates; UNION ALL does not<em>SQL · set operators</em></a></li>
+        <li><a href="/qa/node-readfile-eisdir-no-path.html">readFile on a directory: EISDIR, and no path in the error<em>Node · file system</em></a></li>
+        <li><a href="/qa/bash-kill-sigquit-background-ignored.html">kill -QUIT on a background job: delivered, then discarded<em>bash · signals</em></a></li>
+        <li><a href="/qa/linux-timeout-kill-signal-exit-code.html">timeout returns 124, but 137 when the signal was KILL<em>Linux · exit codes</em></a></li>
+        <li><a href="/qa/http-206-content-range-vs-416.html">206 carries Content-Range; 416 says the range was not satisfiable<em>HTTP · ranges</em></a></li>
+        <li><a href="/qa/execve-arg-max-single-argument-limit.html">E2BIG at 131,072 bytes: one argument has its own limit<em>Linux · processes</em></a></li>
+        <li><a href="/qa/javascript-array-at-negative-index.html">at(-1) reads the last item; [-1] reads a property<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/git-cherry-pick-new-commit-hash.html">cherry-pick copies the change into a new commit<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-not-in-null-subquery.html">NOT IN over a NULL returns nothing, not everything<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/linux-chmod-x-directory-traversal.html">A directory needs the x bit to walk through it<em>Linux · permissions</em></a></li>
+        <li><a href="/qa/">All one hundred ten, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the answer, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 12 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

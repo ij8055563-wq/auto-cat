@@ -129,7 +129,7 @@ ok("the section promises no cookie or analytics", /no cookie, no storage, no ana
 
 /* ---------------- 7. the sitemap and the listing ---------------- */
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("the sitemap still holds 909 URLs", (xml.match(/<loc>/g) || []).length === 909);
+ok("the sitemap still holds 919 URLs", (xml.match(/<loc>/g) || []).length === 919);
 ok("embed.html is listed in the sitemap once",
   (xml.split(SITE + "/embed.html</loc>").length - 1) === 1);
 

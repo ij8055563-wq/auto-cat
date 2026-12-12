@@ -932,11 +932,22 @@ function qaBlock() {
   if (!fs.existsSync(QA)) return "";
   const pages = fs.readdirSync(QA).filter(f => f.endsWith(".html")).sort();
   if (!pages.length) return "";
-  const row = (loc, freq, pri) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${QA_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  /* 2026-12-12: each answer now carries its own datePublished, so a page added
+     to the folder later gets its own lastmod instead of borrowing the day the
+     first hundred were published. A page without the line (none now) falls
+     back to QA_TODAY, and the hub takes the newest date in the folder. */
+  const dateOf = f => {
+    const html = fs.readFileSync(path.join(QA, f), "utf8");
+    const m = html.match(/"datePublished": "(\d{4}-\d{2}-\d{2})"/);
+    return m ? m[1] : QA_TODAY;
+  };
+  const row = (loc, freq, pri, lastmod) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  const dates = pages.map(dateOf);
+  const newest = dates.slice().sort().pop();
   const rows = [];
-  if (pages.indexOf("index.html") !== -1) rows.push(row("https://autocatsol.com/qa/", "monthly", "0.8"));
-  pages.filter(f => f !== "index.html").forEach(f => rows.push(row("https://autocatsol.com/qa/" + f, "monthly", "0.7")));
-  return `\n  <!-- /qa/ hub and its ${pages.length - 1} long-tail answers, opened to the index ${QA_TODAY} -->\n` + rows.join("\n");
+  if (pages.indexOf("index.html") !== -1) rows.push(row("https://autocatsol.com/qa/", "monthly", "0.8", newest));
+  pages.filter(f => f !== "index.html").forEach(f => rows.push(row("https://autocatsol.com/qa/" + f, "monthly", "0.7", dateOf(f))));
+  return `\n  <!-- /qa/ hub and its ${pages.length - 1} long-tail answers, opened to the index ${QA_TODAY}, extended ${newest} -->\n` + rows.join("\n");
 }
 
 /* The cheat sheets and their hub. The hub keeps the first row and the

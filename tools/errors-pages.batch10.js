@@ -59,11 +59,47 @@ const ERRORS10 = [
       lines: [
         "<b>What you see:</b> <code>ENOENT: no such file or directory, open '/app/data/config.json'</code>, with <code>code: 'ENOENT'</code> on the error object.",
         "<b>What it means:</b> the kernel was asked to open that path and nothing was there — not the file, or not one of its parent directories.",
-        "<b>The usual cause:</b> a relative path resolved from a different working directory, a <code>~</code> that fs never expands, a case difference, or a file a build step did not create.",
+        "<b>The usual cause:</b> a parent directory the process may not traverse (<code>EACCES</code>, not ENOENT), a relative path resolved from a different working directory, a <code>~</code> that fs never expands, a case difference, or a file a build step did not create.",
         "<b>The fix:</b> resolve the path from a known root with <code>path.resolve</code> or <code>import.meta.dirname</code>, log it, and create the directory before writing into it.",
       ],
     },
     sections: [
+      /* 2026-12-12: the 28th unattended round measured the boundary and asked
+         for it at the top of the cause list, where a reader looks first: a
+         parent directory without the execute bit answers EACCES on every
+         real call, and only the helpers that return a boolean collapse it
+         into "not there". Everything below this section is the second cause. */
+      {
+        h2: "The first cause: a parent directory the process may not traverse",
+        blocks: [
+          { p: "Before the file and before the path, the directories in front of it. The kernel resolves a path one component at a time, and every step needs the <b>execute</b> bit — search permission — on the directory it is standing in. Without that bit the answer is <code>EACCES</code>, errno 13, for every operation that passes through the directory, and whether the file exists is never asked." },
+          { p: "Measured as an ordinary user on Linux 6.12, against a directory at mode <code>000</code> that holds one file and one name that was never created. Node answered both requests with the same code, which is the whole point:" },
+          { table: {
+            head: ["Path inside the 000 directory", "Node returned", "errno"],
+            rows: [
+              ["<code>inner/f.txt</code> — the file is really there", "<code>EACCES</code>", "13"],
+              ["<code>inner/absent.txt</code> — no such file", "<code>EACCES</code>", "13"],
+            ],
+          } },
+          { p: "Every real call answers the same way through that directory. What differs is the helpers that turn an error into a boolean, which is where a permission problem starts to read like a missing file:" },
+          { table: {
+            head: ["Call", "Answer with a 000 parent"],
+            rows: [
+              ["<code>stat</code>, <code>lstat</code>, <code>access</code>", "<code>EACCES</code>"],
+              ["<code>open</code> for reading, <code>open</code> for writing", "<code>EACCES</code>"],
+              ["<code>unlink</code>, <code>rename</code>, <code>mkdir</code>, <code>chmod</code>", "<code>EACCES</code>"],
+              ["<code>readdir</code>, <code>opendir</code>, <code>chdir</code>", "<code>EACCES</code>"],
+              ["<code>fs.existsSync()</code>", "<code>false</code> — reads as <i>not there</i>"],
+              ["<code>test -e</code> in a shell", "exit 1 — reads as <i>not there</i>"],
+              ["<code>os.path.exists()</code> in CPython", "<code>False</code>"],
+              ["<code>ls -l</code> on the parent", "<code>d?????????</code> and <i>Permission denied</i>"]
+            ],
+          } },
+          { warn: "This is the boundary to keep: a missing execute bit is <b>EACCES</b>, not ENOENT. Merging the two is what turns <i>create the file if it is missing</i> into a write inside a directory the process cannot enter, which fails with EACCES a second time — and a caller that only counted the first answer reports that it created nothing and that nothing was wrong." },
+          { p: "The mode is one <code>chmod +x</code> away, and the component that stopped the path is named by <code>namei -l path</code>, which prints each directory's mode and marks the first one it could not traverse." },
+          { fine: "The same split appears without any permission bit going missing twice: a directory at mode 644 lists its names (<code>r</code>) and opens nothing below it (<code>x</code>). A path of several components can fail at any one of them, and the code is the same whichever one it was." },
+        ],
+      },
       {
         h2: "What the error object carries",
         blocks: [
@@ -137,7 +173,7 @@ const ERRORS10 = [
               ["<code>ELOOP</code>", "40", "Too many symbolic links — a link loop."],
             ],
           } },
-          { fine: "A permissions problem on a parent directory can also surface as ENOENT on some operations, because a directory the process cannot traverse is reported as not found. If EACCES and ENOENT both appear around one path, check the permissions of every directory in the chain." },
+          { fine: "A permissions problem on a parent directory is EACCES at the system call — measured on every call in the first section — and it is the helpers that collapse it: <code>fs.existsSync</code> returned <code>false</code> and <code>test -e</code> returned 1 for a file that was there. When ENOENT and EACCES both appear around one path, compare the calls that produced them: the ones that answer with a boolean are guessing." },
         ],
       },
       {

@@ -57,7 +57,9 @@ const NUMWORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven",
   "eighty-three", "eighty-four", "eighty-five", "eighty-six", "eighty-seven",
   "eighty-eight", "eighty-nine", "ninety", "ninety-one", "ninety-two",
   "ninety-three", "ninety-four", "ninety-five", "ninety-six", "ninety-seven",
-  "ninety-eight", "ninety-nine", "one hundred"];
+  "ninety-eight", "ninety-nine", "one hundred", "one hundred one", "one hundred two",
+  "one hundred three", "one hundred four", "one hundred five", "one hundred six",
+  "one hundred seven", "one hundred eight", "one hundred nine", "one hundred ten"];
 const COUNT = NUMWORDS[PAGES.length] || String(PAGES.length);
 const COUNT_CAP = COUNT.charAt(0).toUpperCase() + COUNT.slice(1);
 
@@ -157,6 +159,37 @@ ${REF.map(r => `      <a class="ft-chip ${r.cls}" href="${r.href}" target="_blan
     </div>`;
 }
 
+/* ---------------- the A-ADS sponsor row ---------------- */
+/* 2026-12-12: the same unit and iframe the /dev/, /alternatives/, /cheatsheets/
+   and /errors/ pages run, after the page's own content and above the footer,
+   so nothing a visitor came for is covered. The markup is copied character for
+   character from tools/build-errors-pages.js so an audit of the site finds one
+   shape rather than a fifth variant. */
+function sponsorRow() {
+  return `<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>`;
+}
+
+/* The date a page's evidence was read, in the long form the copy uses.
+   2026-12-12: the ten answers added after the first hundred were run on that
+   day, so their page says so; every earlier page keeps the sentence it had. */
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+  "August", "September", "October", "November", "December"];
+function longDate(iso) {
+  if (!iso) return "10 December 2026";
+  const [y, m, d] = iso.split("-").map(Number);
+  return d + " " + MONTHS[m - 1] + " " + y;
+}
+
 function head(p) {
   const url = SITE + "/qa/" + p.slug + ".html";
   const ld = {
@@ -170,11 +203,11 @@ function head(p) {
         description: p.desc,
         isPartOf: { "@id": SITE + "/#website" },
         inLanguage: "en",
-        datePublished: TODAY,
+        datePublished: p.date || TODAY,
         /* 2026-12-12: a page whose facts were corrected after it was answered
            says so, without moving datePublished or rewriting the other
            ninety-nine pages' dateModified on the way past. */
-        dateModified: p.modified || TODAY,
+        dateModified: p.modified || p.date || TODAY,
         breadcrumb: { "@id": url + "#breadcrumb" }
       },
       {
@@ -214,7 +247,7 @@ function head(p) {
 <meta name="keywords" content="${esc(p.keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-10-qa100a">
+<meta name="autocat-build" content="2026-12-12-qa110a">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AutoCat">
@@ -313,9 +346,9 @@ ${fastTradeFoot()}
 
 function disclaimer(p) {
   if (p.group === "solana") {
-    return `<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 10 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>`;
+    return `<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on ${longDate(p.date)} and public state changes; re-run the call before you rely on a number. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>`;
   }
-  return `<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>`;
+  return `<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on ${longDate(p.date)}; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>`;
 }
 
 function crossLinks(p) {
@@ -374,7 +407,7 @@ ${header("/qa/")}
 
     <p class="lg-eyebrow">Q&amp;A · ${esc(p.tag)}</p>
     <h1>${inline(p.question)}</h1>
-    <p class="lg-meta">Answered 10 December 2026 · ${p.group === "solana" ? "free public data · no wallet, no sign-up" : "every example run, not remembered · nothing uploaded"} · <a href="/qa/">all ${COUNT} answers</a></p>
+    <p class="lg-meta">Answered ${longDate(p.date)} · ${p.group === "solana" ? "free public data · no wallet, no sign-up" : "every example run, not remembered · nothing uploaded"} · <a href="/qa/">all ${COUNT} answers</a></p>
     <p class="lg-lede">${inline(p.lede)}</p>
 
     <!-- ======================= THE SHORT ANSWER ======================= -->
@@ -408,6 +441,8 @@ ${fastTrade()}
 ${disclaimer(p)}
   </div>
 </main>
+
+${sponsorRow()}
 
 ${footer()}
 </body>
@@ -458,7 +493,7 @@ function hub() {
         "@type": "FAQPage",
         "@id": url + "#faq",
         mainEntity: [
-          { "@type": "Question", name: "What is this Q&A page?", acceptedAnswer: { "@type": "Answer", text: COUNT_CAP + " questions developers search often enough that an answer deserves a page rather than a comment: a cron line that fires 288 times a day where 24 were meant and a day-field rule that ORs instead of ANDs, a 401 that must carry a challenge and the 403 a client must not retry, a key JSON.stringify drops where the same value becomes null inside an array, a curl command whose -d turned a read into a POST, a greedy quantifier that ate the whole line, a JSON ID that changes after parsing and a token amount that loses its last digits, a JWT whose time claims are in milliseconds or in local time, a CORS preflight that comes back 404, a space that travels as %20 in one place and as + in another, a Base64 padding rule, a millisecond value in a seconds field, a UUID built from Math.random(), a Solana mint authority and freeze authority that can be read without a wallet, a priority fee charged on the compute limit rather than on the compute used, a Token-2022 transfer fee, a set of bundled wallets that looks like forty buyers, a 429 whose Retry-After arrives as a date, a 502 that hides a POST the upstream already stored, an Excel CSV that needs three bytes before its Korean text, a caret that behaves like a tilde until 0.0.z, and a Solana batch that spends one method unit instead of a hundred, who keeps the priority fee since SIMD-0096, why a Base58 address has no checksum, why a token account now costs 754,475 lamports, how one SetAuthority signature hands over a token account, how a Deno URL runs a Solana MCP server with nothing installed, why a v0 transaction needs an address lookup table to fit under 1,232 bytes, why a blockhash dies after 150 blocks, which commitment level to poll, how an associated token account is derived and why two exist, why a Token-2022 balance will not swap, when a Jito tip buys something a priority fee cannot, why a simulation disagrees with the chain, why getProgramAccounts returns half a gigabyte, why an alg:none token verifies, why a six-field cron line fires on the wrong clock, why a WHERE clause turns a LEFT JOIN into an inner join, why one comma breaks a CSV import, why btoa() throws on Korean text, why a random primary key slows inserts, and why a 304 has no body. The last fifteen add a confirmed transaction whose getTransaction is null or -32015, the instruction index inside InstructionError, a wallet's accounts split across two token programs, the nonce advance that has to be instruction zero, the 100-key ceiling on getMultipleAccounts, the lamports a mint holds that are not its supply, decimals against uiAmountString, the date-only string that parses as UTC, COUNT(column) against COUNT(*), unquoted variables that split and glob, the hashes a rebase rewrites, sort() without a comparator, await inside forEach, toFixed on 1.005, and the lastIndex a /g regex keeps between calls. The last twenty add the mint's supply at byte 36 against a real hexdump, a signature walk where before and until do different jobs, an 866-byte mint that costs 699 bytes compressed and 2,199 parsed, a v0 index that lands on the 18th readonly lookup key, the twelve bytes of a transfer and the fee that makes a balance delta lie, a memo budget of 1,028 bytes against 342 Korean characters, getSlot 21,992,036 ahead of getBlockHeight, -32007 against null from getBlockTime, the account-type byte at 165 that makes a Token-2022 account 187 bytes, slotIndex inside 432,000, integer keys sorted ahead of strings and the 2^32 - 1 that is not one, Promise.all rejecting in 21 ms while its other promises ran to 100, twelve values through structuredClone and a JSON round trip, a defaultdict read that inserts, NULLs that sort first in SQLite and last in PostgreSQL, a LIMIT that changes its row after a delete, 301 and 302 turning a POST into a GET where 307 and 308 do not, a chunked body of 3 bytes then 2, a commit on no branch, and eleven failures set -e ignores. The last twenty close the set: the four ComputeBudget tags and the bytes behind them, a fee that is 5,000 lamports for every signature and the block that proves it, the three message-header bytes that decide who signs, the 165 bytes of a token account read field by field, TransferChecked against Transfer, the eight-byte Anchor discriminator verified against sha256, a 432,000-entry leader schedule, a prioritization-fee sample that is zero in 129 of 150 slots, a version 1 transaction whose fee lives in the message, and the 238 failures inside a block of 523; then fs.readFile against a stream measured in RSS, fetch with and without a signal, a Python default argument that is one object for the life of the process, [ against [[, -s -S and -f in curl, revert against reset --soft, a JOIN that triples a SUM, a microtask chain that delays a 0 ms timer by 25 ms, a regex that quadruples every two characters, and UNION against UNION ALL. Each answer opens with the short version, then shows the code or the numbers behind it." } },
+          { "@type": "Question", name: "What is this Q&A page?", acceptedAnswer: { "@type": "Answer", text: COUNT_CAP + " questions developers search often enough that an answer deserves a page rather than a comment: a cron line that fires 288 times a day where 24 were meant and a day-field rule that ORs instead of ANDs, a 401 that must carry a challenge and the 403 a client must not retry, a key JSON.stringify drops where the same value becomes null inside an array, a curl command whose -d turned a read into a POST, a greedy quantifier that ate the whole line, a JSON ID that changes after parsing and a token amount that loses its last digits, a JWT whose time claims are in milliseconds or in local time, a CORS preflight that comes back 404, a space that travels as %20 in one place and as + in another, a Base64 padding rule, a millisecond value in a seconds field, a UUID built from Math.random(), a Solana mint authority and freeze authority that can be read without a wallet, a priority fee charged on the compute limit rather than on the compute used, a Token-2022 transfer fee, a set of bundled wallets that looks like forty buyers, a 429 whose Retry-After arrives as a date, a 502 that hides a POST the upstream already stored, an Excel CSV that needs three bytes before its Korean text, a caret that behaves like a tilde until 0.0.z, and a Solana batch that spends one method unit instead of a hundred, who keeps the priority fee since SIMD-0096, why a Base58 address has no checksum, why a token account now costs 754,475 lamports, how one SetAuthority signature hands over a token account, how a Deno URL runs a Solana MCP server with nothing installed, why a v0 transaction needs an address lookup table to fit under 1,232 bytes, why a blockhash dies after 150 blocks, which commitment level to poll, how an associated token account is derived and why two exist, why a Token-2022 balance will not swap, when a Jito tip buys something a priority fee cannot, why a simulation disagrees with the chain, why getProgramAccounts returns half a gigabyte, why an alg:none token verifies, why a six-field cron line fires on the wrong clock, why a WHERE clause turns a LEFT JOIN into an inner join, why one comma breaks a CSV import, why btoa() throws on Korean text, why a random primary key slows inserts, and why a 304 has no body. The last fifteen add a confirmed transaction whose getTransaction is null or -32015, the instruction index inside InstructionError, a wallet's accounts split across two token programs, the nonce advance that has to be instruction zero, the 100-key ceiling on getMultipleAccounts, the lamports a mint holds that are not its supply, decimals against uiAmountString, the date-only string that parses as UTC, COUNT(column) against COUNT(*), unquoted variables that split and glob, the hashes a rebase rewrites, sort() without a comparator, await inside forEach, toFixed on 1.005, and the lastIndex a /g regex keeps between calls. The last twenty add the mint's supply at byte 36 against a real hexdump, a signature walk where before and until do different jobs, an 866-byte mint that costs 699 bytes compressed and 2,199 parsed, a v0 index that lands on the 18th readonly lookup key, the twelve bytes of a transfer and the fee that makes a balance delta lie, a memo budget of 1,028 bytes against 342 Korean characters, getSlot 21,992,036 ahead of getBlockHeight, -32007 against null from getBlockTime, the account-type byte at 165 that makes a Token-2022 account 187 bytes, slotIndex inside 432,000, integer keys sorted ahead of strings and the 2^32 - 1 that is not one, Promise.all rejecting in 21 ms while its other promises ran to 100, twelve values through structuredClone and a JSON round trip, a defaultdict read that inserts, NULLs that sort first in SQLite and last in PostgreSQL, a LIMIT that changes its row after a delete, 301 and 302 turning a POST into a GET where 307 and 308 do not, a chunked body of 3 bytes then 2, a commit on no branch, and eleven failures set -e ignores. The last twenty close the set: the four ComputeBudget tags and the bytes behind them, a fee that is 5,000 lamports for every signature and the block that proves it, the three message-header bytes that decide who signs, the 165 bytes of a token account read field by field, TransferChecked against Transfer, the eight-byte Anchor discriminator verified against sha256, a 432,000-entry leader schedule, a prioritization-fee sample that is zero in 129 of 150 slots, a version 1 transaction whose fee lives in the message, and the 238 failures inside a block of 523; then fs.readFile against a stream measured in RSS, fetch with and without a signal, a Python default argument that is one object for the life of the process, [ against [[, -s -S and -f in curl, revert against reset --soft, a JOIN that triples a SUM, a microtask chain that delays a 0 ms timer by 25 ms, a regex that quadruples every two characters, and UNION against UNION ALL. The ten added on 12 December close the file-system and signal gaps: EISDIR with no path field at all, EACCES behind an untraversable parent, the SIGQUIT a bash background job ignores, timeout's 137 on KILL against 124 on everything else, the 131,072-byte ceiling on one argument, 206 against 416 and the Content-Range each owes, at(-1) against [-1], the new hash a cherry-pick gets, the NULL that empties a NOT IN, and the execute bit a directory needs. Each answer opens with the short version, then shows the code or the numbers behind it." } },
           { "@type": "Question", name: "Are the tools on these pages free?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every tool linked from an answer is a static HTML file on autocatsol.com that runs in your tab: no account, no key, no usage limit, and nothing pasted into it is uploaded. The Solana reads use public JSON-RPC and public APIs, so they need a network connection but no wallet." } },
           { "@type": "Question", name: "How were the answers checked?", acceptedAnswer: { "@type": "Answer", text: "Each answer was run or read on 10 December 2026 and says where the evidence came from: node output for the JSON and JWT examples, a walk of the calendar for the cron counts, and real getAccountInfo and getTokenLargestAccounts responses from a public Solana RPC for the two on-chain answers. If something has changed since, the contact page is the way to say so." } },
           { "@type": "Question", name: "Can I quote an answer?", acceptedAnswer: { "@type": "Answer", text: "Yes, with a link to the page. The short answer at the top of each page is written to be quoted as it stands; the code blocks are short enough to paste. Attribution to AutoCat with the URL is all that is asked." } }
@@ -494,7 +529,7 @@ ${PAGES.filter(p => p.group === g).map(p => `      <li>
 <meta name="keywords" content="${esc(HUB.keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-10-qa100a">
+<meta name="autocat-build" content="2026-12-12-qa110a">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
@@ -560,7 +595,7 @@ ${header("/qa/", true)}
 
     <p class="lg-eyebrow">Q&amp;A · ${PAGES.length} answers · checked ${TODAY}</p>
     <h1>${COUNT_CAP} developer questions, one page each</h1>
-    <p class="lg-meta">Updated 10 December 2026 · free · no wallet, no sign-up · every answer links the tool that does the work</p>
+    <p class="lg-meta">Updated 12 December 2026 · free · no wallet, no sign-up · every answer links the tool that does the work</p>
     <p class="lg-lede">${inline(HUB.lede)}</p>
 
 ${groups.map(([g, label, line]) => `    <h2 class="group-h">${label} <span>${PAGES.filter(p => p.group === g).length}</span></h2>
@@ -592,6 +627,8 @@ ${fastTrade()}
     <p class="disclaimer-box"><b>Scope.</b> These answers explain how a standard or a public API behaves, and each one names the date its evidence was read. Another implementation, version or RPC provider can differ. Nothing here is financial advice, and nothing here is a security review of a token. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
   </div>
 </main>
+
+${sponsorRow()}
 
 ${footer()}
 </body>

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>206 vs 416: Content-Range on a Partial Response and a Rejection | AutoCat</title>
+<meta name="description" content="A satisfiable byte range gets 206 with Content-Range: bytes first-last/complete. A range that starts past the end gets 416 with Content-Range: bytes */complete. Measured with curl.">
+<meta name="keywords" content="http 206 partial content, 416 range not satisfiable, content-range header, range bytes, accept-ranges, curl range request, rfc 9110 range, suffix range bytes=-n">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-qa110a">
+<link rel="canonical" href="https://autocatsol.com/qa/http-206-content-range-vs-416.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="206 vs 416: Content-Range on a Partial Response and a Rejection | AutoCat">
+<meta property="og:description" content="A satisfiable byte range gets 206 with Content-Range: bytes first-last/complete. A range that starts past the end gets 416 with Content-Range: bytes */complete. Measured with curl.">
+<meta property="og:url" content="https://autocatsol.com/qa/http-206-content-range-vs-416.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="206 vs 416: Content-Range on a Partial Response and a Rejection | AutoCat">
+<meta name="twitter:description" content="A satisfiable byte range gets 206 with Content-Range: bytes first-last/complete. A range that starts past the end gets 416 with Content-Range: bytes */complete. Measured with curl.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/http-206-content-range-vs-416.html#webpage",
+      "url": "https://autocatsol.com/qa/http-206-content-range-vs-416.html",
+      "name": "When should a server answer 206 and when 416?",
+      "description": "A satisfiable byte range gets 206 with Content-Range: bytes first-last/complete. A range that starts past the end gets 416 with Content-Range: bytes */complete. Measured with curl.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/http-206-content-range-vs-416.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/http-206-content-range-vs-416.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "When should a server answer 206 and when 416?",
+          "item": "https://autocatsol.com/qa/http-206-content-range-vs-416.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/http-206-content-range-vs-416.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is 416 only for byte ranges?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, the status is defined for any range unit, and RFC 9110 §15.5.17 says each range unit defines its own satisfiability. The bytes unit is the one every browser uses, which is why the example and the grammar for Content-Range are written in bytes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What should a server do with multiple ranges?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Answer one 206 with a multipart/byteranges body, one part per range, each with its own Content-Range. A server may also answer only one of the ranges, or ignore the request and send the whole representation: the spec lets it choose, and a client must inspect the Content-Type of the 206 to find out which happened."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my resume corrupt the file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually a missing or weak validator. If the server answers a Range request from two different versions — a new deploy, a regenerated export — the parts do not belong to the same file. Send If-Range with the ETag of the first response; a server that does not match it must answer 200 with the whole new body, which the client can then restart from."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a HEAD request honour Range?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A 206 response has no requirement to be headless, and a HEAD with a Range header may answer 206 with the headers of the part and no body. Many servers ignore Range on HEAD and answer 200, which is also legal: the client learns the length from Content-Length and asks again with GET."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/qa/" aria-current="true">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>206 carries Content-Range; 416 says the range was not satisfiable</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · HTTP · ranges</p>
+    <h1>When should a server answer 206 and when 416?</h1>
+    <p class="lg-meta">Answered 12 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all one hundred ten answers</a></p>
+    <p class="lg-lede">Both answers exist so a client can resume a download. A <b>206 Partial Content</b> says the range was satisfiable and carries <code>Content-Range: bytes first-last/complete</code>, where <code>Content-Length</code> is the length of the part, not of the file. A <b>416 Range Not Satisfiable</b> says nothing in the request could be served and carries <code>Content-Range: bytes */complete</code> — an asterisk where the range would be. Getting the asterisk wrong, or omitting the header, is the mistake that leaves a client unable to tell how big the file is.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">206 carries Content-Range; 416 says the range was not satisfiable</h2>
+      <ul>
+        <li><b>206 means part of the representation, with the whole length stated.</b> <code>Range: bytes=0-4</code> on an 11-byte body returned <code>206</code> with <code>Content-Range: bytes 0-4/11</code> and <code>Content-Length: 5</code>.</li>
+        <li><b>416 means no requested range was satisfiable.</b> <code>Range: bytes=20-</code> on the same body returned <code>416</code> with <code>Content-Range: bytes */11</code> and <code>Content-Length: 0</code>.</li>
+        <li><b>A range that runs past the end is not an error.</b> <code>Range: bytes=5-100</code> returned <code>206</code> with <code>Content-Range: bytes 5-10/11</code>: the server clamps the last byte instead of rejecting the request.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>One resource, five requests</h2>
+      <p>A Node server on 127.0.0.1 that answers Range requests per RFC 9110, an 11-byte body (<code>0123456789\n</code>), and curl 8.14.1. The headers below are verbatim, minus the Date and connection lines:</p>
+      <pre><code>$ curl -s -D - -o /dev/null http://127.0.0.1:8731/ -H 'Range: bytes=0-4'
+HTTP/1.1 206 Partial Content
+Accept-Ranges: bytes
+Content-Type: text/plain
+Content-Range: bytes 0-4/11
+Content-Length: 5
+
+$ curl -s -D - -o /dev/null http://127.0.0.1:8731/ -H 'Range: bytes=20-'
+HTTP/1.1 416 Range Not Satisfiable
+Accept-Ranges: bytes
+Content-Range: bytes */11
+Content-Length: 0</code></pre>
+      <table>
+        <thead><tr><th>Request</th><th>Status</th><th>Content-Range</th><th>Content-Length</th><th>Body</th></tr></thead>
+        <tbody>
+          <tr><td>no Range</td><td><code>200</code></td><td>none</td><td><code>11</code></td><td>all 11 bytes</td></tr>
+          <tr><td><code>bytes=0-4</code></td><td><code>206</code></td><td><code>bytes 0-4/11</code></td><td><code>5</code></td><td><code>01234</code></td></tr>
+          <tr><td><code>bytes=8-</code></td><td><code>206</code></td><td><code>bytes 8-10/11</code></td><td><code>3</code></td><td><code>89\n</code></td></tr>
+          <tr><td><code>bytes=-3</code> (suffix)</td><td><code>206</code></td><td><code>bytes 8-10/11</code></td><td><code>3</code></td><td><code>89\n</code></td></tr>
+          <tr><td><code>bytes=5-100</code></td><td><code>206</code></td><td><code>bytes 5-10/11</code></td><td><code>6</code></td><td><code>56789\n</code></td></tr>
+          <tr><td><code>bytes=20-</code></td><td><code>416</code></td><td><code>bytes */11</code></td><td><code>0</code></td><td>none</td></tr>
+        </tbody>
+      </table>
+
+      <h2>The rule for satisfiable, from the spec</h2>
+      <p>RFC 9110 §14.1.2 defines exactly which byte ranges a server must be able to serve. Quoting the two bullets:</p>
+      <p><i>For a GET request, a valid bytes range-spec is satisfiable if it is either: an int-range with a first-pos that is less than the current length of the selected representation or a suffix-range with a non-zero suffix-length.</i></p>
+      <p>That is why <code>bytes=5-100</code> is a 206 and <code>bytes=20-</code> is a 416: the first begins inside the body (5 &lt; 11) and the last byte is clamped, the second begins at or past the end (20 ≥ 11) so no byte can satisfy it. And it is why <code>bytes=-0</code> cannot be a 416-free request: a suffix-range has to have a non-zero length.</p>
+      <pre><code>// the whole satisfiability test, for a body of BODY.length bytes
+const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+let start, end;
+if (m[1] === "") {                       // bytes=-N  suffix
+  start = Math.max(0, BODY.length - Number(m[2]));
+  end   = BODY.length - 1;
+} else {
+  start = Number(m[1]);
+  end   = m[2] === "" ? BODY.length - 1
+                       : Math.min(Number(m[2]), BODY.length - 1);
+}
+if (start &gt;= BODY.length || start &gt; end) {
+  res.writeHead(416, { "Content-Range": "bytes */" + BODY.length });
+  return res.end();
+}
+res.writeHead(206, {
+  "Content-Range": "bytes " + start + "-" + end + "/" + BODY.length,
+  "Content-Length": end - start + 1
+});</code></pre>
+
+      <h2>The 416 that must carry a length, and the one that may not exist</h2>
+      <p>RFC 9110 §15.5.17: <i>A server that generates a 416 response to a byte-range request SHOULD generate a Content-Range header field specifying the current length of the selected representation</i>, and the example it prints is <code>Content-Range: bytes */47022</code>. The asterisk is not a placeholder for a number the server forgot; it is the grammar's <code>unsatisfied-range</code> production, the only form a 416 may use.</p>
+      <p>The same section also warns what a client can expect: <i>servers are free to ignore Range, many implementations will respond with the entire selected representation in a 200 (OK) response... clients cannot depend on receiving a 416 even when it is most appropriate.</i> A parser that treats a missing 416 as a broken server is wrong; a client that treats a 200 to a Range request as an error is wronger. The <code>Accept-Ranges: bytes</code> header is the server's declaration that ranges are on offer, and its absence is a legitimate reason to stop asking.</p>
+      <div class="note"><p>curl exits 0 and prints nothing alarming for a 416 unless -f is given: the same request with -f returned 22, curl's HTTP-error status. A health check that pipes a Range request through curl -f will call a correct 416 a failure.</p></div>
+
+      <h2>206 must carry the whole length, not the part's</h2>
+      <p>RFC 9110 §15.3.7 is explicit about which number goes where: <i>A Content-Length header field present in a 206 response indicates the number of octets in the content of this message, which is usually not the complete length of the selected representation. Each Content-Range header field includes information about the selected representation's complete length.</i></p>
+      <p>That is the pair a resuming downloader reads: <code>Content-Length</code> tells it how many bytes are arriving now, and the <code>/11</code> after the slash tells it when the file is complete. A server that sends the complete length as <code>Content-Length</code> on a 206 makes a client believe 11 bytes are coming when 5 are, and the connection stalls or the client reads the next response as body.</p>
+      <table>
+        <thead><tr><th>Header</th><th>In a 200</th><th>In a 206</th></tr></thead>
+        <tbody>
+          <tr><td><code>Content-Length</code></td><td>the whole body</td><td>the part only</td></tr>
+          <tr><td><code>Content-Range</code></td><td>absent</td><td><code>bytes first-last/complete</code></td></tr>
+          <tr><td><code>Accept-Ranges</code></td><td><code>bytes</code> if ranges are supported</td><td>same</td></tr>
+          <tr><td><code>ETag</code> / <code>Last-Modified</code></td><td>the current validator</td><td>the same validator, or <code>If-Range</code> silently downgrades to 200</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What a 206 and a 416 cannot tell you</h2>
+      <p>A <b>206</b> cannot tell you that the parts are contiguous or that the client asked for the sensible one; a multipart range answer is still a single 206 with a <code>multipart/byteranges</code> body and one <code>Content-Range</code> per part. It also cannot tell you that the representation will not change between the parts — without a strong <code>ETag</code> and an <code>If-Range</code> check, a resume can splice two different versions of a file into one.</p>
+      <p>A <b>416</b> cannot tell you whether the file shrank, whether the range was never valid, or whether the client sent a range in a unit the server does not know: an unsupported unit is a reason to ignore the request and answer 200, not to answer 416. And neither status says anything about caching — a 206 is heuristically cacheable, a fact that surprises people who expect partials to be uncacheable.</p>
+      <pre><code>$ curl -sf -o /dev/null -H 'Range: bytes=20-' http://127.0.0.1:8731/ ; echo $?
+22          # -f turns the 416 into an error status
+$ curl -s -o /dev/null -w '%{http_code}\n' -H 'Range: bytes=20-' http://127.0.0.1:8731/
+416         # the status, read as data</code></pre>
+
+      <h2>The five lines that keep it correct</h2>
+      <p>Whatever serves the file, the whole rule fits in a list:</p>
+      <ol>
+        <li>Advertise <code>Accept-Ranges: bytes</code> only if a Range request will be honoured.</li>
+        <li>Parse the range, clamp <code>last-pos</code> to <code>length - 1</code>, and treat a missing <code>last-pos</code> as the end.</li>
+        <li>Answer 206 with <code>Content-Range: bytes first-last/complete</code> and <code>Content-Length</code> equal to the part.</li>
+        <li>Answer 416 with <code>Content-Range: bytes */complete</code> when the first position is at or past the end, and with no body.</li>
+        <li>Send a strong <code>ETag</code>, and honour <code>If-Range</code> by falling back to a full 200 when the validator does not match.</li>
+      </ol>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/http-status-codes-cheatsheet.html"><b>The HTTP status cheat sheet</b><span>Every 2xx, 3xx, 4xx and 5xx a client has to handle, with the header each one requires.</span></a>
+        <a class="rel" href="/cheatsheets/curl-cheat-sheet.html"><b>The curl cheat sheet</b><span>Request headers, -D, -o, -w and -f, the flags this page was measured with.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Is 416 only for byte ranges?</summary>
+        <p>No, the status is defined for any range unit, and RFC 9110 §15.5.17 says each range unit defines its own satisfiability. The bytes unit is the one every browser uses, which is why the example and the grammar for Content-Range are written in bytes.</p>
+      </details>
+      <details>
+        <summary>What should a server do with multiple ranges?</summary>
+        <p>Answer one 206 with a multipart/byteranges body, one part per range, each with its own Content-Range. A server may also answer only one of the ranges, or ignore the request and send the whole representation: the spec lets it choose, and a client must inspect the Content-Type of the 206 to find out which happened.</p>
+      </details>
+      <details>
+        <summary>Why did my resume corrupt the file?</summary>
+        <p>Usually a missing or weak validator. If the server answers a Range request from two different versions — a new deploy, a regenerated export — the parts do not belong to the same file. Send If-Range with the ETag of the first response; a server that does not match it must answer 200 with the whole new body, which the client can then restart from.</p>
+      </details>
+      <details>
+        <summary>Does a HEAD request honour Range?</summary>
+        <p>A 206 response has no requirement to be headless, and a HEAD with a Range header may answer 206 with the headers of the part and no body. Many servers ignore Range on HEAD and answer 200, which is also legal: the client learns the length from Content-Length and asks again with GET.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed.html">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index.html">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs.html">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction.html">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit.html">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply.html">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount.html">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc.html">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null.html">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting.html">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes.html">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order.html">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach.html">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005.html">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex.html">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/solana-mint-account-82-byte-layout.html">Where supply and decimals live in an 82-byte mint<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-getsignaturesforaddress-before-until.html">Paging getSignaturesForAddress with before and until<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed.html">base64+zstd against jsonParsed on getAccountInfo<em>Solana · RPC encoding</em></a></li>
+        <li><a href="/qa/solana-v0-loaded-addresses-index-mapping.html">Mapping an account index through address table lookups<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-system-transfer-12-byte-instruction-data.html">The 12 bytes of a System transfer<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-memo-utf8-bytes-1232-limit.html">How many Korean characters fit in a memo<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-getslot-vs-getblockheight-skipped-slots.html">Why getSlot runs ahead of getBlockHeight<em>Solana · slots</em></a></li>
+        <li><a href="/qa/solana-getblocktime-null-vs-skipped-slot.html">Why getBlockTime answers null or -32007<em>Solana · blocks</em></a></li>
+        <li><a href="/qa/solana-token-2022-account-type-byte-165.html">Why a Token-2022 account is not 165 bytes<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-epochinfo-slotindex-432000.html">Reading epoch progress from getEpochInfo<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/javascript-object-keys-integer-order.html">Why Object.keys puts integers first<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/javascript-promise-all-vs-allsettled.html">What Promise.all does when one promise fails<em>JavaScript · promises</em></a></li>
+        <li><a href="/qa/javascript-structuredclone-vs-json-roundtrip.html">structuredClone against a JSON round trip<em>JavaScript · copying</em></a></li>
+        <li><a href="/qa/python-dict-insertion-order-defaultdict.html">When a dict read inserts a key<em>Python · dictionaries</em></a></li>
+        <li><a href="/qa/sql-order-by-nulls-first-last.html">Where NULLs sort, and why engines differ<em>SQL · sorting</em></a></li>
+        <li><a href="/qa/sql-limit-without-order-by.html">Why LIMIT without ORDER BY picks a new row<em>SQL · queries</em></a></li>
+        <li><a href="/qa/http-301-302-vs-307-308-post-body.html">Why a 301 or 302 turns a POST into a GET<em>HTTP · redirects</em></a></li>
+        <li><a href="/qa/http-content-length-vs-chunked-transfer.html">Why a streamed response has no Content-Length<em>HTTP · responses</em></a></li>
+        <li><a href="/qa/git-detached-head-commit-recovery.html">Where a commit on a detached HEAD goes<em>Git · history</em></a></li>
+        <li><a href="/qa/shell-set-e-does-not-exit.html">Why set -e does not stop the script<em>Shell · scripts</em></a></li>
+        <li><a href="/qa/solana-computebudget-instruction-tags.html">Four ComputeBudget tags, and the bytes behind them<em>Solana · ComputeBudget</em></a></li>
+        <li><a href="/qa/solana-base-fee-5000-lamports-signature.html">The 5,000 lamports nobody sets and everybody pays<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-message-header-3-bytes.html">The three header bytes and the order they impose<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-token-account-165-byte-layout.html">The 165 bytes of a token account, field by field<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-transferchecked-4-accounts.html">Transfer takes three accounts, TransferChecked four<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-anchor-instruction-discriminator-8-bytes.html">The eight bytes that name an Anchor instruction<em>Solana · Anchor</em></a></li>
+        <li><a href="/qa/solana-getleaderschedule-432000-assignments.html">Why the leader schedule is 432,000 entries long<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/solana-getrecentprioritizationfees-zero-median.html">Why the fee sample is mostly zero, and what to do with it<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-version1-transaction-config.html">Version 1: the fee moved into the message<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-failed-transaction-census.html">238 of 523 failed: a block's failure census<em>Solana · failures</em></a></li>
+        <li><a href="/qa/node-readfile-vs-createreadstream.html">readFile takes the whole file, a stream does not<em>Node · files</em></a></li>
+        <li><a href="/qa/node-fetch-timeout-abortsignal.html">fetch has no timeout until you give it one<em>Node · HTTP</em></a></li>
+        <li><a href="/qa/python-mutable-default-argument.html">A default is evaluated once, at def time<em>Python · functions</em></a></li>
+        <li><a href="/qa/bash-double-bracket-vs-single-bracket.html">[ is a command; [[ is syntax<em>Shell · tests</em></a></li>
+        <li><a href="/qa/curl-silent-vs-fail-flags.html">-s hides, -S shows, -f fails<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/git-revert-vs-reset-soft.html">revert adds a commit; reset moves the branch<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-join-fanout-double-count.html">One order, three items, three times the total<em>SQL · joins</em></a></li>
+        <li><a href="/qa/node-event-loop-microtask-timer-order.html">Microtasks run before the timer, all of them<em>Node · event loop</em></a></li>
+        <li><a href="/qa/regex-catastrophic-backtracking.html">Nested quantifiers backtrack exponentially<em>Regex · performance</em></a></li>
+        <li><a href="/qa/sql-union-vs-union-all.html">UNION sorts to remove duplicates; UNION ALL does not<em>SQL · set operators</em></a></li>
+        <li><a href="/qa/node-readfile-eisdir-no-path.html">readFile on a directory: EISDIR, and no path in the error<em>Node · file system</em></a></li>
+        <li><a href="/qa/bash-kill-sigquit-background-ignored.html">kill -QUIT on a background job: delivered, then discarded<em>bash · signals</em></a></li>
+        <li><a href="/qa/linux-timeout-kill-signal-exit-code.html">timeout returns 124, but 137 when the signal was KILL<em>Linux · exit codes</em></a></li>
+        <li><a href="/qa/execve-arg-max-single-argument-limit.html">E2BIG at 131,072 bytes: one argument has its own limit<em>Linux · processes</em></a></li>
+        <li><a href="/qa/javascript-array-at-negative-index.html">at(-1) reads the last item; [-1] reads a property<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/git-cherry-pick-new-commit-hash.html">cherry-pick copies the change into a new commit<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-not-in-null-subquery.html">NOT IN over a NULL returns nothing, not everything<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/python-round-half-even.html">round(2.5) is 2: Python rounds half to even<em>Python · numbers</em></a></li>
+        <li><a href="/qa/linux-chmod-x-directory-traversal.html">A directory needs the x bit to walk through it<em>Linux · permissions</em></a></li>
+        <li><a href="/qa/">All one hundred ten, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the answer, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 12 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

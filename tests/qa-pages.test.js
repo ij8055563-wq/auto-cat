@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   /qa/ — the one hundred long-tail answer pages and their hub.
+   /qa/ — the one hundred and ten long-tail answer pages and their hub.
 
    What this cluster is for (playbook 1209 #107): Quora was answered eight
    times, then blocked the account and showed the answers to nobody. The
@@ -10,9 +10,9 @@
 
    This test holds down what makes those pages safe to publish:
 
-     1. One hundred and one files, and only that: the hub and the one
-        hundred questions the briefs named (fifty-four developer, forty-six
-        Solana).
+     1. One hundred and eleven files, and only that: the hub and the one
+        hundred and ten questions the briefs named (sixty-four developer,
+        forty-six Solana).
         qa.css is the only other file.
      2. The head a search result and a link preview read: title, a
         description of the right length, self canonical, index,follow, an
@@ -33,9 +33,9 @@
         578 pages that had them, so an audit of the site finds one shape.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 909 URLs, the one hundred and one /qa/ URLs
-        once each with 2026-12-10 as lastmod, the hub listing all one
-        hundred, and each answer linking the hub and the other ninety-nine.
+     7. Sitemap and hub agree: 919 URLs, the one hundred and eleven /qa/ URLs
+        once each with their own lastmod, the hub listing all one hundred
+        and ten, and each answer linking the hub and the other hundred and nine.
      8. The builders are reproducible and the scan builder owns the rows:
         build-qa-pages.js --check passes, and build-scan-pages.js reads
         qa/ at build time and prints its block before the /dev/ blocks so
@@ -65,8 +65,26 @@ const TODAY = "2026-12-10";
    they were. */
 const MODIFIED = {
   "javascript-structuredclone-vs-json-roundtrip": "2026-12-12",
-  "shell-set-e-does-not-exit": "2026-12-12"
+  "shell-set-e-does-not-exit": "2026-12-12",
+  /* Batch 10 was written and measured on 2026-12-12, so these ten are dated
+     when their evidence was read, not when the first hundred were answered.
+     Their datePublished and dateModified are both that day. */
+  "node-readfile-eisdir-no-path": "2026-12-12",
+  "bash-kill-sigquit-background-ignored": "2026-12-12",
+  "linux-timeout-kill-signal-exit-code": "2026-12-12",
+  "http-206-content-range-vs-416": "2026-12-12",
+  "execve-arg-max-single-argument-limit": "2026-12-12",
+  "javascript-array-at-negative-index": "2026-12-12",
+  "git-cherry-pick-new-commit-hash": "2026-12-12",
+  "sql-not-in-null-subquery": "2026-12-12",
+  "python-round-half-even": "2026-12-12",
+  "linux-chmod-x-directory-traversal": "2026-12-12"
 };
+const NEW10 = ["node-readfile-eisdir-no-path", "bash-kill-sigquit-background-ignored",
+  "linux-timeout-kill-signal-exit-code", "http-206-content-range-vs-416",
+  "execve-arg-max-single-argument-limit", "javascript-array-at-negative-index",
+  "git-cherry-pick-new-commit-hash", "sql-not-in-null-subquery",
+  "python-round-half-even", "linux-chmod-x-directory-traversal"];
 
 /* The four desks, exactly as the 578 other pages on the site print them
    (scan/, errors/, glossary/, compare/, guides/, badge/). The href strings
@@ -199,10 +217,21 @@ const SLUGS = [
   "sql-join-fanout-double-count",
   "node-event-loop-microtask-timer-order",
   "regex-catastrophic-backtracking",
-  "sql-union-vs-union-all"
+  "sql-union-vs-union-all",
+  /* batch 10, 2026-12-12: the ten that take the cluster to one hundred and ten */
+  "node-readfile-eisdir-no-path",
+  "bash-kill-sigquit-background-ignored",
+  "linux-timeout-kill-signal-exit-code",
+  "http-206-content-range-vs-416",
+  "execve-arg-max-single-argument-limit",
+  "javascript-array-at-negative-index",
+  "git-cherry-pick-new-commit-hash",
+  "sql-not-in-null-subquery",
+  "python-round-half-even",
+  "linux-chmod-x-directory-traversal"
 ];
-ok("qa/ holds the hub and one hundred answer pages", htmls.length === 101, htmls);
-ok("the one hundred answers are the ones the briefs named",
+ok("qa/ holds the hub and one hundred and ten answer pages", htmls.length === 111, htmls);
+ok("the one hundred and ten answers are the ones the briefs named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("qa/ holds one stylesheet and nothing else",
@@ -310,7 +339,17 @@ const TARGET = {
   "sql-join-fanout-double-count": "/cheatsheets/sql-cheat-sheet.html",
   "node-event-loop-microtask-timer-order": "/qa/javascript-await-inside-foreach.html",
   "regex-catastrophic-backtracking": "/dev/regex-tester.html",
-  "sql-union-vs-union-all": "/dev/sql-formatter.html"
+  "sql-union-vs-union-all": "/dev/sql-formatter.html",
+  "node-readfile-eisdir-no-path": "/qa/node-readfile-vs-createreadstream.html",
+  "bash-kill-sigquit-background-ignored": "/cheatsheets/bash-cheat-sheet.html",
+  "linux-timeout-kill-signal-exit-code": "/cheatsheets/bash-cheat-sheet.html",
+  "http-206-content-range-vs-416": "/cheatsheets/http-status-codes-cheatsheet.html",
+  "execve-arg-max-single-argument-limit": "/cheatsheets/linux-cheat-sheet.html",
+  "javascript-array-at-negative-index": "/qa/javascript-regex-global-lastindex.html",
+  "git-cherry-pick-new-commit-hash": "/cheatsheets/git-cheat-sheet.html",
+  "sql-not-in-null-subquery": "/cheatsheets/sql-cheat-sheet.html",
+  "python-round-half-even": "/cheatsheets/python-cheat-sheet.html",
+  "linux-chmod-x-directory-traversal": "/errors/enoent-no-such-file-or-directory.html"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -395,6 +434,8 @@ SLUGS.forEach(slug => {
   ok(slug + ": a BreadcrumbList is in the graph", !!crumbs);
   ok(slug + ": a WebPage names the question", !!web && web.name === (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]);
   ok(slug + ": the page is dated " + (MODIFIED[slug] || TODAY), !!web && web.dateModified === (MODIFIED[slug] || TODAY), web && web.dateModified);
+  ok(slug + ": datePublished is the day the evidence was read",
+    !!web && web.datePublished === (NEW10.indexOf(slug) !== -1 ? "2026-12-12" : TODAY), web && web.datePublished);
 
   const summaries = Array.from(html.matchAll(/<summary>([\s\S]*?)<\/summary>/g)).map(m => m[1]);
   const questions = faq ? faq.mainEntity.map(q => q.name) : [];
@@ -440,6 +481,20 @@ SLUGS.forEach(slug => {
     external.length === 8 && external.every(h => DESK_HREFS.indexOf(h) !== -1),
     external.filter(h => DESK_HREFS.indexOf(h) === -1));
 
+  /* ---------- 4c. the A-ADS sponsor row, on every page and in one shape ---------- */
+  ok(slug + ": carries the A-ADS adaptive unit exactly once",
+    count(html, 'data-sponsor="aads-2464504"') === 1 &&
+    count(html, 'id="aads-unit-2464504"') === 1 &&
+    count(html, "//acceptable.a-ads.com/2464504/?size=Adaptive") === 1,
+    [count(html, 'data-sponsor="aads-2464504"'), count(html, 'id="aads-unit-2464504"')]);
+  ok(slug + ": the sponsor row sits after </main> and before the footer",
+    html.indexOf("</main>") !== -1 && html.indexOf("<footer") !== -1 &&
+    html.indexOf("</main>") < html.indexOf("aads-unit-2464504") &&
+    html.indexOf("aads-unit-2464504") < html.indexOf("<footer"));
+  ok(slug + ": the sponsor row is labelled an advertisement",
+    html.indexOf('<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">') !== -1 &&
+    html.indexOf('<span class="acsp-tag">Advertisement</span>') !== -1);
+
   /* ---------- 5. the links resolve ---------- */
   const hrefs = Array.from(html.matchAll(/href="(\/[^"#?]*)"/g)).map(m => m[1]);
   const dead = hrefs.filter(h => {
@@ -455,7 +510,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/qa/' + s + '.html"') !== -1);
-  ok(slug + ": the page links the other ninety-nine answers", sisters.length === 99, sisters);
+  ok(slug + ": the page links the other one hundred and nine answers", sisters.length === 109, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about.html", "/contact.html", "/privacy.html", "/terms.html"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -470,12 +525,12 @@ ok("the hub is self-canonical", hubHead.indexOf('<link rel="canonical" href="' +
 ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,follow') !== -1);
 ok("the hub names the one hundred answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Hundred|100/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)\.html"/g)).map(m => m[1]);
-ok("the hub carries one card per answer", hubCards.length === 100, hubCards);
-ok("the hub's cards are the one hundred answers",
+ok("the hub carries one card per answer", hubCards.length === 110, hubCards);
+ok("the hub's cards are the one hundred and ten answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 100 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
+  cardDescs.length === 110 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
@@ -483,8 +538,8 @@ try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts one hundred", !!list && list.numberOfItems === 100, list && list.numberOfItems);
-ok("the hub's ItemList lists the same hundred URLs",
+ok("the hub's ItemList counts one hundred and ten", !!list && list.numberOfItems === 110, list && list.numberOfItems);
+ok("the hub's ItemList lists the same hundred and ten URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s + ".html").sort()), list && list.itemListElement.map(i => i.url));
 ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] === "CollectionPage"));
@@ -493,17 +548,30 @@ ok("the hub carries the same card and chip row as the answers",
   [count(hub, 'class="fasttrade"'), count(hub, 'class="ft-foot"')]);
 ok("the hub links all four desks in both shapes",
   DESKS.every(d => count(hub, 'href="' + d.href + '"') === 2));
+ok("the hub carries the A-ADS sponsor row once, after </main> and before the footer",
+  count(hub, 'data-sponsor="aads-2464504"') === 1 &&
+  hub.indexOf("</main>") < hub.indexOf("aads-unit-2464504") &&
+  hub.indexOf("aads-unit-2464504") < hub.indexOf("<footer"));
+ok("qa.css styles the row the unit lives in",
+  fs.readFileSync(path.join(QA, "qa.css"), "utf8").indexOf(".acsp-slot iframe{") !== -1);
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 909 URLs", locs.length === 909, locs.length);
+ok("sitemap.xml holds 919 URLs", locs.length === 919, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
-ok("the sitemap lists the one hundred and one /qa/ URLs", qaUrls.length === 101, qaUrls);
-ok("each /qa/ URL is listed once", new Set(qaUrls).size === 101, qaUrls.length - new Set(qaUrls).size);
+ok("the sitemap lists the one hundred and eleven /qa/ URLs", qaUrls.length === 111, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 111, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + "/qa/" + s + ".html") !== -1));
-ok("every /qa/ row carries the 2026-12-10 lastmod",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 101);
+/* 2026-12-12: each answer now carries its own date into the sitemap, so the
+   first hundred keep 2026-12-10 and the eleven added that day (the hub and the
+   ten answers) carry 2026-12-12. */
+ok("the first hundred /qa/ rows carry the 2026-12-10 lastmod",
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 100);
+ok("the hub and the ten answers added on 2026-12-12 carry that lastmod",
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 11);
+NEW10.forEach(s => ok("sitemap dates /qa/" + s + ".html to 2026-12-12",
+  sitemap.indexOf("<loc>" + SITE + "/qa/" + s + ".html</loc>\n    <lastmod>2026-12-12</lastmod>") !== -1));
 
 /* ---------- 8. the builders ---------- */
 const build = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-qa-pages.js"), "--check"],
@@ -526,11 +594,14 @@ ok("the sitemap's last URL is still /dev-tools/",
 const devTools = fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "utf8");
 ok("the developer-tools hub links /qa/", devTools.indexOf('href="/qa/"') !== -1);
 
-const llmsSize = fs.statSync(path.join(ROOT, "llms.txt")).size;
-ok("llms.txt stays under its 24,576-byte cap", llmsSize < 24576, llmsSize);
+const llms = fs.readFileSync(path.join(ROOT, "llms.txt"));
+const llmsGz = require("zlib").gzipSync(llms, { level: 9 }).length;
+ok("llms.txt stays under its 24,576-byte cap", llms.length < 24576, llms.length);
+ok("llms.txt stays one small fetch, under 8 KB gzipped", llmsGz < 8192, llmsGz);
+ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("one hundred and ten") !== -1);
 
 if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /qa/ checks passed (hub + 100 answers, FAQPage matches the page, 101 sitemap URLs, links resolve).");
+console.log("\nAll /qa/ checks passed (hub + 110 answers, FAQPage matches the page, 111 sitemap URLs, the A-ADS row on every page, links resolve).");
