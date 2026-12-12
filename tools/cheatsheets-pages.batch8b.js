@@ -279,7 +279,7 @@ const PAGES8B = [
       { h: "/cheatsheets/git-cheat-sheet.html", t: "The Git cheat sheet", d: "Where exit codes decide a hook: a pre-commit that returns 1 stops the commit." }
     ],
     checked: "12 December 2026",
-    runtime: "bash 5.2.37, dash 0.5.12 and GNU coreutils 9.7 (timeout) on Linux 6.12",
+    runtime: "bash 5.2.37, dash as /bin/sh and GNU coreutils 9.7 (timeout) on Linux 6.12",
     published: "2026-12-12"
   },
 

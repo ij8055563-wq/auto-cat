@@ -527,7 +527,7 @@ const PAGES8A = [
           rows: [
             ["<code>piconv -f UTF-8 -t UTF-16LE utf8.txt</code>", "wrote <code>63 00 61 00 66 00 e9 00 0a 00</code> — the same text, two bytes per character"],
             ["<code>encguess utf8.txt latin1.txt bom.txt</code>", "said <code>UTF-8</code>, <code>unknown</code>, <code>UTF-8</code>"],
-            ["<code>iconv -l</code>", "listed 1,180 names, from <code>437//</code> to <code>UTF-16</code>"],
+            ["<code>iconv -l</code>", "listed 1,180 names, reading from <code>437//</code> at the top to <code>YU//</code> at the end"],
             ["<code>locale</code>", "LANG and every LC_ variable at <code>C.UTF-8</code> in this container"],
             ["<code>od -An -tx1</code>", "the only way to see what a conversion actually wrote"]
           ]
