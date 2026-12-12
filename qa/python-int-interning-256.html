@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why 'is' Compares Equal at 256 and Not at 257 in Python | AutoCat</title>
+<meta name="description" content="CPython keeps one object for every int from -5 to 256: int('256') is int('256') was true and int('257') was false. Literal folding hides the line. Measured on CPython 3.12.16, with the strings too.">
+<meta name="keywords" content="python is 256, python integer caching, python is vs ==, small int cache -5 256, python 257 is not 257, python intern string, python identity operator, python syntaxwarning is literal">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-qa130a">
+<link rel="canonical" href="https://autocatsol.com/qa/python-int-interning-256.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Why 'is' Compares Equal at 256 and Not at 257 in Python | AutoCat">
+<meta property="og:description" content="CPython keeps one object for every int from -5 to 256: int('256') is int('256') was true and int('257') was false. Literal folding hides the line. Measured on CPython 3.12.16, with the strings too.">
+<meta property="og:url" content="https://autocatsol.com/qa/python-int-interning-256.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Why 'is' Compares Equal at 256 and Not at 257 in Python | AutoCat">
+<meta name="twitter:description" content="CPython keeps one object for every int from -5 to 256: int('256') is int('256') was true and int('257') was false. Literal folding hides the line. Measured on CPython 3.12.16, with the strings too.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/python-int-interning-256.html#webpage",
+      "url": "https://autocatsol.com/qa/python-int-interning-256.html",
+      "name": "Why is 256 the same object as 256 but 257 is not?",
+      "description": "CPython keeps one object for every int from -5 to 256: int('256') is int('256') was true and int('257') was false. Literal folding hides the line. Measured on CPython 3.12.16, with the strings too.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/python-int-interning-256.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/python-int-interning-256.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why is 256 the same object as 256 but 257 is not?",
+          "item": "https://autocatsol.com/qa/python-int-interning-256.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/python-int-interning-256.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does 256 is 256 work but 257 is 257 not?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because CPython caches the integers from −5 to 256 and builds a new object for anything outside that range: <code>int('256') is int('256')</code> was true and <code>int('257')</code> false. Literal <code>257 is 257</code> can still print true because the compiler folded the two literals into one constant."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 257 is 257 always True?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It printed true in this run because both literals became one constant in the same code object, and Python 3.12 even warns that the comparison is suspect. Built at runtime — <code>int('257') is int('257')</code>, <code>n is n + 0</code> — the answer is false."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does CPython guarantee the -5..256 cache?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It documents the range as an implementation detail, not a language rule, so a different build or a different interpreter can answer differently. That is why a program should compare values with <code>==</code> and reserve <code>is</code> for <code>None</code> and sentinels."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did two equal strings compare as identical these days and not last time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "String identity depends on interning and constant folding: a literal that looks like an identifier is interned, a concatenation of two literals is folded, but a string built by <code>json.loads</code> or <code>\"\".join</code> was a new object. Equal values, different objects."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What about True and 1?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "<code>True is 1</code> was false and <code>True == 1</code> true: bool is a subclass of int, so it compares equal to 1 and is still a different object. Identity is the wrong question for both."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 'is' faster for comparing numbers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is a pointer compare, so it is fast, and it is also wrong: the value that is one object in a test can be two in production. The microsecond saved is not worth a comparison that changes its answer with the input."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/qa/" aria-current="true">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>CPython caches -5 to 256, and folds literals inside one code object</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Python · integers</p>
+    <h1>Why is 256 the same object as 256 but 257 is not?</h1>
+    <p class="lg-meta">Answered 12 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all one hundred thirty answers</a></p>
+    <p class="lg-lede">Two values that compare equal can be one object or two, and CPython decides which by where the value came from. Integers from −5 to 256 are cached: the interpreter keeps one object for each and hands out that object every time. Outside that range a new object is built, so two equal integers are two objects and <code>is</code> is false. The confusion comes from literals, which the compiler folds: <code>257 is 257</code> printed true in this run because the two literals became one constant in the code object — the same expression written with variables prints false.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">CPython caches -5 to 256, and folds literals inside one code object</h2>
+      <ul>
+        <li><b>The cache runs from -5 to 256.</b> <code>int('-5') is int('-5')</code> and <code>int('256') is int('256')</code> were true with identical <code>id()</code>s; <code>int('-6')</code> and <code>int('257')</code> were false.</li>
+        <li><b>Literal folding hides that boundary.</b> <code>257 is 257</code> printed true in one code object because the compiler stored a single constant — which is why the same test built from variables prints false.</li>
+        <li><b>Values built at runtime are separate objects.</b> <code>int('1000') is int('1000')</code> false, <code>n is n + 0</code> false, and a <code>300</code> imported from another module was not the <code>300</code> defined in the importing file.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The boundary, measured either side of it</h2>
+      <p>Arithmetic follows the same rule, because the result is a new object unless the cache has one: <code>250+6</code> was one object and <code>250+7</code> was not; <code>0-5</code> was one object and <code>0-6</code> was not; <code>2**8</code> was, <code>2**8+1</code> was not.</p>
+      <pre><code>def mk(s): return int(s)
+for v in ("-6","-5","-4","0","255","256","257","100000"):
+    a, b = mk(v), mk(v)
+    print(v, a is b)
+# -6 False
+# -5 True
+# -4 True
+# 0 True
+# 255 True
+# 256 True
+# 257 False
+# 100000 False</code></pre>
+      <table>
+        <thead><tr><th>Value</th><th><code>a is b</code></th><th><code>id(a) == id(b)</code></th></tr></thead>
+        <tbody>
+          <tr><td><code>-6</code></td><td>False</td><td>False</td></tr>
+          <tr><td><code>-5</code></td><td>True</td><td>True</td></tr>
+          <tr><td><code>0</code></td><td>True</td><td>True</td></tr>
+          <tr><td><code>255</code></td><td>True</td><td>True</td></tr>
+          <tr><td><code>256</code></td><td>True</td><td>True</td></tr>
+          <tr><td><code>257</code></td><td>False</td><td>False</td></tr>
+          <tr><td><code>100000</code></td><td>False</td><td>False</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Why 257 is 257 can print true</h2>
+      <p>Python 3.12 warns about the ones it can see at compile time — <code>SyntaxWarning: "is" with 'int' literal. Did you mean "=="?</code> — which is the language telling you the test is not measuring what it looks like. The result also depends on the code object: the same expression in two functions, in two modules or inside a loop can produce two objects where the folded version produced one.</p>
+      <pre><code>257 is 257            # True   (SyntaxWarning in 3.12)
+-6 is -6              # True
+1.0 is 1.0            # True
+"hel" + "lo" is "hello"   # True, folded to one string
+x, y = 257, 257
+x is y                # True here too: one constant assigned twice
+int("257") is int("257")  # False — this is the honest test</code></pre>
+
+      <h2>Strings, floats and bools</h2>
+      <p>Identity is about the object, so every immutable type has the same trap and its own rules:</p>
+      <ul>
+        <li><b>String literals</b> that look like identifiers are interned: <code>"hello" is "hello"</code> true, and <code>"hel" + "lo" is "hello"</code> true as well because the compiler folded them. But <code>json.loads('"abc"') is json.loads('"abc"')</code> was false — two objects, equal values.</li>
+        <li><b><code>sys.intern()</code></b> makes a string shared on purpose: <code>sys.intern("hello world!") is k</code> was true for the literal <code>k</code>.</li>
+        <li><b><code>float</code></b> has no cache: <code>float("1.5") is float("1.5")</code> false, though <code>1.0 is 1.0</code> printed true from folding.</li>
+        <li><b><code>bool</code></b> is a subclass of <code>int</code>, and <code>True is 1</code> was false while <code>True == 1</code> was true — the identity trap in its purest form.</li>
+      </ul>
+      <pre><code>json.loads('"abc"') is json.loads('"abc"')   # False
+"".join(["hel", "lo"]) is "hello"            # False
+import sys; sys.intern("hello world!") is k     # True
+float("1.5") is float("1.5")                   # False
+True is 1, True == 1                            # (False, True)</code></pre>
+
+      <h2>One more case that catches people: two modules</h2>
+      <p>A constant imported from another module is an object from that module's code, and it need not be the same object as an equal constant in yours:</p>
+      <pre><code>// m1.py
+X = 300
+// m2.py
+import m1
+Y = 300
+m1.X is Y     # False
+m1.X == Y     # True</code></pre>
+      <div class="note"><p>This is the shape of the bug in a real program: a sentinel defined as a large integer, or a status constant, compared with <code>is</code>. It works in the module that defined it and fails in the one that imported an equal number.</p></div>
+
+      <h2>When is, and when ==</h2>
+      <p>The rule is short and worth writing on the wall:</p>
+      <ol>
+        <li><b>Use <code>is</code> for singletons</b> — <code>None</code>, <code>True</code>, <code>False</code>, a module-level sentinel object — where identity is the question being asked.</li>
+        <li><b>Use <code>==</code> for values</b>, always, including integers, strings and floats. <code>0.1 + 0.2 == 0.3</code> is a different problem with a different answer; it is not an identity question.</li>
+        <li><b>Never rely on the cache.</b> The −5..256 range is an implementation detail of CPython: it is documented in the language reference as one, and it is not a contract a program should build on.</li>
+        <li><b>Test identity only where it is the point</b> — <code>x is None</code>, <code>x is sentinel</code>, and a memo keyed by object in <code>deepcopy</code>. Everywhere else, <code>is</code> on an immutable value is a bug that happens to pass on a fast machine.</li>
+      </ol>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/python-cheat-sheet.html"><b>The Python cheat sheet</b><span>Operators, identity and the small-int detail on one page to keep beside a REPL.</span></a>
+        <a class="rel" href="/qa/python-mutable-default-argument.html"><b>The shared default argument</b><span>The other place where identity rather than equality explains a surprise in Python.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Why does 256 is 256 work but 257 is 257 not?</summary>
+        <p>Because CPython caches the integers from −5 to 256 and builds a new object for anything outside that range: <code>int('256') is int('256')</code> was true and <code>int('257')</code> false. Literal <code>257 is 257</code> can still print true because the compiler folded the two literals into one constant.</p>
+      </details>
+      <details>
+        <summary>Is 257 is 257 always True?</summary>
+        <p>No. It printed true in this run because both literals became one constant in the same code object, and Python 3.12 even warns that the comparison is suspect. Built at runtime — <code>int('257') is int('257')</code>, <code>n is n + 0</code> — the answer is false.</p>
+      </details>
+      <details>
+        <summary>Does CPython guarantee the -5..256 cache?</summary>
+        <p>It documents the range as an implementation detail, not a language rule, so a different build or a different interpreter can answer differently. That is why a program should compare values with <code>==</code> and reserve <code>is</code> for <code>None</code> and sentinels.</p>
+      </details>
+      <details>
+        <summary>Why did two equal strings compare as identical these days and not last time?</summary>
+        <p>String identity depends on interning and constant folding: a literal that looks like an identifier is interned, a concatenation of two literals is folded, but a string built by <code>json.loads</code> or <code>"".join</code> was a new object. Equal values, different objects.</p>
+      </details>
+      <details>
+        <summary>What about True and 1?</summary>
+        <p><code>True is 1</code> was false and <code>True == 1</code> true: bool is a subclass of int, so it compares equal to 1 and is still a different object. Identity is the wrong question for both.</p>
+      </details>
+      <details>
+        <summary>Is 'is' faster for comparing numbers?</summary>
+        <p>It is a pointer compare, so it is fast, and it is also wrong: the value that is one object in a test can be two in production. The microsecond saved is not worth a comparison that changes its answer with the input.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed.html">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index.html">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs.html">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction.html">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit.html">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply.html">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount.html">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc.html">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null.html">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting.html">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes.html">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order.html">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach.html">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005.html">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex.html">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/solana-mint-account-82-byte-layout.html">Where supply and decimals live in an 82-byte mint<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-getsignaturesforaddress-before-until.html">Paging getSignaturesForAddress with before and until<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed.html">base64+zstd against jsonParsed on getAccountInfo<em>Solana · RPC encoding</em></a></li>
+        <li><a href="/qa/solana-v0-loaded-addresses-index-mapping.html">Mapping an account index through address table lookups<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-system-transfer-12-byte-instruction-data.html">The 12 bytes of a System transfer<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-memo-utf8-bytes-1232-limit.html">How many Korean characters fit in a memo<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-getslot-vs-getblockheight-skipped-slots.html">Why getSlot runs ahead of getBlockHeight<em>Solana · slots</em></a></li>
+        <li><a href="/qa/solana-getblocktime-null-vs-skipped-slot.html">Why getBlockTime answers null or -32007<em>Solana · blocks</em></a></li>
+        <li><a href="/qa/solana-token-2022-account-type-byte-165.html">Why a Token-2022 account is not 165 bytes<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-epochinfo-slotindex-432000.html">Reading epoch progress from getEpochInfo<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/javascript-object-keys-integer-order.html">Why Object.keys puts integers first<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/javascript-promise-all-vs-allsettled.html">What Promise.all does when one promise fails<em>JavaScript · promises</em></a></li>
+        <li><a href="/qa/javascript-structuredclone-vs-json-roundtrip.html">structuredClone against a JSON round trip<em>JavaScript · copying</em></a></li>
+        <li><a href="/qa/python-dict-insertion-order-defaultdict.html">When a dict read inserts a key<em>Python · dictionaries</em></a></li>
+        <li><a href="/qa/sql-order-by-nulls-first-last.html">Where NULLs sort, and why engines differ<em>SQL · sorting</em></a></li>
+        <li><a href="/qa/sql-limit-without-order-by.html">Why LIMIT without ORDER BY picks a new row<em>SQL · queries</em></a></li>
+        <li><a href="/qa/http-301-302-vs-307-308-post-body.html">Why a 301 or 302 turns a POST into a GET<em>HTTP · redirects</em></a></li>
+        <li><a href="/qa/http-content-length-vs-chunked-transfer.html">Why a streamed response has no Content-Length<em>HTTP · responses</em></a></li>
+        <li><a href="/qa/git-detached-head-commit-recovery.html">Where a commit on a detached HEAD goes<em>Git · history</em></a></li>
+        <li><a href="/qa/shell-set-e-does-not-exit.html">Why set -e does not stop the script<em>Shell · scripts</em></a></li>
+        <li><a href="/qa/solana-computebudget-instruction-tags.html">Four ComputeBudget tags, and the bytes behind them<em>Solana · ComputeBudget</em></a></li>
+        <li><a href="/qa/solana-base-fee-5000-lamports-signature.html">The 5,000 lamports nobody sets and everybody pays<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-message-header-3-bytes.html">The three header bytes and the order they impose<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-token-account-165-byte-layout.html">The 165 bytes of a token account, field by field<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-transferchecked-4-accounts.html">Transfer takes three accounts, TransferChecked four<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-anchor-instruction-discriminator-8-bytes.html">The eight bytes that name an Anchor instruction<em>Solana · Anchor</em></a></li>
+        <li><a href="/qa/solana-getleaderschedule-432000-assignments.html">Why the leader schedule is 432,000 entries long<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/solana-getrecentprioritizationfees-zero-median.html">Why the fee sample is mostly zero, and what to do with it<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-version1-transaction-config.html">Version 1: the fee moved into the message<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-failed-transaction-census.html">238 of 523 failed: a block's failure census<em>Solana · failures</em></a></li>
+        <li><a href="/qa/node-readfile-vs-createreadstream.html">readFile takes the whole file, a stream does not<em>Node · files</em></a></li>
+        <li><a href="/qa/node-fetch-timeout-abortsignal.html">fetch has no timeout until you give it one<em>Node · HTTP</em></a></li>
+        <li><a href="/qa/python-mutable-default-argument.html">A default is evaluated once, at def time<em>Python · functions</em></a></li>
+        <li><a href="/qa/bash-double-bracket-vs-single-bracket.html">[ is a command; [[ is syntax<em>Shell · tests</em></a></li>
+        <li><a href="/qa/curl-silent-vs-fail-flags.html">-s hides, -S shows, -f fails<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/git-revert-vs-reset-soft.html">revert adds a commit; reset moves the branch<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-join-fanout-double-count.html">One order, three items, three times the total<em>SQL · joins</em></a></li>
+        <li><a href="/qa/node-event-loop-microtask-timer-order.html">Microtasks run before the timer, all of them<em>Node · event loop</em></a></li>
+        <li><a href="/qa/regex-catastrophic-backtracking.html">Nested quantifiers backtrack exponentially<em>Regex · performance</em></a></li>
+        <li><a href="/qa/sql-union-vs-union-all.html">UNION sorts to remove duplicates; UNION ALL does not<em>SQL · set operators</em></a></li>
+        <li><a href="/qa/node-readfile-eisdir-no-path.html">readFile on a directory: EISDIR, and no path in the error<em>Node · file system</em></a></li>
+        <li><a href="/qa/bash-kill-sigquit-background-ignored.html">kill -QUIT on a background job: delivered, then discarded<em>bash · signals</em></a></li>
+        <li><a href="/qa/linux-timeout-kill-signal-exit-code.html">timeout returns 124, but 137 when the signal was KILL<em>Linux · exit codes</em></a></li>
+        <li><a href="/qa/http-206-content-range-vs-416.html">206 carries Content-Range; 416 says the range was not satisfiable<em>HTTP · ranges</em></a></li>
+        <li><a href="/qa/execve-arg-max-single-argument-limit.html">E2BIG at 131,072 bytes: one argument has its own limit<em>Linux · processes</em></a></li>
+        <li><a href="/qa/javascript-array-at-negative-index.html">at(-1) reads the last item; [-1] reads a property<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/git-cherry-pick-new-commit-hash.html">cherry-pick copies the change into a new commit<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-not-in-null-subquery.html">NOT IN over a NULL returns nothing, not everything<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/python-round-half-even.html">round(2.5) is 2: Python rounds half to even<em>Python · numbers</em></a></li>
+        <li><a href="/qa/linux-chmod-x-directory-traversal.html">A directory needs the x bit to walk through it<em>Linux · permissions</em></a></li>
+        <li><a href="/qa/node-json-parse-prototype-pollution-proto.html">A __proto__ key: data in JSON.parse, pollution in the copy<em>JavaScript · security</em></a></li>
+        <li><a href="/qa/node-buffer-alloc-vs-allocunsafe.html">alloc zero-fills; allocUnsafe slices a shared 8 KB pool<em>Node · memory</em></a></li>
+        <li><a href="/qa/node-path-join-vs-resolve.html">join appends every segment; resolve restarts at the last absolute one<em>Node · paths</em></a></li>
+        <li><a href="/qa/bash-subshell-pipe-variable-lost.html">The loop on the right of a pipe runs in its own subshell<em>bash · pipelines</em></a></li>
+        <li><a href="/qa/git-reset-soft-mixed-hard-reflog.html">HEAD always moves; soft keeps the index, mixed resets it, hard resets the files<em>Git · undo</em></a></li>
+        <li><a href="/qa/sqlite-wal-checkpoint-concurrent-reader.html">An open read transaction blocks the checkpoint, not the writer<em>SQLite · WAL</em></a></li>
+        <li><a href="/qa/python-dict-iteration-runtimeerror-changed-size.html">The size is checked on every step; deleting changes it<em>Python · dicts</em></a></li>
+        <li><a href="/qa/python-json-dumps-ensure-ascii-korean.html">ensure_ascii defaults to True, so every non-ASCII character is escaped<em>Python · JSON</em></a></li>
+        <li><a href="/qa/linux-symlink-relative-target-resolution.html">From the directory the link is in, never the one you typed it in<em>Linux · file system</em></a></li>
+        <li><a href="/qa/sql-having-vs-where-grouping.html">WHERE filters rows before the grouping; HAVING filters the groups after<em>SQL · grouping</em></a></li>
+        <li><a href="/qa/javascript-object-freeze-shallow-nested.html">freeze() locks one object, and the objects inside it stay open<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/node-require-cache-module-reload.html">require() reads a file once and hands out the same exports forever<em>Node.js · modules</em></a></li>
+        <li><a href="/qa/python-shallow-copy-nested-list.html">a[:], list(a) and copy.copy all share the inner lists<em>Python · lists</em></a></li>
+        <li><a href="/qa/bash-empty-array-set-u-quoting.html">An empty array is not an error, but one element of it is<em>Bash · arrays</em></a></li>
+        <li><a href="/qa/git-stash-untracked-files.html">A plain stash saves tracked changes only, unless you pass -u<em>Git · stash</em></a></li>
+        <li><a href="/qa/sqlite-unique-null-multiple-rows.html">NULL never equals NULL, so the index never sees a duplicate<em>SQLite · constraints</em></a></li>
+        <li><a href="/qa/http-expect-100-continue-delay.html">The client asked permission with Expect: 100-continue and got no answer<em>HTTP · Expect</em></a></li>
+        <li><a href="/qa/linux-hardlink-vs-symlink-delete.html">The hard link is another name for the file; the symlink is only a path<em>Linux · files</em></a></li>
+        <li><a href="/qa/node-writable-write-false-drain.html">false means the buffer is full, not that the write failed<em>Node.js · streams</em></a></li>
+        <li><a href="/qa/">All one hundred thirty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the answer, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 12 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

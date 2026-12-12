@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQLite UNIQUE Allows Many NULL Rows — and How to Stop It | AutoCat</title>
+<meta name="description" content="A UNIQUE column in SQLite took three NULL rows and then refused the second 'a@b': NULL comparisons are unknown, so no duplicate is ever seen. Measured on SQLite 3.46.1, with the COALESCE fix.">
+<meta name="keywords" content="sqlite unique null multiple rows, sqlite unique constraint allows null, sqlite null distinct, unique index coalesce null, sqlite primary key null, sqlite constraint unique, sqlite insert or ignore null, sqlite is null index">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-qa130a">
+<link rel="canonical" href="https://autocatsol.com/qa/sqlite-unique-null-multiple-rows.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="SQLite UNIQUE Allows Many NULL Rows — and How to Stop It | AutoCat">
+<meta property="og:description" content="A UNIQUE column in SQLite took three NULL rows and then refused the second 'a@b': NULL comparisons are unknown, so no duplicate is ever seen. Measured on SQLite 3.46.1, with the COALESCE fix.">
+<meta property="og:url" content="https://autocatsol.com/qa/sqlite-unique-null-multiple-rows.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="SQLite UNIQUE Allows Many NULL Rows — and How to Stop It | AutoCat">
+<meta name="twitter:description" content="A UNIQUE column in SQLite took three NULL rows and then refused the second 'a@b': NULL comparisons are unknown, so no duplicate is ever seen. Measured on SQLite 3.46.1, with the COALESCE fix.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/sqlite-unique-null-multiple-rows.html#webpage",
+      "url": "https://autocatsol.com/qa/sqlite-unique-null-multiple-rows.html",
+      "name": "Why does a UNIQUE column accept more than one NULL in SQLite?",
+      "description": "A UNIQUE column in SQLite took three NULL rows and then refused the second 'a@b': NULL comparisons are unknown, so no duplicate is ever seen. Measured on SQLite 3.46.1, with the COALESCE fix.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/sqlite-unique-null-multiple-rows.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/sqlite-unique-null-multiple-rows.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does a UNIQUE column accept more than one NULL in SQLite?",
+          "item": "https://autocatsol.com/qa/sqlite-unique-null-multiple-rows.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/sqlite-unique-null-multiple-rows.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does UNIQUE allow multiple NULLs in SQLite?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the uniqueness check compares with <code>=</code>, and <code>NULL = NULL</code> is unknown rather than true. The index never finds an equal value, so any number of NULL rows pass. Three NULLs went in and the second <code>'a@b'</code> was refused in the same table."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I enforce one NULL at most?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Create the unique index over a normalised expression: <code>CREATE UNIQUE INDEX ... ON u(COALESCE(email, ''))</code> rejected the second NULL with <code>UNIQUE constraint failed: index 'idx_coalesce'</code>. A <code>NOT NULL</code> column is the alternative when the value is genuinely required."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a TEXT PRIMARY KEY allow NULL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, in a rowid table it is a unique index and took two NULLs in this run. Only <code>INTEGER PRIMARY KEY</code> maps to the rowid and cannot be NULL; a non-integer key needs <code>NOT NULL</code> written out."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did INSERT OR IGNORE insert a second NULL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because there was no conflict to ignore. A nullable unique key never conflicts with another NULL, so <code>OR IGNORE</code> behaved like a plain insert and the count went from 3 to 4."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does WHERE email = NULL return nothing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The comparison is unknown for every row, including rows whose value is NULL, so no row qualifies. <code>IS NULL</code> is the operator with a defined answer — it returned 3 rows — and SQLite's planner uses the unique index for it too."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I add a UNIQUE column to an existing table?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not with <code>ALTER TABLE ... ADD COLUMN ... UNIQUE</code>: SQLite answered <code>Cannot add a UNIQUE column</code>. Create a separate <code>CREATE UNIQUE INDEX</code> instead, which is the operation SQLite supports and the one you want to be able to run after cleaning the data."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/qa/" aria-current="true">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>NULL never equals NULL, so the index never sees a duplicate</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · SQLite · constraints</p>
+    <h1>Why does a UNIQUE column accept more than one NULL in SQLite?</h1>
+    <p class="lg-meta">Answered 12 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all one hundred thirty answers</a></p>
+    <p class="lg-lede">Three rows with no e-mail address went into a column declared <code>UNIQUE</code>, and the fourth attempt with a real address then refused a repeat of the same address. The constraint is not broken: a UNIQUE index is checked with <code>=</code>, and no comparison with NULL is ever true — so NULL matches nothing, including another NULL. Every row with a NULL in the key column is therefore unique as far as the index is concerned, and the rule applies to <code>PRIMARY KEY</code> too, where a <code>TEXT</code> key accepts NULLs as readily as a plain unique column.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">NULL never equals NULL, so the index never sees a duplicate</h2>
+      <ul>
+        <li><b>Three NULLs went into a UNIQUE column.</b> SQLite 3.46.1 accepted three <code>INSERT ... VALUES (NULL)</code> rows on <code>email TEXT UNIQUE</code>; a repeat of <code>'a@b'</code> after the first raised <code>UNIQUE constraint failed: u.email</code>.</li>
+        <li><b>= NULL matches nothing.</b> <code>WHERE email IS NULL</code> returned 3 rows and <code>WHERE email = NULL</code> returned 0, which is the same rule that lets the NULLs coexist.</li>
+        <li><b>A COALESCE index closes it.</b> <code>CREATE UNIQUE INDEX ... ON u(COALESCE(email,''))</code> rejected the second NULL with <code>UNIQUE constraint failed: index 'idx_coalesce'</code>.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What the constraint accepts, measured</h2>
+      <p>The last row is the one that costs a day of debugging: <code>INSERT OR IGNORE</code> is a common way to write an idempotent import, and on a nullable key it never ignores anything, because there is no conflict to ignore.</p>
+      <pre><code>CREATE TABLE u(email TEXT UNIQUE, k TEXT);
+INSERT INTO u(email) VALUES (NULL);   -- ok
+INSERT INTO u(email) VALUES (NULL);   -- ok
+INSERT INTO u(email) VALUES (NULL);   -- ok
+SELECT COUNT(*) FROM u;              -- 3
+INSERT INTO u(email) VALUES ('a@b');  -- ok
+INSERT INTO u(email) VALUES ('a@b');  -- UNIQUE constraint failed: u.email</code></pre>
+      <table>
+        <thead><tr><th>Statement</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><code>INSERT NULL</code> ×3</td><td>all three accepted</td></tr>
+          <tr><td><code>INSERT 'a@b'</code> twice</td><td>first accepted, second refused</td></tr>
+          <tr><td><code>WHERE email IS NULL</code></td><td>3 rows</td></tr>
+          <tr><td><code>WHERE email = NULL</code></td><td>0 rows</td></tr>
+          <tr><td><code>WHERE email IS NOT NULL</code></td><td>1 row</td></tr>
+          <tr><td><code>INSERT OR IGNORE ... NULL</code></td><td>inserted; count 3 → 4, nothing deduplicated</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Why the index cannot see a duplicate</h2>
+      <p>The index stores the NULLs — three of them — but stores no value that any other row can be equal to. A unique check is a lookup for an equal key, and <code>NULL = NULL</code> evaluates to unknown rather than true, so the lookup finds nothing to conflict with.</p>
+      <p>The same rule explains the <code>WHERE</code> line above: <code>email = NULL</code> is unknown for every row, including the rows whose value is NULL. <code>IS NULL</code> is a different operator with a defined answer, which is why the query plan can use the index for it:</p>
+      <pre><code>EXPLAIN QUERY PLAN SELECT * FROM u WHERE email IS NULL;
+-- SEARCH u USING COVERING INDEX sqlite_autoindex_u_1 (email=?)
+EXPLAIN QUERY PLAN SELECT * FROM u WHERE email = 'a@b';
+-- SEARCH u USING COVERING INDEX sqlite_autoindex_u_1 (email=?)</code></pre>
+
+      <h2>The same hole in a PRIMARY KEY and in a composite key</h2>
+      <p>A composite key behaves the same way when one column is NULL — <code>UNIQUE(a, b)</code> accepted <code>('x', NULL)</code> twice — because the comparison of the pair is unknown the moment one side is unknown. And a UNIQUE column cannot be added to an existing table at all, which is another way the constraint arrives late:</p>
+      <pre><code>ALTER TABLE u ADD COLUMN e2 TEXT UNIQUE;
+-- OperationalError: Cannot add a UNIQUE column</code></pre>
+      <div class="note"><p>In SQLite, <code>INTEGER PRIMARY KEY</code> is the rowid and cannot be NULL; the exception is <code>WITHOUT ROWID</code> tables and any non-integer primary key, where NULL is accepted unless the column is declared <code>NOT NULL</code>.</p></div>
+
+      <h2>Three ways to make the hole go away</h2>
+      <p>Pick by what the NULL is supposed to mean:</p>
+      <ol>
+        <li><b>Declare the column <code>NOT NULL</code>.</b> If the value is required, this is the honest constraint: <code>email TEXT NOT NULL UNIQUE</code> refuses the missing value at the door, with <code>NOT NULL constraint failed</code> rather than a silent third NULL.</li>
+        <li><b>A unique index on a normalised value.</b> <code>CREATE UNIQUE INDEX idx ON u(COALESCE(email, ''))</code> maps every NULL to one value, so the second NULL conflicts. Measured: <code>UNIQUE constraint failed: index 'idx_coalesce'</code>. The caveat is that an empty string and a NULL then collide, which is usually what a nullable unique column means.</li>
+        <li><b>A partial unique index.</b> <code>CREATE UNIQUE INDEX idx ON u(email) WHERE email IS NOT NULL</code> enforces uniqueness only where a value exists — the same acceptance of NULLs, but with the intent written down, and a smaller index.</li>
+      </ol>
+      <pre><code>CREATE UNIQUE INDEX u_email_nn ON u(email) WHERE email IS NOT NULL;
+CREATE UNIQUE INDEX u_email_c  ON u(COALESCE(email, ''));
+-- choose one: the second also refuses a second NULL</code></pre>
+
+      <h2>What this does not fix</h2>
+      <p>None of these constraints make an existing duplicate set valid: creating the COALESCE index on a table that already holds three NULLs fails until they are cleaned up, which is a useful audit in itself.</p>
+      <p>And a unique constraint is not a validity check. It says two rows may not share a value; it says nothing about whether the value is an address, a phone number or a well-formed string. The <code>CHECK</code> constraint and the application both have jobs the index cannot do — and <code>COUNT(*)</code> against <code>COUNT(email)</code> on the same table is the quickest way to see how many rows are relying on the NULL rule: 3 against 1 in this run.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/sql-cheat-sheet.html"><b>The SQL cheat sheet</b><span>Constraints, NULL semantics and the index forms on one page.</span></a>
+        <a class="rel" href="/errors/sqlite-constraint-unique.html"><b>SQLITE_CONSTRAINT_UNIQUE</b><span>The error code behind the refusal, with the extended codes for a primary key against a unique index.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Why does UNIQUE allow multiple NULLs in SQLite?</summary>
+        <p>Because the uniqueness check compares with <code>=</code>, and <code>NULL = NULL</code> is unknown rather than true. The index never finds an equal value, so any number of NULL rows pass. Three NULLs went in and the second <code>'a@b'</code> was refused in the same table.</p>
+      </details>
+      <details>
+        <summary>How do I enforce one NULL at most?</summary>
+        <p>Create the unique index over a normalised expression: <code>CREATE UNIQUE INDEX ... ON u(COALESCE(email, ''))</code> rejected the second NULL with <code>UNIQUE constraint failed: index 'idx_coalesce'</code>. A <code>NOT NULL</code> column is the alternative when the value is genuinely required.</p>
+      </details>
+      <details>
+        <summary>Does a TEXT PRIMARY KEY allow NULL?</summary>
+        <p>Yes, in a rowid table it is a unique index and took two NULLs in this run. Only <code>INTEGER PRIMARY KEY</code> maps to the rowid and cannot be NULL; a non-integer key needs <code>NOT NULL</code> written out.</p>
+      </details>
+      <details>
+        <summary>Why did INSERT OR IGNORE insert a second NULL?</summary>
+        <p>Because there was no conflict to ignore. A nullable unique key never conflicts with another NULL, so <code>OR IGNORE</code> behaved like a plain insert and the count went from 3 to 4.</p>
+      </details>
+      <details>
+        <summary>Why does WHERE email = NULL return nothing?</summary>
+        <p>The comparison is unknown for every row, including rows whose value is NULL, so no row qualifies. <code>IS NULL</code> is the operator with a defined answer — it returned 3 rows — and SQLite's planner uses the unique index for it too.</p>
+      </details>
+      <details>
+        <summary>Can I add a UNIQUE column to an existing table?</summary>
+        <p>Not with <code>ALTER TABLE ... ADD COLUMN ... UNIQUE</code>: SQLite answered <code>Cannot add a UNIQUE column</code>. Create a separate <code>CREATE UNIQUE INDEX</code> instead, which is the operation SQLite supports and the one you want to be able to run after cleaning the data.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids.html">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security.html">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check.html">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers.html">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding.html">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug.html">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk.html">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension.html">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript.html">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix.html">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained.html">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query.html">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling.html">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout.html">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions.html">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff.html">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5.html">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth.html">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null.html">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get.html">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching.html">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096.html">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437.html">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check.html">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install.html">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table.html">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks.html">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized.html">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation.html">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails.html">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee.html">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails.html">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp.html">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass.html">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds.html">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner.html">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak.html">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64.html">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality.html">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request.html">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed.html">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index.html">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs.html">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction.html">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit.html">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply.html">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount.html">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc.html">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null.html">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting.html">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes.html">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order.html">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach.html">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005.html">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex.html">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/solana-mint-account-82-byte-layout.html">Where supply and decimals live in an 82-byte mint<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-getsignaturesforaddress-before-until.html">Paging getSignaturesForAddress with before and until<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed.html">base64+zstd against jsonParsed on getAccountInfo<em>Solana · RPC encoding</em></a></li>
+        <li><a href="/qa/solana-v0-loaded-addresses-index-mapping.html">Mapping an account index through address table lookups<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-system-transfer-12-byte-instruction-data.html">The 12 bytes of a System transfer<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-memo-utf8-bytes-1232-limit.html">How many Korean characters fit in a memo<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-getslot-vs-getblockheight-skipped-slots.html">Why getSlot runs ahead of getBlockHeight<em>Solana · slots</em></a></li>
+        <li><a href="/qa/solana-getblocktime-null-vs-skipped-slot.html">Why getBlockTime answers null or -32007<em>Solana · blocks</em></a></li>
+        <li><a href="/qa/solana-token-2022-account-type-byte-165.html">Why a Token-2022 account is not 165 bytes<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-epochinfo-slotindex-432000.html">Reading epoch progress from getEpochInfo<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/javascript-object-keys-integer-order.html">Why Object.keys puts integers first<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/javascript-promise-all-vs-allsettled.html">What Promise.all does when one promise fails<em>JavaScript · promises</em></a></li>
+        <li><a href="/qa/javascript-structuredclone-vs-json-roundtrip.html">structuredClone against a JSON round trip<em>JavaScript · copying</em></a></li>
+        <li><a href="/qa/python-dict-insertion-order-defaultdict.html">When a dict read inserts a key<em>Python · dictionaries</em></a></li>
+        <li><a href="/qa/sql-order-by-nulls-first-last.html">Where NULLs sort, and why engines differ<em>SQL · sorting</em></a></li>
+        <li><a href="/qa/sql-limit-without-order-by.html">Why LIMIT without ORDER BY picks a new row<em>SQL · queries</em></a></li>
+        <li><a href="/qa/http-301-302-vs-307-308-post-body.html">Why a 301 or 302 turns a POST into a GET<em>HTTP · redirects</em></a></li>
+        <li><a href="/qa/http-content-length-vs-chunked-transfer.html">Why a streamed response has no Content-Length<em>HTTP · responses</em></a></li>
+        <li><a href="/qa/git-detached-head-commit-recovery.html">Where a commit on a detached HEAD goes<em>Git · history</em></a></li>
+        <li><a href="/qa/shell-set-e-does-not-exit.html">Why set -e does not stop the script<em>Shell · scripts</em></a></li>
+        <li><a href="/qa/solana-computebudget-instruction-tags.html">Four ComputeBudget tags, and the bytes behind them<em>Solana · ComputeBudget</em></a></li>
+        <li><a href="/qa/solana-base-fee-5000-lamports-signature.html">The 5,000 lamports nobody sets and everybody pays<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-message-header-3-bytes.html">The three header bytes and the order they impose<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-token-account-165-byte-layout.html">The 165 bytes of a token account, field by field<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-transferchecked-4-accounts.html">Transfer takes three accounts, TransferChecked four<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-anchor-instruction-discriminator-8-bytes.html">The eight bytes that name an Anchor instruction<em>Solana · Anchor</em></a></li>
+        <li><a href="/qa/solana-getleaderschedule-432000-assignments.html">Why the leader schedule is 432,000 entries long<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/solana-getrecentprioritizationfees-zero-median.html">Why the fee sample is mostly zero, and what to do with it<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-version1-transaction-config.html">Version 1: the fee moved into the message<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-failed-transaction-census.html">238 of 523 failed: a block's failure census<em>Solana · failures</em></a></li>
+        <li><a href="/qa/node-readfile-vs-createreadstream.html">readFile takes the whole file, a stream does not<em>Node · files</em></a></li>
+        <li><a href="/qa/node-fetch-timeout-abortsignal.html">fetch has no timeout until you give it one<em>Node · HTTP</em></a></li>
+        <li><a href="/qa/python-mutable-default-argument.html">A default is evaluated once, at def time<em>Python · functions</em></a></li>
+        <li><a href="/qa/bash-double-bracket-vs-single-bracket.html">[ is a command; [[ is syntax<em>Shell · tests</em></a></li>
+        <li><a href="/qa/curl-silent-vs-fail-flags.html">-s hides, -S shows, -f fails<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/git-revert-vs-reset-soft.html">revert adds a commit; reset moves the branch<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-join-fanout-double-count.html">One order, three items, three times the total<em>SQL · joins</em></a></li>
+        <li><a href="/qa/node-event-loop-microtask-timer-order.html">Microtasks run before the timer, all of them<em>Node · event loop</em></a></li>
+        <li><a href="/qa/regex-catastrophic-backtracking.html">Nested quantifiers backtrack exponentially<em>Regex · performance</em></a></li>
+        <li><a href="/qa/sql-union-vs-union-all.html">UNION sorts to remove duplicates; UNION ALL does not<em>SQL · set operators</em></a></li>
+        <li><a href="/qa/node-readfile-eisdir-no-path.html">readFile on a directory: EISDIR, and no path in the error<em>Node · file system</em></a></li>
+        <li><a href="/qa/bash-kill-sigquit-background-ignored.html">kill -QUIT on a background job: delivered, then discarded<em>bash · signals</em></a></li>
+        <li><a href="/qa/linux-timeout-kill-signal-exit-code.html">timeout returns 124, but 137 when the signal was KILL<em>Linux · exit codes</em></a></li>
+        <li><a href="/qa/http-206-content-range-vs-416.html">206 carries Content-Range; 416 says the range was not satisfiable<em>HTTP · ranges</em></a></li>
+        <li><a href="/qa/execve-arg-max-single-argument-limit.html">E2BIG at 131,072 bytes: one argument has its own limit<em>Linux · processes</em></a></li>
+        <li><a href="/qa/javascript-array-at-negative-index.html">at(-1) reads the last item; [-1] reads a property<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/git-cherry-pick-new-commit-hash.html">cherry-pick copies the change into a new commit<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-not-in-null-subquery.html">NOT IN over a NULL returns nothing, not everything<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/python-round-half-even.html">round(2.5) is 2: Python rounds half to even<em>Python · numbers</em></a></li>
+        <li><a href="/qa/linux-chmod-x-directory-traversal.html">A directory needs the x bit to walk through it<em>Linux · permissions</em></a></li>
+        <li><a href="/qa/node-json-parse-prototype-pollution-proto.html">A __proto__ key: data in JSON.parse, pollution in the copy<em>JavaScript · security</em></a></li>
+        <li><a href="/qa/node-buffer-alloc-vs-allocunsafe.html">alloc zero-fills; allocUnsafe slices a shared 8 KB pool<em>Node · memory</em></a></li>
+        <li><a href="/qa/node-path-join-vs-resolve.html">join appends every segment; resolve restarts at the last absolute one<em>Node · paths</em></a></li>
+        <li><a href="/qa/bash-subshell-pipe-variable-lost.html">The loop on the right of a pipe runs in its own subshell<em>bash · pipelines</em></a></li>
+        <li><a href="/qa/git-reset-soft-mixed-hard-reflog.html">HEAD always moves; soft keeps the index, mixed resets it, hard resets the files<em>Git · undo</em></a></li>
+        <li><a href="/qa/sqlite-wal-checkpoint-concurrent-reader.html">An open read transaction blocks the checkpoint, not the writer<em>SQLite · WAL</em></a></li>
+        <li><a href="/qa/python-dict-iteration-runtimeerror-changed-size.html">The size is checked on every step; deleting changes it<em>Python · dicts</em></a></li>
+        <li><a href="/qa/python-json-dumps-ensure-ascii-korean.html">ensure_ascii defaults to True, so every non-ASCII character is escaped<em>Python · JSON</em></a></li>
+        <li><a href="/qa/linux-symlink-relative-target-resolution.html">From the directory the link is in, never the one you typed it in<em>Linux · file system</em></a></li>
+        <li><a href="/qa/sql-having-vs-where-grouping.html">WHERE filters rows before the grouping; HAVING filters the groups after<em>SQL · grouping</em></a></li>
+        <li><a href="/qa/javascript-object-freeze-shallow-nested.html">freeze() locks one object, and the objects inside it stay open<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/node-require-cache-module-reload.html">require() reads a file once and hands out the same exports forever<em>Node.js · modules</em></a></li>
+        <li><a href="/qa/python-shallow-copy-nested-list.html">a[:], list(a) and copy.copy all share the inner lists<em>Python · lists</em></a></li>
+        <li><a href="/qa/bash-empty-array-set-u-quoting.html">An empty array is not an error, but one element of it is<em>Bash · arrays</em></a></li>
+        <li><a href="/qa/git-stash-untracked-files.html">A plain stash saves tracked changes only, unless you pass -u<em>Git · stash</em></a></li>
+        <li><a href="/qa/http-expect-100-continue-delay.html">The client asked permission with Expect: 100-continue and got no answer<em>HTTP · Expect</em></a></li>
+        <li><a href="/qa/linux-hardlink-vs-symlink-delete.html">The hard link is another name for the file; the symlink is only a path<em>Linux · files</em></a></li>
+        <li><a href="/qa/node-writable-write-false-drain.html">false means the buffer is full, not that the write failed<em>Node.js · streams</em></a></li>
+        <li><a href="/qa/python-int-interning-256.html">CPython caches -5 to 256, and folds literals inside one code object<em>Python · integers</em></a></li>
+        <li><a href="/qa/">All one hundred thirty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the answer, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how one standard behaves in the engines named, and every example was run or read on 12 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
