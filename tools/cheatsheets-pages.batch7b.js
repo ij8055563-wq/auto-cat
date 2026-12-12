@@ -139,7 +139,7 @@ const PAGES7B = [
           "ffmpeg -i src.mp4 -fps_mode passthrough -an fm.mp4   # the replacement"
         ]
       }, after: [
-        "The `-vsync` line is the version trap of 2026: it was deprecated in ffmpeg 5 and removed in 9, so a command copied from a 2021 answer fails on an option that no longer exists while the file it would have written is fine. `-fps_mode` takes `passthrough`, `cfr` or `vfr` and replaces both `-vsync` and `-async`."
+        "The `-vsync` line is the version trap of 2026: the option was deprecated in the 5.x line and the ffmpeg 9 build measured here does not accept it at all, so a command copied from an older answer fails on an option that no longer exists while the file it would have written is fine. `-fps_mode` takes `passthrough`, `cfr` or `vfr` and replaces both `-vsync` and `-async`."
       ] }
     ],
     faq: [
@@ -233,13 +233,13 @@ const PAGES7B = [
           "Successfully built lp",
           "Successfully installed lp-0.1",
           "",
-          "pip install --no-index -c constraints.txt pkg   # versions constrained, no index consulted",
+          "pip install --no-index -c constraints.txt lp   # a constraint that contradicts the pin",
           "ERROR: Cannot install lp because these package versions have conflicting dependencies.",
           "",
-          "pip install -r req.txt --require-hashes",
-          "ERROR: Hashes are required in --require-hashes mode, but they are missing from some requirements."
+          "pip install -r hashreq.txt --no-index            # nothing to resolve offline",
+          "ERROR: Could not find a version that satisfies the requirement lp==0.1 (from versions: none)"
         ]
-      }, note: "`-e` is for a package you are editing, and it needs a build backend the environment can find; `pip install .` copies the built wheel instead. `--require-hashes` turns the requirements file into a lock file with integrity, and it insists on `==` pins with a `--hash=` for every line — the error above is the one a partially pinned file produces." },
+      }, note: "`-e` is for a package you are editing, and it needs a build backend the environment can find; `pip install .` copies the built wheel instead. `--require-hashes` is the flag that turns a requirements file into a lock file with integrity: pip's own help says it requires a hash to check each requirement against and that it is implied when any line carries a `--hash`. It was not exercised here — this environment has no wheel to hash, and building one needs a backend it does not have — so treat the option as documented rather than measured." },
 
       { h: "The failure modes worth recognising", table: {
         head: ["Message", "What it means", "What to do"],
@@ -255,7 +255,7 @@ const PAGES7B = [
     faq: [
       { q: "Do I have to activate the environment?", a: "No. `.venv/bin/python -m pip install x` and `.venv/bin/python app.py` use the environment directly, which is what a cron job, a systemd unit or a Makefile should do. `source .venv/bin/activate` exists for the interactive case: it prepends the `bin` directory to `PATH` and exports `VIRTUAL_ENV`, nothing more." },
       { q: "Why did pip install into the system Python from inside a project?", a: "Because the `pip` on `PATH` was the system one — `/usr/local/bin/pip3` here — and pip installs into the interpreter it belongs to, not into the directory you are standing in. `python -m pip` removes the ambiguity: the `python` that runs is the one whose site-packages receives the package." },
-      { q: "What is the difference between pip freeze and pip list?", a: "`freeze` prints `name==version` lines meant to be written into a requirements file, and it leaves out packages it considers part of the environment's bootstrap. `list` prints everything importable as a table, with `--not-required` for the top-level set and `--format=freeze` for the machine-readable form of the same data." },
+      { q: "What is the difference between pip freeze and pip list?", a: "`freeze` prints `name==version` lines meant to be written into a requirements file; `list` prints everything importable as a table. Measured here, a fresh 3.12 environment answered `pip freeze` with nothing at all while `pip list` showed `pip 25.0.1`, so the two are not interchangeable as inventories. `list --not-required` narrows to the top-level packages and `--format=freeze` gives the machine-readable form of the same rows." },
       { q: "Is requirements.txt a lock file?", a: "Only if every line is pinned with `==` and, ideally, a `--hash=`. A file of loose ranges reproduces an environment on the day it is run, not the one that was tested. `pip freeze` produces pins but no hashes; `--require-hashes` makes pip refuse to install anything unpinned or unhashed, which is the setting that turns the file into a lock." },
       { q: "Why does a fresh 3.12 venv have no setuptools?", a: "Because 3.12's `ensurepip` bootstraps pip only — the setuptools and wheel that older versions installed into a new environment are gone. A project that needs setuptools at runtime (an old `setup.py`, a legacy build) has to install it, and a modern `pyproject.toml` build pulls its backend into an isolated build environment instead." }
     ],
@@ -548,6 +548,7 @@ const PAGES7B = [
         ]
       }, code: {
         lines: [
+          "# shapes below are from the redis.io CLI page, not from a server here",
           "redis-cli --scan --pattern 'user:*' | head -5",
           "redis-cli --scan --pattern 'user:*' | wc -l",
           "redis-cli --bigkeys -i 0.1",
@@ -555,9 +556,10 @@ const PAGES7B = [
           "# average sizes per key type.",
           "# Keys sampled: 55",
           "",
-          "redis-cli -r 5 -i 0.2 INCR counter_value",
+          "redis-cli -r 5 INCR counter_value",
           "(integer) 1",
-          "(integer) 2"
+          "(integer) 2",
+          "(integer) 3"
         ]
       }, after: [
         "The `-i` interval applies in `--scan` per cycle and in `--bigkeys`, `--memkeys`, `--keystats` and `--hotkeys` per 100 cycles, which is how a scan is made to cost the server almost nothing. `-r -1` with `-i 1` is the other useful loop: it repeats a command until interrupted, and the documented example is watching `used_memory_rss_human` once a second." ] },
@@ -576,6 +578,7 @@ const PAGES7B = [
 
       { h: "Exit codes and the shell", code: {
         lines: [
+          "# schematic: the replies are the CLI's documented forms, not a run from here",
           "redis-cli SET k v; echo $?        # an OK reply",
           "OK",
           "0",

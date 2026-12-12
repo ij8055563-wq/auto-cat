@@ -100,7 +100,7 @@
           "name": "What is the difference between pip freeze and pip list?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "freeze prints name==version lines meant to be written into a requirements file, and it leaves out packages it considers part of the environment's bootstrap. list prints everything importable as a table, with --not-required for the top-level set and --format=freeze for the machine-readable form of the same data."
+            "text": "freeze prints name==version lines meant to be written into a requirements file; list prints everything importable as a table. Measured here, a fresh 3.12 environment answered pip freeze with nothing at all while pip list showed pip 25.0.1, so the two are not interchangeable as inventories. list --not-required narrows to the top-level packages and --format=freeze gives the machine-readable form of the same rows."
           }
         },
         {
@@ -246,12 +246,12 @@ ERROR: No matching distribution found for nosuchpkg</code></pre>
 Successfully built lp
 Successfully installed lp-0.1
 
-pip install --no-index -c constraints.txt pkg   # versions constrained, no index consulted
+pip install --no-index -c constraints.txt lp   # a constraint that contradicts the pin
 ERROR: Cannot install lp because these package versions have conflicting dependencies.
 
-pip install -r req.txt --require-hashes
-ERROR: Hashes are required in --require-hashes mode, but they are missing from some requirements.</code></pre>
-      <div class="note"><p><code>-e</code> is for a package you are editing, and it needs a build backend the environment can find; <code>pip install .</code> copies the built wheel instead. <code>--require-hashes</code> turns the requirements file into a lock file with integrity, and it insists on <code>==</code> pins with a <code>--hash=</code> for every line — the error above is the one a partially pinned file produces.</p></div>
+pip install -r hashreq.txt --no-index            # nothing to resolve offline
+ERROR: Could not find a version that satisfies the requirement lp==0.1 (from versions: none)</code></pre>
+      <div class="note"><p><code>-e</code> is for a package you are editing, and it needs a build backend the environment can find; <code>pip install .</code> copies the built wheel instead. <code>--require-hashes</code> is the flag that turns a requirements file into a lock file with integrity: pip's own help says it requires a hash to check each requirement against and that it is implied when any line carries a <code>--hash</code>. It was not exercised here — this environment has no wheel to hash, and building one needs a backend it does not have — so treat the option as documented rather than measured.</p></div>
 
       <h2>The failure modes worth recognising</h2>
       <div class="tbl"><table>
@@ -291,7 +291,7 @@ ERROR: Hashes are required in --require-hashes mode, but they are missing from s
       </details>
       <details>
         <summary>What is the difference between pip freeze and pip list?</summary>
-        <p><code>freeze</code> prints <code>name==version</code> lines meant to be written into a requirements file, and it leaves out packages it considers part of the environment's bootstrap. <code>list</code> prints everything importable as a table, with <code>--not-required</code> for the top-level set and <code>--format=freeze</code> for the machine-readable form of the same data.</p>
+        <p><code>freeze</code> prints <code>name==version</code> lines meant to be written into a requirements file; <code>list</code> prints everything importable as a table. Measured here, a fresh 3.12 environment answered <code>pip freeze</code> with nothing at all while <code>pip list</code> showed <code>pip 25.0.1</code>, so the two are not interchangeable as inventories. <code>list --not-required</code> narrows to the top-level packages and <code>--format=freeze</code> gives the machine-readable form of the same rows.</p>
       </details>
       <details>
         <summary>Is requirements.txt a lock file?</summary>

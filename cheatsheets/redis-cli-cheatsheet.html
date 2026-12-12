@@ -217,16 +217,18 @@
       <div class="note"><p><code>-c</code> is not optional in a cluster: without it a key that lives on another node answers <code>MOVED 3999 10.0.0.4:6379</code> and the client prints the error instead of following it. <code>redis-cli --cluster check host:port</code> is the cluster-aware entry point when the question is about the cluster rather than one key.</p></div>
 
       <h2>Reading the key space without blocking it</h2>
-      <pre><code>redis-cli --scan --pattern 'user:*' | head -5
+      <pre><code># shapes below are from the redis.io CLI page, not from a server here
+redis-cli --scan --pattern 'user:*' | head -5
 redis-cli --scan --pattern 'user:*' | wc -l
 redis-cli --bigkeys -i 0.1
 # Scanning the entire keyspace to find biggest keys as well as
 # average sizes per key type.
 # Keys sampled: 55
 
-redis-cli -r 5 -i 0.2 INCR counter_value
+redis-cli -r 5 INCR counter_value
 (integer) 1
-(integer) 2</code></pre>
+(integer) 2
+(integer) 3</code></pre>
       <div class="tbl"><table>
         <thead><tr><th>Mode</th><th>What it does</th><th>Cost</th></tr></thead>
         <tbody>
@@ -257,7 +259,8 @@ redis-cli -r 5 -i 0.2 INCR counter_value
       <div class="note"><p><code>-x</code> is the flag for a value that is too big or too quoted to type: <code>redis-cli -x SET net_services &lt; /etc/services</code> is the documented example. <code>--json</code> is the modern output form and it defaults to RESP3, so <code>-2</code> is the pairing when the server or the client in the middle speaks RESP2; <code>--raw</code> is already the default whenever stdout is not a terminal, which is why a piped <code>redis-cli GET k</code> has no quotes around the value.</p></div>
 
       <h2>Exit codes and the shell</h2>
-      <pre><code>redis-cli SET k v; echo $?        # an OK reply
+      <pre><code># schematic: the replies are the CLI's documented forms, not a run from here
+redis-cli SET k v; echo $?        # an OK reply
 OK
 0
 redis-cli GETT k; echo $?         # unknown command
