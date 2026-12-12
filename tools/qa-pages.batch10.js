@@ -81,6 +81,47 @@ module.exports = [
         },
       },
       {
+        h: "When no path is passed at all: a TypeError, not an EISDIR",
+        p: [
+          "The two errors above both reached a system call, which is why one of them has a <code>path</code> and the other has none. The third shape is a call that never got that far: with no argument, or with <code>null</code>, Node's own argument check refuses before anywhere near the kernel, and the object carries only <code>code</code> — no <code>errno</code>, no <code>syscall</code>, no <code>path</code>. That is the shape to compare against when a log line shows a file error with no filename.",
+          "The five calls below were run against one directory named <code>d</code> and one name that does not exist, on Node v22.14.0:"
+        ],
+        code: {
+          lines: [
+            "const fs = require(\"node:fs\");",
+            "for (const [label, call] of [",
+            "  [\"no argument   \", () => fs.readFileSync()],",
+            "  [\"null          \", () => fs.readFileSync(null)],",
+            "  [\"42 (a number) \", () => fs.readFileSync(42)],",
+            "  [\"'d' (a folder)\", () => fs.readFileSync(\"d\")],",
+            "  [\"'nope'        \", () => fs.readFileSync(\"nope\")],",
+            "]) {",
+            "  try { call(); } catch (e) {",
+            "    console.log(label, e.name, e.code, e.errno, e.syscall, JSON.stringify(e.path));",
+            "  }",
+            "}",
+            "",
+            "no argument     TypeError ERR_INVALID_ARG_TYPE undefined undefined undefined",
+            "null            TypeError ERR_INVALID_ARG_TYPE undefined undefined undefined",
+            "42 (a number)   Error EBADF -9 fstat undefined",
+            "'d' (a folder)  Error EISDIR -21 read undefined",
+            "'nope'          Error ENOENT -2 open \"nope\""
+          ]
+        },
+        after: [
+          "Two details in that output are worth keeping. A <b>number</b> is not rejected: Node reads it as a file descriptor, so <code>42</code> fails later with <code>EBADF</code> from <code>fstat</code> — a path that arrives as a number from <code>Number()</code> or a JSON field fails one call further along and says nothing about a file. And the argument check is <b>synchronous even for the callback form</b>: <code>fs.readFile(undefined, cb)</code> throws out of the call and the callback never runs, while <code>fs.promises.readFile(undefined)</code> returns a rejected promise with the same <code>ERR_INVALID_ARG_TYPE</code>."
+        ],
+        table: {
+          head: ["Call", "Error", "Fields", "Where it was refused"],
+          rows: [
+            ["<code>fs.readFileSync('nope')</code>", "<code>ENOENT</code>", "errno, code, syscall, <b>path</b>", "<code>open(2)</code> — the kernel"],
+            ["<code>fs.readFileSync('d')</code>", "<code>EISDIR</code>", "errno, code, syscall", "<code>read(2)</code> — the kernel, after a successful open"],
+            ["<code>fs.readFileSync()</code>", "<code>TypeError</code> <code>ERR_INVALID_ARG_TYPE</code>", "<b>code only</b>", "Node's argument check, before any system call"],
+            ["<code>fs.readFileSync(42)</code>", "<code>EBADF</code>", "errno, code, syscall", "<code>fstat(2)</code> — 42 was taken as a descriptor"]
+          ]
+        }
+      },
+      {
         h: "The same situation in five notations",
         p: [
           "The errno is the kernel's, so every language has to answer with it, and each one chooses a different amount of context to attach. Read as uid 1000 on the same directory:"
@@ -234,6 +275,25 @@ module.exports = [
             ["SIGQUIT, then the job finishes on its own", "<code>0</code>", "gone after its full runtime"],
           ],
         },
+      },
+      {
+        h: "The shell you type it in decides too",
+        p: [
+          "The ignore above is one bash sets for the job it starts. bash also sets SIGQUIT to ignore for its own non-interactive process, which is the same rule one level up: the same line that kills in dash returns 0 in bash, and a script file gives the same 0 as <code>-c</code> does."
+        ],
+        code: {
+          lines: [
+            "$ bash -c 'kill -QUIT $$; echo \"rc=$?\"'",
+            "rc=0",
+            "$ dash -c 'kill -QUIT $$; echo \"rc=$?\"'",
+            "Quit",
+            "$ echo $?",
+            "131"
+          ]
+        },
+        after: [
+          "<code>Quit</code> there is the outer shell's report of a job killed by signal 3 — dash's <code>echo</code> never ran — and no <i>(core dumped)</i> follows because <code>ulimit -c</code> is 0 in this container. Signal, handler table and target can be identical while the outcome differs by shell, which is why the disposition in <code>/proc</code> is the thing to read and the exit status alone is not."
+        ]
       },
       {
         h: "The same signal in a process that resets it",

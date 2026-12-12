@@ -105,6 +105,14 @@
         },
         {
           "@type": "Question",
+          "name": "Why does ls * | xargs rm delete nothing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the shell expands the glob into ls's argument list before ls runs, and past ARG_MAX it refuses to start it: Argument list too long on stderr, no names on stdout, and xargs then runs rm with no operands — exit 123 — while every file stays. In a smaller tree it behaves worse: ls * prints a subdirectory's contents without the directory in front, so the names at this level are removed and the rest fail. Use find … -print0 | xargs -0 rm, or find … -delete."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Why did my find command delete more than I expected?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -275,6 +283,48 @@ find . -name '*.log' -print0 | xargs -0 grep -l 'error'</code></pre>
       </table></div>
       <p>Without <code>-0</code>, xargs splits on whitespace and <em>also interprets quotes and backslashes</em>: <code>a\ b.txt</code> becomes one argument, <code>a b.txt</code> becomes two, and a filename with a single quote in it is a syntax error. That is why the portable pattern is <code>-print0</code> and <code>-0</code> — three extra keystrokes that make every filename work, including the ones with a newline in them.</p>
 
+      <h2>A big directory: where <code>ls * | xargs rm</code> gives up</h2>
+      <p>The glob is expanded by the shell before <code>ls</code> runs, so every name it matched has to fit into that one process's argument list. Past the limit the shell does not start <code>ls</code> at all — it prints <code>Argument list too long</code> and no names — and <code>xargs</code> then runs its command on an empty list. GNU <code>rm</code> with no operands exits 1, xargs reports <b>123</b>, and the directory is untouched. The failure is in the expansion in front of xargs, not in xargs: a larger <code>-n</code>, <code>-P</code> or <code>-s</code> changes nothing, because the list never reaches it.</p>
+      <p>Two more things go wrong before size matters. <code>ls *</code> enters every directory it matched and prints that directory's contents under a heading, so the list mixes names in this directory with names in another; and without <code>-0</code> the list is split on whitespace again, so one name with a space becomes two arguments.</p>
+      <pre><code>$ mkdir d &amp;&amp; cd d            # 18,600 files, each name 105 bytes
+$ ls -d ./* | xargs rm
+bash: line 1: /usr/bin/ls: Argument list too long
+rm: missing operand
+Try 'rm --help' for more information.
+$ echo $?
+123
+$ ls | wc -l
+18600</code></pre>
+      <div class="note"><p><code>xargs</code> has a ceiling of its own, and it is not <code>ARG_MAX</code>: <code>xargs --show-limits</code> reported a 131,072-byte command buffer against a 2,094,095-byte POSIX limit on this machine, so it splits a list into batches about sixteen times smaller than one command line could hold. A <code>-print0 | xargs -0</code> pipeline therefore never meets E2BIG; only the expansion in front of it can.</p></div>
+
+      <h2>The same command in a tree that fits the glob</h2>
+      <p>Under the limit the command runs, and then it deletes from the wrong place: <code>ls *</code> prints a subdirectory's contents without the directory in front of each name, so <code>rm</code> removes the names at this level and cannot find the rest. Measured on four files, two of them inside <code>sub/</code>:</p>
+      <pre><code>$ ls *
+a.txt
+b.txt
+
+sub:
+c.txt
+d.txt
+$ ls * | xargs rm
+rm: cannot remove 'sub:': No such file or directory
+rm: cannot remove 'c.txt': No such file or directory
+rm: cannot remove 'd.txt': No such file or directory
+$ echo $?
+123
+$ find . -type f
+./sub/c.txt
+./sub/d.txt</code></pre>
+      <div class="warn"><p><b>Careful.</b> Half the command succeeded: the two names at this level are gone, the subdirectory's files are still there, and 123 says only that something did not happen. For anything that deletes, build the list once and read it first — <code>find . -type f -print0 &gt; list</code>, then <code>xargs -0 rm &lt; list</code> — or use <code>find . -type f -delete</code>, which never builds a list at all.</p></div>
+
+      <h2>The forms that hand names over without a glob</h2>
+      <p>On the same 18,600 files, both of these removed every one of them — exit 0, and the directory was empty afterwards:</p>
+      <pre><code>$ find . -type f -print0 | xargs -0 rm ; echo $?
+0
+$ find . -type f -exec rm {} + ; echo $?
+0</code></pre>
+      <p>Neither builds an argument list in the shell: <code>find</code> walks the tree and writes names to a pipe, or calls the command itself in batches the kernel will accept. That is the difference between a list the shell has to hold and a stream it does not.</p>
+
       <h2>The recipes worth keeping</h2>
       <pre><code># delete logs older than a week, printing what goes first
 find /var/log -type f -name '*.log' -mtime +7 -print -delete
@@ -326,6 +376,10 @@ find . -type d -empty -depth -delete</code></pre>
       <details>
         <summary>How do I pass a long list of files to one command?</summary>
         <p><code>find … -exec cmd {} +</code> batches names into as few command lines as the system allows, and <code>find … -print0 | xargs -0 cmd</code> does the same with xargs' splitting rules replaced by NUL. For a placeholder in the middle of the command, <code>xargs -I{}</code> runs once per file and is the slower, more flexible form.</p>
+      </details>
+      <details>
+        <summary>Why does ls * | xargs rm delete nothing?</summary>
+        <p>Because the shell expands the glob into <code>ls</code>'s argument list before <code>ls</code> runs, and past <code>ARG_MAX</code> it refuses to start it: <code>Argument list too long</code> on stderr, no names on stdout, and <code>xargs</code> then runs <code>rm</code> with no operands — exit 123 — while every file stays. In a smaller tree it behaves worse: <code>ls *</code> prints a subdirectory's contents without the directory in front, so the names at this level are removed and the rest fail. Use <code>find … -print0 | xargs -0 rm</code>, or <code>find … -delete</code>.</p>
       </details>
       <details>
         <summary>Why did my find command delete more than I expected?</summary>

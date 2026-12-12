@@ -197,7 +197,9 @@ const PAGES8B = [
           "124"
         ] },
         p: [
-          "<code>-k</code> is the second deadline: the signal from <code>-s</code> first, and if the process is still there a KILL after that many more seconds. The status stays timeout's own 124 because the kill was timeout's decision. Without <code>--preserve-status</code>, a script cannot tell a command that timed out from one that exited 124 on its own — which is why the flag exists."
+          "<code>-k</code> is the second deadline: the signal from <code>-s</code> first, and if the process is still there a KILL after that many more seconds. The status stays timeout's own 124 because the kill was timeout's decision. Without <code>--preserve-status</code>, a script cannot tell a command that timed out from one that exited 124 on its own — which is why the flag exists.",
+          "The 137 from <code>-s KILL</code> needs two sentences of its own, because it is not the 124 the same flag produces for other signals. <code>timeout -s KILL 1 sleep 5</code> was reported by the shell as <code>Killed</code>, and a parent reading it with <code>subprocess</code> saw return code <b>-9</b>: the KILL reached the <code>timeout</code> process itself, so that 137 is a death by signal 9 rather than an exit status. With <code>--foreground</code> the same command prints nothing and exits <b>137</b> as an ordinary status — a number a script can read, but not one that proves the command was the thing that died.",
+          "A signal named in <code>-s</code> does not otherwise move the number: <code>timeout -s QUIT 1 sleep 5</code> still returned <b>124</b>. So <code>124</code>, <code>137</code> and <code>143</code> at a timeout call site mean three different things — expired, killed and survived to report 137, or the child's own TERM status under <code>--preserve-status</code> — and a wrapper that maps all three to <i>timed out</i> is discarding the only evidence it has."
         ]
       },
       {
@@ -224,6 +226,7 @@ const PAGES8B = [
           rows: [
             ["<code>HUP</code>", "1", "reload a config, or end a session's processes"],
             ["<code>INT</code>", "2", "what Ctrl-C sends; the process may clean up"],
+            ["<code>QUIT</code>", "3", "Ctrl-\\, a core dump and status 131 — ignored by a non-interactive bash, so the same line returns 0 there"],
             ["<code>KILL</code>", "9", "cannot be caught, blocked or ignored; last resort"],
             ["<code>TERM</code>", "15", "the polite stop, and the default for kill"],
             ["<code>STOP</code>", "19", "suspend, uncatchable; CONT (18) resumes"],
@@ -233,6 +236,27 @@ const PAGES8B = [
         p: [
           "A bare <code>kill &lt;pid&gt;</code> sends TERM, not KILL, and that is the right default: a process that handles TERM can flush and close, while KILL leaves the sockets to time out and the temp files behind. <code>kill -0 &lt;pid&gt;</code> sends nothing and only tests whether the process exists, which is the portable way to poll."
         ]
+      },
+      {
+        h: "kill -QUIT is decided by the shell, not by the signal",
+        p: [
+          "QUIT is signal 3 and its default action is a <b>core dump</b>, and the shell reports that death as 131 — the same 128-plus-signal arithmetic as the table above. What makes it the odd row is that bash sets SIGQUIT to <b>ignore</b> in a non-interactive shell, so the same line returns 0 there and kills in dash:"
+        ],
+        code: {
+          lines: [
+            "$ bash -c 'kill -QUIT $$; echo \"rc=$?\"'",
+            "rc=0",
+            "$ dash -c 'kill -QUIT $$; echo \"rc=$?\"'",
+            "Quit",
+            "$ echo $?",
+            "131"
+          ]
+        },
+        after: [
+          "<code>Quit</code> in that output is the outer shell's own one-line report of a job killed by signal 3 — dash's <code>echo</code> never ran. No <i>(core dumped)</i> appeared after it because <code>ulimit -c</code> is 0 in this container, not because the default action changed.",
+          "A background job started from a script inherits the same ignored set — SIGINT and SIGQUIT, beside SIGPIPE and SIGXFSZ — so <code>kill -QUIT $pid</code> there exits 0 and the job keeps running to its own end, and <code>wait</code> then returns 0. The <code>/proc/PID/status</code> mask and the full sequence are on the Q&amp;A page <a href=\"/qa/bash-kill-sigquit-background-ignored.html\">kill -QUIT on a background job: delivered, then discarded</a>."
+        ],
+        note: "So the number a QUIT leaves behind is not a property of QUIT: bash's own shell returns 0, dash returns 131, a Python child (which resets signals at exec) shows <code>-3</code>, and a bash background job never dies at all. A check for \"did QUIT work\" has to name the shell and the process it was sent to."
       },
       {
         h: "Traps, and the pipeline status",

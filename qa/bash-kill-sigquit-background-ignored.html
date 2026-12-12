@@ -230,6 +230,16 @@ wait $pid; echo "wait after TERM: $?"</code></pre>
         </tbody>
       </table>
 
+      <h2>The shell you type it in decides too</h2>
+      <p>The ignore above is one bash sets for the job it starts. bash also sets SIGQUIT to ignore for its own non-interactive process, which is the same rule one level up: the same line that kills in dash returns 0 in bash, and a script file gives the same 0 as <code>-c</code> does.</p>
+      <pre><code>$ bash -c 'kill -QUIT $$; echo "rc=$?"'
+rc=0
+$ dash -c 'kill -QUIT $$; echo "rc=$?"'
+Quit
+$ echo $?
+131</code></pre>
+      <p><code>Quit</code> there is the outer shell's report of a job killed by signal 3 — dash's <code>echo</code> never ran — and no <i>(core dumped)</i> follows because <code>ulimit -c</code> is 0 in this container. Signal, handler table and target can be identical while the outcome differs by shell, which is why the disposition in <code>/proc</code> is the thing to read and the exit status alone is not.</p>
+
       <h2>The same signal in a process that resets it</h2>
       <p><code>-3</code> is Python's notation for <i>killed by signal 3</i>; in a shell it is the same event as status 131. Same signal, same signal handler table, opposite outcome, and the only difference is which dispositions the parent left behind.</p>
       <pre><code>import subprocess, signal, time

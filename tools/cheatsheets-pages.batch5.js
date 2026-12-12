@@ -827,6 +827,59 @@ const PAGES5 = [
         "Without `-0`, xargs splits on whitespace and <em>also interprets quotes and backslashes</em>: `a\\ b.txt` becomes one argument, `a b.txt` becomes two, and a filename with a single quote in it is a syntax error. That is why the portable pattern is `-print0` and `-0` — three extra keystrokes that make every filename work, including the ones with a newline in them."
       ] },
 
+      { h: "A big directory: where `ls * | xargs rm` gives up", p: [
+        "The glob is expanded by the shell before <code>ls</code> runs, so every name it matched has to fit into that one process's argument list. Past the limit the shell does not start <code>ls</code> at all — it prints <code>Argument list too long</code> and no names — and <code>xargs</code> then runs its command on an empty list. GNU <code>rm</code> with no operands exits 1, xargs reports <b>123</b>, and the directory is untouched. The failure is in the expansion in front of xargs, not in xargs: a larger <code>-n</code>, <code>-P</code> or <code>-s</code> changes nothing, because the list never reaches it.",
+        "Two more things go wrong before size matters. <code>ls *</code> enters every directory it matched and prints that directory's contents under a heading, so the list mixes names in this directory with names in another; and without <code>-0</code> the list is split on whitespace again, so one name with a space becomes two arguments."
+      ], code: {
+        lines: [
+          "$ mkdir d && cd d            # 18,600 files, each name 105 bytes",
+          "$ ls -d ./* | xargs rm",
+          "bash: line 1: /usr/bin/ls: Argument list too long",
+          "rm: missing operand",
+          "Try 'rm --help' for more information.",
+          "$ echo $?",
+          "123",
+          "$ ls | wc -l",
+          "18600"
+        ]
+      }, note: "<code>xargs</code> has a ceiling of its own, and it is not <code>ARG_MAX</code>: <code>xargs --show-limits</code> reported a 131,072-byte command buffer against a 2,094,095-byte POSIX limit on this machine, so it splits a list into batches about sixteen times smaller than one command line could hold. A <code>-print0 | xargs -0</code> pipeline therefore never meets E2BIG; only the expansion in front of it can." },
+
+      { h: "The same command in a tree that fits the glob", p: [
+        "Under the limit the command runs, and then it deletes from the wrong place: <code>ls *</code> prints a subdirectory's contents without the directory in front of each name, so <code>rm</code> removes the names at this level and cannot find the rest. Measured on four files, two of them inside <code>sub/</code>:"
+      ], code: {
+        lines: [
+          "$ ls *",
+          "a.txt",
+          "b.txt",
+          "",
+          "sub:",
+          "c.txt",
+          "d.txt",
+          "$ ls * | xargs rm",
+          "rm: cannot remove 'sub:': No such file or directory",
+          "rm: cannot remove 'c.txt': No such file or directory",
+          "rm: cannot remove 'd.txt': No such file or directory",
+          "$ echo $?",
+          "123",
+          "$ find . -type f",
+          "./sub/c.txt",
+          "./sub/d.txt"
+        ]
+      }, warn: "Half the command succeeded: the two names at this level are gone, the subdirectory's files are still there, and 123 says only that something did not happen. For anything that deletes, build the list once and read it first — <code>find . -type f -print0 &gt; list</code>, then <code>xargs -0 rm &lt; list</code> — or use <code>find . -type f -delete</code>, which never builds a list at all." },
+
+      { h: "The forms that hand names over without a glob", p: [
+        "On the same 18,600 files, both of these removed every one of them — exit 0, and the directory was empty afterwards:"
+      ], code: {
+        lines: [
+          "$ find . -type f -print0 | xargs -0 rm ; echo $?",
+          "0",
+          "$ find . -type f -exec rm {} + ; echo $?",
+          "0"
+        ]
+      }, after: [
+        "Neither builds an argument list in the shell: <code>find</code> walks the tree and writes names to a pipe, or calls the command itself in batches the kernel will accept. That is the difference between a list the shell has to hold and a stream it does not."
+      ] },
+
       { h: "The recipes worth keeping", code: {
         lines: [
           "# delete logs older than a week, printing what goes first",
@@ -857,6 +910,7 @@ const PAGES5 = [
       { q: "How do I delete files older than N days?", a: "`find /path -type f -mtime +N -print -delete`: the `-print` shows what the `-delete` is about to remove, and reading that list before trusting the command is the whole safety margin. `-mtime +7` means eight days and more, because the test truncates to whole periods; `-mmin` is the minutes version and does not have that off-by-one." },
       { q: "Why does -name not accept my regex?", a: "Because `-name` takes a shell glob applied to the last path component, not a regular expression: `*` and `?` work, `+` and `|` are literal characters. Use `-regex` (GNU) for a full-path regular expression, or `-name` with a glob and let `grep` do the regex on the printed names." },
       { q: "How do I pass a long list of files to one command?", a: "`find … -exec cmd {} +` batches names into as few command lines as the system allows, and `find … -print0 | xargs -0 cmd` does the same with xargs' splitting rules replaced by NUL. For a placeholder in the middle of the command, `xargs -I{}` runs once per file and is the slower, more flexible form." },
+      { q: "Why does ls * | xargs rm delete nothing?", a: "Because the shell expands the glob into `ls`'s argument list before `ls` runs, and past `ARG_MAX` it refuses to start it: `Argument list too long` on stderr, no names on stdout, and `xargs` then runs `rm` with no operands — exit 123 — while every file stays. In a smaller tree it behaves worse: `ls *` prints a subdirectory's contents without the directory in front, so the names at this level are removed and the rest fail. Use `find … -print0 | xargs -0 rm`, or `find … -delete`." },
       { q: "Why did my find command delete more than I expected?", a: "Because of `-o` and the default action. `find . -name '*.log' -o -name '*.tmp' -delete` only applies `-delete` to the second branch, but `find . -name '*.log' -o -name '*.tmp' -print -delete` is different again, and an expression with a bare `-o` at the end treats everything after the OR as the action. Parenthesise the OR: `find . \\( -name '*.log' -o -name '*.tmp' \\) -delete`." }
     ],
     links: [

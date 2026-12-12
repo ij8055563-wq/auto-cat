@@ -217,6 +217,38 @@ const fd = fs.openSync("d", "r");   // returns 3, no throw
 fs.readSync(fd, Buffer.alloc(16), 0, 16, 0);
 // Error: EISDIR: illegal operation on a directory, read</code></pre>
 
+      <h2>When no path is passed at all: a TypeError, not an EISDIR</h2>
+      <p>The two errors above both reached a system call, which is why one of them has a <code>path</code> and the other has none. The third shape is a call that never got that far: with no argument, or with <code>null</code>, Node's own argument check refuses before anywhere near the kernel, and the object carries only <code>code</code> — no <code>errno</code>, no <code>syscall</code>, no <code>path</code>. That is the shape to compare against when a log line shows a file error with no filename.</p>
+      <p>The five calls below were run against one directory named <code>d</code> and one name that does not exist, on Node v22.14.0:</p>
+      <pre><code>const fs = require("node:fs");
+for (const [label, call] of [
+  ["no argument   ", () =&gt; fs.readFileSync()],
+  ["null          ", () =&gt; fs.readFileSync(null)],
+  ["42 (a number) ", () =&gt; fs.readFileSync(42)],
+  ["'d' (a folder)", () =&gt; fs.readFileSync("d")],
+  ["'nope'        ", () =&gt; fs.readFileSync("nope")],
+]) {
+  try { call(); } catch (e) {
+    console.log(label, e.name, e.code, e.errno, e.syscall, JSON.stringify(e.path));
+  }
+}
+
+no argument     TypeError ERR_INVALID_ARG_TYPE undefined undefined undefined
+null            TypeError ERR_INVALID_ARG_TYPE undefined undefined undefined
+42 (a number)   Error EBADF -9 fstat undefined
+'d' (a folder)  Error EISDIR -21 read undefined
+'nope'          Error ENOENT -2 open "nope"</code></pre>
+      <table>
+        <thead><tr><th>Call</th><th>Error</th><th>Fields</th><th>Where it was refused</th></tr></thead>
+        <tbody>
+          <tr><td><code>fs.readFileSync('nope')</code></td><td><code>ENOENT</code></td><td>errno, code, syscall, <b>path</b></td><td><code>open(2)</code> — the kernel</td></tr>
+          <tr><td><code>fs.readFileSync('d')</code></td><td><code>EISDIR</code></td><td>errno, code, syscall</td><td><code>read(2)</code> — the kernel, after a successful open</td></tr>
+          <tr><td><code>fs.readFileSync()</code></td><td><code>TypeError</code> <code>ERR_INVALID_ARG_TYPE</code></td><td><b>code only</b></td><td>Node's argument check, before any system call</td></tr>
+          <tr><td><code>fs.readFileSync(42)</code></td><td><code>EBADF</code></td><td>errno, code, syscall</td><td><code>fstat(2)</code> — 42 was taken as a descriptor</td></tr>
+        </tbody>
+      </table>
+      <p>Two details in that output are worth keeping. A <b>number</b> is not rejected: Node reads it as a file descriptor, so <code>42</code> fails later with <code>EBADF</code> from <code>fstat</code> — a path that arrives as a number from <code>Number()</code> or a JSON field fails one call further along and says nothing about a file. And the argument check is <b>synchronous even for the callback form</b>: <code>fs.readFile(undefined, cb)</code> throws out of the call and the callback never runs, while <code>fs.promises.readFile(undefined)</code> returns a rejected promise with the same <code>ERR_INVALID_ARG_TYPE</code>.</p>
+
       <h2>The same situation in five notations</h2>
       <p>The errno is the kernel's, so every language has to answer with it, and each one chooses a different amount of context to attach. Read as uid 1000 on the same directory:</p>
       <table>
