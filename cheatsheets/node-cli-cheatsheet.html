@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>node CLI Cheat Sheet: -e, --check, --env-file, exit 9 | AutoCat</title>
+<meta name="description" content="node v22.14.0 from the shell: -e and -p, --check's exit 1 on a syntax error, --env-file that exits 9 when the file is missing, --input-type=module and the --test summary.">
+<meta name="keywords" content="node cli cheat sheet, node -e, node --check syntax, node --env-file, node exit code 9, node --input-type=module, node --test, node --test-reporter tap, NODE_OPTIONS not allowed, process.exitCode, node argv">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets51">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/node-cli-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="node CLI Cheat Sheet: -e, --check, --env-file, exit 9 | AutoCat">
+<meta property="og:description" content="node v22.14.0 from the shell: -e and -p, --check's exit 1 on a syntax error, --env-file that exits 9 when the file is missing, --input-type=module and the --test summary.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/node-cli-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="node CLI Cheat Sheet: -e, --check, --env-file, exit 9 | AutoCat">
+<meta name="twitter:description" content="node v22.14.0 from the shell: -e and -p, --check's exit 1 on a syntax error, --env-file that exits 9 when the file is missing, --input-type=module and the --test summary.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/node-cli-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/node-cli-cheatsheet.html",
+      "name": "node CLI cheat sheet: the flags you type before the file name",
+      "description": "node v22.14.0 from the shell: -e and -p, --check's exit 1 on a syntax error, --env-file that exits 9 when the file is missing, --input-type=module and the --test summary.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/node-cli-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/node-cli-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "node CLI cheat sheet: the flags you type before the file name",
+          "item": "https://autocatsol.com/cheatsheets/node-cli-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/node-cli-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does node --check actually check?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "That the file parses as the module type node would give it — no execution, no imports resolved, no type checking. The measured bad file failed on const = 1 with SyntaxError and exit 1, while a file that calls an undefined function would pass. It is the cheapest pre-flight for a generated or downloaded script."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did node exit with 9?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the command line itself was wrong: a missing --env-file path and a flag not allowed in NODE_OPTIONS both exit 9 before any user code runs. It is node's invalid-argument status, so the fix is in the invocation or the environment, not in the script."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I run an ES module from a string?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pass --input-type=module with -e, -p or stdin; without it the string is CommonJS and an import declaration is a syntax error. The other route works in both systems: the dynamic import() expression returns a promise, which is why node -e 'import(\"node:os\").then(...)' printed linux under the default CommonJS mode."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does process.exit() flush console output?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not reliably. process.exit() ends the process as soon as it is called, so a write to a pipe that has not been flushed can be lost — the measured pattern that keeps output is process.exitCode = 3 and letting the loop drain. For a CLI that prints and then fails, set the code and return."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The node CLI cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · node · the command line</p>
+    <h1>node CLI cheat sheet: the flags you type before the file name</h1>
+    <p class="lg-meta">Checked 12 December 2026 · node v22.14.0 on Linux 6.12, run from a shell with no package.json in the working directory · <a href="/cheatsheets/">all fifty-one sheets</a></p>
+    <p class="lg-lede">The node command has one job — read a file or a string and run it as CommonJS or as an ES module — and the flags exist to answer which of those it is, before anything runs. The two that surprise people are <code>--check</code>, which parses without executing and returns 1 on a syntax error, and <code>--env-file</code>, which exits 9 rather than continuing when the file is missing. Everything below came from node v22.14.0 on 12 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The node CLI cheat sheet in three lines</h2>
+      <ul>
+        <li><b>-e runs a string, -p prints what it returns.</b> <code>node -e 'console.log(1+1)'</code> printed 2; <code>node -p 'process.version'</code> printed <code>v22.14.0</code> without a template literal around it.</li>
+        <li><b>--check parses and stops.</b> A valid file exited 0 with no output; <code>const = 1;</code> printed <code>SyntaxError: Unexpected token '='</code> and exited 1, without running a line.</li>
+        <li><b>A missing --env-file is exit 9.</b> <code>node --env-file=nope.env -e '1'</code> printed <code>node: nope.env: not found</code> and returned 9 — not 1.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Run, print, parse</h2>
+      <p><code>-p</code> is <code>-e</code> with the result printed, and it prints with <code>console.log</code>'s formatting rather than JSON — <code>node -p '[1,2]'</code> prints <code>[ 1, 2 ]</code>, while <code>node -p 'JSON.stringify([1,2])'</code> prints <code>[1,2]</code>. <code>--check</code> is a parser, not a linter: a file that references an undefined variable passes, and only syntax is decided.</p>
+      <pre><code>$ node --version
+v22.14.0
+$ node -e 'console.log(1+1)'
+2
+$ node -p 'process.version'
+v22.14.0
+
+$ node --check ok.mjs; echo $?
+0
+$ node --check bad.js; echo $?
+bad.js:1
+const = 1;
+      ^
+SyntaxError: Unexpected token '='
+1</code></pre>
+
+      <h2>Which module system</h2>
+      <p>There is no flag that makes <code>import</code> a declaration work in a CommonJS context; the two ways are <code>--input-type=module</code> for a string or stdin, and the dynamic <code>import()</code> expression, which works in both. <code>require</code> is still defined under <code>-e</code> because the default there is CommonJS, which is why a one-liner can reach for <code>fs</code> without an import.</p>
+      <pre><code>$ echo 'import os from "node:os"; console.log(os.arch())' | node --input-type=module
+x64
+$ node -e 'import("node:os").then(o =&gt; console.log(o.platform()))'
+linux
+$ node -e 'console.log(typeof require, typeof module)'
+function object</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Input</th><th>Treated as</th><th>How to change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>.mjs</code></td><td>ES module</td><td>none needed</td></tr>
+          <tr><td><code>.cjs</code></td><td>CommonJS</td><td>none needed</td></tr>
+          <tr><td><code>.js</code></td><td>CommonJS, unless the nearest <code>package.json</code> says <code>"type": "module"</code></td><td>add the field, or rename</td></tr>
+          <tr><td><code>-e</code> / <code>-p</code></td><td>CommonJS</td><td><code>--input-type=module</code></td></tr>
+          <tr><td>stdin</td><td>CommonJS</td><td><code>--input-type=module</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>--env-file, and the exit code it owns</h2>
+      <p>The file is parsed as KEY=VALUE lines, comments start with <code>#</code>, and an existing variable in the real environment is not overwritten — <code>--env-file</code> fills gaps rather than replacing. The exit code 9 is node's own <i>invalid argument</i> status, shared with a disallowed <code>NODE_OPTIONS</code> entry, and it is worth treating as <i>the command line was wrong</i> rather than <i>the program failed</i>.</p>
+      <pre><code>$ printf 'FOO=bar\n# comment\nBAZ=qux\n' &gt; .env
+$ node --env-file=.env -e 'console.log(process.env.FOO, process.env.BAZ)'
+bar qux
+
+$ node --env-file=nope.env -e '1'; echo $?
+node: nope.env: not found
+9
+
+$ NODE_OPTIONS=--bogus node -e '1'; echo $?
+node: --bogus is not allowed in NODE_OPTIONS
+9</code></pre>
+      <div class="warn"><p><b>Careful.</b> <code>NODE_OPTIONS</code> only accepts a subset of flags — the ones that are safe to apply to every node process a machine starts. <code>--bogus</code> stopped the process with <code>not allowed in NODE_OPTIONS</code> and exit 9 before any user code ran, which is the failure a CI image with a copied environment line hits first.</p></div>
+
+      <h2>Exit status, -e, and the two ways to set it</h2>
+      <p><code>process.exitCode</code> sets the status and lets the event loop drain, so pending writes finish; <code>process.exit()</code> ends the process immediately and can truncate output that was still buffered. An uncaught exception and an unhandled rejection both leave with 1, which is also the status of any ordinary thrown error — so 1 in a log says <i>something threw</i> and nothing more specific.</p>
+      <pre><code>$ node -e 'process.exitCode = 3; console.log("done")'; echo $?
+done
+3
+$ node -e 'process.exit(3)'; echo $?
+3
+$ node -e 'throw new Error("boom")'; echo $?
+1
+$ node -e 'Promise.reject(new Error("nope"))'; echo $?
+1</code></pre>
+
+      <h2>The test runner in the binary</h2>
+      <p>The reporter is a flag rather than a dependency, so a CI job can pick TAP and hand it to anything that reads it. The status is 1 when any test fails and 0 when all pass, which is the only thing a pipeline needs; the counts above come from a single test file with one passing test.</p>
+      <pre><code>$ node --test t.test.js
+# tests 1
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 226.672596
+
+$ node --test f.test.js &gt;/dev/null 2&gt;&amp;1; echo $?
+1
+$ node --test --test-reporter=tap t.test.js | head -3
+TAP version 13
+# Subtest: ok
+ok 1 - ok</code></pre>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/npm-cheatsheet.html"><b>The npm cheat sheet</b><span>The other half of the same runtime: <code>ci</code> against <code>install</code>, lifecycle scripts and the exit code that passes through.</span></a>
+        <a class="rel" href="/cheatsheets/exit-codes-signals-cheatsheet.html"><b>The exit codes and signals cheat sheet</b><span>Why 1 means <i>something threw</i>, and what 130 and 143 mean when the shell ends a node process.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>The JSON formatter and the diff checker for the output a node script prints.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>What does node --check actually check?</summary>
+        <p>That the file parses as the module type node would give it — no execution, no imports resolved, no type checking. The measured bad file failed on const = 1 with SyntaxError and exit 1, while a file that calls an undefined function would pass. It is the cheapest pre-flight for a generated or downloaded script.</p>
+      </details>
+      <details>
+        <summary>Why did node exit with 9?</summary>
+        <p>Because the command line itself was wrong: a missing --env-file path and a flag not allowed in NODE_OPTIONS both exit 9 before any user code runs. It is node's invalid-argument status, so the fix is in the invocation or the environment, not in the script.</p>
+      </details>
+      <details>
+        <summary>How do I run an ES module from a string?</summary>
+        <p>Pass --input-type=module with -e, -p or stdin; without it the string is CommonJS and an import declaration is a syntax error. The other route works in both systems: the dynamic import() expression returns a promise, which is why node -e 'import("node:os").then(...)' printed linux under the default CommonJS mode.</p>
+      </details>
+      <details>
+        <summary>Does process.exit() flush console output?</summary>
+        <p>Not reliably. process.exit() ends the process as soon as it is called, so a write to a pipe that has not been flushed can be lost — the measured pattern that keeps output is process.exitCode = 3 and letting the loop drain. For a CLI that prints and then fails, set the code and return.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/ss-sockets-cheatsheet.html">The ss cheat sheet<em>networking · sockets and ports</em></a></li>
+        <li><a href="/cheatsheets/checksums-sha256-cheatsheet.html">The checksum cheat sheet<em>Linux · checksums and hashes</em></a></li>
+        <li><a href="/cheatsheets/diff-cmp-cheatsheet.html">The diff cheat sheet<em>Linux · comparing files</em></a></li>
+        <li><a href="/cheatsheets/file-encoding-iconv-cheatsheet.html">The file and iconv cheat sheet<em>Linux · encodings</em></a></li>
+        <li><a href="/cheatsheets/tr-paste-join-cheatsheet.html">The tr, paste, join and comm cheat sheet<em>Linux · text columns</em></a></li>
+        <li><a href="/cheatsheets/disk-usage-df-du-cheatsheet.html">The df and du cheat sheet<em>Linux · disk and files</em></a></li>
+        <li><a href="/cheatsheets/process-priority-nice-cheatsheet.html">The nice and renice cheat sheet<em>Linux · scheduling and limits</em></a></li>
+        <li><a href="/cheatsheets/exit-codes-signals-cheatsheet.html">The exit codes and signals cheat sheet<em>shell · exit codes and signals</em></a></li>
+        <li><a href="/cheatsheets/proc-filesystem-cheatsheet.html">The /proc cheat sheet<em>Linux · processes</em></a></li>
+        <li><a href="/cheatsheets/dd-cheatsheet.html">The dd cheat sheet<em>Linux · disks and copies</em></a></li>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All fifty-one, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

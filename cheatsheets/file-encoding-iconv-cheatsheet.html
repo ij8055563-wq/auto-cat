@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>file and iconv Cheat Sheet: BOM, Latin-1, bad bytes | AutoCat</title>
+<meta name="description" content="file 5.46 and glibc iconv 2.41: the four strings file prints for text, the BOM it names, the byte that stops a conversion at position 3, //TRANSLIT, and encguess answering unknown.">
+<meta name="keywords" content="file command cheat sheet, file --mime-encoding, iconv cheat sheet, iconv illegal input sequence, iconv -c, iconv TRANSLIT, utf-8 bom, latin-1 to utf-8, encguess, piconv utf-16le, detect file encoding linux">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets51">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/file-encoding-iconv-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="file and iconv Cheat Sheet: BOM, Latin-1, bad bytes | AutoCat">
+<meta property="og:description" content="file 5.46 and glibc iconv 2.41: the four strings file prints for text, the BOM it names, the byte that stops a conversion at position 3, //TRANSLIT, and encguess answering unknown.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/file-encoding-iconv-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="file and iconv Cheat Sheet: BOM, Latin-1, bad bytes | AutoCat">
+<meta name="twitter:description" content="file 5.46 and glibc iconv 2.41: the four strings file prints for text, the BOM it names, the byte that stops a conversion at position 3, //TRANSLIT, and encguess answering unknown.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/file-encoding-iconv-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/file-encoding-iconv-cheatsheet.html",
+      "name": "file and iconv cheat sheet: what the bytes are, and the byte that stops a conversion",
+      "description": "file 5.46 and glibc iconv 2.41: the four strings file prints for text, the BOM it names, the byte that stops a conversion at position 3, //TRANSLIT, and encguess answering unknown.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/file-encoding-iconv-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/file-encoding-iconv-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "file and iconv cheat sheet: what the bytes are, and the byte that stops a conversion",
+          "item": "https://autocatsol.com/cheatsheets/file-encoding-iconv-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/file-encoding-iconv-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I convert a file to UTF-8 without breaking it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pass the source encoding explicitly with -f, write to a new file, and only replace the original after iconv exited 0 and file -b --mime-encoding reports utf-8 on the result. Redirecting onto the input file truncates it before iconv reads it, and a failed conversion still leaves whatever it had already written."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does iconv say illegal input sequence?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the bytes you named as the source do not form a valid sequence in that encoding, or they form characters the target cannot represent. glibc iconv names the byte offset — position 3 in the measured file — and exits 1 after writing the part it converted. -c skips the bad bytes, //TRANSLIT approximates the characters, and neither is a substitute for knowing the source encoding."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does file say ASCII for a file that contains accents?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It does not, if the accents are really there: the same four lines read ASCII text, Unicode text UTF-8, ISO-8859 text and UTF-8 with BOM. What does happen is the reverse assumption — a file of pure ASCII is reported as ASCII rather than UTF-8 because it is valid in both, and a UTF-16 file with a BOM can be named Unicode text while its NULs make a naive reader treat it as binary."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a BOM and should I keep it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A byte-order mark is U+FEFF written at the start of a file, three bytes EF BB BF in UTF-8, used to signal the byte order in UTF-16 and sometimes kept as a signature in UTF-8. file reports it, most parsers skip it, and a shell tool that reads the first line will include it in the first field. For JSON and CSV that something else parses, stripping it is usually safer than keeping it."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The file and iconv cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Linux · encodings</p>
+    <h1>file and iconv cheat sheet: what the bytes are, and the byte that stops a conversion</h1>
+    <p class="lg-meta">Checked 12 December 2026 · file 5.46, glibc iconv 2.41, Perl 5.40.1 (piconv, encguess) and coreutils 9.7 (od) on Linux 6.12 with LANG=C.UTF-8 · <a href="/cheatsheets/">all fifty-one sheets</a></p>
+    <p class="lg-lede">Two commands answer almost every encoding question: <code>file</code> says what the bytes look like, and <code>iconv</code> rewrites them as another character set. The trap is that both are heuristic in one direction and strict in the other — <code>file</code> will call a Latin-1 file ASCII if it happens to hold only ASCII bytes, and <code>iconv</code> refuses to guess at all, stopping on the first byte the target set cannot represent. Every line below was run on 12 December 2026 with file 5.46 and glibc 2.41.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The file and iconv cheat sheet in three lines</h2>
+      <ul>
+        <li><b>file names the encoding, -i names the MIME one.</b> <code>file -b</code> prints <code>ISO-8859 text</code>; <code>file -b --mime</code> prints <code>text/plain; charset=iso-8859-1</code>, which is the form a mail or HTTP header wants.</li>
+        <li><b>A BOM is visible in the output.</b> The same UTF-8 text with a byte-order mark reads <code>Unicode text, UTF-8 (with BOM) text</code> — the mark is at the start of the file and belongs to no character.</li>
+        <li><b>iconv stops, it does not skip.</b> On a byte its target cannot encode it prints <code>illegal input sequence at position 3</code>, writes the bytes it had already converted and exits 1.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The five strings file prints</h2>
+      <p>The last line is the important one: a single NUL byte makes the whole file <code>data</code>, however much text surrounds it. For anything that must be text, that is the check to run before parsing — a UTF-16 file is full of NULs and reads as <code>data</code> too, which is why the <code>--mime</code> form of the same file is worth reading rather than the short description.</p>
+      <pre><code>$ printf 'plain ascii\n' &gt; ascii.txt
+$ printf 'caf\303\251\n'  &gt; utf8.txt
+$ printf 'caf\351\n'      &gt; latin1.txt
+$ printf '\357\273\277bom text\n' &gt; bom.txt
+$ printf 'hello\000world\n' &gt; bin.dat
+
+$ file -b ascii.txt utf8.txt latin1.txt bom.txt bin.dat
+ASCII text
+Unicode text, UTF-8 text
+ISO-8859 text
+Unicode text, UTF-8 (with BOM) text
+data</code></pre>
+
+      <h2>MIME, and the check that catches a wrong guess</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>Output for the Latin-1 file</th></tr></thead>
+        <tbody>
+          <tr><td><code>file -b latin1.txt</code></td><td><code>ISO-8859 text</code></td></tr>
+          <tr><td><code>file -b --mime latin1.txt</code></td><td><code>text/plain; charset=iso-8859-1</code></td></tr>
+          <tr><td><code>file -bi latin1.txt</code></td><td><code>text/plain; charset=iso-8859-1</code></td></tr>
+          <tr><td><code>file -b --mime bom.txt</code></td><td><code>text/plain; charset=utf-8</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>file</code> is a heuristic and it says so in its own manual. It reads the first block of bytes and looks for patterns: valid UTF-8 multi-byte sequences, BOMs, and the byte ranges that Latin-1 uses. A file that is ASCII is also valid UTF-8 and is named ASCII, which is not wrong — it is just not the answer to <i>what will this file become</i>.</p></div>
+
+      <h2>Converting, and the byte that stops it</h2>
+      <p>The second block is the one to remember: the conversion had already written <code>caf</code> when it hit the byte at offset 3, so the output is a truncated string with no newline and the exit status is 1. A pipeline that ignores that status has just written a damaged file over a good one. <code>-c</code> drops the offending byte instead and exits 0, which is the right flag for a best-effort conversion and the wrong one for a checksummed artefact.</p>
+      <p>The <code>//TRANSLIT</code> suffix asks the target set for an approximation: <code>é</code> became <code>e</code>, so a name stays readable in ASCII. It is a transliteration, not a conversion — the text is no longer the same text.</p>
+      <pre><code>$ iconv -f ISO-8859-1 -t UTF-8 latin1.txt | od -An -c
+   c   a   f 303 251  \n
+
+$ iconv -f UTF-8 -t ASCII latin1.txt; echo $?
+iconv: illegal input sequence at position 3
+caf1
+
+$ iconv -c -f UTF-8 -t ASCII latin1.txt | od -An -c
+   c   a   f  \n
+
+$ iconv -f UTF-8 -t ASCII//TRANSLIT utf8.txt
+cafe
+$ echo $?
+0</code></pre>
+
+      <h2>The rest of the kit</h2>
+      <p><code>encguess</code> is worth one warning: it answered <code>unknown</code> for a file that <code>file</code> named <code>ISO-8859 text</code>. A guessing tool that returns success is not evidence of an encoding; the bytes are. When two sources disagree, <code>od</code> settles it — <code>c3 a9</code> is <code>é</code> in UTF-8 and <code>e9</code> alone is <code>é</code> in Latin-1.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>What it did here</th></tr></thead>
+        <tbody>
+          <tr><td><code>piconv -f UTF-8 -t UTF-16LE utf8.txt</code></td><td>wrote <code>63 00 61 00 66 00 e9 00 0a 00</code> — the same text, two bytes per character</td></tr>
+          <tr><td><code>encguess utf8.txt latin1.txt bom.txt</code></td><td>said <code>UTF-8</code>, <code>unknown</code>, <code>UTF-8</code></td></tr>
+          <tr><td><code>iconv -l</code></td><td>listed 1,180 names, from <code>437//</code> to <code>UTF-16</code></td></tr>
+          <tr><td><code>locale</code></td><td>LANG and every LC_ variable at <code>C.UTF-8</code> in this container</td></tr>
+          <tr><td><code>od -An -tx1</code></td><td>the only way to see what a conversion actually wrote</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>A conversion that is safe to run twice</h2>
+      <p>Writing to a temporary file and renaming it is what keeps the original intact; redirecting onto the input file truncates it before iconv reads a byte. And because iconv will happily convert a UTF-8 file that is <i>also</i> valid Latin-1, the check afterwards is the only thing standing between a double conversion and a file of mojibake.</p>
+      <pre><code># fail loudly instead of writing half a file
+if ! iconv -f ISO-8859-1 -t UTF-8 in.txt &gt; out.txt; then
+  rm -f out.txt
+  echo "conversion failed: not ISO-8859-1" &gt;&amp;2
+  exit 1
+fi
+
+# check the result before trusting it
+file -b --mime-encoding out.txt      # utf-8
+LC_ALL=C grep -c $'\r' out.txt      # CRLF left over from a Windows export</code></pre>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/base64-url-encoding-cheatsheet.html"><b>The Base64 cheat sheet</b><span>What the same bytes look like when they travel as text: the alphabet, the padding and the URL-safe variant.</span></a>
+        <a class="rel" href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html"><b>The CSV escaping cheat sheet</b><span>The BOM at the front of an export, and the quoting rules that decide whether a field survives a round trip.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>The CSV and JSON converter, which is where a wrongly decoded export usually ends up first.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>How do I convert a file to UTF-8 without breaking it?</summary>
+        <p>Pass the source encoding explicitly with -f, write to a new file, and only replace the original after iconv exited 0 and file -b --mime-encoding reports utf-8 on the result. Redirecting onto the input file truncates it before iconv reads it, and a failed conversion still leaves whatever it had already written.</p>
+      </details>
+      <details>
+        <summary>Why does iconv say illegal input sequence?</summary>
+        <p>Because the bytes you named as the source do not form a valid sequence in that encoding, or they form characters the target cannot represent. glibc iconv names the byte offset — position 3 in the measured file — and exits 1 after writing the part it converted. -c skips the bad bytes, //TRANSLIT approximates the characters, and neither is a substitute for knowing the source encoding.</p>
+      </details>
+      <details>
+        <summary>Why does file say ASCII for a file that contains accents?</summary>
+        <p>It does not, if the accents are really there: the same four lines read ASCII text, Unicode text UTF-8, ISO-8859 text and UTF-8 with BOM. What does happen is the reverse assumption — a file of pure ASCII is reported as ASCII rather than UTF-8 because it is valid in both, and a UTF-16 file with a BOM can be named Unicode text while its NULs make a naive reader treat it as binary.</p>
+      </details>
+      <details>
+        <summary>What is a BOM and should I keep it?</summary>
+        <p>A byte-order mark is U+FEFF written at the start of a file, three bytes EF BB BF in UTF-8, used to signal the byte order in UTF-16 and sometimes kept as a signature in UTF-8. file reports it, most parsers skip it, and a shell tool that reads the first line will include it in the first field. For JSON and CSV that something else parses, stripping it is usually safer than keeping it.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/ss-sockets-cheatsheet.html">The ss cheat sheet<em>networking · sockets and ports</em></a></li>
+        <li><a href="/cheatsheets/checksums-sha256-cheatsheet.html">The checksum cheat sheet<em>Linux · checksums and hashes</em></a></li>
+        <li><a href="/cheatsheets/diff-cmp-cheatsheet.html">The diff cheat sheet<em>Linux · comparing files</em></a></li>
+        <li><a href="/cheatsheets/tr-paste-join-cheatsheet.html">The tr, paste, join and comm cheat sheet<em>Linux · text columns</em></a></li>
+        <li><a href="/cheatsheets/disk-usage-df-du-cheatsheet.html">The df and du cheat sheet<em>Linux · disk and files</em></a></li>
+        <li><a href="/cheatsheets/process-priority-nice-cheatsheet.html">The nice and renice cheat sheet<em>Linux · scheduling and limits</em></a></li>
+        <li><a href="/cheatsheets/exit-codes-signals-cheatsheet.html">The exit codes and signals cheat sheet<em>shell · exit codes and signals</em></a></li>
+        <li><a href="/cheatsheets/proc-filesystem-cheatsheet.html">The /proc cheat sheet<em>Linux · processes</em></a></li>
+        <li><a href="/cheatsheets/dd-cheatsheet.html">The dd cheat sheet<em>Linux · disks and copies</em></a></li>
+        <li><a href="/cheatsheets/node-cli-cheatsheet.html">The node CLI cheat sheet<em>node · the command line</em></a></li>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All fifty-one, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

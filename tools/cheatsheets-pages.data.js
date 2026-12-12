@@ -38,10 +38,10 @@
 const TODAY = "2026-12-12";
 
 const HUB = {
-  title: "Developer Cheat Sheets: 40 Sheets, TypeScript to redis | AutoCat",
-  desc: "Forty sheets: TypeScript, Python, curl, Linux, Git, Docker, SQL, Bash, cron, Regex, JWT, Base64, jq, ssh, tar, psql, sed, find, awk, grep, sort, rebase, ffmpeg, pip, npm, subnets, redis-cli and more.",
+  title: "Developer Cheat Sheets: 51 Sheets, TypeScript to node | AutoCat",
+  desc: "Fifty-one sheets: TypeScript, Python, curl, Linux, Git, Docker, SQL, Bash, cron, Regex, JWT, Base64, jq, ssh, tar, psql, sed, find, awk, grep, diff, ss, dd, node and more.",
   keywords: "developer cheat sheets, typescript cheat sheet, python cheat sheet, curl cheat sheet, linux cheat sheet, git cheat sheet, docker cheat sheet, sql cheat sheet, bash cheat sheet, cron expressions cheat sheet, javascript regex cheat sheet, jwt claims cheat sheet, base64url cheat sheet, unix timestamp cheat sheet, http status codes cheat sheet, semver ranges cheat sheet, iso 8601 cheat sheet, csv escaping cheat sheet, bash quoting cheat sheet, jq cheat sheet, ssh keys cheat sheet, ssh config cheat sheet, docker compose cheat sheet, journalctl cheat sheet, openssl x509 cheat sheet, tar cheat sheet, gzip cheat sheet, psql cheat sheet, chmod cheat sheet, linux permissions cheat sheet, sed cheat sheet, find cheat sheet, xargs cheat sheet, http security headers cheat sheet, content security policy cheat sheet, nginx config cheat sheet, nginx location priority, proxy_pass trailing slash, add_header inheritance, awk cheat sheet, awk sum column, mawk vs gawk, awk NR NF, awk join two files, grep cheat sheet, grep -E vs -P, grep exit code, grep -c counts lines, grep CRLF bom, sort -k cheat sheet, uniq only adjacent, cut single delimiter, LC_ALL=C sort, git rebase -i squash, git rebase --onto, git autosquash, git bisect run, git reflog undo rebase, ssh tunnelling, ssh tunnel -L -R -D, ssh ProxyJump, ExitOnForwardFailure, ServerAliveInterval, GatewayPorts, ffmpeg cut -c copy, ffmpeg crf, ffmpeg faststart, ffmpeg scale even, ffmpeg fps_mode, venv cheat sheet, pip freeze vs list, pip install -r, pip install -e, externally-managed-environment, subnet cheat sheet, ipv4 subnets, cidr cheat sheet, /30 hosts, /31 point to point, private ip ranges, npm ci vs npm install, npm run lifecycle, npm exit code, npm save-exact, package-lock, redis-cli cheat sheet, redis --scan, redis KEYS vs SCAN, redis-cli --bigkeys, redis-cli -e exit code",
-  lede: "Forty sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — a Partial that adds undefined, a satisfies that does not widen, a -d that strips the newlines out of a file, a setgid bit that survives 0777, a LEFT JOIN cancelled by a WHERE clause, the cron day-of-month OR rule, a JWT that decodes perfectly and verifies to nothing, a date-only string that is UTC while its time is local, an unquoted variable that becomes five arguments, a key the client offers before the one you meant, a certificate with no SAN, a symlink that sed -i replaced with a file, awk comparing \"10\" to \"9\" as text, a grep -E that reads \\d as the letter d, uniq that only removes neighbours, a rebase that stops in three states, a -R tunnel that listens on loopback, a -c copy cut that lands on a keyframe, a pip on PATH that belongs to the system Python, a /31 with no room for a broadcast, an npm ci that will not run without a lock file, and a redis-cli that exits 0 after an error reply. Every example was run or read on 10 or 12 December 2026 and names the runtime it came from."
+  lede: "Fifty-one sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — a Partial that adds undefined, a satisfies that does not widen, a -d that strips the newlines out of a file, a setgid bit that survives 0777, a LEFT JOIN cancelled by a WHERE clause, the cron day-of-month OR rule, a JWT that decodes perfectly and verifies to nothing, a date-only string that is UTC while its time is local, an unquoted variable that becomes five arguments, a key the client offers before the one you meant, a certificate with no SAN, a symlink that sed -i replaced with a file, awk comparing \"10\" to \"9\" as text, a grep -E that reads \\d as the letter d, uniq that only removes neighbours, a rebase that stops in three states, a -R tunnel that listens on loopback, a -c copy cut that lands on a keyframe, a pip on PATH that belongs to the system Python, a /31 with no room for a broadcast, an npm ci that will not run without a lock file, a redis-cli that exits 0 after an error reply, an ss -p column that is blank because the socket is not yours, a sha256sum -c whose exit status nobody checked, a diff3 that exits 0 on a real conflict, an iconv that wrote half a file before it stopped, a tr that maps three letters to one, a du that rounds 5,000 bytes to 8.0K, a nice that will not go below zero without privilege, a 130 that is not an error code of the program but a signal, a /proc/stat field that shifts when the command name has a space, a dd skip that counts blocks and not bytes, and a node --env-file that exits 9. Every example was run or read on 10 or 12 December 2026 and names the runtime it came from."
 };
 
 const PAGES = [
@@ -2584,6 +2584,19 @@ PAGES.push(...PAGES6);
 const { PAGES7A } = require("./cheatsheets-pages.batch7a.js");
 const { PAGES7B } = require("./cheatsheets-pages.batch7b.js");
 PAGES.unshift(...PAGES7A, ...PAGES7B);
+
+/* the eleven that took the shelf from forty to fifty-one, 2026-12-12: the
+   commands a developer reaches for after the language page — ss for a port,
+   the checksum family for a download, diff and cmp for two files, file and
+   iconv for an encoding, the column tools beside cut, df and du against the
+   same disk, nice and the scheduling classes, the exit codes and signals
+   every wrapper reads, /proc when ps and lsof are missing, dd with its block
+   arithmetic, and the node command that is not npm. Same reason as the other
+   batches for living in their own files, and they go first on the hub
+   because each one is a tool a reader already has open. */
+const { PAGES8A } = require("./cheatsheets-pages.batch8a.js");
+const { PAGES8B } = require("./cheatsheets-pages.batch8b.js");
+PAGES.unshift(...PAGES8A, ...PAGES8B);
 
 /* the date each page went live, which is not the date it was last
    rebuilt: the eighteen of 2026-12-10 keep that as their datePublished

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>df and du Cheat Sheet: -h rounding, inodes and sparse | AutoCat</title>
+<meta name="description" content="df -h against du -h on one filesystem: the 5,000-byte file that reads 8.0K, df -i for inodes, the 5 MB sparse file du counts as 4.0K, and stat's %b against %s.">
+<meta name="keywords" content="df cheat sheet, du cheat sheet, df -h, du -sh, df -i inodes, du --max-depth, apparent-size, sparse file du, stat %b %s, findmnt, lsblk no sysfs, disk full but du small">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets51">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/disk-usage-df-du-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="df and du Cheat Sheet: -h rounding, inodes and sparse | AutoCat">
+<meta property="og:description" content="df -h against du -h on one filesystem: the 5,000-byte file that reads 8.0K, df -i for inodes, the 5 MB sparse file du counts as 4.0K, and stat's %b against %s.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/disk-usage-df-du-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="df and du Cheat Sheet: -h rounding, inodes and sparse | AutoCat">
+<meta name="twitter:description" content="df -h against du -h on one filesystem: the 5,000-byte file that reads 8.0K, df -i for inodes, the 5 MB sparse file du counts as 4.0K, and stat's %b against %s.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/disk-usage-df-du-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/disk-usage-df-du-cheatsheet.html",
+      "name": "df and du cheat sheet: what the numbers count, and why they disagree",
+      "description": "df -h against du -h on one filesystem: the 5,000-byte file that reads 8.0K, df -i for inodes, the 5 MB sparse file du counts as 4.0K, and stat's %b against %s.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/disk-usage-df-du-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/disk-usage-df-du-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "df and du cheat sheet: what the numbers count, and why they disagree",
+          "item": "https://autocatsol.com/cheatsheets/disk-usage-df-du-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/disk-usage-df-du-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does du show more than the file size?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because du counts allocated blocks, not bytes, and a filesystem hands out space in fixed blocks — 4 KiB here. A 5,000-byte file occupies two 4 KiB blocks, so du -h says 8.0K while ls -l says 5000. du --apparent-size and du -b report the length instead, and stat prints both as %s and %b."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "df says the disk is full but du adds up to almost nothing. Where is the space?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually in a file a process deleted but still holds open: the blocks stay allocated until the last descriptor closes. lsof +L1 lists those files, and without lsof, ls -l /proc/<pid>/fd shows a descriptor whose link ends in (deleted). Restarting or reloading the process is what returns the space."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a sparse file and why does du report 4.0K for a 5 MB file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A sparse file has logical length without allocated blocks: truncate -s 5M created a 5,242,880-byte file that du counted as 4.0K, because nothing was written and the filesystem stored a hole. Copying it with cp --sparse=never fills the holes and the copy takes the full size; tar and rsync preserve sparseness when told to."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I find the biggest directories?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "du -h --max-depth=1 /var | sort -h prints one level down and sorts by human size, then repeat inside the largest entry; du -a /var | sort -n | tail -20 lists files instead. Exclude the noise with --exclude, and remember that du only counts what your user can read, so a directory of unreadable subdirectories reads smaller than it is."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The df and du cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Linux · disk and files</p>
+    <h1>df and du cheat sheet: what the numbers count, and why they disagree</h1>
+    <p class="lg-meta">Checked 12 December 2026 · GNU coreutils 9.7 (df, du, stat, truncate) and util-linux 2.41.5 (findmnt, lsblk) on Linux 6.12, in a container whose root is a 1 MB tmpfs · <a href="/cheatsheets/">all fifty-one sheets</a></p>
+    <p class="lg-lede">df asks the filesystem how much room is left; du walks the tree and adds up each file's allocation. They disagree for three reasons that cover almost every <i>the disk is full but du says it is empty</i> ticket: block rounding, a sparse file that has a size but no blocks, and a deleted file a process still holds open. Every number below came from one filesystem on 12 December 2026 with coreutils 9.7 and util-linux 2.41.5.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The df and du cheat sheet in three lines</h2>
+      <ul>
+        <li><b>du counts blocks, not bytes.</b> A 5,000-byte file read as <code>8.0K</code> under <code>du -h</code> because it occupies two 4 KiB blocks; <code>du -b</code> printed the 5000 and <code>--apparent-size</code> is what asks for the length instead.</li>
+        <li><b>df counts the filesystem, including what you cannot see.</b> <code>df -h /</code> reported 1.0M total and 4.0K used — the tmpfs the container's root is — while <code>df -h .</code> in the working directory reported a different mount entirely.</li>
+        <li><b>A sparse file has a size and no blocks.</b> <code>truncate -s 5M</code> made a 5,242,880-byte file that <code>du -h</code> counted as 4.0K, and <code>stat</code> showed %s at 5242880 against %b at 8 blocks.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>df: the filesystem's own answer</h2>
+      <p>The last block is the reason to run <code>df</code> on the path you mean: <code>/</code> and <code>.</code> were two different mounts, one a 1 MB tmpfs and the other a host volume reporting 8.0E — 8 exabytes is the size field saturating, not a real disk. <code>df -T</code> adds the filesystem type and switches the block column from powers of 1024 to 1K blocks, which is why its numbers are not the same scale as <code>-h</code>'s.</p>
+      <pre><code>$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs           1.0M  4.0K 1020K   1% /
+
+$ df -T /
+Filesystem     Type  1K-blocks  Used Available Use% Mounted on
+tmpfs          tmpfs      1024     4      1020   1% /
+
+$ df -i /
+Filesystem     Inodes IUsed  IFree IUse% Mounted on
+tmpfs          502974    17 502957    1% /
+
+$ df -h .
+Filesystem      Size  Used Avail Use% Mounted on
+none            8.0E   11T  8.0E   1% /workspace</code></pre>
+
+      <h2>df -i: the other way a disk fills</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Column</th><th>What it counts</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td><code>Inodes</code></td><td>the total inode table</td><td>a filesystem can be out of inodes with free space</td></tr>
+          <tr><td><code>IUsed</code> / <code>IFree</code></td><td>allocated and free</td><td>millions of tiny files exhaust this first</td></tr>
+          <tr><td><code>IUse%</code></td><td>the ratio df -h cannot show</td><td>100% here with 0% in Use is a real outage</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>The measured root had 502,974 inodes, 17 used, and free space — the healthy case. A mail spool or a build cache of small files inverts it: <code>df -h</code> shows room and every write fails with <code>No space left on device</code>.</p></div>
+
+      <h2>du: per file, and the rounding that surprises</h2>
+      <p>The 100,000-byte file shows the same rule from the other side: <code>du -h</code> calls it 100K because 25 blocks of 4 KiB is 102,400 bytes rounded to the display unit. <code>--max-depth=1</code> prints the directories and then the total, which is the form to paste into a ticket; <code>du -a | sort -n | tail</code> finds the largest files, and both are limited by the permissions of the user running them.</p>
+      <pre><code>$ mkdir -p tree/a tree/b; head -c 100000 /dev/zero &gt; tree/a/big.bin; head -c 5000 /dev/zero &gt; tree/b/mid.bin
+$ du -sh tree
+124K	tree
+$ du -h --max-depth=1 tree
+12K	tree/b
+108K	tree/a
+124K	tree
+
+$ du -b tree/b/mid.bin
+5000	tree/b/mid.bin
+$ du -h tree/b/mid.bin
+8.0K	tree/b/mid.bin
+$ du --apparent-size -b tree/b/mid.bin
+5000	tree/b/mid.bin</code></pre>
+
+      <h2>Sparse files and stat's two numbers</h2>
+      <p>For the 5,000-byte file, <code>%s</code> is its length in bytes and <code>%b</code> is the number of 512-byte blocks allocated — 16, which is 8,192 bytes and exactly why <code>du</code> said 8.0K. For the truncated file <code>%s</code> says 5 MB and <code>du</code> says 4.0K, because the file is a hole: nothing was written, so almost no blocks exist. <code>stat -f</code> prints the filesystem's own block size and counts, which is the pair to compare with <code>df</code>.</p>
+      <pre><code>$ truncate -s 5M trunc.img
+$ ls -l trunc.img | awk '{print $5}'
+5242880
+$ du -h trunc.img
+4.0K	trunc.img
+
+$ stat -c '%n %s %b %B %F' tree/b/mid.bin
+tree/b/mid.bin 5000 16 512 regular file
+$ stat -f -c '%n %T %S %b %f %a' /
+/ tmpfs 4096 256 255 255</code></pre>
+      <div class="warn"><p><b>Careful.</b> The classic <i>disk full, du says empty</i> is none of these: it is a deleted file that a process still holds open. <code>lsof +L1</code> finds it where lsof exists — this container has no lsof — and <code>ls -l /proc/&lt;pid&gt;/fd</code> shows the same thing as a link with <code>(deleted)</code> after the name, with the space returned when the process closes it.</p></div>
+
+      <h2>Where the mount came from</h2>
+      <p><code>findmnt</code> answers <i>what is this path mounted from</i> from <code>/proc/self/mountinfo</code> and needs no privileges. <code>lsblk</code> reads <code>/sys/dev/block</code>, so in a container without that directory it fails outright — the honest answer here is that this environment has no block devices to list, not that there are none on a normal host.</p>
+      <pre><code>$ findmnt -n -o TARGET,SOURCE,FSTYPE,OPTIONS /
+/ tmpfs tmpfs rw,nosuid,nodev,relatime,size=1024k,mode=755
+$ lsblk
+lsblk: failed to access sysfs directory: /sys/dev/block: No such file or directory
+$ df -h /tmp | tail -1
+tmpfs           128M     0  128M   0% /tmp</code></pre>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/proc-filesystem-cheatsheet.html"><b>The /proc cheat sheet</b><span>The <code>/proc/&lt;pid&gt;/fd</code> listing that finds a deleted file still holding space.</span></a>
+        <a class="rel" href="/cheatsheets/tar-gzip-cheatsheet.html"><b>The tar and gzip cheat sheet</b><span>Archiving a tree, the sparse option, and what a failed archive leaves behind.</span></a>
+        <a class="rel" href="/cheatsheets/linux-cheat-sheet.html"><b>The Linux cheat sheet</b><span>Files, processes and disks in one page, for the commands that come before a cleanup.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why does du show more than the file size?</summary>
+        <p>Because du counts allocated blocks, not bytes, and a filesystem hands out space in fixed blocks — 4 KiB here. A 5,000-byte file occupies two 4 KiB blocks, so du -h says 8.0K while ls -l says 5000. du --apparent-size and du -b report the length instead, and stat prints both as %s and %b.</p>
+      </details>
+      <details>
+        <summary>df says the disk is full but du adds up to almost nothing. Where is the space?</summary>
+        <p>Usually in a file a process deleted but still holds open: the blocks stay allocated until the last descriptor closes. lsof +L1 lists those files, and without lsof, ls -l /proc/<pid>/fd shows a descriptor whose link ends in (deleted). Restarting or reloading the process is what returns the space.</p>
+      </details>
+      <details>
+        <summary>What is a sparse file and why does du report 4.0K for a 5 MB file?</summary>
+        <p>A sparse file has logical length without allocated blocks: truncate -s 5M created a 5,242,880-byte file that du counted as 4.0K, because nothing was written and the filesystem stored a hole. Copying it with cp --sparse=never fills the holes and the copy takes the full size; tar and rsync preserve sparseness when told to.</p>
+      </details>
+      <details>
+        <summary>How do I find the biggest directories?</summary>
+        <p>du -h --max-depth=1 /var | sort -h prints one level down and sorts by human size, then repeat inside the largest entry; du -a /var | sort -n | tail -20 lists files instead. Exclude the noise with --exclude, and remember that du only counts what your user can read, so a directory of unreadable subdirectories reads smaller than it is.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/ss-sockets-cheatsheet.html">The ss cheat sheet<em>networking · sockets and ports</em></a></li>
+        <li><a href="/cheatsheets/checksums-sha256-cheatsheet.html">The checksum cheat sheet<em>Linux · checksums and hashes</em></a></li>
+        <li><a href="/cheatsheets/diff-cmp-cheatsheet.html">The diff cheat sheet<em>Linux · comparing files</em></a></li>
+        <li><a href="/cheatsheets/file-encoding-iconv-cheatsheet.html">The file and iconv cheat sheet<em>Linux · encodings</em></a></li>
+        <li><a href="/cheatsheets/tr-paste-join-cheatsheet.html">The tr, paste, join and comm cheat sheet<em>Linux · text columns</em></a></li>
+        <li><a href="/cheatsheets/process-priority-nice-cheatsheet.html">The nice and renice cheat sheet<em>Linux · scheduling and limits</em></a></li>
+        <li><a href="/cheatsheets/exit-codes-signals-cheatsheet.html">The exit codes and signals cheat sheet<em>shell · exit codes and signals</em></a></li>
+        <li><a href="/cheatsheets/proc-filesystem-cheatsheet.html">The /proc cheat sheet<em>Linux · processes</em></a></li>
+        <li><a href="/cheatsheets/dd-cheatsheet.html">The dd cheat sheet<em>Linux · disks and copies</em></a></li>
+        <li><a href="/cheatsheets/node-cli-cheatsheet.html">The node CLI cheat sheet<em>node · the command line</em></a></li>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All fifty-one, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -218,7 +218,7 @@ const TOOLS = [
   ["/errors/", "120 error messages"],
   ["/glossary/", "60 glossary terms"],
   ["/scan/", "289 token scans"],
-  ["/cheatsheets/", "40 cheat sheets"],
+  ["/cheatsheets/", "51 cheat sheets"],
   ["/guides/", "42 guides in English"]
 ];
 

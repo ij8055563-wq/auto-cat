@@ -132,10 +132,10 @@ ok("the direct links reach individual pages, not just hubs",
   (llms.match(/^- .*\]\(https:\/\/autocatsol\.com\/(dev|qa|errors|glossary|compare|guides|scan|cheatsheets)\//gm) || []).length);
 
 /* ------------------------------------------------------------------ */
-/* 3. the sitemap keeps its 989 URLs and llms.txt out           */
+/* 3. the sitemap keeps its 1000 URLs and llms.txt out           */
 /* ------------------------------------------------------------------ */
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("sitemap still holds 989 URLs", (sm.match(/<loc>/g) || []).length === 989, (sm.match(/<loc>/g) || []).length);
+ok("sitemap still holds 1000 URLs", (sm.match(/<loc>/g) || []).length === 1000, (sm.match(/<loc>/g) || []).length);
 ok("llms.txt is not a sitemap URL", sm.indexOf("llms.txt") === -1);
 
 /* ------------------------------------------------------------------ */

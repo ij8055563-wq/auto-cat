@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/proc Cheat Sheet: stat fields, fd links, net/tcp hex | AutoCat</title>
+<meta name="description" content="A process read out of /proc where ps and lsof are not installed: the stat field numbers that matter, fd links to pipes and files, cmdline's NULs, and net/tcp's ports in hex.">
+<meta name="keywords" content="proc filesystem cheat sheet, /proc/pid/stat fields, /proc/self/fd, /proc/self/cmdline null, /proc/net/tcp hex port, /proc/meminfo, /proc/loadavg, pidof, /proc/sys/kernel/pid_max, no ps no lsof, proc exe symlink">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets51">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/proc-filesystem-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="/proc Cheat Sheet: stat fields, fd links, net/tcp hex | AutoCat">
+<meta property="og:description" content="A process read out of /proc where ps and lsof are not installed: the stat field numbers that matter, fd links to pipes and files, cmdline's NULs, and net/tcp's ports in hex.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/proc-filesystem-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="/proc Cheat Sheet: stat fields, fd links, net/tcp hex | AutoCat">
+<meta name="twitter:description" content="A process read out of /proc where ps and lsof are not installed: the stat field numbers that matter, fd links to pipes and files, cmdline's NULs, and net/tcp's ports in hex.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/proc-filesystem-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/proc-filesystem-cheatsheet.html",
+      "name": "/proc cheat sheet: reading a process when ps and lsof are not installed",
+      "description": "A process read out of /proc where ps and lsof are not installed: the stat field numbers that matter, fd links to pipes and files, cmdline's NULs, and net/tcp's ports in hex.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/proc-filesystem-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/proc-filesystem-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "/proc cheat sheet: reading a process when ps and lsof are not installed",
+          "item": "https://autocatsol.com/cheatsheets/proc-filesystem-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/proc-filesystem-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I list a process's open files without lsof?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ls -l /proc/<pid>/fd shows every descriptor as a symlink to the file, pipe, socket or device it refers to, and a deleted file keeps its link with (deleted) after the name. Add /proc/<pid>/maps for the memory-mapped files, which do not appear in fd at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is field 19 of /proc/pid/stat not always the niceness?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the shell tools count whitespace-separated words and field 2 is the command name in parentheses, which may contain spaces. For a name like Web Content everything after it shifts. Read /proc/<pid>/status for Name and the other one-per-line fields, or strip the text through the closing parenthesis before splitting."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I turn 9677 into a port number?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is already hex: 0x9677 is 38519, and printf '%04X' 38519 prints it back. The address beside it is four bytes in host order, so 0100007F reads as 127.0.0.1 and 0A64 0002 would read as 10.100.0.2. Ports below 0x1000 keep their leading zeros, which is why they look shorter than four characters."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I write to /proc?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Some entries, yes, and only as the process that owns them: /proc/self/oom_score_adj, /proc/sys entries as root, and /proc/<pid>/clear_refs. Most of the process files are read-only. A write that looks successful to a full disk or an unchanged value is worth checking with a read-back, because the kernel silently accepts some values and clamps others."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The /proc cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Linux · processes</p>
+    <h1>/proc cheat sheet: reading a process when ps and lsof are not installed</h1>
+    <p class="lg-meta">Checked 12 December 2026 · Linux 6.12.118 (procfs), coreutils 9.7 (ls, tr, cut) and iproute2 6.15.0 (ss) in a container with no ps, top or lsof · <a href="/cheatsheets/">all fifty-one sheets</a></p>
+    <p class="lg-lede"><code>/proc</code> is not a filesystem of files but a view of the kernel: every number in it is a process id, every file in that directory is a question about that process, and most of them are textual so coreutils can read them. That is why a container with no <code>ps</code>, no <code>lsof</code> and no <code>top</code> — the one this page was written in — can still answer all three. Everything below was read on 12 December 2026 on Linux 6.12.118.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The /proc cheat sheet in three lines</h2>
+      <ul>
+        <li><b>stat is one line of positional fields.</b> The command name is field 2 and it may contain spaces; everything after it is counted from field 3, so <code>awk '{print $19}'</code> is niceness only for a name without spaces.</li>
+        <li><b>fd is a directory of symlinks.</b> Each open descriptor appears as a link to a file, a pipe or a socket, and a descriptor whose file was deleted still has a link ending in <code>(deleted)</code>.</li>
+        <li><b>net/tcp writes addresses and ports in hex.</b> <code>0100007F:9677</code> is <code>127.0.0.1:38519</code>: four bytes little-endian, then the port in hex — 0x9677 is 38519.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What is in /proc/self</h2>
+      <p><code>/proc/self</code> is a symlink to the reading process's own directory, so the same command shows a different process every time — which is why <code>ls -l /proc/self/exe</code> printed <code>/usr/bin/ls</code>: by the time the link was resolved, the reader was <code>ls</code>. The <code>fd</code> listing is the lsof replacement: descriptor 0 is the input, 1 and 2 are the pipe the shell gave this command, and 3 is the directory iterator that <code>ls</code> itself opened.</p>
+      <pre><code>$ ls /proc/self | head -12
+arch_status
+attr
+autogroup
+auxv
+cgroup
+clear_refs
+cmdline
+comm
+coredump_filter
+cpuset
+cwd
+environ
+
+$ ls -l /proc/self/fd | head -5
+total 0
+lr-x------ 1 1000 1000 64 Dec 12 13:40 0 -&gt; /dev/null
+l-wx------ 1 1000 1000 64 Dec 12 13:40 1 -&gt; pipe:[218700]
+l-wx------ 1 1000 1000 64 Dec 12 13:40 2 -&gt; pipe:[219295]
+lr-x------ 1 1000 1000 64 Dec 12 13:40 3 -&gt; /proc/7/fd</code></pre>
+
+      <h2>stat: the fields people index wrong</h2>
+      <p>The measured line was <code>11 (awk) R 2 0 20</code> for the four fields printed, which lines up with the table. The trap is field 2: <code>awk '{print $19}'</code> counts whitespace-separated words, so a process named <code>Web Content</code> shifts every field after it. <code>cut -d' ' -f1</code> and <code>cut -d' ' -f19</code> have the same problem; the robust form is to strip through the last <code>)</code> first, or to read <code>/proc/&lt;pid&gt;/status</code>, which is one <code>Name:</code> per line.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Field</th><th>Value</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>11</code></td><td>pid</td></tr>
+          <tr><td>2</td><td><code>(awk)</code></td><td>the command name, in parentheses, spaces allowed</td></tr>
+          <tr><td>3</td><td><code>R</code></td><td>state: R running, S sleeping, D uninterruptible, Z zombie, T stopped</td></tr>
+          <tr><td>4</td><td><code>2</code></td><td>the parent pid</td></tr>
+          <tr><td>14</td><td>utime</td><td>user CPU time in clock ticks</td></tr>
+          <tr><td>18</td><td><code>20</code></td><td>priority, for SCHED_OTHER = 20 + niceness</td></tr>
+          <tr><td>19</td><td><code>0</code></td><td>niceness</td></tr>
+          <tr><td>20</td><td>num_threads</td><td>thread count</td></tr>
+          <tr><td>22</td><td>starttime</td><td>start time in clock ticks after boot</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>cmdline, environ and the NULs</h2>
+      <p>Both files are NUL-separated with no trailing newline, so <code>cat</code> prints one long line and <code>wc -l</code> says 0 — the count of environments in the measured shell was zero lines because the whole environment sat on one. <code>tr '\0' '\n'</code> is the conversion. <code>loadavg</code>'s fourth field is <code>running/total</code> and its fifth is the last pid assigned, which is a cheap way to see whether the machine is spawning processes.</p>
+      <pre><code>$ tr '\0' ' ' &lt; /proc/self/cmdline; echo
+/bin/sh -c cd /workspace &amp;&amp; ...
+
+$ tr '\0' '\n' &lt; /proc/self/environ | wc -l
+0
+
+$ cat /proc/loadavg
+0.30 0.35 0.55 2/119 14
+$ cat /proc/uptime
+86972.22 341847.48</code></pre>
+
+      <h2>/proc/net/tcp: the hex port</h2>
+      <p><code>0100007F</code> is <code>127.0.0.1</code> written as four bytes in host order, and <code>9677</code> is 0x9677 = 38519 — the same listener <code>ss</code> printed. <code>AEF1</code> is 0xAEF1 = 44785. The state column is a hex code, <code>0A</code> for LISTEN and <code>01</code> for ESTABLISHED, which is why grepping this file for a port means converting the number first: <code>printf '%04X' 38519</code> prints <code>9677</code>.</p>
+      <pre><code>$ ss -tln
+State  Recv-Q Send-Q Local Address:Port Peer Address:Port
+LISTEN 0      0          127.0.0.1:38519    0.0.0.0:*
+
+$ head -3 /proc/net/tcp
+  sl  local_address rem_address   st tx_queue rx_queue ...
+   0: 0100007F:9677 00000000:0000 0A 00000000:00000000 ...
+   1: 0100007F:AEF1 00000000:0000 0A 00000000:00000000 ...</code></pre>
+      <div class="note"><p><code>ss</code> reads the same kernel structures and prints them in decimal, so the file is for the case where ss is missing or where a namespace makes it look at the wrong table. <code>/proc/&lt;pid&gt;/net/tcp</code> is the table as that process's network namespace sees it, which is the detail a container debugger needs.</p></div>
+
+      <h2>The small files that answer a whole incident</h2>
+      <p><code>MemAvailable</code> is the number to watch, not <code>MemFree</code>: the measured host had 2.9 GB free of 4 GB while 135 MB sat in cache, which is memory in use for something. <code>pid_max</code> at 32,768 is the default on this kernel, and <code>ip_local_port_range</code> shows 32,768 ephemeral ports — which is why a client making thousands of short connections to one host runs out of source ports before it runs out of anything else.</p>
+      <pre><code>$ cat /proc/meminfo | head -6
+MemTotal:        4023796 kB
+MemFree:         2906756 kB
+MemAvailable:    2868848 kB
+Buffers:            2256 kB
+Cached:           135904 kB
+SwapCached:            0 kB
+
+$ cat /proc/sys/kernel/pid_max
+32768
+$ cat /proc/sys/net/ipv4/ip_local_port_range
+32768	60999
+$ pidof sh; echo $?
+2
+0
+$ pidof nope; echo $?
+1</code></pre>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/ss-sockets-cheatsheet.html"><b>The ss cheat sheet</b><span>The decimal view of the same socket table, and the <code>-p</code> column that is built from these files.</span></a>
+        <a class="rel" href="/cheatsheets/disk-usage-df-du-cheatsheet.html"><b>The df and du cheat sheet</b><span>A deleted file still holding space, found through the <code>fd</code> link that ends in (deleted).</span></a>
+        <a class="rel" href="/cheatsheets/process-priority-nice-cheatsheet.html"><b>The nice and renice cheat sheet</b><span>Fields 18 and 19 read properly, and the <code>limits</code> file beside them.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>How do I list a process's open files without lsof?</summary>
+        <p>ls -l /proc/<pid>/fd shows every descriptor as a symlink to the file, pipe, socket or device it refers to, and a deleted file keeps its link with (deleted) after the name. Add /proc/<pid>/maps for the memory-mapped files, which do not appear in fd at all.</p>
+      </details>
+      <details>
+        <summary>Why is field 19 of /proc/pid/stat not always the niceness?</summary>
+        <p>Because the shell tools count whitespace-separated words and field 2 is the command name in parentheses, which may contain spaces. For a name like Web Content everything after it shifts. Read /proc/<pid>/status for Name and the other one-per-line fields, or strip the text through the closing parenthesis before splitting.</p>
+      </details>
+      <details>
+        <summary>How do I turn 9677 into a port number?</summary>
+        <p>It is already hex: 0x9677 is 38519, and printf '%04X' 38519 prints it back. The address beside it is four bytes in host order, so 0100007F reads as 127.0.0.1 and 0A64 0002 would read as 10.100.0.2. Ports below 0x1000 keep their leading zeros, which is why they look shorter than four characters.</p>
+      </details>
+      <details>
+        <summary>Can I write to /proc?</summary>
+        <p>Some entries, yes, and only as the process that owns them: /proc/self/oom_score_adj, /proc/sys entries as root, and /proc/<pid>/clear_refs. Most of the process files are read-only. A write that looks successful to a full disk or an unchanged value is worth checking with a read-back, because the kernel silently accepts some values and clamps others.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/ss-sockets-cheatsheet.html">The ss cheat sheet<em>networking · sockets and ports</em></a></li>
+        <li><a href="/cheatsheets/checksums-sha256-cheatsheet.html">The checksum cheat sheet<em>Linux · checksums and hashes</em></a></li>
+        <li><a href="/cheatsheets/diff-cmp-cheatsheet.html">The diff cheat sheet<em>Linux · comparing files</em></a></li>
+        <li><a href="/cheatsheets/file-encoding-iconv-cheatsheet.html">The file and iconv cheat sheet<em>Linux · encodings</em></a></li>
+        <li><a href="/cheatsheets/tr-paste-join-cheatsheet.html">The tr, paste, join and comm cheat sheet<em>Linux · text columns</em></a></li>
+        <li><a href="/cheatsheets/disk-usage-df-du-cheatsheet.html">The df and du cheat sheet<em>Linux · disk and files</em></a></li>
+        <li><a href="/cheatsheets/process-priority-nice-cheatsheet.html">The nice and renice cheat sheet<em>Linux · scheduling and limits</em></a></li>
+        <li><a href="/cheatsheets/exit-codes-signals-cheatsheet.html">The exit codes and signals cheat sheet<em>shell · exit codes and signals</em></a></li>
+        <li><a href="/cheatsheets/dd-cheatsheet.html">The dd cheat sheet<em>Linux · disks and copies</em></a></li>
+        <li><a href="/cheatsheets/node-cli-cheatsheet.html">The node CLI cheat sheet<em>node · the command line</em></a></li>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All fifty-one, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nice and renice Cheat Sheet: niceness, chrt, taskset | AutoCat</title>
+<meta name="description" content="nice, renice, chrt, taskset, ionice and prlimit on a 4-CPU container: niceness 0 against priority 20, the negative value a user cannot set, and the hard limit that ends prlimit.">
+<meta name="keywords" content="nice command cheat sheet, renice, nice value 19, priority field /proc/stat, chrt SCHED_IDLE, chrt operation not permitted, taskset -c affinity, ionice class, prlimit nofile, ulimit vs prlimit, linux process priority">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets51">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/process-priority-nice-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="nice and renice Cheat Sheet: niceness, chrt, taskset | AutoCat">
+<meta property="og:description" content="nice, renice, chrt, taskset, ionice and prlimit on a 4-CPU container: niceness 0 against priority 20, the negative value a user cannot set, and the hard limit that ends prlimit.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/process-priority-nice-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="nice and renice Cheat Sheet: niceness, chrt, taskset | AutoCat">
+<meta name="twitter:description" content="nice, renice, chrt, taskset, ionice and prlimit on a 4-CPU container: niceness 0 against priority 20, the negative value a user cannot set, and the hard limit that ends prlimit.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/process-priority-nice-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/process-priority-nice-cheatsheet.html",
+      "name": "nice and renice cheat sheet: niceness, priority and who may lower it",
+      "description": "nice, renice, chrt, taskset, ionice and prlimit on a 4-CPU container: niceness 0 against priority 20, the negative value a user cannot set, and the hard limit that ends prlimit.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/process-priority-nice-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/process-priority-nice-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "nice and renice cheat sheet: niceness, priority and who may lower it",
+          "item": "https://autocatsol.com/cheatsheets/process-priority-nice-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/process-priority-nice-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between niceness and priority?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Niceness is the user-facing value from -20 to 19; priority is what the scheduler stores, and for the default SCHED_OTHER class it is 20 plus niceness. The measured process moved from priority 20 at niceness 0 to priority 25 at niceness 5. Real-time classes store their own priorities, so comparing the two fields across classes is meaningless."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why can I not lower the niceness of my own process?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because improving a process's share of the CPU is a privilege the kernel withholds: any user can raise niceness, and lowering it below its current value needs CAP_SYS_NICE, which an ordinary account does not hold. renice -n -10 answered Operation not permitted here even as the owner of the process. Start the process with the niceness it needs, or run it with the privilege."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I read a process's limits without ps or top?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "prlimit --pid <pid> prints every resource with its soft and hard value, which is the same data ulimit shows for the shell. For the current process, cat /proc/<pid>/limits prints the table as text, and /proc/<pid>/status carries the fields a monitoring agent usually reads."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does chrt -i mean the process is idle?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It puts the process in SCHED_IDLE, the lowest scheduling class, which only runs when nothing else on that CPU wants it. It is not the same as niceness 19 — that one competes normally but loses ties — and unlike the real-time classes it needs no privilege, which the measured chrt -i 0 command confirmed by exiting 0 while chrt -f 10 was refused."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The nice and renice cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Linux · scheduling and limits</p>
+    <h1>nice and renice cheat sheet: niceness, priority and who may lower it</h1>
+    <p class="lg-meta">Checked 12 December 2026 · GNU coreutils 9.7 (nice, nproc) and util-linux 2.41.5 (renice, chrt, taskset, ionice, prlimit) on Linux 6.12 with 4 CPUs, unprivileged · <a href="/cheatsheets/">all fifty-one sheets</a></p>
+    <p class="lg-lede">Niceness is a number from -20 to 19 that asks the scheduler to treat a process better or worse; the priority field in <code>/proc</code> is that number shifted by 20, which is why a fresh process shows priority 20 and niceness 0. The rest of this page is about the limits around it: who may lower niceness, which scheduling classes an unprivileged process can ask for, and how a resource limit is read and tested. All of it was run on 12 December 2026 in a container with four CPUs.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The nice and renice cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Priority is niceness plus twenty.</b> A process at niceness 0 showed field 18 of <code>/proc/&lt;pid&gt;/stat</code> at 20; after <code>renice -n 5</code> the same field read 25.</li>
+        <li><b>Lowering niceness needs privilege.</b> <code>renice -n -10 -p 1</code> answered <code>Operation not permitted</code> and exited 1; raising niceness is allowed to anyone who owns the process.</li>
+        <li><b>chrt is not a nicer nice.</b> <code>chrt -f 10</code> failed with <code>Operation not permitted</code> while <code>chrt -i 0</code> succeeded, because SCHED_IDLE needs no capability and SCHED_FIFO does.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The two numbers in /proc</h2>
+      <p>Field 19 of <code>/proc/&lt;pid&gt;/stat</code> is the niceness and field 18 is the priority the scheduler uses, which for SCHED_OTHER is <code>20 + nice</code>. A nice value of -20 therefore shows as priority 0, and 19 shows as 39. Reading those two fields is the only way to confirm a <code>nice</code> took effect without <code>ps</code>, which this container does not have.</p>
+      <pre><code>$ awk '{print "nice", $19, "priority", $18}' /proc/self/stat
+nice 0 priority 20
+
+$ nice -n 10 sh -c 'awk "{print \$19}" /proc/self/stat'
+10
+
+$ sleep 5 &amp; P=$!; renice -n 5 -p $P
+11 (process ID) old priority 0, new priority 5
+$ awk '{print "nice field",$19,"priority field",$18}' /proc/$P/stat
+nice field 5 priority field 25</code></pre>
+
+      <h2>What each command can and cannot do here</h2>
+      <p>The <code>nice -n 40</code> line is the one that breaks a validation script: GNU nice accepted a value above 19 and ran the command, so a wrapper that relies on the tool to reject a bad number will not learn about it. Clamp it yourself if the number comes from a config file.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>Result measured on this container</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>nice -n 10 cmd</code></td><td>ran, niceness 10 inside</td><td>raising niceness is always allowed</td></tr>
+          <tr><td><code>nice -n 40 cmd</code></td><td>ran, exit 0</td><td>out-of-range values are clamped, not rejected</td></tr>
+          <tr><td><code>nice -n -5 cmd</code></td><td><code>nice: cannot set niceness: Permission denied</code></td><td>negative niceness needs CAP_SYS_NICE</td></tr>
+          <tr><td><code>renice -n 5 -p $pid</code></td><td>old 0, new 5</td><td>the process was ours</td></tr>
+          <tr><td><code>renice -n -10 -p 1</code></td><td><code>Operation not permitted</code>, exit 1</td><td>an unprivileged user cannot improve another process</td></tr>
+          <tr><td><code>chrt -p $$</code></td><td>SCHED_OTHER, priority 0, runtime 2100000</td><td>the default class, read-only</td></tr>
+          <tr><td><code>chrt -f 10 cmd</code></td><td><code>failed to set pid 0's policy: Operation not permitted</code></td><td>SCHED_FIFO needs CAP_SYS_NICE</td></tr>
+          <tr><td><code>chrt -i 0 cmd</code></td><td>exit 0</td><td>SCHED_IDLE is available to anyone</td></tr>
+          <tr><td><code>ionice -p $$</code></td><td><code>none: prio 0</code></td><td>no I/O scheduler information in this container</td></tr>
+          <tr><td><code>ionice -c3 cmd</code></td><td>exit 0</td><td>idle class accepted</td></tr>
+          <tr><td><code>ionice -c1 -n7 cmd</code></td><td><code>ioprio_set failed: Operation not permitted</code></td><td>realtime I/O class needs privilege</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>CPU affinity, and the CPU count to compare it with</h2>
+      <p>Affinity is a mask, not a preference: <code>taskset -c 0</code> makes the process run only on CPU 0, which is how a benchmark is kept on one core and how a busy loop is kept off the rest. The error for a CPU that does not exist is <code>Invalid argument</code> rather than a list of valid CPUs, so compare against <code>nproc</code> — 4 here, with affinity 0-3.</p>
+      <pre><code>$ taskset -pc $$
+pid 2's current affinity list: 0-3
+$ nproc
+4
+$ taskset -c 0 true; echo $?
+0
+$ taskset -c 999 true; echo $?
+taskset: failed to set pid 21's affinity: Invalid argument
+1</code></pre>
+
+      <h2>Limits: prlimit in place of ulimit</h2>
+      <pre><code>$ prlimit --nofile
+RESOURCE DESCRIPTION              SOFT HARD UNITS
+NOFILE   max number of open files 1024 4096 files
+
+$ prlimit --nofile=1024:2048 true; echo $?
+0
+$ prlimit --nofile=99999:99999 true; echo $?
+prlimit: failed to set the NOFILE resource limit: Operation not permitted
+1</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Question</th><th>Command</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>what is the limit now</td><td><code>prlimit --nofile</code></td><td>prints soft and hard for any resource</td></tr>
+          <tr><td>what can I raise it to</td><td>the HARD column</td><td>raising soft up to hard needs no privilege</td></tr>
+          <tr><td>which resources exist</td><td><code>prlimit --help</code></td><td>NOFILE, NPROC, CORE, STACK, AS, and the rest</td></tr>
+          <tr><td>why did a write fail</td><td><code>df -i</code> then <code>prlimit</code></td><td>inodes and descriptors fill differently</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> <code>ulimit -n</code> is the shell's view of its own limits and only changes the calling shell and its children; <code>prlimit</code> can read and set another pid's limits, which is why it is the tool to use from outside a service. Neither can exceed the hard limit without privilege — the measured 99,999 was refused.</p></div>
+
+      <h2>Putting it together</h2>
+      <p>The line that runs a batch job politely on a shared box: <code>nice -n 19 ionice -c3 taskset -c 0,1 ./job</code> — lowest CPU priority, idle I/O class, and two cores out of four. Every part of it is reversible from outside with <code>renice</code> and <code>taskset -pc</code>, and none of it needs root except lowering niceness later, which needs the privilege the process did not have when it started.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/proc-filesystem-cheatsheet.html"><b>The /proc cheat sheet</b><span>Field numbers in <code>stat</code> and the <code>limits</code> file prlimit reads, without needing ps.</span></a>
+        <a class="rel" href="/cheatsheets/exit-codes-signals-cheatsheet.html"><b>The exit codes and signals cheat sheet</b><span>What 137 means when the out-of-memory killer takes a process, and how to send a signal politely.</span></a>
+        <a class="rel" href="/cheatsheets/linux-cheat-sheet.html"><b>The Linux cheat sheet</b><span>Processes, files and disks in one page for the commands around a runaway job.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>What is the difference between niceness and priority?</summary>
+        <p>Niceness is the user-facing value from -20 to 19; priority is what the scheduler stores, and for the default SCHED_OTHER class it is 20 plus niceness. The measured process moved from priority 20 at niceness 0 to priority 25 at niceness 5. Real-time classes store their own priorities, so comparing the two fields across classes is meaningless.</p>
+      </details>
+      <details>
+        <summary>Why can I not lower the niceness of my own process?</summary>
+        <p>Because improving a process's share of the CPU is a privilege the kernel withholds: any user can raise niceness, and lowering it below its current value needs CAP_SYS_NICE, which an ordinary account does not hold. renice -n -10 answered Operation not permitted here even as the owner of the process. Start the process with the niceness it needs, or run it with the privilege.</p>
+      </details>
+      <details>
+        <summary>How do I read a process's limits without ps or top?</summary>
+        <p>prlimit --pid <pid> prints every resource with its soft and hard value, which is the same data ulimit shows for the shell. For the current process, cat /proc/<pid>/limits prints the table as text, and /proc/<pid>/status carries the fields a monitoring agent usually reads.</p>
+      </details>
+      <details>
+        <summary>Does chrt -i mean the process is idle?</summary>
+        <p>It puts the process in SCHED_IDLE, the lowest scheduling class, which only runs when nothing else on that CPU wants it. It is not the same as niceness 19 — that one competes normally but loses ties — and unlike the real-time classes it needs no privilege, which the measured chrt -i 0 command confirmed by exiting 0 while chrt -f 10 was refused.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/ss-sockets-cheatsheet.html">The ss cheat sheet<em>networking · sockets and ports</em></a></li>
+        <li><a href="/cheatsheets/checksums-sha256-cheatsheet.html">The checksum cheat sheet<em>Linux · checksums and hashes</em></a></li>
+        <li><a href="/cheatsheets/diff-cmp-cheatsheet.html">The diff cheat sheet<em>Linux · comparing files</em></a></li>
+        <li><a href="/cheatsheets/file-encoding-iconv-cheatsheet.html">The file and iconv cheat sheet<em>Linux · encodings</em></a></li>
+        <li><a href="/cheatsheets/tr-paste-join-cheatsheet.html">The tr, paste, join and comm cheat sheet<em>Linux · text columns</em></a></li>
+        <li><a href="/cheatsheets/disk-usage-df-du-cheatsheet.html">The df and du cheat sheet<em>Linux · disk and files</em></a></li>
+        <li><a href="/cheatsheets/exit-codes-signals-cheatsheet.html">The exit codes and signals cheat sheet<em>shell · exit codes and signals</em></a></li>
+        <li><a href="/cheatsheets/proc-filesystem-cheatsheet.html">The /proc cheat sheet<em>Linux · processes</em></a></li>
+        <li><a href="/cheatsheets/dd-cheatsheet.html">The dd cheat sheet<em>Linux · disks and copies</em></a></li>
+        <li><a href="/cheatsheets/node-cli-cheatsheet.html">The node CLI cheat sheet<em>node · the command line</em></a></li>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All fifty-one, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

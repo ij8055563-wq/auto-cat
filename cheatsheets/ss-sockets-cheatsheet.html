@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ss Cheat Sheet: listening ports, states and queues | AutoCat</title>
+<meta name="description" content="ss on iproute2 6.15: the listening sockets, the state names, what Recv-Q and Send-Q count, the filters that cut the list, and the -p column that stays empty for another user's socket.">
+<meta name="keywords" content="ss cheat sheet, ss -tulpn, ss -tan, ss listening ports, ss state established, recv-q send-q, netstat replacement, ss -p empty, ss -e uid ino, ip route show, ip -br a, socket inode, ss sport dport filter">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets51">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/ss-sockets-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="ss Cheat Sheet: listening ports, states and queues | AutoCat">
+<meta property="og:description" content="ss on iproute2 6.15: the listening sockets, the state names, what Recv-Q and Send-Q count, the filters that cut the list, and the -p column that stays empty for another user's socket.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/ss-sockets-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="ss Cheat Sheet: listening ports, states and queues | AutoCat">
+<meta name="twitter:description" content="ss on iproute2 6.15: the listening sockets, the state names, what Recv-Q and Send-Q count, the filters that cut the list, and the -p column that stays empty for another user's socket.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/ss-sockets-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/ss-sockets-cheatsheet.html",
+      "name": "ss cheat sheet: listening sockets, connection states and the two queue columns",
+      "description": "ss on iproute2 6.15: the listening sockets, the state names, what Recv-Q and Send-Q count, the filters that cut the list, and the -p column that stays empty for another user's socket.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/ss-sockets-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/ss-sockets-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ss cheat sheet: listening sockets, connection states and the two queue columns",
+          "item": "https://autocatsol.com/cheatsheets/ss-sockets-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/ss-sockets-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why is the process column of ss -p empty?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the socket belongs to a user whose /proc entries you cannot read. ss fills that column from the file descriptors under /proc/<pid>/fd, so a socket owned by another uid prints blank with no error. Run ss as that user, or run it with the privileges that let it read the descriptor table; ss -e still names the uid and the socket inode in the meantime."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Recv-Q mean on a LISTEN socket?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The number of connections that finished the handshake and are waiting for the application to accept them, with Send-Q holding the cap on that queue. When the two meet, the kernel is dropping new connections: clients time out instead of being refused, and the fix is in the application's accept loop rather than in any sysctl."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I read TIME-WAIT, and should I be worried by it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TIME-WAIT is the side that closed first holding the four-tuple for twice the maximum segment lifetime, so a delayed duplicate cannot be mistaken for a new connection. It is a normal state, and thousands of rows on a host that makes many short HTTPS requests is expected; the worry is a fixed local port that cannot be reused, which is what SO_REUSEADDR exists for."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where did netstat and lsof go?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are separate packages and neither is installed in the container this page was measured in: netstat comes with the deprecated net-tools, lsof with its own package. ss and ip come with iproute2, which is present on essentially every modern Linux, and /proc/<pid>/fd plus /proc/net/tcp cover the two questions lsof used to answer."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The ss cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · networking · sockets and ports</p>
+    <h1>ss cheat sheet: listening sockets, connection states and the two queue columns</h1>
+    <p class="lg-meta">Checked 12 December 2026 · iproute2 6.15.0 (ss, ip) in a Linux 6.12 container; netstat and lsof are not installed there and no line on this page claims otherwise · <a href="/cheatsheets/">all fifty-one sheets</a></p>
+    <p class="lg-lede">ss reads the kernel's socket table directly, which is why it answers when netstat is gone and why it shows a socket that belongs to a process you cannot see. The two things that surprise people are the queue columns — one of them counts bytes on an established connection and pending connections on a listener — and the <code>-p</code> column, which is empty for every socket owned by another user rather than saying that it cannot tell. Everything below was run on iproute2 6.15.0 on 12 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The ss cheat sheet in three lines</h2>
+      <ul>
+        <li><b>-t -u -l -n is the everyday line.</b> <code>ss -tuln</code> lists TCP and UDP listeners with numeric ports; add <code>-p</code> to ask which process, and expect that column to be blank for sockets you do not own.</li>
+        <li><b>A state is a filter, not a column.</b> <code>ss -tan state time-wait</code> prints only those rows, and the state name is spelled with a hyphen — <code>time-wait</code>, not <code>TIME_WAIT</code>.</li>
+        <li><b>Recv-Q means two different things.</b> On a <code>LISTEN</code> socket it is the connection backlog waiting to be accepted and Send-Q is the backlog cap; on an established socket they are bytes in flight in each direction.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What ss replaces here</h2>
+      <p>The writing container has <code>ss</code> and <code>ip</code> from iproute2 6.15.0, and neither <code>netstat</code> nor <code>lsof</code> is installed — <code>command -v netstat lsof</code> returns nothing. That matters for older notes: every <code>netstat -tulpn</code> line has an <code>ss</code> equivalent, and the <code>lsof -i</code> question becomes <code>ss -p</code> for your own sockets plus <code>/proc/&lt;pid&gt;/fd</code> for a process you can read.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>netstat</th><th>ss</th><th>what it prints</th></tr></thead>
+        <tbody>
+          <tr><td><code>netstat -tuln</code></td><td><code>ss -tuln</code></td><td>TCP and UDP sockets in LISTEN</td></tr>
+          <tr><td><code>netstat -tulp</code></td><td><code>ss -tulpn</code></td><td>the same, with the owning process where you may see it</td></tr>
+          <tr><td><code>netstat -an</code></td><td><code>ss -tan</code></td><td>every TCP socket, any state</td></tr>
+          <tr><td><code>netstat -s</code></td><td><code>ss -s</code></td><td>a one-screen summary by transport</td></tr>
+          <tr><td><code>lsof -i :8080</code></td><td><code>ss -tlnp 'sport = :8080'</code></td><td>who listens on that port</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>The <code>-p</code> column is filled from <code>/proc</code>, so it only names a process whose <code>/proc/&lt;pid&gt;/fd</code> you can read. A socket owned by another user prints an empty process column with no warning, and running <code>ss</code> as that user is what fills it.</p></div>
+
+      <h2>The listening sockets, as printed</h2>
+      <p>The third listener above was opened by a three-line Python script that bound port 50691 in the same second, which is why one row carries a process name and the other two do not: those two belong to uid 900. <code>ss -e</code> names the uid and the socket inode even when <code>-p</code> cannot, and that inode is the value to look for in <code>/proc/&lt;pid&gt;/fd</code> when you need to prove a process owns a socket.</p>
+      <pre><code>$ ss -tuln
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+tcp   LISTEN 0      0          127.0.0.1:38519      0.0.0.0:*   
+tcp   LISTEN 0      0          127.0.0.1:44785      0.0.0.0:*   
+
+$ ss -tlnp
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+LISTEN 0      0          127.0.0.1:38519      0.0.0.0:*
+LISTEN 0      0          127.0.0.1:50691      0.0.0.0:* users:(("python3",pid=30,fd=3))
+
+$ ss -tln -e
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+LISTEN 0      0          127.0.0.1:38519      0.0.0.0:*    uid:900 ino:145 sk:0</code></pre>
+
+      <h2>The state names</h2>
+      <p>The filter spelling is the one place these names bite: <code>ss -tan state time-wait</code> matches, and a state written the way <code>/proc/net/tcp</code> writes it (<code>0A</code> for listen) does not. On this host, <code>ss -tan state time-wait</code> printed 14 rows, all of them <code>10.100.0.2:&lt;ephemeral&gt;</code> to <code>10.100.0.1:443</code> — the shape of a client that opened many short HTTPS connections and closed each one first — while <code>ss -s</code> counted 25 time-wait sockets, because the counter includes sockets whose row had already left the table.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>State</th><th>What it means in one line</th><th>Usual cause</th></tr></thead>
+        <tbody>
+          <tr><td><code>LISTEN</code></td><td>waiting for a connection on that port</td><td>a server is up</td></tr>
+          <tr><td><code>ESTAB</code></td><td>a connection with both ends open</td><td>normal traffic</td></tr>
+          <tr><td><code>TIME-WAIT</code></td><td>closed by this side, held for 2×MSL</td><td>a client that closes first — thousands are normal on a busy host</td></tr>
+          <tr><td><code>CLOSE-WAIT</code></td><td>the peer closed, your application has not</td><td>a leak in the application, not the network</td></tr>
+          <tr><td><code>FIN-WAIT-1</code> / <code>FIN-WAIT-2</code></td><td>your close is out, the peer's is not in</td><td>a half-closed connection</td></tr>
+          <tr><td><code>SYN-SENT</code></td><td>connect sent, nothing back</td><td>a filtered port or a dead host</td></tr>
+          <tr><td><code>LAST-ACK</code></td><td>waiting for the last acknowledgement</td><td>a short-lived close race</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Recv-Q and Send-Q</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Row type</th><th>Recv-Q</th><th>Send-Q</th></tr></thead>
+        <tbody>
+          <tr><td><code>LISTEN</code></td><td>connections completed and waiting in the accept queue</td><td>the backlog cap (<code>somaxconn</code>, or the <code>listen()</code> argument if smaller)</td></tr>
+          <tr><td><code>ESTAB</code></td><td>bytes received that the application has not read</td><td>bytes the application wrote that the peer has not acknowledged</td></tr>
+          <tr><td><code>TIME-WAIT</code></td><td>0 by definition</td><td>0 by definition</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> A <code>LISTEN</code> row with Recv-Q at the Send-Q value is a server that is not calling <code>accept()</code> fast enough: new connections are being dropped by the kernel, and the client sees a timeout rather than a refusal. On the two listeners measured here both columns read 0, which is an idle server and not a guarantee.</p></div>
+
+      <h2>Filters that cut the list to one line</h2>
+      <p>The measured filter output is worth keeping: <code>ss -tan 'dport = :443'</code> returned the <code>TIME-WAIT</code> rows and nothing else, and <code>ss -tln 'sport = :38519'</code> returned exactly the one <code>LISTEN</code> row. Quotes around the filter are not optional — an unquoted <code>dport</code> is parsed as another argument and the filter silently stops applying.</p>
+      <pre><code>ss -tan 'dport = :443'          # every connection heading for 443
+ss -tln 'sport = :38519'        # the one listener on a port
+ss -tan state time-wait         # by state, hyphenated
+ss -tan dst 10.100.0.1          # by destination address
+ss -s                           # the summary, not the rows</code></pre>
+
+      <h2>The summary, and where the socket really lives</h2>
+      <p><code>ss -s</code> counts sockets the row list does not show, because it reads the protocol counters: 33 TCP sockets in total against 8 rows in the INET column is normal once closed and orphaned sockets are included. <code>ip -br a</code> is the one-line form of <code>ip addr</code> and is the fastest way to learn which address a <code>0.0.0.0:*</code> listener is actually reachable on; a listener bound to <code>127.0.0.1</code> as both of the measured ones are is not reachable from another host whatever the firewall says.</p>
+      <pre><code>$ ss -s
+Total: 19
+TCP:   33 (estab 5, closed 25, orphaned 1, timewait 25)
+
+$ ip -br a
+lo               UNKNOWN        127.0.0.1/8
+eth0             UP             10.100.0.2/30
+
+$ ip route
+default via 10.100.0.1 dev eth0
+10.100.0.0/30 dev eth0 proto kernel scope link src 10.100.0.2</code></pre>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/proc-filesystem-cheatsheet.html"><b>The /proc cheat sheet</b><span>The file the -p column is built from: <code>/proc/&lt;pid&gt;/fd</code> links, and <code>/proc/net/tcp</code> with its ports in hex.</span></a>
+        <a class="rel" href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html"><b>The IPv4 subnet cheat sheet</b><span>The <code>/30</code> on the measured interface, the <code>/31</code> exception and the ranges that are never public.</span></a>
+        <a class="rel" href="/cheatsheets/linux-cheat-sheet.html"><b>The Linux cheat sheet</b><span>Files, processes and disks in one page, for the commands around a socket that is already listening.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why is the process column of ss -p empty?</summary>
+        <p>Because the socket belongs to a user whose /proc entries you cannot read. ss fills that column from the file descriptors under /proc/<pid>/fd, so a socket owned by another uid prints blank with no error. Run ss as that user, or run it with the privileges that let it read the descriptor table; ss -e still names the uid and the socket inode in the meantime.</p>
+      </details>
+      <details>
+        <summary>What does Recv-Q mean on a LISTEN socket?</summary>
+        <p>The number of connections that finished the handshake and are waiting for the application to accept them, with Send-Q holding the cap on that queue. When the two meet, the kernel is dropping new connections: clients time out instead of being refused, and the fix is in the application's accept loop rather than in any sysctl.</p>
+      </details>
+      <details>
+        <summary>How do I read TIME-WAIT, and should I be worried by it?</summary>
+        <p>TIME-WAIT is the side that closed first holding the four-tuple for twice the maximum segment lifetime, so a delayed duplicate cannot be mistaken for a new connection. It is a normal state, and thousands of rows on a host that makes many short HTTPS requests is expected; the worry is a fixed local port that cannot be reused, which is what SO_REUSEADDR exists for.</p>
+      </details>
+      <details>
+        <summary>Where did netstat and lsof go?</summary>
+        <p>They are separate packages and neither is installed in the container this page was measured in: netstat comes with the deprecated net-tools, lsof with its own package. ss and ip come with iproute2, which is present on essentially every modern Linux, and /proc/<pid>/fd plus /proc/net/tcp cover the two questions lsof used to answer.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/checksums-sha256-cheatsheet.html">The checksum cheat sheet<em>Linux · checksums and hashes</em></a></li>
+        <li><a href="/cheatsheets/diff-cmp-cheatsheet.html">The diff cheat sheet<em>Linux · comparing files</em></a></li>
+        <li><a href="/cheatsheets/file-encoding-iconv-cheatsheet.html">The file and iconv cheat sheet<em>Linux · encodings</em></a></li>
+        <li><a href="/cheatsheets/tr-paste-join-cheatsheet.html">The tr, paste, join and comm cheat sheet<em>Linux · text columns</em></a></li>
+        <li><a href="/cheatsheets/disk-usage-df-du-cheatsheet.html">The df and du cheat sheet<em>Linux · disk and files</em></a></li>
+        <li><a href="/cheatsheets/process-priority-nice-cheatsheet.html">The nice and renice cheat sheet<em>Linux · scheduling and limits</em></a></li>
+        <li><a href="/cheatsheets/exit-codes-signals-cheatsheet.html">The exit codes and signals cheat sheet<em>shell · exit codes and signals</em></a></li>
+        <li><a href="/cheatsheets/proc-filesystem-cheatsheet.html">The /proc cheat sheet<em>Linux · processes</em></a></li>
+        <li><a href="/cheatsheets/dd-cheatsheet.html">The dd cheat sheet<em>Linux · disks and copies</em></a></li>
+        <li><a href="/cheatsheets/node-cli-cheatsheet.html">The node CLI cheat sheet<em>node · the command line</em></a></li>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All fifty-one, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

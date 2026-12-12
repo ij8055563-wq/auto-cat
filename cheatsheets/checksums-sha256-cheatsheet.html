@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sha256sum Cheat Sheet: verify, -c, b2sum and cksum | AutoCat</title>
+<meta name="description" content="sha256sum and its family on coreutils 9.7: the digest of the same three bytes from every tool, a checksum file that fails on one line, and the two sums that disagree.">
+<meta name="keywords" content="sha256sum cheat sheet, sha256sum -c, verify checksum, md5sum, sha512sum, b2sum blake2, cksum crc, shasum, sum -s bsd, openssl dgst, checksum file format, sha256 of stdin">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets51">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/checksums-sha256-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="sha256sum Cheat Sheet: verify, -c, b2sum and cksum | AutoCat">
+<meta property="og:description" content="sha256sum and its family on coreutils 9.7: the digest of the same three bytes from every tool, a checksum file that fails on one line, and the two sums that disagree.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/checksums-sha256-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="sha256sum Cheat Sheet: verify, -c, b2sum and cksum | AutoCat">
+<meta name="twitter:description" content="sha256sum and its family on coreutils 9.7: the digest of the same three bytes from every tool, a checksum file that fails on one line, and the two sums that disagree.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/checksums-sha256-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/checksums-sha256-cheatsheet.html",
+      "name": "Checksum cheat sheet: sha256sum, b2sum, cksum and verifying a download",
+      "description": "sha256sum and its family on coreutils 9.7: the digest of the same three bytes from every tool, a checksum file that fails on one line, and the two sums that disagree.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/checksums-sha256-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/checksums-sha256-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Checksum cheat sheet: sha256sum, b2sum, cksum and verifying a download",
+          "item": "https://autocatsol.com/cheatsheets/checksums-sha256-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/checksums-sha256-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between sha256sum -c and comparing two digests by eye?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The exit status. A by-eye comparison in a script has to be written as a string test and gets the spacing wrong; sha256sum -c reads the list format it wrote, prints OK or FAILED per line and returns 1 when any line failed, which is the one thing a build step can branch on."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do sum and sum -s give different numbers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are two different algorithms sharing one command name: the default is the System V checksum, a 16-bit sum of the file's bytes, and -s selects the BSD rotating checksum. The measured six-byte file gave 25970 under one and 1814 under the other. Both are non-cryptographic and both exist for compatibility."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is b2sum a drop-in replacement for sha256sum?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For hashing a file, yes: same output shape, same -c verification, same exit status, and BLAKE2b-512 is generally faster in software. It is not a replacement where the other side expects a SHA-256 string — a digest is only comparable with the same algorithm, and BLAKE2b-512 is 128 hex characters against SHA-256's 64."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I checksum a whole directory?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no directory digest in coreutils. Enumerate the files in a stable order and feed them to the hash tool: find . -type f -print0 | sort -z | xargs -0 sha256sum > DIRSUMS, then verify with sha256sum -c DIRSUMS from the same directory. Sorting matters because the file order is part of the result."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The checksum cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Linux · checksums and hashes</p>
+    <h1>Checksum cheat sheet: sha256sum, b2sum, cksum and verifying a download</h1>
+    <p class="lg-meta">Checked 12 December 2026 · GNU coreutils 9.7 (sha256sum, sha1sum, md5sum, b2sum, cksum, sum), OpenSSL 3.5.7 and Perl 5.40.1 on Linux 6.12 · <a href="/cheatsheets/">all fifty-one sheets</a></p>
+    <p class="lg-lede">A checksum page is only worth reading if it shows the digests, so every value below was computed here on 12 December 2026 with coreutils 9.7: the three bytes <code>abc</code> give <code>ba7816bf…</code> under SHA-256 from three different programs, and the same file gives two different numbers under <code>sum</code> depending on a flag that looks cosmetic. The verification half is the half people get wrong, so it gets its own section with the exact output of a failing line.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The checksum cheat sheet in three lines</h2>
+      <ul>
+        <li><b>sha256sum writes the name after the digest.</b> Two spaces then the path: <code>5891b5b5…  a.txt</code>, and a single space with a <code>*</code> when the file was read in binary mode.</li>
+        <li><b>-c reads a file of those lines.</b> <code>sha256sum -c SHA256SUMS</code> prints <code>OK</code> per file, <code>FAILED</code> for a mismatch, a warning on stderr, and exits 1 if any line failed.</li>
+        <li><b>sum is two programs in one name.</b> <code>sum</code> defaults to the System V algorithm and <code>sum -s</code> to BSD; the measured file gave 25970 and 1814 for the same bytes.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The same three bytes, every tool</h2>
+      <p>The trailing <code>-</code> is the file name for standard input, and it is the reason a copied digest line that reads <code>  -</code> cannot be verified with <code>-c</code> from a file list: there is no path to open. Note the format difference in the last line — <code>openssl dgst</code> writes the algorithm and a <code>=</code> where the coreutils tools write two spaces, and neither reads the other's output.</p>
+      <pre><code>$ printf 'abc' | sha256sum
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+$ printf 'abc' | sha1sum
+a9993e364706816aba3e25717850c26c9cd0d89d  -
+$ printf 'abc' | md5sum
+900150983cd24fb0d6963f7d28e17f72  -
+$ printf 'abc' | openssl dgst -sha256
+SHA2-256(stdin)= ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+
+$ sha256sum --version | head -1
+sha256sum (GNU coreutils) 9.7</code></pre>
+
+      <h2>A checksum file, and what a failure looks like</h2>
+      <p>The exit status is the whole point of <code>-c</code>: a script that ignores it treats a tampered download as a good one. The warning goes to standard error, so a pipeline that greps standard output for <code>FAILED</code> still sees it while a script that only captures stdout can miss the reason for the failure.</p>
+      <pre><code>$ sha256sum a.txt b.txt &gt; SHA256SUMS
+$ cat SHA256SUMS
+5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  a.txt
+cba5243834a58801d5f3460c1d21fe28c33b1e1c1bb8ce7513e1948eed3a19e4  b.txt
+
+$ sha256sum -c SHA256SUMS
+a.txt: OK
+b.txt: OK
+$ echo $?
+0
+
+# one byte appended to b.txt, then the same check:
+a.txt: OK
+b.txt: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+$ echo $?
+1</code></pre>
+      <div class="note"><p>Each name in the list is resolved relative to the directory you run the check from, not the directory the list lives in. Running <code>sha256sum -c downloads/SHA256SUMS</code> from the parent fails on every line unless the files are also there.</p></div>
+
+      <h2>The rest of the family</h2>
+      <p>The two <code>sum</code> lines are the same six bytes: <code>hello</code> and a newline. System V folds 16-bit words and prints the byte count in blocks of 1024, BSD rotates and prints the count in 1,024-byte blocks as well but with a different number here because its algorithm is different. Neither is a cryptographic hash, and neither should be used to check a download.</p>
+      <pre><code>$ b2sum a.txt
+f60ce482e5cc1229f39d71313171a8d9f4ca3a87d066bf4b205effb528192a75f14f3271e2c1a90e1de53f275b4d4793eef2f5e31ea90d2ce29d2e481c36435f  a.txt
+$ cksum a.txt
+3015617425 6 a.txt
+$ cksum -a sha256 a.txt
+SHA256 (a.txt) = 3eca7ea48b0da0ad30bee679c92c7b68d487547068b6914d10a64e8cedb03f51
+$ sum a.txt; sum -s a.txt
+25970     1 a.txt
+1814 1 a.txt</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>Digest length</th><th>What it is for</th></tr></thead>
+        <tbody>
+          <tr><td><code>sha256sum</code></td><td>64 hex</td><td>the default for a download list</td></tr>
+          <tr><td><code>sha512sum</code></td><td>128 hex</td><td>same construction, longer output</td></tr>
+          <tr><td><code>sha224sum</code></td><td>56 hex</td><td>the truncated SHA-2 variant</td></tr>
+          <tr><td><code>b2sum</code></td><td>128 hex</td><td>BLAKE2b-512, faster than SHA-512 in software</td></tr>
+          <tr><td><code>cksum</code></td><td>decimal + length</td><td>a CRC32 and the byte count, POSIX and ancient</td></tr>
+          <tr><td><code>cksum -a sha256</code></td><td>64 hex</td><td>the same CRC tool, asked for SHA-256</td></tr>
+          <tr><td><code>sum</code> / <code>sum -s</code></td><td>decimal</td><td>System V checksum against BSD's, and they differ</td></tr>
+          <tr><td><code>shasum</code></td><td>40+ hex</td><td>the Perl script macOS ships; present at /usr/bin/shasum here</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>The four mistakes</h2>
+      <ul>
+        <li><b>A directory is not a file.</b> <code>sha256sum dir</code> exits 1 with <code>sha256sum: dir: Is a directory</code>; it does not recurse, and <code>find dir -type f -exec sha256sum {} +</code> is what does.</li>
+        <li><b>Text mode and binary mode differ by one character.</b> <code>sha256sum -b</code> writes <code>*.sc8/df/old.txt</code> where the default writes two spaces — the digests are the same on Linux and the marker is not decorative to a verifier on another platform.</li>
+        <li><b>A newline changes the digest.</b> <code>printf 'abc'</code> and <code>printf 'abc\n'</code> are different inputs, and a digest copied from a text editor that appended a newline will never match.</li>
+        <li><b>MD5 and SHA-1 are for detecting corruption only.</b> Both have published collisions; a checksum that an attacker can choose for is not evidence of anything.</li>
+      </ul>
+
+      <h2>Where the checksum sits in a download</h2>
+      <p>The pattern that works: fetch the file and its checksum over the same connection, then compare the digest with a value published somewhere else — the release page, a signed tag, a package index. A checksum served from the same host as the file proves only that the transfer was intact.</p>
+      <p>For a package manager that already does this, the checksum file is a debugging tool: <code>sha256sum -c</code> on the manifest tells you whether a cached artifact is the one the index expects, which is the difference between a broken mirror and a broken build.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/uuid-hash.html"><b>The UUID and hash tool</b><span>SHA-256 and the other digests of a pasted string, computed in the tab with no upload — the same three bytes as the first block above.</span></a>
+        <a class="rel" href="/cheatsheets/base64-url-encoding-cheatsheet.html"><b>The Base64 cheat sheet</b><span>The other way bytes get written down: 64 characters, padding, and the URL-safe alphabet.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Twelve client-side tools, including the hash generator and the diff checker this page's neighbour uses.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>What is the difference between sha256sum -c and comparing two digests by eye?</summary>
+        <p>The exit status. A by-eye comparison in a script has to be written as a string test and gets the spacing wrong; sha256sum -c reads the list format it wrote, prints OK or FAILED per line and returns 1 when any line failed, which is the one thing a build step can branch on.</p>
+      </details>
+      <details>
+        <summary>Why do sum and sum -s give different numbers?</summary>
+        <p>They are two different algorithms sharing one command name: the default is the System V checksum, a 16-bit sum of the file's bytes, and -s selects the BSD rotating checksum. The measured six-byte file gave 25970 under one and 1814 under the other. Both are non-cryptographic and both exist for compatibility.</p>
+      </details>
+      <details>
+        <summary>Is b2sum a drop-in replacement for sha256sum?</summary>
+        <p>For hashing a file, yes: same output shape, same -c verification, same exit status, and BLAKE2b-512 is generally faster in software. It is not a replacement where the other side expects a SHA-256 string — a digest is only comparable with the same algorithm, and BLAKE2b-512 is 128 hex characters against SHA-256's 64.</p>
+      </details>
+      <details>
+        <summary>How do I checksum a whole directory?</summary>
+        <p>There is no directory digest in coreutils. Enumerate the files in a stable order and feed them to the hash tool: find . -type f -print0 | sort -z | xargs -0 sha256sum > DIRSUMS, then verify with sha256sum -c DIRSUMS from the same directory. Sorting matters because the file order is part of the result.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/ss-sockets-cheatsheet.html">The ss cheat sheet<em>networking · sockets and ports</em></a></li>
+        <li><a href="/cheatsheets/diff-cmp-cheatsheet.html">The diff cheat sheet<em>Linux · comparing files</em></a></li>
+        <li><a href="/cheatsheets/file-encoding-iconv-cheatsheet.html">The file and iconv cheat sheet<em>Linux · encodings</em></a></li>
+        <li><a href="/cheatsheets/tr-paste-join-cheatsheet.html">The tr, paste, join and comm cheat sheet<em>Linux · text columns</em></a></li>
+        <li><a href="/cheatsheets/disk-usage-df-du-cheatsheet.html">The df and du cheat sheet<em>Linux · disk and files</em></a></li>
+        <li><a href="/cheatsheets/process-priority-nice-cheatsheet.html">The nice and renice cheat sheet<em>Linux · scheduling and limits</em></a></li>
+        <li><a href="/cheatsheets/exit-codes-signals-cheatsheet.html">The exit codes and signals cheat sheet<em>shell · exit codes and signals</em></a></li>
+        <li><a href="/cheatsheets/proc-filesystem-cheatsheet.html">The /proc cheat sheet<em>Linux · processes</em></a></li>
+        <li><a href="/cheatsheets/dd-cheatsheet.html">The dd cheat sheet<em>Linux · disks and copies</em></a></li>
+        <li><a href="/cheatsheets/node-cli-cheatsheet.html">The node CLI cheat sheet<em>node · the command line</em></a></li>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All fifty-one, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

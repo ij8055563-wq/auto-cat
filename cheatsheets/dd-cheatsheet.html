@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dd Cheat Sheet: bs, skip, status=progress and exit 1 | AutoCat</title>
+<meta name="description" content="dd on coreutils 9.7: bs against ibs and obs, skip counted in blocks rather than bytes, iflag=skip_bytes with count still in blocks, status=none, and the exit 1 a full disk returns.">
+<meta name="keywords" content="dd cheat sheet, dd bs count, dd skip, dd status=progress, dd iflag=skip_bytes, dd conv=fsync, dd conv=notrunc, dd exit code, dd full disk error, dd records in out, dd sparse, dd copy disk image">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets51">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/dd-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="dd Cheat Sheet: bs, skip, status=progress and exit 1 | AutoCat">
+<meta property="og:description" content="dd on coreutils 9.7: bs against ibs and obs, skip counted in blocks rather than bytes, iflag=skip_bytes with count still in blocks, status=none, and the exit 1 a full disk returns.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/dd-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="dd Cheat Sheet: bs, skip, status=progress and exit 1 | AutoCat">
+<meta name="twitter:description" content="dd on coreutils 9.7: bs against ibs and obs, skip counted in blocks rather than bytes, iflag=skip_bytes with count still in blocks, status=none, and the exit 1 a full disk returns.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/dd-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/dd-cheatsheet.html",
+      "name": "dd cheat sheet: block size, skip, the progress line and the exit status",
+      "description": "dd on coreutils 9.7: bs against ibs and obs, skip counted in blocks rather than bytes, iflag=skip_bytes with count still in blocks, status=none, and the exit 1 a full disk returns.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/dd-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/dd-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "dd cheat sheet: block size, skip, the progress line and the exit status",
+          "item": "https://autocatsol.com/cheatsheets/dd-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/dd-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why did dd copy more bytes than I asked for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because count is in blocks of bs, not in bytes. iflag=skip_bytes moved the start by 1,000 bytes in the measured command, and count=1000 still copied 1,000 blocks of the default 512 — 512,000 bytes. Use iflag=skip_bytes,count_bytes to make both numbers bytes, or set bs to the size you mean."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does dd report a failed write?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "GNU dd 9.7 does: writing to /dev/full printed No space left on device and exited 1, and opening a missing input exited 1 as well. What hides a problem is conv=noerror, which continues past a bad block, and status=none, which drops the summary where a short read would have shown up."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I watch dd's progress?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "status=progress prints a byte count and a rate to standard error as the copy runs, and the usual alternative is to send SIGUSR1 to a running dd, which makes it print the same summary without stopping. In a script, status=progress on standard error keeps standard output clean for the data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is dd the right tool to copy a whole disk?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It works: dd if=/dev/sdX of=disk.img bs=4M status=progress conv=fsync copies every block including the free ones, which is why the image is the size of the disk rather than the data. For a mounted filesystem, a filesystem-aware tool is smaller and safer, and for a live disk the copy is only as consistent as the filesystem's own snapshot."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The dd cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Linux · disks and copies</p>
+    <h1>dd cheat sheet: block size, skip, the progress line and the exit status</h1>
+    <p class="lg-meta">Checked 12 December 2026 · GNU coreutils 9.7 (dd, ls) on Linux 6.12, writing to a host volume (no block device was written; /dev/full and regular files were used) · <a href="/cheatsheets/">all fifty-one sheets</a></p>
+    <p class="lg-lede">dd copies bytes with a block size you choose, and almost every mistake with it comes from one decision: what a block is. <code>skip</code> and <code>count</code> are in blocks of <code>bs</code>, so changing <code>bs</code> changes what the same command means, and <code>iflag=skip_bytes</code> moves the start in bytes while leaving <code>count</code> in blocks. Every line below was run on 12 December 2026 with coreutils 9.7, writing into a directory on the host volume.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The dd cheat sheet in three lines</h2>
+      <ul>
+        <li><b>bs sets the block, and the block is the unit.</b> <code>skip=1 count=1</code> with <code>bs=1024</code> copied 1,024 bytes; the same command with <code>bs=1000</code> copied 1,000.</li>
+        <li><b>iflag=skip_bytes moves the start, not the length.</b> <code>iflag=skip_bytes skip=1000 count=1000</code> with the default <code>bs=512</code> wrote 512,000 bytes, because count was still 1,000 blocks.</li>
+        <li><b>A failed write exits 1.</b> Writing to <code>/dev/full</code> printed <code>No space left on device</code> and returned 1 — worth checking rather than trusting the old claim that dd never fails.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The summary line, read properly</h2>
+      <p><code>3+0 records out</code> is full records plus partial ones: the <code>+0</code> says the last block was a whole block. A file that is not a multiple of <code>bs</code> shows <code>+1</code> on both the in and out lines, which is normal and not a sign of a problem — it is the short read at the end of the input. The rate in the summary is measured over the whole run including the final flush, so a small copy through a cache reads faster than the disk can sustain.</p>
+      <pre><code>$ dd if=/dev/zero of=zero.img bs=1M count=3 status=progress
+3+0 records out
+3145728 bytes (3.1 MB, 3.0 MiB) copied, 0.0613693 s, 51.3 MB/s
+
+$ dd if=/dev/zero of=z2.img bs=1000 count=10
+10+0 records in
+10+0 records out
+10000 bytes (10 kB, 9.8 KiB) copied, 0.00677844 s, 1.5 MB/s
+
+$ dd if=rnd.bin of=copy.bin bs=64k conv=fsync
+2097152 bytes (2.1 MB, 2.0 MiB) copied, 0.0699435 s, 30.0 MB/s</code></pre>
+
+      <h2>bs, ibs and obs</h2>
+      <p><code>ibs</code> and <code>obs</code> exist because a read and a write have different natural sizes on some devices; setting them separately makes dd read 1 MB at a time and write 4 KB at a time, which is the shape some tapes and character devices want. Setting only <code>bs</code> is the right default for a file copy and the reason blocks are a confusing unit: the number in the command is not the number of bytes.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Flag</th><th>Default</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td><code>bs=N</code></td><td>512</td><td>sets both <code>ibs</code> and <code>obs</code>, and makes <code>skip</code> and <code>count</code> count N-byte blocks</td></tr>
+          <tr><td><code>ibs=N</code></td><td>the <code>bs</code> value or 512</td><td>the read size only</td></tr>
+          <tr><td><code>obs=N</code></td><td>the <code>bs</code> value or 512</td><td>the write size only</td></tr>
+          <tr><td><code>count=N</code></td><td>until end of input</td><td>how many input blocks to copy</td></tr>
+          <tr><td><code>skip=N</code></td><td>0</td><td>input blocks to skip before copying</td></tr>
+          <tr><td><code>seek=N</code></td><td>0</td><td>output blocks to skip before writing</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>skip: blocks, bytes, and the flag that changes only one</h2>
+      <pre><code>$ dd if=rnd.bin of=slice.bin bs=1024 skip=1 count=1 status=none; ls -l slice.bin
+1024
+$ dd if=rnd.bin of=s1.bin bs=1000 skip=1 count=1 status=none; ls -l s1.bin
+1000
+
+$ dd if=rnd.bin of=s2.bin iflag=skip_bytes skip=1000 count=1000 status=none; ls -l s2.bin
+512000</code></pre>
+      <div class="warn"><p><b>Careful.</b> The third line is the trap: <code>skip_bytes</code> moved the start by 1,000 bytes, and <code>count=1000</code> still copied 1,000 blocks of the default 512 — half a megabyte rather than the kilobyte the command looks like it asks for. <code>count_bytes</code> is the flag that makes the length bytes as well, and <code>iflag=skip_bytes,count_bytes</code> is the pair that means what it reads like.</p></div>
+
+      <h2>Errors, and the exit status</h2>
+      <p>GNU dd returns 1 when the write fails and 1 when the input cannot be opened, so <code>dd ... &amp;&amp; echo ok</code> is a valid check on this version. The old advice that dd ignores errors applies to <code>conv=noerror</code>, which asks it to continue past a bad block — and a command that continues past a bad block is exactly the one that cannot be trusted to report one.</p>
+      <p><code>status=none</code> suppresses the summary entirely and with it any sign of a short write; <code>status=progress</code> prints a line to standard error as it goes, which is the difference between a five-minute copy with a sign of life and one that looks hung.</p>
+      <pre><code>$ dd if=/dev/zero of=/dev/full bs=1M count=1
+dd: error writing '/dev/full': No space left on device
+1+0 records in
+0+0 records out
+0 bytes copied, 0.00056803 s, 0.0 kB/s
+$ echo $?
+1
+
+$ dd if=/nonexistent of=x
+dd: failed to open '/nonexistent': No such file or directory
+$ echo $?
+1</code></pre>
+
+      <h2>Two flags that keep a copy honest</h2>
+      <ul>
+        <li><b><code>conv=fsync</code></b> flushes the data and the metadata before dd exits, so the copy is on the device and not only in the page cache when the command returns. Without it a script that moves the file immediately can be faster than the disk.</li>
+        <li><b><code>conv=notrunc</code></b> overwrites in place instead of truncating the output first. The measured 1 MB file written with <code>bs=512 count=1 conv=notrunc</code> stayed 1,048,576 bytes with its first 512 overwritten — the form for editing a boot record or a header inside an image.</li>
+        <li><b><code>iflag=nocache</code></b> asks the kernel not to keep the input in cache, which is the honest way to time a disk read. Without it the second run of the same dd reads from memory.</li>
+        <li><b><code>oflag=direct</code></b> bypasses the page cache for the write, needs a block-aligned size, and is the one to use when the number must be the device's rather than the cache's.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/disk-usage-df-du-cheatsheet.html"><b>The df and du cheat sheet</b><span>Where the space for an image went, and why a sparse copy is smaller than the number dd printed.</span></a>
+        <a class="rel" href="/cheatsheets/tar-gzip-cheatsheet.html"><b>The tar and gzip cheat sheet</b><span>Archiving a tree without copying free blocks, and the sparse option that keeps a hole a hole.</span></a>
+        <a class="rel" href="/cheatsheets/proc-filesystem-cheatsheet.html"><b>The /proc cheat sheet</b><span>Reading the device and process behind an open descriptor while a copy runs.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why did dd copy more bytes than I asked for?</summary>
+        <p>Because count is in blocks of bs, not in bytes. iflag=skip_bytes moved the start by 1,000 bytes in the measured command, and count=1000 still copied 1,000 blocks of the default 512 — 512,000 bytes. Use iflag=skip_bytes,count_bytes to make both numbers bytes, or set bs to the size you mean.</p>
+      </details>
+      <details>
+        <summary>Does dd report a failed write?</summary>
+        <p>GNU dd 9.7 does: writing to /dev/full printed No space left on device and exited 1, and opening a missing input exited 1 as well. What hides a problem is conv=noerror, which continues past a bad block, and status=none, which drops the summary where a short read would have shown up.</p>
+      </details>
+      <details>
+        <summary>How do I watch dd's progress?</summary>
+        <p>status=progress prints a byte count and a rate to standard error as the copy runs, and the usual alternative is to send SIGUSR1 to a running dd, which makes it print the same summary without stopping. In a script, status=progress on standard error keeps standard output clean for the data.</p>
+      </details>
+      <details>
+        <summary>Is dd the right tool to copy a whole disk?</summary>
+        <p>It works: dd if=/dev/sdX of=disk.img bs=4M status=progress conv=fsync copies every block including the free ones, which is why the image is the size of the disk rather than the data. For a mounted filesystem, a filesystem-aware tool is smaller and safer, and for a live disk the copy is only as consistent as the filesystem's own snapshot.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/ss-sockets-cheatsheet.html">The ss cheat sheet<em>networking · sockets and ports</em></a></li>
+        <li><a href="/cheatsheets/checksums-sha256-cheatsheet.html">The checksum cheat sheet<em>Linux · checksums and hashes</em></a></li>
+        <li><a href="/cheatsheets/diff-cmp-cheatsheet.html">The diff cheat sheet<em>Linux · comparing files</em></a></li>
+        <li><a href="/cheatsheets/file-encoding-iconv-cheatsheet.html">The file and iconv cheat sheet<em>Linux · encodings</em></a></li>
+        <li><a href="/cheatsheets/tr-paste-join-cheatsheet.html">The tr, paste, join and comm cheat sheet<em>Linux · text columns</em></a></li>
+        <li><a href="/cheatsheets/disk-usage-df-du-cheatsheet.html">The df and du cheat sheet<em>Linux · disk and files</em></a></li>
+        <li><a href="/cheatsheets/process-priority-nice-cheatsheet.html">The nice and renice cheat sheet<em>Linux · scheduling and limits</em></a></li>
+        <li><a href="/cheatsheets/exit-codes-signals-cheatsheet.html">The exit codes and signals cheat sheet<em>shell · exit codes and signals</em></a></li>
+        <li><a href="/cheatsheets/proc-filesystem-cheatsheet.html">The /proc cheat sheet<em>Linux · processes</em></a></li>
+        <li><a href="/cheatsheets/node-cli-cheatsheet.html">The node CLI cheat sheet<em>node · the command line</em></a></li>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All fifty-one, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

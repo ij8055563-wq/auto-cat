@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>diff Cheat Sheet: unified hunks, -U0, cmp and diff3 | AutoCat</title>
+<meta name="description" content="diff and cmp on diffutils 3.10: the four output shapes, what -U0 does to a hunk header, the exit codes 0 1 2, diff3 -m's conflict markers, and git apply where patch is absent.">
+<meta name="keywords" content="diff cheat sheet, diff -u, diff exit code, diff -y side by side, diff -U0, cmp -l, diff3 conflict, diff -r recursive, git diff --no-index, git apply, patch command missing, diff -q brief">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets51">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/diff-cmp-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="diff Cheat Sheet: unified hunks, -U0, cmp and diff3 | AutoCat">
+<meta property="og:description" content="diff and cmp on diffutils 3.10: the four output shapes, what -U0 does to a hunk header, the exit codes 0 1 2, diff3 -m's conflict markers, and git apply where patch is absent.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/diff-cmp-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="diff Cheat Sheet: unified hunks, -U0, cmp and diff3 | AutoCat">
+<meta name="twitter:description" content="diff and cmp on diffutils 3.10: the four output shapes, what -U0 does to a hunk header, the exit codes 0 1 2, diff3 -m's conflict markers, and git apply where patch is absent.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/diff-cmp-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/diff-cmp-cheatsheet.html",
+      "name": "diff cheat sheet: normal, unified and side-by-side output, and the exit codes that scripts read",
+      "description": "diff and cmp on diffutils 3.10: the four output shapes, what -U0 does to a hunk header, the exit codes 0 1 2, diff3 -m's conflict markers, and git apply where patch is absent.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/diff-cmp-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/diff-cmp-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "diff cheat sheet: normal, unified and side-by-side output, and the exit codes that scripts read",
+          "item": "https://autocatsol.com/cheatsheets/diff-cmp-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/diff-cmp-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does diff exit 1 when it worked?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the exit status answers the question the caller is asking: 0 means the inputs are identical, 1 means they differ, and 2 means diff itself could not do the comparison. It is a predicate, not an error code, so a shell test on diff is true when nothing changed — and a CI step that treats 1 as a crash will fail on the first real difference."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do the numbers in @@ -1,3 +1,4 @@ mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A hunk starting at line 1 with 3 lines in the old file and line 1 with 4 lines in the new one, counting the context lines as well as the changed ones. A count of 0 means the range is empty: a pure insertion shows as -3,0 and a pure deletion as +3,0. With -U0 the context is gone and a far-apart change becomes a second hunk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I diff two directories?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "diff -r left right walks both trees and prints a normal diff per file that differs, naming the files; -rq gives one line per differing file and -N treats a missing file as empty so an added file shows as a whole-file insertion. git diff --no-index does the same job with git's colour and hunk options."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between diff and cmp?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "diff compares files line by line and describes the edit that turns one into the other; cmp compares byte by byte and stops at the first difference, which is the tool for a binary file or for proving two builds are byte-identical. diff on a binary file says only that they differ, which is why cmp -l exists."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The diff cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Linux · comparing files</p>
+    <h1>diff cheat sheet: normal, unified and side-by-side output, and the exit codes that scripts read</h1>
+    <p class="lg-meta">Checked 12 December 2026 · GNU diffutils 3.10 (diff, cmp, diff3, sdiff) and git 2.47.3 on Linux 6.12; patch(1) is not installed in the container · <a href="/cheatsheets/">all fifty-one sheets</a></p>
+    <p class="lg-lede">diff answers three questions with one command: what changed, in a form a patch program can consume, and whether anything changed at all — the last of those through an exit status that is easy to read backwards, because 1 means <i>the files differ</i> and 2 means <i>diff itself failed</i>. Everything below was run on GNU diffutils 3.10 on 12 December 2026, with git 2.47.3 for the two <code>--no-index</code> lines.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The diff cheat sheet in three lines</h2>
+      <ul>
+        <li><b>1 is not an error.</b> <code>diff a b</code> exits 0 when they are identical, 1 when they differ and 2 when it could not read something; <code>if diff a b; then</code> is true for <i>no changes</i>.</li>
+        <li><b>Unified is the shape a patch wants.</b> <code>diff -u old new</code> prints one <code>@@ -1,3 +1,4 @@</code> header and the change with three lines of context; <code>-U0</code> drops the context and splits the hunk in two.</li>
+        <li><b>cmp answers a different question.</b> It stops at the first byte that differs and names it: <code>byte 7, line 2</code> for the pair measured here, with exit 1.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>One file, four shapes</h2>
+      <p>Normal output names the command that turns one into the other — <code>2c2</code> is <i>change line 2</i>, <code>3a4</code> is <i>after line 3, add</i> — and it is what <code>ed</code> once consumed. Unified output is what everything modern consumes: one <code>@@</code> line per hunk in the form <code>-start,count +start,count</code>, then context with a leading space, removals with <code>-</code>, additions with <code>+</code>.</p>
+      <pre><code>$ diff old.txt new.txt
+2c2
+&lt; bravo
+---
+&gt; BRAVO
+3a4
+&gt; delta
+
+$ diff -u old.txt new.txt
+--- old.txt	2026-12-12 13:39:38.130505900 +0900
++++ new.txt	2026-12-12 13:39:38.130505900 +0900
+@@ -1,3 +1,4 @@
+ alpha
+-bravo
++BRAVO
+ charlie
++delta
+
+$ diff -U0 old.txt new.txt
+@@ -2 +2 @@
+-bravo
++BRAVO
+@@ -3,0 +4 @@
++delta
+
+$ diff -y --width=40 old.txt new.txt
+alpha			alpha
+bravo		   |	BRAVO
+charlie			charlie
+		   &gt;	delta</code></pre>
+
+      <h2>What -U0 changes</h2>
+      <p>With context, two changes six lines apart merge into one hunk; without it each becomes its own. The measured pair shows both: one file, one hunk under <code>-u</code>, two hunks under <code>-U0</code> — <code>@@ -2 +2 @@</code> and <code>@@ -3,0 +4 @@</code>. The second header's <code>,0</code> on the left is the zero-length range a pure addition has, and it is the header that confuses hand-written patch tools.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Flag</th><th>Effect</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td><code>-u</code></td><td>unified, three lines of context</td><td>patches, code review, anything a human reads</td></tr>
+          <tr><td><code>-U0</code></td><td>unified, no context</td><td>when wasted lines matter and a wrong line number is checked by hand</td></tr>
+          <tr><td><code>-y</code></td><td>two columns with <code>|</code>, <code>&lt;</code>, <code>&gt;</code> markers</td><td>eyeballing a config change</td></tr>
+          <tr><td><code>-w</code></td><td>ignore all whitespace</td><td>after a reformat</td></tr>
+          <tr><td><code>-q</code></td><td>say only whether they differ</td><td>a script that needs the exit code and no output</td></tr>
+          <tr><td><code>-r</code></td><td>recurse into directories</td><td>two trees, one answer</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>Exit codes, and the three-way case</h2>
+      <pre><code>$ diff -q old.txt old.txt; echo $?
+0
+$ diff -q old.txt new.txt; echo $?
+Files old.txt and new.txt differ
+1
+$ diff missing.txt new.txt; echo $?
+diff: missing.txt: No such file or directory
+2
+
+$ diff3 mine.txt base.txt yours.txt; echo $?
+==== 
+1:2c
+  MINE
+2:2c
+  bravo
+3:2c
+  YOURS
+0
+
+$ diff3 -m mine.txt base.txt yours.txt; echo $?
+alpha
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; mine.txt
+MINE
+||||||| base.txt
+bravo
+=======
+YOURS
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; yours.txt
+charlie
+1</code></pre>
+      <div class="warn"><p><b>Careful.</b> Plain <code>diff3</code> exited <b>0</b> on a file with a genuine three-way conflict, while <code>diff3 -m</code> on the same three files exited <b>1</b>. A script that tests plain <code>diff3</code> for conflicts always believes the merge is clean; the conflict is only an exit status when the merge is written out.</p></div>
+
+      <h2>Binary files, and cmp</h2>
+      <p><code>cmp -l</code> prints one line per differing byte with its 1-based offset and both values in octal — <code>142</code> is <code>b</code> and <code>102</code> is <code>B</code>, which is the only place this page's octal is not an accident of the tool. The trailing note that one file ended first is reported on standard error and does not change the exit status away from 1.</p>
+      <pre><code>$ cmp old.txt new.txt
+old.txt new.txt differ: byte 7, line 2
+$ cmp -l old.txt new.txt
+ 7 142 102
+ 8 162 122
+ 9 141 101
+10 166 126
+11 157 117
+cmp: EOF on old.txt after byte 20</code></pre>
+
+      <h2>Git's diff, and applying a patch</h2>
+      <p><code>git diff --no-index</code> exits 1 when the files differ, the same convention as <code>diff</code>, so it drops into an existing script. When <code>patch(1)</code> is missing, <code>git apply</code> reads the same unified diff: <code>--check</code> validates without writing and exits 0 or 1, and <code>git apply --3way</code> is the fallback when the context has moved.</p>
+      <pre><code>$ git diff --no-index --stat old.txt new.txt
+ old.txt =&gt; new.txt | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+$ git apply --check p.diff; echo $?
+0
+$ command -v patch
+(nothing: patch is not installed here)</code></pre>
+      <div class="note"><p>A patch whose <code>---</code> and <code>+++</code> names point at a path that does not exist fails with <code>error: old.txt: No such file or directory</code>. <code>-p1</code> in patch and the default in <code>git apply</code> both strip the first path component, so a diff made with full paths needs the prefix rules checked first.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/diff-checker.html"><b>The diff checker</b><span>The same comparison in the tab: added, removed and edited lines marked, with nothing uploaded.</span></a>
+        <a class="rel" href="/cheatsheets/git-cheat-sheet.html"><b>The Git cheat sheet</b><span>The undo for each git command, and the reflog that brings a hard reset back.</span></a>
+        <a class="rel" href="/cheatsheets/git-rebase-bisect-cheatsheet.html"><b>The rebase and bisect cheat sheet</b><span>Conflict markers, <code>--onto</code>, and the bisect run that finds the commit a diff introduced the change in.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why does diff exit 1 when it worked?</summary>
+        <p>Because the exit status answers the question the caller is asking: 0 means the inputs are identical, 1 means they differ, and 2 means diff itself could not do the comparison. It is a predicate, not an error code, so a shell test on diff is true when nothing changed — and a CI step that treats 1 as a crash will fail on the first real difference.</p>
+      </details>
+      <details>
+        <summary>What do the numbers in @@ -1,3 +1,4 @@ mean?</summary>
+        <p>A hunk starting at line 1 with 3 lines in the old file and line 1 with 4 lines in the new one, counting the context lines as well as the changed ones. A count of 0 means the range is empty: a pure insertion shows as -3,0 and a pure deletion as +3,0. With -U0 the context is gone and a far-apart change becomes a second hunk.</p>
+      </details>
+      <details>
+        <summary>How do I diff two directories?</summary>
+        <p>diff -r left right walks both trees and prints a normal diff per file that differs, naming the files; -rq gives one line per differing file and -N treats a missing file as empty so an added file shows as a whole-file insertion. git diff --no-index does the same job with git's colour and hunk options.</p>
+      </details>
+      <details>
+        <summary>What is the difference between diff and cmp?</summary>
+        <p>diff compares files line by line and describes the edit that turns one into the other; cmp compares byte by byte and stops at the first difference, which is the tool for a binary file or for proving two builds are byte-identical. diff on a binary file says only that they differ, which is why cmp -l exists.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/ss-sockets-cheatsheet.html">The ss cheat sheet<em>networking · sockets and ports</em></a></li>
+        <li><a href="/cheatsheets/checksums-sha256-cheatsheet.html">The checksum cheat sheet<em>Linux · checksums and hashes</em></a></li>
+        <li><a href="/cheatsheets/file-encoding-iconv-cheatsheet.html">The file and iconv cheat sheet<em>Linux · encodings</em></a></li>
+        <li><a href="/cheatsheets/tr-paste-join-cheatsheet.html">The tr, paste, join and comm cheat sheet<em>Linux · text columns</em></a></li>
+        <li><a href="/cheatsheets/disk-usage-df-du-cheatsheet.html">The df and du cheat sheet<em>Linux · disk and files</em></a></li>
+        <li><a href="/cheatsheets/process-priority-nice-cheatsheet.html">The nice and renice cheat sheet<em>Linux · scheduling and limits</em></a></li>
+        <li><a href="/cheatsheets/exit-codes-signals-cheatsheet.html">The exit codes and signals cheat sheet<em>shell · exit codes and signals</em></a></li>
+        <li><a href="/cheatsheets/proc-filesystem-cheatsheet.html">The /proc cheat sheet<em>Linux · processes</em></a></li>
+        <li><a href="/cheatsheets/dd-cheatsheet.html">The dd cheat sheet<em>Linux · disks and copies</em></a></li>
+        <li><a href="/cheatsheets/node-cli-cheatsheet.html">The node CLI cheat sheet<em>node · the command line</em></a></li>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All fifty-one, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

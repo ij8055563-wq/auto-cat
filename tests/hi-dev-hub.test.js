@@ -18,7 +18,7 @@
         English /dev/, the four shared stylesheets, GA4 exactly twice in the
         source (one config line) and the AdSense site code.
      2. The three groups hold the thirty-two /dev/ tools that exist on disk,
-        the forty cheat sheets and the twenty-five answers, each href
+        the fifty-one cheat sheets and the twenty-five answers, each href
         pointing at a file in this repository, none listed twice.
      3. The collection data agrees with the cards: CollectionPage + ItemList
         of 26 + BreadcrumbList + Organization.
@@ -108,7 +108,7 @@ ok("the linked tools are exactly the pages in dev/", JSON.stringify(devSlugs) ==
   { missing: devOnDisk.filter(s => devSlugs.indexOf(s) === -1), extra: devSlugs.filter(s => devOnDisk.indexOf(s) === -1) });
 
 const sheetSlugs = slugsIn(html, "/cheatsheets/").sort();
-ok("forty cheat sheets are linked", sheetSlugs.length === 40, sheetSlugs.length);
+ok("fifty-one cheat sheets are linked", sheetSlugs.length === 51, sheetSlugs.length);
 ok("the linked sheets are exactly the pages in cheatsheets/", JSON.stringify(sheetSlugs) === JSON.stringify(sheetOnDisk),
   { missing: sheetOnDisk.filter(s => sheetSlugs.indexOf(s) === -1), extra: sheetSlugs.filter(s => sheetOnDisk.indexOf(s) === -1) });
 ok("no sheet is linked twice", new Set(sheetSlugs).size === sheetSlugs.length);
@@ -127,7 +127,7 @@ ok("every linked answer is a page in qa/", qaSlugs.every(s => qaOnDisk.indexOf(s
 
 /* every card states a name, a line of Hindi and a way in */
 const cards = Array.from(html.matchAll(/<a class="hub-card"[\s\S]*?<\/a>/g)).map(m => m[0]);
-ok("the grids hold seventy-two cards (32 tools + 40 sheets)", cards.length === 72, cards.length);
+ok("the grids hold eighty-three cards (32 tools + 51 sheets)", cards.length === 83, cards.length);
 ok("every card has a kicker, a name, a description and a link line",
   cards.every(c => /<span class="hk">[^<]{2,}<\/span>/.test(c) && /<b>[^<]{4,}<\/b>/.test(c) &&
     /<p>[^<]{20,}<\/p>/.test(c) && /class="go"/.test(c)));
@@ -204,4 +204,4 @@ if (failures) {
   console.error("\n" + failures + " Hindi dev-hub check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll Hindi dev-hub checks passed (32 tools, 40 sheets, 25 answers, one sitemap row, the Hindi footer line).");
+console.log("\nAll Hindi dev-hub checks passed (32 tools, 51 sheets, 25 answers, one sitemap row, the Hindi footer line).");
